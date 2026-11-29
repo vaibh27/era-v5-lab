@@ -700,6 +700,14 @@ class MixtureLoader:
             raise ValueError("the saved run's config differs from this loader's: "
                              + ("; ".join(_diff(d.get("config") or {}, self.config)) or "config_sha256 differs"))
         pos = int(d["position"])
+        saved_skip = d.get("skip")
+        if (not isinstance(saved_skip, list)
+                or any(type(n) is not int or n < pos for n in saved_skip)
+                or saved_skip != sorted(set(saved_skip))):
+            raise ValueError(
+                "state skip must be a sorted list of distinct integer batch positions "
+                "greater than or equal to the saved position"
+            )
         before = lambda stages: [dict(s) for s in stages if int(s["from_batch"]) < pos]
         if before(d["stages"]) != before(asdict(s) for s in self.stages):
             raise ValueError(f"stages before position {pos} differ from the saved run's: {d['stages']}")
@@ -732,7 +740,7 @@ class MixtureLoader:
                                  "code, library or config): refusing to resume")
         self._snapshots[pos], self._plan_next, self._plan_last = plan.copy(), plan, plan.copy()
         self._layouts = OrderedDict()
-        self.position, self.skip, self._peek = pos, sorted(int(x) for x in d.get("skip", [])), None
+        self.position, self.skip, self._peek = pos, saved_skip.copy(), None
 
     # ---- composition log --------------------------------------------------------------------------------------
 
