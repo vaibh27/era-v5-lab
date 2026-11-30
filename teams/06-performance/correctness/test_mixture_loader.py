@@ -434,6 +434,36 @@ def test_state_random_access_peek_skip_and_refusals(corpus):
         ml.MixtureLoader(corpus.config(lanes=dict(LANES, code=0.5))).load_state_dict(st)
 
 
+@pytest.mark.parametrize("bad_skip", [
+    [-1],                     # negative batch ID
+    [0],                      # consumed batch (saved position is 3)
+    [3, 3],                   # duplicate future skip
+    [4, 3],                   # unsorted future skips
+    ["3"],                    # string silently coerced to int before this fix
+    [True],                   # bool is an int subclass; must not be accepted
+    [3.0],                    # float silently coerced to int before this fix
+    None,                     # malformed skip state
+])
+def test_resume_rejects_corrupt_skip_ledger(corpus, bad_skip):
+    """Do not normalize a corrupt checkpoint ledger into a different data stream."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st["skip"] = bad_skip
+    with pytest.raises(ValueError, match="state skip"):
+        ml.MixtureLoader(cfg).load_state_dict(st)
+
+
+def test_resume_preserves_valid_future_skip_ledger(corpus):
+    """A well-formed future skip survives a checkpoint round trip."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st["skip"] = [3, 4]
+    resumed = ml.MixtureLoader(cfg)
+    resumed.load_state_dict(st)
+    assert resumed.skip == [3, 4]
+    assert resumed.next_batch_id()["position"] == 5
+
+
 def test_stages_change_shape_and_resume(corpus):
     one = ml.MixtureLoader(corpus.config())
     stages = [{"from_batch": 0, "seq_len": 64, "rows": 8}, {"from_batch": 5, "seq_len": 128, "rows": 2}]
