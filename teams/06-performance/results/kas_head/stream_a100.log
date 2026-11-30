@@ -1,0 +1,255 @@
+{"gpu": "NVIDIA A100 80GB PCIe", "torch": "2.14.1+cu130", "cuda": "13.0", "triton": "3.8.0", "python": "3.13.3", "git_sha": "2a754c91a42008f865b28a8213f911efaccd24a2", "git_dirty": false, "time": "2026-11-30 20:09:57 +0000"}
+d=768 reference (softcap None) loss 11.981500
+d=768 reference (softcap 15.0) loss 11.980647
+==== profile dense_cached d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                            aten::copy_         0.38%     342.349us         2.82%       2.505ms      45.549us      14.793ms        17.38%      14.793ms     268.971us            55  
+                                               aten::mm         0.42%     371.096us         0.61%     538.857us      33.679us      13.343ms        15.67%      13.343ms     833.948us            16  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      11.239ms        13.20%      11.239ms     702.424us            16  
+                                             aten::exp_         0.08%      74.982us         0.15%     136.642us       8.540us      10.185ms        11.96%      10.185ms     636.588us            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      10.185ms        11.96%      10.185ms     636.588us            16  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      10.026ms        11.78%      10.026ms     313.310us            32  
+                                            aten::addmm         0.26%     230.886us         0.32%     289.069us      36.134us       7.310ms         8.59%       7.310ms     913.749us             8  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_relu_f2f_st...         0.00%       0.000us         0.00%       0.000us       0.000us       7.310ms         8.59%       7.310ms     913.749us             8  
+                                             aten::mul_         0.06%      56.402us         0.10%      92.200us      11.525us       6.840ms         8.03%       6.840ms     854.948us             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       6.840ms         8.03%       6.840ms     854.948us             8  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.788ms         7.97%       6.788ms     848.464us             8  
+                                             aten::div_         0.06%      55.163us         0.10%      90.509us      11.314us       6.746ms         7.92%       6.746ms     843.308us             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       6.746ms         7.92%       6.746ms     843.308us             8  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.544ms         7.69%       6.544ms     817.981us             8  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       5.723ms         6.72%       5.723ms     119.229us            48  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 88.976ms
+Self CUDA time total: 85.141ms
+
+{"arm": "dense_cached", "d": 768, "run": 1, "softcap": null, "ce_diff": 4.1e-05, "dh_rel": 0.012363, "det": true, "loss": 11.981541, "fwd_ms": 85.083134, "bwd_ms": 0.56064, "ms": 85.643776, "peak_GiB": 2.541262, "extra_GiB": 1.511987}
+==== profile fold_cached d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.33%     378.001us         0.47%     537.031us      29.835us      15.032ms        13.27%      15.032ms     835.104us            18  
+                                            aten::copy_         0.31%     360.058us         1.33%       1.529ms      22.828us      14.629ms        12.91%      14.629ms     218.349us            67  
+                                 aten::_index_put_impl_         0.10%     112.290us         0.25%     289.780us      32.198us      12.235ms        10.80%      12.276ms       1.364ms             9  
+void (anonymous namespace)::indexing_backward_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      12.131ms        10.71%      12.131ms      12.131ms             1  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      11.256ms         9.94%      11.256ms     703.510us            16  
+                                             aten::exp_         0.07%      81.254us         0.13%     143.825us       8.989us      10.191ms         9.00%      10.191ms     636.932us            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      10.191ms         9.00%      10.191ms     636.932us            16  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      10.069ms         8.89%      10.069ms     287.683us            35  
+                                            aten::addmm         0.21%     235.692us         0.27%     310.805us      34.534us       8.569ms         7.56%       8.569ms     952.145us             9  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_relu_f2f_st...         0.00%       0.000us         0.00%       0.000us       0.000us       7.305ms         6.45%       7.305ms     913.158us             8  
+                    aten::_embedding_bag_dense_backward         0.07%      80.011us         0.23%     261.502us     261.502us       7.106ms         6.27%       7.136ms       7.136ms             1  
+                                             aten::mul_         0.04%      51.208us         0.08%      86.396us      10.800us       6.860ms         6.06%       6.860ms     857.491us             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       6.860ms         6.06%       6.860ms     857.491us             8  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.833ms         6.03%       6.833ms     854.066us             8  
+                                             aten::div_         0.06%      65.215us         0.09%     105.818us      11.758us       6.772ms         5.98%       6.772ms     752.415us             9  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 114.600ms
+Self CUDA time total: 113.280ms
+
+{"arm": "fold_cached", "d": 768, "run": 1, "softcap": null, "ce_diff": 4.1e-05, "dh_rel": 0.012363, "det": true, "loss": 11.981541, "grad_rel": 0.005767, "fwd_ms": 89.738319, "bwd_ms": 23.387024, "ms": 113.073536, "peak_GiB": 2.547853, "extra_GiB": 2.269555}
+==== profile fold_liger d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.93%     630.056us         1.39%     939.850us      27.643us      16.651ms        25.42%      16.651ms     489.742us            34  
+                                 aten::_index_put_impl_         0.06%      43.343us         0.24%     164.128us     164.128us      12.612ms        19.26%      12.655ms      12.655ms             1  
+void (anonymous namespace)::indexing_backward_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      12.562ms        19.18%      12.562ms      12.562ms             1  
+                                            aten::addmm         0.49%     330.389us         0.72%     487.068us      28.651us       9.796ms        14.96%       9.796ms     576.252us            17  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       8.508ms        12.99%       8.508ms     531.753us            16  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       7.785ms        11.89%       7.785ms     486.547us            16  
+                    aten::_embedding_bag_dense_backward         0.12%      84.614us         0.39%     262.441us     262.441us       7.254ms        11.08%       7.285ms       7.285ms             1  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       7.183ms        10.97%       7.183ms     448.949us            16  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us       5.786ms         8.83%       5.786ms       5.786ms             1  
+                                              aten::add         0.41%     274.682us         0.61%     415.072us      12.971us       4.876ms         7.44%       4.876ms     152.364us            32  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       4.771ms         7.28%       4.771ms     298.181us            16  
+                               _LigerLinearCrossEntropy         2.93%       1.986ms         7.86%       5.328ms       5.328ms       4.477ms         6.84%      34.560ms      34.560ms             1  
+                             liger_cross_entropy_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       4.477ms         6.84%       4.477ms     279.808us            16  
+                                   aten::_embedding_bag         0.03%      17.726us         0.06%      41.923us      41.923us       4.052ms         6.19%       4.052ms       4.052ms             1  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us       4.052ms         6.19%       4.052ms       4.052ms             1  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 67.751ms
+Self CUDA time total: 65.493ms
+
+{"arm": "fold_liger", "d": 768, "run": 1, "softcap": null, "ce_diff": 3e-06, "dh_rel": 0.060125, "det": true, "loss": 11.981497, "grad_rel": 0.035282, "fwd_ms": 41.677361, "bwd_ms": 25.000288, "ms": 66.750385, "peak_GiB": 1.411149, "extra_GiB": 1.132851}
+==== profile gather_cap d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              aten::add         0.09%     461.030us         0.13%     691.860us      16.090us     118.496ms        22.68%     118.496ms       2.756ms            43  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     118.422ms        22.67%     118.422ms       3.701ms            32  
+                                            aten::copy_         0.16%     832.139us         0.31%       1.615ms      14.548us      89.580ms        17.15%      89.580ms     807.031us           111  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      89.189ms        17.07%      89.189ms       1.239ms            72  
+                                   aten::_embedding_bag         0.14%     727.382us         0.21%       1.082ms      67.652us      80.383ms        15.39%      80.383ms       5.024ms            16  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us      80.383ms        15.39%      80.383ms       5.024ms            16  
+                    aten::_embedding_bag_dense_backward         0.11%     594.722us         0.38%       1.968ms     246.036us      56.500ms        10.81%     107.635ms      13.454ms             8  
+                                              aten::mul         0.17%     884.966us         0.24%       1.271ms      19.855us      50.454ms         9.66%      50.454ms     788.340us            64  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us      44.886ms         8.59%      44.886ms       5.611ms             8  
+                                               aten::mm         0.51%       2.665ms         0.85%       4.401ms      45.840us      38.256ms         7.32%      38.256ms     398.498us            96  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      35.363ms         6.77%      35.363ms       1.105ms            32  
+                                     aten::_log_softmax         0.05%     283.504us         0.07%     383.346us      23.959us      20.175ms         3.86%      20.175ms       1.261ms            16  
+void at::native::(anonymous namespace)::cunn_SoftMax...         0.00%       0.000us         0.00%       0.000us       0.000us      20.175ms         3.86%      20.175ms       1.261ms            16  
+                                 ampere_sgemm_128x64_tn         0.00%       0.000us         0.00%       0.000us       0.000us      16.898ms         3.23%      16.898ms     528.068us            32  
+                                 aten::_index_put_impl_         0.06%     311.400us         0.24%       1.240ms     155.055us      15.127ms         2.90%      15.240ms       1.905ms             8  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 520.320ms
+Self CUDA time total: 522.444ms
+
+{"arm": "gather_cap", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 0.0, "dh_rel": 0.0, "det": true, "loss": 11.980647, "grad_rel": 0.0, "fwd_ms": 159.896973, "bwd_ms": 362.580307, "ms": 522.461609, "peak_GiB": 2.789712, "extra_GiB": 2.511415}
+==== profile kas_stream d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         3.44%       3.611ms         4.73%       4.971ms      25.890us      30.722ms        30.85%      30.722ms     160.010us           192  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      14.532ms        14.59%      14.532ms     227.060us            64  
+                                            aten::copy_         1.59%       1.668ms         3.62%       3.800ms      12.336us      14.282ms        14.34%      14.282ms      46.370us           308  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      13.098ms        13.15%      13.098ms      99.231us           132  
+                                 aten::_index_put_impl_         0.04%      39.489us         0.14%     152.315us     152.315us      11.813ms        11.86%      11.854ms      11.854ms             1  
+void (anonymous namespace)::indexing_backward_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      11.766ms        11.82%      11.766ms      11.766ms             1  
+                                   aten::_embedding_bag         0.79%     835.377us         2.03%       2.134ms      33.342us       8.481ms         8.52%       8.481ms     132.516us            64  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us       8.481ms         8.52%       8.481ms     132.516us            64  
+                    aten::_embedding_bag_dense_backward         2.17%       2.280ms         6.46%       6.792ms     212.250us       7.547ms         7.58%       8.016ms     250.505us            32  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.898ms         6.93%       6.898ms     215.551us            32  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.659ms         6.69%       6.659ms     208.084us            32  
+triton_poi_fused__to_copy_add_arange_bitwise_and_div...         0.55%     578.519us         0.79%     834.968us      26.093us       6.625ms         6.65%       6.625ms     207.038us            32  
+triton_poi_fused__to_copy_add_arange_bitwise_and_div...         0.00%       0.000us         0.00%       0.000us       0.000us       6.625ms         6.65%       6.625ms     207.038us            32  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       5.004ms         5.02%       5.004ms      31.669us           158  
+                                             aten::add_         0.94%     988.220us         1.63%       1.709ms      10.954us       4.999ms         5.02%       4.999ms      32.045us           156  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 105.089ms
+Self CUDA time total: 99.580ms
+
+{"arm": "kas_stream", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 1e-06, "dh_rel": 0.004789, "det": true, "loss": 11.980646, "grad_rel": 0.008617, "fwd_ms": 27.695871, "bwd_ms": 75.900913, "ms": 103.664257, "peak_GiB": 0.740408, "extra_GiB": 0.462111}
+{"arm": "dense_cached", "d": 768, "run": 2, "softcap": null, "fwd_ms": 85.34853, "bwd_ms": 0.561104, "ms": 85.910721, "peak_GiB": 2.50348, "extra_GiB": 1.910913}
+{"arm": "fold_cached", "d": 768, "run": 2, "softcap": null, "fwd_ms": 90.066399, "bwd_ms": 23.709472, "ms": 113.723869, "peak_GiB": 2.547853, "extra_GiB": 2.330774}
+{"arm": "fold_liger", "d": 768, "run": 2, "softcap": null, "fwd_ms": 41.406849, "bwd_ms": 25.23528, "ms": 66.579678, "peak_GiB": 1.411149, "extra_GiB": 1.194069}
+{"arm": "gather_cap", "d": 768, "run": 2, "softcap": 15.0, "fwd_ms": 159.903839, "bwd_ms": 362.55899, "ms": 522.513702, "peak_GiB": 2.789712, "extra_GiB": 2.572633}
+{"arm": "kas_stream", "d": 768, "run": 2, "softcap": 15.0, "fwd_ms": 27.636272, "bwd_ms": 76.813599, "ms": 104.382767, "peak_GiB": 0.740408, "extra_GiB": 0.523329}
+d=4096 reference (softcap None) loss 12.685891
+d=4096 reference (softcap 15.0) loss 12.662181
+==== profile dense_cached d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.22%     497.687us         0.28%     655.981us      40.999us      73.798ms        32.13%      73.798ms       4.612ms            16  
+                                            aten::copy_         0.14%     318.472us         0.60%       1.373ms      24.969us      39.311ms        17.12%      39.311ms     714.752us            55  
+                                            aten::addmm         0.10%     228.411us         0.13%     288.385us      36.048us      37.362ms        16.27%      37.362ms       4.670ms             8  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_relu_f2f_st...         0.00%       0.000us         0.00%       0.000us       0.000us      37.362ms        16.27%      37.362ms       4.670ms             8  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      37.201ms        16.20%      37.201ms       4.650ms             8  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      36.584ms        15.93%      36.584ms       4.573ms             8  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      30.729ms        13.38%      30.729ms     960.297us            32  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      29.622ms        12.90%      29.622ms     617.132us            48  
+                                             aten::add_         0.07%     162.530us         0.13%     289.654us       9.052us      29.591ms        12.88%      29.591ms     924.707us            32  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      11.852ms         5.16%      11.852ms     740.721us            16  
+                                             aten::exp_         0.03%      75.823us         0.06%     139.815us       8.738us      10.124ms         4.41%      10.124ms     632.744us            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      10.124ms         4.41%      10.124ms     632.744us            16  
+                                             aten::mul_         0.02%      54.183us         0.04%      91.049us      11.381us       7.533ms         3.28%       7.533ms     941.579us             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       7.533ms         3.28%       7.533ms     941.579us             8  
+                                             aten::div_         0.02%      54.340us         0.04%      90.123us      11.265us       7.374ms         3.21%       7.374ms     921.763us             8  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 230.669ms
+Self CUDA time total: 229.655ms
+
+{"arm": "dense_cached", "d": 4096, "run": 1, "softcap": null, "ce_diff": 6e-06, "dh_rel": 0.014011, "det": true, "loss": 12.685885, "fwd_ms": 222.26635, "bwd_ms": 2.991152, "ms": 225.25341, "peak_GiB": 9.604005, "extra_GiB": 4.812768}
+==== profile fold_cached d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.18%     546.301us         0.24%     725.511us      40.306us      81.625ms        26.58%      81.625ms       4.535ms            18  
+                                            aten::addmm         0.08%     258.002us         0.11%     339.246us      37.694us      42.928ms        13.98%      42.928ms       4.770ms             9  
+                                            aten::copy_         0.13%     403.213us         0.48%       1.477ms      22.051us      37.625ms        12.25%      37.625ms     561.564us            67  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      36.707ms        11.95%      36.707ms       4.588ms             8  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_relu_f2f_st...         0.00%       0.000us         0.00%       0.000us       0.000us      36.315ms        11.83%      36.315ms       4.539ms             8  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      35.939ms        11.71%      35.939ms       4.492ms             8  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      30.275ms         9.86%      30.275ms     865.010us            35  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      29.667ms         9.66%      29.667ms     618.062us            48  
+                                             aten::add_         0.05%     161.345us         0.09%     288.461us       9.014us      29.636ms         9.65%      29.636ms     926.129us            32  
+                    aten::_embedding_bag_dense_backward         0.03%      88.447us         0.08%     260.418us     260.418us      24.515ms         7.98%      24.603ms      24.603ms             1  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us      22.371ms         7.29%      22.371ms      22.371ms             1  
+                                   aten::_embedding_bag         0.01%      19.293us         0.01%      44.840us      44.840us      21.636ms         7.05%      21.636ms      21.636ms             1  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us      21.636ms         7.05%      21.636ms      21.636ms             1  
+                                 aten::_index_put_impl_         0.04%     119.514us         0.10%     308.511us      34.279us      12.472ms         4.06%      12.514ms       1.390ms             9  
+void (anonymous namespace)::indexing_backward_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      12.363ms         4.03%      12.363ms      12.363ms             1  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 308.127ms
+Self CUDA time total: 307.041ms
+
+{"arm": "fold_cached", "d": 4096, "run": 1, "softcap": null, "ce_diff": 6e-06, "dh_rel": 0.014011, "det": true, "loss": 12.685885, "grad_rel": 0.004292, "fwd_ms": 250.613724, "bwd_ms": 56.733248, "ms": 307.164536, "peak_GiB": 9.685107, "extra_GiB": 8.894847}
+==== profile fold_liger d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.26%     604.940us         0.38%     897.951us      26.410us      87.895ms        37.22%      87.895ms       2.585ms            34  
+                                            aten::addmm         0.24%     575.798us         0.31%     728.921us      42.878us      56.459ms        23.91%      56.459ms       3.321ms            17  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      49.875ms        21.12%      49.875ms       3.117ms            16  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      39.099ms        16.56%      39.099ms       2.444ms            16  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      38.847ms        16.45%      38.847ms       2.428ms            16  
+                    aten::_embedding_bag_dense_backward         0.03%      82.385us         0.11%     253.361us     253.361us      25.193ms        10.67%      25.283ms      25.283ms             1  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us      23.049ms         9.76%      23.049ms      23.049ms             1  
+                                   aten::_embedding_bag         0.01%      17.811us         0.02%      40.874us      40.874us      22.149ms         9.38%      22.149ms      22.149ms             1  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us      22.149ms         9.38%      22.149ms      22.149ms             1  
+                                 aten::_index_put_impl_         0.02%      38.633us         0.06%     152.769us     152.769us      12.527ms         5.30%      12.568ms      12.568ms             1  
+void (anonymous namespace)::indexing_backward_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      12.480ms         5.28%      12.480ms      12.480ms             1  
+       aten::_embedding_bag_per_sample_weights_backward         0.00%      10.369us         0.01%      22.197us      22.197us       7.246ms         3.07%       7.246ms       7.246ms             1  
+void at::native::_embedding_bag_per_sample_weights_b...         0.00%       0.000us         0.00%       0.000us       0.000us       7.246ms         3.07%       7.246ms       7.246ms             1  
+                                            aten::copy_         0.14%     339.263us         0.57%       1.362ms      26.192us       7.087ms         3.00%       7.087ms     136.296us            52  
+                                              aten::add         0.11%     270.328us         0.17%     408.618us      12.769us       5.494ms         2.33%       5.494ms     171.689us            32  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 237.157ms
+Self CUDA time total: 236.165ms
+
+{"arm": "fold_liger", "d": 4096, "run": 1, "softcap": null, "ce_diff": 7.1e-05, "dh_rel": 0.014011, "det": true, "loss": 12.685962, "grad_rel": 0.025123, "fwd_ms": 172.852844, "bwd_ms": 63.044321, "ms": 235.921394, "peak_GiB": 5.247622, "extra_GiB": 4.457361}
+==== profile gather_cap d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              aten::add         0.08%     460.530us         0.12%     664.094us      15.444us     119.017ms        21.60%     119.017ms       2.768ms            43  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     118.942ms        21.59%     118.942ms       3.717ms            32  
+                                            aten::copy_         0.15%     801.675us         0.27%       1.470ms      13.239us      90.241ms        16.38%      90.241ms     812.981us           111  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      89.672ms        16.27%      89.672ms       1.245ms            72  
+                                   aten::_embedding_bag         0.13%     704.632us         0.19%       1.037ms      64.840us      80.726ms        14.65%      80.726ms       5.045ms            16  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us      80.726ms        14.65%      80.726ms       5.045ms            16  
+                                               aten::mm         0.48%       2.654ms         0.73%       4.017ms      41.848us      63.928ms        11.60%      63.928ms     665.917us            96  
+                    aten::_embedding_bag_dense_backward         0.11%     583.783us         0.34%       1.889ms     236.147us      56.687ms        10.29%     108.189ms      13.524ms             8  
+                                              aten::mul         0.16%     873.191us         0.22%       1.209ms      18.884us      50.795ms         9.22%      50.795ms     793.678us            64  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us      45.050ms         8.18%      45.050ms       5.631ms             8  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      35.705ms         6.48%      35.705ms       1.116ms            32  
+                                 ampere_sgemm_128x64_tn         0.00%       0.000us         0.00%       0.000us       0.000us      24.825ms         4.51%      24.825ms     620.616us            40  
+                                     aten::_log_softmax         0.05%     276.711us         0.07%     365.706us      22.857us      20.188ms         3.66%      20.188ms       1.262ms            16  
+void at::native::(anonymous namespace)::cunn_SoftMax...         0.00%       0.000us         0.00%       0.000us       0.000us      20.188ms         3.66%      20.188ms       1.262ms            16  
+                                 aten::_index_put_impl_         0.05%     290.618us         0.21%       1.152ms     143.998us      15.329ms         2.78%      15.443ms       1.930ms             8  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 548.590ms
+Self CUDA time total: 550.991ms
+
+{"arm": "gather_cap", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 0.0, "dh_rel": 0.0, "det": true, "loss": 12.662181, "grad_rel": 0.0, "fwd_ms": 166.148308, "bwd_ms": 382.655823, "ms": 548.86496, "peak_GiB": 3.288003, "extra_GiB": 2.497743}
+==== profile kas_stream d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.91%       4.053ms         6.39%      28.414ms     147.989us     154.453ms        46.41%     154.453ms     804.442us           192  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      71.988ms        21.63%      71.988ms       1.125ms            64  
+                                   aten::_embedding_bag         0.19%     866.221us         0.65%       2.876ms      44.937us      46.478ms        13.97%      46.478ms     726.216us            64  
+void at::native::(anonymous namespace)::EmbeddingBag...         0.00%       0.000us         0.00%       0.000us       0.000us      46.478ms        13.97%      46.478ms     726.216us            64  
+ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      36.442ms        10.95%      36.442ms       1.139ms            32  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      35.148ms        10.56%      35.148ms       1.098ms            32  
+                    aten::_embedding_bag_dense_backward         0.56%       2.490ms        13.75%      61.103ms       1.909ms      34.276ms        10.30%      36.602ms       1.144ms            32  
+                                            aten::copy_         0.41%       1.820ms         3.29%      14.635ms      47.517us      26.748ms         8.04%      26.748ms      86.845us           308  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us      25.501ms         7.66%      25.501ms     796.900us            32  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us      20.720ms         6.23%      20.720ms     156.970us           132  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      16.926ms         5.09%      16.926ms     107.124us           158  
+                                             aten::add_         0.26%       1.164ms         1.80%       7.983ms      51.175us      16.921ms         5.08%      16.921ms     108.466us           156  
+                                            aten::addmm         0.43%       1.921ms         0.95%       4.203ms      65.665us      14.562ms         4.38%      14.562ms     227.532us            64  
+                                 aten::_index_put_impl_         0.01%      46.028us         0.21%     933.090us     933.090us      12.568ms         3.78%      12.611ms      12.611ms             1  
+void (anonymous namespace)::indexing_backward_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us      12.521ms         3.76%      12.521ms      12.521ms             1  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 444.317ms
+Self CUDA time total: 332.806ms
+
+{"arm": "kas_stream", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 2.4e-05, "dh_rel": 0.007262, "det": true, "loss": 12.662205, "grad_rel": 0.004057, "fwd_ms": 83.360176, "bwd_ms": 253.408318, "ms": 336.695358, "peak_GiB": 1.642294, "extra_GiB": 0.852034}
+{"arm": "dense_cached", "d": 4096, "run": 2, "softcap": null, "fwd_ms": 223.953522, "bwd_ms": 3.015936, "ms": 226.968765, "peak_GiB": 9.54004, "extra_GiB": 6.938257}
+{"arm": "fold_cached", "d": 4096, "run": 2, "softcap": null, "fwd_ms": 251.2836, "bwd_ms": 56.901424, "ms": 307.870819, "peak_GiB": 9.685107, "extra_GiB": 9.083812}
+{"arm": "fold_liger", "d": 4096, "run": 2, "softcap": null, "fwd_ms": 172.919067, "bwd_ms": 63.246208, "ms": 236.420708, "peak_GiB": 5.247622, "extra_GiB": 4.646327}
+{"arm": "gather_cap", "d": 4096, "run": 2, "softcap": 15.0, "fwd_ms": 166.304214, "bwd_ms": 383.360825, "ms": 549.754333, "peak_GiB": 3.288003, "extra_GiB": 2.686708}
+{"arm": "kas_stream", "d": 4096, "run": 2, "softcap": 15.0, "fwd_ms": 83.655071, "bwd_ms": 254.333115, "ms": 337.935822, "peak_GiB": 1.642294, "extra_GiB": 1.040999}

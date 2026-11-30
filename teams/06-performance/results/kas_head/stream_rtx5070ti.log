@@ -1,0 +1,25 @@
+{"gpu": "NVIDIA GeForce RTX 5070 Ti", "torch": "2.14.1+cu130", "cuda": "13.0", "triton": "3.8.0", "python": "3.14.4", "git_sha": "2a754c91a42008f865b28a8213f911efaccd24a2", "git_dirty": false, "time": "2026-12-01 01:43:19 +0530"}
+d=768 reference (softcap None) loss 11.981500
+d=768 reference (softcap 15.0) loss 11.980647
+{"arm": "dense_cached", "d": 768, "run": 1, "softcap": null, "ce_diff": 4.1e-05, "dh_rel": 0.009238, "det": true, "loss": 11.981541, "fwd_ms": 173.164299, "bwd_ms": 1.095168, "ms": 174.259979, "peak_GiB": 2.588977, "extra_GiB": 1.512095}
+{"arm": "fold_cached", "d": 768, "run": 1, "softcap": null, "ce_diff": 4.1e-05, "dh_rel": 0.009238, "det": true, "loss": 11.981541, "grad_rel": 0.005768, "fwd_ms": 178.853134, "bwd_ms": 16.068064, "ms": 194.941254, "peak_GiB": 2.594715, "extra_GiB": 2.268809}
+{"arm": "fold_liger", "d": 768, "run": 1, "softcap": null, "ce_diff": 3e-06, "dh_rel": 0.011225, "det": true, "loss": 11.981497, "grad_rel": 0.035283, "fwd_ms": 77.094402, "bwd_ms": 16.823296, "ms": 93.87104, "peak_GiB": 1.45801, "extra_GiB": 1.132105}
+{"arm": "gather_cap", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 0.0, "dh_rel": 0.0, "det": true, "loss": 11.980647, "grad_rel": 0.0, "fwd_ms": 169.771057, "bwd_ms": 399.262711, "ms": 569.008728, "peak_GiB": 2.836357, "extra_GiB": 2.510452}
+{"arm": "kas_stream", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 1e-06, "dh_rel": 0.00479, "det": true, "loss": 11.980646, "grad_rel": 0.008605, "fwd_ms": 38.715904, "bwd_ms": 111.510513, "ms": 150.355286, "peak_GiB": 0.788002, "extra_GiB": 0.462097}
+{"arm": "dense_cached", "d": 768, "run": 2, "softcap": null, "fwd_ms": 172.706238, "bwd_ms": 1.093632, "ms": 173.799438, "peak_GiB": 2.551196, "extra_GiB": 1.911021}
+{"arm": "fold_cached", "d": 768, "run": 2, "softcap": null, "fwd_ms": 178.310173, "bwd_ms": 16.192512, "ms": 194.467148, "peak_GiB": 2.594715, "extra_GiB": 2.330028}
+{"arm": "fold_liger", "d": 768, "run": 2, "softcap": null, "fwd_ms": 76.659473, "bwd_ms": 16.645697, "ms": 93.282574, "peak_GiB": 1.45801, "extra_GiB": 1.193324}
+{"arm": "gather_cap", "d": 768, "run": 2, "softcap": 15.0, "fwd_ms": 169.726196, "bwd_ms": 399.359482, "ms": 569.248383, "peak_GiB": 2.836357, "extra_GiB": 2.571671}
+{"arm": "kas_stream", "d": 768, "run": 2, "softcap": 15.0, "fwd_ms": 38.783728, "bwd_ms": 111.718925, "ms": 150.556671, "peak_GiB": 0.788002, "extra_GiB": 0.523315}
+d=4096 reference (softcap None) loss 12.685892
+d=4096 reference (softcap 15.0) loss 12.662181
+{"arm": "dense_cached", "d": 4096, "run": 1, "softcap": null, "ce_diff": 0.000105, "dh_rel": 0.007259, "det": true, "loss": 12.685997, "fwd_ms": 485.609161, "bwd_ms": 5.9392, "ms": 491.542236, "peak_GiB": 9.650745, "extra_GiB": 4.812768}
+{"arm": "fold_cached", "d": 4096, "run": 1, "softcap": null, "ce_diff": 0.000105, "dh_rel": 0.007259, "det": true, "loss": 12.685997, "grad_rel": 0.004298, "fwd_ms": 515.47995, "bwd_ms": 58.384993, "ms": 573.93927, "peak_GiB": 9.73159, "extra_GiB": 8.89459}
+{"arm": "fold_liger", "d": 4096, "run": 1, "softcap": null, "ce_diff": 7.1e-05, "dh_rel": 0.007259, "det": true, "loss": 12.685963, "grad_rel": 0.025123, "fwd_ms": 349.045685, "bwd_ms": 61.782015, "ms": 410.875839, "peak_GiB": 5.294105, "extra_GiB": 4.457105}
+{"arm": "gather_cap", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 0.0, "dh_rel": 0.0, "det": true, "loss": 12.662181, "grad_rel": 0.0, "fwd_ms": 174.254524, "bwd_ms": 414.599136, "ms": 588.859955, "peak_GiB": 3.334703, "extra_GiB": 2.497703}
+{"arm": "kas_stream", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 2.4e-05, "dh_rel": 0.007263, "det": true, "loss": 12.662205, "grad_rel": 0.004047, "fwd_ms": 140.19278, "bwd_ms": 458.93428, "ms": 599.822235, "peak_GiB": 1.689061, "extra_GiB": 0.852061}
+{"arm": "dense_cached", "d": 4096, "run": 2, "softcap": null, "fwd_ms": 487.302521, "bwd_ms": 5.946864, "ms": 493.263748, "peak_GiB": 9.58678, "extra_GiB": 6.938257}
+{"arm": "fold_cached", "d": 4096, "run": 2, "softcap": null, "fwd_ms": 516.255005, "bwd_ms": 58.341295, "ms": 574.911346, "peak_GiB": 9.73159, "extra_GiB": 9.083556}
+{"arm": "fold_liger", "d": 4096, "run": 2, "softcap": null, "fwd_ms": 355.838272, "bwd_ms": 61.500864, "ms": 417.444656, "peak_GiB": 5.294105, "extra_GiB": 4.64607}
+{"arm": "gather_cap", "d": 4096, "run": 2, "softcap": 15.0, "fwd_ms": 174.480095, "bwd_ms": 414.32164, "ms": 588.827759, "peak_GiB": 3.334703, "extra_GiB": 2.686668}
+{"arm": "kas_stream", "d": 4096, "run": 2, "softcap": 15.0, "fwd_ms": 140.398941, "bwd_ms": 458.318344, "ms": 598.694794, "peak_GiB": 1.689061, "extra_GiB": 1.041027}

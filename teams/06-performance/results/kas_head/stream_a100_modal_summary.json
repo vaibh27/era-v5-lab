@@ -1,0 +1,16 @@
+{
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "python": "3.13.3",
+  "repo": "https://github.com/jssunil/era-v5-lab.git",
+  "commit_requested": "2a754c91",
+  "commit": "2a754c91a42008f865b28a8213f911efaccd24a2",
+  "clean_tree": true,
+  "nvidia_smi": "NVIDIA A100 80GB PCIe, 620.70.06, 81920 MiB, 300.00 W",
+  "command": "PYTHONPATH=. python jobs/bench_kas_head.py --widths 768,4096 --runs 2 --profile --arms dense_cached,fold_cached,fold_liger,gather_cap,kas_stream --out /tmp/bench/result.json",
+  "checkout_s": 1.2,
+  "function_call_id": "fc-01M8Q15CW3H2VAAPRRYT4W70HH",
+  "returncode": 0,
+  "bench_s": 157.3
+}
