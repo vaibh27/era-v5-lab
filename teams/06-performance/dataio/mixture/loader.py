@@ -699,21 +699,43 @@ class MixtureLoader:
         if d.get("config_sha256") != self.config_sha256:
             raise ValueError("the saved run's config differs from this loader's: "
                              + ("; ".join(_diff(d.get("config") or {}, self.config)) or "config_sha256 differs"))
-        pos = int(d["position"])
+        pos = d["position"]
+        if type(pos) is not int or pos < 0:
+            raise ValueError("state position must be a nonnegative integer")
+        saved_skip = d.get("skip")
+        if (not isinstance(saved_skip, list)
+                or any(type(n) is not int or n < pos for n in saved_skip)
+                or saved_skip != sorted(set(saved_skip))):
+            raise ValueError(
+                "state skip must be a sorted list of distinct integer batch positions "
+                "greater than or equal to the saved position"
+            )
         before = lambda stages: [dict(s) for s in stages if int(s["from_batch"]) < pos]
         if before(d["stages"]) != before(asdict(s) for s in self.stages):
             raise ValueError(f"stages before position {pos} differ from the saved run's: {d['stages']}")
         p = d.get("plan") or {}
         k = len(self.packs)
-        if p.get("n") != pos or len(p.get("pulled_tokens", [])) != k or len(p.get("placed_tokens", [])) != k:
+        if not isinstance(p, dict):
+            raise ValueError("state plan is malformed: expected a dictionary")
+        if type(p.get("n")) is not int or p["n"] != pos:
             raise ValueError(f"state plan does not match position {pos} and {k} packs")
+        rows, pulled, placed, pool = (p.get("rows"), p.get("pulled_tokens"),
+                                      p.get("placed_tokens"), p.get("pool"))
+        if (type(rows) is not int or rows < 0
+                or not isinstance(pulled, list) or len(pulled) != k
+                or not isinstance(placed, list) or len(placed) != k
+                or any(type(v) is not int or v < 0 for v in pulled + placed)
+                or not isinstance(pool, list)
+                or any(not isinstance(w, list) or len(w) != 4
+                       or any(type(v) is not int or v < 0 for v in w)
+                       for w in pool)):
+            raise ValueError("state plan is malformed: integer fields must be nonnegative ints")
         try:
             pools = {g: [] for g in range(-1, len(self.always_on))}
-            for i, x, m, a in p["pool"]:
-                doc, off, _ = self._locate(int(i), int(x))
-                pools[self._group[int(i)]].append(Window(int(i), int(x), int(m), doc, off, int(a)))
-            plan = Plan(pos, int(p["rows"]), [int(v) for v in p["pulled_tokens"]],
-                        [int(v) for v in p["placed_tokens"]], pools)
+            for i, x, m, a in pool:
+                doc, off, _ = self._locate(i, x)
+                pools[self._group[i]].append(Window(i, x, m, doc, off, a))
+            plan = Plan(pos, rows, list(pulled), list(placed), pools)
         except (KeyError, TypeError, ValueError, IndexError) as e:
             raise ValueError(f"state plan is malformed: {e!r}") from None
         saved, mine = d.get("next_layouts"), self._next_layouts(plan)

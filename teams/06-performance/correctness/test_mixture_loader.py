@@ -434,6 +434,80 @@ def test_state_random_access_peek_skip_and_refusals(corpus):
         ml.MixtureLoader(corpus.config(lanes=dict(LANES, code=0.5))).load_state_dict(st)
 
 
+@pytest.mark.parametrize("bad_skip", [
+    [-1],                     # negative batch ID
+    [0],                      # consumed batch (saved position is 3)
+    [3, 3],                   # duplicate future skip
+    [4, 3],                   # unsorted future skips
+    ["3"],                    # string silently coerced to int before this fix
+    [True],                   # bool is an int subclass; must not be accepted
+    [3.0],                    # float silently coerced to int before this fix
+    None,                     # malformed skip state
+])
+def test_resume_rejects_corrupt_skip_ledger(corpus, bad_skip):
+    """Do not normalize a corrupt checkpoint ledger into a different data stream."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st["skip"] = bad_skip
+    with pytest.raises(ValueError, match="state skip"):
+        ml.MixtureLoader(cfg).load_state_dict(st)
+
+
+def test_resume_preserves_valid_future_skip_ledger(corpus):
+    """A well-formed future skip survives a checkpoint round trip."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st["skip"] = [3, 4]
+    resumed = ml.MixtureLoader(cfg)
+    resumed.load_state_dict(st)
+    assert resumed.skip == [3, 4]
+    assert resumed.next_batch_id()["position"] == 5
+
+
+
+@pytest.mark.parametrize("bad_position", ["3", True, 3.7, -1, None])
+def test_resume_rejects_invalid_position(corpus, bad_position):
+    """Saved global position must be an actual nonnegative integer."""
+    st = _state_at(corpus.config(), 3)
+    st["position"] = bad_position
+    with pytest.raises(ValueError, match="state position"):
+        ml.MixtureLoader(corpus.config()).load_state_dict(st)
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("n", "3"), ("n", True), ("n", 3.7), ("n", -1),
+    ("rows", "10"), ("rows", True), ("rows", 3.7), ("rows", -1),
+    ("pulled_tokens", "3"), ("pulled_tokens", True),
+    ("pulled_tokens", 3.7), ("pulled_tokens", -1),
+    ("placed_tokens", "3"), ("placed_tokens", True),
+    ("placed_tokens", 3.7), ("placed_tokens", -1),
+])
+def test_resume_rejects_invalid_plan_integer(corpus, field, bad):
+    """Do not coerce saved plan counters, booleans, floats, or negative values."""
+    st = _state_at(corpus.config(), 3)
+    if field in ("pulled_tokens", "placed_tokens"):
+        st["plan"][field][0] = bad
+    else:
+        st["plan"][field] = bad
+    with pytest.raises(ValueError, match="state plan"):
+        ml.MixtureLoader(corpus.config()).load_state_dict(st)
+
+
+@pytest.mark.parametrize("bad", ["3", True, 3.7, -1])
+@pytest.mark.parametrize("index", range(4))
+def test_resume_rejects_invalid_plan_pool_integer(corpus, bad, index):
+    """A forged pool record must not be silently converted."""
+    st = _state_at(corpus.config(), 3)
+    # Valid snapshots may have an empty pool. Insert a malformed record to
+    # exercise validation before _locate() is allowed to read any shard.
+    if not st["plan"]["pool"]:
+        st["plan"]["pool"] = [[0, 0, 1, 0]]
+    st["plan"]["pool"][0][index] = bad
+    with pytest.raises(ValueError, match="state plan"):
+        ml.MixtureLoader(corpus.config()).load_state_dict(st)
+
+
+
 def test_stages_change_shape_and_resume(corpus):
     one = ml.MixtureLoader(corpus.config())
     stages = [{"from_batch": 0, "seq_len": 64, "rows": 8}, {"from_batch": 5, "seq_len": 128, "rows": 2}]
