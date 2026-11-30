@@ -32,7 +32,7 @@ REPO = "https://github.com/vaibh27/era-v5-lab.git"
 DEFAULT_COMMIT = "626d078e"
 SPARSE = ["teams/06-performance", "teams/04-ke2"]
 
-image = (modal.Image.debian_slim(python_version="3.13").apt_install("git")
+image = (modal.Image.debian_slim(python_version="3.13").apt_install("git", "build-essential")   # gcc: torch.compile / Triton
          .pip_install("torch==2.14.1", "numpy", "pyyaml", "packaging")
          .env({"PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"}))
 app = modal.App("g6-kas-head-bench", image=image)   # packaging: kernels/triton_cce.py imports it
