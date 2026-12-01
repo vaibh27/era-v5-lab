@@ -20,14 +20,25 @@ and so as the #765 contract, under the same vocabulary-dropout mask.
   S1 after steps    two SGD steps on KASHead and the folded head from the same parameters, loss and mask: after
                     each, parameters and logits (eval and train) agree in float64, and the folded logits moved with
                     the step, so the fold keeps nothing between steps
+  M1 shared fold    inside head.shared_fold(): the main-head and MTP-head forwards vs two separate folds of the same
+                    mask, eval and train                                            float64 1e-10, float32 1e-5 of row max
+  M2 gradients      CE(main) + 0.3 CE(MTP) through the shared fold vs two separate folds, and vs Team 6's KASHead
+                    called twice with the same mask: the five parameter gradients and both dL/dh      float64 1e-10, float32 1e-5
+  M3 mask draws     one torch.rand for the two forwards inside the block (two outside); none in eval
+  M4 fold builds    one fold_kas_head call for the two forwards inside the block (two outside)
+  M5 guards         a different keep inside the block raises; a train/eval change inside raises; blocks do not nest;
+                    state_dict keys and tensors are the same before, inside and after the block
+  M6 fused loss     Team 6's fused CE on the shared (weight, bias) for main and MTP vs KASHead's two losses, float32,
+                    at the fused-CE tolerances; one mask draw
   C1 fused loss     Team 6's fused CE (models/linear_ce.py, linear_cross_entropy_fused, 4 chunks) on the fold vs
                     cross-entropy of KASHead's logits: loss and gradients, float32, at the tolerances of Team 6's own
                     correctness/test_ce.py fused pair (1e-5 loss, 1e-4 gradients); 256 tokens, some targets ignored
   C2 mask draws     per forward: the fold with the fused CE draws 1 mask; KASHead under 4-chunk chunked CE draws 4
   T  all ids        with --table: Team 4's p1536 table, d = 256, seeded random parameters, the A4 rule (every id
                     divisible by 5 dropped) on all 131,072 ids: T1 logits and T2 gradients vs KASHead (the float32
-                    rows against KASHead's float64 result, with KASHead's own float32 error beside them); T3 logits
-                    vs the README equations [derived]; T4 the fused loss as in C1
+                    rows against KASHead's float64 result, with KASHead's own float32 error beside them; T2 float32
+                    at 1e-4, the sum over all ids being environment dependent); T3 logits vs the README equations
+                    [derived]; T4 the fused loss as in C1
   I  information    values gathered per forward (fold: sum(L) x d; KASHead: sum(L) x N) and W_fold's size
 
 Usage, from the repository root:
@@ -55,6 +66,11 @@ REPO = HERE.parents[3]
 T6 = "teams/06-performance/models/kas_v2.py"
 LINEAR_CE = "teams/06-performance/models/linear_ce.py"
 GRAD_TOL = {"float64": 1e-10, "float32": 1e-5}
+# T2, gradients summed over all 131,072 ids in float32, depends on the environment's summation order: 2.9e-6 on torch
+# 2.14.1 (the committed records), 1.3e-5 on torch 2.6.0, over 1e-5 on torch 2.9.1 as well (TSAI, #1130). The all-ids
+# float32 rows therefore use Team 6's fused-CE gradient tolerance (1e-4, correctness/test_ce.py), the fp32 class of
+# TSAI's head-speed task; the fixture rows keep 1e-5. KASHead's own float32 error is recorded beside T2 for scale.
+GRAD_TOL_ALL_IDS = {"float64": 1e-10, "float32": 1e-4}
 CE_TOL = {
     "loss": 1e-5,
     "gradients": 1e-4,
@@ -88,6 +104,10 @@ REFERENCES = (
     (
         "S",
         "Team 6's KASHead after the same SGD steps from the same parameters, loss and mask",
+    ),
+    (
+        "M",
+        "the folded head with two separate folds of the same mask (one per head call), and Team 6's KASHead called twice",
     ),
     ("I", "information"),
 )
@@ -231,6 +251,140 @@ def grads(head, h) -> dict:
 
 def compare_grads(a: dict, ref: dict) -> dict:
     return {n: CHECK.rel_tensor_max(a[n], ref[n]) for n in ref}
+
+
+class CountFolds:
+    """Counts fold_kas_head calls (the folded class looks the function up in its module at call time)."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def __enter__(self):
+        self.real = FOLD.fold_kas_head
+
+        def counting(head, keep=None):
+            self.calls += 1
+            return self.real(head, keep)
+
+        FOLD.fold_kas_head = counting
+        return self
+
+    def __exit__(self, *exc):
+        FOLD.fold_kas_head = self.real
+
+
+MTP_WEIGHT = 0.3  # Team 6's v4_kas.py: loss = CE(main) + 0.3 CE(MTP), the same head for both
+
+
+def shared_fold_vs_separate(ctx, dtype, keep, h_main, h_mtp, y_main, y_mtp):
+    """M1 to M4: the two head calls of one step through one shared fold vs two separate folds and vs KASHead.
+
+    Returns logits of both paths, gradients of all three paths, mask draws and fold builds."""
+    head, folded = make_pair(ctx, dtype)
+    out = {}
+    for mode in ("eval", "train"):
+        train = mode == "train"
+        head.train(train)
+        folded.train(train)
+        hs = {k: h.to(device=ctx.dev, dtype=dtype).clone().requires_grad_(True) for k, h in
+              (("sep_main", h_main), ("sep_mtp", h_mtp), ("shr_main", h_main), ("shr_mtp", h_mtp),
+               ("ref_main", h_main), ("ref_mtp", h_mtp))}
+        with CHECK.FixedKeep(keep) as sep, CountFolds() as sep_builds:
+            a1, a2 = folded(hs["sep_main"]), folded(hs["sep_mtp"])
+        with CHECK.FixedKeep(keep) as shr, CountFolds() as shr_builds, folded.shared_fold():
+            b1, b2 = folded(hs["shr_main"]), folded(hs["shr_mtp"])
+        with CHECK.FixedKeep(keep):
+            r1 = head(hs["ref_main"])
+        with CHECK.FixedKeep(keep):
+            r2 = head(hs["ref_mtp"])
+        res = {
+            "logits_main": (as_np(a1), as_np(b1)),
+            "logits_mtp": (as_np(a2), as_np(b2)),
+            "draws": {"separate": [list(c) for c in sep.calls], "shared": [list(c) for c in shr.calls]},
+            "builds": {"separate": sep_builds.calls, "shared": shr_builds.calls},
+        }
+        if train:
+            def step_loss(l1, l2):
+                return F.cross_entropy(l1, y_main.to(ctx.dev)) + MTP_WEIGHT * F.cross_entropy(l2, y_mtp.to(ctx.dev))
+
+            folded.zero_grad()
+            step_loss(a1, a2).backward()
+            g_sep = grads(folded, hs["sep_main"])
+            g_sep["h_mtp"] = as_np(hs["sep_mtp"].grad)
+            folded.zero_grad()
+            step_loss(b1, b2).backward()
+            g_shr = grads(folded, hs["shr_main"])
+            g_shr["h_mtp"] = as_np(hs["shr_mtp"].grad)
+            head.zero_grad()
+            step_loss(r1, r2).backward()
+            g_ref = grads(head, hs["ref_main"])
+            g_ref["h_mtp"] = as_np(hs["ref_mtp"].grad)
+            res["grads_shared_vs_separate"] = compare_grads(g_shr, g_sep)
+            res["grads_shared_vs_kashead"] = compare_grads(g_shr, g_ref)
+        out[mode] = res
+    return out
+
+
+def shared_fold_guards(ctx, keep) -> dict:
+    """M5: the shared fold refuses a different mask, a mode change and nesting, and leaves the state_dict alone."""
+    _, folded = make_pair(ctx, torch.float64)
+    folded.train()
+    h = torch.from_numpy(ctx.z["h"]).to(ctx.dev)
+    keep_t = torch.from_numpy(np.asarray(keep)).to(ctx.dev)
+    before = {k: v.clone() for k, v in folded.state_dict().items()}
+    out = {}
+
+    def raises(fn):
+        try:
+            fn()
+        except RuntimeError:
+            return True
+        return False
+
+    with folded.shared_fold(keep_t):
+        inside = folded.state_dict()
+        out["state_dict_same_inside"] = list(inside) == list(before) and all(
+            torch.equal(inside[k], before[k]) for k in before
+        )
+        out["same_keep_inside_ok"] = not raises(lambda: folded(h, keep=keep_t))
+        out["different_keep_inside_raises"] = raises(lambda: folded(h, keep=torch.roll(keep_t, 1)))
+        out["nesting_raises"] = raises(lambda: folded.shared_fold().__enter__())
+        folded.eval()
+        out["mode_change_inside_raises"] = raises(lambda: folded(h))
+        folded.train()
+    out["shared_state_removed_after"] = "_shared_fold" not in folded.__dict__
+    after = folded.state_dict()
+    out["state_dict_same_after"] = list(after) == list(before) and all(
+        torch.equal(after[k], before[k]) for k in before
+    )
+    out["pass"] = all(v for k, v in out.items() if k != "pass")
+    return out
+
+
+def shared_fused_vs_kashead(lce, head, folded, h_main, h_mtp, y_main, y_mtp, keep, chunks):
+    """M6: Team 6's fused CE for main and MTP on one shared (weight, bias) vs KASHead's two losses; mask draws."""
+    h1, h2 = (h.detach().clone().requires_grad_(True) for h in (h_main, h_mtp))
+    h3, h4 = (h.detach().clone().requires_grad_(True) for h in (h_main, h_mtp))
+    with CHECK.FixedKeep(keep):
+        l1 = F.cross_entropy(head(h1), y_main, ignore_index=-100)
+    with CHECK.FixedKeep(keep):
+        l2 = F.cross_entropy(head(h2), y_mtp, ignore_index=-100)
+    loss_ref = l1 + MTP_WEIGHT * l2
+    with CHECK.FixedKeep(keep) as drawn, CountFolds() as builds, folded.shared_fold() as (weight, bias):
+        loss = lce.linear_cross_entropy_fused(h3, weight, y_main, bias=bias, chunks=chunks, ignore_index=-100)
+        loss = loss + MTP_WEIGHT * lce.linear_cross_entropy_fused(
+            h4, weight, y_mtp, bias=bias, chunks=chunks, ignore_index=-100
+        )
+    head.zero_grad()
+    folded.zero_grad()
+    loss_ref.backward()
+    loss.backward()
+    g_ref = grads(head, h1)
+    g_ref["h_mtp"] = as_np(h2.grad)
+    g = grads(folded, h3)
+    g["h_mtp"] = as_np(h4.grad)
+    rel_loss = abs(float(loss.detach()) - float(loss_ref.detach())) / abs(float(loss_ref.detach()))
+    return rel_loss, compare_grads(g, g_ref), len(drawn.calls), builds.calls
 
 
 def fused_vs_kashead(lce, head, folded, h0, y, keep, chunks):
@@ -523,6 +677,46 @@ def run(
         "pass": moved > 1e3 * tol64,
     }
 
+    # M one fold per step, shared by the main head and the MTP head (TSAI, 30 Nov: fold once, reuse for every depth)
+    h_main_t = torch.from_numpy(z["h"])
+    h_mtp_t = torch.from_numpy(np.roll(z["h"], 1, axis=0) * 0.5 + 0.1)
+    y_mtp = (targets + 5) % V
+    for dtype, tag in dtypes:
+        m = shared_fold_vs_separate(ctx, dtype, keep_d, h_main_t, h_mtp_t, targets, y_mtp)
+        for mode in ("eval", "train"):
+            for which in ("main", "mtp"):
+                a, b = m[mode][f"logits_{which}"]
+                if tag == "float64":
+                    record(f"M1_shared_fold_{which}_{mode}_float64_abs", float(np.abs(b - a).max()), tol64)
+                else:
+                    record(f"M1_shared_fold_{which}_{mode}_float32_rel_to_row_max", CHECK.rel_row_max(b, a), tol32)
+            if tag == "float64":
+                V1 = [[V, 1]]
+                C[f"M3_mask_draws_{mode}"] = {
+                    "value": m[mode]["draws"],
+                    "limit": {"separate": V1 * 2, "shared": V1} if mode == "train" else {"separate": [], "shared": []},
+                    "pass": m[mode]["draws"] == ({"separate": V1 * 2, "shared": V1} if mode == "train"
+                                                 else {"separate": [], "shared": []}),
+                }
+                C[f"M4_fold_builds_{mode}"] = {
+                    "value": m[mode]["builds"],
+                    "limit": {"separate": 2, "shared": 1},
+                    "pass": m[mode]["builds"] == {"separate": 2, "shared": 1},
+                }
+        for against in ("separate", "kashead"):
+            worst = m["train"][f"grads_shared_vs_{against}"]
+            C[f"M2_gradients_shared_vs_{against}_{tag}"] = {
+                "value": worst,
+                "limit": GRAD_TOL[tag],
+                "pass": max(worst.values()) <= GRAD_TOL[tag],
+            }
+    guards = shared_fold_guards(ctx, keep_d)
+    C["M5_shared_fold_guards"] = {
+        "value": guards,
+        "limit": "different keep, mode change and nesting raise; state_dict unchanged before, inside and after",
+        "pass": guards["pass"],
+    }
+
     # C the fused loss on the fold vs cross-entropy of KASHead's logits (float32, as Team 6's fused CE accumulates)
     g = torch.Generator().manual_seed(1)
     h0 = torch.randn(CE_TOKENS, z["h"].shape[1], generator=g).to(dev)
@@ -548,6 +742,25 @@ def run(
         },
         "limit": {"fold_with_fused_ce": 1},
         "pass": fold_draws == 1,
+    }
+
+    # M6 the fused loss on one shared fold for main and MTP vs KASHead's two losses
+    h_mtp0 = torch.randn(CE_TOKENS, z["h"].shape[1], generator=g).to(dev)
+    y2 = torch.randint(0, V, (CE_TOKENS,), generator=g)
+    y2[::23] = -100
+    head, folded = make_pair(ctx, torch.float32)
+    head.train()
+    folded.train()
+    rel_loss, worst, m6_draws, m6_builds = shared_fused_vs_kashead(
+        lce, head, folded, h0, h_mtp0, y.to(dev), y2.to(dev), keep_d, CE_CHUNKS
+    )
+    record("M6_shared_fused_ce_loss_rel", rel_loss, CE_TOL["loss"])
+    record("M6_shared_fused_ce_gradients_rel_to_tensor_max", max(worst.values()), CE_TOL["gradients"])
+    C["M6_shared_fused_ce_gradients_rel_to_tensor_max"]["detail"] = worst
+    C["M6_shared_fused_ce_draws_and_builds"] = {
+        "value": {"mask_draws": m6_draws, "fold_builds": m6_builds},
+        "limit": {"mask_draws": 1, "fold_builds": 1},
+        "pass": m6_draws == 1 and m6_builds == 1,
     }
 
     # T all 131,072 ids of Team 4's p1536 table
@@ -606,8 +819,8 @@ def run(
                 }
             C[f"T2_gradients_all_ids_{tag}"] = {
                 "value": worst,
-                "limit": GRAD_TOL[tag],
-                "pass": max(worst.values()) <= GRAD_TOL[tag],
+                "limit": GRAD_TOL_ALL_IDS[tag],
+                "pass": max(worst.values()) <= GRAD_TOL_ALL_IDS[tag],
             }
             del head, folded, out_head, out_fold
         # T3 the README equations, float64, in blocks of 4,096 ids

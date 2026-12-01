@@ -1,0 +1,181 @@
+{
+ "what": "fold_liger with Team 6's vendored Liger as is vs with its weight gradient accumulated in fp32 (exactness only)",
+ "patch": {
+  "file": "teams/06-performance/kernels/triton_liger.py",
+  "allocation": [
+   "grad_weight = torch.zeros_like(weight) if weight.requires_grad else None",
+   "grad_weight = torch.zeros_like(weight, dtype=torch.float32) if weight.requires_grad else None"
+  ],
+  "accumulation": [
+   "            torch.addmm(\n                input=grad_weight,\n                mat1=logits_chunk.t().to(_input_chunk.dtype),\n                mat2=_input_chunk,\n                out=grad_weight,\n                alpha=1.0,\n                beta=1.0,\n            )",
+   "            torch.addmm(\n                input=grad_weight,\n                mat1=logits_chunk.t().to(_input_chunk.dtype),\n                mat2=_input_chunk,\n                out_dtype=torch.float32,\n                out=grad_weight,\n                alpha=1.0,\n                beta=1.0,\n            )"
+  ]
+ },
+ "lab_commit": "b9419514",
+ "liger_py_sha256_lf": "7bff319450dc8b59627ea74834c76f96764a6d9d1553d70662b56fded43740a3",
+ "shape": {
+  "V": 131072,
+  "d": [
+   768,
+   4096
+  ],
+  "N": 8192
+ },
+ "parameters": "KASHead init scales (the referee's --init-scale)",
+ "gate": {
+  "loss_abs": 0.0001,
+  "grad_rel": 0.03
+ },
+ "torch": "2.14.1+cu130",
+ "rows": [
+  {
+   "arm": "fold_liger",
+   "d": 768,
+   "softcap": null,
+   "autocast_bf16": false,
+   "class": "bf16",
+   "math": "bf16 inputs cast by the arm, fp32 accumulation",
+   "loss": 11.955301284790039,
+   "loss_abs_vs_fp64": 3.328607229846625e-06,
+   "loss_rel_vs_fp64": 2.7842094680854426e-07,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.02021855961492124,
+    "beta": 0.039532560922496594,
+    "unigram": 0.0013255885951647805,
+    "tok_u": 0.0031915179106004037,
+    "tok_c": 0.0022381789798169294,
+    "h": 0.006499793734772654
+   },
+   "grad_rel_max": 0.039532560922496594,
+   "grads_compared": "five head parameters and dL/dh",
+   "tsai_gate_pass": false,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "determinism_detail": {
+    "default_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    },
+    "deterministic_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    }
+   },
+   "counts_in_table": false
+  },
+  {
+   "arm": "fold_liger_fp32_grad",
+   "d": 768,
+   "softcap": null,
+   "autocast_bf16": false,
+   "class": "bf16",
+   "math": "bf16 inputs cast by the arm, fp32 accumulation",
+   "loss": 11.955301284790039,
+   "loss_abs_vs_fp64": 3.328607229846625e-06,
+   "loss_rel_vs_fp64": 2.7842094680854426e-07,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.007242624185115903,
+    "beta": 0.017280775257707846,
+    "unigram": 0.0013255885951647805,
+    "tok_u": 0.0025757733219138874,
+    "tok_c": 0.0020156337063004883,
+    "h": 0.006499793734772654
+   },
+   "grad_rel_max": 0.017280775257707846,
+   "grads_compared": "five head parameters and dL/dh",
+   "tsai_gate_pass": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "determinism_detail": {
+    "default_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    },
+    "deterministic_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    }
+   },
+   "counts_in_table": true
+  },
+  {
+   "arm": "fold_liger",
+   "d": 4096,
+   "softcap": null,
+   "autocast_bf16": false,
+   "class": "bf16",
+   "math": "bf16 inputs cast by the arm, fp32 accumulation",
+   "loss": 12.712539672851562,
+   "loss_abs_vs_fp64": 2.672608646214769e-05,
+   "loss_rel_vs_fp64": 2.1023360369138618e-06,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.019809144040443257,
+    "beta": 0.03206980886240525,
+    "unigram": 0.0009815836010245405,
+    "tok_u": 0.0024206180257200258,
+    "tok_c": 0.00246978409572807,
+    "h": 0.008580671658228853
+   },
+   "grad_rel_max": 0.03206980886240525,
+   "grads_compared": "five head parameters and dL/dh",
+   "tsai_gate_pass": false,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "determinism_detail": {
+    "default_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    },
+    "deterministic_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    }
+   },
+   "counts_in_table": false
+  },
+  {
+   "arm": "fold_liger_fp32_grad",
+   "d": 4096,
+   "softcap": null,
+   "autocast_bf16": false,
+   "class": "bf16",
+   "math": "bf16 inputs cast by the arm, fp32 accumulation",
+   "loss": 12.712539672851562,
+   "loss_abs_vs_fp64": 2.672608646214769e-05,
+   "loss_rel_vs_fp64": 2.1023360369138618e-06,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.005210028645427776,
+    "beta": 0.010372477524720966,
+    "unigram": 0.0009815836010245405,
+    "tok_u": 0.0021177316376297544,
+    "tok_c": 0.0019110053520971873,
+    "h": 0.008580671658228853
+   },
+   "grad_rel_max": 0.010372477524720966,
+   "grads_compared": "five head parameters and dL/dh",
+   "tsai_gate_pass": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "determinism_detail": {
+    "default_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    },
+    "deterministic_algorithms": {
+     "bit_equal": true,
+     "tensors_that_differ": [],
+     "nondeterministic_ops_torch_flagged": []
+    }
+   },
+   "counts_in_table": true
+  }
+ ],
+ "seconds": 22.2
+}

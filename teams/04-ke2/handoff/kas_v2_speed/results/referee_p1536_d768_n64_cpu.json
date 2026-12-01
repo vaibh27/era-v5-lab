@@ -1,0 +1,280 @@
+{
+ "what": "KAS v2 head candidates: bit-equal twice (default and deterministic algorithms) and loss/gradients vs KASHead float64",
+ "provenance": {
+  "lab_commit": "39c01e53",
+  "team6_kas_v2_py_sha256_lf": "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7",
+  "team6_kas_v2_py_pinned_sha256": "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7",
+  "team6_linear_ce_py_sha256_lf": "f72957719143e1f522ac88ac7e41de8c1a8ee0ebcef1ec7de6a121c17fbcbb48",
+  "kas_fold_py_sha256_lf": "a4144a5b0353d6155dd0522935a6613edf7a092e06689ee6adbbefe36d852cf4",
+  "fold_variants_py_sha256_lf": "1812dbc94684050050d2f0a2c45847ceaeef48adc0b41144c6671062a8fdbc20",
+  "fixture_npz_sha256": "1d77a48ed3fc1e2609dcb9eb91a2036f9ca773613f7a4b4be45d4c198b7cd50f",
+  "command": "python -I teams/04-ke2/handoff/kas_v2_speed/check_determinism.py --device cpu --table --d 768 --n 64 --threads 6"
+ },
+ "environment": {
+  "python": "3.10.16",
+  "torch": "2.6.0",
+  "numpy": "1.26.4",
+  "device": "cpu",
+  "cpu_threads": 6,
+  "gpu": null
+ },
+ "shape": {
+  "V": 131072,
+  "d": 768,
+  "N": 64
+ },
+ "parameters": "stress scale (check_fold.py T values)",
+ "mask": "derived_keep: every id divisible by 5 dropped (training mode)",
+ "reference": "Team 6's KASHead (teams/06-performance/models/kas_v2.py) in float64, same parameters and mask",
+ "reference_loss": 13.080062048259439,
+ "tolerances": {
+  "fp32": {
+   "loss_abs": 1e-05,
+   "grad_rel": 0.0001
+  },
+  "bf16": {
+   "loss_abs": 0.0001,
+   "grad_rel": 0.03
+  }
+ },
+ "candidates": {
+  "kashead_fp32": {
+   "tolerance_class": "fp32",
+   "ms_fwd_bwd": "Team 6 (not measured here)",
+   "bit_equal_twice": {
+    "default_algorithms": false,
+    "deterministic_algorithms": true
+   },
+   "determinism_detail": {
+    "default_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": false,
+     "bit_equal": false,
+     "tensors_that_differ_max_abs": {
+      "beta": 1.341104507446289e-07
+     }
+    },
+    "deterministic_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    }
+   },
+   "loss_abs_vs_fp64_kashead": 1.0893971342795794e-06,
+   "loss_rel_vs_fp64_kashead": 8.328684758988167e-08,
+   "grad_rel_vs_fp64_kashead": {
+    "W_out": 1.968456839206077e-06,
+    "beta": 2.2675397842435336e-06,
+    "unigram": 1.3342709175958813e-07,
+    "tok_u": 9.105773624291175e-07,
+    "tok_c": 6.801072029090977e-06,
+    "h": 7.5424908737082996e-06
+   },
+   "grad_rel_max": 7.5424908737082996e-06,
+   "limit": {
+    "loss_abs": 1e-05,
+    "grad_rel": 0.0001
+   },
+   "pass": true,
+   "deterministic": true
+  },
+  "fold_fp32": {
+   "tolerance_class": "fp32",
+   "ms_fwd_bwd": "Team 6 (not measured here)",
+   "bit_equal_twice": {
+    "default_algorithms": true,
+    "deterministic_algorithms": true
+   },
+   "determinism_detail": {
+    "default_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    },
+    "deterministic_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    }
+   },
+   "loss_abs_vs_fp64_kashead": 1.0893971342795794e-06,
+   "loss_rel_vs_fp64_kashead": 8.328684758988167e-08,
+   "grad_rel_vs_fp64_kashead": {
+    "W_out": 2.2227892034955334e-06,
+    "beta": 1.4482101147303324e-07,
+    "unigram": 1.3342709175958813e-07,
+    "tok_u": 1.0344262966590199e-06,
+    "tok_c": 8.664655164659533e-06,
+    "h": 1.823461141047934e-05
+   },
+   "grad_rel_max": 1.823461141047934e-05,
+   "limit": {
+    "loss_abs": 1e-05,
+    "grad_rel": 0.0001
+   },
+   "pass": true,
+   "deterministic": true
+  },
+  "fold_fused_ce_fp32": {
+   "tolerance_class": "fp32",
+   "ms_fwd_bwd": "Team 6 (not measured here)",
+   "bit_equal_twice": {
+    "default_algorithms": true,
+    "deterministic_algorithms": true
+   },
+   "determinism_detail": {
+    "default_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    },
+    "deterministic_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    }
+   },
+   "loss_abs_vs_fp64_kashead": 1.357228178733294e-07,
+   "loss_rel_vs_fp64_kashead": 1.0376313000089324e-08,
+   "grad_rel_vs_fp64_kashead": {
+    "W_out": 2.4334270925412044e-06,
+    "beta": 1.808971287740029e-07,
+    "unigram": 1.3342709175958813e-07,
+    "tok_u": 1.1538773085070807e-06,
+    "tok_c": 8.511871390503879e-06,
+    "h": 1.8165995773864437e-05
+   },
+   "grad_rel_max": 1.8165995773864437e-05,
+   "limit": {
+    "loss_abs": 1e-05,
+    "grad_rel": 0.0001
+   },
+   "pass": true,
+   "deterministic": true
+  },
+  "fold_bf16_inputs_fp32_acc": {
+   "tolerance_class": "bf16",
+   "ms_fwd_bwd": "Team 6 (not measured here)",
+   "bit_equal_twice": {
+    "default_algorithms": true,
+    "deterministic_algorithms": true
+   },
+   "determinism_detail": {
+    "default_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    },
+    "deterministic_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    }
+   },
+   "loss_abs_vs_fp64_kashead": 0.0004547669261079079,
+   "loss_rel_vs_fp64_kashead": 3.476794868633086e-05,
+   "grad_rel_vs_fp64_kashead": {
+    "W_out": 0.001602353877495969,
+    "beta": 0.0009155271298763526,
+    "unigram": 7.701515648898635e-05,
+    "tok_u": 0.001786495591406003,
+    "tok_c": 0.001718630328113105,
+    "h": 0.004295145880426263
+   },
+   "grad_rel_max": 0.004295145880426263,
+   "limit": {
+    "loss_abs": 0.0001,
+    "grad_rel": 0.03
+   },
+   "pass": false,
+   "deterministic": true
+  },
+  "fold_chunked_over_V": {
+   "tolerance_class": "fp32",
+   "ms_fwd_bwd": "Team 6 (not measured here)",
+   "bit_equal_twice": {
+    "default_algorithms": true,
+    "deterministic_algorithms": true
+   },
+   "determinism_detail": {
+    "default_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    },
+    "deterministic_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    }
+   },
+   "loss_abs_vs_fp64_kashead": 8.179514985329206e-07,
+   "loss_rel_vs_fp64_kashead": 6.253422158970303e-08,
+   "grad_rel_vs_fp64_kashead": {
+    "W_out": 7.802716493851586e-07,
+    "beta": 1.4482101147303324e-07,
+    "unigram": 1.3342709175958813e-07,
+    "tok_u": 9.747007907349896e-07,
+    "tok_c": 1.1811039007068187e-06,
+    "h": 3.7462589979013013e-06
+   },
+   "grad_rel_max": 3.7462589979013013e-06,
+   "limit": {
+    "loss_abs": 1e-05,
+    "grad_rel": 0.0001
+   },
+   "pass": true,
+   "deterministic": true
+  },
+  "kernel_numerics_bf16_fp32_acc": {
+   "tolerance_class": "bf16",
+   "ms_fwd_bwd": "Team 6 (not measured here)",
+   "bit_equal_twice": {
+    "default_algorithms": true,
+    "deterministic_algorithms": true
+   },
+   "determinism_detail": {
+    "default_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    },
+    "deterministic_algorithms": {
+     "loss_bits_equal": true,
+     "gradients_bit_equal": true,
+     "bit_equal": true,
+     "tensors_that_differ_max_abs": {}
+    }
+   },
+   "loss_abs_vs_fp64_kashead": 0.00043092506819775167,
+   "loss_rel_vs_fp64_kashead": 3.294518532158605e-05,
+   "grad_rel_vs_fp64_kashead": {
+    "W_out": 0.0025115563402481073,
+    "beta": 0.0009617081812518738,
+    "unigram": 6.159078801533896e-05,
+    "tok_u": 0.003213629775131747,
+    "tok_c": 0.003519889854823019,
+    "h": 0.0033274295347998197
+   },
+   "grad_rel_max": 0.003519889854823019,
+   "limit": {
+    "loss_abs": 0.0001,
+    "grad_rel": 0.03
+   },
+   "pass": false,
+   "deterministic": true
+  }
+ },
+ "pass": false,
+ "seconds": 11.1
+}

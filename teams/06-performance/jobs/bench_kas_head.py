@@ -8,6 +8,9 @@ numbers from another GPU.
 Arms (lab code, unchanged):
   gather        today's KASHead (models/kas_v2.py) + GPT's checkpointed chunked CE (models/gpt.py _chunked_ce)
   fold_cached   Team 4's fold (#1069/#1070, kas_fold.fold_kas_head) + Team 6's cached-gradient CE (models/linear_ce.py)
+  fold_chunked  Team 4's chunked_fold_ce (#1130, kas_v2_speed/fold_variants.py): the vocabulary folded --fold-chunk rows
+                at a time into a running logsumexp, each chunk rebuilt in the backward, so no full [V, d] W_fold and no
+                [N, V] logits are held at once; fp32 throughout (autocast off), uncapped like fold_cached
   fold_liger    the fold + the vendored official Liger fused linear CE (kernels/triton_liger.py)
   fold_cce      the fold + the vendored official Apple Cut Cross-Entropy (kernels/triton_cce.py)
   dense_cached  a dense [V, d] head with the cached-gradient CE (the floor); its weight is the fold of the same head,
@@ -17,7 +20,8 @@ Arms (lab code, unchanged):
   kas_v10, ...  a fused KAS head + softcapped CE (kernels/kas_head/<version>.py), registered only when that package
                 exists
   fold_mtp3_shared   main head + 3 MTP heads (V4: one output head for NTP and every MTP depth): the fold built ONCE
-                     per forward and reused by the 4 cached-gradient CE calls (mtp_table_share=Y, K3)
+                     per forward through Team 4's FoldedKASHead.shared_fold() (#1130, the production API) and reused
+                     by the 4 cached-gradient CE calls (mtp_table_share=Y, K3)
   fold_mtp3_perhead  the same 4 CE calls, the fold built once per call (4 builds; mtp_table_share=N)
   dense_mtp3         the dense head with the same 4 CE calls: the floor for the two MTP arms
   kas_v10_mtp3_shared   the fused kernel (kernels/kas_head/v10.py kas_head_ce_multi) on the same 4 (h, y): ONE
@@ -52,9 +56,11 @@ Vocabulary dropout is off (tok_dropout = 0) so every arm sees the same logits; c
 from __future__ import annotations
 
 import argparse
+import copy
 import gc
 import json
 import traceback
+from contextlib import contextmanager
 import os
 import platform
 import subprocess
@@ -69,14 +75,16 @@ import torch.utils.checkpoint
 HERE = Path(__file__).resolve()
 PERF = HERE.parents[1]                   # teams/06-performance
 TEAMS = HERE.parents[2]
-for p in (PERF, TEAMS / "04-ke2/handoff/kas_v2_fold"):
+for p in (PERF, TEAMS / "04-ke2/handoff/kas_v2_fold", TEAMS / "04-ke2/handoff/kas_v2_speed"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
 from models.kas_v2 import KASCodec, KASHead, load_kas_table   # noqa: E402
 from models.linear_ce import linear_cross_entropy_fused       # noqa: E402
 from perfkit.timer import stats                               # noqa: E402
-from kas_fold import fold_kas_head                            # noqa: E402
+import kas_fold as _kas_fold                                  # noqa: E402
+from kas_fold import fold_kas_head, folded_class              # noqa: E402
+from fold_variants import chunked_fold_ce                     # noqa: E402
 
 try:                       # fused-kernel arms (kas_v10, ...) only when kernels/kas_head is present
     from kernels import kas_head                              # noqa: E402
@@ -185,6 +193,14 @@ def arm_fold_cached(ctx, args):
     return fn, {k: getattr(head, k) for k in HEAD_PARAMS}, True
 
 
+def arm_fold_chunked(ctx, args):
+    """Team 4's chunked fold + CE (#1130): exact, no [V, d] fold or [N, V] logits at once; fp32 (autocast off)."""
+    head = ctx.head
+    fn = lambda h, y: chunked_fold_ce(head, h.float(), y, chunk=args.fold_chunk,  # noqa: E731
+                                      ignore_index=IGNORE_INDEX)
+    return fn, {k: getattr(head, k) for k in HEAD_PARAMS}, False
+
+
 def _official(name):
     if name == "liger":
         from kernels.triton_liger import linear_cross_entropy_liger as f
@@ -271,16 +287,49 @@ class FoldCount:
         return _fold_fp32(head)
 
 
+@contextmanager
+def _count_kas_fold(counter):
+    """Count kas_fold.fold_kas_head calls (the builds FoldedKASHead.shared_fold() makes) into counter.n."""
+    orig = _kas_fold.fold_kas_head
+
+    def counting(*a, **k):
+        counter.n += 1
+        return orig(*a, **k)
+    _kas_fold.fold_kas_head = counting
+    try:
+        yield
+    finally:
+        _kas_fold.fold_kas_head = orig
+
+
+def folded_view(head):
+    """The same head, sharing its Parameter objects, as Team 4's FoldedKASHead (#1130), so .shared_fold() is there."""
+    view = copy.copy(head)
+    view.__class__ = folded_class(type(head))
+    return view
+
+
 def _arm_fold_mtp(shared):
     def build(ctx, args):
         head, fold, mtp = ctx.head, FoldCount(), ctx.mtp(MTP_DEPTHS)
+        view = folded_view(head)
 
         def fn(h, y):
             pairs = [(h, y)] + mtp
-            if shared:
-                W, b = fold(head)
-                return sum(linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,
-                                                      ignore_index=IGNORE_INDEX) for hk, yk in pairs)
+            if shared:          # one fold per forward via the production API; every head's fold() reuses it
+                with _count_kas_fold(fold):
+                    block = view.shared_fold()
+                    with torch.autocast(device_type=h.device.type, enabled=False):   # fp32 W_fold, as _fold_fp32
+                        block.__enter__()
+                    try:
+                        total = 0
+                        for hk, yk in pairs:
+                            W, b = view.fold()
+                            total = total + linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,
+                                                                       ignore_index=IGNORE_INDEX)
+                    finally:
+                        block.__exit__(None, None, None)
+                return total
             total = 0
             for hk, yk in pairs:
                 W, b = fold(head)
@@ -343,6 +392,7 @@ def fold_builds(ctx, fn, params, autocast):
 ARMS = {
     "gather": arm_gather,
     "fold_cached": arm_fold_cached,
+    "fold_chunked": arm_fold_chunked,
     "fold_liger": _arm_fold_official("liger"),
     "fold_cce": _arm_fold_official("cce"),
     "dense_cached": arm_dense_cached,
@@ -358,7 +408,7 @@ ARMS = {
 }
 # arms whose parameters are the KAS head's (grad_rel per parameter) and arms with the softcapped CE (their reference
 # is the softcapped fp32 gather head; the others compare with the uncapped one)
-KAS_ARMS = {"gather", "fold_cached", "fold_liger", "fold_cce", "gather_cap", "fold_mtp3_shared",
+KAS_ARMS = {"gather", "fold_cached", "fold_chunked", "fold_liger", "fold_cce", "gather_cap", "fold_mtp3_shared",
             "fold_mtp3_perhead"} | {f"kas_{v}" for v in KAS_VERSIONS}
 KAS_MTP_ARMS = {a for a in ARMS if a.startswith("kas_") and "_mtp3_" in a}   # fused kernel, main + 3 MTP heads
 KAS_ARMS |= KAS_MTP_ARMS
@@ -518,6 +568,8 @@ def main():
     ap.add_argument("--warmup", type=int, default=5)
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--ce-chunks", type=int, default=8)
+    ap.add_argument("--fold-chunk", type=int, default=4096,
+                    help="fold_chunked: vocabulary rows folded per chunk (Team 4's default)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--softcap", type=float, default=15.0,
                     help="softcap of the gather_cap and kas_* arms (V4 EXP_SOFTCAP default 15); 0 = none")

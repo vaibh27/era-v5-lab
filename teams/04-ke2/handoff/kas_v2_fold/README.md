@@ -5,7 +5,8 @@ and 2. Team 6's stack (#967) refuses a fused loss for `kas_v2`, because the fuse
 Team 6's profile in #967 (marked not final) shows the KAS head is memory-bound. This folder folds the KAS head into a
 `[V, d]` weight and a `[V]` bias once per forward, so a fused loss can run on it.
 
-**Step 1, the fold is exact: PASS on CPU and CUDA.** Step 2, timing in Team 6's runner, is next (see "Next").
+**Step 1, the fold is exact: PASS on CPU and CUDA.** Step 2, the timing, was measured by Team 6 in #1123 (bring-up
+numbers, see "Step 2"): fold + fused CE gives 1.21x the scored tokens/s at batch 2 and 1.12x at batch 1.
 
 ## The fold
 
@@ -71,9 +72,10 @@ under the same parameters and mask. It also compares Team 6's fused CE on the fo
 | C1: Team 6's fused CE (`linear_cross_entropy_fused`, 4 chunks) on the fold vs CE on `KASHead`, float32: loss / gradients | 1e-5 / 1e-4 | 0, 5.6e-7 / 0, 4.5e-7 |
 | C2: masks drawn per forward, fold with fused CE vs `KASHead` with 4-chunk CE | fold: 1 | 1 vs 4 |
 | T1: logits on all 131,072 ids vs `KASHead`, float64 / float32 | 1e-10 / 1e-5 | 5.8e-15, 5.0e-7 / 9.8e-15, 2.5e-7 |
-| T2: gradients on all ids vs `KASHead`, float64 / float32 | 1e-10 / 1e-5 | 1.1e-14, 2.9e-6 / 4.7e-15, 1.3e-6 |
+| T2: gradients on all ids vs `KASHead`, float64 / float32 | 1e-10 / 1e-4 (float32 was 1e-5; the sum over 131,072 ids depends on the environment: 2.9e-6 on torch 2.14.1, 1.3e-5 on torch 2.6.0 and over 1e-5 on 2.9.1, so the all-ids row uses Team 6's fused-CE gradient tolerance; TSAI review of #1130) | 1.1e-14, 2.9e-6 / 4.7e-15, 1.3e-6 |
 | T3: logits on all ids vs the README equations, float64 | 1e-10 | 5.8e-15 / 8.0e-15 |
 | T4: the fused CE as in C1, on all ids: loss / gradients | 1e-5 / 1e-4 | 0, 2.8e-6 / 7.4e-8, 4.5e-6 |
+| M1 to M6: one fold shared by the main and MTP head calls of a step (`shared_fold()`), vs two separate folds and vs `KASHead` called twice; draws, builds, guards, fused CE | as A, D, C | logits 0 / 0; gradients vs `KASHead` float64 6.6e-16 / 2.1e-15, float32 2.9e-7 / 2.2e-7; fused CE 6.0e-7 / 4.5e-7; one draw and one build (more in `../kas_v2_speed/README.md`) |
 
 What each row compares with:
 - A1 to A3 compare with the fixture's arrays, at the fixture's tolerances.
@@ -110,22 +112,47 @@ head = FoldedKASHead(rows, lengths, d, codec)
 
 W, b = head.fold()                             # once per forward: one mask
 loss = linear_cross_entropy_fused(x, W, y, bias=b, chunks=ce_chunks, ignore_index=-100)
+
+with head.shared_fold() as (W, b):             # one fold and one mask for the whole step (main head + MTP heads)
+    loss = linear_cross_entropy_fused(x_ntp, W, y_ntp, bias=b, chunks=ce_chunks, ignore_index=-100)
+    loss = loss + 0.3 * linear_cross_entropy_fused(x_mtp, W, y_mtp, bias=b, chunks=ce_chunks, ignore_index=-100)
 ```
 
-`GPT._head_ce` in `models/gpt.py` sends every `kas_v2` head to the chunked loss (line 476). `models/config.py` allows
-only the torch and chunked losses for `kas_v2`, because "the fused losses read head.weight". A folded head needs those
-two places changed. Where the same head
-serves NTP and MTP (#995), reusing one `W, b` for both gives NTP and MTP one mask as well.
+Team 6 wired it in #1123:
+- `models/config.py` now allows `ce_impl: fused` for `kas_v2`, and `models/gpt.py` and `models/v4_kas.py` then fold the
+  head once per forward and share the fold, and so one mask, between NTP and MTP.
+- The fold comes from `models/kas_fold.py`, a byte-identical copy of this folder's `kas_fold.py` at `9a3cfbab` (#1069).
+  Team 6's `correctness/test_kas_fold.py` checks the copy.
+- The copy predates `shared_fold()` (#1130); a resync picks it up.
 
-## Next: step 2, timing
+## Step 2: timing (Team 6, #1123)
 
-Per design task 5 and the brief's run rules:
-- fused vs chunked loss at batch 1 and 2, with 2 seeds, changing one thing at a time;
-- scored tokens/s (#888's headline) and peak memory;
-- the fold step's own time and memory, as Sunil asked;
-- the head's share of the step.
+Team 6 measured step 2 in its own runner, on the 1(b) pin: `teams/06-performance/results/v4_1c/README.md` (#1123,
+merged 1 Dec 2026). That README labels them bring-up numbers:
+- reduced shape (hidden 1024, 8 layers), a synthetic batch repeated every step, one 16 GB card, 2 seeds;
+- the official numbers need TSAI's production shape and a lab GPU.
 
-Team 6 runs these in its runner. Team 4 does not quote its own GPU timings.
+Each arm changes one thing from the one before, and every arm runs the head and the loss in fp32:
+- A: the pin, 16 masks per step.
+- A1: one mask per step.
+- B: the fold plus the chunked CE.
+- C: the fold plus the fused CE.
+
+| Mean of the 2 seeds | Batch 2 | Batch 1 |
+|---|---|---|
+| Scored tokens/s vs the pin: A1 / B / C | 0.99x / 1.06x / **1.21x** | 1.00x / 1.01x / **1.12x** |
+| Head's share of the step: A, then C | 0.79, then 0.74 | 0.78, then 0.75 |
+| Peak memory: A, then C | 6.75, then 8.02 GiB | 4.84, then 6.48 GiB |
+
+- **Only the fused CE gives a real speed-up.** The fold alone (B) gives 1.06x and 1.01x, and one mask instead of 16
+  (A1) gives none.
+- **The fold itself** takes 7.6 ms of the step's forward, and 28.8 ms forward + backward when timed alone.
+- **The extra memory**, +1.27 GiB at batch 2 and +1.64 GiB at batch 1, is `W_fold`, its gradient and the CE's
+  cached-gradient buffer. This is TSAI's open memory item.
+- **The head is still 74-79% of the step** in every arm.
+
+These are Team 6's numbers, quoted from their README. Team 4 times nothing. The head-alone speed task that followed
+(TSAI, 30 Nov and 1 Dec) is in `../kas_v2_speed/`.
 
 ## Scope
 
@@ -151,11 +178,11 @@ function, so a change there needs a rerun.
 
 | Item | Value |
 |---|---|
-| Lab commit | `390181e7` (main, 30 Nov 2026) |
-| `teams/06-performance/models/kas_v2.py` | sha256 `4d1ad1ef…` (LF), the pin of `../kas_v2_team6/` |
+| Lab commit | `e5f2997b` (main, 1 Dec 2026, after #1123) |
+| `teams/06-performance/models/kas_v2.py` | sha256 `6a3b1f6c…` (LF), the pin of `../kas_v2_team6/` (#1123 added `keep`; it was `4d1ad1ef…` until 1 Dec) |
 | `teams/06-performance/models/linear_ce.py` | sha256 `f7295771…` (LF) |
 | `kas_v2_fixture.npz` | sha256 `1d77a48e…`, as in dry run 2's manifest |
-| Environment | Python 3.13.5, torch 2.14.1+cu130, numpy 2.5.4; one CUDA GPU |
+| Environment | Python 3.13.5, torch 2.14.1+cu130 (the pin in `teams/04-ke2/src/requirements.txt`), numpy 2.5.4; one CUDA GPU. `results/fold_exactness_cpu_shared_fold.json`: torch 2.6.0, CPU |
 
 Each JSON report records these hashes, plus the sha256 of `kas_fold.py`.
 
@@ -163,8 +190,9 @@ Each JSON report records these hashes, plus the sha256 of `kas_fold.py`.
 
 | File | What it is |
 |---|---|
-| `kas_fold.py` | `fold_kas_head()` and `folded_class()` |
+| `kas_fold.py` | `fold_kas_head()`, `folded_class()` and its `shared_fold()` (one fold per step) |
 | `check_fold.py` | the exactness check; writes a JSON report |
 | `results/fold_exactness_cpu.json`, `.log` | the CPU run, with `--table` |
 | `results/fold_exactness_cuda.json`, `.log` | the CUDA run, with `--table` |
+| `results/fold_exactness_cpu_shared_fold.json` | the CPU run with the M checks (`shared_fold()`), without `--table`; see `../kas_v2_speed/README.md` |
 | `../../tests/test_kas_v2_fold.py` | the check in the test suite, plus the mask (both paths), optimizer-step, `state_dict` and fault tests |

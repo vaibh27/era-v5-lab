@@ -18,11 +18,18 @@ CE chunk of that forward shares one mask. The fold gathers fewer values than the
 
 folded_class(KASHead) returns a subclass with the same parameters, buffers and state_dict, whose forward() folds. The
 maths is the public #765 contract (teams/04-ke2/fixtures/kas_v2/README.md); check_fold.py checks it.
+
+One fold per step (TSAI, 30 Nov: "fold once per forward and reuse W_fold for every MTP depth"): inside
+``with head.shared_fold() as (weight, bias):`` every forward() and fold() of that head reuses one W_fold and one
+dropout mask, so the main head and the MTP heads of a step gather sum(L) x d values once instead of once per head call.
+Autograd sums the uses, so the gradients equal those of separate folds with the same mask. Nothing stays on the module
+after the block: state_dict, the strict round trip (B3) and the optimizer-step rule (S1) are unchanged.
 """
 
 from __future__ import annotations
 
 import sys
+from contextlib import contextmanager
 
 import torch
 from torch import nn
@@ -91,7 +98,36 @@ def folded_class(base: type) -> type:
 
         class FoldedKASHead(base):
             def fold(self, keep=None):
-                return fold_kas_head(self, keep)
+                shared = self.__dict__.get("_shared_fold")
+                if shared is None:
+                    return fold_kas_head(self, keep)
+                weight, bias, training, shared_keep = shared
+                if self.training != training:
+                    raise RuntimeError(
+                        "shared_fold: train/eval changed inside the block; the fold was built for the other mode"
+                    )
+                if keep is not None:
+                    k = keep.reshape(-1).to(torch.bool)
+                    if shared_keep is None or k.shape != shared_keep.shape or not torch.equal(k, shared_keep):
+                        raise RuntimeError(
+                            "shared_fold: a different keep mask was passed inside the block; one step, one mask"
+                        )
+                return weight, bias
+
+            @contextmanager
+            def shared_fold(self, keep=None):
+                """Fold once; every forward() and fold() inside reuses W_fold and the mask (main head + MTP heads).
+
+                Yields (weight, bias) for a fused linear cross-entropy. Does not nest. Leaves nothing on the module."""
+                if "_shared_fold" in self.__dict__:
+                    raise RuntimeError("shared_fold blocks do not nest")
+                weight, bias = fold_kas_head(self, keep)
+                shared_keep = None if keep is None else keep.reshape(-1).to(torch.bool)
+                self.__dict__["_shared_fold"] = (weight, bias, self.training, shared_keep)
+                try:
+                    yield weight, bias
+                finally:
+                    del self.__dict__["_shared_fold"]
 
             def forward(self, hidden, keep=None):
                 shape = hidden.shape[:-1]

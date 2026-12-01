@@ -1,0 +1,28 @@
+d=768 reference float64 (softcap None): loss 11.955304613397 (4.1 s)
+d=768 reference float64 (softcap 15.0): loss 11.954665901509 (4.1 s)
+d=4096 reference float64 (softcap None): loss 12.712566398938 (5.1 s)
+d=4096 reference float64 (softcap 15.0): loss 12.688608069684 (5.3 s)
+Team 6's arms through Team 4's referee: V 131072, N 8192, d [768, 4096], parameters: KASHead init scales (the referee's --init-scale), torch 2.14.1+cu130, triton 3.8.0
+arm           cap   d     class loss abs   grad rel   dh rel     bit-eq   bit-eq   TSAI gate
+                                           (max)                 default  determ.  
+gather        -     768   fp32  4.86e-07   1.81e-06   1.67e-06   Y        Y        PASS fp32-class PASS; counts: yes
+fold_cached   -     768   bf16  3.33e-06   1.19e-02   1.19e-02   Y        Y        PASS; counts: yes
+fold_liger    -     768   bf16  3.33e-06   3.95e-02   6.50e-03   Y        Y        FAIL; counts: no
+fold_cce      -     768   bf16  3.33e-06   1.73e-02   4.98e-03   N        N        PASS; counts: no
+dense_cached  -     768   bf16  3.33e-06   1.19e-02   1.19e-02   Y        Y        PASS; counts: yes
+dense_liger   -     768   bf16  3.33e-06   6.50e-03   6.50e-03   Y        Y        PASS; counts: yes
+dense_cce     -     768   bf16  3.33e-06   4.98e-03   4.98e-03   N        N        PASS; counts: no
+gather_cap    15.0  768   fp32  2.36e-07   2.32e-06   2.32e-06   Y        Y        PASS fp32-class PASS; counts: yes
+gather        -     4096  fp32  2.32e-08   2.29e-06   2.29e-06   Y        Y        PASS fp32-class PASS; counts: yes
+fold_cached   -     4096  bf16  2.67e-05   1.45e-02   1.45e-02   Y        Y        PASS; counts: yes
+fold_liger    -     4096  bf16  2.67e-05   3.21e-02   8.58e-03   Y        Y        FAIL; counts: no
+fold_cce      -     4096  bf16  2.67e-05   1.04e-02   4.56e-03   N        N        PASS; counts: no
+dense_cached  -     4096  bf16  2.67e-05   1.45e-02   1.45e-02   Y        Y        PASS; counts: yes
+dense_liger   -     4096  bf16  2.67e-05   8.58e-03   8.58e-03   Y        Y        PASS; counts: yes
+dense_cce     -     4096  bf16  2.67e-05   4.56e-03   4.56e-03   N        N        PASS; counts: no
+gather_cap    15.0  4096  fp32  9.99e-08   2.42e-06   2.42e-06   Y        Y        PASS fp32-class PASS; counts: yes
+R1 d768_capNone: chunked vs one-piece float64 reference at N 256: loss 1.8e-15, gradients 2.9e-15 PASS
+R1 d768_cap15.0: chunked vs one-piece float64 reference at N 256: loss 1.8e-15, gradients 3.1e-15 PASS
+R1 d4096_capNone: chunked vs one-piece float64 reference at N 256: loss 1.8e-15, gradients 2.7e-15 PASS
+R1 d4096_cap15.0: chunked vs one-piece float64 reference at N 256: loss 0.0e+00, gradients 2.7e-15 PASS
+OVERALL FAIL for the arms that ran (94.3 s)

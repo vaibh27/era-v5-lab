@@ -1,0 +1,26 @@
+{
+ "what": "fold_liger's beta-gradient gap: exact float64 dW_fold vs bf16 storage once vs bf16 accumulation per chunk",
+ "shape": {
+  "V": 131072,
+  "d": 768,
+  "N": 8192,
+  "chunks": 16
+ },
+ "parameters": "KASHead init scales (the referee's --init-scale), seed 2",
+ "relative_error_of_parameter_gradients": {
+  "rounded_to_bf16_once": {
+   "W_out": 0.0016759940684909298,
+   "beta": 0.00014752870771207675,
+   "tok_u": 0.0016091138805275906,
+   "tok_c": 0.0016279130698534329
+  },
+  "accumulated_in_bf16_over_16_chunks": {
+   "W_out": 0.019978996690180054,
+   "beta": 0.038628840442786916,
+   "tok_u": 0.002749877165223065,
+   "tok_c": 0.0021145334360601516
+  }
+ },
+ "command": "python -I teams/04-ke2/handoff/kas_v2_speed/check_liger_beta_cause.py --d 768 --chunks 16",
+ "torch": "2.14.1+cu130"
+}

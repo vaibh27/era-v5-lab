@@ -28,18 +28,38 @@ PASS  S1_parameters_after_each_step_float64_rel  5.99e-16
 PASS  S1_logits_after_each_step_eval_float64_abs  2.66e-15
 PASS  S1_logits_after_each_step_train_float64_abs  3.55e-15
 PASS  S1_fold_logits_moved_by_each_step_abs  2.68
+PASS  M1_shared_fold_main_eval_float64_abs  0
+PASS  M1_shared_fold_mtp_eval_float64_abs  0
+PASS  M3_mask_draws_eval  {"separate": [], "shared": []}
+PASS  M4_fold_builds_eval  {"separate": 2, "shared": 1}
+PASS  M1_shared_fold_main_train_float64_abs  0
+PASS  M1_shared_fold_mtp_train_float64_abs  0
+PASS  M3_mask_draws_train  {"separate": [[48, 1], [48, 1]], "shared": [[48, 1]]}
+PASS  M4_fold_builds_train  {"separate": 2, "shared": 1}
+PASS  M2_gradients_shared_vs_separate_float64  6.53e-16
+PASS  M2_gradients_shared_vs_kashead_float64  6.59e-16
+PASS  M1_shared_fold_main_eval_float32_rel_to_row_max  0
+PASS  M1_shared_fold_mtp_eval_float32_rel_to_row_max  0
+PASS  M1_shared_fold_main_train_float32_rel_to_row_max  0
+PASS  M1_shared_fold_mtp_train_float32_rel_to_row_max  0
+PASS  M2_gradients_shared_vs_separate_float32  3.22e-07
+PASS  M2_gradients_shared_vs_kashead_float32  2.92e-07
+PASS  M5_shared_fold_guards  {"state_dict_same_inside": true, "same_keep_inside_ok": true, "different_keep_inside_raises": true, "nesting_raises": true, "mode_change_inside_raises": true, "shared_state_removed_after": true, "state_dict_same_after": true, "pass": true}
 PASS  C1_fused_ce_loss_rel  0
 PASS  C1_fused_ce_gradients_rel_to_tensor_max  5.62e-07
 PASS  C2_mask_draws_per_forward  {"fold_with_fused_ce": 1, "kashead_with_chunked_ce": 4}
+PASS  M6_shared_fused_ce_loss_rel  0
+PASS  M6_shared_fused_ce_gradients_rel_to_tensor_max  5.99e-07
+PASS  M6_shared_fused_ce_draws_and_builds  {"mask_draws": 1, "fold_builds": 1}
 PASS  T1_logits_all_ids_float64_abs  5.77e-15
 PASS  T2_gradients_all_ids_float64  1.05e-14
 PASS  T1_logits_all_ids_float32_rel_to_row_max  4.99e-07
-INFO  T2_kashead_float32_gradients_all_ids  {"W_out": 2.44e-06, "beta": 1.04e-06, "unigram": 4.59e-08, "tok_u": 2.85e-07, "tok_c": 4.84e-07, "h": 5.91e-07}
+INFO  T2_kashead_float32_gradients_all_ids  {"W_out": 2.44e-06, "beta": 8.59e-07, "unigram": 4.59e-08, "tok_u": 2.85e-07, "tok_c": 4.84e-07, "h": 5.91e-07}
 PASS  T2_gradients_all_ids_float32  2.9e-06
 PASS  T3_logits_all_ids_float64_abs  5.77e-15  [derived]
 PASS  T4_fused_ce_all_ids_loss_rel  0
-PASS  T4_fused_ce_all_ids_gradients_rel_to_tensor_max  3.32e-06
+PASS  T4_fused_ce_all_ids_gradients_rel_to_tensor_max  2.82e-06
 PASS  T4_mask_draws_per_forward  {"fold_with_fused_ce": 1, "kashead_with_chunked_ce": 4}
 INFO  I1_values_gathered_per_forward  {"sum_L_p1536": 1033989, "fold": "sum_L x d, once", "kashead": "sum_L x N", "fold_gathers_fewer_when": "N > d"}
 INFO  I2_fold_weight_fp32_MiB  {"d512": 256.0, "d1024": 512.0, "d4096": 2048.0}
-OVERALL PASS (14.9 s, device cpu)
+OVERALL PASS (8.3 s, device cpu)

@@ -1,0 +1,56 @@
+{
+ "what": "writes per token for the KAS backward scatter, by row tile, p1536 (computed, not measured)",
+ "V": 131072,
+ "sum_L": 1033989,
+ "mean_L": 7.889,
+ "cells_used": 3036,
+ "cells": 8192,
+ "rows_per_used_cell": {
+  "median": 29,
+  "max": 70669
+ },
+ "tiles": {
+  "32": {
+   "sorted_length_then_bytes": {
+    "distinct": 231516,
+    "runs": 397371
+   },
+   "id_order": {
+    "distinct": 594063,
+    "runs": 915835
+   },
+   "fewer_writes_than_sum_L": {
+    "sorted_distinct": 4.47,
+    "sorted_runs": 2.6
+   }
+  },
+  "64": {
+   "sorted_length_then_bytes": {
+    "distinct": 164871,
+    "runs": 387043
+   },
+   "id_order": {
+    "distinct": 471873,
+    "runs": 913940
+   },
+   "fewer_writes_than_sum_L": {
+    "sorted_distinct": 6.27,
+    "sorted_runs": 2.67
+   }
+  },
+  "128": {
+   "sorted_length_then_bytes": {
+    "distinct": 113021,
+    "runs": 381943
+   },
+   "id_order": {
+    "distinct": 354452,
+    "runs": 912994
+   },
+   "fewer_writes_than_sum_L": {
+    "sorted_distinct": 9.15,
+    "sorted_runs": 2.71
+   }
+  }
+ }
+}
