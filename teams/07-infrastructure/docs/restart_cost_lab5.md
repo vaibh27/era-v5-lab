@@ -156,9 +156,18 @@ help with a save that is still running when the step does not end. Keep `KillWai
 **Rerun after #950, 30 Nov (Docker Slurm, `mainrun.sbatch` from main, `run_sim.py --only mainrun_time_cap_signal
 mainrun_time_cap_nosignal`, 2 of 2 passed in 1,035 s).** #950 changed both arms, because a `--signal` on the
 `sbatch` command line replaces the script's own line: the signal arm now runs `mainrun.sbatch` unchanged, so the
-script's line is what is tested (cap `00:11:00`, since a 300 s lead on a 7-minute cap would warn before the first
-commit); the no-signal arm runs a copy with the line removed (cap `00:07:00`). Each arm first counts the script's
-`--signal` lines (1 and 0) and stops if that count is wrong.
+script's line is what is tested; the no-signal arm runs a copy with the line removed. Each arm first counts the
+script's `--signal` lines (1 and 0) and stops if that count is wrong.
+
+**Why the two arms have different caps (11 and 7 min).** Each arm needs one interval commit before the cap, so a
+loss can be counted, and no interval upload still running when the cap comes (a slow upload overlapping the final
+save would make the arm test backpressure, not the cap). The script's lead is fixed at 300 s, and Slurm may send it
+up to 60 s early. On a 7-minute (420 s) cap the warning would come at 60-120 s, before the first commit (about
+200 s), so there would be nothing to compare against: the signal arm gets 11 min (660 s, warning at 300-360 s,
+after the commit at about 200 s, before the next at about 400 s; `INTERVAL_S=200`). The no-signal arm gets no
+warning, so it keeps the 7-minute cap of the 28 Nov run (commit at about 250 s, the next would be at 500 s, after
+the cap; `INTERVAL_S=250`), and its lost steps stay comparable with that run (2,888 now, 2,891 then). The cap
+length does not change what each arm shows: 0 lost with the line, a TIMEOUT and lost steps without it.
 
 | Arm | Signal save committed | Lost steps | Job after the cap | Result |
 |---|---|---|---|---|

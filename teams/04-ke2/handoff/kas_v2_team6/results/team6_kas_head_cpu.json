@@ -1,9 +1,9 @@
 {
  "what": "Team 6 models/kas_v2.py against Team 4's KAS V2 fixture (#765)",
  "provenance": {
-  "lab_commit": "f8e71dd5",
-  "team6_kas_v2_py_sha256_lf": "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7",
-  "team6_kas_v2_py_pinned_sha256": "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7",
+  "lab_commit": "e5f2997b",
+  "team6_kas_v2_py_sha256_lf": "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115",
+  "team6_kas_v2_py_pinned_sha256": "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115",
   "fixture_npz_sha256": "1d77a48ed3fc1e2609dcb9eb91a2036f9ca773613f7a4b4be45d4c198b7cd50f",
   "fixture_json_sha256_lf": "d5c9812e5658b354020b838adbecf4314e3eaa77f3d2a2a62092ef4a66f2b7cf",
   "command": "python -I teams/04-ke2/handoff/kas_v2_team6/check_team6_kas_head.py --device cpu --table"
@@ -23,8 +23,8 @@
  "checks": {
   "P0_team6_kas_v2_py_matches_pinned": {
    "reference": "pin: PINNED_TEAM6_SHA256 in this script and the README",
-   "value": "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7",
-   "pinned": "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7",
+   "value": "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115",
+   "pinned": "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115",
    "stale": false,
    "info": "kas_v2.py is the pinned file"
   },
@@ -128,6 +128,44 @@
    "reference": "derived: the README equations in float64, with a mask that drops 10 of the 48 rows",
    "value": 10,
    "info": "of 48"
+  },
+  "F6c_passed_fixture_keep_vs_logits_dropped_abs": {
+   "reference": "Team 6's KASHead without keep (the same head, mask drawn), or the fixture's logits_dropped",
+   "value": 2.220446049250313e-16,
+   "limit": 1e-10,
+   "pass": true
+  },
+  "F6c_passed_derived_keep_float64_abs": {
+   "reference": "derived: the README equations in float64, with the F6b mask passed as keep",
+   "value": 2.220446049250313e-16,
+   "limit": 1e-10,
+   "pass": true
+  },
+  "F6c_passed_vs_drawn_same_mask_float64_bit_equal": {
+   "reference": "Team 6's KASHead without keep (the same head, mask drawn), or the fixture's logits_dropped",
+   "value": true,
+   "pass": true
+  },
+  "F6c_passed_derived_keep_float32_rel_to_row_max": {
+   "reference": "derived: the README equations in float64, with the F6b mask passed as keep",
+   "value": 7.18006527446356e-08,
+   "limit": 1e-05,
+   "pass": true
+  },
+  "F6c_passed_vs_drawn_same_mask_float32_bit_equal": {
+   "reference": "Team 6's KASHead without keep (the same head, mask drawn), or the fixture's logits_dropped",
+   "value": true,
+   "pass": true
+  },
+  "F6c_no_draw_with_a_passed_mask": {
+   "reference": "Team 6's KASHead without keep (the same head, mask drawn), or the fixture's logits_dropped",
+   "value": 0,
+   "pass": true
+  },
+  "F6c_passed_mask_ignored_in_eval_bit_equal": {
+   "reference": "Team 6's KASHead without keep (the same head, mask drawn), or the fixture's logits_dropped",
+   "value": true,
+   "pass": true
   },
   "D1_gradients_eval_float64": {
    "reference": "derived: autograd of the README equations in float64 (the fixture has no reference gradients)",
@@ -257,5 +295,5 @@
  ],
  "status": "PASS",
  "pass": true,
- "seconds": 11.1
+ "seconds": 10.5
 }

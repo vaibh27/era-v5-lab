@@ -15,13 +15,15 @@ own reference: the KAS V2 fixture in `teams/04-ke2/fixtures/kas_v2/` (#765). It 
 | F5: logits, float32, of each row's largest logit | 1e-5 | 8.7e-8 / 9.3e-8 |
 | F6: dropout rescaling with the fixture's mask, float64 | 1e-10 | 2.2e-16 / 2.2e-16 |
 | F6b: dropped rows with a derived mask (10 of 48 dropped), float64 / float32 | 1e-10 / 1e-5 | 2.2e-16, 7.2e-8 / 2.2e-16, 6.6e-8 |
+| F6c: a mask passed with `keep=` (#1123): the fixture's keep vs `logits_dropped`; the F6b mask vs the README equations, float64 / float32 | 1e-10 / 1e-5 | 2.2e-16; 2.2e-16, 7.2e-8 / 2.2e-16; 2.2e-16, 6.6e-8 |
 | D1: gradients of `W_out`, `beta`, `unigram`, `tok_u`, `tok_c` and `h`, float64 / float32, of each tensor's largest | 1e-10 / 1e-5 | 4.2e-16, 2.2e-7 / 2.3e-15, 2.5e-7 |
 | T1: `load_kas_table(131072)` vs Team 4's `raw_table_P32.npz` | equal | equal |
 | T2: codes for all 131,072 ids, fp32 and bf16 sha256 | equal to the fixture JSON | equal |
 | T3: head byte path for all 131,072 ids, float64 / float32 | 1e-10 / 1e-5 | 8.5e-16, 3.6e-7 / 8.9e-16, 2.9e-7 |
 
 Also checked: the codec constants `G` and `Phi` equal the fixture (F1); the head draws one dropout mask of shape (V, 1) per
-training forward and none in eval (F6).
+training forward and none in eval (F6). With a mask passed in (F6c), the head draws none, gives the same bits as the same
+mask drawn, and ignores the mask in eval.
 
 ## What each check compares with
 
@@ -36,8 +38,8 @@ training forward and none in eval (F6).
   not in it.
 
 The fault tests in `teams/04-ke2/tests/test_kas_v2_team6_head.py` show the check fails when the head is wrong. These
-faults each fail: `beta` forced to ones, `unigram` removed, two bytes swapped, nothing dropped, and the mask shifted by
-one id. The pin test shows that a different pin ends `OVERALL STALE` with exit code 2.
+faults each fail: `beta` forced to ones, `unigram` removed, two bytes swapped, nothing dropped, the mask shifted by
+one id, and a head that ignores a passed mask. The pin test shows that a different pin ends `OVERALL STALE` with exit code 2.
 
 ## A note on the fixture
 
@@ -101,19 +103,27 @@ its JSON, and Team 6's `KASCodec` refuses a fixture with any other hash.
 
 | Item | Value |
 |---|---|
-| Lab commit of the files under test | `d3fb672b` (main, 29 Nov 2026, after #967) |
-| `teams/06-performance/models/kas_v2.py` | sha256 `4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7` (LF) |
+| Lab commit of the files under test | `e5f2997b` (main, 1 Dec 2026, after #1123) |
+| `teams/06-performance/models/kas_v2.py` | sha256 `6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115` (LF) |
 | `kas_v2_fixture.npz` | sha256 `1d77a48ed3fc1e2609dcb9eb91a2036f9ca773613f7a4b4be45d4c198b7cd50f`, the `codec_fixture_sha256` in dry run 2's manifest (#869) |
 | `raw_table_P32.npz` | sha256 `e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0`, the `table_file_sha256` in dry run 2's manifest |
 | Environment | Python 3.13.5, torch 2.14.1+cu130, numpy 2.5.4; one CUDA GPU |
 
 The script hashes text files with LF line endings, as Git stores them, so a CRLF checkout records the same values.
 
+Pin history:
+- `4d1ad1ef…` (#967, 29 Nov).
+- `6a3b1f6c…` (#1123, 1 Dec). Team 6 added `KASHead.forward(hidden, keep=None)`, the mask passed in that Team 5
+  agreed to on 30 Nov.
+  - On the new file, every row except P0 passed before the pin moved, and no earlier row's value changed.
+  - F6c was added to check the new path.
+  - `pin_1b/` keeps `4d1ad1ef…`, because it checks the file at Team 6's 1(b) commit `4c65fc06`.
+
 ## Files
 
 | File | What it is |
 |---|---|
-| `check_team6_kas_head.py` | the check (P0, F1 to F6b, D1, T1 to T3, P); writes a JSON report |
+| `check_team6_kas_head.py` | the check (P0, F1 to F6c, D1, T1 to T3, P); writes a JSON report |
 | `results/team6_kas_head_cpu.json`, `.log` | the CPU run, with `--table` |
 | `results/team6_kas_head_cuda.json`, `.log` | the CUDA run, with `--table` |
 | `../../tests/test_kas_v2_team6_head.py` | the same check in the test suite, plus the fault tests and the pin test |

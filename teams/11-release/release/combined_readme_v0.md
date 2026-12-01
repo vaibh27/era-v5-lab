@@ -1,6 +1,6 @@
 # ERA V5 Lab: README of the combined repository (draft v0)
 
-**Date:** 28 Nov 2026
+**Date:** 1 Dec 2026
 **Owner of this file:** Release
 
 This is the draft of the README for the combined repository. The combined repository holds the final code of every
@@ -14,7 +14,7 @@ Each stage below gives four things:
 - the check that its output passes;
 - where its output goes next.
 
-A stage marked **Run by Release** ran on main on 28 Nov 2026, on the CPU of one laptop. Each part names the commit. Its wall time is a
+A stage marked **Run by Release** ran on main on 28 Nov or 1 Dec 2026, on the CPU of one laptop. Each part names the commit. Its wall time is a
 rough guide from that laptop, not a target. The other stages wait for the owner team's command on the small sample. TSAI decides the licence of the code and where the repository
 is published.
 
@@ -41,6 +41,9 @@ pip install safetensors pyarrow pyyaml
 The KE2 requirements file pins torch 2.14.1 and the `kronecker-embeddings` codec. The restore test and the checkpoint
 scorer refuse an older torch. Release tested these two lines in a new, empty environment with Python 3.12 on 28 Nov 2026. Every package loads, also
 with `python -I`. For Data A's stage, add `pip install -r teams/01-data-a/spec_v1/requirements.txt`.
+
+Every command below runs in this environment. Two stages need it in particular. KE2's check in stage 5 ran with torch
+2.14.1, and Architecture's tiny smoke test in stage 6 needs the `kronecker-embeddings` package.
 
 Get the frozen tokenizer p1536 from the link in `teams/03-tokenizer/release/README.md`. Put it at
 `teams/03-tokenizer/release/tokenizer.json`. Its sha256 is
@@ -90,9 +93,28 @@ cd ../../..
 
 **Run by Release:** on main `493e8da3`, all checks pass for the 260 rules, in 1 s.
 
-[text: waiting for Data B, the command for the share step on the small sample]
+The test of the share step, from `teams/02-data-b/mix/indic_share_v2.md`:
 
-**Code on main:** `teams/02-data-b/mix/share_split.py`, which stops if the tokenizer sha256 does not match, and
+```
+cd teams/02-data-b/mix
+python -I test_share_split_v2.py
+cd ../../..
+```
+
+**Check:** it runs 6 tests and ends with `OK`.
+
+**Run by Release:** on main `0f4cf34f`, 6 tests OK, in under 1 s.
+
+On the shards of stage 1, the share step is the command in `indic_share_v2.md`. It reads shards with the p1536 token
+ids, so it waits for stage 1 on the small sample:
+
+```
+cd teams/02-data-b/mix
+python -I share_split_v2.py --shards-dir <shards> --staged staged_corpus_v1_indic.txt     --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --total 8 --floor 0.3     --compare indic_share_v1.csv --out indic_share_v2.csv
+cd ../../..
+```
+
+**Code on main:** `teams/02-data-b/mix/share_split_v2.py`, which stops if the tokenizer sha256 does not match, and
 `teams/02-data-b/romanised/token_share.py`.
 
 **Output goes to:** the mix of the training batches.
@@ -159,7 +181,21 @@ python teams/04-ke2/src/build_tables.py --tokenizer teams/03-tokenizer/release/t
 
 **Run by Release:** on main `493e8da3`, the same sha256, in 5 s.
 
-[text: waiting for KE2, a command that runs the output head on the small sample]
+The check of the output head code, from `teams/04-ke2/handoff/kas_v2_fold/README.md`. It runs on KE2's own test
+fixture, so it needs no data:
+
+```
+python -I teams/04-ke2/handoff/kas_v2_fold/check_fold.py --device cpu --table --out fold_cpu.json
+```
+
+Run it with torch 2.14.1, the version in `teams/04-ke2/src/requirements.txt`.
+
+**Check:** the last line starts with `OVERALL PASS`. `OVERALL STALE` (exit code 2) means that every check passed, but
+Performance's `teams/06-performance/models/kas_v2.py` is no longer the file that KE2 pinned. KE2 then reruns the check
+and updates the pin.
+
+**Run by Release:** on main `0f4cf34f`, `OVERALL PASS` with torch 2.14.1, in 31 s, and also with torch 2.11.0. On main
+`ab26bf89`, every check passed, but the run ended `OVERALL STALE`: [#1123](https://github.com/theschoolofai/era-v5-lab/pull/1123) changed `kas_v2.py` after the pin.
 
 **Code on main:** `teams/04-ke2/src/ke2/`. Tests: `teams/04-ke2/tests/`.
 
@@ -178,7 +214,24 @@ python -m unittest discover -s teams/05-architecture/tests -p "test_week2*.py"
 
 **Run by Release:** on main `493e8da3`, 292 tests OK and 9 skipped, in 145 s.
 
-[text: waiting for Architecture, a command that trains on the small sample]
+Architecture's tiny smoke test, from `teams/05-architecture/harness/train.py`, is a check of the code. It trains a
+tiny model for 40 steps on a seeded stream of token ids, not on the small sample. It needs the `kronecker-embeddings`
+package, from `teams/04-ke2/src/requirements.txt`. Without it, it stops with `ModuleNotFoundError`:
+
+```
+python teams/05-architecture/harness/train.py --config teams/05-architecture/configs/config_v0.yaml     --tiny teams/05-architecture/configs/small/tiny_moe.yaml --out tiny_run --device cpu
+```
+
+**Check:** run it twice. The two `losses.txt` files are the same, the loss falls, and no value is NaN.
+
+**Run by Release:** on main `0f4cf34f`, in the environment above, twice. Both gave the same `losses.txt`, the loss
+fell from 4.31 to 0.44, and no value was NaN, in 7 s each.
+
+Architecture confirmed this wording ([comment on #1129](https://github.com/theschoolofai/era-v5-lab/pull/1129#issuecomment-7290890794)).
+
+The trainer of the main run, `train_week2.py`, has a `--smoke` mode too. It builds the full-size model, so it does not
+finish on a laptop CPU. Release stopped it after 25 minutes, before its first training step ended. Architecture has no
+smaller arm of it. [text: waiting for Data A's public small sample, and then Architecture's command that trains on it]
 
 **Code on main:** `teams/05-architecture/harness/train_week2.py`, with the configuration
 `teams/05-architecture/configs/config_v1.yaml`. The restore test in stage 8 trains the tiny model in
@@ -201,8 +254,21 @@ cd ../..
 
 **Run by Release:** on main `493e8da3`, 564 passed, 406 skipped and 12 expected failures, in 455 s.
 
-The smoke test of Performance needs a small FineWeb sample first, from `python -m dataio.prepare_fineweb`.
-[text: waiting for Performance, the smoke test on the small sample]
+The smoke test of Performance, from the same README. It trains a tiny model for a few steps on the CPU. It needs
+Performance's own small FineWeb sample first, about 8 MB. That sample uses Performance's benchmark tokenizer, not
+p1536, so the smoke test proves that the code runs, and its numbers mean nothing:
+
+```
+cd teams/06-performance
+python -m dataio.prepare_fineweb
+python -m perfkit.smoke --config configs/tiny_cpu.yaml
+cd ../..
+```
+
+**Check:** the loss falls from about 11.8 at the first step, and the last line is `all weights finite: True`.
+
+**Run by Release:** on main `0f4cf34f`, the loss fell from 11.816 to 10.574 and every weight stayed finite, in 22 s,
+with the sample already prepared.
 
 **Code on main:** `teams/06-performance/dataio/loader.py`.
 
@@ -272,7 +338,21 @@ python -m pytest teams/10-post-training/tests/test_chat_template.py teams/10-pos
 
 **Run by Release:** on main `493e8da3`, 15 passed, in 32 s.
 
-[text: waiting for Post-training, a command that tunes on the small sample]
+Post-training's tuning study, from `teams/10-post-training/results/lab5_dt_study.md`. It tunes a small CPU stand-in of
+the model on a synthetic task, with full fine-tuning, low-rank adaptation (LoRA) and Deletion Tuning. It runs from
+`teams/10-post-training/`:
+
+```
+cd teams/10-post-training
+OMP_NUM_THREADS=4 python dt/run_lab5_dt_study.py --seeds 1 2 --out results/lab5_dt_study.json
+cd ../..
+```
+
+**Check:** compare the output with the table in `lab5_dt_study.md`.
+
+**Run by Post-training:** 885 s on a laptop CPU with 4 threads, as `lab5_dt_study.md` records. Release could not run
+it on Windows: `sft/bench/train.py` imports `resource`, a Python module that exists only on Linux and macOS. On
+Windows, run it in WSL.
 
 **Plan:** `teams/10-post-training/docs/post_training_plan_v1.md` ([#882](https://github.com/theschoolofai/era-v5-lab/pull/882)).
 **Code on main:** `teams/10-post-training/sft/` and `teams/10-post-training/rl-loop/`.
@@ -291,7 +371,24 @@ python -m pytest teams/12-quantization/tokenizer -q
 
 **Run by Release:** on main `493e8da3`, 4 passed and 2 skipped, in 13 s.
 
-[text: waiting for Quantization, a command that quantizes the small model, with llama.cpp]
+The export of a checkpoint to the Hugging Face format, on a small random checkpoint, with Quantization's two scripts.
+The weights are random, so the run tests only the flow:
+
+```
+python teams/12-quantization/scripts/make_random_checkpoint.py --tokenizer teams/03-tokenizer/release/tokenizer.json     --out random_run
+python teams/12-quantization/scripts/export_hf.py --checkpoint random_run --out random_hf     --tokenizer teams/03-tokenizer/release/tokenizer.json --verify 64
+```
+
+The export needs transformers 4.57.6, the version that Quantization's `quantize_eval.py` installs for its converter.
+With transformers 5.x, its check of the weight names stops the export.
+
+**Check:** the line of test A1 ends with `PASS`: the same top token at every position, and a logit difference below
+the limit.
+
+**Run by Release:** on main `0f4cf34f`, A1 passed: the largest logit difference was 1.67e-06, with the same top token
+on 4,096 of 4,096 positions. The two scripts took 4 s and 30 s.
+
+[text: waiting for Quantization, the llama.cpp step that quantizes the exported folder]
 
 **Code on main:** `teams/12-quantization/scripts/` and `teams/12-quantization/ollama/package_ollama.py`. The files on
 Hugging Face carry the model card that TSAI approves (`publish_plan.md`, "One model card for Hugging Face and Ollama", proposed in [#921](https://github.com/theschoolofai/era-v5-lab/pull/921)).

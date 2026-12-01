@@ -1,0 +1,20 @@
+{
+ "machine": {
+  "chip": "Apple M6",
+  "ncpu": 12,
+  "mem_bytes": 34359738368,
+  "os": "27.2.1",
+  "power_A3": "AC",
+  "power_D1": "battery, 63%"
+ },
+ "llama_cpp": {
+  "url": "https://github.com/ggml-org/llama.cpp",
+  "commit": "aa631e031e8043809cc9e79ad0a1488dcd80c4db",
+  "tree": "clean",
+  "build": "cmake -B build -DGGML_METAL=ON -DCMAKE_BUILD_TYPE=Release; cmake --build build -j 10 --target llama-server",
+  "cmake_version": "4.4.5",
+  "compiler": "Apple clang 21.0.0"
+ },
+ "server_flags": "--offline -ngl 99 -c 4096 -fa on --jinja --parallel 1 --no-warmup -t 8 (+ -md <draft> --spec-type draft-dspark [--spec-draft-n-max 7])",
+ "date": "2026-11-30 (A3 16:14 to 16:24 IST, D1 21:16 to 21:22 IST)"
+}

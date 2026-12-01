@@ -24,14 +24,30 @@ def test_bpb_panel_layout_and_ids():
     ids = [p["id"] for p in items]
     assert len(ids) == len(set(ids))
     by_id = {p["id"]: p for p in items}
-    assert ids.index(1) + 1 == ids.index(34)
+    assert ids.index(1) + 1 == ids.index(44)
     assert by_id[1]["gridPos"]["y"] == 0
-    assert by_id[34]["gridPos"]["y"] == 1
+    assert by_id[44]["gridPos"]["y"] == 1
     assert by_id[2]["gridPos"]["y"] == 9
-    assert ids.index(25) + 1 == ids.index(35)
-    assert by_id[35]["gridPos"]["y"] == by_id[25]["gridPos"]["y"] + by_id[25]["gridPos"]["h"]
-    assert ids.index(35) + 1 == ids.index(36)
-    assert by_id[36]["gridPos"]["y"] == by_id[35]["gridPos"]["y"] + by_id[35]["gridPos"]["h"]
+    assert ids.index(25) + 1 == ids.index(45)
+    assert by_id[45]["gridPos"]["y"] == by_id[25]["gridPos"]["y"] + by_id[25]["gridPos"]["h"]
+    assert ids.index(45) + 1 == ids.index(46)
+    assert by_id[46]["gridPos"]["y"] == by_id[45]["gridPos"]["y"] + by_id[45]["gridPos"]["h"]
+
+
+def test_private_dashboard_no_gridpos_overlaps():
+    """Every pair of panels in private_v1.json must have non-overlapping gridPos within 24 columns."""
+    items = panels()
+    for i, a in enumerate(items):
+        ga = a["gridPos"]
+        assert ga["x"] >= 0 and ga["w"] > 0 and ga["h"] > 0
+        assert ga["x"] + ga["w"] <= 24, f"panel {a['id']} exceeds 24 columns: {ga}"
+        ax0, ay0, ax1, ay1 = ga["x"], ga["y"], ga["x"] + ga["w"], ga["y"] + ga["h"]
+        for b in items[i + 1:]:
+            gb = b["gridPos"]
+            bx0, by0, bx1, by1 = gb["x"], gb["y"], gb["x"] + gb["w"], gb["y"] + gb["h"]
+            assert ax1 <= bx0 or bx1 <= ax0 or ay1 <= by0 or by1 <= ay0, (
+                f"panels {a['id']} and {b['id']} overlap: {ga} vs {gb}"
+            )
 
 
 def _ch_available():
@@ -75,15 +91,15 @@ def test_bpb_queries_against_clickhouse():
             sql = by_id[panel_id]["targets"][0]["rawSql"].replace("$run", "'" + run_id + "'")
             return [json.loads(line) for line in ch_Exec(sql + " FORMAT JSONEachRow").splitlines()]
 
-        train = {int(row["step"]): row["value"] for row in query(34)}
+        train = {int(row["step"]): row["value"] for row in query(44)}
         assert train[1] == pytest.approx(14 / (10 * math.log(2)))
         assert train[2] is None
         assert train[3] is None
-        validation = {row["series"].split()[-1]: row["value"] for row in query(35) if int(row["step"]) == 10}
+        validation = {row["series"].split()[-1]: row["value"] for row in query(45) if int(row["step"]) == 10}
         assert validation["en"] == pytest.approx(1.25)
         assert validation["hi"] == pytest.approx(6 / (4 * math.log(2)))
         assert validation["ta"] is None
-        groups = {(int(row["step"]), row["series"].removeprefix(run_id + " ")): row["value"] for row in query(36)}
+        groups = {(int(row["step"]), row["series"].removeprefix(run_id + " ")): row["value"] for row in query(46)}
         assert [groups[20, name] for name in ("three-group", "english", "code", "indic mean")] == [8, 7, 6, 5]
         assert [groups[21, name] for name in ("three-group", "english", "code", "indic mean")] == pytest.approx([7 / 3, 1, 4, 2])
         assert groups[22, "indic mean"] is None

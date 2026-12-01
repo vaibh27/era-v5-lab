@@ -1,6 +1,6 @@
 # Training recipe (lead addition 10) and two go/no-go gates (lead addition 12)
 
-**Owner:** Deepjyoti Saha (Team 5). **PR:** #893. **Builds on:** the week-4 recipe (#713), dry run 2 (#869), packed rows (#890).
+**Owner:** @deepjyotisaha (Team 5). **PR:** #893. **Builds on:** the week-4 recipe (#713), dry run 2 (#869), packed rows (#890).
 **Status (30 Nov).** The two recipe tests ran as **early screens** on Kaggle and Colab T4s (fp32, about 7.4M real tokens per run, one seed per screen), below TSAI's protocol (49M to 100M parameters, 100M to 500M tokens, at least 2 seeds). Every recipe change here is **proposed, to be tested** on TSAI's proxy runs. The team-GPU job request (`jobs/2026-11-29-recipe-tests.md`) is **not requested**: TSAI does not fund these runs (05 Architecture, 30 Nov). Results: section 4. #890 is merged.
 
 **In one paragraph.** The main run needs one training recipe in which every number has a source. This note takes dry run 2's recipe setting by setting, reads dry run 2's own record, and proposes to keep most settings. Two were tested as early screens, on dry run 2's model with 6 routed experts (82.0M parameters), 3 packed rows of 2,048 per step, 1,221 steps:
@@ -21,9 +21,9 @@ Contents: 1. What it delivers · 2. Starting point · 3. The recipe, setting by 
 
 1. **Recipe.** The learning-rate schedule, the batch size, how the learning rate is reset after each growth stage, guards against loss spikes (z-loss, QK-norm, gradient clipping) and checkpoint averaging, each with its current value, dry run 2's evidence and its source.
 2. **Two tests:** z-loss, and the batch size with packed rows, run as early screens (section 4).
-3. **The two gate values for the main run:** the router-evenness line and the tokens-per-second floor, for Stephen's gate sheet and checker (#951, merged: `lab5/go_no_go/gates_v1.yaml`, `check_gates.py`), which already run every gate on a run's `metrics.jsonl` (section 8).
+3. **The two gate values for the main run:** the router-evenness line and the tokens-per-second floor, for @asraj's gate sheet and checker (#951, merged: `lab5/go_no_go/gates_v1.yaml`, `check_gates.py`), which already run every gate on a run's `metrics.jsonl` (section 8).
 
-Who does what (#893, 28 Nov): the learning-rate reset after growth is Udit Singhania's (#897); the gate sheet and checker are Stephen Raj Arokiasamy's (#951); the recipe, the two tests and the two threshold values are this note's.
+Who does what (#893, 28 Nov): the learning-rate reset after growth is @udisinghania's (#897); the gate sheet and checker are @asraj's (#951); the recipe, the two tests and the two threshold values are this note's.
 
 ## 2. Starting point
 
@@ -48,7 +48,7 @@ Current state: dry run 2's recipe (`configs/arms/dryrun2.yaml`, which inherits `
 | z-loss | None | No direct evidence (z was not logged); early clipping is mostly the random start | **Screened, 2 seeds: not proposed.** It lowers mean z by about 2 on both seeds, but held-out is better on one seed and worse on the other (-0.065, +0.080), training loss is about 0.01 higher, and late gradient spikes are about twice as large (section 4). Keep the switch and log mean z in the main run | PaLM (Chowdhery et al., 2022) |
 | Checkpoint averaging | None: only the final weights are kept | Held-out bits per byte moves by up to 0.3 between nearby evaluations, the kind of wobble averaging smooths | **Scored, not proposed:** averaging over the decay gains at most 0.010; the late flat phase is clearly worse (section 4) | LAWA (Kaddour, 2022); Sanyal et al. (2023); Hägele et al. (2024) |
 | QK-norm | None | No attention problem seen (attention scores were not logged) | **Proposal, not screened** (section 7): the switch and arms are in this PR; its screen did not run | Wortsman et al. (2023); OLMo 2 |
-| Reset after growth | Not defined | — | **Udit's rule** | #897 |
+| Reset after growth | Not defined | — | **@udisinghania's rule** | #897 |
 
 ## 4. The two tests: early screens (30 Nov)
 
@@ -110,8 +110,8 @@ The arms (`configs/arms/recipe/`):
 | `control.yaml` | From `dryrun2.yaml`: 6 routed experts; packed rows, pool 16; 3 rows; SDPA; the mean-z log on (`z_loss_weight: 0.0`, no penalty) | 3 | 6,130 | SDPA with the mask | The control for both tests |
 | `z_loss.yaml` | `z_loss_weight: 1.0e-4` | 3 | 6,130 | SDPA | Test 1 |
 | `batch_8rows.yaml` | `batch_size: 8` | 8 | 16,300 | SDPA | Test 2 (16 rows: `control.yaml` with `batch_size: 16`, set in the screen's notebook) |
-| `qk_norm.yaml` | `qk_norm: true`; eager | 3 | 6,130 | Eager | QK-norm screen (proposal, not run) |
-| `control_scores.yaml` | `qk_norm: false`; eager | 3 | 6,130 | Eager | The QK-norm screen's control |
+| `qk_norm.yaml` | `qk_norm: true`; eager; `track_attn_scores: true` (screen only) | 3 | 6,130 | Eager | QK-norm screen (proposal, not run) |
+| `control_scores.yaml` | `qk_norm: false`; eager; `track_attn_scores: true` (screen only) | 3 | 6,130 | Eager | The QK-norm screen's control |
 
 ## 5. What changed on 29 Nov to make the tests runnable
 
@@ -140,13 +140,13 @@ Full record: `jobs/evidence/2026-11-29-recipe-tests/test-log.md`. Laptop CPU: ev
 
 Two other candidates, open to TSAI's feedback (asked on #893, 29 Nov). Averaging was scored on session 1's snapshots (section 4: not proposed). QK-norm's switch and arms are in this PR; its screen did not run.
 
-- **QK-norm** (Wortsman et al. 2023, OLMo 2): an RMS norm on each head's query and key before RoPE (`model.qk_norm`), with the largest attention score per layer logged. It changes the model, and dry run 2 shows no attention problem, so it is lower priority. Proposed: a Colab screen of `qk_norm.yaml` against `control_scores.yaml`.
+- **QK-norm** (Wortsman et al. 2023, OLMo 2): an RMS norm on each head's query and key before RoPE (`model.qk_norm`). The largest attention score per layer is logged only with **`model.track_attn_scores: true`, a screen-only switch**: it reads the score back to the host in every layer, which syncs the device each step, so it is off by default and the trainer refuses it outside smoke runs (TSAI's review, 30 Nov). It changes the model, and dry run 2 shows no attention problem, so it is lower priority. Proposed: a Colab screen of `qk_norm.yaml` against `control_scores.yaml`.
 - **Checkpoint averaging** (LAWA, Kaddour 2022; Sanyal et al. 2023; Hägele et al. 2024): weight-only snapshots (`--weight-snapshots`), `average_weights.py`, and the average scored through the trainer's step-0 evaluation (`--init-weights`). Scored on session 1's snapshots: the decay average gains at most 0.010, the flat-phase average is worse. The tools stay in this PR, if TSAI wants a decay average in the main run.
 - **Questions for TSAI:** is a Colab smoke screen enough for these two? Which averaging variant matters most for the main-run plan? Is 10% decay to 0 what you expect for the main run? Does "no weight decay" hold at the main-run length?
 
 ## 8. Gates
 
-The gates are checked by Stephen's checker from #951 (merged): `lab5/go_no_go/check_gates.py` reads `lab5/go_no_go/gates_v1.yaml` and reports pass, fail or pending for each gate from a run's `metrics.jsonl`. This PR adds no checker of its own; it supplies two of the sheet's values.
+The gates are checked by @asraj's checker from #951 (merged): `lab5/go_no_go/check_gates.py` reads `lab5/go_no_go/gates_v1.yaml` and reports pass, fail or pending for each gate from a run's `metrics.jsonl`. This PR adds no checker of its own; it supplies two of the sheet's values.
 
 | Gate in `gates_v1.yaml` | Value now in the sheet | What T4 supplies |
 |---|---|---|

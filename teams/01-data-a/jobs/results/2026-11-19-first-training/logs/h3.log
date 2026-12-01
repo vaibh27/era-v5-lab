@@ -1,0 +1,90 @@
+$ <job_root>/repo_clean2/../pipeenv/bin/python -I <job_root>/repo_clean2/teams/01-data-a/dedup/h3.py --config <job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/h3.json
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 25/199 [00:00<00:00, 229.48it/s]Loading weights:  24%|██▍       | 48/199 [00:00<00:00, 181.98it/s]Loading weights:  36%|███▌      | 72/199 [00:00<00:00, 201.40it/s]Loading weights:  47%|████▋     | 93/199 [00:00<00:00, 157.34it/s]Loading weights:  60%|█████▉    | 119/199 [00:00<00:00, 178.60it/s]Loading weights:  71%|███████   | 141/199 [00:00<00:00, 187.36it/s]Loading weights:  81%|████████  | 161/199 [00:00<00:00, 181.30it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 220.57it/s]
+6 of 66 parts hold a configured pack: en-fineweb-edu, ind-hi-fw2, ind-sa-fw2
+train/en-fineweb-edu/part-00000.parquet: 285515 documents encoded or cached (398s)
+train/ind-hi-fw2/part-00000.parquet: 54487 documents encoded or cached (469s)
+train/ind-sa-fw2/part-00000.parquet: 20727 documents encoded or cached (501s)
+heldout/en-fineweb-edu/part-00000.parquet: 2899 documents encoded or cached (504s)
+heldout/ind-hi-fw2/part-00000.parquet: 516 documents encoded or cached (505s)
+heldout/ind-sa-fw2/part-00000.parquet: 224 documents encoded or cached (505s)
+retrieve sa-en: 20951 x 288414 documents, 7987 candidates (512s)
+retrieve sa-hi: 20951 x 55003 documents, 6905 candidates (513s)
+retrieve hi-en: 55003 x 288414 documents, 33444 candidates (533s)
+verify: 10000 pairs (649s)
+{
+  "documents_compared": 364368,
+  "url": {
+    "groups_with_2_or_more": 0,
+    "groups_over_url_group_max": 0,
+    "pairs": 0
+  },
+  "retrieved": {
+    "sa-en": {
+      "documents_a": 20951,
+      "documents_b": 288414,
+      "pairs_in_top_k": 915679,
+      "kept": 7987
+    },
+    "sa-hi": {
+      "documents_a": 20951,
+      "documents_b": 55003,
+      "pairs_in_top_k": 219917,
+      "kept": 6905
+    },
+    "hi-en": {
+      "documents_a": 55003,
+      "documents_b": 288414,
+      "pairs_in_top_k": 994324,
+      "kept": 33444
+    }
+  },
+  "candidates": 48336,
+  "verified": 10000,
+  "qualifying": 5,
+  "qualifying_heldout_train": 0,
+  "qualifying_by_language_pair": {
+    "en-hi": 4,
+    "hi-sa": 1
+  },
+  "stages_seconds": {
+    "load_model": 31.417,
+    "read": 101.75,
+    "cache": 2.369,
+    "encode": 368.821,
+    "url": 0.004,
+    "retrieve": 28.003,
+    "verify_read": 8.25,
+    "verify": 107.61
+  },
+  "rates": {
+    "heads_per_second": 987.9,
+    "sentences_per_second": 1833.4
+  },
+  "estimate_all_documents": {
+    "documents_encoded": {
+      "en": 288414,
+      "hi": 55003,
+      "sa": 20951
+    },
+    "documents_full": {
+      "en": 288414,
+      "hi": 55003,
+      "sa": 20951
+    },
+    "seconds": {
+      "load_model": 31.4,
+      "read": 101.8,
+      "encode": 368.8,
+      "retrieve": 28.0,
+      "verify": 115.9
+    },
+    "minutes_total": 10.8,
+    "every_stage_measured": true,
+    "suggested_max_time_minutes": 17,
+    "basis": "this run's rates; read scales with rows, encode with documents, retrieve with the product of the two languages' documents, verify with the smaller language's documents (at most max_verify)"
+  },
+  "wall_seconds": 649.5,
+  "peak_rss_mb": 4611.9
+}
+
+Wrote h3_docs.parquet, h3_candidates.csv, h3_matches.csv, h3_by_pack.csv, h3_histogram.csv and h3_summary.json to out/pipeline/first-training-v1/h3

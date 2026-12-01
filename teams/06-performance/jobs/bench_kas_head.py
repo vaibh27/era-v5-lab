@@ -277,6 +277,17 @@ def _arm_kas(version, tags=()):
 MTP_DEPTHS = 3                     # V4: main head + 3 MTP heads
 
 
+class HeadLosses:
+    """Each head's loss of an MTP arm's forward, recorded only while .on (exactness), never in the timed loop."""
+    def __init__(self):
+        self.on, self.vals = False, []
+
+    def add(self, loss):
+        if self.on:
+            self.vals.append(float(loss))
+        return loss
+
+
 class FoldCount:
     """Counts fold builds; the MTP arms report builds per forward (1 shared, 4 per head)."""
     def __init__(self):
@@ -311,7 +322,7 @@ def folded_view(head):
 
 def _arm_fold_mtp(shared):
     def build(ctx, args):
-        head, fold, mtp = ctx.head, FoldCount(), ctx.mtp(MTP_DEPTHS)
+        head, fold, mtp, parts = ctx.head, FoldCount(), ctx.mtp(MTP_DEPTHS), HeadLosses()
         view = folded_view(head)
 
         def fn(h, y):
@@ -325,18 +336,18 @@ def _arm_fold_mtp(shared):
                         total = 0
                         for hk, yk in pairs:
                             W, b = view.fold()
-                            total = total + linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,
-                                                                       ignore_index=IGNORE_INDEX)
+                            total = total + parts.add(linear_cross_entropy_fused(
+                                hk, W, yk, bias=b, chunks=args.ce_chunks, ignore_index=IGNORE_INDEX))
                     finally:
                         block.__exit__(None, None, None)
                 return total
             total = 0
             for hk, yk in pairs:
                 W, b = fold(head)
-                total = total + linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,
-                                                           ignore_index=IGNORE_INDEX)
+                total = total + parts.add(linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,
+                                                                     ignore_index=IGNORE_INDEX))
             return total
-        fn.fold_count = fold
+        fn.fold_count, fn.head_losses = fold, parts
         return fn, {k: getattr(head, k) for k in HEAD_PARAMS}, True
     return build
 
@@ -350,36 +361,42 @@ class TableCount:
         self.n += 1
 
 
-def _arm_kas_mtp(shared, version="v10"):
+def _arm_kas_mtp(shared, version="v10", tags=()):
     """Fused KAS kernel on main + 3 MTP heads: one table build and one kernel pass for all four (shared), or one
     per head (perhead, 4 builds). Loss = plain sum of the 4 mean CEs, as the fold MTP arms."""
     def build(ctx, args):
         mod, head, mtp, count = kas_head.get(version), ctx.head, ctx.mtp(MTP_DEPTHS), TableCount()
-        cfg = mod.Config(softcap=args.softcap)
+        cfg, parts = mod.Config(softcap=args.softcap, **_kas_overrides(tags)), HeadLosses()
 
         def fn(h, y):
             pairs = [(h, y, 1.0)] + [(hk, yk, 1.0) for hk, yk in mtp]
             if shared:
-                return mod.kas_head_ce_multi(head, pairs, cfg=cfg, on_table_build=count)
-            return sum(mod.kas_head_ce_multi(head, [p], cfg=cfg, on_table_build=count) for p in pairs)
-        fn.fold_count = count
+                return mod.kas_head_ce_multi(head, pairs, cfg=cfg, on_table_build=count,
+                                             head_losses=parts.vals if parts.on else None)
+            return sum(parts.add(mod.kas_head_ce_multi(head, [p], cfg=cfg, on_table_build=count)) for p in pairs)
+        fn.fold_count, fn.head_losses = count, parts
         return fn, {k: getattr(head, k) for k in HEAD_PARAMS}, False
     return build
 
 
 def arm_dense_mtp3(ctx, args):
-    (W, b), mtp = ctx.dense(), ctx.mtp(MTP_DEPTHS)
-    fn = lambda h, y: sum(linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,  # noqa: E731
-                                                     ignore_index=IGNORE_INDEX) for hk, yk in [(h, y)] + mtp)
+    (W, b), mtp, parts = ctx.dense(), ctx.mtp(MTP_DEPTHS), HeadLosses()
+
+    def fn(h, y):
+        return sum(parts.add(linear_cross_entropy_fused(hk, W, yk, bias=b, chunks=args.ce_chunks,
+                                                        ignore_index=IGNORE_INDEX)) for hk, yk in [(h, y)] + mtp)
+    fn.head_losses = parts
     return fn, {"W": W, "b": b}, True
 
 
 def reference_mtp(ctx, args, cap):
-    """The fp32 gather reference summed over the main head and the MTP heads' (h, y) pairs."""
-    head, mtp = ctx.head, ctx.mtp(MTP_DEPTHS)
-    fn = lambda h, y: sum(reference_ce(head, hk, yk, softcap=cap, chunks=args.ce_chunks)  # noqa: E731
+    """The fp32 gather reference summed over the main head and the MTP heads' (h, y) pairs, with each head's loss.
+    Tensors on the CPU."""
+    head, mtp, parts = ctx.head, ctx.mtp(MTP_DEPTHS), HeadLosses()
+    parts.on = True
+    fn = lambda h, y: sum(parts.add(reference_ce(head, hk, yk, softcap=cap, chunks=args.ce_chunks))  # noqa: E731
                           for hk, yk in [(h, y)] + mtp)
-    return fwd_bwd(ctx, fn, {k: getattr(head, k) for k in HEAD_PARAMS}, autocast=False)
+    return to_host((*fwd_bwd(ctx, fn, {k: getattr(head, k) for k in HEAD_PARAMS}, autocast=False), parts.vals))
 
 
 def fold_builds(ctx, fn, params, autocast):
@@ -403,8 +420,8 @@ ARMS = {
     "fold_mtp3_shared": _arm_fold_mtp(shared=True),
     "fold_mtp3_perhead": _arm_fold_mtp(shared=False),
     "dense_mtp3": arm_dense_mtp3,
-    **({"kas_v10_mtp3_shared": _arm_kas_mtp(True), "kas_v10_mtp3_perhead": _arm_kas_mtp(False)}
-       if "v10" in KAS_VERSIONS else {}),
+    **{f"kas_{v}_mtp3_{kind}": _arm_kas_mtp(kind == "shared", v) for v in KAS_VERSIONS
+       if hasattr(kas_head.get(v), "kas_head_ce_multi") for kind in ("shared", "perhead")},
 }
 # arms whose parameters are the KAS head's (grad_rel per parameter) and arms with the softcapped CE (their reference
 # is the softcapped fp32 gather head; the others compare with the uncapped one)
@@ -413,8 +430,8 @@ KAS_ARMS = {"gather", "fold_cached", "fold_chunked", "fold_liger", "fold_cce", "
 KAS_MTP_ARMS = {a for a in ARMS if a.startswith("kas_") and "_mtp3_" in a}   # fused kernel, main + 3 MTP heads
 KAS_ARMS |= KAS_MTP_ARMS
 MTP_ARMS = {"fold_mtp3_shared", "fold_mtp3_perhead", "dense_mtp3"} | KAS_MTP_ARMS   # loss over main + MTP heads
-MTP_SHARE = {"fold_mtp3_shared": "Y", "fold_mtp3_perhead": "N",
-             "kas_v10_mtp3_shared": "Y", "kas_v10_mtp3_perhead": "N"}   # "fold builds" = table builds for kas
+MTP_SHARE = {"fold_mtp3_shared": "Y", "fold_mtp3_perhead": "N",      # "fold builds" = table builds for kas
+             **{a: "Y" if a.endswith("_shared") else "N" for a in KAS_MTP_ARMS}}
 CAP_ARMS = {"gather_cap"} | {f"kas_{v}" for v in KAS_VERSIONS} | KAS_MTP_ARMS
 
 
@@ -437,23 +454,48 @@ def fwd_bwd(ctx, fn, params, autocast):
         k: (p.grad.detach().clone() if p.grad is not None else None) for k, p in params.items()}
 
 
+def to_host(ref):
+    """A reference's tensors on the CPU: kept for the whole run, they would otherwise sit in GPU memory under every
+    arm's peak (one dL/dh [N, d] fp32 plus the head's gradients per reference, about 0.19 GiB at d 4096)."""
+    loss, dh, grads, *rest = ref
+    return (loss.cpu(), dh.cpu(), {k: (g.cpu() if g is not None else None) for k, g in grads.items()}, *rest)
+
+
 def reference(ctx, args, cap):
-    """fp32 gather head, (softcapped) plain chunked CE, autocast off (reference_ce above)."""
+    """fp32 gather head, (softcapped) plain chunked CE, autocast off (reference_ce above). Tensors on the CPU."""
     head = ctx.head
     fn = lambda h, y: reference_ce(head, h, y, softcap=cap, chunks=args.ce_chunks)  # noqa: E731
-    return fwd_bwd(ctx, fn, {k: getattr(head, k) for k in HEAD_PARAMS}, autocast=False)
+    return to_host(fwd_bwd(ctx, fn, {k: getattr(head, k) for k in HEAD_PARAMS}, autocast=False))
 
 
 def rel(a, b):
+    b = b.to(a.device)                    # references are kept on the CPU (to_host)
     return float((a.double() - b.double()).abs().max() / b.double().abs().max().clamp_min(1e-30))
 
 
+def _nonzero(t):
+    return t is not None and bool((t != 0).any())
+
+
 def exactness(ctx, name, fn, params, autocast, ref):
+    parts = getattr(fn, "head_losses", None)
+    if parts is not None:
+        parts.on, parts.vals[:] = True, []
     loss1, dh1, g1 = fwd_bwd(ctx, fn, params, autocast)
+    if parts is not None:
+        parts.on = False
+    # Rule 6 gradient coverage: after one fwd + bwd every trainable parameter of the arm and every head's dL/dh has a
+    # non-zero gradient (a term dropped from the loss or detached shows as a missing gradient)
+    missing = [k for k, g in g1.items() if not _nonzero(g)] + ([] if _nonzero(dh1) else ["h"])
+    missing += [f"h_mtp{i + 1}" for i, (hk, _) in enumerate(ctx._mtp or ()) if name in MTP_ARMS
+                and not _nonzero(hk.grad)]
     loss2, dh2, g2 = fwd_bwd(ctx, fn, params, autocast)
     det = bool(torch.equal(loss1, loss2) and torch.equal(dh1, dh2)
                and all((g1[k] is None and g2[k] is None) or torch.equal(g1[k], g2[k]) for k in g1))
-    out = {"ce_diff": abs(float(loss1) - float(ref[0])), "dh_rel": rel(dh1, ref[1]), "det": det, "loss": float(loss1)}
+    out = {"ce_diff": abs(float(loss1) - float(ref[0])), "dh_rel": rel(dh1, ref[1]), "det": det, "loss": float(loss1),
+           "grad_cov": not missing, "grad_cov_missing": missing}
+    if parts is not None and len(ref) > 3 and len(parts.vals) == len(ref[3]):
+        out["head_ce_diff"] = [abs(a - b) for a, b in zip(parts.vals, ref[3])]     # TSAI: each head within 1e-4
     if name in KAS_ARMS:
         per = {k: rel(g1[k], ref[2][k]) for k in HEAD_PARAMS}
         out["grad_rel"] = max(per.values())
@@ -520,6 +562,18 @@ def fmt(x, spec):
     return "-" if x is None else format(x, spec)
 
 
+def arm_dtype(arm):
+    """The maths each arm does (Team 4's referee, #1139); every one accumulates in fp32."""
+    base = arm.split("+")[0]
+    if base in ("gather", "gather_cap"):
+        return "fp32"
+    if base.startswith("kas_"):
+        return "bf16 in (fused)"
+    if base.endswith(("_liger", "_cce")):
+        return "bf16 in (arm)"
+    return "bf16 autocast"
+
+
 def markdown(rows, e, args):
     floor = {}                         # (d, MTP arm or not) -> median ms of its dense floor
     for r in rows:
@@ -529,13 +583,14 @@ def markdown(rows, e, args):
     out = [f"GPU {e['gpu']}, torch {e['torch']}, triton {e['triton']}, CUDA {e['cuda']}, commit {e['git_sha'][:8]}"
            f"{' (dirty)' if e['git_dirty'] else ''}. N {args.tokens}, V 131,072, median of {args.iters}, "
            f"{args.runs} runs. Gates: CE diff <= 1e-4, grad rel <= 3e-2.", "",
-           "| impl | cap | d | run | fwd ms | bwd ms | fwd+bwd ms | x dense | TSAI x dense | peak GiB | extra GiB "
-           "| max CE diff | grad rel | dh rel | det | mtp_table_share | fold builds |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| impl | dtype | cap | d | run | fwd ms | bwd ms | fwd+bwd ms | x dense | TSAI x dense | peak GiB "
+           "| extra GiB | max CE diff | per-head CE diff | grad rel | dh rel | grad cov | det | mtp_table_share "
+           "| fold builds |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         if "error" in r:
-            out.append(f"| {r['arm']} | {r.get('softcap') or '-'} | {r['d']} | {r['run']} | error: {r['error'][:80]} "
-                       "|||||||||||||")
+            out.append(f"| {r['arm']} | {arm_dtype(r['arm'])} | {r.get('softcap') or '-'} | {r['d']} | {r['run']} "
+                       f"| error: {r['error'][:80]} |||||||||||||||")
             continue
         fk = (r["d"], r["arm"] in MTP_ARMS)
         ratio = r["ms"] / floor[fk] if fk in floor else None
@@ -543,16 +598,22 @@ def markdown(rows, e, args):
         t = None if r["arm"] in MTP_ARMS else TSAI.get("tsai_fused_bf16" if r["arm"].startswith("kas_") else r["arm"])
         td = TSAI["dense_cached"][0 if r["d"] == 768 else 1] if r["d"] in (768, 4096) else None
         tr = (t[0 if r["d"] == 768 else 1] / td) if (t and td) else None
-        out.append(f"| {r['arm']} | {r.get('softcap') or '-'} | {r['d']} | {r['run']} | {r['fwd_ms']:.1f} | {r['bwd_ms']:.1f} | {r['ms']:.1f} "
+        heads = " / ".join(f"{x:.1e}" for x in r["head_ce_diff"]) if r.get("head_ce_diff") else "-"
+        cov = ("Y" if r["grad_cov"] else "N: " + ",".join(r["grad_cov_missing"])) if "grad_cov" in r else "-"
+        out.append(f"| {r['arm']} | {arm_dtype(r['arm'])} | {r.get('softcap') or '-'} | {r['d']} | {r['run']} "
+                   f"| {r['fwd_ms']:.1f} | {r['bwd_ms']:.1f} | {r['ms']:.1f} "
                    f"| {fmt(ratio, '.3f')} | {fmt(tr, '.3f')} | {r['peak_GiB']:.2f} | {r['extra_GiB']:.2f} "
-                   f"| {fmt(r.get('ce_diff'), '.1e')} | {fmt(r.get('grad_rel'), '.1e')} | {fmt(r.get('dh_rel'), '.1e')} "
-                   f"| {'Y' if r.get('det') else 'N' if 'det' in r else '-'} | {MTP_SHARE.get(r['arm'], '-')} "
-                   f"| {r.get('fold_builds', '-')} |")
+                   f"| {fmt(r.get('ce_diff'), '.1e')} | {heads} | {fmt(r.get('grad_rel'), '.1e')} "
+                   f"| {fmt(r.get('dh_rel'), '.1e')} | {cov} | {'Y' if r.get('det') else 'N' if 'det' in r else '-'} "
+                   f"| {MTP_SHARE.get(r['arm'], '-')} | {r.get('fold_builds', '-')} |")
     out += ["", "TSAI target (their GPU): fused bf16 = 0.627x dense at d 768 (79/126), 0.218x at d 4096 (100/458), "
             "peak 1.43 GiB at d 4096. Beat these ratios."]
     if any(r["arm"] in MTP_ARMS for r in rows):
         out += ["", f"MTP arms: main + {MTP_DEPTHS} MTP heads, loss = sum of the 4 mean CEs; their x dense is against "
-                "dense_mtp3 and their CE diff / grad rel against the fp32 gather head over the same 4 (h, y) pairs."]
+                "dense_mtp3 and their CE diff / grad rel against the fp32 gather head over the same 4 (h, y) pairs. "
+                "Per-head CE diff: main, MTP 1, 2, 3, each against its own fp32 head loss (TSAI: each within 1e-4, "
+                "and the sum).", "", "grad cov (Rule 6): after one fwd + bwd, every trainable parameter of the arm "
+                "and every head's dL/dh has a non-zero gradient (N lists the missing ones)."]
     return "\n".join(out)
 
 
@@ -585,7 +646,13 @@ def main():
         arms += [a for a in ARMS if a in MTP_ARMS and a not in arms]
     for a in arms:                          # kas variants: kas_v10+bn64 (see _kas_overrides)
         base, *tags = a.split("+")
-        if tags and base in ARMS and base.startswith("kas_"):
+        if tags and base in KAS_MTP_ARMS:                 # kas_v10_mtp3_shared+cn2048
+            ARMS[a] = _arm_kas_mtp(base.endswith("_shared"), base[len("kas_"):].split("_mtp3_")[0], tags)
+            KAS_ARMS.add(a)
+            CAP_ARMS.add(a)
+            MTP_ARMS.add(a)
+            MTP_SHARE[a] = MTP_SHARE[base]
+        elif tags and base in ARMS and base.startswith("kas_"):
             ARMS[a] = _arm_kas(base[len("kas_"):], tags)
             KAS_ARMS.add(a)
             CAP_ARMS.add(a)
@@ -645,7 +712,8 @@ def main():
         first = {(r["arm"], r["d"]): r for r in results if r["run"] == 1 and r["d"] == d}
         for r in results:
             if r["d"] == d and r["run"] > 1 and "error" not in r:
-                for k in ("ce_diff", "grad_rel", "dh_rel", "det", "fold_builds"):
+                for k in ("ce_diff", "grad_rel", "dh_rel", "det", "fold_builds", "grad_cov", "grad_cov_missing",
+                          "head_ce_diff"):
                     if k in first.get((r["arm"], d), {}):
                         r[k] = first[(r["arm"], d)][k]
         del ctx

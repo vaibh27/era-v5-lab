@@ -8,7 +8,10 @@ prints PASS, FAIL or PENDING for each gate in gates_v1.yaml. PENDING means an in
         [--restart <Team 7 result.json or detail.json>] [--eval <eval_mini_v1.json>] [--eval-model lab:<run>] \
         [--fit <fit.json>] [--team9 <holds.json>] [--token-budget <tokens> --wall-hours <hours>] [--md out.md]
 
-fit.json (lead addition 9): {"E": .., "A": .., "alpha": .., "B": .., "beta": .., "n_active": .., "holdout_error": ..}
+fit.json (lead addition 9): {"E": .., "A": .., "alpha": .., "B": .., "beta": .., "n_active": .., "holdout_error": ..,
+                             "window": <the eval sequence length the fit was scored at, e.g. 2048>}
+The loss gate compares a run with the fit only at the same eval window (#891); the run's window is the manifest's
+model.block_size, or --eval-window.
 holds.json (Team 9, #931): {"early_quality": "go" | "hold", "watcher": "go" | "hold", "evidence": "<PR or file>"}
 The token budget has no default: it stays empty until the corpus-v1 token count is posted. Nothing here changes config v1.
 Exit code: 0 every gate passes, 1 a gate fails, 2 no gate fails but at least one is pending.
@@ -63,12 +66,30 @@ def predict(fit, n_active, tokens):
     return fit["E"] + fit["A"] / n_active ** fit["alpha"] + fit["B"] / tokens ** fit["beta"]
 
 
-def gate_loss_vs_fit(rows, cfg, fit):
+def run_window(run, override=None):
+    """The eval window of a run: --eval-window, else model.block_size in the run's manifest.json."""
+    if override:
+        return int(override)
+    mp = Path(run) / "manifest.json"
+    if not mp.exists():
+        return None
+    model = (json.loads(mp.read_text(encoding="utf-8")).get("config") or {}).get("model") or {}
+    return model.get("block_size")
+
+
+def gate_loss_vs_fit(rows, cfg, fit, window=None):
     lo, hi = cfg["window"]
     evals = [(t, r["val/bpb"]) for t, r in with_tokens(rows) if "val/bpb" in r and lo <= t <= hi]
     seen = with_tokens(rows)[-1][0] if rows else 0
     if fit is None:
         return PENDING, f"no scaling-law fit yet (lead addition 9); the run has seen {seen:,} real tokens"
+    if fit.get("window") is None:
+        return PENDING, "the fit does not state the eval window it was scored at; runs and the fit compare only at the same window (#891)"
+    if window is None:
+        return PENDING, "the run's eval window is unknown (no manifest block_size; pass --eval-window)"
+    if int(window) != int(fit["window"]):
+        return PENDING, (f"not comparable: the run is scored at a {window:,}-token window, the fit at "
+                         f"{int(fit['window']):,} (#891: compare only at the same window)")
     if len(evals) < cfg["min_evals"]:
         return PENDING, (f"{len(evals)} evals between {lo:.3g} and {hi:.3g} tokens (need {cfg['min_evals']}); "
                          f"the run has seen {seen:,} real tokens")
@@ -78,7 +99,7 @@ def gate_loss_vs_fit(rows, cfg, fit):
     tol = max(2 * fit["holdout_error"], 2 * sd)
     gap = measured - predicted
     msg = (f"measured {measured:.4f} bpb (mean of {len(vals)} evals, sd {sd:.4f}) vs predicted {predicted:.4f} "
-           f"at {cfg['tokens']:.3g} tokens; gap {gap:+.4f}, tolerance {tol:.4f}")
+           f"at {cfg['tokens']:.3g} tokens, {int(window):,}-token window; gap {gap:+.4f}, tolerance {tol:.4f}")
     return (PASS if gap <= tol else FAIL), msg
 
 
@@ -234,7 +255,8 @@ def run_gates(a, cfg):
     fit = json.loads(Path(a.fit).read_text(encoding="utf-8")) if a.fit else None
     return [
         ("Run health", *gate_health(rows, cfg["run_health"])),
-        ("Loss vs scaling-law prediction at 1B tokens", *gate_loss_vs_fit(rows, cfg["loss_vs_fit"], fit)),
+        ("Loss vs scaling-law prediction at 1B tokens",
+         *gate_loss_vs_fit(rows, cfg["loss_vs_fit"], fit, run_window(a.run, getattr(a, "eval_window", None)))),
         ("Resume test (Team 7)", *gate_resume(a.restart, cfg["resume"])),
         ("Router evenness", *gate_router(rows, cfg["router_evenness"])),
         ("Evaluation pass at step 0 (Team 9)", *gate_eval(a.eval, a.eval_model, cfg["eval_pass"])),
@@ -258,6 +280,7 @@ def main(argv=None):
     ap.add_argument("--eval", help="Team 9 eval_mini_v1.json")
     ap.add_argument("--eval-model", help="model name of the run in eval_mini, e.g. lab:<run>")
     ap.add_argument("--fit", help="scaling-law fit json (lead addition 9)")
+    ap.add_argument("--eval-window", type=int, help="eval sequence length of the run, if not in its manifest")
     ap.add_argument("--team9", help="Team 9 verdicts on its two holds (#931)")
     ap.add_argument("--token-budget", type=float, help="no default; posted with the corpus-v1 token count")
     ap.add_argument("--wall-hours", type=float)

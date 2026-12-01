@@ -12,6 +12,9 @@ Fixture: teams/04-ke2/fixtures/kas_v2 (kas_v2_fixture.npz + .json); tolerances c
                          The fixture's keep drops none of its 48 rows, so F6 tests only the 1/0.95 rescaling.
   F6b dropped rows       KASHead (train) with a derived mask that drops 10 of the 48 rows (every fixture index
                          divisible by 5) vs the README equations          float64 1e-10 abs, float32 1e-5 of row max
+  F6c passed mask        KASHead(h, keep=...) (Team 6's keep argument, #1123): the fixture's keep vs logits_dropped,
+                         and the F6b mask vs the README equations, float64 1e-10 abs / float32 1e-5 of row max; no RNG
+                         draw when a mask is passed; in eval a passed mask changes nothing (bit-equal)
   D1 gradients           the five parameter gradients and dL/dh vs autograd of the README equations, eval and train
                          (train uses the F6b mask). Derived: the fixture holds no reference gradients.
                          float64 1e-10, float32 1e-5 of each tensor's largest |gradient|
@@ -41,6 +44,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import inspect
 import json
 import platform
 import subprocess
@@ -61,11 +65,20 @@ PARAMS = ("W_out", "beta", "unigram", "tok_u", "tok_c")
 GRAD_TOL = {"float64": 1e-10, "float32": 1e-5}
 # sha256 (LF) of teams/06-performance/models/kas_v2.py that results/ was produced from. When Team 6 changes the file,
 # this no longer matches and the run ends OVERALL STALE: rerun, then update this value and the README (README).
-PINNED_TEAM6_SHA256 = "4d1ad1efb79ef3dc425156eae7b119348ab50d3cd3b2d8549c7c11ebb0c756b7"
+PINNED_TEAM6_SHA256 = "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115"
 EXIT_CODES = {"PASS": 0, "FAIL": 1, "STALE": 2}
-# What each row of the report is compared with. F6b, D1 and T3 are derived: the fixture has no values for them.
+# What each row of the report is compared with. F6b, F6c's derived-mask rows, D1 and T3 are derived: the fixture has
+# no values for them.
 REFERENCES = (
     ("P0_", "pin: PINNED_TEAM6_SHA256 in this script and the README"),
+    (
+        "F6c_passed_derived_keep_",
+        "derived: the README equations in float64, with the F6b mask passed as keep",
+    ),
+    (
+        "F6c_",
+        "Team 6's KASHead without keep (the same head, mask drawn), or the fixture's logits_dropped",
+    ),
     (
         "F6b_",
         "derived: the README equations in float64, with a mask that drops 10 of the 48 rows",
@@ -361,6 +374,61 @@ def run(
         "value": int((keep_np == 0).sum()),
         "info": "of %d" % V,
     }
+
+    # F6c a mask passed in: KASHead.forward(hidden, keep=None) since #1123
+    if "keep" in inspect.signature(ctx.t6.KASHead.forward).parameters:
+        keep_dev = torch.from_numpy(keep_np.astype(bool)).to(ctx.dev)
+        head64.train()
+        with FixedKeep(np.ones(V, dtype=np.uint8)) as fk, torch.no_grad():
+            passed = (
+                head64(h64, keep=torch.from_numpy(z["keep"]).to(ctx.dev)).cpu().numpy()
+            )
+            draws_passed = len(fk.calls)
+        record(
+            "F6c_passed_fixture_keep_vs_logits_dropped_abs",
+            float(np.abs(passed - z["logits_dropped"]).max()),
+            tol64,
+        )
+        for dtype, tag in ((torch.float64, "float64"), (torch.float32, "float32")):
+            head = make_head(ctx, dtype).train()
+            with FixedKeep(keep_np) as fk, torch.no_grad():
+                drawn = head(h64.to(dtype)).cpu().double().numpy()
+                n_drawn = len(fk.calls)
+                out = head(h64.to(dtype), keep=keep_dev).cpu().double().numpy()
+                n_passed = len(fk.calls) - n_drawn
+            if tag == "float64":
+                record(
+                    "F6c_passed_derived_keep_float64_abs",
+                    float(np.abs(out - ref_drop).max()),
+                    tol64,
+                )
+            else:
+                record(
+                    "F6c_passed_derived_keep_float32_rel_to_row_max",
+                    rel_row_max(out, ref_drop),
+                    tol32,
+                )
+            C[f"F6c_passed_vs_drawn_same_mask_{tag}_bit_equal"] = {
+                "value": bool(np.array_equal(out, drawn)),
+                "pass": bool(np.array_equal(out, drawn)),
+            }
+            draws_passed += n_passed
+        head64.eval()
+        with torch.no_grad():
+            ev = head64(h64).cpu().numpy()
+            ev_keep = head64(h64, keep=keep_dev).cpu().numpy()
+        C["F6c_no_draw_with_a_passed_mask"] = {
+            "value": draws_passed,
+            "pass": draws_passed == 0,
+        }
+        C["F6c_passed_mask_ignored_in_eval_bit_equal"] = {
+            "value": bool(np.array_equal(ev, ev_keep)),
+            "pass": bool(np.array_equal(ev, ev_keep)),
+        }
+    else:
+        C["F6c_keep_argument"] = {
+            "info": "absent: this kas_v2.py's KASHead.forward takes no keep"
+        }
 
     # D1 gradients vs autograd of the README equations
     targets = torch.tensor([(7 * n + 3) % V for n in range(z["h"].shape[0])])

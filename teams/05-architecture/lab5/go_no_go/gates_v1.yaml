@@ -16,7 +16,8 @@ loss_vs_fit:
   min_evals: 3
   tolerance_rule: "max(2 x the fit's held-out error, 2 x the standard deviation of the evals in the window)"
   fit_form: "bpb = E + A / N_active^alpha + B / D^beta"   # lead addition 9 (Chinchilla form, active parameters)
-  source: "lead addition 9 fit (owner of the fit: Team 5 lead); no fit exists yet (#946 says not measured)"
+  same_window: true             # #891: compare runs, baselines and gates only at the same eval window; the fit states its window
+  source: "lead addition 9 fit (owner of the fit: Team 5 lead); no fit exists yet (#946 says not measured); same-window rule from #891"
   status: "proposal; open until the fit exists"
 
 resume:
@@ -30,7 +31,7 @@ router_evenness:
   what: "in every layer, at every recorded step, the busiest expert takes strictly under 5 x the even share (exactly 5 x fails); no idle expert after the warm-up steps; every layer has the same number of experts"
   max_busiest_over_even: 5.0     # brief: "one expert takes 5 times the even share is a failed router" (31.25% at 16 experts)
   no_idle_after_step: 200
-  source: "brief design task 4; pass rule of #892 (router balance owner); final values come from #892's tests"
+  source: "brief design task 4; pass rule of #892 (router balance owner); final values come from #892's tests; values kept by #893 (30 Nov) from an early screen, not a confirmation: #892's passing arm stayed under 31.25% at every step with no idle expert after step 200 (one seed, fp32, dry run 2's model); the gate stays a proposal"
   status: "proposal; the 5 x line is the brief's, the step-200 idle rule is #892's proposal"
 
 eval_pass:
@@ -50,7 +51,7 @@ throughput:
   wall_hours: null               # TSAI's time budget for the main run; not set
   idle_allowance: 0.24           # share of wall time outside training steps; dry run 2 measured about 24% (wall_seconds vs step time, #893 T4). To agree with Team 7 once its restart and save times are known
   packed_fill_min: 0.90          # a rate from rows filled under 90% is not the main-run rate: the main run uses packed rows (#890, about 2.24x the real tokens/s on T4, #893)
-  source: "brief rule \"measure the rate before you scale\"; dry run 2 measured 2,299 real tokens/s at 41.8% row fill (#892); rates and idle share from #893 (T4)"
+  source: "brief rule \"measure the rate before you scale\"; dry run 2 measured 2,299 real tokens/s at 41.8% row fill (#892); rates and idle share from #893 (T4); reference only, not a floor: 1,573 to 1,786 real tokens/s on a T4 in fp32 (Kaggle and Colab early screens, one seed each), profile: dry run 2's T2 shape with 6 routed experts (82.0M total, 44.2M per token), packed rows with SDPA and the document mask; about 17% more per token at 4,096 (#893)"
   status: "proposal; open until the token and time budgets are posted"
 
 team9_holds:

@@ -1,0 +1,431 @@
+{
+ "setup": {
+  "prompts": 20,
+  "rounds": 3,
+  "max_tokens": 192,
+  "round_modes": [
+   [
+    "alone",
+    "dspark:default",
+    "dspark:7"
+   ],
+   [
+    "dspark:default",
+    "dspark:7",
+    "alone"
+   ],
+   [
+    "dspark:7",
+    "alone",
+    "dspark:default"
+   ]
+  ],
+  "prompt_order_seed": 20261201,
+  "warmup_prompt": "chat-11",
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 1,
+  "bootstrap": "prompts and rounds drawn independently with replacement; the same (round, prompt) cells for every mode"
+ },
+ "launches": [
+  {
+   "round": 1,
+   "position": 1,
+   "mode": "alone",
+   "agg_gen_tps": 19.623983862807513,
+   "generated_tokens": 3276,
+   "wall_s_total": 175.853,
+   "warmup_gen_tps": 19.619638964308688,
+   "load_s": 8.0,
+   "same_text_as_alone_same_round": 20
+  },
+  {
+   "round": 1,
+   "position": 2,
+   "mode": "dspark:default",
+   "agg_gen_tps": 24.652823090560783,
+   "generated_tokens": 3284,
+   "wall_s_total": 142.394,
+   "warmup_gen_tps": 24.316382889412434,
+   "load_s": 6.0,
+   "same_text_as_alone_same_round": 18,
+   "drafted": 3876,
+   "accepted": 1965,
+   "accept_rate_per_drafted": 0.5069659442724458,
+   "mean_accepted_length_per_verify_step": 2.5151077155580706
+  },
+  {
+   "round": 1,
+   "position": 3,
+   "mode": "dspark:7",
+   "agg_gen_tps": 20.057257607202025,
+   "generated_tokens": 3284,
+   "wall_s_total": 172.591,
+   "warmup_gen_tps": 17.975467980074193,
+   "load_s": 2.0,
+   "same_text_as_alone_same_round": 17,
+   "drafted": 7627,
+   "accepted": 2160,
+   "accept_rate_per_drafted": 0.2832044054018618,
+   "mean_accepted_length_per_verify_step": 2.965096802070556
+  },
+  {
+   "round": 2,
+   "position": 1,
+   "mode": "dspark:default",
+   "agg_gen_tps": 24.01529379322465,
+   "generated_tokens": 3284,
+   "wall_s_total": 145.939,
+   "warmup_gen_tps": 24.6552122659681,
+   "load_s": 2.0,
+   "same_text_as_alone_same_round": 18,
+   "drafted": 3876,
+   "accepted": 1965,
+   "accept_rate_per_drafted": 0.5069659442724458,
+   "mean_accepted_length_per_verify_step": 2.5151077155580706
+  },
+  {
+   "round": 2,
+   "position": 2,
+   "mode": "dspark:7",
+   "agg_gen_tps": 20.261671966270267,
+   "generated_tokens": 3284,
+   "wall_s_total": 170.999,
+   "warmup_gen_tps": 18.148692692950664,
+   "load_s": 2.0,
+   "same_text_as_alone_same_round": 17,
+   "drafted": 7627,
+   "accepted": 2160,
+   "accept_rate_per_drafted": 0.2832044054018618,
+   "mean_accepted_length_per_verify_step": 2.965096802070556
+  },
+  {
+   "round": 2,
+   "position": 3,
+   "mode": "alone",
+   "agg_gen_tps": 19.477073166184212,
+   "generated_tokens": 3276,
+   "wall_s_total": 177.118,
+   "warmup_gen_tps": 20.180555429427084,
+   "load_s": 2.0,
+   "same_text_as_alone_same_round": 20
+  },
+  {
+   "round": 3,
+   "position": 1,
+   "mode": "dspark:7",
+   "agg_gen_tps": 18.94341127735653,
+   "generated_tokens": 3284,
+   "wall_s_total": 182.801,
+   "warmup_gen_tps": 17.63987316931191,
+   "load_s": 4.0,
+   "same_text_as_alone_same_round": 17,
+   "drafted": 7627,
+   "accepted": 2160,
+   "accept_rate_per_drafted": 0.2832044054018618,
+   "mean_accepted_length_per_verify_step": 2.965096802070556
+  },
+  {
+   "round": 3,
+   "position": 2,
+   "mode": "alone",
+   "agg_gen_tps": 19.528997539000557,
+   "generated_tokens": 3276,
+   "wall_s_total": 176.636,
+   "warmup_gen_tps": 19.524395488107448,
+   "load_s": 2.0,
+   "same_text_as_alone_same_round": 20
+  },
+  {
+   "round": 3,
+   "position": 3,
+   "mode": "dspark:default",
+   "agg_gen_tps": 24.82621442012823,
+   "generated_tokens": 3284,
+   "wall_s_total": 141.304,
+   "warmup_gen_tps": 24.354254551277425,
+   "load_s": 4.0,
+   "same_text_as_alone_same_round": 18,
+   "drafted": 3876,
+   "accepted": 1965,
+   "accept_rate_per_drafted": 0.5069659442724458,
+   "mean_accepted_length_per_verify_step": 2.5151077155580706
+  }
+ ],
+ "modes": [
+  {
+   "mode": "alone",
+   "agg_gen_tps_pooled": 19.543162392531848,
+   "agg_gen_tps_by_round": [
+    19.623983862807513,
+    19.477073166184212,
+    19.528997539000557
+   ],
+   "agg_gen_tps_by_position": [
+    19.623983862807513,
+    19.528997539000557,
+    19.477073166184212
+   ],
+   "agg_gen_tps_chat": 19.419751502515073,
+   "agg_gen_tps_reason": 19.693731962780852,
+   "wall_s_total_by_round": [
+    175.853,
+    177.11800000000002,
+    176.636
+   ],
+   "same_text_across_rounds": 20,
+   "same_text_as_fixed_order_alone_by_round": [
+    20,
+    20,
+    20
+   ]
+  },
+  {
+   "mode": "dspark:default",
+   "agg_gen_tps_pooled": 24.493106801431463,
+   "agg_gen_tps_by_round": [
+    24.652823090560783,
+    24.01529379322465,
+    24.82621442012823
+   ],
+   "agg_gen_tps_by_position": [
+    24.01529379322465,
+    24.652823090560783,
+    24.82621442012823
+   ],
+   "agg_gen_tps_chat": 22.279195873689595,
+   "agg_gen_tps_reason": 27.83584312884411,
+   "wall_s_total_by_round": [
+    142.39399999999998,
+    145.93900000000002,
+    141.304
+   ],
+   "speedup": 1.2532826729614226,
+   "speedup_ci95": [
+    1.168298198976596,
+    1.3450614383408728
+   ],
+   "speedup_ci95_prompts_only": [
+    1.172711011296442,
+    1.3440142198684684
+   ],
+   "speedup_by_round": [
+    1.256259853397261,
+    1.2330032129734783,
+    1.271248786352132
+   ],
+   "speedup_by_round_min_max": [
+    1.2330032129734783,
+    1.271248786352132
+   ],
+   "speedup_chat": 1.1472441277533438,
+   "speedup_reason": 1.4134366803331648,
+   "wall_clock_ratio_alone_over_mode": 1.2326848013555631,
+   "drafted": 11628,
+   "accepted": 5895,
+   "accept_rate_per_drafted": 0.5069659442724458,
+   "accept_rate_by_round": [
+    0.5069659442724458,
+    0.5069659442724458,
+    0.5069659442724458
+   ],
+   "accept_rate_chat": 0.4354211663066955,
+   "accept_rate_reason": 0.6130685458039719,
+   "mean_accepted_length_per_verify_step": 2.515107715558071,
+   "drafted_per_verify_step": 2.988578883207676,
+   "same_text_as_alone_by_round": [
+    18,
+    18,
+    18
+   ],
+   "differing_prompts_by_round": [
+    [
+     "chat-02",
+     "chat-07"
+    ],
+    [
+     "chat-02",
+     "chat-07"
+    ],
+    [
+     "chat-02",
+     "chat-07"
+    ]
+   ],
+   "prompts_same_text_in_every_round": 18,
+   "speedup_same_text_prompts_only": 1.2594126532699645
+  },
+  {
+   "mode": "dspark:7",
+   "agg_gen_tps_pooled": 19.736798493315394,
+   "agg_gen_tps_by_round": [
+    20.057257607202025,
+    20.261671966270267,
+    18.94341127735653
+   ],
+   "agg_gen_tps_by_position": [
+    18.94341127735653,
+    20.261671966270267,
+    20.057257607202025
+   ],
+   "agg_gen_tps_chat": 17.05821179800415,
+   "agg_gen_tps_reason": 24.35926132890763,
+   "wall_s_total_by_round": [
+    172.59100000000004,
+    170.999,
+    182.80099999999996
+   ],
+   "speedup": 1.0099081252508828,
+   "speedup_ci95": [
+    0.9098537594464253,
+    1.128922082874082
+   ],
+   "speedup_ci95_prompts_only": [
+    0.9169266421408689,
+    1.1242183349530812
+   ],
+   "speedup_by_round": [
+    1.0220787862150498,
+    1.040283198270686,
+    0.9700145252988754
+   ],
+   "speedup_by_round_min_max": [
+    0.9700145252988754,
+    1.040283198270686
+   ],
+   "speedup_chat": 0.8783949576180171,
+   "speedup_reason": 1.2369042787290978,
+   "wall_clock_ratio_alone_over_mode": 1.006109526948599,
+   "drafted": 22881,
+   "accepted": 6480,
+   "accept_rate_per_drafted": 0.2832044054018618,
+   "accept_rate_by_round": [
+    0.2832044054018618,
+    0.2832044054018618,
+    0.2832044054018618
+   ],
+   "accept_rate_chat": 0.22657226155768428,
+   "accept_rate_reason": 0.37946902654867254,
+   "mean_accepted_length_per_verify_step": 2.9650968020705557,
+   "drafted_per_verify_step": 6.938793198792651,
+   "same_text_as_alone_by_round": [
+    17,
+    17,
+    17
+   ],
+   "differing_prompts_by_round": [
+    [
+     "chat-02",
+     "chat-03",
+     "chat-07"
+    ],
+    [
+     "chat-02",
+     "chat-03",
+     "chat-07"
+    ],
+    [
+     "chat-02",
+     "chat-03",
+     "chat-07"
+    ]
+   ],
+   "prompts_same_text_in_every_round": 17,
+   "speedup_same_text_prompts_only": 1.0417338632027981
+  }
+ ],
+ "position_effect": {
+  "mean_normalised_speed": [
+   0.9811259419888932,
+   1.0104248752569784,
+   1.0084491827541282
+  ],
+  "per_mode_normalised_speed": [
+   {
+    "alone": 1.004125819466017,
+    "dspark:default": 0.9802916783030504,
+    "dspark:7": 0.9589603281976127
+   },
+   {
+    "alone": 0.999265531111852,
+    "dspark:default": 1.006315289349996,
+    "dspark:7": 1.0256938053090874
+   },
+   {
+    "alone": 0.9966086494221311,
+    "dspark:default": 1.0133930323469533,
+    "dspark:7": 1.0153458664933
+   }
+  ],
+  "ratio_2_over_1": 1.0298625609763123,
+  "ratio_2_over_1_ci95_prompts": [
+   1.0190817531962812,
+   1.0425270270359024
+  ],
+  "ratio_3_over_1": 1.0278488617983605,
+  "ratio_3_over_1_ci95_prompts": [
+   1.0112704612169072,
+   1.0442057365024384
+  ]
+ },
+ "round_effect": {
+  "mean_normalised_speed": [
+   1.0085956584364377,
+   1.000864711011423,
+   0.9905396305521394
+  ],
+  "per_mode_normalised_speed": [
+   {
+    "alone": 1.004125819466017,
+    "dspark:default": 1.006315289349996,
+    "dspark:7": 1.0153458664933
+   },
+   {
+    "alone": 0.9966086494221311,
+    "dspark:default": 0.9802916783030504,
+    "dspark:7": 1.0256938053090874
+   },
+   {
+    "alone": 0.999265531111852,
+    "dspark:default": 1.0133930323469533,
+    "dspark:7": 0.9589603281976127
+   }
+  ],
+  "ratio_2_over_1": 0.9923349388227592,
+  "ratio_2_over_1_ci95_prompts": [
+   0.9766076352932826,
+   1.0073653948102819
+  ],
+  "ratio_3_over_1": 0.9820978528578148,
+  "ratio_3_over_1_ci95_prompts": [
+   0.9715144630770357,
+   0.9927362488611631
+  ]
+ },
+ "position_effect_per_mode": {
+  "alone": {
+   "agg_gen_tps_by_position": [
+    19.623983862807513,
+    19.528997539000557,
+    19.477073166184212
+   ],
+   "ratio_3_over_1": 0.9925137170082098
+  },
+  "dspark:default": {
+   "agg_gen_tps_by_position": [
+    24.01529379322465,
+    24.652823090560783,
+    24.82621442012823
+   ],
+   "ratio_3_over_1": 1.0337668418252857
+  },
+  "dspark:7": {
+   "agg_gen_tps_by_position": [
+    18.94341127735653,
+    20.261671966270267,
+    20.057257607202025
+   ],
+   "ratio_3_over_1": 1.058798614121676
+  }
+ },
+ "alone_pooled_gen_tps": 19.543162392531848
+}

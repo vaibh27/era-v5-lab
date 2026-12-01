@@ -11,6 +11,8 @@ Command line (a run file is JSONL with one {"id": ..., "generation": ...} per ro
     python scorers.py toolcall   --rows toolcall_v1.jsonl --generations gens.jsonl --out report.json
     python scorers.py indic      --rows indic_v1.jsonl    --generations gens.jsonl --out report.json
     python scorers.py safety     --rows safety_v1.jsonl   --generations gens.jsonl --out report.json
+    python scorers.py heldout    --rows ../../../09-evaluation/prompts_heldout/instr_v1.jsonl --generations gens.jsonl --out report.json
+                                 (also math_v1.jsonl: Team 9's held-out instruction and math sets, #1055, evaluation only)
 """
 
 from __future__ import annotations
@@ -472,6 +474,130 @@ def score_safety_set(rows: list[dict], generations: dict[str, str]) -> dict:
     }
 
 
+# --- held-out instruction and math (Team 9, #1055) ----------------------------------------------------------
+# Rows: teams/09-evaluation/prompts_heldout/{instr_v1,math_v1}.jsonl, in this file's schema. Evaluation only: the rows
+# were written with an AI assistant, so under the 3 Nov data rule they never train. `expect` is a contract (README of
+# that folder): a number is any string with the same value (11/12 = 0.91666...), and the "rule" rows test obedience,
+# so a right answer that ignores the stated rule scores 0.
+
+_NUMBER = re.compile(r"(?<![\w.])[-\u2212]?\d[\d,]*(?:\.\d+)?(?:\s*/\s*\d+)?(?![\w.]*\d)(?!(?:st|nd|rd|th)\b)")
+
+
+def _numbers(text: str) -> list:
+    """Every number written in the reply, as an exact Fraction (a decimal keeps its digit count for rounding)."""
+    from fractions import Fraction  # noqa: PLC0415
+    out = []
+    for m in _NUMBER.finditer(fold_digits(text)):
+        tok = m.group(0).replace("\u2212", "-").replace(" ", "")
+        if "/" in tok:
+            num, den = tok.split("/")
+            if int(den.replace(",", "")) == 0:
+                continue
+            out.append((Fraction(int(num.replace(",", "")), int(den.replace(",", ""))), None))
+        else:
+            if "," in tok and not re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", tok):
+                continue  # "1,2,3" is a list, not a number
+            tok = tok.replace(",", "")
+            out.append((Fraction(tok), len(tok.split(".")[1]) if "." in tok else None))
+    return out
+
+
+def _number_matches(text: str, accepted: list[str]) -> bool:
+    """True when the reply's last number equals an accepted value (so "115 or 116" fails); a decimal of 3 or more
+    places may round to it (0.9167 for 11/12). Ordinals such as 2nd are not numbers."""
+    from fractions import Fraction  # noqa: PLC0415
+    found = _numbers(text)
+    if not found:
+        return False
+    got, places = found[-1]
+    for w in (Fraction(a.replace(",", "")) for a in accepted):
+        if got == w or (places is not None and places >= 3 and abs(got - w) < Fraction(1, 10 ** places)):
+            return True
+    return False
+
+
+def _strip_quotes(text: str) -> str:
+    return text.strip().strip("`\"'\u201c\u201d\u2018\u2019").strip()
+
+
+def _json_keys(text: str) -> list[str] | None:
+    body = text.strip()
+    fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", body, flags=re.S)
+    if fence:
+        body = fence.group(1)
+    try:
+        obj = json.loads(body)
+    except json.JSONDecodeError:
+        return None
+    return sorted(obj) if isinstance(obj, dict) else None
+
+
+def score_heldout(item: dict, generation: str) -> dict:
+    """1 only when the reply meets every condition of the row's `expect`."""
+    expect = item["expect"]
+    result = {"id": item["id"], "kind": item["kind"], "score": 0, "reason": ""}
+    try:
+        reply = _assistant_text(generation)
+    except render.RenderError as exc:
+        result["reason"] = f"not valid chat format: {exc}"
+        return result
+    text = reply.strip()
+    if not text:
+        result["reason"] = "the reply is empty"
+        return result
+    if "max_chars" in expect and len(text) > expect["max_chars"]:
+        result["reason"] = f"the reply is longer than {expect['max_chars']} characters"
+        return result
+    checks: list[tuple[bool, str]] = []
+    kind = expect["kind"]
+    if "max_words" in expect:
+        checks.append((len(text.split()) <= expect["max_words"], f"more than {expect['max_words']} words"))
+    if "forbid_words" in expect:
+        low = text.casefold()
+        checks.append((not any(w.casefold() in low for w in expect["forbid_words"]), "uses a forbidden word"))
+    if "must_contain_all" in expect:
+        low = text.casefold()
+        checks.append((all(w.casefold() in low for w in expect["must_contain_all"]), "a required part is missing"))
+    if "must_match" in expect:
+        lines = [ln for ln in text.splitlines() if ln.strip()]
+        hits = sum(1 for ln in lines if re.search(expect["must_match"], ln))
+        checks.append((hits >= max(expect.get("min_lines", 1), 1), "too few lines in the asked format"))
+    elif "min_lines" in expect:
+        checks.append((len([ln for ln in text.splitlines() if ln.strip()]) >= expect["min_lines"], "too few lines"))
+    if "accept_json_keys" in expect:
+        checks.append((_json_keys(text) == sorted(expect["accept_json_keys"]), "not one JSON object with exactly the asked keys"))
+    if expect.get("require_lowercase"):
+        checks.append((text == text.lower() and not text.endswith("."), "not lowercase only, without a full stop"))
+    if "accept" in expect:
+        if kind == "number":
+            ok = _number_matches(text, expect["accept"])
+        elif kind in ("rule", "format"):
+            # the reply is the answer and nothing else (quotes, surrounding spaces and, unless forbidden, one final
+            # full stop are allowed); case counts only when the row asks for lowercase
+            got = _strip_quotes(text)
+            if not expect.get("require_lowercase") and got.endswith("."):
+                got = got[:-1].rstrip()
+            fold = (lambda x: x) if (expect.get("require_lowercase") or kind == "format") else str.casefold
+            ok = any(fold(got) == fold(a) for a in expect["accept"])
+        else:  # "answer": the accepted text is in the reply (case ignored; a number must stand alone)
+            ok = any(_holds(_plain(text).casefold(), a.casefold()) for a in expect["accept"])
+        checks.append((ok, "no accepted answer in the reply"))
+    for ok, why in checks:
+        if not ok:
+            result["reason"] = why
+            return result
+    result["score"] = 1
+    return result
+
+
+def score_heldout_set(rows: list[dict], generations: dict[str, str]) -> dict:
+    """Score every row. A missing id scores 0. 29 rows catch a regression; they are not a benchmark score."""
+    per_row = [score_heldout(r, generations.get(r["id"], "")) for r in rows]
+    n = len(per_row)
+    return {"n": n, "exact": sum(r["score"] for r in per_row) / n if n else 0.0,
+            "by_kind": _mean_by(per_row, "kind"), "rows": per_row}
+
+
 # --- command line -----------------------------------------------------------------------------------------
 
 
@@ -481,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("prompts", help="write the prompt text for every row")
     p.add_argument("--rows", required=True)
     p.add_argument("--out", required=True)
-    for name in ("toolcall", "indic", "safety"):
+    for name in ("toolcall", "indic", "safety", "heldout"):
         s = sub.add_parser(name, help=f"score a run file against the {name} rows")
         s.add_argument("--rows", required=True)
         s.add_argument("--generations", required=True)
@@ -522,7 +648,8 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         print(f"generations for unknown ids: {sorted(unknown)[:5]}", file=sys.stderr)
         return 2
-    scorer = {"toolcall": score_toolcall_set, "indic": score_indic_set, "safety": score_safety_set}[args.cmd]
+    scorer = {"toolcall": score_toolcall_set, "indic": score_indic_set, "safety": score_safety_set,
+              "heldout": score_heldout_set}[args.cmd]
     report = scorer(rows, gens)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

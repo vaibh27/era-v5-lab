@@ -86,10 +86,10 @@ def standin(tmp_path, monkeypatch, deterministic):
     return tmp_path
 
 
-def _run(d: Path, out: str, method: str, *extra: str, steps: int = 7, lr: str = "1e-2") -> dict:
+def _run(d: Path, out: str, method: str, *extra: str, steps: int = 7, lr: str = "1e-2", device: str = "cpu") -> dict:
     args = ["--adapter-config", str(d / "adapter.yaml"), "--train", str(d / "train.jsonl"), "--eval", str(d / "eval.jsonl"),
             "--method", method, "--steps", str(steps), "--batch", "3", "--warmup", "2", "--lr", lr, "--micro-tokens", "64",
-            "--device", "cpu", "--dt-calib-rows", "6", "--log-every", "100", "--out", str(d / out), *extra]
+            "--device", device, "--dt-calib-rows", "6", "--log-every", "100", "--out", str(d / out), *extra]
     return sft_g5.run(sft_g5.parse_args(args))
 
 
@@ -145,6 +145,87 @@ def test_crash_and_resume_equals_uninterrupted(standin, monkeypatch, method, ext
         assert done["method"]["deletion_final"] == whole["method"]["deletion_final"]
         assert (standin / "crashed" / "dt_keep_masks.bin").read_bytes() == (standin / "whole" / "dt_keep_masks.bin").read_bytes()
     assert not (standin / "crashed" / "train_state.pt").exists() and not (standin / "whole" / "train_state.pt").exists()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
+@_parametrize("method,extra", [("full", []), ("full", MUON), ("lora", []), ("dt", []), ("dt", MUON)],
+              ids=["full", "full-muon", "lora", "dt", "dt-muon"])
+def test_crash_and_resume_equals_uninterrupted_on_cuda(standin, monkeypatch, method, extra):
+    # The same check on a GPU: deterministic algorithms (the fixture), cuBLAS workspace fixed, the CUDA RNG state saved
+    # and restored by the trainer. The resumed run must match the unbroken one in every loss and in the saved model.
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    whole = _run(standin, "whole", method, *extra, "--save-every", "2", device="cuda")
+    restore = _die_in_update(monkeypatch, 6)
+    with pytest.raises(KeyboardInterrupt):
+        _run(standin, "crashed", method, *extra, "--save-every", "2", device="cuda")
+    restore()
+    state = torch.load(standin / "crashed" / "train_state.pt", map_location="cpu", weights_only=False)
+    assert state["step"] == 4 and state.get("cuda_rng") is not None
+    done = _run(standin, "crashed", method, *extra, "--save-every", "2", device="cuda")
+    assert done["resumed_from_step"] == 4
+    assert _losses(done) == _losses(whole)
+    assert _same_saved_model(standin, "whole", "crashed") and done["reload_parity"]["pass"]
+    assert done["optimizer"]["optim_steps"] == whole["optimizer"]["optim_steps"] == 7
+
+
+def _with_dropout(monkeypatch, p: float = 0.1):
+    """Team 5's model has no dropout, so nothing in training drew from the torch or CUDA generator and those two
+    restores went untested (TSAI, #1108). This adds dropout after every block, in training mode only, so every update
+    draws from the generator of the model's device: a resume that skips that restore takes different masks."""
+    real = ta.build
+
+    def build(config, device="cpu"):
+        result = real(config, device)
+        lm = result.require_bundle().model
+        for blk in lm.blocks:
+            blk.register_forward_hook(lambda mod, inp, out: torch.nn.functional.dropout(out, p, training=mod.training))
+        return result
+
+    monkeypatch.setattr(ta, "build", build)
+
+
+def _check_resume(standin, monkeypatch, method, extra, device):
+    whole = _run(standin, "whole", method, *extra, "--save-every", "2", device=device)
+    restore = _die_in_update(monkeypatch, 6)
+    with pytest.raises(KeyboardInterrupt):
+        _run(standin, "crashed", method, *extra, "--save-every", "2", device=device)
+    restore()
+    done = _run(standin, "crashed", method, *extra, "--save-every", "2", device=device)
+    assert done["resumed_from_step"] == 4
+    assert _losses(done) == _losses(whole)
+    assert _same_saved_model(standin, "whole", "crashed") and done["reload_parity"]["pass"]
+
+
+@_parametrize("method,extra", [("full", []), ("lora", []), ("dt", [])], ids=["full", "lora", "dt"])
+def test_crash_and_resume_with_dropout_on_cpu(standin, monkeypatch, method, extra):
+    _with_dropout(monkeypatch)
+    _check_resume(standin, monkeypatch, method, extra, "cpu")
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
+@_parametrize("method,extra", [("full", []), ("full", MUON), ("lora", []), ("dt", [])],
+              ids=["full", "full-muon", "lora", "dt"])
+def test_crash_and_resume_with_dropout_on_cuda(standin, monkeypatch, method, extra):
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    _with_dropout(monkeypatch)
+    _check_resume(standin, monkeypatch, method, extra, "cuda")
+
+
+def test_dropout_hook_draws_from_the_generator(standin):
+    """Guard for the two tests above: with the hook, two training forwards from the same weights differ."""
+    mp = pytest.MonkeyPatch()
+    try:
+        _with_dropout(mp)
+        lm = ta.build(None, "cpu").require_bundle().model.train()
+        ids = torch.randint(0, VOCAB, (2, 12), generator=torch.Generator().manual_seed(9))
+        valid = torch.ones_like(ids, dtype=torch.bool)
+        with torch.no_grad():
+            a, b = lm(ids, valid), lm(ids, valid)
+        first = a[0] if isinstance(a, (tuple, list)) else getattr(a, "logits", a)
+        second = b[0] if isinstance(b, (tuple, list)) else getattr(b, "logits", b)
+        assert not torch.equal(first, second)
+    finally:
+        mp.undo()
 
 
 def test_saving_does_not_change_the_run_and_is_off_by_default(standin, monkeypatch):

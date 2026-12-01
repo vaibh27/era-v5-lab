@@ -375,7 +375,7 @@ def d_mainrun_time_cap(with_signal):
     cap = "00:11:00" if with_signal else "00:07:00"
     env = dict(MAIN_ENV, RUN_ID=run, INTERVAL_S="200" if with_signal else "250", WATCHDOG_S="300")
     t = mark(f"mainrun_time_cap_{name}", cause_class="planned")
-    jid, err = sbatch(script, env, f"{MAIN_ARGS} --nodes=1 --time={cap}")
+    jid, err = sbatch(script, env, f"{MAIN_ARGS_1NODE} --time={cap}")
     if jid is None:
         raise RuntimeError(err)
     first = wait(lambda: ev_after(t, "checkpoint.committed", run=run), 330, "a first interval commit")

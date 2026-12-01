@@ -1,0 +1,1381 @@
+{
+  "tool": "ledger.py",
+  "code_sha256": "4021460974d0d0c3228409cf89096750f31dfe2c6321141f0dc9f370233b6fe1",
+  "clean_mode": "B",
+  "inputs": {
+    "raw": {
+      "path": "<job_root>/staged_root",
+      "files": [
+        {
+          "part": "train/cadj-commits/part-00000.parquet",
+          "file": "train/cadj-commits/part-00000.parquet",
+          "sha256": "ad69169a78d7d5c15ece2e5183196546bcc6b331ad126c3de0d1da1b55d8792d"
+        },
+        {
+          "part": "train/cadj-notebooks/part-00000.parquet",
+          "file": "train/cadj-notebooks/part-00000.parquet",
+          "sha256": "adcb70320775b5b14b49eb15e65c1bfb9986e6e90db4793d55fb20e3aeafd358"
+        },
+        {
+          "part": "train/cadj-stackexchange/part-00000.parquet",
+          "file": "train/cadj-stackexchange/part-00000.parquet",
+          "sha256": "7819a0d9195fdcc2bfbf0e15989d035cf3072b082adb5ade373d46695926fd29"
+        },
+        {
+          "part": "train/code-cpp/part-00000.parquet",
+          "file": "train/code-cpp/part-00000.parquet",
+          "sha256": "164af7faeb46d176109251a4d147b8f69ae2c85c4953db0a3d32439567d98e2c"
+        },
+        {
+          "part": "train/code-go/part-00000.parquet",
+          "file": "train/code-go/part-00000.parquet",
+          "sha256": "2f03dc6d653698b29c23fe73f251e24359a825a92e3dfcbc832eace6dfbf2f39"
+        },
+        {
+          "part": "train/code-java/part-00000.parquet",
+          "file": "train/code-java/part-00000.parquet",
+          "sha256": "96f452a8320d1b207e332a9ca5f60268616e3b609ff5c214c6ee62843ae9eb60"
+        },
+        {
+          "part": "train/code-js-ts/part-00000.parquet",
+          "file": "train/code-js-ts/part-00000.parquet",
+          "sha256": "658abde89c344de712a5729ecf568c1cb216514855cbff45380163da5169251e"
+        },
+        {
+          "part": "train/code-python/part-00000.parquet",
+          "file": "train/code-python/part-00000.parquet",
+          "sha256": "30283f5e3c3c9f4a8717903b2f23d21d95b7d66fe04a43cc956cbf41b349b4c9"
+        },
+        {
+          "part": "train/code-rust/part-00000.parquet",
+          "file": "train/code-rust/part-00000.parquet",
+          "sha256": "136651c440993c3ea2ebb3fcca6ec6f849f0032edb8d4374fb139cb7b7f51eed"
+        },
+        {
+          "part": "train/en-fineweb-edu/part-00000.parquet",
+          "file": "train/en-fineweb-edu/part-00000.parquet",
+          "sha256": "3d3fecfddff0f5928d138fb12e37df4646ace18d799739f7d6675ab6a88ef3c5"
+        },
+        {
+          "part": "train/ind-bn-fw2/part-00000.parquet",
+          "file": "train/ind-bn-fw2/part-00000.parquet",
+          "sha256": "a6a31bb6482fd5f8a57b6c5447d774c8f32a936044b67fd8d3f19f7664bd0e4b"
+        },
+        {
+          "part": "train/ind-bn-sangraha-v/part-00000.parquet",
+          "file": "train/ind-bn-sangraha-v/part-00000.parquet",
+          "sha256": "7b2edf32148d6533247c82086a6622ebf8f67116be257cd43324c95ac739e62b"
+        },
+        {
+          "part": "train/ind-gu-fw2/part-00000.parquet",
+          "file": "train/ind-gu-fw2/part-00000.parquet",
+          "sha256": "ae6504ce27f5f76e800ab368bf47e5acfddbe6ccc2bc2d9b2da93afd1aa2343d"
+        },
+        {
+          "part": "train/ind-hi-fw2/part-00000.parquet",
+          "file": "train/ind-hi-fw2/part-00000.parquet",
+          "sha256": "77b766e90731b3b042a364991b22bf9ebcbc200ff89795ca2c05d8d778da21fb"
+        },
+        {
+          "part": "train/ind-hi-indiccorp/part-00000.parquet",
+          "file": "train/ind-hi-indiccorp/part-00000.parquet",
+          "sha256": "f351ad5ee6f4354d27763283020c1bd3a25ff08f18d18f15d1cd2e4b63184c7a"
+        },
+        {
+          "part": "train/ind-hi-sangraha-s/part-00000.parquet",
+          "file": "train/ind-hi-sangraha-s/part-00000.parquet",
+          "sha256": "b7d6692c64a52bbe39a4d8f6d1ca1622c73f5f84aecbcd7a1c5a5ca037da666f"
+        },
+        {
+          "part": "train/ind-hi-sangraha-v/part-00000.parquet",
+          "file": "train/ind-hi-sangraha-v/part-00000.parquet",
+          "sha256": "2666dc0b950c205c04663f93b1dd27ec4474d9b7795a438ea10d905fb869bc3f"
+        },
+        {
+          "part": "train/ind-kn-fw2/part-00000.parquet",
+          "file": "train/ind-kn-fw2/part-00000.parquet",
+          "sha256": "8761e221a6ec01619cac7c4c52f01f735748aa5de3392c4f2254147d748a83a1"
+        },
+        {
+          "part": "train/ind-kn-sangraha-s/part-00000.parquet",
+          "file": "train/ind-kn-sangraha-s/part-00000.parquet",
+          "sha256": "f4df42d50927034ad78d4c1adee8a7fefccdb7cb6674f546cc329436d1f92525"
+        },
+        {
+          "part": "train/ind-kn-sangraha-v/part-00000.parquet",
+          "file": "train/ind-kn-sangraha-v/part-00000.parquet",
+          "sha256": "1c54147e5506bce99a9a5627ac37c3b5c4d7758c56252bf4949c03f5a6017ffc"
+        },
+        {
+          "part": "train/ind-ml-fw2/part-00000.parquet",
+          "file": "train/ind-ml-fw2/part-00000.parquet",
+          "sha256": "30b61dabd1494205613d885e416be78a408589f38988310c80a1887af569615e"
+        },
+        {
+          "part": "train/ind-mr-fw2/part-00000.parquet",
+          "file": "train/ind-mr-fw2/part-00000.parquet",
+          "sha256": "24ef72f1198afe19ed2bb2a8f760f33f740c1d8ebcb20ed8d2dc2d86158bce63"
+        },
+        {
+          "part": "train/ind-mr-sangraha-v/part-00000.parquet",
+          "file": "train/ind-mr-sangraha-v/part-00000.parquet",
+          "sha256": "4562954f7d5e85c84a5ab19a13d4f31332d14ffc59edf9e5df18db5894cd8495"
+        },
+        {
+          "part": "train/ind-or-fw2/part-00000.parquet",
+          "file": "train/ind-or-fw2/part-00000.parquet",
+          "sha256": "bb49d7e61f02e45ca6da2af91303d55e52c6677920f841e1b48ff0aa741ce835"
+        },
+        {
+          "part": "train/ind-sa-fw2/part-00000.parquet",
+          "file": "train/ind-sa-fw2/part-00000.parquet",
+          "sha256": "7215c79385936d4c562d4913815640ac61165278074fac7f07cc317385ec4122"
+        },
+        {
+          "part": "train/ind-ta-fw2/part-00000.parquet",
+          "file": "train/ind-ta-fw2/part-00000.parquet",
+          "sha256": "ec129e0308c42709910c540807a70196e7a248f91c2d29e1b32181a0622fdad6"
+        },
+        {
+          "part": "train/ind-ta-sangraha-s/part-00000.parquet",
+          "file": "train/ind-ta-sangraha-s/part-00000.parquet",
+          "sha256": "ba67f707b7f28ca97d038bc1f62462b14f0fa3b62f1f1008aa810c878e2890e6"
+        },
+        {
+          "part": "train/ind-ta-sangraha-v/part-00000.parquet",
+          "file": "train/ind-ta-sangraha-v/part-00000.parquet",
+          "sha256": "cdc9d85c11488f7c1c579faaa2ac884eb430947a2596f0b4ec7a37d6c69c5bb0"
+        },
+        {
+          "part": "train/ind-te-fw2/part-00000.parquet",
+          "file": "train/ind-te-fw2/part-00000.parquet",
+          "sha256": "484a4ceb3a2e373adb564aa8a19d43c8e9069e61ceae083ac3fe08c0913d6086"
+        },
+        {
+          "part": "train/ind-te-sangraha-s/part-00000.parquet",
+          "file": "train/ind-te-sangraha-s/part-00000.parquet",
+          "sha256": "b15151b128eac165cd63e8be18410fa393c09a4af0a971f142e6621afbcd2dcf"
+        },
+        {
+          "part": "train/ind-te-sangraha-v/part-00000.parquet",
+          "file": "train/ind-te-sangraha-v/part-00000.parquet",
+          "sha256": "2176a61218d1c0f758a6f2a607db20a67b57b193c8752da55ac4f61aa5203634"
+        },
+        {
+          "part": "train/math-megamath/part-00000.parquet",
+          "file": "train/math-megamath/part-00000.parquet",
+          "sha256": "7439e75e525026f40b54732099a1feac3470d6d18d97e291be5642037feca36b"
+        },
+        {
+          "part": "train/sci-finepdfs/part-00000.parquet",
+          "file": "train/sci-finepdfs/part-00000.parquet",
+          "sha256": "bbc350e253b9663a01e4ff035388edd7cfe6e525df8f5d64d7045926a4933eed"
+        },
+        {
+          "part": "heldout/cadj-commits/part-00000.parquet",
+          "file": "heldout/cadj-commits/part-00000.parquet",
+          "sha256": "2b8dfa60603cd958821af65aa38a71de94e926f30fa8953a79c56d68a833bc39"
+        },
+        {
+          "part": "heldout/cadj-notebooks/part-00000.parquet",
+          "file": "heldout/cadj-notebooks/part-00000.parquet",
+          "sha256": "6daeab8739ea42ecfe8e8bb4b7f0a5965a3eb06610df476db912975bf1a7ed53"
+        },
+        {
+          "part": "heldout/cadj-stackexchange/part-00000.parquet",
+          "file": "heldout/cadj-stackexchange/part-00000.parquet",
+          "sha256": "6f4e716caca0b04c33ea4c8b841842a5700207e5a80db840362cac73c67f4871"
+        },
+        {
+          "part": "heldout/code-cpp/part-00000.parquet",
+          "file": "heldout/code-cpp/part-00000.parquet",
+          "sha256": "0dd365aac1157b50d1926f8fd53e05404d4a01717d1bad3e5895100b2bc0a43a"
+        },
+        {
+          "part": "heldout/code-go/part-00000.parquet",
+          "file": "heldout/code-go/part-00000.parquet",
+          "sha256": "a9f753fe9f54725c801f2d4b6f709f3d4f9bbca1ec62849c353d7623f6a334b6"
+        },
+        {
+          "part": "heldout/code-java/part-00000.parquet",
+          "file": "heldout/code-java/part-00000.parquet",
+          "sha256": "e7931d1ce6951d1b491c4465838e025aa5ae831fc3806534bfbf076c755d0602"
+        },
+        {
+          "part": "heldout/code-js-ts/part-00000.parquet",
+          "file": "heldout/code-js-ts/part-00000.parquet",
+          "sha256": "e23bc6623edb7ecfc163cfe736f0e00a7bf4ccca2606804071a03773778a81f5"
+        },
+        {
+          "part": "heldout/code-python/part-00000.parquet",
+          "file": "heldout/code-python/part-00000.parquet",
+          "sha256": "71d6cd9fb5e50b6cb95f6755775222dd60aeca92cbacd3d935e36e25dbfb0c97"
+        },
+        {
+          "part": "heldout/code-rust/part-00000.parquet",
+          "file": "heldout/code-rust/part-00000.parquet",
+          "sha256": "85a8d27f58f47a18dc49c8101fbb1a1bac6f11d53c8cb56fdfbb672cd30d4156"
+        },
+        {
+          "part": "heldout/en-fineweb-edu/part-00000.parquet",
+          "file": "heldout/en-fineweb-edu/part-00000.parquet",
+          "sha256": "cc257c61bc269d9bf4463cde3b8ebb820f9390a13eccc0502cb148480793cbad"
+        },
+        {
+          "part": "heldout/ind-bn-fw2/part-00000.parquet",
+          "file": "heldout/ind-bn-fw2/part-00000.parquet",
+          "sha256": "c651ea48176a2636e50fa345b226bb714cc4798cb2d451eca9c5ef3ce91f7c38"
+        },
+        {
+          "part": "heldout/ind-bn-sangraha-v/part-00000.parquet",
+          "file": "heldout/ind-bn-sangraha-v/part-00000.parquet",
+          "sha256": "ffc7852a15883a892fd09d95f37f3a04efe472232897606aef72b9f9521a3aae"
+        },
+        {
+          "part": "heldout/ind-gu-fw2/part-00000.parquet",
+          "file": "heldout/ind-gu-fw2/part-00000.parquet",
+          "sha256": "b35e714720641681085199f6c578e8731d3d6c5aebd62b9264ab134990b0d9e6"
+        },
+        {
+          "part": "heldout/ind-hi-fw2/part-00000.parquet",
+          "file": "heldout/ind-hi-fw2/part-00000.parquet",
+          "sha256": "6c5462a16bf212bb42172e715b48acd7998b861b59344408958849ac1dd441d6"
+        },
+        {
+          "part": "heldout/ind-hi-indiccorp/part-00000.parquet",
+          "file": "heldout/ind-hi-indiccorp/part-00000.parquet",
+          "sha256": "a60ab962675749eb47e68b21b3cdfcf1140f2aa9117ffbc013ac832e7e48e796"
+        },
+        {
+          "part": "heldout/ind-hi-sangraha-s/part-00000.parquet",
+          "file": "heldout/ind-hi-sangraha-s/part-00000.parquet",
+          "sha256": "3038f8ecab8be95a065a4c74ef2f9a8e1c5a4fb9af0e6dc5f2494e6162573b72"
+        },
+        {
+          "part": "heldout/ind-hi-sangraha-v/part-00000.parquet",
+          "file": "heldout/ind-hi-sangraha-v/part-00000.parquet",
+          "sha256": "46bc398eb27800039969dbc34de60b325c27f37e926cf15b348ceb24f52cb7bb"
+        },
+        {
+          "part": "heldout/ind-kn-fw2/part-00000.parquet",
+          "file": "heldout/ind-kn-fw2/part-00000.parquet",
+          "sha256": "07a0af59865c426ea27a841d4604ae82afd951f9161699377cba1c67253b2010"
+        },
+        {
+          "part": "heldout/ind-kn-sangraha-s/part-00000.parquet",
+          "file": "heldout/ind-kn-sangraha-s/part-00000.parquet",
+          "sha256": "8c62a1bfe146fce9e5d4d97ad75024822d528d1f543c1f3b53dac4d6e7a91f0c"
+        },
+        {
+          "part": "heldout/ind-kn-sangraha-v/part-00000.parquet",
+          "file": "heldout/ind-kn-sangraha-v/part-00000.parquet",
+          "sha256": "af2d85b761f5523ba0d3a3b17a626092629b8e6e10598eec8333e50daaf9d214"
+        },
+        {
+          "part": "heldout/ind-ml-fw2/part-00000.parquet",
+          "file": "heldout/ind-ml-fw2/part-00000.parquet",
+          "sha256": "0d7a2f336313ddf8bf774f1c7a51d2a83a6557b8a44b34e0eb01c1f6ef55df1a"
+        },
+        {
+          "part": "heldout/ind-mr-fw2/part-00000.parquet",
+          "file": "heldout/ind-mr-fw2/part-00000.parquet",
+          "sha256": "d58a75b50b5e5e4b216f9d8130f0ea93fc95a71c3ee2bcc6ed98dca633597c08"
+        },
+        {
+          "part": "heldout/ind-mr-sangraha-v/part-00000.parquet",
+          "file": "heldout/ind-mr-sangraha-v/part-00000.parquet",
+          "sha256": "12fcad0e385331b49727540ed594f2162f73290196ede97356d25a34f679308a"
+        },
+        {
+          "part": "heldout/ind-or-fw2/part-00000.parquet",
+          "file": "heldout/ind-or-fw2/part-00000.parquet",
+          "sha256": "18c2aa0cc2022529260cec3a11dbbd4d4905743ddeba2b866541f8ce75f62208"
+        },
+        {
+          "part": "heldout/ind-sa-fw2/part-00000.parquet",
+          "file": "heldout/ind-sa-fw2/part-00000.parquet",
+          "sha256": "5bd4186310721be0eda1705cf9a63d4f927cdc74c48881d5e5a36391992efe42"
+        },
+        {
+          "part": "heldout/ind-ta-fw2/part-00000.parquet",
+          "file": "heldout/ind-ta-fw2/part-00000.parquet",
+          "sha256": "da0a570e950d3a06973d02da22d7f6ed57c0a4ca83f671aec48d2c9ffcbadbe0"
+        },
+        {
+          "part": "heldout/ind-ta-sangraha-s/part-00000.parquet",
+          "file": "heldout/ind-ta-sangraha-s/part-00000.parquet",
+          "sha256": "0fda8a4484496bb81131297f21b55f20bf97d8de411fff3960ad2c7d6354c022"
+        },
+        {
+          "part": "heldout/ind-ta-sangraha-v/part-00000.parquet",
+          "file": "heldout/ind-ta-sangraha-v/part-00000.parquet",
+          "sha256": "2c0287a67ec0c6ade3f5e5f96f459b34b539b228a6dd00b2326640a7f1e8ccc7"
+        },
+        {
+          "part": "heldout/ind-te-fw2/part-00000.parquet",
+          "file": "heldout/ind-te-fw2/part-00000.parquet",
+          "sha256": "da5b9471e02db06ee463d7e5ef5db6a22a6e1a8d5623cc1864be21d9e4dfb31c"
+        },
+        {
+          "part": "heldout/ind-te-sangraha-s/part-00000.parquet",
+          "file": "heldout/ind-te-sangraha-s/part-00000.parquet",
+          "sha256": "c2a1ca7c5c844d70294ff0131ca328af4bf9a681c3c7501828e1948844bbee5f"
+        },
+        {
+          "part": "heldout/ind-te-sangraha-v/part-00000.parquet",
+          "file": "heldout/ind-te-sangraha-v/part-00000.parquet",
+          "sha256": "0baad6cad43c5b7cdb7d29544202456e36ef9dcf36a18b8f02a5e9e2f3dc8ecc"
+        },
+        {
+          "part": "heldout/math-megamath/part-00000.parquet",
+          "file": "heldout/math-megamath/part-00000.parquet",
+          "sha256": "2119a5de6b274bb50d422382f853c5ababa57c3f5cfeb0db0d3053c5a70f5be5"
+        },
+        {
+          "part": "heldout/sci-finepdfs/part-00000.parquet",
+          "file": "heldout/sci-finepdfs/part-00000.parquet",
+          "sha256": "63c33ced11e794629102961eb09c10bce383e0fbe98a533f8b775ba36e32278f"
+        }
+      ]
+    },
+    "remove_list": {
+      "path": "<job_root>/repo_clean2/out/pipeline/first-training-v1/dedup/remove_list.csv",
+      "sha256": "382dd5028f3628db944273ce770f12f1b5f83cc92663645786926b62de6e2d2b",
+      "rows": 28879
+    },
+    "groups": {
+      "path": "<job_root>/repo_clean2/out/pipeline/first-training-v1/dedup/dedup_groups.csv",
+      "sha256": "1ba41ff43530cf4088d8c8917142d6aec865222064c65db4935c8d45c334390e",
+      "rows": 47805,
+      "removed_rows": 28879
+    },
+    "log": {
+      "path": "<job_root>/repo_clean2/out/pipeline/first-training-v1/dedup/dedup_log.jsonl",
+      "sha256": "6fd41ac986619b9eb615b04b3035141d90d37589d0cf932b0a288bf1cd2c0518",
+      "rows": 28879
+    },
+    "set_sha256": "2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a"
+  },
+  "parts": 66,
+  "totals": {
+    "rows": 4208430,
+    "rows_cleaned": 4102241,
+    "kept": 4068185,
+    "dropped_by_clean": 106189,
+    "removed_by_dedup": 28879,
+    "dropped_by_f2": 5177,
+    "f2_error": 0,
+    "clean_fix_by_text": 1299177
+  },
+  "survivors_dropped_by_f2": {
+    "total": 42,
+    "by_pack": {
+      "cadj-commits": 38,
+      "code-go": 1,
+      "code-rust": 1,
+      "en-fineweb-edu": 1,
+      "math-megamath": 1
+    }
+  },
+  "clean_reports": {
+    "parts": 66,
+    "input_rows": 4208430,
+    "drop": 106189,
+    "fix": 1299177,
+    "keep": 2803064
+  },
+  "by_pack": {
+    "cadj-commits": {
+      "train": {
+        "rows": 299012,
+        "rows_cleaned": 299012,
+        "kept": 274622,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 23754,
+        "dropped_by_f2": 636,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 3304,
+        "rows_cleaned": 3304,
+        "kept": 3302,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "f2_error": 0
+      }
+    },
+    "cadj-notebooks": {
+      "train": {
+        "rows": 62252,
+        "rows_cleaned": 62252,
+        "kept": 61783,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 273,
+        "dropped_by_f2": 196,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 676,
+        "rows_cleaned": 676,
+        "kept": 674,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "f2_error": 0
+      }
+    },
+    "cadj-stackexchange": {
+      "train": {
+        "rows": 165584,
+        "rows_cleaned": 165584,
+        "kept": 163846,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 1704,
+        "dropped_by_f2": 34,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 1636,
+        "rows_cleaned": 1636,
+        "kept": 1636,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "code-cpp": {
+      "train": {
+        "rows": 222180,
+        "rows_cleaned": 218394,
+        "kept": 218007,
+        "dropped_by_clean": 3786,
+        "removed_by_dedup": 77,
+        "dropped_by_f2": 310,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 2452,
+        "rows_cleaned": 2417,
+        "kept": 2411,
+        "dropped_by_clean": 35,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 6,
+        "f2_error": 0
+      }
+    },
+    "code-go": {
+      "train": {
+        "rows": 333068,
+        "rows_cleaned": 307173,
+        "kept": 306671,
+        "dropped_by_clean": 25895,
+        "removed_by_dedup": 140,
+        "dropped_by_f2": 362,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 3488,
+        "rows_cleaned": 3250,
+        "kept": 3246,
+        "dropped_by_clean": 238,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 4,
+        "f2_error": 0
+      }
+    },
+    "code-java": {
+      "train": {
+        "rows": 340852,
+        "rows_cleaned": 338768,
+        "kept": 338626,
+        "dropped_by_clean": 2084,
+        "removed_by_dedup": 79,
+        "dropped_by_f2": 63,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 3388,
+        "rows_cleaned": 3377,
+        "kept": 3376,
+        "dropped_by_clean": 11,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 1,
+        "f2_error": 0
+      }
+    },
+    "code-js-ts": {
+      "train": {
+        "rows": 487752,
+        "rows_cleaned": 461200,
+        "kept": 460863,
+        "dropped_by_clean": 26552,
+        "removed_by_dedup": 116,
+        "dropped_by_f2": 221,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 4936,
+        "rows_cleaned": 4649,
+        "kept": 4645,
+        "dropped_by_clean": 287,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 4,
+        "f2_error": 0
+      }
+    },
+    "code-python": {
+      "train": {
+        "rows": 299772,
+        "rows_cleaned": 291199,
+        "kept": 290247,
+        "dropped_by_clean": 8573,
+        "removed_by_dedup": 66,
+        "dropped_by_f2": 886,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 2872,
+        "rows_cleaned": 2803,
+        "kept": 2792,
+        "dropped_by_clean": 69,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 11,
+        "f2_error": 0
+      }
+    },
+    "code-rust": {
+      "train": {
+        "rows": 240504,
+        "rows_cleaned": 232283,
+        "kept": 231853,
+        "dropped_by_clean": 8221,
+        "removed_by_dedup": 332,
+        "dropped_by_f2": 98,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 2448,
+        "rows_cleaned": 2383,
+        "kept": 2381,
+        "dropped_by_clean": 65,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "f2_error": 0
+      }
+    },
+    "en-fineweb-edu": {
+      "train": {
+        "rows": 287732,
+        "rows_cleaned": 285531,
+        "kept": 284945,
+        "dropped_by_clean": 2201,
+        "removed_by_dedup": 228,
+        "dropped_by_f2": 358,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 2928,
+        "rows_cleaned": 2899,
+        "kept": 2897,
+        "dropped_by_clean": 29,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "f2_error": 0
+      }
+    },
+    "ind-bn-fw2": {
+      "train": {
+        "rows": 44820,
+        "rows_cleaned": 43528,
+        "kept": 43511,
+        "dropped_by_clean": 1292,
+        "removed_by_dedup": 10,
+        "dropped_by_f2": 7,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 448,
+        "rows_cleaned": 432,
+        "kept": 432,
+        "dropped_by_clean": 16,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-bn-sangraha-v": {
+      "train": {
+        "rows": 41312,
+        "rows_cleaned": 40489,
+        "kept": 40467,
+        "dropped_by_clean": 823,
+        "removed_by_dedup": 21,
+        "dropped_by_f2": 1,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 408,
+        "rows_cleaned": 397,
+        "kept": 397,
+        "dropped_by_clean": 11,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-gu-fw2": {
+      "train": {
+        "rows": 92472,
+        "rows_cleaned": 91311,
+        "kept": 91061,
+        "dropped_by_clean": 1161,
+        "removed_by_dedup": 9,
+        "dropped_by_f2": 241,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 956,
+        "rows_cleaned": 953,
+        "kept": 953,
+        "dropped_by_clean": 3,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-hi-fw2": {
+      "train": {
+        "rows": 57044,
+        "rows_cleaned": 55002,
+        "kept": 54862,
+        "dropped_by_clean": 2042,
+        "removed_by_dedup": 4,
+        "dropped_by_f2": 136,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 528,
+        "rows_cleaned": 520,
+        "kept": 520,
+        "dropped_by_clean": 8,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-hi-indiccorp": {
+      "train": {
+        "rows": 443344,
+        "rows_cleaned": 438767,
+        "kept": 438475,
+        "dropped_by_clean": 4577,
+        "removed_by_dedup": 285,
+        "dropped_by_f2": 7,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 4376,
+        "rows_cleaned": 4341,
+        "kept": 4341,
+        "dropped_by_clean": 35,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-hi-sangraha-s": {
+      "train": {
+        "rows": 33120,
+        "rows_cleaned": 30358,
+        "kept": 30349,
+        "dropped_by_clean": 2762,
+        "removed_by_dedup": 8,
+        "dropped_by_f2": 1,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 352,
+        "rows_cleaned": 323,
+        "kept": 323,
+        "dropped_by_clean": 29,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-hi-sangraha-v": {
+      "train": {
+        "rows": 58836,
+        "rows_cleaned": 58030,
+        "kept": 56963,
+        "dropped_by_clean": 806,
+        "removed_by_dedup": 1061,
+        "dropped_by_f2": 6,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 488,
+        "rows_cleaned": 475,
+        "kept": 475,
+        "dropped_by_clean": 13,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-kn-fw2": {
+      "train": {
+        "rows": 31336,
+        "rows_cleaned": 30960,
+        "kept": 30837,
+        "dropped_by_clean": 376,
+        "removed_by_dedup": 27,
+        "dropped_by_f2": 96,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 328,
+        "rows_cleaned": 325,
+        "kept": 325,
+        "dropped_by_clean": 3,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-kn-sangraha-s": {
+      "train": {
+        "rows": 20764,
+        "rows_cleaned": 20745,
+        "kept": 20731,
+        "dropped_by_clean": 19,
+        "removed_by_dedup": 14,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 212,
+        "rows_cleaned": 212,
+        "kept": 212,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-kn-sangraha-v": {
+      "train": {
+        "rows": 34204,
+        "rows_cleaned": 33419,
+        "kept": 33373,
+        "dropped_by_clean": 785,
+        "removed_by_dedup": 44,
+        "dropped_by_f2": 2,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 356,
+        "rows_cleaned": 350,
+        "kept": 350,
+        "dropped_by_clean": 6,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-ml-fw2": {
+      "train": {
+        "rows": 75904,
+        "rows_cleaned": 75904,
+        "kept": 75096,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 2,
+        "dropped_by_f2": 806,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 740,
+        "rows_cleaned": 740,
+        "kept": 740,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-mr-fw2": {
+      "train": {
+        "rows": 45840,
+        "rows_cleaned": 45346,
+        "kept": 45126,
+        "dropped_by_clean": 494,
+        "removed_by_dedup": 30,
+        "dropped_by_f2": 190,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 380,
+        "rows_cleaned": 380,
+        "kept": 379,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 1,
+        "f2_error": 0
+      }
+    },
+    "ind-mr-sangraha-v": {
+      "train": {
+        "rows": 48688,
+        "rows_cleaned": 48675,
+        "kept": 48618,
+        "dropped_by_clean": 13,
+        "removed_by_dedup": 57,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 508,
+        "rows_cleaned": 508,
+        "kept": 508,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-or-fw2": {
+      "train": {
+        "rows": 134736,
+        "rows_cleaned": 134736,
+        "kept": 134721,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 7,
+        "dropped_by_f2": 8,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 1312,
+        "rows_cleaned": 1312,
+        "kept": 1312,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-sa-fw2": {
+      "train": {
+        "rows": 21453,
+        "rows_cleaned": 20808,
+        "kept": 20707,
+        "dropped_by_clean": 645,
+        "removed_by_dedup": 101,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 233,
+        "rows_cleaned": 224,
+        "kept": 224,
+        "dropped_by_clean": 9,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-ta-fw2": {
+      "train": {
+        "rows": 27064,
+        "rows_cleaned": 27064,
+        "kept": 27016,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 7,
+        "dropped_by_f2": 41,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 232,
+        "rows_cleaned": 232,
+        "kept": 232,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-ta-sangraha-s": {
+      "train": {
+        "rows": 17344,
+        "rows_cleaned": 17344,
+        "kept": 17344,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 144,
+        "rows_cleaned": 144,
+        "kept": 144,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-ta-sangraha-v": {
+      "train": {
+        "rows": 27184,
+        "rows_cleaned": 27184,
+        "kept": 27171,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 10,
+        "dropped_by_f2": 3,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 260,
+        "rows_cleaned": 260,
+        "kept": 260,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-te-fw2": {
+      "train": {
+        "rows": 23988,
+        "rows_cleaned": 22836,
+        "kept": 22551,
+        "dropped_by_clean": 1152,
+        "removed_by_dedup": 7,
+        "dropped_by_f2": 278,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 236,
+        "rows_cleaned": 230,
+        "kept": 230,
+        "dropped_by_clean": 6,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-te-sangraha-s": {
+      "train": {
+        "rows": 19128,
+        "rows_cleaned": 17475,
+        "kept": 17473,
+        "dropped_by_clean": 1653,
+        "removed_by_dedup": 2,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 188,
+        "rows_cleaned": 172,
+        "kept": 172,
+        "dropped_by_clean": 16,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "ind-te-sangraha-v": {
+      "train": {
+        "rows": 34436,
+        "rows_cleaned": 34384,
+        "kept": 34359,
+        "dropped_by_clean": 52,
+        "removed_by_dedup": 16,
+        "dropped_by_f2": 9,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 332,
+        "rows_cleaned": 332,
+        "kept": 332,
+        "dropped_by_clean": 0,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "math-megamath": {
+      "train": {
+        "rows": 70588,
+        "rows_cleaned": 62127,
+        "kept": 61641,
+        "dropped_by_clean": 8461,
+        "removed_by_dedup": 388,
+        "dropped_by_f2": 98,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 676,
+        "rows_cleaned": 573,
+        "kept": 573,
+        "dropped_by_clean": 103,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "f2_error": 0
+      }
+    },
+    "sci-finepdfs": {
+      "train": {
+        "rows": 24044,
+        "rows_cleaned": 23289,
+        "kept": 23242,
+        "dropped_by_clean": 755,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 47,
+        "f2_error": 0
+      },
+      "heldout": {
+        "rows": 252,
+        "rows_cleaned": 235,
+        "kept": 234,
+        "dropped_by_clean": 17,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 1,
+        "f2_error": 0
+      }
+    }
+  },
+  "files": [
+    {
+      "file": "heldout/cadj-commits.parquet",
+      "rows": 3304,
+      "sha256": "e41f9f198051a31b800ca9f7530a08415167a4eb924c80fa4e8a4f1747515771"
+    },
+    {
+      "file": "heldout/cadj-notebooks.parquet",
+      "rows": 676,
+      "sha256": "3deb5746be16e9fad4bc1427638cf4c467857ead948a31c2e16fcf40e9e8dc04"
+    },
+    {
+      "file": "heldout/cadj-stackexchange.parquet",
+      "rows": 1636,
+      "sha256": "3659ca36f4b4ef33c67967c4b95e2130daa377e163dbf0d04157df2a29e793d8"
+    },
+    {
+      "file": "heldout/code-cpp.parquet",
+      "rows": 2452,
+      "sha256": "bb4b1f344473658bd1d1bf0dceedb25b09884ef34e94fe186140d296f4defcfb"
+    },
+    {
+      "file": "heldout/code-go.parquet",
+      "rows": 3488,
+      "sha256": "8423080510c8aa3414db4716cf47ef35d42207048289e64ef596ecb093af80da"
+    },
+    {
+      "file": "heldout/code-java.parquet",
+      "rows": 3388,
+      "sha256": "016be396b7b202c89d8651740b755ceec78bf52399d220b4ac09cbd4ee72fa9b"
+    },
+    {
+      "file": "heldout/code-js-ts.parquet",
+      "rows": 4936,
+      "sha256": "6070e8669b73d10173be46653c77a028f49edf47fffbfc8fee25a85b8cef55d5"
+    },
+    {
+      "file": "heldout/code-python.parquet",
+      "rows": 2872,
+      "sha256": "a5847d4b4ac6806319ced29e5cee03c5551dae15190eac8fc34d399bb58ec9c3"
+    },
+    {
+      "file": "heldout/code-rust.parquet",
+      "rows": 2448,
+      "sha256": "91801a764a689f451b329485985172b3eb24e8f82313407775002b73eb95385d"
+    },
+    {
+      "file": "heldout/en-fineweb-edu.parquet",
+      "rows": 2928,
+      "sha256": "52cd1eaa8c75feec9837ae76821637e180879d2d072aa3129b3d7f5789f3c2c1"
+    },
+    {
+      "file": "heldout/ind-bn-fw2.parquet",
+      "rows": 448,
+      "sha256": "6619c9d9fc05f616cf414ee528730e8eb88131b5235bab7a00bb01d16d06fbef"
+    },
+    {
+      "file": "heldout/ind-bn-sangraha-v.parquet",
+      "rows": 408,
+      "sha256": "3677af9b43be4c43830e5e4db90c96f535b9c2554331894ca54d2da7712f7d3d"
+    },
+    {
+      "file": "heldout/ind-gu-fw2.parquet",
+      "rows": 956,
+      "sha256": "f423d1fb63cd1f2afc98b928b6e4357ae5fe14181a7be0e6b076a517bbf1eabb"
+    },
+    {
+      "file": "heldout/ind-hi-fw2.parquet",
+      "rows": 528,
+      "sha256": "bdfa035a8ab5aa43f9b4635b67da492b405edf9acad3481e07b86eae7cb25219"
+    },
+    {
+      "file": "heldout/ind-hi-indiccorp.parquet",
+      "rows": 4376,
+      "sha256": "838cd6eec41ef2f0bb20c3c718a6bff94cec809d62c11f0563a3af89e60938af"
+    },
+    {
+      "file": "heldout/ind-hi-sangraha-s.parquet",
+      "rows": 352,
+      "sha256": "5cdb99bb3a1e56a3526debef0b6cc1bea7bdbc453fbd548595cd2bc12826753e"
+    },
+    {
+      "file": "heldout/ind-hi-sangraha-v.parquet",
+      "rows": 488,
+      "sha256": "45bf272b08e42a60ba18c22ae3ef61061cbc9357b2dd7f2dcee403e199c4512c"
+    },
+    {
+      "file": "heldout/ind-kn-fw2.parquet",
+      "rows": 328,
+      "sha256": "9ab59601faeec43165ae12231b391ac9b8bbf2ca1e272abd8fce9ba313050604"
+    },
+    {
+      "file": "heldout/ind-kn-sangraha-s.parquet",
+      "rows": 212,
+      "sha256": "b1690b3e7bd5668ed09079aea8bf2f26bf952ab3e163d5fc7e0a2c7cf3317ded"
+    },
+    {
+      "file": "heldout/ind-kn-sangraha-v.parquet",
+      "rows": 356,
+      "sha256": "ee376d2ab56e292604bf16f50c2936eaa5c6c2cc02615965863fd1a4d6720ca8"
+    },
+    {
+      "file": "heldout/ind-ml-fw2.parquet",
+      "rows": 740,
+      "sha256": "1c26a755e294d526868ef47833d7f53901d4cd3d8f5b74948e60411b244ad93c"
+    },
+    {
+      "file": "heldout/ind-mr-fw2.parquet",
+      "rows": 380,
+      "sha256": "3b2bcdde3fb76b49ba6ac1cf66385376d27ca996bbb85f22ca065e76f15b6223"
+    },
+    {
+      "file": "heldout/ind-mr-sangraha-v.parquet",
+      "rows": 508,
+      "sha256": "808337719ed7ec7b95b0309fa9d72ac4c229d69b41d2d751bea8292d413696c7"
+    },
+    {
+      "file": "heldout/ind-or-fw2.parquet",
+      "rows": 1312,
+      "sha256": "808120732c8d43794c826ccc8b2f559489366f4276e9e8c65d3f7ff65a3f4fc5"
+    },
+    {
+      "file": "heldout/ind-sa-fw2.parquet",
+      "rows": 233,
+      "sha256": "1623edadc09595ff903b5111a9c39e5ce5962b7cb0ed84dc256693c1121f495a"
+    },
+    {
+      "file": "heldout/ind-ta-fw2.parquet",
+      "rows": 232,
+      "sha256": "713eb2bd84daeb96cdcfe632a83cc625996f3c9b215a437b0f1a7f5b73429e06"
+    },
+    {
+      "file": "heldout/ind-ta-sangraha-s.parquet",
+      "rows": 144,
+      "sha256": "1545c9811edb1cbbd82ef327768c4284afdc22ad15271c6d2fb9fac7935fbfb3"
+    },
+    {
+      "file": "heldout/ind-ta-sangraha-v.parquet",
+      "rows": 260,
+      "sha256": "d8ede1cf9edaacfa51603e583370b5615994a6584cca6b7cbec276f71f3be299"
+    },
+    {
+      "file": "heldout/ind-te-fw2.parquet",
+      "rows": 236,
+      "sha256": "663f208023c3801f9791396b7eecc3c6331aa309afba267b773da3f57133ab7b"
+    },
+    {
+      "file": "heldout/ind-te-sangraha-s.parquet",
+      "rows": 188,
+      "sha256": "206b58488b40ce18edc4954d0c399a6fb0b43363e1441e8c30014ac395bea919"
+    },
+    {
+      "file": "heldout/ind-te-sangraha-v.parquet",
+      "rows": 332,
+      "sha256": "4837d48992ed3b5d02020d04fd4847ad7b1eb9cbb49e31a10feacc78f2216b24"
+    },
+    {
+      "file": "heldout/math-megamath.parquet",
+      "rows": 676,
+      "sha256": "c1453bb1f8c04d135a28d7b10ef15f528ae181529e850876c815d6ccad975d26"
+    },
+    {
+      "file": "heldout/sci-finepdfs.parquet",
+      "rows": 252,
+      "sha256": "5e8467c2f95fefee82c200fbce1a7661e4ad202aad759c876c86e081661bc13e"
+    },
+    {
+      "file": "train/cadj-commits.parquet",
+      "rows": 299012,
+      "sha256": "6df0bbb056ceb0bb353ed730d8b951dfe5556e1418146751b03701b2354f20af"
+    },
+    {
+      "file": "train/cadj-notebooks.parquet",
+      "rows": 62252,
+      "sha256": "c5a5972b72f5cbf6e22546c2304d9be947420c5bc63f48161cb955059d780c52"
+    },
+    {
+      "file": "train/cadj-stackexchange.parquet",
+      "rows": 165584,
+      "sha256": "f7bbdb89f65720b66679b3cb63cc393d6e2e4c1bf2c40ae4799524c3ba1b27d9"
+    },
+    {
+      "file": "train/code-cpp.parquet",
+      "rows": 222180,
+      "sha256": "5e02cf7dc69235a6773ef16542f541466a3af9cbc55d28d74e066461d8fbb963"
+    },
+    {
+      "file": "train/code-go.parquet",
+      "rows": 333068,
+      "sha256": "f9c7fc24981ba1b21382f6541d9cb1c13ced96b6231e51407919d0f011b94336"
+    },
+    {
+      "file": "train/code-java.parquet",
+      "rows": 340852,
+      "sha256": "529719353942bdf65d8a78b5903f298a8a1f0cfbffe1bbb4419265e3c834224f"
+    },
+    {
+      "file": "train/code-js-ts.parquet",
+      "rows": 487752,
+      "sha256": "7c3fddaa03fb12831820451f58f87d55ed399270edbe3ddc2409b012cabf46dd"
+    },
+    {
+      "file": "train/code-python.parquet",
+      "rows": 299772,
+      "sha256": "d707c61c34e7a8f11fa6528bb81b80369e482a8ca95bd742239e900bb6d30531"
+    },
+    {
+      "file": "train/code-rust.parquet",
+      "rows": 240504,
+      "sha256": "b93802f9a69eecbfa59d5457c7dd33182a6e3ab32b0843d247cc056b92d95078"
+    },
+    {
+      "file": "train/en-fineweb-edu.parquet",
+      "rows": 287732,
+      "sha256": "4fada0ecb273d2d5fd15926fde335dffad883578fe4acedbe7a4d3ce927c77e3"
+    },
+    {
+      "file": "train/ind-bn-fw2.parquet",
+      "rows": 44820,
+      "sha256": "aa7b4acfbe9b1422b695bdb6ed2e8a85dc956366090feb42bd586871512022a6"
+    },
+    {
+      "file": "train/ind-bn-sangraha-v.parquet",
+      "rows": 41312,
+      "sha256": "80c82c35cb9966834d4b0ce36d31fcf46264abe625dc4941900a8b41f498205f"
+    },
+    {
+      "file": "train/ind-gu-fw2.parquet",
+      "rows": 92472,
+      "sha256": "b9490164972a98f341cd499a32bcd201fa9d63cdd54bd876fc2ee4477a5022d1"
+    },
+    {
+      "file": "train/ind-hi-fw2.parquet",
+      "rows": 57044,
+      "sha256": "b3e080c67226b3cbd2ada50429f1af8d53c007bbdcc07c68167dec31310097a7"
+    },
+    {
+      "file": "train/ind-hi-indiccorp.parquet",
+      "rows": 443344,
+      "sha256": "690221f08f9632602d33784832f40df6a10efebe5f5afd3de6ad722ef3aba9c9"
+    },
+    {
+      "file": "train/ind-hi-sangraha-s.parquet",
+      "rows": 33120,
+      "sha256": "6c208f7f031765c6535fc66259d9f926eb08bba3400d94fdfc80107f63c6c5ed"
+    },
+    {
+      "file": "train/ind-hi-sangraha-v.parquet",
+      "rows": 58836,
+      "sha256": "4679c3960b561e5d09fb5923be6e7d90902f6202c506d75496af96a6c88538b6"
+    },
+    {
+      "file": "train/ind-kn-fw2.parquet",
+      "rows": 31336,
+      "sha256": "936a086abfec01b1109a47580ce63b0faf6f6734db9b6f102aac80066aa83992"
+    },
+    {
+      "file": "train/ind-kn-sangraha-s.parquet",
+      "rows": 20764,
+      "sha256": "5562dcfb81b029c574715541c3bdfc9c337701db44d841e8336064182c49af88"
+    },
+    {
+      "file": "train/ind-kn-sangraha-v.parquet",
+      "rows": 34204,
+      "sha256": "05ef480a7ae8247be236a810c4485b288ff1fbc5b4edd9d8a576831f6253aa92"
+    },
+    {
+      "file": "train/ind-ml-fw2.parquet",
+      "rows": 75904,
+      "sha256": "e2b51978ff35ea14bb368a1bdb526df0f70e401458e931ce07cf3db177881de4"
+    },
+    {
+      "file": "train/ind-mr-fw2.parquet",
+      "rows": 45840,
+      "sha256": "fb5b0d2399fb2391b0cdbcdaf273d15e7900869c6f6e6da0811bc72c0af0a0b4"
+    },
+    {
+      "file": "train/ind-mr-sangraha-v.parquet",
+      "rows": 48688,
+      "sha256": "dbe7cd5ecd0a6f6d39a13544b8eb3cb839ffab533bc76578bc7e9e06af90fe01"
+    },
+    {
+      "file": "train/ind-or-fw2.parquet",
+      "rows": 134736,
+      "sha256": "8a92d68e4e21e4e3d80ebf3c11744e1dce090cb9bd8bc5a2ca90d7f1bec6133e"
+    },
+    {
+      "file": "train/ind-sa-fw2.parquet",
+      "rows": 21453,
+      "sha256": "6588b37dba1452aefe7661464d80419b796b5992264b4d2c743c1d7dd66e0a53"
+    },
+    {
+      "file": "train/ind-ta-fw2.parquet",
+      "rows": 27064,
+      "sha256": "2b65edefa3b9f24f4bc88596f88152261808ba77fdf7d08392b705c73b3742ab"
+    },
+    {
+      "file": "train/ind-ta-sangraha-s.parquet",
+      "rows": 17344,
+      "sha256": "edaab9cf68c296ae30718d0c7efb8d0c25bb8e38f09de54f359a714dc5a02917"
+    },
+    {
+      "file": "train/ind-ta-sangraha-v.parquet",
+      "rows": 27184,
+      "sha256": "0029f893386f916d0b7b8e6e2ad4d904ca0477c0fecbc9967d320a5df925a368"
+    },
+    {
+      "file": "train/ind-te-fw2.parquet",
+      "rows": 23988,
+      "sha256": "025bf94707444d09a14af498e13e4bda7fb79bce403e9752f147211b89ddf368"
+    },
+    {
+      "file": "train/ind-te-sangraha-s.parquet",
+      "rows": 19128,
+      "sha256": "3f3e6bbeb4d2fc671d9272c28b4ac293bf753273e430b05657abb218855096d8"
+    },
+    {
+      "file": "train/ind-te-sangraha-v.parquet",
+      "rows": 34436,
+      "sha256": "d39807256fcf8ac667648e96e3d343e1981d9ac53035cb45cecaca1efbe58fe6"
+    },
+    {
+      "file": "train/math-megamath.parquet",
+      "rows": 70588,
+      "sha256": "ee331d002f560aae88015506223a3326dd41474b4cb04b55dc74c1d1b443ec1c"
+    },
+    {
+      "file": "train/sci-finepdfs.parquet",
+      "rows": 24044,
+      "sha256": "58d59d26bbf2164cd6490030b79896eb30b5fbb2294469c37b4a5105a32621ed"
+    }
+  ]
+}

@@ -66,13 +66,20 @@ ASSISTANT_CASES = [
      "tool_calls": [{"arguments": {"a": 1}, "id": "call_1", "name": "f"}, {"arguments": {"b": [1, 2]}, "name": "g"}],
      "content": "தமிழில் பதில்."},
     {"role": "assistant", "think": "<tag> not a marker", "content": "x < y and <|im not a marker"},
+    # The template (and G10's render.py) takes the first non-empty of think, reasoning_content, reasoning, trimmed.
+    {"role": "assistant", "reasoning_content": "from reasoning_content", "content": "a"},
+    {"role": "assistant", "reasoning": "from reasoning", "content": "b"},
+    {"role": "assistant", "think": "  \n", "reasoning_content": " rc wins \n", "reasoning": "r", "content": "c"},
+    {"role": "assistant", "reasoning_content": "  \n\t ", "content": "whitespace-only: no think block"},
 ]
 
 
 def _expected(m):
     calls = [{"name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False), "id": c.get("id")}
              for c in m.get("tool_calls", [])]
-    return m.get("think"), (m.get("content") or None), calls
+    think = next((v.strip() for v in (m.get("think"), m.get("reasoning_content"), m.get("reasoning"))
+                  if isinstance(v, str) and v.strip()), None)
+    return think, (m.get("content") or None), calls
 
 
 def _parse_all(text):

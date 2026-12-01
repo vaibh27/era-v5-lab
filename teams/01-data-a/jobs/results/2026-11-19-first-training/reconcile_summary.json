@@ -1,0 +1,764 @@
+{
+  "tool": "reconcile_shards.py",
+  "code_sha256": "9bd574b98302eec182d9ddbacbc9526571ff2ead7b3271f9a0818a102505ee89",
+  "inputs": {
+    "ledger_files": {
+      "heldout/cadj-commits.parquet": "e41f9f198051a31b800ca9f7530a08415167a4eb924c80fa4e8a4f1747515771",
+      "heldout/cadj-notebooks.parquet": "3deb5746be16e9fad4bc1427638cf4c467857ead948a31c2e16fcf40e9e8dc04",
+      "heldout/cadj-stackexchange.parquet": "3659ca36f4b4ef33c67967c4b95e2130daa377e163dbf0d04157df2a29e793d8",
+      "heldout/code-cpp.parquet": "bb4b1f344473658bd1d1bf0dceedb25b09884ef34e94fe186140d296f4defcfb",
+      "heldout/code-go.parquet": "8423080510c8aa3414db4716cf47ef35d42207048289e64ef596ecb093af80da",
+      "heldout/code-java.parquet": "016be396b7b202c89d8651740b755ceec78bf52399d220b4ac09cbd4ee72fa9b",
+      "heldout/code-js-ts.parquet": "6070e8669b73d10173be46653c77a028f49edf47fffbfc8fee25a85b8cef55d5",
+      "heldout/code-python.parquet": "a5847d4b4ac6806319ced29e5cee03c5551dae15190eac8fc34d399bb58ec9c3",
+      "heldout/code-rust.parquet": "91801a764a689f451b329485985172b3eb24e8f82313407775002b73eb95385d",
+      "heldout/en-fineweb-edu.parquet": "52cd1eaa8c75feec9837ae76821637e180879d2d072aa3129b3d7f5789f3c2c1",
+      "heldout/ind-bn-fw2.parquet": "6619c9d9fc05f616cf414ee528730e8eb88131b5235bab7a00bb01d16d06fbef",
+      "heldout/ind-bn-sangraha-v.parquet": "3677af9b43be4c43830e5e4db90c96f535b9c2554331894ca54d2da7712f7d3d",
+      "heldout/ind-gu-fw2.parquet": "f423d1fb63cd1f2afc98b928b6e4357ae5fe14181a7be0e6b076a517bbf1eabb",
+      "heldout/ind-hi-fw2.parquet": "bdfa035a8ab5aa43f9b4635b67da492b405edf9acad3481e07b86eae7cb25219",
+      "heldout/ind-hi-indiccorp.parquet": "838cd6eec41ef2f0bb20c3c718a6bff94cec809d62c11f0563a3af89e60938af",
+      "heldout/ind-hi-sangraha-s.parquet": "5cdb99bb3a1e56a3526debef0b6cc1bea7bdbc453fbd548595cd2bc12826753e",
+      "heldout/ind-hi-sangraha-v.parquet": "45bf272b08e42a60ba18c22ae3ef61061cbc9357b2dd7f2dcee403e199c4512c",
+      "heldout/ind-kn-fw2.parquet": "9ab59601faeec43165ae12231b391ac9b8bbf2ca1e272abd8fce9ba313050604",
+      "heldout/ind-kn-sangraha-s.parquet": "b1690b3e7bd5668ed09079aea8bf2f26bf952ab3e163d5fc7e0a2c7cf3317ded",
+      "heldout/ind-kn-sangraha-v.parquet": "ee376d2ab56e292604bf16f50c2936eaa5c6c2cc02615965863fd1a4d6720ca8",
+      "heldout/ind-ml-fw2.parquet": "1c26a755e294d526868ef47833d7f53901d4cd3d8f5b74948e60411b244ad93c",
+      "heldout/ind-mr-fw2.parquet": "3b2bcdde3fb76b49ba6ac1cf66385376d27ca996bbb85f22ca065e76f15b6223",
+      "heldout/ind-mr-sangraha-v.parquet": "808337719ed7ec7b95b0309fa9d72ac4c229d69b41d2d751bea8292d413696c7",
+      "heldout/ind-or-fw2.parquet": "808120732c8d43794c826ccc8b2f559489366f4276e9e8c65d3f7ff65a3f4fc5",
+      "heldout/ind-sa-fw2.parquet": "1623edadc09595ff903b5111a9c39e5ce5962b7cb0ed84dc256693c1121f495a",
+      "heldout/ind-ta-fw2.parquet": "713eb2bd84daeb96cdcfe632a83cc625996f3c9b215a437b0f1a7f5b73429e06",
+      "heldout/ind-ta-sangraha-s.parquet": "1545c9811edb1cbbd82ef327768c4284afdc22ad15271c6d2fb9fac7935fbfb3",
+      "heldout/ind-ta-sangraha-v.parquet": "d8ede1cf9edaacfa51603e583370b5615994a6584cca6b7cbec276f71f3be299",
+      "heldout/ind-te-fw2.parquet": "663f208023c3801f9791396b7eecc3c6331aa309afba267b773da3f57133ab7b",
+      "heldout/ind-te-sangraha-s.parquet": "206b58488b40ce18edc4954d0c399a6fb0b43363e1441e8c30014ac395bea919",
+      "heldout/ind-te-sangraha-v.parquet": "4837d48992ed3b5d02020d04fd4847ad7b1eb9cbb49e31a10feacc78f2216b24",
+      "heldout/math-megamath.parquet": "c1453bb1f8c04d135a28d7b10ef15f528ae181529e850876c815d6ccad975d26",
+      "heldout/sci-finepdfs.parquet": "5e8467c2f95fefee82c200fbce1a7661e4ad202aad759c876c86e081661bc13e",
+      "train/cadj-commits.parquet": "6df0bbb056ceb0bb353ed730d8b951dfe5556e1418146751b03701b2354f20af",
+      "train/cadj-notebooks.parquet": "c5a5972b72f5cbf6e22546c2304d9be947420c5bc63f48161cb955059d780c52",
+      "train/cadj-stackexchange.parquet": "f7bbdb89f65720b66679b3cb63cc393d6e2e4c1bf2c40ae4799524c3ba1b27d9",
+      "train/code-cpp.parquet": "5e02cf7dc69235a6773ef16542f541466a3af9cbc55d28d74e066461d8fbb963",
+      "train/code-go.parquet": "f9c7fc24981ba1b21382f6541d9cb1c13ced96b6231e51407919d0f011b94336",
+      "train/code-java.parquet": "529719353942bdf65d8a78b5903f298a8a1f0cfbffe1bbb4419265e3c834224f",
+      "train/code-js-ts.parquet": "7c3fddaa03fb12831820451f58f87d55ed399270edbe3ddc2409b012cabf46dd",
+      "train/code-python.parquet": "d707c61c34e7a8f11fa6528bb81b80369e482a8ca95bd742239e900bb6d30531",
+      "train/code-rust.parquet": "b93802f9a69eecbfa59d5457c7dd33182a6e3ab32b0843d247cc056b92d95078",
+      "train/en-fineweb-edu.parquet": "4fada0ecb273d2d5fd15926fde335dffad883578fe4acedbe7a4d3ce927c77e3",
+      "train/ind-bn-fw2.parquet": "aa7b4acfbe9b1422b695bdb6ed2e8a85dc956366090feb42bd586871512022a6",
+      "train/ind-bn-sangraha-v.parquet": "80c82c35cb9966834d4b0ce36d31fcf46264abe625dc4941900a8b41f498205f",
+      "train/ind-gu-fw2.parquet": "b9490164972a98f341cd499a32bcd201fa9d63cdd54bd876fc2ee4477a5022d1",
+      "train/ind-hi-fw2.parquet": "b3e080c67226b3cbd2ada50429f1af8d53c007bbdcc07c68167dec31310097a7",
+      "train/ind-hi-indiccorp.parquet": "690221f08f9632602d33784832f40df6a10efebe5f5afd3de6ad722ef3aba9c9",
+      "train/ind-hi-sangraha-s.parquet": "6c208f7f031765c6535fc66259d9f926eb08bba3400d94fdfc80107f63c6c5ed",
+      "train/ind-hi-sangraha-v.parquet": "4679c3960b561e5d09fb5923be6e7d90902f6202c506d75496af96a6c88538b6",
+      "train/ind-kn-fw2.parquet": "936a086abfec01b1109a47580ce63b0faf6f6734db9b6f102aac80066aa83992",
+      "train/ind-kn-sangraha-s.parquet": "5562dcfb81b029c574715541c3bdfc9c337701db44d841e8336064182c49af88",
+      "train/ind-kn-sangraha-v.parquet": "05ef480a7ae8247be236a810c4485b288ff1fbc5b4edd9d8a576831f6253aa92",
+      "train/ind-ml-fw2.parquet": "e2b51978ff35ea14bb368a1bdb526df0f70e401458e931ce07cf3db177881de4",
+      "train/ind-mr-fw2.parquet": "fb5b0d2399fb2391b0cdbcdaf273d15e7900869c6f6e6da0811bc72c0af0a0b4",
+      "train/ind-mr-sangraha-v.parquet": "dbe7cd5ecd0a6f6d39a13544b8eb3cb839ffab533bc76578bc7e9e06af90fe01",
+      "train/ind-or-fw2.parquet": "8a92d68e4e21e4e3d80ebf3c11744e1dce090cb9bd8bc5a2ca90d7f1bec6133e",
+      "train/ind-sa-fw2.parquet": "6588b37dba1452aefe7661464d80419b796b5992264b4d2c743c1d7dd66e0a53",
+      "train/ind-ta-fw2.parquet": "2b65edefa3b9f24f4bc88596f88152261808ba77fdf7d08392b705c73b3742ab",
+      "train/ind-ta-sangraha-s.parquet": "edaab9cf68c296ae30718d0c7efb8d0c25bb8e38f09de54f359a714dc5a02917",
+      "train/ind-ta-sangraha-v.parquet": "0029f893386f916d0b7b8e6e2ad4d904ca0477c0fecbc9967d320a5df925a368",
+      "train/ind-te-fw2.parquet": "025bf94707444d09a14af498e13e4bda7fb79bce403e9752f147211b89ddf368",
+      "train/ind-te-sangraha-s.parquet": "3f3e6bbeb4d2fc671d9272c28b4ac293bf753273e430b05657abb218855096d8",
+      "train/ind-te-sangraha-v.parquet": "d39807256fcf8ac667648e96e3d343e1981d9ac53035cb45cecaca1efbe58fe6",
+      "train/math-megamath.parquet": "ee331d002f560aae88015506223a3326dd41474b4cb04b55dc74c1d1b443ec1c",
+      "train/sci-finepdfs.parquet": "58d59d26bbf2164cd6490030b79896eb30b5fbb2294469c37b4a5105a32621ed"
+    },
+    "shard_files": {
+      "shards_summary.json": "4165944793cbea6814ddab709062156cb655095e0474b3680506604ff6e1838c",
+      "cadj-commits-validation-000000.docs.parquet": "bb3b9e1b95f42fa02172ce17217b9c623d9dc1e132000bd659dcbc24497a7373",
+      "cadj-commits-validation-000000.json": "35e82f6eeb6a4a120f98314a75106a9e13837606f6a052ccc78eb98b7839352d",
+      "cadj-commits-validation-000000.quality_report.json": "7f581515ec963d5778fc7aa0cd2e512c8a5d10d43085d558a92ec78f02033570",
+      "cadj-notebooks-validation-000000.docs.parquet": "9aa1122aa482a003fb0117575cd89ca389ea470e8daca9ef8ca167a799058d75",
+      "cadj-notebooks-validation-000000.json": "cca465c75367a5e7925f63c67299a526365ddea7d5e92d52c9af3de69c82a9ca",
+      "cadj-notebooks-validation-000000.quality_report.json": "d691a3c5f3dd904998d34ea74c7f8bac7eab356b82eabf86301f079673f62a32",
+      "cadj-stackexchange-validation-000000.docs.parquet": "42e45282acc3d9993ae0f4fa9758d4ff678702258aeb53014a030116ecd81862",
+      "cadj-stackexchange-validation-000000.json": "489b90c51249d95f4d0b7bda4e5d4beb4a0bcc122728c53a4685548d598a7dbd",
+      "cadj-stackexchange-validation-000000.quality_report.json": "0cf698bce027d9d98870b715c02fe31bbb6d62f5c6bd60586da15c2b7eecb340",
+      "code-cpp-validation-000000.docs.parquet": "34f82451c1a4d8ce53921b06276a4e8ee959c7acd385f025bb0c5cc4d805f649",
+      "code-cpp-validation-000000.json": "afd34829764820ffd848faa361cdf2a59753ccb7ebd483747f2b9004dce03c24",
+      "code-cpp-validation-000000.quality_report.json": "ccedc98998ba39047a845c11be8721b295fb9a1a72ebfa5c65cc7ebd2f7e2aaa",
+      "code-go-validation-000000.docs.parquet": "7d0b466e111dda45dc0a2bf3cd81029c45aea0b5188be39273a1e7469eead9a3",
+      "code-go-validation-000000.json": "1bc2fa71ba849575a70c2e75dfba3c99e678d78892af84e5d23f6e13f990d95f",
+      "code-go-validation-000000.quality_report.json": "d67ce9275ffa0f922a31f11ad1dd13fba5e294067a947e1aa60c4221235e521c",
+      "code-java-validation-000000.docs.parquet": "317179ea3b2cf79303ebf5a3b8b5ea813d2112391b6f27dd6d54bb9a4dc66fc9",
+      "code-java-validation-000000.json": "92fec99a2467d59b7d46d42d834e2c18d0ff602349b9457cd3e67692e6d7cd7e",
+      "code-java-validation-000000.quality_report.json": "7ce7235e99d9a1898666caa8eda91eefad287f71c0e11aedbf96194478ed926a",
+      "code-js-ts-validation-000000.docs.parquet": "beff04ccb184d12288df0c2e1f2dd3a775700b5f2ecd471a2d8b2ead386e8d68",
+      "code-js-ts-validation-000000.json": "580665e006d52039a439450f7d81c95b896ebee0ad958ee5164363e7fabe1d2e",
+      "code-js-ts-validation-000000.quality_report.json": "f284300830f8f83c04c91747089bd2188b8a63ddf27df79a3d064e0b1ea0fb9b",
+      "code-python-validation-000000.docs.parquet": "8818a6dcad2c7250d53844a84625a7cfe222ecc826ff248a5ccdd4c88d533b3b",
+      "code-python-validation-000000.json": "519fb154c61a0da8d57d8cb55bf3f994f37461c802235ed926df5ba176fe5b5f",
+      "code-python-validation-000000.quality_report.json": "62d7e8abb926ad80e61456d33106dcab774dcaac6e481a664ce9f39e305df040",
+      "code-rust-validation-000000.docs.parquet": "d950b4f649e4162e54d4fce136a0294abed259b5b5ebc1da1a0102106bcdf247",
+      "code-rust-validation-000000.json": "6facd3a6f9bb9b054475391a00af3c6898efe573c603b19b4b91896a40abaf3f",
+      "code-rust-validation-000000.quality_report.json": "856b163e45ea256bb5d7076e68a71d58e557508024734f955473ea526d85704b",
+      "en-fineweb-edu-validation-000000.docs.parquet": "f1f6642ce2e52ca0a18486abd18b6a624489ad79792b6bb9b120277d3e53503e",
+      "en-fineweb-edu-validation-000000.json": "8f5a970b437c5b48876ff347ee1b7857fe7a24cfc14f04608d1ab2ce8cdf7806",
+      "en-fineweb-edu-validation-000000.quality_report.json": "9c8559ffbe5e4139f5cffe7a7da279a73a5707eed5ab73827826d93befd43516",
+      "ind-bn-fw2-validation-000000.docs.parquet": "ee71cda2e95e2f801e3de90021ef28e778bb6bb2e9a3d1dcd3e156a084f35122",
+      "ind-bn-fw2-validation-000000.json": "abda656083b207ea01d5bb49e8d32fe5f775978c02e86608632242d8e23eceeb",
+      "ind-bn-fw2-validation-000000.quality_report.json": "cbee2cb8c7b2a2f4569045dca377f456a45a6a3d0bc3410f6634cfbbbd436d72",
+      "ind-bn-sangraha-v-validation-000000.docs.parquet": "49f12532b44b41cefe79b7b61193414b0e4fec263e56c2af001964aea8a63643",
+      "ind-bn-sangraha-v-validation-000000.json": "8ea8027707363206ad82fade76a5dc5a311b5fa68dbd30a4bd6e27b89ecce3cb",
+      "ind-bn-sangraha-v-validation-000000.quality_report.json": "cd08c574fcc5028c03ba08bfa863367421865a7f99b9d5314f879622834bcb73",
+      "ind-gu-fw2-validation-000000.docs.parquet": "36a18c4f632d6e82be61e14d109336bc1d7b1c9d8e4e6459a697a8e0462c6dc7",
+      "ind-gu-fw2-validation-000000.json": "6017176f3c6f6cd23a1da320040b12d817442754ca262babc07485e43176c3dd",
+      "ind-gu-fw2-validation-000000.quality_report.json": "648021583f91e6ce4d70e382afd4744338807bd71effbd412b7933a14337ed1f",
+      "ind-hi-fw2-validation-000000.docs.parquet": "fb0f80a2d97657cc5f07e1ec8c52a448267fa081e48836e053b94464a4d26a88",
+      "ind-hi-fw2-validation-000000.json": "8bcd72980adf2469a2481fed6b6de0562b5e0d12f07bdc0f686a19adada37137",
+      "ind-hi-fw2-validation-000000.quality_report.json": "4f059756684a292696e847f987a0ba9b96f3b12cff35fe7e71cb177eb8222288",
+      "ind-hi-indiccorp-validation-000000.docs.parquet": "986518e1dce3e7eb470f347032fdec6842d03d1247604ba85b7be21fd43ad725",
+      "ind-hi-indiccorp-validation-000000.json": "307be19e4dfee55f6d2de9cd36eac5fcac94ceeb0090320cfe683c18bde4fae4",
+      "ind-hi-indiccorp-validation-000000.quality_report.json": "75cc024fcf7c0d7cb5f8b6ac8e5bd1d4fd9f2933105b66ba8cbf12cc5174cbcf",
+      "ind-hi-sangraha-s-validation-000000.docs.parquet": "acba483670cf1041c742ba937c0165b706845f5bbf2bcb1263670d3d492b60d7",
+      "ind-hi-sangraha-s-validation-000000.json": "f63aa41fa9bf19c2d59eb3cdbd81290704ac40d2c4d12be9fc7ee955ff72dc26",
+      "ind-hi-sangraha-s-validation-000000.quality_report.json": "4357c131bbdf83376e9ef0da7ff3c1584d9dfe4be9bdcb29b3db7f8fefd712c8",
+      "ind-hi-sangraha-v-validation-000000.docs.parquet": "49ef4e8a6f183bd747e476544a6e22009661a12b103bd94536a83b5b0cf6869c",
+      "ind-hi-sangraha-v-validation-000000.json": "8aa59d6c3f18f915ee7b24bc9b524e94fac4fc4cd1f114f469aad05c1c866602",
+      "ind-hi-sangraha-v-validation-000000.quality_report.json": "c6971677fb46ffd30534c0439c18a94b4a69691ae3f60b42235a5c2a0cefacff",
+      "ind-kn-fw2-validation-000000.docs.parquet": "ce71146432bd5fa0b2f0ceeada43e6adddca5eb2f2d1479b4f10a35e29ebc7b8",
+      "ind-kn-fw2-validation-000000.json": "345015597b74c2110561f57f0c685820c63c5074029126c52b3e77e592c331da",
+      "ind-kn-fw2-validation-000000.quality_report.json": "ff8a15520834cac3a97d697db0ddad4d4cd8906754e53083d15adcbe9245abfc",
+      "ind-kn-sangraha-s-validation-000000.docs.parquet": "48d6eb7b6903dbe1cdec4acf88f2ec6e83a8d30290d2447e55f518efc9177721",
+      "ind-kn-sangraha-s-validation-000000.json": "a3f3e02024f0501b33b118eaa429895edee20f611a30f3f7948fc6618a407d18",
+      "ind-kn-sangraha-s-validation-000000.quality_report.json": "c9079d02df7ce4ac455330047af6c48f291981e38c0017dc68f7592cec052ffd",
+      "ind-kn-sangraha-v-validation-000000.docs.parquet": "fc6eb04f8a835a54595849b917b39d22a89cb3d67486b30b6384876748532de4",
+      "ind-kn-sangraha-v-validation-000000.json": "e1f4ffe32c67c1e024c472d7c17b46a6811ffdf931b4cb780d0b4d4020810c90",
+      "ind-kn-sangraha-v-validation-000000.quality_report.json": "53ea565d8b15a2cb9194499e9fd173e157a655725082709903c777efdf16cda7",
+      "ind-ml-fw2-validation-000000.docs.parquet": "5954d340600f3277fb128abcf82d9fff615415e796c9ceee86f619b6610cbbba",
+      "ind-ml-fw2-validation-000000.json": "fa0c45b8e7b1b70ab20109a48debbb4aed5b3e234ed3d1ad3e366d40851066e7",
+      "ind-ml-fw2-validation-000000.quality_report.json": "d1abf8dbddfe89da2980afe7dd0b4966250506b5c6f07443de7589650d9d412d",
+      "ind-mr-fw2-validation-000000.docs.parquet": "022f53e29989fbf9a25a226086c790aa1fe1a9e12606c62b688f64c2b8f1d9ae",
+      "ind-mr-fw2-validation-000000.json": "b31d00af523df08883cdab4005e840bfaa23c0e9782f3921a53f8494952b8d0d",
+      "ind-mr-fw2-validation-000000.quality_report.json": "3e81a57c333f14facdb8e550297dad034ddea42e7acf9cdb81344395ad2d4f33",
+      "ind-mr-sangraha-v-validation-000000.docs.parquet": "0231ff43426458db7cad7de18298fe273a327bc81855f34ca15ef52755c30000",
+      "ind-mr-sangraha-v-validation-000000.json": "5cee84bacc15ca63bf9efb7a79cb7bb2fa26a183839972d4db81be3255f1f64e",
+      "ind-mr-sangraha-v-validation-000000.quality_report.json": "e379a768f980dce9ecb12c384e570d3d44a6d850adb6fa3e4e8ed4d68c659c0b",
+      "ind-or-fw2-validation-000000.docs.parquet": "ce4e9f57283ac9dc1a61895214ee23ea90bf6cff70c7e8ca91e7475faeba0766",
+      "ind-or-fw2-validation-000000.json": "ee9805645a2c52938519c58304b5f98c74682585857b9ef24fa8816456ad2e9e",
+      "ind-or-fw2-validation-000000.quality_report.json": "097a11f1d979b90e1a7fcec33bbc23823381a65f117cf66964968bbc86b9868c",
+      "ind-sa-fw2-validation-000000.docs.parquet": "bbaddae7d9c0611eec93834032edf4da003281cac4acc5683355afbfbd353029",
+      "ind-sa-fw2-validation-000000.json": "b3f1723ac972cee76c5602f532d3be1304633c853d36ecc51d011612d8985ebc",
+      "ind-sa-fw2-validation-000000.quality_report.json": "12504475574902a683a96aa55c498371fd792fa25aadde92e3c7b36e33b1bdd0",
+      "ind-ta-fw2-validation-000000.docs.parquet": "9f982f0bba6dee6c54e9b2b2868cf84dee1b84f1aa27d440467b8363dcd29b16",
+      "ind-ta-fw2-validation-000000.json": "fd8f902fd332c3eec542ab2c71e50bcedc149c34f28725cfffb63de3b68d7d69",
+      "ind-ta-fw2-validation-000000.quality_report.json": "350da34ca7f2fe7af329a73b4c0790c9d0eedfcef8036870f0257bdae3a0cab6",
+      "ind-ta-sangraha-s-validation-000000.docs.parquet": "0e9955d1497608fe68191aed71d3c54def1466f18a670589818bf277003b9555",
+      "ind-ta-sangraha-s-validation-000000.json": "f7e80cfe5b6ecd6b8a8aa2ab937a20ace99866a46ab26a6075eb79523fc8e61e",
+      "ind-ta-sangraha-s-validation-000000.quality_report.json": "374f9ab1af8d5642592db2f0ac589226af100d614c616087c04c6ac234538830",
+      "ind-ta-sangraha-v-validation-000000.docs.parquet": "3eee67cccde5626f2a28c1202d525f2714246e184382b8c18994c5581cb2eb37",
+      "ind-ta-sangraha-v-validation-000000.json": "43960eac76974c5015139ea74acfbbeee07b70a5f4383e47f323d25867f4912c",
+      "ind-ta-sangraha-v-validation-000000.quality_report.json": "f145f2ec332b84f9af2b019e7b8a2a5e054554f7b2071bc61c639bae72d332e9",
+      "ind-te-fw2-validation-000000.docs.parquet": "0baf3556c526bde9958cbd2fbdffabccd0914d1259e70e1773c64e8ad07e7c11",
+      "ind-te-fw2-validation-000000.json": "61503435fd6d12cf9e3b126b2229039ade5dd9a1f22f6ee74da6e2bb0c5ee852",
+      "ind-te-fw2-validation-000000.quality_report.json": "7d95484c87d6504f2b0c2cbdca29fa1dbf4f75120403e3f161a109df808764b5",
+      "ind-te-sangraha-s-validation-000000.docs.parquet": "3f99393d4237adb82c5d3900b0062fc53cca5262c7d4b140b94ebf088739a80f",
+      "ind-te-sangraha-s-validation-000000.json": "ba57a49d685c325ac401e7527f98d7c868e06a3246b762a5b1988783839e5836",
+      "ind-te-sangraha-s-validation-000000.quality_report.json": "1c0b2b28f1eb18bcb25860c8433723cbdb47dc8c18ad24ed2a05b137a1dc784f",
+      "ind-te-sangraha-v-validation-000000.docs.parquet": "72ddab91d6107aacb3c966dd55d04818c34557d9b13a3b522cb6d7428dc20ab5",
+      "ind-te-sangraha-v-validation-000000.json": "ecc3d8ce8a481cb1a21e730fe2871e2d8807f7ffd7199978e11a1835fefd2df4",
+      "ind-te-sangraha-v-validation-000000.quality_report.json": "7bbed38dd7475f6ece2a9ef90c190967895dcf9e0e23e3a92f342d318c3077de",
+      "math-megamath-validation-000000.docs.parquet": "cdfb70123d8c6c8cd8e014dd74efa1c54e5d7cad18c5294f6af51d633a041fea",
+      "math-megamath-validation-000000.json": "040d6516b98d939d05da5eaef8b8e516bf8aeae95f45680d499d6fe96f568f83",
+      "math-megamath-validation-000000.quality_report.json": "36bf7739a8511d1b95087be7e7be063b1516b21695ad1cbef2e52ba8bc858a69",
+      "sci-finepdfs-validation-000000.docs.parquet": "1c332e30dbcbdec6ad810611bc7f3bb4bcf6f29b0ff9f6c7e025d74492750b88",
+      "sci-finepdfs-validation-000000.json": "84f28b632f3790e9df3df0377792d8d4ec70da0d4edf94a20fc21c99b7c59a83",
+      "sci-finepdfs-validation-000000.quality_report.json": "587663eb1f671d5774c0f2102d6e060c91a45e771cd8473558828a89090bb3f8",
+      "cadj-commits-train-000000.docs.parquet": "c64e547267faaa3b2833d75566621cda4644ca47f1268f627621d803274e5c85",
+      "cadj-commits-train-000000.json": "c164cd783ac25c9d0651cb5c7e78014b780c2b53ef3c7e52aa8064957b825a92",
+      "cadj-commits-train-000000.quality_report.json": "0da50cbe0306d4139b6e4617a98016950f3923204593f0bcbb18f10fce8d39c4",
+      "cadj-notebooks-train-000000.docs.parquet": "2f619bd28e83db6095381abed66d26261e8e01e09aca537e72332234a204b317",
+      "cadj-notebooks-train-000000.json": "fa8d8f1d09e3eb2cfcb725bdf9eda282c9c5933cc7487f2175c8b181b5584b78",
+      "cadj-notebooks-train-000000.quality_report.json": "22a59099ffb81bdeef73f9a40cfb741fb8345b0eb1c2b6112e5cadde660cbacf",
+      "cadj-notebooks-train-000001.docs.parquet": "f4bb9f58cdc723f6cf7780f27f846efc3e9cd58644653ed8278297e60300b27c",
+      "cadj-notebooks-train-000001.json": "a20b67f2f5d7fdc5e29e4a9e64278979f05afe2f9f4005cf6164a2fe5ff3ef99",
+      "cadj-notebooks-train-000001.quality_report.json": "794c2e207c2ff1dee14a127a656b10a7c01ecd4896146f81b53069cea4d685e4",
+      "cadj-notebooks-train-000002.docs.parquet": "e78d4660dee6dd49dd9f0e8494e3c0a45720d5671d8dd08e06e2fdb809b28d8a",
+      "cadj-notebooks-train-000002.json": "ae92c1f60ec7fa385ee6dbd9c11c36cf980afe22512124c4adac53472dc26e6e",
+      "cadj-notebooks-train-000002.quality_report.json": "8484bf624eae18c435f8e1280c730b51a114587847dd8548030a59bf41ac703a",
+      "cadj-stackexchange-train-000000.docs.parquet": "157e30e4adaa4e34a5887f981b971dce9d62fbdfa128c32e7310d5f17b1ae390",
+      "cadj-stackexchange-train-000000.json": "e3f941e56893fa41d0fedfc7f026fc45389cf9b138b8855ed0c18e8c5e49295e",
+      "cadj-stackexchange-train-000000.quality_report.json": "f07df5e9a8e55c6fa6dec8cfb9d93c46e35fa93cd84bacd803dddccac402ca3c",
+      "cadj-stackexchange-train-000001.docs.parquet": "c30aabe5ba138826b249af6e70f3a4f4b2185368a33c50ce143491d62f83b3e1",
+      "cadj-stackexchange-train-000001.json": "df16ecf5b2c33fe06234b097b98861ebe8992febdaf58b6a3a1f5ae503694bbe",
+      "cadj-stackexchange-train-000001.quality_report.json": "b2e29c8d46b3e38eb807c167692fb0b22bcde7a78633f1a1ff99baa628514cf1",
+      "code-cpp-train-000000.docs.parquet": "7ec869ff0c65eb40f64ac303bdff2b86929b876b8e6128525bcf3288afbf19fc",
+      "code-cpp-train-000000.json": "40a666bd09d18478f1667b702a7ee736a79834679388188708f91c150144d650",
+      "code-cpp-train-000000.quality_report.json": "f05d897bc76015d21b1c90e722e400e32e1dc9a0a8a9a923779cdb56f9846ade",
+      "code-cpp-train-000001.docs.parquet": "c8300158b9011d316763933a12f7f0f5caf95743ab6987a1e4f82d73d433b28a",
+      "code-cpp-train-000001.json": "2675baa0cb27d1297180425e635550f2dcb670bb86f04e30a052fc1462387c63",
+      "code-cpp-train-000001.quality_report.json": "d2ffcf37e7d350fe4973fc23bbfac90c129341d42f29a53c9e24cbcc6f9df0cc",
+      "code-cpp-train-000002.docs.parquet": "f8749ecda78d996aca36bca9c45f211a44a12ef697776cbabbddb35ab623bed4",
+      "code-cpp-train-000002.json": "cc664ee1a69dadf6dfbf4ee927cb30b7997951ccdace8daae324c2757fe96ba7",
+      "code-cpp-train-000002.quality_report.json": "1da3c99b619adbd5534c133a93667b2c90b32c6a95660eb9f13c05d9fe20e462",
+      "code-cpp-train-000003.docs.parquet": "210fdb4bddc99f7a2d734e7c69d387ef518230ec6de214744b840f3c53fd6209",
+      "code-cpp-train-000003.json": "fe731ce623f9f13fb93918737c252f2748b4feec6f022aa778dad95d4cbf05aa",
+      "code-cpp-train-000003.quality_report.json": "f88f61985397dfcbbaf7c0b41eb6d04d9592ab12821883c283a17bfc1784445b",
+      "code-cpp-train-000004.docs.parquet": "b2091cc79686d6325d4df54ceeb0fadccfab91bb649b992a03d8af8dc60bb392",
+      "code-cpp-train-000004.json": "8454165a768adeac92c2cadc52f8b20c793b9b88b1b1441ce1fab952b81b602b",
+      "code-cpp-train-000004.quality_report.json": "c0b1fdd34ba8fc71a25a540297d6459d62e1b540380798f774470411bc4027a9",
+      "code-cpp-train-000005.docs.parquet": "41f9984fe600fb50df548cfc8bf7da0ecd7ed69bf2c22aa1025add0736464d2f",
+      "code-cpp-train-000005.json": "bd537e11adc978326f3c6d8c3e7379d6fdc9ad9e563c5d8352ec0f6db7cdc69c",
+      "code-cpp-train-000005.quality_report.json": "0f43685d7e2fd2b854bba39bd052edb39beffeaa193621f3990a4f093cf6955b",
+      "code-cpp-train-000006.docs.parquet": "9f078cbbe57b5ace4ccb57ac18017fc83a5731749b81178ea8851c0d3110da76",
+      "code-cpp-train-000006.json": "6975f839b9edc42c9d1bd8b0c8703d8a0ad1c240330ec26fd619c4b33807fe15",
+      "code-cpp-train-000006.quality_report.json": "f8e0b33df8324d049a7113b246c46345712ca9fe1a22c500f0ae5cc5d0bd9fa2",
+      "code-go-train-000000.docs.parquet": "728155f22b3151c41858180c78719b0c465ddbf0ecdc375cffe8eb542037f151",
+      "code-go-train-000000.json": "c3dd62826fe57158299bb38e8a2e822231b4809e13b62d9aaf9efea3c7ad1284",
+      "code-go-train-000000.quality_report.json": "8226a7fe4eab52ff2a51d2f5bf8efc449cf5907c0597a78928a06fef816674ec",
+      "code-go-train-000001.docs.parquet": "d65ba8064dbff5c830d3303d4b38313651e3a0136a4dc441c0dde817700abe85",
+      "code-go-train-000001.json": "336562d0fdcaf72648e3a4a9b385d5c1480bc92e44140ef1cde0f88a19e9dfd9",
+      "code-go-train-000001.quality_report.json": "1a53c64d4f79d99bfbaaa3ed3b2716bfccd96198c98db88215fa23285b07a3ed",
+      "code-go-train-000002.docs.parquet": "2e91919bcb50d4aac4a7b84e48293509ecd1d128e49f4db2f3af866ff7ae1cbf",
+      "code-go-train-000002.json": "8de82041a8546c02ed4075e950dc4d70497f7dd27049b67a3db4cfff3f951498",
+      "code-go-train-000002.quality_report.json": "4781aa4e346361ad6d0f60c55998f4c0b1b74a00df2f6d0c29c66b3ce1bb8b9b",
+      "code-go-train-000003.docs.parquet": "949783a99580882ce9841b79c85175421431f8a6210ff7ce7d9795a86f430847",
+      "code-go-train-000003.json": "e8fd1a412d0f0eb3f481167b67cfe2fc54402c15c10efa4298b7c8c37fec4782",
+      "code-go-train-000003.quality_report.json": "6269f52d18a2ac563ae784de56e48b5ac5eee5a6f83fb1efe83338673856a55a",
+      "code-go-train-000004.docs.parquet": "212ffb0da975a45e7aee75e8f7f18420e3308e9adae169ae8277238e805022f4",
+      "code-go-train-000004.json": "b80d5fe8056e337801d8a4cc663fc14868223a506d3eb7c5f3de9eb9a5f65a04",
+      "code-go-train-000004.quality_report.json": "f0420d41e0b20003396d070baaea80b085448fe24bffffb19360717b1b9db494",
+      "code-java-train-000000.docs.parquet": "0e501580224f9945f095b93cafe4db6bdcae60e96b54bbc33047ad22ddaa39a6",
+      "code-java-train-000000.json": "6ecf93795f6b4adfff7480e9991f842c07d81c2546614d078a67ee59ab550dab",
+      "code-java-train-000000.quality_report.json": "3d3f93cc92050d308270280da0931a1242157abd2b5660cfb6feb31a472cfdd3",
+      "code-java-train-000001.docs.parquet": "e07c54e964f729c90e1c12a617a0bf0840cc0cac400d0a2e9f951df1e7a5756b",
+      "code-java-train-000001.json": "0dc354e87d57f25c84498bb27e4763d84652f28b660e383eea4ea75f7b352b25",
+      "code-java-train-000001.quality_report.json": "48f29e19c708ed5062857a1523f3dc266e4e5532f6d4e8ec1e8cd7cd4604a6b6",
+      "code-java-train-000002.docs.parquet": "c457e78ddb404130449d5daaba2b003ad6bf814f6706d92a37d435d2104269a9",
+      "code-java-train-000002.json": "06363790ca332d24c2782b2f4dce81de952dabaaa3b2a86558be2e5dcd85f5b4",
+      "code-java-train-000002.quality_report.json": "5c6a8ab6c8c5d7017da030d67a74b9c10c887ed6384c3bb348d68ad09fdb24ab",
+      "code-java-train-000003.docs.parquet": "d504513b5abdb59f19c8a8f4e6637cc0f7a417722e8cc44822d16dcd3690db2a",
+      "code-java-train-000003.json": "af8f5b9d36a64dbc5e65d5472be7698387f2f7f9b258c465d881a68a550655d7",
+      "code-java-train-000003.quality_report.json": "504dcf89a130646d8fb36d3d4991415fe35ceb6c0bfdeb16b054bf8cb7f66de3",
+      "code-java-train-000004.docs.parquet": "6e986e954eba16ffc03c3921dd98517fa9d584bdc05f01068ef2018f436aab5f",
+      "code-java-train-000004.json": "ce52d9fd20a50fd442c92affa969f7987effaaca40af475183e55a40110dfd31",
+      "code-java-train-000004.quality_report.json": "fc3036ec34b076cc58ced89642ef049e19bd6a87b35b754825a6acf747fc4838",
+      "code-js-ts-train-000000.docs.parquet": "8a40740dd9638e08bd658eb5d7bacb818fc64abc3aa027a206322d2f151a064b",
+      "code-js-ts-train-000000.json": "22de6c6e79ccffd7afa401d5c4ae438d5e1dd32ba78a826642eabaee794d39c1",
+      "code-js-ts-train-000000.quality_report.json": "577cb5132901a37c1ff7ebee66c8e988c90411afcd03780034c4c0729cfc8cad",
+      "code-js-ts-train-000001.docs.parquet": "3a04e822e097b3ad39511a00aa0373f1aeadd408462c141a8bf7892fa21112df",
+      "code-js-ts-train-000001.json": "9414292eca4b83db2871b84cde2dce01290e438c66221737132cbdcd469f5f4b",
+      "code-js-ts-train-000001.quality_report.json": "ee220d6f08ff9ed9a3d0cbffd203a3a0f2ab58513e4d3ceb58ef31aade71598c",
+      "code-js-ts-train-000002.docs.parquet": "f75141704575372cd981b172e81a54ef9473ee8e0191fb0289edc2be98910d4e",
+      "code-js-ts-train-000002.json": "59b1cd3a4059a3999538a0c74e9bf25a4e47584b0829baa7a2fe5b50bd6b3630",
+      "code-js-ts-train-000002.quality_report.json": "de132a77bd7a9076c02dd471bd0060d8981aed9e62ee95a304c82e4745a5b7c0",
+      "code-js-ts-train-000003.docs.parquet": "333f5979761342b47eb0cbd873b1571bcd6a5bf0ff4f76904fd252e28cd1d104",
+      "code-js-ts-train-000003.json": "cc02a5563aa9eb3a129e9be9d7eafa069b0c58a57d6c24df940dddba078198b6",
+      "code-js-ts-train-000003.quality_report.json": "a72379e303a1eeb2fc25108efd5640f068853dc44e08da2c281fdbbf256eb4b4",
+      "code-js-ts-train-000004.docs.parquet": "45e5a09af84fb1925b7d1203f4a58c343594b03d989abbaf5cfb39793b7d6c98",
+      "code-js-ts-train-000004.json": "d2f42986c4511bdac643fb6e2633a1bf27744820bfb8b53ebd5683ddfd779373",
+      "code-js-ts-train-000004.quality_report.json": "d5dfc73aa4967b9cb468e9d2197940c971e702086f1faaf3edb944f7d3024ad6",
+      "code-js-ts-train-000005.docs.parquet": "9cc044e4f076860b8471cb6cc9b988c0bc495a74d8a7624049d1bd285bc76ba6",
+      "code-js-ts-train-000005.json": "de40700ec11136609a5dd785b167f0f62844e3fb830999f490c19dae3d818d48",
+      "code-js-ts-train-000005.quality_report.json": "0f0fd935e12f7ebfca8f79022f34a472209de4ea012570ba9e25058514d03644",
+      "code-python-train-000000.docs.parquet": "3bd9f20f65842689ee417cf4ee308f121a963517342c64cce148ed524035efbe",
+      "code-python-train-000000.json": "456726321924f6047b2bb3c335fd8cb0a349678ab855ae38cde59bdb0d4c4c75",
+      "code-python-train-000000.quality_report.json": "6a8c1775da598379b0aee0544cd7c2a93cbfa5baca3b98c0e8b7d3c02c512165",
+      "code-python-train-000001.docs.parquet": "0812bddb80a7fe51824caa452fdb4930e350feaa440e78be2fbb9049b4cf295e",
+      "code-python-train-000001.json": "cc7860c57a25b880403102925d7bed22992ce0ff836c3641c09e5f1ce53351e0",
+      "code-python-train-000001.quality_report.json": "a47181d235bd39039bc4034ee423de2eff4cb36ff961c8a0b029ef07d16483f7",
+      "code-python-train-000002.docs.parquet": "44a3a503b7c21b6e8b7d2b0cbbb4e04e2d971a362e3973fe19de341df8f17b00",
+      "code-python-train-000002.json": "f912eb81bf02b44d4c350c48ca52b9353aff55b3ac176763bd7884885add7d6f",
+      "code-python-train-000002.quality_report.json": "b63f78a73bd962dbe83e0d87673285563bfefd9480021d1e8b8ca4bda3ea708e",
+      "code-python-train-000003.docs.parquet": "931ce8c2ead19a01d37ce1477931cba5f50126cde465e4763e4724491fa984ee",
+      "code-python-train-000003.json": "be0630b156bcfc881d76878a890e93b9949ca96eaf156cd419630641260b67c0",
+      "code-python-train-000003.quality_report.json": "358a8ef524d4ca4c96814003ca30dc3ed545a12ee902995965f41fdf54ec88c8",
+      "code-python-train-000004.docs.parquet": "4d7a9f3c1225f24a380042b4a077f9312a53dd84cdf5f833495f3a0903c68f18",
+      "code-python-train-000004.json": "1e2aa7688bebc86c80d9d6ce600017738016f23e63744b2e9affef14887fa456",
+      "code-python-train-000004.quality_report.json": "fca071b7bbc52341011e3fccb6f6bd115443b65d7b306417d159d35edf8dc08b",
+      "code-python-train-000005.docs.parquet": "ef1afe674ac13b7e414e38a674a07d5e19278b2b257f56465315ac22662b272c",
+      "code-python-train-000005.json": "5ea2980c236e917a58fdc3e77b17012b66d8c62a80ec3b59ccf9fc24d7166a87",
+      "code-python-train-000005.quality_report.json": "ae29373b38653d9125f702fae664bd4a1b00326dbaa1301384804f51f62192c2",
+      "code-rust-train-000000.docs.parquet": "1883e145111d53cdb63216e08ebdf2cb1efe12a01a4bf5256b1f825a953e7d86",
+      "code-rust-train-000000.json": "ac59513a894fd7ed0bdc4ff5cb76698dfc69cbe89d1ac6c82d9058e9978a1f40",
+      "code-rust-train-000000.quality_report.json": "9e3a7929b8809e0fa5eff407e52e977414df7e665f99cea92e77548b835564bb",
+      "code-rust-train-000001.docs.parquet": "9a4e5c21330603312b372a2f8eef4643fe5abbb8352f24a90d7272e03e051688",
+      "code-rust-train-000001.json": "349f33d1cadd47597be739f53541b9379f2c9a5658c24daece8e14b004fccf2c",
+      "code-rust-train-000001.quality_report.json": "9317a08e146d724fcf1a7eda482ffbaf1ed5d5f82b9deec5b5f492714b8e0e33",
+      "code-rust-train-000002.docs.parquet": "afb6f8e884f462d87986520724e623ad3b2b24b15f48190afcc1d6831fd565fe",
+      "code-rust-train-000002.json": "80a0f4084026541e69e2af634babe7ba86c5dfc4dcccf51b6da61ceec32860c0",
+      "code-rust-train-000002.quality_report.json": "09a2a17b6738ea4dee1452ea61a00cd5e4cf691b88a97584ccb8a33b6c82b2cb",
+      "code-rust-train-000003.docs.parquet": "57628f1582ad9608c9c91b5865fa4f2332a45fee9ca910c1c879d75119d3d1d7",
+      "code-rust-train-000003.json": "9661ffe76e816e764eac6a3c15eee8ac151de989440a954ed62b99635206d698",
+      "code-rust-train-000003.quality_report.json": "44ec414da01dc77a7c501cb3b6c3e5351818d3eabd3d5368de9bfbfae0d3f8bd",
+      "code-rust-train-000004.docs.parquet": "0099d8d8a62a6626f319f973f0294d1ca1a4d49560b0ac1e371c0b771938afc1",
+      "code-rust-train-000004.json": "681985a7812f47b959bce0134777cd8270dc368f029415d485945bfe19ddbc8d",
+      "code-rust-train-000004.quality_report.json": "aacce547b1e6177a7d18afe9062544be9efd28625d723603f3f023ae6e4015c2",
+      "en-fineweb-edu-train-000000.docs.parquet": "d24b86d4e327fde6249b4922d5e361bad76afe3b12bb428e7e297f334f0a5c74",
+      "en-fineweb-edu-train-000000.json": "dfbe9b29e82afea228578005899ba5cb2606eb2b21be1bca4fe85cbd27f477e9",
+      "en-fineweb-edu-train-000000.quality_report.json": "cbf3b48f656950d2f9b257f5b3e89bd9d1277bc0f28cd7152665c18c930bef40",
+      "en-fineweb-edu-train-000001.docs.parquet": "83bc1ca8eea625379c491613d18dc19b968ea391b2fdce153975cce3df8f6e57",
+      "en-fineweb-edu-train-000001.json": "8856b2ac7ff12fb8601c91f775f266645baff6a23a941d8581e83340d3bc8a6f",
+      "en-fineweb-edu-train-000001.quality_report.json": "f4e6fd14baaf7c484300904957b917690e18c4acd46ea0646033eed29f44086b",
+      "en-fineweb-edu-train-000002.docs.parquet": "a79e5e66f5f6113e61b3c2e730a148ec2d42ec05c88140e9dd8c5945dccd1da4",
+      "en-fineweb-edu-train-000002.json": "3306ccaf090f7dcda354495fc126292f3d8c049c59931151dd4a0268c69e7d7e",
+      "en-fineweb-edu-train-000002.quality_report.json": "e2e96458cb96864685ab3a9a86340e29d9208e266cc405ac520dd838d1c55b40",
+      "en-fineweb-edu-train-000003.docs.parquet": "44dfc2973ee7449b39184709d0103cd6365ce0d616d7a106b6682698c080b812",
+      "en-fineweb-edu-train-000003.json": "23d7a10ddedec5500664d08fbf68c55f8adc1a8bf1f8d959456a4a662a7413a4",
+      "en-fineweb-edu-train-000003.quality_report.json": "2c20aed148fed3bacf79884b7fabc86a2c6dbe3b28349d9371a52a3a34486a9f",
+      "en-fineweb-edu-train-000004.docs.parquet": "6f1b983220cfc07b4ca9d77dd057addf40022ca572a5747b9e90d5de3f4195fa",
+      "en-fineweb-edu-train-000004.json": "0038807973a5ea19c81778f48e499c8b8f27c7a36fffd145d24a2efcadd24931",
+      "en-fineweb-edu-train-000004.quality_report.json": "2bcf60634537a5837f538f22e1ae67940c4bc6fd64fe8315fe5f8081ba727c47",
+      "ind-bn-fw2-train-000000.docs.parquet": "10efaa770a6d379732fe5ecc0c66bf69b9145ab0c1f02c8f9b83522c0d61b222",
+      "ind-bn-fw2-train-000000.json": "71ec36ca9281a8f0d0500e88d8ad45eb05d30d099df9d666e628fc7c69b5af69",
+      "ind-bn-fw2-train-000000.quality_report.json": "948e612139689b9845615649a626efbf5c00dfd9f0c5f95bcb2ce5156ceea47b",
+      "ind-bn-sangraha-v-train-000000.docs.parquet": "31f9dcaf36131d4941149bcb044b8ff644fd146516aeb344785ccb9dca43e65f",
+      "ind-bn-sangraha-v-train-000000.json": "717fe185046f332a5acd617bc492c2a3eb86de317d1a5c477f2c32ba6bc9cc0d",
+      "ind-bn-sangraha-v-train-000000.quality_report.json": "df7592197edd30cf57afb81f94ed507f3e055a6edb52c69186a0d0f495b303d7",
+      "ind-gu-fw2-train-000000.docs.parquet": "40158c5c1a632e15b1ea310091125479d97f7448cd509182205d384ed91c6050",
+      "ind-gu-fw2-train-000000.json": "b321d83b9b5d32ed3d58976c0f45a969f90790acfd2916c5d60a990fec6a43bd",
+      "ind-gu-fw2-train-000000.quality_report.json": "a3f8ea22c71e4fe7a4100570f34a27671fb1969023274c99fbec420ee5c54fe6",
+      "ind-gu-fw2-train-000001.docs.parquet": "ce1a31eca2fdcf9d580652f2896117e8ce7038ab9e36c6be354c34a4d52140b9",
+      "ind-gu-fw2-train-000001.json": "369a2fbc613afafa1a6ce29041642a89eb91f64ddf1cca3fad9fba594db2eb98",
+      "ind-gu-fw2-train-000001.quality_report.json": "f5eae3a9077dd7fbfcf3f5e8d01c28353322499a4425c34aaa4ffad9041e56ad",
+      "ind-hi-fw2-train-000000.docs.parquet": "c812a1ac6e7b257c994a0c5e642ee26e2c6765c981ea72ab1999e8fb522634d8",
+      "ind-hi-fw2-train-000000.json": "64044e2fcd7746aab6d38a052786c78561217dee917be498b9b0c578762f3366",
+      "ind-hi-fw2-train-000000.quality_report.json": "58c3062205f4f23cd16236e914a6b7d9c45867a26d60c660192830532a0f0534",
+      "ind-hi-indiccorp-train-000000.docs.parquet": "32f1dd1164012da8fb54d2bea13f2e9aff66770a9b178c23115c1b18e2546ab5",
+      "ind-hi-indiccorp-train-000000.json": "231141458309386770fdde60495901b26d13ed33c9f427f64d2862a847922592",
+      "ind-hi-indiccorp-train-000000.quality_report.json": "149818f83e43aa205194a99b4e0025a001f8900d8e4e1bb581d111debf0bd19e",
+      "ind-hi-sangraha-s-train-000000.docs.parquet": "4b557e3bbe3f46081454a39f821d99e9953980c99ef8242b64f11b28ddf1d518",
+      "ind-hi-sangraha-s-train-000000.json": "810048e2ab1b73517fd1f2bc6c2a4007684d019f381326ff73064743b64f4c8a",
+      "ind-hi-sangraha-s-train-000000.quality_report.json": "c0564de9b7c766ebcb06506cbf010441a4e7aa3740a1fb429a94e3cf73a04be5",
+      "ind-hi-sangraha-v-train-000000.docs.parquet": "6d085ae87551d9dbd0f44efbb702ca9b5ae6e7f3c3eb7175314410aa588da0f7",
+      "ind-hi-sangraha-v-train-000000.json": "78163db038c593879c3d331e7d93fc248c31d74190099c158ef5ff4621df0150",
+      "ind-hi-sangraha-v-train-000000.quality_report.json": "4462e8b93bd379179cd0f20a201f43947658528ace5874127d93e8a023c5dc1a",
+      "ind-kn-fw2-train-000000.docs.parquet": "b968a95f7d231b3180c611bb051d94e6218b5f88a81e7ebddf7acc94e4713a02",
+      "ind-kn-fw2-train-000000.json": "3f73c83973f42c368dc3490b4903415fdc2e8d4c832f96249a1f5c8e0bd9057d",
+      "ind-kn-fw2-train-000000.quality_report.json": "86a19cab026b646c1f33618a61dc50c04d8d4a6b5799f155f0c84d069ff7fe22",
+      "ind-kn-sangraha-s-train-000000.docs.parquet": "b474045a2cab7b93cb8f683d6f0ab81df8a8640de6b48a209066921511ba0604",
+      "ind-kn-sangraha-s-train-000000.json": "2e15f918b18ce2beb05c5c3928f6c8ae64b20e44b3dfbb21b2602c08f02f87c1",
+      "ind-kn-sangraha-s-train-000000.quality_report.json": "9238dc95e6ae4f2766561c6f0f0a868c4b2fa55db512f55d8647e9c9ba72a4c6",
+      "ind-kn-sangraha-v-train-000000.docs.parquet": "ce3a9a62a86f1dc195ea7c41e3ed67917e38838ea6962f59bbe68052617d413b",
+      "ind-kn-sangraha-v-train-000000.json": "f72819228922aafd0f3e238e08cfc9f46d74d268688e08d994ea762c36c16d37",
+      "ind-kn-sangraha-v-train-000000.quality_report.json": "8f56720ee7245a0b4685819d14c4656c20da2a6b95c092a02b90319ceadb3204",
+      "ind-ml-fw2-train-000000.docs.parquet": "ef292e67c23f6dbbdeeefe530343cb0fef133dad834ab4ec39d042fbf39bafa1",
+      "ind-ml-fw2-train-000000.json": "aadc03a277cede08fa281d31df52dbb8557a351d08e418884e12a1e833af4e3a",
+      "ind-ml-fw2-train-000000.quality_report.json": "8b694641f0f97081e2630c1cea0ced91f9e17a9d0b17d821d559b0a74affe583",
+      "ind-mr-fw2-train-000000.docs.parquet": "26b32368b24de3d755625132b735d2f975e526be45ee93a95a2b5889eb6d0d6f",
+      "ind-mr-fw2-train-000000.json": "57fea2f01a950f6c26dcff487e014c57b62ad78359441915e1794203289bd502",
+      "ind-mr-fw2-train-000000.quality_report.json": "0b744b5d05f08eced9adc79287488c057aa345d7a011f9e645c24ac0e6f6b2c7",
+      "ind-mr-sangraha-v-train-000000.docs.parquet": "b51b0865529805babbe772f141e63adc68eed999d1cba2f806c94b041a6a9a41",
+      "ind-mr-sangraha-v-train-000000.json": "3218e210fe479f7239bad6d48ab9bfd3907b05816f3940fd7194a771ae90bde2",
+      "ind-mr-sangraha-v-train-000000.quality_report.json": "74ed2b2f2b9cd8bc4dbf209083aef10150a10904c85bbf3b244d4c7ee77456d8",
+      "ind-or-fw2-train-000000.docs.parquet": "78027fa4ef5537b25c9a54cb2dccffb19edfc2a6dbeee03ef87d58e3223f816d",
+      "ind-or-fw2-train-000000.json": "678f1b486fd9020e8c6ddabff6dabed07a7cc3d3cccaa544467cbcaaeb39cadd",
+      "ind-or-fw2-train-000000.quality_report.json": "7fa879122d2f33eb0e47110808bcbc5b2ef9d5904e356a82ccf442e754451a45",
+      "ind-sa-fw2-train-000000.docs.parquet": "fc77fcf90420041b36c1de465dbef5d28583e4597f7d5ef66dd674df2303cc64",
+      "ind-sa-fw2-train-000000.json": "58c24ac2738afa8a557db0538795bb4343a93972e6d90b8f0f590a5451e130b6",
+      "ind-sa-fw2-train-000000.quality_report.json": "3329cb867f788c95bce78b8d2264bf51feb7c2c1c33ce1e07a760796dcc5cb63",
+      "ind-ta-fw2-train-000000.docs.parquet": "d9d56eef9b39196957b68790fd84415742f5c0361154a969011f279434b2762a",
+      "ind-ta-fw2-train-000000.json": "6851f1be20b4d2a03bfa44a3d7b9555617cc86bffa2a28a0286c2add9b2ad7f0",
+      "ind-ta-fw2-train-000000.quality_report.json": "770243ffa7e5d0089a29b2e932dc369aa71a64b2f4b0f98252f859dfd58046fd",
+      "ind-ta-sangraha-s-train-000000.docs.parquet": "d83d8e6aed2d0db67b773e17bb55afeb245d8a308beaa2f34b35abd2a5fb139b",
+      "ind-ta-sangraha-s-train-000000.json": "78c8186bd80f22d4d38eb5f9a5a951df0ae676f6b3c60661e7293b2b7da70b32",
+      "ind-ta-sangraha-s-train-000000.quality_report.json": "8ad50a367b2c8cce5978aae6f52e440259acff17dc2507995d8a6af6c80bc6eb",
+      "ind-ta-sangraha-v-train-000000.docs.parquet": "578a1f526681baf40f2184804c25c4808245e995060349e92c550f6221e72cfc",
+      "ind-ta-sangraha-v-train-000000.json": "46ec951bb1d33080cebff4616e54a04428b96f2534e429cfe18129309252f279",
+      "ind-ta-sangraha-v-train-000000.quality_report.json": "04e82e5538028d72ad70545deb3845c6c4fafec1261a459229e04cccc938eb7f",
+      "ind-te-fw2-train-000000.docs.parquet": "21952ef5f61cddd27745bb5b3939142b63222dd084171afb1f93b888e4c12122",
+      "ind-te-fw2-train-000000.json": "99082b5b05e7956d2d1a90202a980f091fb328712638ac7288bba37ab37916e9",
+      "ind-te-fw2-train-000000.quality_report.json": "7b4f6a6f1c1ab1620e1ef2dec1492ca8b76e95fae49bc3e9fc4160bab091346e",
+      "ind-te-sangraha-s-train-000000.docs.parquet": "b8a3290f54d38c5991564003c2e443a14c82370140e69c09843f630681c35c4e",
+      "ind-te-sangraha-s-train-000000.json": "ae371d58c07e8d2a6df9a40a7212ac3b200efc9f65a15fff4e2c5fa9506f9922",
+      "ind-te-sangraha-s-train-000000.quality_report.json": "d1613701eb6fa5dbc1959e600b28ac3a6327ba35a428b4600e2b3f15a5c2aff6",
+      "ind-te-sangraha-v-train-000000.docs.parquet": "7823035b3b49b0c57cd2af87e971e8da152452423f56a14e669f51162fe4e7af",
+      "ind-te-sangraha-v-train-000000.json": "ca717907e33c86efa3081a6d7445c306ad8df9485cc773262b466720b90eb54d",
+      "ind-te-sangraha-v-train-000000.quality_report.json": "59c51be7ca5e2fa200dfd0d6d2619c3e08f02690a54673068584e39d1bdfdf0a",
+      "math-megamath-train-000000.docs.parquet": "297b7ba81a0b861b7115c8f6c028ff01aeb8cf87dbfd2a499f7a2c2a743811b8",
+      "math-megamath-train-000000.json": "de4aff697156ff4b9c8073168630d564889d697c482e35a88c48ba68da37aa69",
+      "math-megamath-train-000000.quality_report.json": "63a7f61409ba36e1ebb936053d363819a6fa1df0cc72b1290e95958ed987d8be",
+      "sci-finepdfs-train-000000.docs.parquet": "ed2510a25c16cb589df0994f3d6ec54400c1ffdfffad6e465841c932269144af",
+      "sci-finepdfs-train-000000.json": "2f5bcab6d9b8327c1050e3feed5873e6c48c93923c413c6e9feeeaf296cd0a77",
+      "sci-finepdfs-train-000000.quality_report.json": "7492c5011d801258e3816573bf2387f73d7d41c6a1c23c6a4b29545f6ee45efe",
+      "sci-finepdfs-train-000001.docs.parquet": "3395179a1799cb9e13dc861ba709521d10b4ba0b89fdfb2298cdca064634b197",
+      "sci-finepdfs-train-000001.json": "7324a1039e6714ca905dce2d7b0cc9b4f3ae7f3aae4ee723548937537d1156c2",
+      "sci-finepdfs-train-000001.quality_report.json": "a0265b1f1bcfb608593b4b90ffad98b585bf68e678faede4b88134276ef0ae46"
+    }
+  },
+  "packs": [
+    "cadj-commits",
+    "cadj-notebooks",
+    "cadj-stackexchange",
+    "code-cpp",
+    "code-go",
+    "code-java",
+    "code-js-ts",
+    "code-python",
+    "code-rust",
+    "en-fineweb-edu",
+    "ind-bn-fw2",
+    "ind-bn-sangraha-v",
+    "ind-gu-fw2",
+    "ind-hi-fw2",
+    "ind-hi-indiccorp",
+    "ind-hi-sangraha-s",
+    "ind-hi-sangraha-v",
+    "ind-kn-fw2",
+    "ind-kn-sangraha-s",
+    "ind-kn-sangraha-v",
+    "ind-ml-fw2",
+    "ind-mr-fw2",
+    "ind-mr-sangraha-v",
+    "ind-or-fw2",
+    "ind-sa-fw2",
+    "ind-ta-fw2",
+    "ind-ta-sangraha-s",
+    "ind-ta-sangraha-v",
+    "ind-te-fw2",
+    "ind-te-sangraha-s",
+    "ind-te-sangraha-v",
+    "math-megamath",
+    "sci-finepdfs"
+  ],
+  "ledger_rows": 4208430,
+  "kept": 4068185,
+  "in_shards": 4062134,
+  "totals": {
+    "in_shard": 4062134,
+    "left_out:empty": 16,
+    "left_out:secret": 6005,
+    "left_out:special": 30
+  },
+  "by_pack": {
+    "cadj-commits": {
+      "heldout": {
+        "in_shard": 3255,
+        "left_out:secret": 47
+      },
+      "train": {
+        "in_shard": 270860,
+        "left_out:secret": 3762
+      }
+    },
+    "cadj-notebooks": {
+      "heldout": {
+        "in_shard": 674
+      },
+      "train": {
+        "in_shard": 61769,
+        "left_out:secret": 9,
+        "left_out:special": 5
+      }
+    },
+    "cadj-stackexchange": {
+      "heldout": {
+        "in_shard": 1635,
+        "left_out:secret": 1
+      },
+      "train": {
+        "in_shard": 163758,
+        "left_out:secret": 88
+      }
+    },
+    "code-cpp": {
+      "heldout": {
+        "in_shard": 2411
+      },
+      "train": {
+        "in_shard": 218000,
+        "left_out:secret": 7
+      }
+    },
+    "code-go": {
+      "heldout": {
+        "in_shard": 3244,
+        "left_out:secret": 2
+      },
+      "train": {
+        "in_shard": 306579,
+        "left_out:secret": 92
+      }
+    },
+    "code-java": {
+      "heldout": {
+        "in_shard": 3376
+      },
+      "train": {
+        "in_shard": 338602,
+        "left_out:empty": 7,
+        "left_out:secret": 17
+      }
+    },
+    "code-js-ts": {
+      "heldout": {
+        "in_shard": 4644,
+        "left_out:secret": 1
+      },
+      "train": {
+        "in_shard": 460816,
+        "left_out:empty": 5,
+        "left_out:secret": 40,
+        "left_out:special": 2
+      }
+    },
+    "code-python": {
+      "heldout": {
+        "in_shard": 2792
+      },
+      "train": {
+        "in_shard": 290162,
+        "left_out:secret": 62,
+        "left_out:special": 23
+      }
+    },
+    "code-rust": {
+      "heldout": {
+        "in_shard": 2381
+      },
+      "train": {
+        "in_shard": 231807,
+        "left_out:empty": 3,
+        "left_out:secret": 43
+      }
+    },
+    "en-fineweb-edu": {
+      "heldout": {
+        "in_shard": 2893,
+        "left_out:secret": 4
+      },
+      "train": {
+        "in_shard": 284506,
+        "left_out:secret": 439
+      }
+    },
+    "ind-bn-fw2": {
+      "heldout": {
+        "in_shard": 432
+      },
+      "train": {
+        "in_shard": 43511
+      }
+    },
+    "ind-bn-sangraha-v": {
+      "heldout": {
+        "in_shard": 397
+      },
+      "train": {
+        "in_shard": 40449,
+        "left_out:secret": 18
+      }
+    },
+    "ind-gu-fw2": {
+      "heldout": {
+        "in_shard": 953
+      },
+      "train": {
+        "in_shard": 91060,
+        "left_out:secret": 1
+      }
+    },
+    "ind-hi-fw2": {
+      "heldout": {
+        "in_shard": 520
+      },
+      "train": {
+        "in_shard": 54862
+      }
+    },
+    "ind-hi-indiccorp": {
+      "heldout": {
+        "in_shard": 4341
+      },
+      "train": {
+        "in_shard": 438447,
+        "left_out:secret": 28
+      }
+    },
+    "ind-hi-sangraha-s": {
+      "heldout": {
+        "in_shard": 323
+      },
+      "train": {
+        "in_shard": 30349
+      }
+    },
+    "ind-hi-sangraha-v": {
+      "heldout": {
+        "in_shard": 475
+      },
+      "train": {
+        "in_shard": 56951,
+        "left_out:secret": 12
+      }
+    },
+    "ind-kn-fw2": {
+      "heldout": {
+        "in_shard": 325
+      },
+      "train": {
+        "in_shard": 30837
+      }
+    },
+    "ind-kn-sangraha-s": {
+      "heldout": {
+        "in_shard": 212
+      },
+      "train": {
+        "in_shard": 20731
+      }
+    },
+    "ind-kn-sangraha-v": {
+      "heldout": {
+        "in_shard": 350
+      },
+      "train": {
+        "in_shard": 33362,
+        "left_out:secret": 11
+      }
+    },
+    "ind-ml-fw2": {
+      "heldout": {
+        "in_shard": 740
+      },
+      "train": {
+        "in_shard": 75095,
+        "left_out:secret": 1
+      }
+    },
+    "ind-mr-fw2": {
+      "heldout": {
+        "in_shard": 379
+      },
+      "train": {
+        "in_shard": 45126
+      }
+    },
+    "ind-mr-sangraha-v": {
+      "heldout": {
+        "in_shard": 508
+      },
+      "train": {
+        "in_shard": 48607,
+        "left_out:secret": 11
+      }
+    },
+    "ind-or-fw2": {
+      "heldout": {
+        "in_shard": 1312
+      },
+      "train": {
+        "in_shard": 134721
+      }
+    },
+    "ind-sa-fw2": {
+      "heldout": {
+        "in_shard": 224
+      },
+      "train": {
+        "in_shard": 20707
+      }
+    },
+    "ind-ta-fw2": {
+      "heldout": {
+        "in_shard": 232
+      },
+      "train": {
+        "in_shard": 27016
+      }
+    },
+    "ind-ta-sangraha-s": {
+      "heldout": {
+        "in_shard": 144
+      },
+      "train": {
+        "in_shard": 17344
+      }
+    },
+    "ind-ta-sangraha-v": {
+      "heldout": {
+        "in_shard": 259,
+        "left_out:secret": 1
+      },
+      "train": {
+        "in_shard": 27152,
+        "left_out:secret": 19
+      }
+    },
+    "ind-te-fw2": {
+      "heldout": {
+        "in_shard": 230
+      },
+      "train": {
+        "in_shard": 22551
+      }
+    },
+    "ind-te-sangraha-s": {
+      "heldout": {
+        "in_shard": 172
+      },
+      "train": {
+        "in_shard": 17473
+      }
+    },
+    "ind-te-sangraha-v": {
+      "heldout": {
+        "in_shard": 332
+      },
+      "train": {
+        "in_shard": 34349,
+        "left_out:secret": 10
+      }
+    },
+    "math-megamath": {
+      "heldout": {
+        "in_shard": 559,
+        "left_out:secret": 14
+      },
+      "train": {
+        "in_shard": 60388,
+        "left_out:empty": 1,
+        "left_out:secret": 1252
+      }
+    },
+    "sci-finepdfs": {
+      "heldout": {
+        "in_shard": 234
+      },
+      "train": {
+        "in_shard": 23229,
+        "left_out:secret": 13
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "every document in a shard is a kept document at its ledger position",
+      "ok": true,
+      "detail": "0 shard row(s) at no kept ledger position, 0 with another doc_id"
+    },
+    {
+      "check": "no document is in two shards",
+      "ok": true,
+      "detail": "0 position(s) in more than one shard"
+    },
+    {
+      "check": "every document the writer left out is a kept document of that part, and none is also in a shard",
+      "ok": true,
+      "detail": "0 left-out doc_id(s) not kept there, 0 both left out and in a shard"
+    },
+    {
+      "check": "each shard manifest's doc_count = its docs.parquet rows",
+      "ok": true,
+      "detail": "0 shard(s) differ, e.g. "
+    },
+    {
+      "check": "every kept document of a selected pack is in a shard or left out for a stated reason",
+      "ok": true,
+      "detail": "all accounted"
+    },
+    {
+      "check": "every selected pack holds kept documents in the ledger",
+      "ok": true,
+      "detail": "all present"
+    }
+  ],
+  "ok": true
+}

@@ -37,9 +37,11 @@ def shard_list_sha256(shards):
     return hashlib.sha256("".join(f"{sha}  {sid}\n" for sid, sha in sorted(shards.items())).encode()).hexdigest()
 
 
-def leak_summary(train=SHARDS, passed=True, pairs=0, validation_shards=2, list_hash=True):
-    """Data A's leak_summary.json, cut to the fields the trainer reads."""
+def leak_summary(train=SHARDS, passed=True, pairs=0, validation_shards=2, list_hash=True, heldout=None):
+    """Data A's leak_summary.json, cut to the fields the trainer reads; `heldout`: the bytes of a held-out file the
+    check covered (heldout_leak_check.py's heldout_sets)."""
     return {
+        "heldout_sets": [] if heldout is None else [{"sha256": hashlib.sha256(heldout).hexdigest(), "docs": 1}],
         "passed": passed,
         "settings": {"code_sha256": "c" * 64},
         "sets": {"train": {"shard_list_sha256": shard_list_sha256(train) if list_hash else "x" * 64, "shards": len(train)},
@@ -177,7 +179,7 @@ class TrainerTests(unittest.TestCase):
             val = root / "val.jsonl"
             val.write_text('{"text":"bbbb"}\n', encoding="utf8")
             leak = root / "leak_summary.json"
-            leak.write_text(json.dumps(leak_summary()), encoding="utf8")
+            leak.write_text(json.dumps(leak_summary(heldout=val.read_bytes())), encoding="utf8")
             common = [
                 "train_week2.py", "--config", "fixture.yaml", "--tokenizer", "fixture.json",
                 "--byte-table", "fixture.npz", "--mixture-config", "mixture.yaml", "--heldout-data", str(val),
@@ -198,7 +200,7 @@ class TrainerTests(unittest.TestCase):
             with (
                 patch.object(train_week2, "load_runtime", return_value=cfg),
                 patch.object(train_week2, "Artifacts", return_value=artifacts),
-                patch.object(mixture_source, "load_loader", side_effect=lambda path: StandInLoader(2, 8)),
+                patch.object(mixture_source, "load_loader", side_effect=lambda path, **kw: StandInLoader(2, 8)),
                 patch.object(sys, "path", [str(team7), *sys.path]),
                 patch.dict(os.environ, {"INTERVAL_S": "600", "V5_RUNS_DIR": str(root / "exit-notes")}),
             ):
@@ -212,6 +214,8 @@ class TrainerTests(unittest.TestCase):
             record = manifest["batch_source"]["leak_check"]
             self.assertEqual(record["sha256"], hashlib.sha256(leak.read_bytes()).hexdigest())
             self.assertEqual((record["pairs"], record["validation_shards"]), (0, 2))
+            self.assertEqual((record["heldout_sha256"], record["heldout_docs"]),
+                             (hashlib.sha256(val.read_bytes()).hexdigest(), 1))
             self.assertIsNone(manifest["train_documents"])
 
     def test_mixture_needs_packed_rows_and_one_data_source(self):
@@ -228,14 +232,14 @@ class TrainerTests(unittest.TestCase):
             patch.object(sys, "argv", base + ["--mixture-config", "m"]),
             patch.object(train_week2, "load_runtime", return_value={**cfg, "run": {**cfg["run"], "pack": True}}),
             patch.object(train_week2, "Artifacts", return_value=artifacts),
-            patch.object(mixture_source, "load_loader", side_effect=lambda path: StandInLoader(1, 8)),
+            patch.object(mixture_source, "load_loader", side_effect=lambda path, **kw: StandInLoader(1, 8)),
             patch.dict(os.environ, {"WORLD_SIZE": "2"}),
             patch("sys.stderr", new_callable=io.StringIO) as err,
             self.assertRaises(SystemExit) as failure,
         ):
             train_week2.main()  # one process only: refused before the loader is built
         self.assertEqual(failure.exception.code, 2)
-        self.assertIn("WORLD_SIZE must be 1", err.getvalue())
+        self.assertIn("this trainer's step is one process (WORLD_SIZE 2)", err.getvalue())
         for extra in ([], ["--train-data", "a", "--mixture-config", "m"]):
             with patch.object(sys, "argv", base + extra), self.assertRaises(SystemExit) as failure:
                 train_week2.main()
@@ -244,7 +248,7 @@ class TrainerTests(unittest.TestCase):
             patch.object(sys, "argv", base + ["--mixture-config", "m"]),
             patch.object(train_week2, "load_runtime", return_value=cfg),
             patch.object(train_week2, "Artifacts", return_value=artifacts),
-            patch.object(mixture_source, "load_loader", side_effect=lambda path: StandInLoader(1, 8)),
+            patch.object(mixture_source, "load_loader", side_effect=lambda path, **kw: StandInLoader(1, 8)),
             self.assertRaises(SystemExit) as failure,
         ):
             train_week2.main()
@@ -275,6 +279,18 @@ class LeakCheckTests(unittest.TestCase):
         self.assertTrue(mixture_source.check_leak_summary(changed, SHARDS, manifest))
         self.assertTrue(mixture_source.check_leak_summary([], SHARDS, manifest))
 
+    def test_the_scored_heldout_file_must_be_listed(self):
+        """TSAI's review of #1006 (30 Nov): the check must cover the file the run scores, not only validation shards."""
+        manifest, scored = shard_list_sha256(SHARDS), b'{"text":"held"}\n'
+        sha = hashlib.sha256(scored).hexdigest()
+        covering = leak_summary(heldout=scored, validation_shards=0)        # validation shards are then not needed
+        self.assertEqual(mixture_source.check_leak_summary(covering, SHARDS, manifest, heldout_sha256=sha), [])
+        for summary in (leak_summary(), leak_summary(heldout=b"another file\n")):
+            problems = mixture_source.check_leak_summary(summary, SHARDS, manifest, heldout_sha256=sha)
+            self.assertTrue(any("does not cover the held-out file" in p for p in problems), problems)
+        leaking = leak_summary(heldout=scored, passed=False, pairs=1)
+        self.assertTrue(mixture_source.check_leak_summary(leaking, SHARDS, manifest, heldout_sha256=sha))
+
     def test_the_trainer_refuses_to_start_without_it(self):
         cfg, byte_rows, _ = fixture()
         cfg["model"].update(ke_max_pos=byte_rows.shape[1], mtp_weight=0.0)
@@ -284,16 +300,21 @@ class LeakCheckTests(unittest.TestCase):
             bos_id=BOS, pad_id=PAD, encode=lambda text: [2], identity=lambda: {}, normalize_input=False,
         )
         with TemporaryDirectory() as temp:
+            held = Path(temp) / "heldout_v1.jsonl"
+            held.write_text('{"text":"bbbb"}\n', encoding="utf8")
             bad = Path(temp) / "leaks.json"
-            bad.write_text(json.dumps(leak_summary(passed=False, pairs=1)), encoding="utf8")
-            base = ["t", "--config", "c", "--tokenizer", "t", "--byte-table", "b", "--heldout-data", "h", "--out", "o",
-                    "--smoke", "--mixture-config", "m"]
-            for extra, words in (([], "needs --leak-check"), (["--leak-check", str(bad)], "did not pass")):
+            bad.write_text(json.dumps(leak_summary(passed=False, pairs=1, heldout=held.read_bytes())), encoding="utf8")
+            shards_only = Path(temp) / "validation_shards_only.json"     # passes, but not on the file the run scores
+            shards_only.write_text(json.dumps(leak_summary()), encoding="utf8")
+            base = ["t", "--config", "c", "--tokenizer", "t", "--byte-table", "b", "--heldout-data", str(held),
+                    "--out", "o", "--smoke", "--mixture-config", "m"]
+            for extra, words in (([], "needs --leak-check"), (["--leak-check", str(bad)], "did not pass"),
+                                 (["--leak-check", str(shards_only)], "does not cover the held-out file this run")):
                 with (
                     patch.object(sys, "argv", base + extra),
                     patch.object(train_week2, "load_runtime", return_value=cfg),
                     patch.object(train_week2, "Artifacts", return_value=artifacts),
-                    patch.object(mixture_source, "load_loader", side_effect=lambda path: StandInLoader(1, 8)),
+                    patch.object(mixture_source, "load_loader", side_effect=lambda path, **kw: StandInLoader(1, 8)),
                     patch("sys.stderr", new_callable=io.StringIO) as err,
                     self.assertRaises(SystemExit) as failure,
                 ):

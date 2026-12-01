@@ -26,8 +26,12 @@
         {{- '<|im_start|>user\n' + message['content'] + '<|im_end|>\n' -}}
     {%- elif message['role'] == 'assistant' -%}
         {{- '<|im_start|>assistant\n' -}}
-        {%- if message.get('think') -%}
-            {{- '<|think|>\n' + message['think'] + '\n<|/think|>\n' -}}
+        {%- set t0 = (message.get('think') | trim) if (message.get('think') is string) else '' -%}
+        {%- set t1 = (message.get('reasoning_content') | trim) if (message.get('reasoning_content') is string) else '' -%}
+        {%- set t2 = (message.get('reasoning') | trim) if (message.get('reasoning') is string) else '' -%}
+        {%- set think_text = t0 or t1 or t2 -%}
+        {%- if think_text -%}
+            {{- '<|think|>\n' + think_text + '\n<|/think|>\n' -}}
         {%- endif -%}
         {%- for call in message.get('tool_calls') or [] -%}
             {{- '<|tool_call|>\n' -}}

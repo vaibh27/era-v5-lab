@@ -7,7 +7,9 @@ decontam_check.py looks for these hashes in training documents.
     python build_fingerprints.py --data-dir ~/bench-cache --only swe_bench_verified
     python build_fingerprints.py --list                                         # show the registry
 
-The default version is fpset.VERSION (v2), built with its normalizer (fpset.SET_NORMALIZE, g9-v2).
+The default version is fpset.VERSION (v3, built with its normalizer fpset.SET_NORMALIZE, g9-v2). The checkers
+use fpset.DEFAULT_VERSION (v2) when --fingerprints is not given, so a run that has to stay comparable does not
+switch sets when a newer one is added.
 v1 was built from the registry of its own commit (only that commit rebuilds it byte for byte).
 
 The benchmarks are in benchmarks.toml. Each file is downloaded at a pinned revision and

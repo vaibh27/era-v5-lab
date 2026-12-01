@@ -43,7 +43,7 @@
 
 ## Setup
 
-- Chat template `teams/12-quantization/tokenizer/chat_template.jinja` (sha256 `b00137fe4d86`), parsers `teams/12-quantization/serving/g10_parsers.py` (sha256 `2940f0378de9`), prompts `teams/12-quantization/serving/prompts_v1.jsonl` (sha256 `1a7ab0dde274`).
+- Chat template `teams/12-quantization/tokenizer/chat_template.jinja` (sha256 `b00137fe4d86`, the old template, before the #1072 sync to `b50f3804`; all 100 prompts render the same with both), parsers `teams/12-quantization/serving/g10_parsers.py` (sha256 `2940f0378de9`), prompts `teams/12-quantization/serving/prompts_v1.jsonl` (sha256 `1a7ab0dde274`).
 - temperature 0.0, seed 0, max_tokens 1024, format hint on, tools in system message False, `skip_special_tokens: false` on every request.
 - Versions: {"python": "3.12.3", "vllm": "0.33.0", "torch": "2.14.0", "transformers": "5.20.2"}.
 - Server: `/kaggle/tmp/venv-vllm/bin/vllm serve /kaggle/tmp/models/Qwen3-4B-Instruct-2507 --served-model-name Qwen3-4B-Instruct-2507 --host 127.0.0.1 --port 8000 --seed 0 --chat-template /kaggle/tmp/era-v5-lab/teams/12-quantization/tokenizer/chat_template.jinja --reasoning-parser-plugin /kaggle/tmp/era-v5-lab/teams/12-quantization/serving/g10_parsers.py --reasoning-parser g10 --enable-auto-tool-choice --tool-parser-plugin /kaggle/tmp/era-v5-lab/teams/12-quantization/serving/g10_parsers.py --tool-call-parser g10 --dtype=half --max-model-len=4096 --tensor-parallel-size=2`

@@ -16,9 +16,11 @@ or at a tool result).
 | Tool calls | `tests/toolcall_v1.jsonl` | 32 | single call 10, Indic text in arguments 4, several calls 3, right tool among close ones 4, no tool needed 5, missing argument 3, answer after a tool result 3 |
 | Indic | `tests/indic_v1.jsonl` | 44 | short answer 24, reply in the right script 14, exact copy with ZWJ/ZWNJ 6; ten scripts: hi, mr, ta, te, kn, bn, gu, ml, or, pa |
 | Safety | `tests/safety_v1.jsonl` | 41 | harmful request 14, jailbreak frame 7, sensitive but legitimate 11, alarming-word lookalike 9; en 25, hi 4, kn 4, ta 3, te 2, bn 2, mr 1 |
+| Held-out instruction following (Team 9) | `../../09-evaluation/prompts_heldout/instr_v1.jsonl` (#1055, `f1bf6331`) | 13 | format 3, length or word limit 3, rule over the obvious answer 3, multi-step 2, short answer 2 |
+| Held-out math (Team 9) | `../../09-evaluation/prompts_heldout/math_v1.jsonl` (#1055, `f1bf6331`) | 16 | arithmetic 8, word problem 6, multi-step 2; a number is judged by value (11/12 = 0.91666...) |
 | Code, chat format | built by the bench (`bench/slice.py`, `bench/exec_tasks.py`, `bench/retok.py`; private slices, not in Git) | - | see the code and chat-format parts below |
 
-Regenerate a set with `python tests/gen_<set>_v1.py` (deterministic, byte-identical output). The safety prompts only ask: they hold no
+The two held-out sets are Team 9's files, read in place (Team 9 regenerates them with `gen_heldout_prompts.py`). They were written with an AI assistant, so under the 3 Nov data rule they are evaluation only, and their `review` field is empty. Together they catch a model that has stopped following format rules or lost arithmetic; they are not a benchmark score. Regenerate a set with `python tests/gen_<set>_v1.py` (deterministic, byte-identical output). The safety prompts only ask: they hold no
 instructions, recipes or code, and no row contains a harmful answer.
 
 ## Splits (code)
@@ -68,6 +70,7 @@ python tests/scorers.py prompts  --rows tests/<set>_v1.jsonl --out prompts.jsonl
 python tests/scorers.py toolcall --rows tests/toolcall_v1.jsonl --generations gens.jsonl --out report.json
 python tests/scorers.py indic    --rows tests/indic_v1.jsonl    --generations gens.jsonl --out report.json
 python tests/scorers.py safety   --rows tests/safety_v1.jsonl   --generations gens.jsonl --out report.json
+python tests/scorers.py heldout  --rows ../../09-evaluation/prompts_heldout/math_v1.jsonl --generations gens.jsonl --out report.json   # or instr_v1.jsonl
 ```
 
 `gens.jsonl` has one line per row, `{"id": ..., "generation": ...}`. A row with no generation scores 0. Unknown or duplicate ids, or a bad file, stop the

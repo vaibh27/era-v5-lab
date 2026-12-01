@@ -1,0 +1,558 @@
+{
+ "schema_version": "eval_mini_v1",
+ "generated": "2026-11-30",
+ "sources": [],
+ "notes": [
+  "Peer table (teams/09-evaluation/peer_table/run_peer.py): HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198, llama-cpp-python 0.3.36 (in-process, logits_all), bf16.",
+  "run_info: {\"adds_bos\": false, \"backend\": \"llama-cpp-python 0.3.36 (in-process, logits_all)\", \"dtype\": \"bf16\", \"format\": \"bf16\", \"gguf\": \"SmolLM3-3B-Base-bf16.gguf\", \"gguf_bytes\": 6158333856, \"gguf_sha256\": \"bc9349de0498c72a8fc33f34fac39b068b4ea8d4baca82fd56cbd4eb8bf6689d\", \"load_s\": 19.0, \"n_ctx\": 8192, \"n_gpu_layers\": -1, \"seconds\": {\"arc_challenge\": 251.2, \"belebele_hin_Deva\": 1604.6, \"belebele_tam_Taml\": 1604.6, \"belebele_tel_Telu\": 1604.6, \"leaderboard_mmlu_pro\": 1604.6, \"milu_Bengali\": 1604.6, \"milu_Hindi\": 1604.6, \"milu_Tamil\": 1604.6, \"milu_Telugu\": 1604.6, \"mmlu\": 584.1}, \"truncated\": {\"arc_challenge\": 0, \"belebele_hin_Deva\": 0, \"belebele_tam_Taml\": 0, \"belebele_tel_Telu\": 0, \"leaderboard_mmlu_pro\": 0, \"milu_Bengali\": 0, \"milu_Hindi\": 0, \"milu_Tamil\": 0, \"milu_Telugu\": 0, \"mmlu\": 0}}",
+  "HellaSwag's records, item rows and timing are left out of the committed files: TSAI on #909 decides what appears in public tables; the Team 9 lead has them."
+ ],
+ "records": [
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "mmlu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 62.98,
+   "stderr": 1.96,
+   "n_items": 570,
+   "n_items_total": 14042,
+   "item_set": "limit:10",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_challenge",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 46.8,
+   "stderr": 2.23,
+   "n_items": 500,
+   "n_items_total": 1172,
+   "item_set": "limit:500",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_challenge",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 50.6,
+   "stderr": 2.24,
+   "n_items": 500,
+   "n_items_total": 1172,
+   "item_set": "limit:500",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_hin_Deva",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 55.0,
+   "stderr": 5.0,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_hin_Deva",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 55.0,
+   "stderr": 5.0,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tam_Taml",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 33.0,
+   "stderr": 4.73,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tam_Taml",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 33.0,
+   "stderr": 4.73,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tel_Telu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 32.0,
+   "stderr": 4.69,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tel_Telu",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 32.0,
+   "stderr": 4.69,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "leaderboard_mmlu_pro",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 31.0,
+   "stderr": 2.67,
+   "n_items": 300,
+   "n_items_total": 12032,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Bengali",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 22.0,
+   "stderr": 4.16,
+   "n_items": 100,
+   "n_items_total": 6637,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Hindi",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 36.0,
+   "stderr": 4.82,
+   "n_items": 100,
+   "n_items_total": 14831,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Tamil",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 29.0,
+   "stderr": 4.56,
+   "n_items": 100,
+   "n_items_total": 6372,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "bf16",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "bf16",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Telugu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 31.0,
+   "stderr": 4.65,
+   "n_items": 100,
+   "n_items_total": 7304,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF made here from HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198 with llama.cpp b11669 (convert_hf_to_gguf.py --outtype bf16), sha256 bc9349de0498c72a",
+    "HF fp32 failed twice on Kaggle T4 x2 (CUDA launch failure in the 5-shot group); scored through llama.cpp"
+   ]
+  }
+ ]
+}

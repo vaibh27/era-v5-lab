@@ -65,7 +65,7 @@ def test_pin_mismatch_ends_stale_with_exit_2(check, monkeypatch, tmp_path, capsy
 def test_report_labels_derived_rows(check):
     rep = check.run(check.REPO, "cpu", table=FULL)
     for name, v in rep["checks"].items():
-        derived = name.startswith(("F6b_", "D1_", "T3_"))
+        derived = name.startswith(("F6b_", "F6c_passed_derived_keep_", "D1_", "T3_"))
         assert v["reference"].startswith("derived") == derived, (name, v["reference"])
     assert "P0_team6_kas_v2_py_matches_pinned" in rep["checks"]
     assert check.reference_of("T3_head_byte_path_all_ids_float64_abs").startswith("derived")
@@ -109,4 +109,38 @@ def test_check_detects_mask_faults(check, ctx, fault):
     head = check.make_head(ctx, torch.float64).train()
     with check.FixedKeep(mask), torch.no_grad():
         out = head(torch.from_numpy(z["h"])).numpy()
+    assert np.abs(out - ref).max() > 1e3 * ctx.meta["tolerances"]["float64_abs"]
+
+
+def test_passed_keep_rows_and_a_head_that_ignores_keep(check, ctx):
+    """F6c: Team 6's keep argument (#1123) is checked, and a head that drops the passed mask would fail it."""
+    rep = check.run(check.REPO, "cpu", table=False)
+    rows = [n for n in rep["checks"] if n.startswith("F6c_")]
+    assert "F6c_passed_derived_keep_float64_abs" in rows and "F6c_no_draw_with_a_passed_mask" in rows
+    assert all(rep["checks"][n]["pass"] for n in rows)
+
+    class IgnoresKeep(ctx.t6.KASHead):
+        def forward(self, hidden, keep=None):
+            return super().forward(hidden)
+
+    z = ctx.z
+    keep = check.derived_keep(len(z["lengths"]))
+    ref = check.contract_logits(
+        torch.from_numpy(z["h"]),
+        torch.from_numpy(z["M_pos"]),
+        torch.from_numpy(z["lengths"]),
+        *(torch.from_numpy(z[n]) for n in check.PARAMS),
+        keep=torch.from_numpy(keep.astype(np.float64)),
+    ).numpy()
+    head = IgnoresKeep(
+        torch.from_numpy(z["bytes"].copy()), torch.from_numpy(z["lengths"].copy()), z["h"].shape[1], ctx.codec
+    )
+    head = head.to(torch.float64)
+    with torch.no_grad():
+        for n in check.PARAMS:
+            getattr(head, n).copy_(torch.from_numpy(z[n]))
+    head.train()
+    with check.FixedKeep(np.ones_like(keep)) as fk, torch.no_grad():
+        out = head(torch.from_numpy(z["h"]), keep=torch.from_numpy(keep.astype(bool))).numpy()
+    assert len(fk.calls) == 1  # it drew its own mask
     assert np.abs(out - ref).max() > 1e3 * ctx.meta["tolerances"]["float64_abs"]

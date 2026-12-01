@@ -1,0 +1,2437 @@
+{
+  "tool": "run_pipeline.py",
+  "run_id": "first-training-v1",
+  "config": {
+    "run_id": "first-training-v1",
+    "out": "out/pipeline",
+    "inventory": "out/first-training-inputs/expected_inventory.json",
+    "intermediates": "keep",
+    "stages": {
+      "clean": {
+        "mode": "adopt",
+        "output": "out/pipeline/first-training-v1-clean/clean"
+      },
+      "overlap": {
+        "mode": "run",
+        "script": "teams/01-data-a/dedup/minhash_overlap.py",
+        "settings": "teams/01-data-a/dedup/minhash_overlap_partial.json"
+      },
+      "h3": {
+        "mode": "run",
+        "settings": "teams/01-data-a/jobs/2026-11-19-first-training/h3.json",
+        "remove": {
+          "hi-en": true
+        }
+      },
+      "dedup": {
+        "mode": "run",
+        "settings": "teams/01-data-a/dedup/dedup.json"
+      },
+      "f2": {
+        "pool": true,
+        "workers": 16
+      },
+      "ledger": {
+        "raw": "<job_root>/staged_root"
+      },
+      "shards": {
+        "tokenizer": "<job_root>/inputs/tokenizer_p1536.json",
+        "dataset_version": "corpus-v1",
+        "split": "all",
+        "validation_fraction": 1.0,
+        "validation_seed": 20261101,
+        "pack_table": "out/first-training-inputs/pack_metadata.json"
+      },
+      "reconcile": {}
+    },
+    "from": "dedup"
+  },
+  "code_sha256": "8c8fbe09dfb05342d48c4aeb2a19ed79c2fed507ad3ad5703284cc0bd43a0af2",
+  "git_commit": "aaa711b9e953869c68bce7cf062470a3bf490f37",
+  "python": "3.12.3",
+  "pyarrow": "23.0.1",
+  "stages": [
+    {
+      "stage": "clean",
+      "mode": "adopt",
+      "command": null,
+      "code_sha256": null,
+      "output": "out/pipeline/first-training-v1-clean/clean",
+      "counts": {
+        "rows": 4102241,
+        "by_split": {
+          "train": 4061177,
+          "heldout": 41064
+        },
+        "by_part": {
+          "train/cadj-commits/part-00000.parquet": 299012,
+          "train/cadj-notebooks/part-00000.parquet": 62252,
+          "train/cadj-stackexchange/part-00000.parquet": 165584,
+          "train/code-cpp/part-00000.parquet": 218394,
+          "train/code-go/part-00000.parquet": 307173,
+          "train/code-java/part-00000.parquet": 338768,
+          "train/code-js-ts/part-00000.parquet": 461200,
+          "train/code-python/part-00000.parquet": 291199,
+          "train/code-rust/part-00000.parquet": 232283,
+          "train/en-fineweb-edu/part-00000.parquet": 285531,
+          "train/ind-bn-fw2/part-00000.parquet": 43528,
+          "train/ind-bn-sangraha-v/part-00000.parquet": 40489,
+          "train/ind-gu-fw2/part-00000.parquet": 91311,
+          "train/ind-hi-fw2/part-00000.parquet": 55002,
+          "train/ind-hi-indiccorp/part-00000.parquet": 438767,
+          "train/ind-hi-sangraha-s/part-00000.parquet": 30358,
+          "train/ind-hi-sangraha-v/part-00000.parquet": 58030,
+          "train/ind-kn-fw2/part-00000.parquet": 30960,
+          "train/ind-kn-sangraha-s/part-00000.parquet": 20745,
+          "train/ind-kn-sangraha-v/part-00000.parquet": 33419,
+          "train/ind-ml-fw2/part-00000.parquet": 75904,
+          "train/ind-mr-fw2/part-00000.parquet": 45346,
+          "train/ind-mr-sangraha-v/part-00000.parquet": 48675,
+          "train/ind-or-fw2/part-00000.parquet": 134736,
+          "train/ind-sa-fw2/part-00000.parquet": 20808,
+          "train/ind-ta-fw2/part-00000.parquet": 27064,
+          "train/ind-ta-sangraha-s/part-00000.parquet": 17344,
+          "train/ind-ta-sangraha-v/part-00000.parquet": 27184,
+          "train/ind-te-fw2/part-00000.parquet": 22836,
+          "train/ind-te-sangraha-s/part-00000.parquet": 17475,
+          "train/ind-te-sangraha-v/part-00000.parquet": 34384,
+          "train/math-megamath/part-00000.parquet": 62127,
+          "train/sci-finepdfs/part-00000.parquet": 23289,
+          "heldout/cadj-commits/part-00000.parquet": 3304,
+          "heldout/cadj-notebooks/part-00000.parquet": 676,
+          "heldout/cadj-stackexchange/part-00000.parquet": 1636,
+          "heldout/code-cpp/part-00000.parquet": 2417,
+          "heldout/code-go/part-00000.parquet": 3250,
+          "heldout/code-java/part-00000.parquet": 3377,
+          "heldout/code-js-ts/part-00000.parquet": 4649,
+          "heldout/code-python/part-00000.parquet": 2803,
+          "heldout/code-rust/part-00000.parquet": 2383,
+          "heldout/en-fineweb-edu/part-00000.parquet": 2899,
+          "heldout/ind-bn-fw2/part-00000.parquet": 432,
+          "heldout/ind-bn-sangraha-v/part-00000.parquet": 397,
+          "heldout/ind-gu-fw2/part-00000.parquet": 953,
+          "heldout/ind-hi-fw2/part-00000.parquet": 520,
+          "heldout/ind-hi-indiccorp/part-00000.parquet": 4341,
+          "heldout/ind-hi-sangraha-s/part-00000.parquet": 323,
+          "heldout/ind-hi-sangraha-v/part-00000.parquet": 475,
+          "heldout/ind-kn-fw2/part-00000.parquet": 325,
+          "heldout/ind-kn-sangraha-s/part-00000.parquet": 212,
+          "heldout/ind-kn-sangraha-v/part-00000.parquet": 350,
+          "heldout/ind-ml-fw2/part-00000.parquet": 740,
+          "heldout/ind-mr-fw2/part-00000.parquet": 380,
+          "heldout/ind-mr-sangraha-v/part-00000.parquet": 508,
+          "heldout/ind-or-fw2/part-00000.parquet": 1312,
+          "heldout/ind-sa-fw2/part-00000.parquet": 224,
+          "heldout/ind-ta-fw2/part-00000.parquet": 232,
+          "heldout/ind-ta-sangraha-s/part-00000.parquet": 144,
+          "heldout/ind-ta-sangraha-v/part-00000.parquet": 260,
+          "heldout/ind-te-fw2/part-00000.parquet": 230,
+          "heldout/ind-te-sangraha-s/part-00000.parquet": 172,
+          "heldout/ind-te-sangraha-v/part-00000.parquet": 332,
+          "heldout/math-megamath/part-00000.parquet": 573,
+          "heldout/sci-finepdfs/part-00000.parquet": 235
+        }
+      },
+      "job_summary_checked": true,
+      "digest": "29d9089f36fa7c99b95b5da4b8d7e58053fb13af14fa810254f6538efd6aef13",
+      "files": 203,
+      "checks": [
+        {
+          "check": "clean: the job reported no errors",
+          "ok": true,
+          "detail": "job_summary.json: 0 error(s)"
+        },
+        {
+          "check": "clean: the job cleaned the parts the run expects, each with a report",
+          "ok": true,
+          "detail": "job_summary.json: completed_parts 66, expected_parts 66, 66 part report(s) for 66 part(s); the run expects 66"
+        },
+        {
+          "check": "clean: input rows = output rows + dropped, and the output rows are those on disk",
+          "ok": true,
+          "detail": "job_summary.json input_rows 4208430, output_rows 4102241, dropped 106189; its part reports add up to 4102241; the Parquet footers to 4102241"
+        },
+        {
+          "check": "clean: the parts on disk are the parts the job reports, with their rows",
+          "ok": true,
+          "detail": "0 reported but not on disk (e.g. []), 0 on disk but not reported (e.g. []), 0 with other rows (e.g. [])"
+        },
+        {
+          "check": "clean: each part's sha256 is the one the job recorded",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ from job_summary.json, e.g. []"
+        }
+      ],
+      "seconds": 2.6
+    },
+    {
+      "stage": "overlap",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/dedup/minhash_overlap.py",
+        "--config",
+        "<job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/overlap.json"
+      ],
+      "code_sha256": "03217f2ab797697bddc12743fa030a23c5aa40de79b3ba1bdf622d80a87c9bb6",
+      "output": "out/pipeline/first-training-v1/overlap",
+      "counts": {
+        "documents_all": 4102241,
+        "parts": 66,
+        "files_sha256": {
+          "overlap_matches.csv": "5f826531bcac5a8ee46196e05f6dae7926630cca3f93bfc366806fe85c31fddf",
+          "overlap_docs.parquet": "2483869436a6df555d6c31e7442ebc820a4a276a06be4dc7850c73768c6fd1c9"
+        }
+      },
+      "settings": "teams/01-data-a/dedup/minhash_overlap_partial.json",
+      "settings_sha256": "df9e77f11ffc207157e160e296750a06cfa9d6a2c3150da1209485e004ec1640",
+      "config": "cfg/overlap.json",
+      "config_sha256": "15b66307ca313d1b8484df475e09c38a860c3ef74a1fa4e9415c5a10b0224769",
+      "digest": "b7a0817318d581102fd9e6f95824321a9e092a6aecdf41065a11407a338728f7",
+      "files": 461,
+      "checks": [
+        {
+          "check": "overlap finished",
+          "ok": true,
+          "detail": "status 'complete'"
+        },
+        {
+          "check": "overlap read every cleaned row",
+          "ok": true,
+          "detail": "overlap documents_all 4102241, cleaned rows 4102241"
+        },
+        {
+          "check": "overlap read these cleaned parts",
+          "ok": true,
+          "detail": "0 part(s) differ in name or row count, e.g. "
+        },
+        {
+          "check": "overlap read these cleaned bytes",
+          "ok": true,
+          "detail": "0 part(s) differ or have no input sha256, e.g. []"
+        },
+        {
+          "check": "overlap_matches.csv matches overlap's summary",
+          "ok": true,
+          "detail": "5f826531bcac\u2026 vs 5f826531bcac\u2026"
+        },
+        {
+          "check": "overlap_docs.parquet matches overlap's summary",
+          "ok": true,
+          "detail": "2483869436a6\u2026 vs 2483869436a6\u2026"
+        }
+      ],
+      "seconds": 5651.4
+    },
+    {
+      "stage": "h3",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/dedup/h3.py",
+        "--config",
+        "<job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/h3.json"
+      ],
+      "code_sha256": "c9c04172f48e06b141a022813fdaf15412f28ed872f64cba40da738ee22e774b",
+      "output": "out/pipeline/first-training-v1/h3",
+      "counts": {
+        "matches": 5,
+        "matches_sha256": "336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485",
+        "verified": 10000,
+        "not_verified_over_max_verify": 25884
+      },
+      "settings": "teams/01-data-a/jobs/2026-11-19-first-training/h3.json",
+      "settings_sha256": "3d80feda05eade5e26b298a5ad4bc3bb25aff79d41a35457f243dc5160f66831",
+      "config": "cfg/h3.json",
+      "config_sha256": "0dd718782af5c7be777311ab74b916d87c725e2f58eb5b2dafa8afcf78162043",
+      "digest": "bb169173a8c894b0071e0a333a929a426973d404cd577debe36845c4dda9c47f",
+      "files": 6,
+      "checks": [
+        {
+          "check": "H3 finished",
+          "ok": true,
+          "detail": "status 'complete'"
+        },
+        {
+          "check": "H3 matches match its summary",
+          "ok": true,
+          "detail": "summary 336004b0d064\u2026, file 336004b0d064\u2026"
+        },
+        {
+          "check": "H3 match count matches its summary",
+          "ok": true,
+          "detail": "summary 5, file 5"
+        },
+        {
+          "check": "H3 read this run's cleaned folder",
+          "ok": true,
+          "detail": "H3 inputs 'out/pipeline/first-training-v1-clean/clean'"
+        }
+      ],
+      "seconds": 654.5
+    },
+    {
+      "stage": "dedup",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/dedup/dedup.py",
+        "--config",
+        "<job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/dedup.json"
+      ],
+      "code_sha256": "652b254d93b835542c7c05ed7e6fb0798169d1a059d54aea4a25ca3630651ef2",
+      "output": "out/pipeline/first-training-v1/dedup",
+      "counts": {
+        "remove_list_rows": 28879,
+        "removed": 28879,
+        "heldout_removed": 0,
+        "groups": 18857
+      },
+      "settings": "teams/01-data-a/dedup/dedup.json",
+      "settings_sha256": "4ad067c0acb2a60c1b375a7bb414e4025d00a99d63138b8495f5fbf564f89af3",
+      "config": "cfg/dedup.json",
+      "config_sha256": "d9ddcdf698a979603e12721b7a0d388267b04c3a21d0ea1bdfb74ae5fe80dd94",
+      "digest": "d817495f3f230f63a9b3cb56c799359875e11f382a51320e1538e3b8f8685f87",
+      "files": 7,
+      "checks": [
+        {
+          "check": "dedup finished",
+          "ok": true,
+          "detail": "status 'complete'"
+        },
+        {
+          "check": "dedup used this overlap run",
+          "ok": true,
+          "detail": "dedup checked [('overlap_docs.parquet', '2483869436a6'), ('overlap_matches.csv', '5f826531bcac')], the adopted overlap has [('overlap_docs.parquet', '2483869436a6'), ('overlap_matches.csv', '5f826531bcac')]"
+        },
+        {
+          "check": "dedup saw overlap's documents",
+          "ok": true,
+          "detail": "dedup documents_all 4102241, overlap 4102241"
+        },
+        {
+          "check": "dedup used this run's H3 matches",
+          "ok": true,
+          "detail": "H3 summary {'matches': 5, 'matches_sha256': '336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485', 'verified': 10000, 'not_verified_over_max_verify': 25884}, dedup H3 {'matches': {'path': 'out/pipeline/first-training-v1/h3/h3_matches.csv', 'sha256': '336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485', 'pairs': 5}, 'remove': {'hi-en': True}, 'parallel_packs': [], 'outcomes': {'removed': 0, 'would_remove': 0, 'already_removed': 0, 'reported_indirect': 0, 'reported_train_train': 5, 'reported_heldout_heldout': 0, 'same_group': 0, 'parallel_pack': 0}, 'removed': 0, 'train_docs_targeted': 0, 'groups_survivor_removed': 0}"
+        },
+        {
+          "check": "dedup removed H3 matches only as stages.h3.remove says",
+          "ok": true,
+          "detail": "stages.h3.remove {\"hi-en\": true}, dedup recorded {\"hi-en\": true}"
+        },
+        {
+          "check": "dedup summary matches its remove list",
+          "ok": true,
+          "detail": "summary removed 28879, remove_list.csv rows 28879"
+        },
+        {
+          "check": "dedup removed no held-out doc",
+          "ok": true,
+          "detail": "heldout_removed 0 (rule 0)"
+        }
+      ],
+      "seconds": 13.0
+    },
+    {
+      "stage": "apply",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/pipeline/apply_dedup.py"
+      ],
+      "code_sha256": "92c56f91def61985095ff27f5190b03546164e7856cb654c5fad258204361573",
+      "output": "deduped",
+      "counts": {
+        "rows": 4102241,
+        "removed": 28879,
+        "kept": 4073362,
+        "kept_by_split": {
+          "train": 4032298,
+          "heldout": 41064
+        }
+      },
+      "digest": "a5f72f821a1ca3f07e2b0d038bf5eb6212cdc30a037bd8ba1f08bc1b66d73c68",
+      "files": 67,
+      "checks": [
+        {
+          "check": "apply read every cleaned row",
+          "ok": true,
+          "detail": "apply rows 4102241, cleaned rows 4102241"
+        },
+        {
+          "check": "apply removed the remove list",
+          "ok": true,
+          "detail": "apply removed 28879, remove list 28879"
+        }
+      ],
+      "seconds": 78.6
+    },
+    {
+      "stage": "f2",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/spec_v1/run_f2.py",
+        "--inputs",
+        "<run>/deduped/<split>[/<pack>]",
+        "--out",
+        "<run>/final/<split>[/<pack>]"
+      ],
+      "code_sha256": "1651b3725357b2a2b684fda6a047cc5697c1331d1b43bb242712f422403af040",
+      "output": "final",
+      "set_sha256": "2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a",
+      "pool": true,
+      "pool_code_sha256": "b3d41a5f844ea573a35a826a0f313e006a91c883031a9448b7a328dd275d81e8",
+      "workers": 16,
+      "units": 2,
+      "wall_seconds": 3887.9,
+      "counts": {
+        "rows": 4073362,
+        "kept": 4068185,
+        "dropped_by_f2": 5177,
+        "errors": 0,
+        "by_split": {
+          "train": {
+            "rows": 4032298,
+            "kept": 4027157,
+            "dropped_by_f2": 5141,
+            "errors": 0
+          },
+          "heldout": {
+            "rows": 41064,
+            "kept": 41028,
+            "dropped_by_f2": 36,
+            "errors": 0
+          }
+        }
+      },
+      "digest": "a8abbc46b83405732e7b31df6003aac50e1f7c807d18af0794889fed127390b7",
+      "files": 134,
+      "checks": [
+        {
+          "check": "F2 reported no errors on train",
+          "ok": true,
+          "detail": "0 docs raised during the check, exit code 0; see f2_train.log"
+        },
+        {
+          "check": "F2 reported no errors on heldout",
+          "ok": true,
+          "detail": "0 docs raised during the check, exit code 0; see f2_heldout.log"
+        },
+        {
+          "check": "F2 read every deduplicated row of train",
+          "ok": true,
+          "detail": "F2 rows 4032298, apply kept 4032298"
+        },
+        {
+          "check": "F2 read what apply wrote in train",
+          "ok": true,
+          "detail": "0 part(s) without a matching F2 report, e.g. "
+        },
+        {
+          "check": "F2 read every deduplicated row of heldout",
+          "ok": true,
+          "detail": "F2 rows 41064, apply kept 41064"
+        },
+        {
+          "check": "F2 read what apply wrote in heldout",
+          "ok": true,
+          "detail": "0 part(s) without a matching F2 report, e.g. "
+        },
+        {
+          "check": "F2 used one fingerprint set",
+          "ok": true,
+          "detail": "set_sha256 values ['2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a']"
+        },
+        {
+          "check": "F2 counts add up",
+          "ok": true,
+          "detail": "{'rows': 4073362, 'kept': 4068185, 'dropped_by_f2': 5177, 'errors': 0}"
+        }
+      ],
+      "seconds": 3890.6
+    },
+    {
+      "stage": "survivor_loss",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/pipeline/survivor_loss.py"
+      ],
+      "code_sha256": "32063e100e56f4e5380bbfdb9ded2afcdf9d8b69b2b4040aa5d0e09a918a38ba",
+      "output": "report",
+      "counts": {
+        "total": 18857,
+        "with_survivor": 18857,
+        "without_survivor": 0,
+        "with_several_survivors": 58,
+        "lost": 42,
+        "partly_hit": 0,
+        "untouched": 18815,
+        "survivors_dropped_by_f2": 42
+      },
+      "digest": "6018a18906e2fdccd289c1245635cf7fe4b4911259b872f84a56b2a6503c0ab0",
+      "files": 2,
+      "checks": [
+        {
+          "check": "dedup's summary counts its groups",
+          "ok": true,
+          "detail": "dedup_summary.json gives {'clusters': 18857, 'groups_without_survivor': 0, 'groups_with_several_survivors': 58}"
+        },
+        {
+          "check": "survivor loss saw every dedup group",
+          "ok": true,
+          "detail": "dedup_groups.csv 18857 group(s), dedup_summary.json clusters 18857"
+        },
+        {
+          "check": "survivor loss's groups without a survivor = dedup's",
+          "ok": true,
+          "detail": "dedup_groups.csv 0, dedup_summary.json 0"
+        },
+        {
+          "check": "survivor loss's groups with several survivors = dedup's",
+          "ok": true,
+          "detail": "dedup_groups.csv 58, dedup_summary.json 58"
+        }
+      ],
+      "seconds": 0.2
+    },
+    {
+      "stage": "ledger",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/pipeline/ledger.py"
+      ],
+      "code_sha256": "4021460974d0d0c3228409cf89096750f31dfe2c6321141f0dc9f370233b6fe1",
+      "output": "ledger",
+      "clean_mode": "B",
+      "counts": {
+        "rows": 4208430,
+        "rows_cleaned": 4102241,
+        "kept": 4068185,
+        "dropped_by_clean": 106189,
+        "removed_by_dedup": 28879,
+        "dropped_by_f2": 5177,
+        "f2_error": 0,
+        "clean_fix_by_text": 1299177
+      },
+      "by_pack": {
+        "cadj-commits": {
+          "train": {
+            "raw": 299012,
+            "dropped_by_clean": 0,
+            "cleaned": 299012,
+            "removed_by_dedup": 23754,
+            "dropped_by_f2": 636,
+            "final": 274622
+          },
+          "heldout": {
+            "raw": 3304,
+            "dropped_by_clean": 0,
+            "cleaned": 3304,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 2,
+            "final": 3302
+          }
+        },
+        "cadj-notebooks": {
+          "train": {
+            "raw": 62252,
+            "dropped_by_clean": 0,
+            "cleaned": 62252,
+            "removed_by_dedup": 273,
+            "dropped_by_f2": 196,
+            "final": 61783
+          },
+          "heldout": {
+            "raw": 676,
+            "dropped_by_clean": 0,
+            "cleaned": 676,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 2,
+            "final": 674
+          }
+        },
+        "cadj-stackexchange": {
+          "train": {
+            "raw": 165584,
+            "dropped_by_clean": 0,
+            "cleaned": 165584,
+            "removed_by_dedup": 1704,
+            "dropped_by_f2": 34,
+            "final": 163846
+          },
+          "heldout": {
+            "raw": 1636,
+            "dropped_by_clean": 0,
+            "cleaned": 1636,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 1636
+          }
+        },
+        "code-cpp": {
+          "train": {
+            "raw": 222180,
+            "dropped_by_clean": 3786,
+            "cleaned": 218394,
+            "removed_by_dedup": 77,
+            "dropped_by_f2": 310,
+            "final": 218007
+          },
+          "heldout": {
+            "raw": 2452,
+            "dropped_by_clean": 35,
+            "cleaned": 2417,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 6,
+            "final": 2411
+          }
+        },
+        "code-go": {
+          "train": {
+            "raw": 333068,
+            "dropped_by_clean": 25895,
+            "cleaned": 307173,
+            "removed_by_dedup": 140,
+            "dropped_by_f2": 362,
+            "final": 306671
+          },
+          "heldout": {
+            "raw": 3488,
+            "dropped_by_clean": 238,
+            "cleaned": 3250,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 4,
+            "final": 3246
+          }
+        },
+        "code-java": {
+          "train": {
+            "raw": 340852,
+            "dropped_by_clean": 2084,
+            "cleaned": 338768,
+            "removed_by_dedup": 79,
+            "dropped_by_f2": 63,
+            "final": 338626
+          },
+          "heldout": {
+            "raw": 3388,
+            "dropped_by_clean": 11,
+            "cleaned": 3377,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 1,
+            "final": 3376
+          }
+        },
+        "code-js-ts": {
+          "train": {
+            "raw": 487752,
+            "dropped_by_clean": 26552,
+            "cleaned": 461200,
+            "removed_by_dedup": 116,
+            "dropped_by_f2": 221,
+            "final": 460863
+          },
+          "heldout": {
+            "raw": 4936,
+            "dropped_by_clean": 287,
+            "cleaned": 4649,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 4,
+            "final": 4645
+          }
+        },
+        "code-python": {
+          "train": {
+            "raw": 299772,
+            "dropped_by_clean": 8573,
+            "cleaned": 291199,
+            "removed_by_dedup": 66,
+            "dropped_by_f2": 886,
+            "final": 290247
+          },
+          "heldout": {
+            "raw": 2872,
+            "dropped_by_clean": 69,
+            "cleaned": 2803,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 11,
+            "final": 2792
+          }
+        },
+        "code-rust": {
+          "train": {
+            "raw": 240504,
+            "dropped_by_clean": 8221,
+            "cleaned": 232283,
+            "removed_by_dedup": 332,
+            "dropped_by_f2": 98,
+            "final": 231853
+          },
+          "heldout": {
+            "raw": 2448,
+            "dropped_by_clean": 65,
+            "cleaned": 2383,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 2,
+            "final": 2381
+          }
+        },
+        "en-fineweb-edu": {
+          "train": {
+            "raw": 287732,
+            "dropped_by_clean": 2201,
+            "cleaned": 285531,
+            "removed_by_dedup": 228,
+            "dropped_by_f2": 358,
+            "final": 284945
+          },
+          "heldout": {
+            "raw": 2928,
+            "dropped_by_clean": 29,
+            "cleaned": 2899,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 2,
+            "final": 2897
+          }
+        },
+        "ind-bn-fw2": {
+          "train": {
+            "raw": 44820,
+            "dropped_by_clean": 1292,
+            "cleaned": 43528,
+            "removed_by_dedup": 10,
+            "dropped_by_f2": 7,
+            "final": 43511
+          },
+          "heldout": {
+            "raw": 448,
+            "dropped_by_clean": 16,
+            "cleaned": 432,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 432
+          }
+        },
+        "ind-bn-sangraha-v": {
+          "train": {
+            "raw": 41312,
+            "dropped_by_clean": 823,
+            "cleaned": 40489,
+            "removed_by_dedup": 21,
+            "dropped_by_f2": 1,
+            "final": 40467
+          },
+          "heldout": {
+            "raw": 408,
+            "dropped_by_clean": 11,
+            "cleaned": 397,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 397
+          }
+        },
+        "ind-gu-fw2": {
+          "train": {
+            "raw": 92472,
+            "dropped_by_clean": 1161,
+            "cleaned": 91311,
+            "removed_by_dedup": 9,
+            "dropped_by_f2": 241,
+            "final": 91061
+          },
+          "heldout": {
+            "raw": 956,
+            "dropped_by_clean": 3,
+            "cleaned": 953,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 953
+          }
+        },
+        "ind-hi-fw2": {
+          "train": {
+            "raw": 57044,
+            "dropped_by_clean": 2042,
+            "cleaned": 55002,
+            "removed_by_dedup": 4,
+            "dropped_by_f2": 136,
+            "final": 54862
+          },
+          "heldout": {
+            "raw": 528,
+            "dropped_by_clean": 8,
+            "cleaned": 520,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 520
+          }
+        },
+        "ind-hi-indiccorp": {
+          "train": {
+            "raw": 443344,
+            "dropped_by_clean": 4577,
+            "cleaned": 438767,
+            "removed_by_dedup": 285,
+            "dropped_by_f2": 7,
+            "final": 438475
+          },
+          "heldout": {
+            "raw": 4376,
+            "dropped_by_clean": 35,
+            "cleaned": 4341,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 4341
+          }
+        },
+        "ind-hi-sangraha-s": {
+          "train": {
+            "raw": 33120,
+            "dropped_by_clean": 2762,
+            "cleaned": 30358,
+            "removed_by_dedup": 8,
+            "dropped_by_f2": 1,
+            "final": 30349
+          },
+          "heldout": {
+            "raw": 352,
+            "dropped_by_clean": 29,
+            "cleaned": 323,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 323
+          }
+        },
+        "ind-hi-sangraha-v": {
+          "train": {
+            "raw": 58836,
+            "dropped_by_clean": 806,
+            "cleaned": 58030,
+            "removed_by_dedup": 1061,
+            "dropped_by_f2": 6,
+            "final": 56963
+          },
+          "heldout": {
+            "raw": 488,
+            "dropped_by_clean": 13,
+            "cleaned": 475,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 475
+          }
+        },
+        "ind-kn-fw2": {
+          "train": {
+            "raw": 31336,
+            "dropped_by_clean": 376,
+            "cleaned": 30960,
+            "removed_by_dedup": 27,
+            "dropped_by_f2": 96,
+            "final": 30837
+          },
+          "heldout": {
+            "raw": 328,
+            "dropped_by_clean": 3,
+            "cleaned": 325,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 325
+          }
+        },
+        "ind-kn-sangraha-s": {
+          "train": {
+            "raw": 20764,
+            "dropped_by_clean": 19,
+            "cleaned": 20745,
+            "removed_by_dedup": 14,
+            "dropped_by_f2": 0,
+            "final": 20731
+          },
+          "heldout": {
+            "raw": 212,
+            "dropped_by_clean": 0,
+            "cleaned": 212,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 212
+          }
+        },
+        "ind-kn-sangraha-v": {
+          "train": {
+            "raw": 34204,
+            "dropped_by_clean": 785,
+            "cleaned": 33419,
+            "removed_by_dedup": 44,
+            "dropped_by_f2": 2,
+            "final": 33373
+          },
+          "heldout": {
+            "raw": 356,
+            "dropped_by_clean": 6,
+            "cleaned": 350,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 350
+          }
+        },
+        "ind-ml-fw2": {
+          "train": {
+            "raw": 75904,
+            "dropped_by_clean": 0,
+            "cleaned": 75904,
+            "removed_by_dedup": 2,
+            "dropped_by_f2": 806,
+            "final": 75096
+          },
+          "heldout": {
+            "raw": 740,
+            "dropped_by_clean": 0,
+            "cleaned": 740,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 740
+          }
+        },
+        "ind-mr-fw2": {
+          "train": {
+            "raw": 45840,
+            "dropped_by_clean": 494,
+            "cleaned": 45346,
+            "removed_by_dedup": 30,
+            "dropped_by_f2": 190,
+            "final": 45126
+          },
+          "heldout": {
+            "raw": 380,
+            "dropped_by_clean": 0,
+            "cleaned": 380,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 1,
+            "final": 379
+          }
+        },
+        "ind-mr-sangraha-v": {
+          "train": {
+            "raw": 48688,
+            "dropped_by_clean": 13,
+            "cleaned": 48675,
+            "removed_by_dedup": 57,
+            "dropped_by_f2": 0,
+            "final": 48618
+          },
+          "heldout": {
+            "raw": 508,
+            "dropped_by_clean": 0,
+            "cleaned": 508,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 508
+          }
+        },
+        "ind-or-fw2": {
+          "train": {
+            "raw": 134736,
+            "dropped_by_clean": 0,
+            "cleaned": 134736,
+            "removed_by_dedup": 7,
+            "dropped_by_f2": 8,
+            "final": 134721
+          },
+          "heldout": {
+            "raw": 1312,
+            "dropped_by_clean": 0,
+            "cleaned": 1312,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 1312
+          }
+        },
+        "ind-sa-fw2": {
+          "train": {
+            "raw": 21453,
+            "dropped_by_clean": 645,
+            "cleaned": 20808,
+            "removed_by_dedup": 101,
+            "dropped_by_f2": 0,
+            "final": 20707
+          },
+          "heldout": {
+            "raw": 233,
+            "dropped_by_clean": 9,
+            "cleaned": 224,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 224
+          }
+        },
+        "ind-ta-fw2": {
+          "train": {
+            "raw": 27064,
+            "dropped_by_clean": 0,
+            "cleaned": 27064,
+            "removed_by_dedup": 7,
+            "dropped_by_f2": 41,
+            "final": 27016
+          },
+          "heldout": {
+            "raw": 232,
+            "dropped_by_clean": 0,
+            "cleaned": 232,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 232
+          }
+        },
+        "ind-ta-sangraha-s": {
+          "train": {
+            "raw": 17344,
+            "dropped_by_clean": 0,
+            "cleaned": 17344,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 17344
+          },
+          "heldout": {
+            "raw": 144,
+            "dropped_by_clean": 0,
+            "cleaned": 144,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 144
+          }
+        },
+        "ind-ta-sangraha-v": {
+          "train": {
+            "raw": 27184,
+            "dropped_by_clean": 0,
+            "cleaned": 27184,
+            "removed_by_dedup": 10,
+            "dropped_by_f2": 3,
+            "final": 27171
+          },
+          "heldout": {
+            "raw": 260,
+            "dropped_by_clean": 0,
+            "cleaned": 260,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 260
+          }
+        },
+        "ind-te-fw2": {
+          "train": {
+            "raw": 23988,
+            "dropped_by_clean": 1152,
+            "cleaned": 22836,
+            "removed_by_dedup": 7,
+            "dropped_by_f2": 278,
+            "final": 22551
+          },
+          "heldout": {
+            "raw": 236,
+            "dropped_by_clean": 6,
+            "cleaned": 230,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 230
+          }
+        },
+        "ind-te-sangraha-s": {
+          "train": {
+            "raw": 19128,
+            "dropped_by_clean": 1653,
+            "cleaned": 17475,
+            "removed_by_dedup": 2,
+            "dropped_by_f2": 0,
+            "final": 17473
+          },
+          "heldout": {
+            "raw": 188,
+            "dropped_by_clean": 16,
+            "cleaned": 172,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 172
+          }
+        },
+        "ind-te-sangraha-v": {
+          "train": {
+            "raw": 34436,
+            "dropped_by_clean": 52,
+            "cleaned": 34384,
+            "removed_by_dedup": 16,
+            "dropped_by_f2": 9,
+            "final": 34359
+          },
+          "heldout": {
+            "raw": 332,
+            "dropped_by_clean": 0,
+            "cleaned": 332,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 332
+          }
+        },
+        "math-megamath": {
+          "train": {
+            "raw": 70588,
+            "dropped_by_clean": 8461,
+            "cleaned": 62127,
+            "removed_by_dedup": 388,
+            "dropped_by_f2": 98,
+            "final": 61641
+          },
+          "heldout": {
+            "raw": 676,
+            "dropped_by_clean": 103,
+            "cleaned": 573,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 0,
+            "final": 573
+          }
+        },
+        "sci-finepdfs": {
+          "train": {
+            "raw": 24044,
+            "dropped_by_clean": 755,
+            "cleaned": 23289,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 47,
+            "final": 23242
+          },
+          "heldout": {
+            "raw": 252,
+            "dropped_by_clean": 17,
+            "cleaned": 235,
+            "removed_by_dedup": 0,
+            "dropped_by_f2": 1,
+            "final": 234
+          }
+        }
+      },
+      "digest": "c5d94311d2e9b849ed2df832d080f92d5db907f6d4052e95559a5c913aa76f3e",
+      "files": 68,
+      "checks": [
+        {
+          "check": "ledger holds every cleaned row",
+          "ok": true,
+          "detail": "ledger 4102241, cleaned rows 4102241"
+        },
+        {
+          "check": "ledger removed_by_dedup = apply's removed",
+          "ok": true,
+          "detail": "ledger 28879, apply 28879"
+        },
+        {
+          "check": "ledger dropped_by_f2 = F2's",
+          "ok": true,
+          "detail": "ledger 5177, F2 5177"
+        },
+        {
+          "check": "ledger f2_error = F2's errors",
+          "ok": true,
+          "detail": "ledger 0, F2 0"
+        },
+        {
+          "check": "ledger kept = F2's kept",
+          "ok": true,
+          "detail": "ledger 4068185, F2 4068185"
+        },
+        {
+          "check": "ledger used F2's fingerprint set",
+          "ok": true,
+          "detail": "2826a3b88321\u2026 vs 2826a3b88321\u2026"
+        },
+        {
+          "check": "ledger per pack = apply per pack",
+          "ok": true,
+          "detail": "0 pack/split(s) differ in cleaned rows or removed, e.g. "
+        },
+        {
+          "check": "every per-pack row adds up",
+          "ok": true,
+          "detail": "0 pack/split(s) where raw - clean != cleaned or cleaned - dedup - f2 - errors != final, e.g. "
+        },
+        {
+          "check": "per-pack table adds up to the stages' counts",
+          "ok": true,
+          "detail": "table {'cleaned': 4102241, 'removed_by_dedup': 28879, 'dropped_by_f2': 5177, 'final': 4068185}, stages {'cleaned': 4102241, 'removed_by_dedup': 28879, 'dropped_by_f2': 5177, 'final': 4068185}"
+        },
+        {
+          "check": "ledger's survivors dropped by F2 = survivor loss's",
+          "ok": true,
+          "detail": "ledger 42, survivor_loss_summary.json 42"
+        },
+        {
+          "check": "ledger's survivors dropped by F2 per pack = survivor loss's",
+          "ok": true,
+          "detail": "0 pack(s) differ, e.g. "
+        }
+      ],
+      "seconds": 298.4
+    },
+    {
+      "stage": "shards",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/shards/run_shards.py",
+        "--input",
+        "<run>/final",
+        "--manifest",
+        "<run>/pipeline_manifest.json",
+        "--out",
+        "<out>",
+        "--split",
+        "all",
+        "--validation-fraction",
+        1.0,
+        "--validation-seed",
+        20261101,
+        "--no-verify"
+      ],
+      "code_sha256": "13ab22447a597b18acfb9f5b4ea2c2201bf87519b3a390dde368b4f750454bd3",
+      "output": "shards",
+      "cleaning_pipeline_sha256": "07b3afa726dcedf979d3384e5bb73ffe489b16d6291b24ca40eed73501b4adcb",
+      "counts": {
+        "written": 66,
+        "empty": 0,
+        "all_left_out": 0,
+        "failed": 0,
+        "skipped": 0,
+        "not_sharded": 0,
+        "truncated": 0,
+        "shards": 103,
+        "parts": 66
+      },
+      "digest": "55ae92d951787ebd540f093869d673825deee91f3df924c3908e1cc69c0b410f",
+      "files": 620,
+      "inventory_sha256": "83e478b3f7a6666d24b5bcc0904fd3a74aee0f8b924637b3f5e2213e7003edc4",
+      "checks": [
+        {
+          "check": "inventory: made from the input manifest the clean job read",
+          "ok": true,
+          "detail": "clean job manifest_sha256 4f280ddcd463\u2026, inventory input_manifest_sha256 4f280ddcd463\u2026"
+        },
+        {
+          "check": "inventory: the ledger accounts for every raw document (mode B)",
+          "ok": true,
+          "detail": "ledger clean_mode 'B'"
+        },
+        {
+          "check": "inventory: the ledger holds exactly the listed parts",
+          "ok": true,
+          "detail": "all 66 listed parts, and no other"
+        },
+        {
+          "check": "inventory: every listed pack is in the ledger, and no other pack has kept documents",
+          "ok": true,
+          "detail": "all 33 listed packs, and no other"
+        },
+        {
+          "check": "inventory: each part's raw file is the listed one (sha256)",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ"
+        },
+        {
+          "check": "inventory: each part's raw rows are the listed ones",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ"
+        },
+        {
+          "check": "shards: no part failed or was skipped",
+          "ok": true,
+          "detail": "{'written': 66, 'empty': 0, 'all_left_out': 0, 'failed': 0, 'skipped': 0, 'not_sharded': 0, 'truncated': 0, 'shards': 103}; first: ; see logs/shards.log"
+        },
+        {
+          "check": "shards: run_shards.py exited 0",
+          "ok": true,
+          "detail": "exit code 0: written  train/ind-te-sangraha-s/part-00000.parquet: 1 shard(s), 17473 docs, 16136495 tokens, 42.4 s, 1652.0 MiB peak | written  train/ind-te-sangraha-v/part-00000.parquet: 1 shard(s), 34349 docs, 21810479 tokens, 58.7 s, 1757.4 MiB peak | written  train/math-megamath/part-00000.parquet: 1 shard(s), 60388 docs, 61984861 tokens, 139.4 s, 2616.5 MiB peak | written  train/sci-finepdfs/part-00000.parquet: 2 shard(s), 23229 docs, 76213735 tokens, 175.5 s, 3734.9 MiB peak | {\"written\": 66, \"empty\": 0, \"all_left_out\": 0, \"failed\": 0, \"skipped\": 0, \"not_sharded\": 0, \"truncated\": 0, \"shards\": 103}"
+        },
+        {
+          "check": "shards: at least one shard written",
+          "ok": true,
+          "detail": "{'written': 66, 'empty': 0, 'all_left_out': 0, 'failed': 0, 'skipped': 0, 'not_sharded': 0, 'truncated': 0, 'shards': 103}"
+        },
+        {
+          "check": "shards: no part was cut short (every row of a written part was read into its shards)",
+          "ok": true,
+          "detail": "0 part(s) cut short, e.g. []: the writer rolls over into more shards, so rows it never read point to a writer fault; reconcile reports them as not_reached"
+        },
+        {
+          "check": "shards: the summary is this run's, made with this run's cleaning_pipeline.json",
+          "ok": true,
+          "detail": "summary run_id first-training-v1, cleaning_pipeline_sha256 07b3afa726dc\u2026"
+        },
+        {
+          "check": "shards: the shard files on disk verify (files, sha256, format, counts, pack table, first and last document)",
+          "ok": true,
+          "detail": "0 problem(s), the first 0: "
+        }
+      ],
+      "seconds": 12798.5
+    },
+    {
+      "stage": "reconcile",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/pipeline/reconcile_shards.py"
+      ],
+      "code_sha256": "9bd574b98302eec182d9ddbacbc9526571ff2ead7b3271f9a0818a102505ee89",
+      "output": "reconcile",
+      "counts": {
+        "kept": 4068185,
+        "in_shards": 4062134,
+        "in_shard": 4062134,
+        "left_out:empty": 16,
+        "left_out:secret": 6005,
+        "left_out:special": 30
+      },
+      "digest": "467e3197d7e99b1aa6872afb4bfa8ad82e5536a5e4d0ba53ba7b1a71e785de3d",
+      "files": 2,
+      "inventory_sha256": "83e478b3f7a6666d24b5bcc0904fd3a74aee0f8b924637b3f5e2213e7003edc4",
+      "checks": [
+        {
+          "check": "reconcile: every document in a shard is a kept document at its ledger position",
+          "ok": true,
+          "detail": "0 shard row(s) at no kept ledger position, 0 with another doc_id"
+        },
+        {
+          "check": "reconcile: no document is in two shards",
+          "ok": true,
+          "detail": "0 position(s) in more than one shard"
+        },
+        {
+          "check": "reconcile: every document the writer left out is a kept document of that part, and none is also in a shard",
+          "ok": true,
+          "detail": "0 left-out doc_id(s) not kept there, 0 both left out and in a shard"
+        },
+        {
+          "check": "reconcile: each shard manifest's doc_count = its docs.parquet rows",
+          "ok": true,
+          "detail": "0 shard(s) differ, e.g. "
+        },
+        {
+          "check": "reconcile: every kept document of a selected pack is in a shard or left out for a stated reason",
+          "ok": true,
+          "detail": "all accounted"
+        },
+        {
+          "check": "reconcile: every selected pack holds kept documents in the ledger",
+          "ok": true,
+          "detail": "all present"
+        },
+        {
+          "check": "inventory: made from the input manifest the clean job read",
+          "ok": true,
+          "detail": "clean job manifest_sha256 4f280ddcd463\u2026, inventory input_manifest_sha256 4f280ddcd463\u2026"
+        },
+        {
+          "check": "inventory: the ledger accounts for every raw document (mode B)",
+          "ok": true,
+          "detail": "ledger clean_mode 'B'"
+        },
+        {
+          "check": "inventory: the ledger holds exactly the listed parts",
+          "ok": true,
+          "detail": "all 66 listed parts, and no other"
+        },
+        {
+          "check": "inventory: every listed pack is in the ledger, and no other pack has kept documents",
+          "ok": true,
+          "detail": "all 33 listed packs, and no other"
+        },
+        {
+          "check": "inventory: each part's raw file is the listed one (sha256)",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ"
+        },
+        {
+          "check": "inventory: each part's raw rows are the listed ones",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ"
+        },
+        {
+          "check": "inventory: the shard summary holds exactly the listed parts",
+          "ok": true,
+          "detail": "all 66 listed parts, and no other"
+        },
+        {
+          "check": "inventory: every part ended in a listed status",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ"
+        },
+        {
+          "check": "inventory: every part is of its listed pack",
+          "ok": true,
+          "detail": "0 of 66 part(s) differ"
+        }
+      ],
+      "seconds": 18.4
+    }
+  ],
+  "checks": [
+    {
+      "check": "clean: the job reported no errors",
+      "ok": true,
+      "detail": "job_summary.json: 0 error(s)",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: the job cleaned the parts the run expects, each with a report",
+      "ok": true,
+      "detail": "job_summary.json: completed_parts 66, expected_parts 66, 66 part report(s) for 66 part(s); the run expects 66",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: input rows = output rows + dropped, and the output rows are those on disk",
+      "ok": true,
+      "detail": "job_summary.json input_rows 4208430, output_rows 4102241, dropped 106189; its part reports add up to 4102241; the Parquet footers to 4102241",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: the parts on disk are the parts the job reports, with their rows",
+      "ok": true,
+      "detail": "0 reported but not on disk (e.g. []), 0 on disk but not reported (e.g. []), 0 with other rows (e.g. [])",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: each part's sha256 is the one the job recorded",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ from job_summary.json, e.g. []",
+      "stage": "clean"
+    },
+    {
+      "check": "overlap finished",
+      "ok": true,
+      "detail": "status 'complete'",
+      "stage": "overlap"
+    },
+    {
+      "check": "overlap read every cleaned row",
+      "ok": true,
+      "detail": "overlap documents_all 4102241, cleaned rows 4102241",
+      "stage": "overlap"
+    },
+    {
+      "check": "overlap read these cleaned parts",
+      "ok": true,
+      "detail": "0 part(s) differ in name or row count, e.g. ",
+      "stage": "overlap"
+    },
+    {
+      "check": "overlap read these cleaned bytes",
+      "ok": true,
+      "detail": "0 part(s) differ or have no input sha256, e.g. []",
+      "stage": "overlap"
+    },
+    {
+      "check": "overlap_matches.csv matches overlap's summary",
+      "ok": true,
+      "detail": "5f826531bcac\u2026 vs 5f826531bcac\u2026",
+      "stage": "overlap"
+    },
+    {
+      "check": "overlap_docs.parquet matches overlap's summary",
+      "ok": true,
+      "detail": "2483869436a6\u2026 vs 2483869436a6\u2026",
+      "stage": "overlap"
+    },
+    {
+      "check": "H3 finished",
+      "ok": true,
+      "detail": "status 'complete'",
+      "stage": "h3"
+    },
+    {
+      "check": "H3 matches match its summary",
+      "ok": true,
+      "detail": "summary 336004b0d064\u2026, file 336004b0d064\u2026",
+      "stage": "h3"
+    },
+    {
+      "check": "H3 match count matches its summary",
+      "ok": true,
+      "detail": "summary 5, file 5",
+      "stage": "h3"
+    },
+    {
+      "check": "H3 read this run's cleaned folder",
+      "ok": true,
+      "detail": "H3 inputs 'out/pipeline/first-training-v1-clean/clean'",
+      "stage": "h3"
+    },
+    {
+      "check": "dedup finished",
+      "ok": true,
+      "detail": "status 'complete'",
+      "stage": "dedup"
+    },
+    {
+      "check": "dedup used this overlap run",
+      "ok": true,
+      "detail": "dedup checked [('overlap_docs.parquet', '2483869436a6'), ('overlap_matches.csv', '5f826531bcac')], the adopted overlap has [('overlap_docs.parquet', '2483869436a6'), ('overlap_matches.csv', '5f826531bcac')]",
+      "stage": "dedup"
+    },
+    {
+      "check": "dedup saw overlap's documents",
+      "ok": true,
+      "detail": "dedup documents_all 4102241, overlap 4102241",
+      "stage": "dedup"
+    },
+    {
+      "check": "dedup used this run's H3 matches",
+      "ok": true,
+      "detail": "H3 summary {'matches': 5, 'matches_sha256': '336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485', 'verified': 10000, 'not_verified_over_max_verify': 25884}, dedup H3 {'matches': {'path': 'out/pipeline/first-training-v1/h3/h3_matches.csv', 'sha256': '336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485', 'pairs': 5}, 'remove': {'hi-en': True}, 'parallel_packs': [], 'outcomes': {'removed': 0, 'would_remove': 0, 'already_removed': 0, 'reported_indirect': 0, 'reported_train_train': 5, 'reported_heldout_heldout': 0, 'same_group': 0, 'parallel_pack': 0}, 'removed': 0, 'train_docs_targeted': 0, 'groups_survivor_removed': 0}",
+      "stage": "dedup"
+    },
+    {
+      "check": "dedup removed H3 matches only as stages.h3.remove says",
+      "ok": true,
+      "detail": "stages.h3.remove {\"hi-en\": true}, dedup recorded {\"hi-en\": true}",
+      "stage": "dedup"
+    },
+    {
+      "check": "dedup summary matches its remove list",
+      "ok": true,
+      "detail": "summary removed 28879, remove_list.csv rows 28879",
+      "stage": "dedup"
+    },
+    {
+      "check": "dedup removed no held-out doc",
+      "ok": true,
+      "detail": "heldout_removed 0 (rule 0)",
+      "stage": "dedup"
+    },
+    {
+      "check": "apply read every cleaned row",
+      "ok": true,
+      "detail": "apply rows 4102241, cleaned rows 4102241",
+      "stage": "apply"
+    },
+    {
+      "check": "apply removed the remove list",
+      "ok": true,
+      "detail": "apply removed 28879, remove list 28879",
+      "stage": "apply"
+    },
+    {
+      "check": "F2 reported no errors on train",
+      "ok": true,
+      "detail": "0 docs raised during the check, exit code 0; see f2_train.log",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 reported no errors on heldout",
+      "ok": true,
+      "detail": "0 docs raised during the check, exit code 0; see f2_heldout.log",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 read every deduplicated row of train",
+      "ok": true,
+      "detail": "F2 rows 4032298, apply kept 4032298",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 read what apply wrote in train",
+      "ok": true,
+      "detail": "0 part(s) without a matching F2 report, e.g. ",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 read every deduplicated row of heldout",
+      "ok": true,
+      "detail": "F2 rows 41064, apply kept 41064",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 read what apply wrote in heldout",
+      "ok": true,
+      "detail": "0 part(s) without a matching F2 report, e.g. ",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 used one fingerprint set",
+      "ok": true,
+      "detail": "set_sha256 values ['2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a']",
+      "stage": "f2"
+    },
+    {
+      "check": "F2 counts add up",
+      "ok": true,
+      "detail": "{'rows': 4073362, 'kept': 4068185, 'dropped_by_f2': 5177, 'errors': 0}",
+      "stage": "f2"
+    },
+    {
+      "check": "dedup's summary counts its groups",
+      "ok": true,
+      "detail": "dedup_summary.json gives {'clusters': 18857, 'groups_without_survivor': 0, 'groups_with_several_survivors': 58}",
+      "stage": "survivor_loss"
+    },
+    {
+      "check": "survivor loss saw every dedup group",
+      "ok": true,
+      "detail": "dedup_groups.csv 18857 group(s), dedup_summary.json clusters 18857",
+      "stage": "survivor_loss"
+    },
+    {
+      "check": "survivor loss's groups without a survivor = dedup's",
+      "ok": true,
+      "detail": "dedup_groups.csv 0, dedup_summary.json 0",
+      "stage": "survivor_loss"
+    },
+    {
+      "check": "survivor loss's groups with several survivors = dedup's",
+      "ok": true,
+      "detail": "dedup_groups.csv 58, dedup_summary.json 58",
+      "stage": "survivor_loss"
+    },
+    {
+      "check": "ledger holds every cleaned row",
+      "ok": true,
+      "detail": "ledger 4102241, cleaned rows 4102241",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger removed_by_dedup = apply's removed",
+      "ok": true,
+      "detail": "ledger 28879, apply 28879",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger dropped_by_f2 = F2's",
+      "ok": true,
+      "detail": "ledger 5177, F2 5177",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger f2_error = F2's errors",
+      "ok": true,
+      "detail": "ledger 0, F2 0",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger kept = F2's kept",
+      "ok": true,
+      "detail": "ledger 4068185, F2 4068185",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger used F2's fingerprint set",
+      "ok": true,
+      "detail": "2826a3b88321\u2026 vs 2826a3b88321\u2026",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger per pack = apply per pack",
+      "ok": true,
+      "detail": "0 pack/split(s) differ in cleaned rows or removed, e.g. ",
+      "stage": "ledger"
+    },
+    {
+      "check": "every per-pack row adds up",
+      "ok": true,
+      "detail": "0 pack/split(s) where raw - clean != cleaned or cleaned - dedup - f2 - errors != final, e.g. ",
+      "stage": "ledger"
+    },
+    {
+      "check": "per-pack table adds up to the stages' counts",
+      "ok": true,
+      "detail": "table {'cleaned': 4102241, 'removed_by_dedup': 28879, 'dropped_by_f2': 5177, 'final': 4068185}, stages {'cleaned': 4102241, 'removed_by_dedup': 28879, 'dropped_by_f2': 5177, 'final': 4068185}",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger's survivors dropped by F2 = survivor loss's",
+      "ok": true,
+      "detail": "ledger 42, survivor_loss_summary.json 42",
+      "stage": "ledger"
+    },
+    {
+      "check": "ledger's survivors dropped by F2 per pack = survivor loss's",
+      "ok": true,
+      "detail": "0 pack(s) differ, e.g. ",
+      "stage": "ledger"
+    },
+    {
+      "check": "inventory: made from the input manifest the clean job read",
+      "ok": true,
+      "detail": "clean job manifest_sha256 4f280ddcd463\u2026, inventory input_manifest_sha256 4f280ddcd463\u2026",
+      "stage": "shards"
+    },
+    {
+      "check": "inventory: the ledger accounts for every raw document (mode B)",
+      "ok": true,
+      "detail": "ledger clean_mode 'B'",
+      "stage": "shards"
+    },
+    {
+      "check": "inventory: the ledger holds exactly the listed parts",
+      "ok": true,
+      "detail": "all 66 listed parts, and no other",
+      "stage": "shards"
+    },
+    {
+      "check": "inventory: every listed pack is in the ledger, and no other pack has kept documents",
+      "ok": true,
+      "detail": "all 33 listed packs, and no other",
+      "stage": "shards"
+    },
+    {
+      "check": "inventory: each part's raw file is the listed one (sha256)",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ",
+      "stage": "shards"
+    },
+    {
+      "check": "inventory: each part's raw rows are the listed ones",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ",
+      "stage": "shards"
+    },
+    {
+      "check": "shards: no part failed or was skipped",
+      "ok": true,
+      "detail": "{'written': 66, 'empty': 0, 'all_left_out': 0, 'failed': 0, 'skipped': 0, 'not_sharded': 0, 'truncated': 0, 'shards': 103}; first: ; see logs/shards.log",
+      "stage": "shards"
+    },
+    {
+      "check": "shards: run_shards.py exited 0",
+      "ok": true,
+      "detail": "exit code 0: written  train/ind-te-sangraha-s/part-00000.parquet: 1 shard(s), 17473 docs, 16136495 tokens, 42.4 s, 1652.0 MiB peak | written  train/ind-te-sangraha-v/part-00000.parquet: 1 shard(s), 34349 docs, 21810479 tokens, 58.7 s, 1757.4 MiB peak | written  train/math-megamath/part-00000.parquet: 1 shard(s), 60388 docs, 61984861 tokens, 139.4 s, 2616.5 MiB peak | written  train/sci-finepdfs/part-00000.parquet: 2 shard(s), 23229 docs, 76213735 tokens, 175.5 s, 3734.9 MiB peak | {\"written\": 66, \"empty\": 0, \"all_left_out\": 0, \"failed\": 0, \"skipped\": 0, \"not_sharded\": 0, \"truncated\": 0, \"shards\": 103}",
+      "stage": "shards"
+    },
+    {
+      "check": "shards: at least one shard written",
+      "ok": true,
+      "detail": "{'written': 66, 'empty': 0, 'all_left_out': 0, 'failed': 0, 'skipped': 0, 'not_sharded': 0, 'truncated': 0, 'shards': 103}",
+      "stage": "shards"
+    },
+    {
+      "check": "shards: no part was cut short (every row of a written part was read into its shards)",
+      "ok": true,
+      "detail": "0 part(s) cut short, e.g. []: the writer rolls over into more shards, so rows it never read point to a writer fault; reconcile reports them as not_reached",
+      "stage": "shards"
+    },
+    {
+      "check": "shards: the summary is this run's, made with this run's cleaning_pipeline.json",
+      "ok": true,
+      "detail": "summary run_id first-training-v1, cleaning_pipeline_sha256 07b3afa726dc\u2026",
+      "stage": "shards"
+    },
+    {
+      "check": "shards: the shard files on disk verify (files, sha256, format, counts, pack table, first and last document)",
+      "ok": true,
+      "detail": "0 problem(s), the first 0: ",
+      "stage": "shards"
+    },
+    {
+      "check": "reconcile: every document in a shard is a kept document at its ledger position",
+      "ok": true,
+      "detail": "0 shard row(s) at no kept ledger position, 0 with another doc_id",
+      "stage": "reconcile"
+    },
+    {
+      "check": "reconcile: no document is in two shards",
+      "ok": true,
+      "detail": "0 position(s) in more than one shard",
+      "stage": "reconcile"
+    },
+    {
+      "check": "reconcile: every document the writer left out is a kept document of that part, and none is also in a shard",
+      "ok": true,
+      "detail": "0 left-out doc_id(s) not kept there, 0 both left out and in a shard",
+      "stage": "reconcile"
+    },
+    {
+      "check": "reconcile: each shard manifest's doc_count = its docs.parquet rows",
+      "ok": true,
+      "detail": "0 shard(s) differ, e.g. ",
+      "stage": "reconcile"
+    },
+    {
+      "check": "reconcile: every kept document of a selected pack is in a shard or left out for a stated reason",
+      "ok": true,
+      "detail": "all accounted",
+      "stage": "reconcile"
+    },
+    {
+      "check": "reconcile: every selected pack holds kept documents in the ledger",
+      "ok": true,
+      "detail": "all present",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: made from the input manifest the clean job read",
+      "ok": true,
+      "detail": "clean job manifest_sha256 4f280ddcd463\u2026, inventory input_manifest_sha256 4f280ddcd463\u2026",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: the ledger accounts for every raw document (mode B)",
+      "ok": true,
+      "detail": "ledger clean_mode 'B'",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: the ledger holds exactly the listed parts",
+      "ok": true,
+      "detail": "all 66 listed parts, and no other",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: every listed pack is in the ledger, and no other pack has kept documents",
+      "ok": true,
+      "detail": "all 33 listed packs, and no other",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: each part's raw file is the listed one (sha256)",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: each part's raw rows are the listed ones",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: the shard summary holds exactly the listed parts",
+      "ok": true,
+      "detail": "all 66 listed parts, and no other",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: every part ended in a listed status",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ",
+      "stage": "reconcile"
+    },
+    {
+      "check": "inventory: every part is of its listed pack",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ",
+      "stage": "reconcile"
+    }
+  ],
+  "totals": {
+    "raw": 4208430,
+    "dropped_by_clean": 106189,
+    "cleaned": 4102241,
+    "removed_by_dedup": 28879,
+    "dropped_by_f2": 5177,
+    "final": 4068185,
+    "shards_written": 66
+  },
+  "intermediates": {
+    "mode": "keep"
+  },
+  "by_pack": {
+    "cadj-commits": {
+      "train": {
+        "raw": 299012,
+        "dropped_by_clean": 0,
+        "cleaned": 299012,
+        "removed_by_dedup": 23754,
+        "dropped_by_f2": 636,
+        "final": 274622
+      },
+      "heldout": {
+        "raw": 3304,
+        "dropped_by_clean": 0,
+        "cleaned": 3304,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "final": 3302
+      }
+    },
+    "cadj-notebooks": {
+      "train": {
+        "raw": 62252,
+        "dropped_by_clean": 0,
+        "cleaned": 62252,
+        "removed_by_dedup": 273,
+        "dropped_by_f2": 196,
+        "final": 61783
+      },
+      "heldout": {
+        "raw": 676,
+        "dropped_by_clean": 0,
+        "cleaned": 676,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "final": 674
+      }
+    },
+    "cadj-stackexchange": {
+      "train": {
+        "raw": 165584,
+        "dropped_by_clean": 0,
+        "cleaned": 165584,
+        "removed_by_dedup": 1704,
+        "dropped_by_f2": 34,
+        "final": 163846
+      },
+      "heldout": {
+        "raw": 1636,
+        "dropped_by_clean": 0,
+        "cleaned": 1636,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 1636
+      }
+    },
+    "code-cpp": {
+      "train": {
+        "raw": 222180,
+        "dropped_by_clean": 3786,
+        "cleaned": 218394,
+        "removed_by_dedup": 77,
+        "dropped_by_f2": 310,
+        "final": 218007
+      },
+      "heldout": {
+        "raw": 2452,
+        "dropped_by_clean": 35,
+        "cleaned": 2417,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 6,
+        "final": 2411
+      }
+    },
+    "code-go": {
+      "train": {
+        "raw": 333068,
+        "dropped_by_clean": 25895,
+        "cleaned": 307173,
+        "removed_by_dedup": 140,
+        "dropped_by_f2": 362,
+        "final": 306671
+      },
+      "heldout": {
+        "raw": 3488,
+        "dropped_by_clean": 238,
+        "cleaned": 3250,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 4,
+        "final": 3246
+      }
+    },
+    "code-java": {
+      "train": {
+        "raw": 340852,
+        "dropped_by_clean": 2084,
+        "cleaned": 338768,
+        "removed_by_dedup": 79,
+        "dropped_by_f2": 63,
+        "final": 338626
+      },
+      "heldout": {
+        "raw": 3388,
+        "dropped_by_clean": 11,
+        "cleaned": 3377,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 1,
+        "final": 3376
+      }
+    },
+    "code-js-ts": {
+      "train": {
+        "raw": 487752,
+        "dropped_by_clean": 26552,
+        "cleaned": 461200,
+        "removed_by_dedup": 116,
+        "dropped_by_f2": 221,
+        "final": 460863
+      },
+      "heldout": {
+        "raw": 4936,
+        "dropped_by_clean": 287,
+        "cleaned": 4649,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 4,
+        "final": 4645
+      }
+    },
+    "code-python": {
+      "train": {
+        "raw": 299772,
+        "dropped_by_clean": 8573,
+        "cleaned": 291199,
+        "removed_by_dedup": 66,
+        "dropped_by_f2": 886,
+        "final": 290247
+      },
+      "heldout": {
+        "raw": 2872,
+        "dropped_by_clean": 69,
+        "cleaned": 2803,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 11,
+        "final": 2792
+      }
+    },
+    "code-rust": {
+      "train": {
+        "raw": 240504,
+        "dropped_by_clean": 8221,
+        "cleaned": 232283,
+        "removed_by_dedup": 332,
+        "dropped_by_f2": 98,
+        "final": 231853
+      },
+      "heldout": {
+        "raw": 2448,
+        "dropped_by_clean": 65,
+        "cleaned": 2383,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "final": 2381
+      }
+    },
+    "en-fineweb-edu": {
+      "train": {
+        "raw": 287732,
+        "dropped_by_clean": 2201,
+        "cleaned": 285531,
+        "removed_by_dedup": 228,
+        "dropped_by_f2": 358,
+        "final": 284945
+      },
+      "heldout": {
+        "raw": 2928,
+        "dropped_by_clean": 29,
+        "cleaned": 2899,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 2,
+        "final": 2897
+      }
+    },
+    "ind-bn-fw2": {
+      "train": {
+        "raw": 44820,
+        "dropped_by_clean": 1292,
+        "cleaned": 43528,
+        "removed_by_dedup": 10,
+        "dropped_by_f2": 7,
+        "final": 43511
+      },
+      "heldout": {
+        "raw": 448,
+        "dropped_by_clean": 16,
+        "cleaned": 432,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 432
+      }
+    },
+    "ind-bn-sangraha-v": {
+      "train": {
+        "raw": 41312,
+        "dropped_by_clean": 823,
+        "cleaned": 40489,
+        "removed_by_dedup": 21,
+        "dropped_by_f2": 1,
+        "final": 40467
+      },
+      "heldout": {
+        "raw": 408,
+        "dropped_by_clean": 11,
+        "cleaned": 397,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 397
+      }
+    },
+    "ind-gu-fw2": {
+      "train": {
+        "raw": 92472,
+        "dropped_by_clean": 1161,
+        "cleaned": 91311,
+        "removed_by_dedup": 9,
+        "dropped_by_f2": 241,
+        "final": 91061
+      },
+      "heldout": {
+        "raw": 956,
+        "dropped_by_clean": 3,
+        "cleaned": 953,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 953
+      }
+    },
+    "ind-hi-fw2": {
+      "train": {
+        "raw": 57044,
+        "dropped_by_clean": 2042,
+        "cleaned": 55002,
+        "removed_by_dedup": 4,
+        "dropped_by_f2": 136,
+        "final": 54862
+      },
+      "heldout": {
+        "raw": 528,
+        "dropped_by_clean": 8,
+        "cleaned": 520,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 520
+      }
+    },
+    "ind-hi-indiccorp": {
+      "train": {
+        "raw": 443344,
+        "dropped_by_clean": 4577,
+        "cleaned": 438767,
+        "removed_by_dedup": 285,
+        "dropped_by_f2": 7,
+        "final": 438475
+      },
+      "heldout": {
+        "raw": 4376,
+        "dropped_by_clean": 35,
+        "cleaned": 4341,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 4341
+      }
+    },
+    "ind-hi-sangraha-s": {
+      "train": {
+        "raw": 33120,
+        "dropped_by_clean": 2762,
+        "cleaned": 30358,
+        "removed_by_dedup": 8,
+        "dropped_by_f2": 1,
+        "final": 30349
+      },
+      "heldout": {
+        "raw": 352,
+        "dropped_by_clean": 29,
+        "cleaned": 323,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 323
+      }
+    },
+    "ind-hi-sangraha-v": {
+      "train": {
+        "raw": 58836,
+        "dropped_by_clean": 806,
+        "cleaned": 58030,
+        "removed_by_dedup": 1061,
+        "dropped_by_f2": 6,
+        "final": 56963
+      },
+      "heldout": {
+        "raw": 488,
+        "dropped_by_clean": 13,
+        "cleaned": 475,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 475
+      }
+    },
+    "ind-kn-fw2": {
+      "train": {
+        "raw": 31336,
+        "dropped_by_clean": 376,
+        "cleaned": 30960,
+        "removed_by_dedup": 27,
+        "dropped_by_f2": 96,
+        "final": 30837
+      },
+      "heldout": {
+        "raw": 328,
+        "dropped_by_clean": 3,
+        "cleaned": 325,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 325
+      }
+    },
+    "ind-kn-sangraha-s": {
+      "train": {
+        "raw": 20764,
+        "dropped_by_clean": 19,
+        "cleaned": 20745,
+        "removed_by_dedup": 14,
+        "dropped_by_f2": 0,
+        "final": 20731
+      },
+      "heldout": {
+        "raw": 212,
+        "dropped_by_clean": 0,
+        "cleaned": 212,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 212
+      }
+    },
+    "ind-kn-sangraha-v": {
+      "train": {
+        "raw": 34204,
+        "dropped_by_clean": 785,
+        "cleaned": 33419,
+        "removed_by_dedup": 44,
+        "dropped_by_f2": 2,
+        "final": 33373
+      },
+      "heldout": {
+        "raw": 356,
+        "dropped_by_clean": 6,
+        "cleaned": 350,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 350
+      }
+    },
+    "ind-ml-fw2": {
+      "train": {
+        "raw": 75904,
+        "dropped_by_clean": 0,
+        "cleaned": 75904,
+        "removed_by_dedup": 2,
+        "dropped_by_f2": 806,
+        "final": 75096
+      },
+      "heldout": {
+        "raw": 740,
+        "dropped_by_clean": 0,
+        "cleaned": 740,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 740
+      }
+    },
+    "ind-mr-fw2": {
+      "train": {
+        "raw": 45840,
+        "dropped_by_clean": 494,
+        "cleaned": 45346,
+        "removed_by_dedup": 30,
+        "dropped_by_f2": 190,
+        "final": 45126
+      },
+      "heldout": {
+        "raw": 380,
+        "dropped_by_clean": 0,
+        "cleaned": 380,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 1,
+        "final": 379
+      }
+    },
+    "ind-mr-sangraha-v": {
+      "train": {
+        "raw": 48688,
+        "dropped_by_clean": 13,
+        "cleaned": 48675,
+        "removed_by_dedup": 57,
+        "dropped_by_f2": 0,
+        "final": 48618
+      },
+      "heldout": {
+        "raw": 508,
+        "dropped_by_clean": 0,
+        "cleaned": 508,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 508
+      }
+    },
+    "ind-or-fw2": {
+      "train": {
+        "raw": 134736,
+        "dropped_by_clean": 0,
+        "cleaned": 134736,
+        "removed_by_dedup": 7,
+        "dropped_by_f2": 8,
+        "final": 134721
+      },
+      "heldout": {
+        "raw": 1312,
+        "dropped_by_clean": 0,
+        "cleaned": 1312,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 1312
+      }
+    },
+    "ind-sa-fw2": {
+      "train": {
+        "raw": 21453,
+        "dropped_by_clean": 645,
+        "cleaned": 20808,
+        "removed_by_dedup": 101,
+        "dropped_by_f2": 0,
+        "final": 20707
+      },
+      "heldout": {
+        "raw": 233,
+        "dropped_by_clean": 9,
+        "cleaned": 224,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 224
+      }
+    },
+    "ind-ta-fw2": {
+      "train": {
+        "raw": 27064,
+        "dropped_by_clean": 0,
+        "cleaned": 27064,
+        "removed_by_dedup": 7,
+        "dropped_by_f2": 41,
+        "final": 27016
+      },
+      "heldout": {
+        "raw": 232,
+        "dropped_by_clean": 0,
+        "cleaned": 232,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 232
+      }
+    },
+    "ind-ta-sangraha-s": {
+      "train": {
+        "raw": 17344,
+        "dropped_by_clean": 0,
+        "cleaned": 17344,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 17344
+      },
+      "heldout": {
+        "raw": 144,
+        "dropped_by_clean": 0,
+        "cleaned": 144,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 144
+      }
+    },
+    "ind-ta-sangraha-v": {
+      "train": {
+        "raw": 27184,
+        "dropped_by_clean": 0,
+        "cleaned": 27184,
+        "removed_by_dedup": 10,
+        "dropped_by_f2": 3,
+        "final": 27171
+      },
+      "heldout": {
+        "raw": 260,
+        "dropped_by_clean": 0,
+        "cleaned": 260,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 260
+      }
+    },
+    "ind-te-fw2": {
+      "train": {
+        "raw": 23988,
+        "dropped_by_clean": 1152,
+        "cleaned": 22836,
+        "removed_by_dedup": 7,
+        "dropped_by_f2": 278,
+        "final": 22551
+      },
+      "heldout": {
+        "raw": 236,
+        "dropped_by_clean": 6,
+        "cleaned": 230,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 230
+      }
+    },
+    "ind-te-sangraha-s": {
+      "train": {
+        "raw": 19128,
+        "dropped_by_clean": 1653,
+        "cleaned": 17475,
+        "removed_by_dedup": 2,
+        "dropped_by_f2": 0,
+        "final": 17473
+      },
+      "heldout": {
+        "raw": 188,
+        "dropped_by_clean": 16,
+        "cleaned": 172,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 172
+      }
+    },
+    "ind-te-sangraha-v": {
+      "train": {
+        "raw": 34436,
+        "dropped_by_clean": 52,
+        "cleaned": 34384,
+        "removed_by_dedup": 16,
+        "dropped_by_f2": 9,
+        "final": 34359
+      },
+      "heldout": {
+        "raw": 332,
+        "dropped_by_clean": 0,
+        "cleaned": 332,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 332
+      }
+    },
+    "math-megamath": {
+      "train": {
+        "raw": 70588,
+        "dropped_by_clean": 8461,
+        "cleaned": 62127,
+        "removed_by_dedup": 388,
+        "dropped_by_f2": 98,
+        "final": 61641
+      },
+      "heldout": {
+        "raw": 676,
+        "dropped_by_clean": 103,
+        "cleaned": 573,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 0,
+        "final": 573
+      }
+    },
+    "sci-finepdfs": {
+      "train": {
+        "raw": 24044,
+        "dropped_by_clean": 755,
+        "cleaned": 23289,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 47,
+        "final": 23242
+      },
+      "heldout": {
+        "raw": 252,
+        "dropped_by_clean": 17,
+        "cleaned": 235,
+        "removed_by_dedup": 0,
+        "dropped_by_f2": 1,
+        "final": 234
+      }
+    }
+  },
+  "inventory": {
+    "file": "out/first-training-inputs/expected_inventory.json",
+    "sha256": "83e478b3f7a6666d24b5bcc0904fd3a74aee0f8b924637b3f5e2213e7003edc4",
+    "input_manifest_sha256": "4f280ddcd4636f51960627ffd06ccec9a84bf43d42bc3da1b166e2cf5c904b2e",
+    "packs": 33,
+    "parts": 66,
+    "expected": {
+      "all_left_out|empty|written": 66
+    },
+    "checked": {
+      "ledger": "83e478b3f7a6666d24b5bcc0904fd3a74aee0f8b924637b3f5e2213e7003edc4",
+      "reconcile": "83e478b3f7a6666d24b5bcc0904fd3a74aee0f8b924637b3f5e2213e7003edc4"
+    },
+    "report": "inventory_check.json"
+  }
+}

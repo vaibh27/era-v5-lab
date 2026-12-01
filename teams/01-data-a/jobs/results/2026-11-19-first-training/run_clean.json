@@ -1,0 +1,51 @@
+{
+  "run_id": "first-training-v1-clean",
+  "out": "out/pipeline",
+  "intermediates": "keep",
+  "stages": {
+    "clean": {
+      "mode": "run",
+      "settings": "teams/01-data-a/pipeline/clean.json",
+      "input": "<job_root>/staged_root",
+      "manifest": "out/first-training-inputs/input_manifest.json",
+      "manifest_sha256": "4f280ddcd4636f51960627ffd06ccec9a84bf43d42bc3da1b166e2cf5c904b2e",
+      "expected_parts": {
+        "train": 33,
+        "heldout": 33
+      }
+    },
+    "overlap": {
+      "mode": "run",
+      "script": "teams/01-data-a/dedup/minhash_overlap.py",
+      "settings": "teams/01-data-a/dedup/minhash_overlap_partial.json"
+    },
+    "h3": {
+      "mode": "run",
+      "settings": "teams/01-data-a/jobs/2026-11-19-first-training/h3.json",
+      "remove": {
+        "hi-en": true
+      }
+    },
+    "dedup": {
+      "mode": "run",
+      "settings": "teams/01-data-a/dedup/dedup.json"
+    },
+    "f2": {
+      "pool": true,
+      "workers": 16
+    },
+    "ledger": {
+      "raw": "<job_root>/staged_root"
+    },
+    "shards": {
+      "tokenizer": "<job_root>/inputs/tokenizer_p1536.json",
+      "dataset_version": "corpus-v1",
+      "split": "all",
+      "validation_fraction": 1.0,
+      "validation_seed": 20261101,
+      "pack_table": "out/first-training-inputs/pack_metadata.json"
+    },
+    "reconcile": {}
+  },
+  "to": "clean"
+}

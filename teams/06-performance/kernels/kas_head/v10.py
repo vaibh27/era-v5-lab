@@ -17,7 +17,8 @@ Forward
   logits       z = w_v byte + unigram_v + hc . u_v; softcap zc = cap tanh(z / cap).
   softmax      |zc| <= cap, so exp(zc - cap) cannot overflow or underflow in fp32 (e^-30 at cap 15): no running
                max, one cross-warp reduction per tile, lse = cap + log(sum). The target logit is computed by torch
-               from the target row's cells (the same fp32 maths). Without a softcap: online (max, sum of exp).
+               from the target row's cells (the same fp32 maths). Without a softcap, or with cap > 40
+               (MAX_SHIFT_CAP: e^(-2 cap) would near fp32's smallest normal): online (max, sum of exp).
   No [N, V] logits and no [V, d] weight ever exist.
 
 Backward (per chunk of chunk_n tokens)
@@ -64,6 +65,12 @@ except ImportError:          # CPU-only environments import the module; the kern
     tl = None
 
 
+# The fixed-shift forward sums exp(zc - cap) with |zc| <= cap, so each term is >= e^(-2 cap). fp32's smallest normal is
+# 1.2e-38 = e^-87.3, so the shift is safe up to cap 43.6; above MAX_SHIFT_CAP the forward uses the online (max, sum of
+# exp) kernel, as without a softcap.
+MAX_SHIFT_CAP = 40.0
+
+
 @dataclass(frozen=True)
 class Config:
     softcap: float | None = 15.0
@@ -99,10 +106,6 @@ class CellCSR:
     cell_item: torch.Tensor    # [8193] int32: item range of each cell
 
 
-_TC: dict = {}
-_CSR: dict = {}
-
-
 def _entries(meta):
     """(row, cell) of every (row, position < L) entry, rows in kernel order."""
     L = meta.lengths.cpu().numpy().astype(np.int64)
@@ -116,9 +119,9 @@ def tile_cells(meta, block_u: int) -> TileCells:
     """Each vocab tile's distinct cells in blocks of block_u, and the row-by-cell incidence as bitmasks."""
     if block_u > 32:
         raise ValueError("block_u must be <= 32 (one int32 mask per row and block)")
-    key = (id(meta), block_u)
-    if key in _TC:
-        return _TC[key]
+    key = ("tile_cells", block_u)                        # cached on the metadata (itself cached on the head)
+    if key in meta.cache:
+        return meta.cache[key]
     BV, BU = meta.block_v, block_u
     V, rows, cell = _entries(meta)
     n_t = -(-V // BV)
@@ -139,15 +142,15 @@ def tile_cells(meta, block_u: int) -> TileCells:
     t = lambda a: torch.as_tensor(np.ascontiguousarray(a), dtype=torch.int32, device=dev)   # noqa: E731
     tc = TileCells(t(ucells.astype(np.int32)), torch.as_tensor(umask.astype(np.uint32).view(np.int32), device=dev),
                    t(blk_off), t(blk_cnt))
-    _TC[key] = tc
+    meta.cache[key] = tc
     return tc
 
 
 def cell_csr(meta, seg: int) -> CellCSR:
     """Rows of each cell in kernel order, split into items of at most `seg` rows."""
-    key = (id(meta), seg)
-    if key in _CSR:
-        return _CSR[key]
+    key = ("cell_csr", seg)
+    if key in meta.cache:
+        return meta.cache[key]
     _, rows, cell = _entries(meta)
     order = np.argsort(cell, kind="stable")                 # stable: rows stay ascending within a cell
     counts = np.bincount(cell, minlength=CELLS)
@@ -158,7 +161,7 @@ def cell_csr(meta, seg: int) -> CellCSR:
     dev = meta.lengths.device
     t = lambda a: torch.as_tensor(np.ascontiguousarray(a), dtype=torch.int32, device=dev)   # noqa: E731
     csr = CellCSR(t(rows[order]), t(item_start), t(item_end), t(np.concatenate([[0], np.cumsum(n_items)])))
-    _CSR[key] = csr
+    meta.cache[key] = csr
     return csr
 
 
@@ -364,7 +367,7 @@ def _forward(ST, hc, u_s, uni_s, beta, y_s, meta, cfg):
     n_vt = triton.cdiv(V, cfg.block_v)
     args = _kargs(cfg, ST.dtype == torch.float32)
     part_s = torch.empty((n_vt, N), dtype=torch.float32, device=ST.device)
-    if cfg.softcap:
+    if cfg.softcap and cfg.softcap <= MAX_SHIFT_CAP:
         _fwd_kernel_cap[(n_vt,)](ST, ST.stride(0), hc, u_s, uni_s, w_s, tc.ucells, tc.umask, tc.blk_off, tc.blk_cnt,
                                  part_s, N, V, num_warps=cfg.warps_fwd, **args)
         lse = float(cfg.softcap) + torch.log(part_s.sum(0))
@@ -412,25 +415,30 @@ def _backward(ctx, grad_out):
             num_warps=cfg.warps_cell)
         torch.mm(G[:, :m].t(), u_s, out=dhc[c0:c1])
     dbeta = segment_dbeta(meta, dw, ctx.beta_shape).to(ctx.beta_dtype)
-    return dS, dhc, du.to(u_s.dtype), duni, dbeta
+    return dS, dhc, du.to(u_s.dtype), duni.to(ctx.uni_dtype), dbeta
 
 
 class _KASCE(torch.autograd.Function):
     """loss = sum over tokens of tok_scale[n] * (lse_n - zc[n, y_n]) (tok_scale = w / count of the token's head)."""
 
     @staticmethod
-    def forward(ctx, ST, hc, u_s, uni_s, beta, y_s, tok_scale, meta, cfg: Config):
+    def forward(ctx, ST, hc, u_s, uni_s, beta, y_s, tok_scale, meta, cfg: Config, report=None):
         ST, hc, u_s, uni_s, w_s, lse, zt = _forward(ST, hc, u_s, uni_s, beta, y_s, meta, cfg)
         tok_scale = torch.where(y_s >= 0, tok_scale.float(), 0.0).contiguous()
-        loss = (tok_scale * torch.where(y_s >= 0, lse - zt, 0.0)).sum()
+        per_token = tok_scale * torch.where(y_s >= 0, lse - zt, 0.0)
+        loss = per_token.sum()
+        if report is not None:                        # (bounds, out): each head's weighted mean CE, as floats
+            bounds, out = report
+            out.extend(float(per_token[a:b].sum()) for a, b in bounds)
         ctx.save_for_backward(ST, hc, u_s, uni_s, w_s, y_s, lse, tok_scale)
         ctx.meta, ctx.cfg, ctx.beta_shape, ctx.beta_dtype = meta, cfg, beta.shape[0], beta.dtype
+        ctx.uni_dtype = uni_s.dtype                   # the head's unigram dtype (the kernel works in fp32)
         return loss
 
     @staticmethod
     @once_differentiable
     def backward(ctx, grad_out):
-        return (*_backward(ctx, grad_out), None, None, None, None)
+        return (*_backward(ctx, grad_out), None, None, None, None, None)
 
 
 # ------------------------------------------------------------------------------ API
@@ -444,11 +452,12 @@ def _fit(cfg):
 
 
 def kas_head_ce_multi(head, pairs, *, softcap: float | None = 15.0, keep=None, ignore_index: int = -100,
-                      cfg: Config | None = None, on_table_build=None):
+                      cfg: Config | None = None, on_table_build=None, head_losses: list | None = None):
     """sum_k w_k * mean softcapped CE of head k, for pairs [(h_k, y_k, w_k), ...] (main head + MTP heads; V4 uses
     one output head for NTP and every MTP depth): ONE cell-table build (Q from W_out and one GEMM over all heads'
     tokens stacked) and one kernel pass. The row dropout `keep` is shared by all heads, as one fold per forward
-    shares it. on_table_build() is called once per table build (the bench counts them)."""
+    shares it. on_table_build() is called once per table build (the bench counts them). If head_losses is a list,
+    each head's w_k * mean CE is appended to it (floats; a host sync: for exactness checks, not timed runs)."""
     if triton is None or pairs[0][0].device.type != "cuda":
         raise RuntimeError("kas_head v10 needs CUDA and Triton")
     cfg = _fit(cfg or Config(softcap=softcap))           # a cfg passed in wins (it carries its own softcap)
@@ -466,7 +475,11 @@ def kas_head_ce_multi(head, pairs, *, softcap: float | None = 15.0, keep=None, i
             valid = y != ignore_index
             ys.append(torch.where(valid, meta.inv[torch.where(valid, y, 0)], -1).to(torch.int32))
             scales.append(valid.float() * (float(w) / valid.sum().clamp_min(1)))
-        return _KASCE.apply(ST, hc, u_s, uni_s, head.beta, torch.cat(ys), torch.cat(scales), meta, cfg)
+        report = None
+        if head_losses is not None:
+            ends = torch.tensor([y.numel() for y in ys]).cumsum(0).tolist()
+            report = (list(zip([0] + ends[:-1], ends)), head_losses)
+        return _KASCE.apply(ST, hc, u_s, uni_s, head.beta, torch.cat(ys), torch.cat(scales), meta, cfg, report)
 
 
 def kas_head_ce(head, h, y, *, softcap: float | None = 15.0, keep=None, ignore_index: int = -100,

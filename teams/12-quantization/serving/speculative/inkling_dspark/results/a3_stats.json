@@ -1,0 +1,108 @@
+{
+ "setup": {
+  "prompts": 20,
+  "max_tokens": 192,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 1,
+  "one_run_per_mode": true,
+  "mode_order": [
+   "alone",
+   "dspark:default",
+   "dspark:7"
+  ]
+ },
+ "modes": [
+  {
+   "mode": "alone",
+   "generated_tokens": 3276,
+   "agg_gen_tps": 17.62485467766629,
+   "per_prompt_tps_min": 14.88840632783772,
+   "per_prompt_tps_max": 19.10227898259648,
+   "wall_s_total": 197.324,
+   "same_text_as_alone": 20,
+   "agg_gen_tps_chat": 17.54539458940241,
+   "agg_gen_tps_reason": 17.72141163878915
+  },
+  {
+   "mode": "dspark:default",
+   "generated_tokens": 3284,
+   "agg_gen_tps": 22.42347648950042,
+   "per_prompt_tps_min": 16.557209928084493,
+   "per_prompt_tps_max": 29.757300871109557,
+   "wall_s_total": 157.656,
+   "same_text_as_alone": 18,
+   "speedup": 1.272264475344288,
+   "speedup_ci95": [
+    1.1842016446290509,
+    1.3750799902647204
+   ],
+   "drafted": 3876,
+   "accepted": 1965,
+   "accept_rate_per_drafted": 0.5069659442724458,
+   "wall_clock_ratio_alone_over_mode": 1.2516111026538794,
+   "agg_gen_tps_chat": 20.609006580856054,
+   "speedup_chat": 1.1746106065522228,
+   "accept_rate_chat": 0.4354211663066955,
+   "agg_gen_tps_reason": 25.093334717544906,
+   "speedup_reason": 1.4159896078831482,
+   "accept_rate_reason": 0.6130685458039719,
+   "speedup_same_text_prompts_only": 1.2886066405126428,
+   "same_text_prompts": 18,
+   "differing_prompts": [
+    "chat-02",
+    "chat-07"
+   ],
+   "per_prompt_speedup_min_median_max": [
+    0.96467294042602,
+    1.2656096011568336,
+    1.6934613341077622
+   ],
+   "mean_accepted_length_per_verify_step": {
+    "requests": 20,
+    "mean_len_aggregate": 2.5151077155580706,
+    "mean_of_request_values": 2.593
+   }
+  },
+  {
+   "mode": "dspark:7",
+   "generated_tokens": 3284,
+   "agg_gen_tps": 18.56502267756527,
+   "per_prompt_tps_min": 12.783648923251993,
+   "per_prompt_tps_max": 28.36176833628269,
+   "wall_s_total": 187.398,
+   "same_text_as_alone": 17,
+   "speedup": 1.0533433050707834,
+   "speedup_ci95": [
+    0.9573237505389961,
+    1.1707122983953755
+   ],
+   "drafted": 7627,
+   "accepted": 2160,
+   "accept_rate_per_drafted": 0.2832044054018618,
+   "wall_clock_ratio_alone_over_mode": 1.0529674809763179,
+   "agg_gen_tps_chat": 16.307443127224918,
+   "speedup_chat": 0.929442939805684,
+   "accept_rate_chat": 0.22657226155768428,
+   "agg_gen_tps_reason": 22.294954450898285,
+   "speedup_reason": 1.2580800505812093,
+   "accept_rate_reason": 0.37946902654867254,
+   "speedup_same_text_prompts_only": 1.094395474263495,
+   "same_text_prompts": 17,
+   "differing_prompts": [
+    "chat-02",
+    "chat-03",
+    "chat-07"
+   ],
+   "per_prompt_speedup_min_median_max": [
+    0.7359195651709932,
+    1.1013570338659486,
+    1.5580945616923105
+   ],
+   "mean_accepted_length_per_verify_step": {
+    "requests": 20,
+    "mean_len_aggregate": 2.965096802070556,
+    "mean_of_request_values": 3.2045000000000003
+   }
+  }
+ ]
+}

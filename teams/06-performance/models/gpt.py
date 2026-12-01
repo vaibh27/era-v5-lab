@@ -473,8 +473,16 @@ class GPT(nn.Module):
     def _head_ce(self, head, x, y):
         """Mean CE of head(x) by the memory-bounded cfg.ce_impl; chunked when it is none of the fused ones.
         The fused kernels take the first vocab_size rows of the weight, so padding rows stay out of the softmax."""
-        if head is self.head and self.cfg.head_mode == "kas_v2":   # config allows only chunked: no [V, d] weight
-            return self._chunked_ce(head, x, y)
+        if head is self.head and self.cfg.head_mode == "kas_v2":   # config allows chunked | fused for kas_v2
+            if self.cfg.ce_impl != "fused":
+                return self._chunked_ce(head, x, y)
+            # fused: fold the KAS head once into W [V, d] + b [V] (models/kas_fold.py, #1069; one dropout mask for all
+            # CE chunks), fp32 as the KAS head computes; then the fused CE below reads it like a dense head with a bias.
+            from models.kas_fold import fold_kas_head
+            with torch.autocast(device_type=x.device.type, enabled=False):
+                weight, bias = fold_kas_head(head)
+            return linear_cross_entropy_fused(x.float(), weight, y, bias=bias,
+                                              chunks=self.cfg.ce_chunks, ignore_index=IGNORE_INDEX)
         V = self.cfg.vocab_size
         weight = head.weight if head.weight.shape[0] == V else head.weight[:V]
         bias = head.bias if head.bias is None or head.bias.shape[0] == V else head.bias[:V]   # heads are bias=False today

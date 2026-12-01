@@ -1,0 +1,558 @@
+{
+ "schema_version": "eval_mini_v1",
+ "generated": "2026-11-30",
+ "sources": [],
+ "notes": [
+  "Peer table (teams/09-evaluation/peer_table/run_peer.py): sarvamai/sarvam-30b-gguf @ 54e15edbbcb1, llama-cpp-python 0.3.36 (in-process, logits_all), Q4_K_M.",
+  "run_info: {\"adds_bos\": false, \"backend\": \"llama-cpp-python 0.3.36 (in-process, logits_all)\", \"dtype\": \"Q4_K_M\", \"format\": \"Q4_K_M\", \"gguf\": \"sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf\", \"gguf_bytes\": 3920955744, \"gguf_sha256\": \"3846a49dd94118a313ab0368f376c9f0866b6fd95e8e893171f546643949165d\", \"load_s\": 16.5, \"n_ctx\": 8192, \"n_gpu_layers\": -1, \"seconds\": {\"arc_challenge\": 214.9, \"belebele_hin_Deva\": 570.4, \"belebele_tam_Taml\": 570.4, \"belebele_tel_Telu\": 570.4, \"leaderboard_mmlu_pro\": 570.4, \"milu_Bengali\": 570.4, \"milu_Hindi\": 570.4, \"milu_Tamil\": 570.4, \"milu_Telugu\": 570.4, \"mmlu\": 210.5}, \"truncated\": {\"arc_challenge\": 0, \"belebele_hin_Deva\": 0, \"belebele_tam_Taml\": 0, \"belebele_tel_Telu\": 0, \"leaderboard_mmlu_pro\": 0, \"milu_Bengali\": 0, \"milu_Hindi\": 0, \"milu_Tamil\": 0, \"milu_Telugu\": 0, \"mmlu\": 0}}",
+  "HellaSwag's records, item rows and timing are left out of the committed files: TSAI on #909 decides what appears in public tables; the Team 9 lead has them."
+ ],
+ "records": [
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "mmlu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 70.53,
+   "stderr": 1.79,
+   "n_items": 570,
+   "n_items_total": 14042,
+   "item_set": "limit:10",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_challenge",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 43.4,
+   "stderr": 2.22,
+   "n_items": 500,
+   "n_items_total": 1172,
+   "item_set": "limit:500",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_challenge",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 46.6,
+   "stderr": 2.23,
+   "n_items": 500,
+   "n_items_total": 1172,
+   "item_set": "limit:500",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_hin_Deva",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 71.0,
+   "stderr": 4.56,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_hin_Deva",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 71.0,
+   "stderr": 4.56,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tam_Taml",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 80.0,
+   "stderr": 4.02,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tam_Taml",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 80.0,
+   "stderr": 4.02,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tel_Telu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 52.0,
+   "stderr": 5.02,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "belebele_tel_Telu",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 52.0,
+   "stderr": 5.02,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "leaderboard_mmlu_pro",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 37.0,
+   "stderr": 2.79,
+   "n_items": 300,
+   "n_items_total": 12032,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "diagnostic, not cleared for contamination",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Bengali",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 44.0,
+   "stderr": 4.99,
+   "n_items": 100,
+   "n_items_total": 6637,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Hindi",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 46.0,
+   "stderr": 5.01,
+   "n_items": 100,
+   "n_items_total": 14831,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Tamil",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 44.0,
+   "stderr": 4.99,
+   "n_items": 100,
+   "n_items_total": 6372,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  },
+  {
+   "model": "sarvamai/sarvam-30b-gguf",
+   "model_revision": "54e15edbbcb112e7d6c69b612e5041973e953c2f",
+   "checkpoint": null,
+   "format": "Q4_K_M",
+   "backend": "llama-cpp-python 0.3.36 (in-process, logits_all)",
+   "dtype": "Q4_K_M",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "milu_Telugu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 31.0,
+   "stderr": 4.65,
+   "n_items": 100,
+   "n_items_total": 7304,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "notes": [
+    "freeze set (guard)",
+    "GGUF sarvamai/sarvam-30b-gguf @ 54e15edbbcb1: 6 file(s), sha256 equal to the Hub's: sarvam-30b-Q4_K_M.gguf-00001-of-00006.gguf 3846a49dd941, sarvam-30b-Q4_K_M.gguf-00002-of-00006.gguf d96ae2e9012c, sarvam-30b-Q4_K_M.gguf-00003-of-00006.gguf 484647060558, sarvam-30b-Q4_K_M.gguf-00004-of-00006.gguf 38efbe4b6374, sarvam-30b-Q4_K_M.gguf-00005-of-00006.gguf 34ceb9cb125c, sarvam-30b-Q4_K_M.gguf-00006-of-00006.gguf 4dfe5bf3ced8",
+    "Sarvam's own GGUF of sarvamai/sarvam-30b @ 2784c524a2f2; a post-trained model, scored as a base model is"
+   ]
+  }
+ ]
+}

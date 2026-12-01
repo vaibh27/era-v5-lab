@@ -15,7 +15,7 @@ tokens, resume test pass, router evenness, evaluation pass, tokens per second." 
 | Gate | Passes when | Input | Source of the number | Status |
 |---|---|---|---|---|
 | Run health | no NaN or inf loss or gradient norm | `metrics.jsonl` | run_report.py (#829) | proposal |
-| Loss vs scaling-law prediction at 1B tokens | mean held-out bpb of the evals between 0.8B and 1.2B real tokens (at least 3) is at most the prediction plus max(2 × the fit's held-out error, 2 × the sd of those evals) | `metrics.jsonl` + `fit.json` | lead addition 9 fit, `bpb = E + A/N_active^α + B/D^β` | proposal; no fit yet (#946) |
+| Loss vs scaling-law prediction at 1B tokens | mean held-out bpb of the evals between 0.8B and 1.2B real tokens (at least 3) is at most the prediction plus max(2 × the fit's held-out error, 2 × the sd of those evals), scored at the same eval window as the fit (#891) | `metrics.jsonl` + `fit.json` | lead addition 9 fit, `bpb = E + A/N_active^α + B/D^β` | proposal; no fit yet (#946) |
 | Resume test | Team 7's kill-and-restart on the main-run config passes bit-equal with equal batch ids, on Muon | Team 7 `result.json` or `detail.json` | Team 7 restart_test / restore_test (queue rules R7, R8); #899, #945 | proposal; no main-config run yet |
 | Router evenness | every layer, every recorded step: busiest expert strictly under 5 × the even share (31.25% at 16 experts; exactly 5 × fails); no zero-token expert after step 200; one expert count in every layer | `expert_load` in `metrics.jsonl` | brief design task 4 (the 5× line); #892 (the idle rule) | proposal; numbers owned by #892 |
 | Evaluation pass | the step-0 checkpoint scores inside each Tier A task's chance band or one-letter range, with every item scored | `eval_mini_v1.json` | Team 9 `eval_schedule.md` 5.2 (D2) | proposal: Team 9's D2, not approved on main |
@@ -33,6 +33,8 @@ Why these choices:
 - **Real tokens, not positions.** The trainer's `tokens_per_second` counts padding. Dry run 2's row fill was 41.8%,
   so the padded rate overstates the real rate by about 2.4×.
 - **PENDING is a no-go.** A gate with no evidence does not pass.
+- **Same window only (#891).** The fit states the eval window it was scored at; a run scored at another window is
+  reported as not comparable (PENDING), never as a pass or a fail. The run's window is its manifest's `block_size`.
 - **The idle allowance is measured, not assumed.** Dry run 2 spent about 24% of its wall time outside training
   steps (evals, saves, start-up; #893 T4); the checker prints the measured share next to the allowance. To agree with
   Team 7 once its restart and save times are known.
@@ -68,7 +70,7 @@ meant to pass these gates. The run shows the checker on a real record:
 
 ## Tests
 
-`python3 -m pytest -q teams/05-architecture/lab5/go_no_go/`: 37 tests. Each gate on small synthetic records
+`python3 -m pytest -q teams/05-architecture/lab5/go_no_go/`: 42 tests in `test_check_gates.py`. Each gate on small synthetic records
 (pass, fail, pending), the prediction formula, that the gates other than Team 9's accepted rule stay proposals,
 that the budgets stay empty, and the dry run 2 record end to end.
 
@@ -79,7 +81,7 @@ that the budgets stay empty, and the dry run 2 record end to end.
 2. **The token budget and the time budget.** They stay empty until posted. The corpus-v1 token count and TSAI's wall-clock budget set the
    tokens-per-second floor. With them: `--token-budget <tokens> --wall-hours <h>`. The 24% idle allowance is dry run 2's
    measured share, to agree with Team 7.
-3. **The final router numbers** from #892's tests.
+3. **The router numbers:** kept by #893 (30 Nov) from an early screen of #892's passing arm (one seed, fp32); still a proposal.
 4. **The main-run checkpoint's step-0 scores** from Team 9's watcher, and Team 7's restart test on the main-run config.
 5. **Team 9's verdicts** on Gate A and on watcher lag. The Gate B tolerance is accepted. B stays "not measured" until the fit and a matched baseline exist.
 

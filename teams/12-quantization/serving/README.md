@@ -77,7 +77,7 @@ to `--out`.
 - **Time and cost.** Server start, wall time for the 100 prompts, tokens/s, GPU-hours, and cost at
   `--usd-per-gpu-hour` (0 on Kaggle).
 
-## Template findings (fixed in G10's PR #94, merged to lab main)
+## Template findings (fixed in G10's PR #94 and, for item 3, #1072, merged to lab main)
 
 The first full run used G10's original template and exposed two gaps. Both are fixed upstream. The template here,
 [`../tokenizer/chat_template.jinja`](../tokenizer/chat_template.jinja), is a copy of the merged one, and G10's
@@ -90,8 +90,11 @@ The first full run used G10's original template and exposed two gaps. Both are f
 2. **Tool calls did not match training byte for byte.** `render.py` writes them compact with sorted keys; the old
    template used `| tojson` defaults, and OpenAI-form history calls (`{"id","type","function":{…}}`) were written
    unchanged. Now both shapes render as `{"arguments":{…},"id":"…","name":"…"}`, with `id` only when it is a string.
-3. **Reasoning from earlier turns** is rendered only from a `think` key. OpenAI clients send `reasoning`, so earlier
-   reasoning is dropped, which is intended.
+3. **Reasoning from earlier turns** is rendered from the first non-empty of `think`, `reasoning_content` or `reasoning`
+   (trimmed; whitespace-only renders nothing), as G10's `render.py` does. This came with G10's #1072 (sha256
+   `b50f3804`), and the copy here is synced to it. The 18 Nov run below used the copy before that (`b00137fe`), which
+   read only `think`, so reasoning sent back as `reasoning_content` or `reasoning` was dropped. None of that run's 100
+   prompts has reasoning in an earlier turn, and all 100 render byte for byte the same with both copies.
 
 ## For the export (`export_hf.py`)
 

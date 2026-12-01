@@ -12,6 +12,12 @@ load per layer when the run recorded it (--expert-load-every).
 busiest expert's share per layer over the run, with TSAI's 5x failure line and the balanced
 reference), busiest_share_heatmap.svg (the same numbers as a layer-by-step grid) and expert_load.md
 (the table, plus every expert with zero choices and for how many logged steps in a row).
+
+Every report also runs the go/no-go gates (TSAI's review of #893, 30 Nov): @asraj's checker
+(lab5/go_no_go/check_gates.py, #951) on the run's folder, written next to it as gates.json and
+added to the report. A FAIL or PENDING gate then blocks the next stage's job request
+(lab5/go_no_go/check_request.py). The other teams' evidence goes in with --restart, --eval,
+--eval-model, --fit, --team9, --token-budget and --wall-hours, as for the checker; --no-gates skips it.
 """
 from __future__ import annotations
 
@@ -297,11 +303,24 @@ def main():
     ap.add_argument("metrics", type=Path)
     ap.add_argument("--out", type=Path, help="also write the report here")
     ap.add_argument("--charts", type=Path, metavar="DIR", help="also write the expert-load charts and table here")
+    ap.add_argument("--no-gates", action="store_true", help="do not run the go/no-go gates (no gates.json)")
+    for name in ("restart", "eval", "eval-model", "fit", "team9"):
+        ap.add_argument(f"--{name}", help=f"passed to the gate checker (check_gates.py --{name})")
+    ap.add_argument("--token-budget", type=float, help="passed to the gate checker")
+    ap.add_argument("--wall-hours", type=float, help="passed to the gate checker")
     args = ap.parse_args()
     rows = read_rows(args.metrics)
     side = args.metrics.parent / "summary.json"
     summary = json.loads(side.read_text(encoding="utf-8")) if side.exists() else None
     text = report(rows, args.metrics.parent.name or args.metrics.name, summary)
+    if not args.no_gates:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lab5" / "go_no_go"))
+        import gate_record
+        record = gate_record.write_gates(
+            args.metrics.parent, restart=args.restart, eval=args.eval, eval_model=args.eval_model, fit=args.fit,
+            team9=args.team9, token_budget=args.token_budget, wall_hours=args.wall_hours)
+        text = text.rstrip("\n") + "\n\n" + gate_record.render(record)
     print(text)
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8")

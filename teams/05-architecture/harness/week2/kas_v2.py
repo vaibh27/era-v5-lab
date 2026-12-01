@@ -123,7 +123,13 @@ class KASHead(nn.Module):
         # Keep canonical double weights for float64 parity and cast at use.
         self.register_buffer("scales", lengths.double().rsqrt().repeat_interleave(lengths), persistent=False)
 
-    def forward(self, hidden):
+    def dropped_correction(self):
+        """tok_u after this forward's row dropout: one mask per call (a no-op in eval). scored_ntp_loss draws it once
+        and passes it to every chunk of positions (run.head_chunk), so a chunked forward uses the same mask as one
+        piece and the backward pass's recompute draws none (TSAI's review of #891, 30 Nov)."""
+        return correction_row_dropout(self.tok_u, probability=self.tok_dropout, training=self.training)
+
+    def forward(self, hidden, correction=None):
         shape = hidden.shape[:-1]
         with torch.autocast(device_type=hidden.device.type, enabled=False):
             h = hidden.reshape(-1, self.in_features).to(self.W_out.dtype)
@@ -133,7 +139,8 @@ class KASHead(nn.Module):
                 self.indices, byte_scores.flatten(1).t().contiguous(), self.offsets,
                 mode="sum", per_sample_weights=self.scales.to(h.dtype), include_last_offset=True,
             ).t()
-            correction = correction_row_dropout(self.tok_u, probability=self.tok_dropout, training=self.training)
+            if correction is None:
+                correction = self.dropped_correction()
             logits = scores * self.beta[self.lengths] + self.unigram + (h @ self.tok_c.t()) @ correction.t()
         return logits.reshape(*shape, self.out_features)
 

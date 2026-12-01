@@ -1,0 +1,313 @@
+{
+ "schema_version": "eval_mini_v1",
+ "generated": "2026-11-30",
+ "sources": [],
+ "notes": [
+  "Peer table (teams/09-evaluation/peer_table/run_peer.py): HuggingFaceTB/SmolLM3-3B-Base @ d78a42f79198, hf, fp32.",
+  "run_info: {\"adds_bos\": false, \"backend\": \"hf\", \"batch_size\": \"1\", \"dtype\": \"float32\", \"format\": \"fp32\", \"load_s\": 54.2, \"max_length\": 8192, \"parallelize\": true, \"seconds\": {\"arc_challenge\": 505.5, \"arc_easy\": 857.1, \"piqa\": 426.5}, \"torch\": \"2.14.1+cu130\", \"transformers\": \"5.20.2\", \"truncated\": null}"
+ ],
+ "records": [
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": [
+    "arc_easy",
+    "arc_challenge"
+   ],
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_average",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 63.88,
+   "stderr": 0.84,
+   "n_items": 3548,
+   "n_items_total": 3548,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": [
+    "arc_easy",
+    "arc_challenge"
+   ],
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_average",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 64.58,
+   "stderr": 0.85,
+   "n_items": 3548,
+   "n_items_total": 3548,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_challenge",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 49.23,
+   "stderr": 1.46,
+   "n_items": 1172,
+   "n_items_total": 1172,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_challenge",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 52.22,
+   "stderr": 1.46,
+   "n_items": 1172,
+   "n_items_total": 1172,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_easy",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 78.54,
+   "stderr": 0.84,
+   "n_items": 2376,
+   "n_items_total": 2376,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "arc_easy",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 76.94,
+   "stderr": 0.86,
+   "n_items": 2376,
+   "n_items_total": 2376,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "piqa",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 77.75,
+   "stderr": 0.97,
+   "n_items": 1838,
+   "n_items_total": 1838,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  },
+  {
+   "model": "HuggingFaceTB/SmolLM3-3B-Base",
+   "model_revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "checkpoint": null,
+   "format": "fp32",
+   "backend": "hf",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "hardware": "Tesla T4, 15360 MiB + Tesla T4, 15360 MiB",
+   "run_date": "2026-11-30",
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "ccdec9b2e92c3da2cc29873ea94aec34e4120895693dcdd8c8e4b5d1fea90d83"
+   },
+   "task": "piqa",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 78.45,
+   "stderr": 0.96,
+   "n_items": 1838,
+   "n_items_total": 1838,
+   "item_set": "full",
+   "profile": "check",
+   "num_fewshot": 0,
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "notes": [
+    "matched-setting run: the full split at the publisher's shot count, for the published-number comparison; diagnostic, not cleared for contamination"
+   ]
+  }
+ ]
+}

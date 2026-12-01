@@ -1,0 +1,142 @@
+{
+  "name": "IndicSentiment (IndicXTREME subset)",
+  "tags": [
+    "indic",
+    "knowledge"
+  ],
+  "licence": "No licence field on the dataset card. IndicXTREME's own terms apply; recorded as unstated and flagged to TSAI rather than assumed permissive.",
+  "note": "Standalone repo ai4bharat/IndicSentiment, test split, 13 languages. Team 10 excluded aya_collection templated_indic_sentiment in every language because it is built on this benchmark (#1039, #1043), and it had no fingerprint until now.",
+  "source": "hf",
+  "repo": "ai4bharat/IndicSentiment",
+  "revision": "dc8f3f66886531c6897fedffca1e938a68fc5013",
+  "files": [
+    {
+      "format": "jsonl",
+      "path": "data/test/as.json",
+      "sha256": "599682e42fc03d8a88ae65b99d2c39fa62097daef6ea1dc5ea8fd5ea915a9966"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/bd.json",
+      "sha256": "b44cd31dcc9efc4cc01e6e11ae1147e08c380103a00fd9e79b35c1fe9c481588"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/bn.json",
+      "sha256": "af4144965f16e8398682a6b6bae6fea138c6e07aec41bb6ac153eac4a30692ef"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/gu.json",
+      "sha256": "1b78455591f9813ca9fd2d267d63c18ddd56869cffb5e5a6e90c6c67ed3bf9d3"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/hi.json",
+      "sha256": "b9af19f7345b0e9700d88012d362ae67a25431e690a4a70418d7e9d435cd5542"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/kn.json",
+      "sha256": "77470377016d138338bb9fc008ed4cbc2f7f3f7447da78f3742d64135f24d3a6"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/ml.json",
+      "sha256": "d75c6c4e290d6d22e558b271af7fe7aaa10e11c30478fa48eabbd7ae5321ea22"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/mr.json",
+      "sha256": "f148fc7b24e09831992067da2c597c0ace1ccfc4e7941e939766b5556511cd61"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/or.json",
+      "sha256": "a22366bd08dc8e9c7bb7813100f16b8f18c6fd49f1a847e0a1de7384b62c3d00"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/pa.json",
+      "sha256": "56d280e665042d74e21042b9bbb330e5dbb4741387ebe58a8804429a1c42219a"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/ta.json",
+      "sha256": "655265517c077a52cad54e25b4e92330f665913e1a090eaf8a533a72bd47d439"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/te.json",
+      "sha256": "5054768bd2bb91ca6e8988d3aff28585bdd1a49925c38c5cc2cf2fecc70fdf71"
+    },
+    {
+      "format": "jsonl",
+      "path": "data/test/ur.json",
+      "sha256": "79437026a99e8b1430a6c8622cd99d58e083ed72be254fe9d376d28c1eacaf8a"
+    }
+  ],
+  "split": "test",
+  "texts": [
+    "{INDIC REVIEW}",
+    "{ENGLISH REVIEW}"
+  ],
+  "id": "indic_sentiment",
+  "normalize_id": "g9-v2",
+  "n": {
+    "prose": 13,
+    "code": 20
+  },
+  "gram_filters": [
+    "numeric_only",
+    "single_chars"
+  ],
+  "boilerplate": {
+    "0BSD.txt": "e3f18c71e10d673590eb9856c1d79dd3b4b0d65404efb5e8584dbede7edd608b",
+    "AGPL-3.0-only.txt": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
+    "Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+    "BSD-2-Clause.txt": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+    "BSD-3-Clause.txt": "5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d",
+    "BSL-1.0.txt": "84c6ef3ea9e3254a54d0acf5d3e0c61ae011b8fef7dd6940591cf060e6380a8f",
+    "CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "EPL-2.0.txt": "61616a4066701bc7888ad910de1633dbc55eb4d4d30d930feef55afb9492e33c",
+    "GPL-2.0-only.txt": "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3",
+    "GPL-3.0-only.txt": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
+    "ISC.txt": "f2ec607f67bb0dd3053b49835b02110d5cd0f8eb6da3aac4dc0b142a6b299be9",
+    "LGPL-2.1-only.txt": "5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2",
+    "LGPL-3.0-only.txt": "996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1",
+    "MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+    "MPL-2.0.txt": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+    "Unlicense.txt": "0bdebfeda07d45dada625ae1317c6f833186e798b171d0db640bcf32e92a8240",
+    "Zlib.txt": "bfb1112d49db5b1daecdfef24bd7e2f3ea0bafb33aa67aa0ab51e2bf8407c03d",
+    "lorem-ipsum.txt": "56293a80e0394d252e995f2debccea8223e4b5b2b150bee212729b3b39ac4d46"
+  },
+  "short_min": 8,
+  "short_texts": 2065,
+  "short_templates_dropped": 138,
+  "items": 13000,
+  "items_without_ngram": 1027,
+  "item_grams": 294625,
+  "canaries": 0,
+  "shards": {
+    "8": [
+      "n8-000.tsv"
+    ],
+    "9": [
+      "n9-000.tsv"
+    ],
+    "10": [
+      "n10-000.tsv"
+    ],
+    "11": [
+      "n11-000.tsv"
+    ],
+    "12": [
+      "n12-000.tsv"
+    ],
+    "13": [
+      "n13-000.tsv",
+      "n13-001.tsv"
+    ]
+  }
+}

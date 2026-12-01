@@ -6,4 +6,5 @@ intended:
   arm: recipe-qk-norm
 model:
   attn_impl: eager
+  track_attn_scores: true   # screen only: syncs the device in every layer (TSAI's review of #893)
   qk_norm: true

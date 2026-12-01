@@ -3,7 +3,12 @@
 Parity: the copy gives the same logits and gradients as teams/05-architecture/harness/week2/kas_v2.py for the same
 weights, and initialize_prior gives the same head.unigram. GPT: default head_mode stays dense; kas_v2 returns
 contiguous fp32 [B, T, V] logits, gradients reach every KAS parameter, chunked CE equals the plain loss, and the
-config refuses settings the head cannot serve (tied weight, padded vocab, fused CE).
+config refuses settings the head cannot serve (tied weight, padded vocab, a fused CE other than the folded `fused`,
+which correctness/test_kas_fold.py covers).
+keep (KASHead.forward(hidden, keep=None), OK'd by Team 5 in G5): both paths. No mask passed = Team 5's behaviour
+(the same draw, logits and gradients); a passed mask ([V] or [V, 1], bool or 0/1) gives the same logits and gradients
+as the self-drawn one from the same RNG state, draws nothing, is shared across calls, is ignored in eval, and matches
+the folded head (models/kas_fold.py) under the same mask.
 """
 from __future__ import annotations
 
@@ -122,7 +127,7 @@ def test_kas_active_head_params():
         assert (kas.param_counts()[1] < dense.param_counts()[1]) is smaller
 
 
-@pytest.mark.parametrize("bad", [dict(tie_embeddings=True), dict(vocab_pad_multiple=128), dict(ce_impl="fused"),
+@pytest.mark.parametrize("bad", [dict(tie_embeddings=True), dict(vocab_pad_multiple=128), dict(ce_impl="triton_liger"),
                                  dict(head_mode="kas")])
 def test_config_refuses(bad):
     with pytest.raises(AssertionError):
@@ -175,3 +180,101 @@ def test_reversible_stack_with_kas_head_trains():
         loss.backward()
         for n, p in model.named_parameters():
             assert p.grad is not None and torch.isfinite(p.grad).all() and p.grad.abs().sum() > 0, (impl, n)
+
+
+def drawn_mask(seed, vocab=VOCAB, p=0.05):
+    """The mask correction_row_dropout draws after torch.manual_seed(seed): one torch.rand of shape [V, 1]."""
+    torch.manual_seed(seed)
+    return torch.rand((vocab, 1)) < 1.0 - p
+
+
+def head_and_ref():
+    """Our head with a non-zero unigram, and Team 5's head with the same weights (the no-keep reference)."""
+    rows, lengths = random_table()
+    torch.manual_seed(0)
+    ours = KASHead(rows, lengths, 64, KASCodec()).train()
+    with torch.no_grad():
+        ours.unigram.normal_()
+    ref_mod = team5()
+    ref = ref_mod.KASHead(rows, lengths, 64, ref_mod.KASCodec()).train()
+    ref.load_state_dict(ours.state_dict())
+    return ours, ref
+
+
+def logits_and_grads(head, x, grad, seed, **kw):
+    head.zero_grad(set_to_none=True)
+    torch.manual_seed(seed)
+    out = head(x, **kw)
+    rng_after = torch.get_rng_state()
+    out.backward(grad)
+    return out.detach(), {n: getattr(head, n).grad.clone() for n in HEAD_PARAMS}, rng_after
+
+
+def test_keep_none_path_is_team5_behaviour():
+    """Path 1 (no mask passed): the head draws its own mask exactly as Team 5's head, from the same RNG state."""
+    ours, ref = head_and_ref()
+    x, grad = torch.randn(3, 5, 64), torch.randn(3, 5, VOCAB)
+    for kw in ({}, {"keep": None}):
+        a, ga, rng_a = logits_and_grads(ours, x, grad, 7, **kw)
+        b, gb, rng_b = logits_and_grads(ref, x, grad, 7)
+        assert torch.equal(a, b)
+        assert torch.equal(rng_a, rng_b)                     # one draw, the same draw
+        for n in HEAD_PARAMS:
+            assert torch.equal(ga[n], gb[n]), n
+
+
+@pytest.mark.parametrize("form", ["bool_v1", "bool_v", "float_v1", "float_v"])
+def test_passed_keep_matches_self_drawn_mask_and_draws_nothing(form):
+    """Path 2 (mask passed): the passed mask gives the same logits and gradients as the mask the head draws itself
+    from the same RNG state, accepts [V] or [V, 1] as bool or 0/1, and consumes no RNG."""
+    ours, ref = head_and_ref()
+    x, grad = torch.randn(3, 5, 64), torch.randn(3, 5, VOCAB)
+    mask = drawn_mask(7)
+    assert 0 < int((~mask).sum()) < VOCAB                     # the mask drops some rows, not all
+    keep = {"bool_v1": mask, "bool_v": mask[:, 0], "float_v1": mask.float(), "float_v": mask[:, 0].float()}[form]
+
+    a, ga, _ = logits_and_grads(ref, x, grad, 7)                 # Team 5's head draws the mask itself
+    torch.manual_seed(123)
+    before = torch.get_rng_state()
+    b, gb, after = logits_and_grads(ours, x, grad, 123, keep=keep)
+    assert torch.equal(before, after)                            # nothing drawn
+    torch.testing.assert_close(b, a, rtol=0, atol=1e-6)
+    for n in HEAD_PARAMS:
+        torch.testing.assert_close(gb[n], ga[n], rtol=0, atol=1e-6, msg=n)
+
+
+def test_passed_keep_is_shared_across_calls():
+    """The reason for keep: one mask per step, reused by every head call (each CE chunk, NTP and MTP)."""
+    ours, _ = head_and_ref()
+    keep = drawn_mask(3)
+    x = torch.randn(4, 64)
+    torch.manual_seed(0)
+    whole = ours(x, keep=keep)
+    parts = torch.cat([ours(xc, keep=keep) for xc in x.chunk(2)])
+    torch.testing.assert_close(parts, whole)
+    torch.manual_seed(0)
+    a = ours(x[:2])
+    b = ours(x[:2])                                              # without keep each call draws a new mask
+    assert not torch.equal(a, b)
+
+
+def test_keep_ignored_in_eval_and_without_dropout():
+    ours, _ = head_and_ref()
+    x = torch.randn(3, 64)
+    zeros = torch.zeros(VOCAB, dtype=torch.bool)                 # would drop every row if it were used
+    ours.eval()
+    torch.testing.assert_close(ours(x, keep=zeros), ours(x))
+    ours.train()
+    ours.tok_dropout = 0.0
+    torch.testing.assert_close(ours(x, keep=zeros), ours(x))
+
+
+def test_passed_keep_matches_the_folded_head():
+    """The same mask through this head and through the fold (models/kas_fold.py, #1069) gives the same logits."""
+    from models.kas_fold import fold_kas_head
+    ours, _ = head_and_ref()
+    ours.double()
+    x = torch.randn(6, 64, dtype=torch.float64)
+    keep = drawn_mask(5)
+    W, b = fold_kas_head(ours, keep)
+    torch.testing.assert_close(ours(x, keep=keep), F.linear(x, W, b))

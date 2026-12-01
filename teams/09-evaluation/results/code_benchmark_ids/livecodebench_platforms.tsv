@@ -1,0 +1,4 @@
+# platform	item_count	id_shape	what it means for a code_contests exclusion
+atcoder	602	'abc<contest>_<letter>' or 'arc<contest>_<letter>'	YES - code_contests holds AtCoder problems (source=5), so these need excluding by contest id
+leetcode	444	'<number>' (no problem letter)	no - code_contests holds no LeetCode problems
+codeforces	9	'<contest>_<LETTER>'	YES - real Codeforces ids; exclude by problem id

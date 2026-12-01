@@ -211,6 +211,13 @@ def _read_csv(path, columns):
             yield _keep(row, columns)
 
 
+def _read_tsv(path, columns):
+    """Tab-separated, same shape as CSV. IndicXParaphrase ships .tsv and nothing else."""
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            yield _keep(row, columns)
+
+
 # "# BENCHMARK DATA SHOULD NEVER ... terminal-bench-canary GUID 26b5c67b-..." -> "terminal-bench-canary GUID 26b5c67b-..."
 # The GUID alone is BIG-bench's (HLE's canary has it too), so the prefix is kept: it names the benchmark.
 TASK_CANARY = re.compile(r"[\w-]*canary GUID [0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
@@ -248,7 +255,7 @@ def _read_task_dirs(path, columns):
 
 
 READERS = {"parquet": _read_parquet, "jsonl": _read_jsonl, "json": _read_json, "csv": _read_csv,
-           "task_dirs": _read_task_dirs}
+           "tsv": _read_tsv, "task_dirs": _read_task_dirs}
 
 
 def file_format(f):

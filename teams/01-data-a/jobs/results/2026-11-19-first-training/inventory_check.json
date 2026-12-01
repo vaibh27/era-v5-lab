@@ -1,0 +1,91 @@
+{
+  "run_id": "first-training-v1",
+  "checked_after": "reconcile",
+  "tool": "inventory_check.py",
+  "code_sha256": "f21d3c4e6d21d6aefd27bc4b7a87ebb4b1fd93904565fd5eb3426645a9110a89",
+  "inventory": {
+    "file": "out/first-training-inputs/expected_inventory.json",
+    "sha256": "83e478b3f7a6666d24b5bcc0904fd3a74aee0f8b924637b3f5e2213e7003edc4",
+    "input_manifest_sha256": "4f280ddcd4636f51960627ffd06ccec9a84bf43d42bc3da1b166e2cf5c904b2e",
+    "packs": 33,
+    "parts": 66,
+    "expected": {
+      "all_left_out|empty|written": 66
+    }
+  },
+  "ledger": {
+    "folder": "out/pipeline/first-training-v1/ledger",
+    "clean_mode": "B",
+    "parts": 66,
+    "packs": 33,
+    "rows": 4208430
+  },
+  "shards": {
+    "folder": "out/pipeline/first-training-v1/shards",
+    "parts": 66,
+    "statuses": {
+      "written": 66
+    }
+  },
+  "differences": {
+    "input_manifest_sha256": [],
+    "ledger_parts_missing": [],
+    "ledger_parts_unlisted": [],
+    "ledger_packs_missing": [],
+    "ledger_packs_unlisted": [],
+    "raw_sha256": [],
+    "raw_rows": [],
+    "shard_parts_missing": [],
+    "shard_parts_unlisted": [],
+    "status": [],
+    "pack": []
+  },
+  "checks": [
+    {
+      "check": "inventory: made from the input manifest the clean job read",
+      "ok": true,
+      "detail": "clean job manifest_sha256 4f280ddcd463\u2026, inventory input_manifest_sha256 4f280ddcd463\u2026"
+    },
+    {
+      "check": "inventory: the ledger accounts for every raw document (mode B)",
+      "ok": true,
+      "detail": "ledger clean_mode 'B'"
+    },
+    {
+      "check": "inventory: the ledger holds exactly the listed parts",
+      "ok": true,
+      "detail": "all 66 listed parts, and no other"
+    },
+    {
+      "check": "inventory: every listed pack is in the ledger, and no other pack has kept documents",
+      "ok": true,
+      "detail": "all 33 listed packs, and no other"
+    },
+    {
+      "check": "inventory: each part's raw file is the listed one (sha256)",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ"
+    },
+    {
+      "check": "inventory: each part's raw rows are the listed ones",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ"
+    },
+    {
+      "check": "inventory: the shard summary holds exactly the listed parts",
+      "ok": true,
+      "detail": "all 66 listed parts, and no other"
+    },
+    {
+      "check": "inventory: every part ended in a listed status",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ"
+    },
+    {
+      "check": "inventory: every part is of its listed pack",
+      "ok": true,
+      "detail": "0 of 66 part(s) differ"
+    }
+  ],
+  "ok": true
+}

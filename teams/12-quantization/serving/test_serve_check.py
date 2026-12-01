@@ -163,7 +163,7 @@ def test_schemas_go_into_the_system_message_only_for_a_template_that_hides_tools
 
 
 def test_g12_copy_equals_g10_master_once_g10_has_it():
-    if "\n\nTools:\n" not in G10_TEMPLATE.read_text(encoding="utf-8"):
+    if r"\n\nTools:\n" not in G10_TEMPLATE.read_text(encoding="utf-8"):     # the template holds the escaped \n
         import pytest
         pytest.skip("this branch's G10 template is the pre-parity one; the copy follows lab main")
     assert G12_TEMPLATE.read_text(encoding="utf-8") == G10_TEMPLATE.read_text(encoding="utf-8")

@@ -1,0 +1,25 @@
+$ <job_root>/cleanenv/bin/python -I <job_root>/repo_clean2/teams/01-data-a/dedup/minhash_overlap.py --config <job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/overlap.json
+66 cleaned parts, 16 workers
+step 1: 66 parts (0 reused from work/), 5254.4s
+step 3: 6168339 word (representative) and 241958 code candidate pairs, 174.1s
+{
+ "documents_all": 4102241,
+ "qualifying_pairs_by_rule": {
+  "H1": 12085,
+  "H2": 265805
+ },
+ "stage_seconds": {
+  "signatures": 5254.4,
+  "h1": 3.4,
+  "lsh": 174.1,
+  "verify_words": 142.3,
+  "rules": 29.0,
+  "outputs": 25.1
+ },
+ "wall_seconds": 5639.9,
+ "peak_rss_mb": {
+  "main": 11518.5,
+  "largest_worker": 4373.1
+ },
+ "returned_mb": 20.08
+}

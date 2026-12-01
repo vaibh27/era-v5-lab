@@ -49,7 +49,7 @@ Kaggle run):
 
 | Item | Owner |
 |---|---|
-| Task 00 with KE2: Team 4 columns of the shared table (#924) | Rajiv + Swati (Team 4) |
+| Task 00 with KE2: Team 4 columns of the shared table (#924). **Open: awaiting Team 4 numbers.** Handed to Team 4 (@mukund-23) in CAP's G, files on @rjvim's Drive: 29 Nov, 12:02 PM IST: the 262k cap-32 list (folder `g3-task00-262k`) and per-unit counts, same run as #924 (stage-2 `superbpe262k_cap32_stage2.tokenizer.json` sha256 `db9592eedaeff24a32c8fbc6490a141f002faeab79cde0728b9236c35d04a0fb`, `units262k_cap32.tsv` `31dc1c19cdd894463c5d983688e24225089b4758cb8abaa59c90028f02fb32e1`). 30 Nov, 9:04 PM IST: held-out text C (since 1 Dec in a separate restricted folder, no link access, readable only by named Team 3 and Team 4 accounts) as one JSONL (1,205 docs, 9 domains × ~1 MB, raw text as #924 measured it; `task00_textC_heldout.jsonl` sha256 `a77bcc1ac3a84eec03555aed87d8c082d4f15d3717a81eefd8c74d478d5203f8`, shared gzipped, `.gz` sha256 `cdbc91a79d11dfe9948e3b60232a4f0c09fb94df6170727268ee70d4c8105f2a`); encoding it with the 262k list reproduces every `count_C` in the tsv (1,078,500 tokens, 0 mismatches). @mukund-23, 30 Nov: list wired in, #924 encoder reproduced, 49M job (p1536 vs 262k, 2 seeds) submitted; Team 4 columns follow TSAI's runs. | @rjvim + @swatibansal, @mukund-23 (Team 4) |
 | Unit dictionary size: three sizes measured (above, #977; #924 on p1536 merges) | TSAI decides |
 | chat_format_check v2 on the release (embedded template, `apply_chat_template`, stop ids 130816/130822) | **Done**: v2 #1071 (Sonu); v3 after G10's #1072, template re-embedded, 0 failed (Rajiv, 30 Nov) |
 

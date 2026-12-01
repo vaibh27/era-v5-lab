@@ -15,6 +15,12 @@ What changes from V4, and only this:
       loss = CE(head(h_ntp), y_ntp) + 0.3 * CE(head(h_mtp), y_mtp) + aux       (EXP_MTP_WEIGHT unset -> 0.3)
     with the same head for NTP and MTP (V4 shares lm_head), in checkpointed position chunks (memory-bounded; V4 uses
     a fused linear CE, which needs a [V, d] weight that the KAS head does not have).
+    1(c) (#1069), one change at a time from the 1(b) pin ("chunked", default: one dropout mask per head call, i.e.
+    per CE chunk, 2 * ce_chunks per step):
+      "chunked_one_mask" (A1): the same chunked CE, but one mask per step, drawn here and passed to every head call
+        (KASHead.forward(hidden, keep), OK'd by Team 5 in G5, 30 Nov); the same draw as the fold arms make;
+      "fold_chunked" (B) / "fold_fused" (C): fold the KAS head once per forward into W [V, d] + b [V]
+        (models/kas_fold.py, one mask), shared by NTP and MTP, then chunked or fused CE on it.
   - embedding: V4's "standard" nn.Embedding. The 2B run uses V4's Kronecker embedding, which needs V4's tokenizer
     files; Team 5's KASInput is held for Raj (#967 open question 2).
 Not patched: no document mask, no position ids, no cu_seqlens (finding in teams/06-performance/results/design3_packing.md).
@@ -25,6 +31,7 @@ The trainer keeps fp32 master weights (jobs/run_v4_baseline_1b.py). The KAS head
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 import subprocess
@@ -42,6 +49,12 @@ FLA_COMMIT = "d792da6dd544d28980205817b20535500c3f243e"   # V4 requirements/stab
 MTP_WEIGHT = 0.3                # V4 train.py: EXP_MTP_WEIGHT unset -> 0.3
 IGNORE_INDEX = -100
 HEADS = ("kas_v2", "dense")
+# Loss path of the head (Lab 5 1(c), #1069). chunked = the 1(b) pin: KASHead (or V4's lm_head) in checkpointed position
+# chunks, one KAS dropout mask per chunk and per NTP/MTP call. fold_chunked = the KAS head folded once per forward
+# (models/kas_fold.py) into W [V, d] + b [V], shared by NTP and MTP (one mask per step), then the same chunked CE on
+# h W^T + b. fold_fused = the same fold, then models/linear_ce.py:linear_cross_entropy_fused. Each arm changes one thing
+# against the one before it. The fold arms need head="kas_v2".
+CE_IMPLS = ("chunked", "chunked_one_mask", "fold_chunked", "fold_fused")
 
 # V4's 2B shape (Model1B ModelConfig defaults at V4_COMMIT), and how the local bring-up scales it down.
 V4_2B_SHAPE = dict(hidden_size=4096, num_layers=8, num_deltanet_layers=6, num_gsa_layers=2, delta_v_heads=32,
@@ -131,10 +144,21 @@ class V4KAS(nn.Module):
     """V4 Model1B body + an output head (kas_v2 or V4's dense lm_head). forward(ids) -> (None, loss, parts)."""
 
     def __init__(self, *, head: str = "kas_v2", shape: dict | None = None, vocab_size: int = 131072,
-                 kas_prior: bool = True, ce_chunks: int = 8, v4_root: Path | None = None, head_bytes=None):
+                 kas_prior: bool = True, ce_chunks: int = 8, v4_root: Path | None = None, head_bytes=None,
+                 ce_impl: str = "chunked"):
         super().__init__()
         if head not in HEADS:
             raise ValueError(f"head={head!r} not in {HEADS}")
+        if ce_impl not in CE_IMPLS:
+            raise ValueError(f"ce_impl={ce_impl!r} not in {CE_IMPLS}")
+        if ce_impl != "chunked" and head != "kas_v2":
+            raise ValueError(f"ce_impl={ce_impl!r} changes the KAS head's loss path; it needs head='kas_v2'")
+        self.ce_impl = ce_impl
+        self.fold_events = None       # (start, end) CUDA events of the last fold, when record_fold_time is set
+        self.record_fold_time = False
+        self.phase_marks = None       # [(name, CUDA event)] of the last step, when record_phases is set
+        self.record_phases = False
+        self.profile_labels = False   # torch.profiler record_function labels in forward (jobs/run_v4_baseline_1b.py)
         Model1B, ModelConfig, self.provenance = import_model1b(v4_root)
         self.head_mode, self.ce_chunks, self.vocab_size = head, ce_chunks, vocab_size
         self.v4_cfg = v4_config(ModelConfig, vocab_size, shape or {})
@@ -158,34 +182,143 @@ class V4KAS(nn.Module):
         self.body.to(dtype)
         return self
 
-    def _logits(self, h):
+    @property
+    def folds(self) -> bool:
+        return self.ce_impl.startswith("fold_")
+
+    def draw_keep(self):
+        """Arm chunked_one_mask: the step's tok_u row mask [V, 1], drawn as correction_row_dropout draws it (one
+        torch.rand of shape [V, 1] < 1 - p), or None when the head draws none (eval, or tok_dropout 0)."""
+        head = self.head
+        if not head.training or head.tok_dropout == 0:
+            return None
+        return torch.rand((head.tok_u.shape[0], 1), device=head.tok_u.device) < 1.0 - head.tok_dropout
+
+    def _logits(self, h, keep=None):
         if self.head_mode == "kas_v2":
-            return self.head(h.float()).contiguous().float()
+            return self.head(h.float(), keep=keep).contiguous().float()
         return self.head(h).float()
 
-    def _ce(self, h, y):
-        """Mean CE over non-ignored targets, in checkpointed position chunks (bounds the saved [N, V] logits)."""
+    def _ce(self, h, y, fold=None, keep=None):
+        """Mean CE over non-ignored targets. fold=None: the head in checkpointed position chunks (bounds the saved
+        [N, V] logits), with keep passed to every chunk (None: each head call draws its own mask). fold=(W, b): fp32
+        logits h W^T + b, chunked as above (fold_chunked) or fused (fold_fused)."""
         h, y = h.reshape(-1, h.shape[-1]), y.reshape(-1)
+        if fold is not None and self.ce_impl == "fold_fused":
+            from models.linear_ce import linear_cross_entropy_fused
+            W, b = fold
+            return linear_cross_entropy_fused(h.float(), W, y, bias=b, chunks=self.ce_chunks,
+                                              ignore_index=IGNORE_INDEX)
 
-        def piece(hc, yc):
-            return F.cross_entropy(self._logits(hc), yc, reduction="sum", ignore_index=IGNORE_INDEX)
+        if fold is None:
+            def piece(hc, yc):
+                return F.cross_entropy(self._logits(hc, keep), yc, reduction="sum", ignore_index=IGNORE_INDEX)
+        else:
+            W, b = fold
+
+            def piece(hc, yc):
+                return F.cross_entropy(F.linear(hc.float(), W, b), yc, reduction="sum", ignore_index=IGNORE_INDEX)
 
         total = sum(torch.utils.checkpoint.checkpoint(piece, hc, yc, use_reentrant=False)
                     for hc, yc in zip(h.chunk(self.ce_chunks), y.chunk(self.ce_chunks)))
         return total / (y != IGNORE_INDEX).sum().clamp_min(1)
 
+    def fold_head(self):
+        """(W [V, d], b [V]) of the KAS head, fp32, one dropout mask (models/kas_fold.py)."""
+        from models.kas_fold import fold_kas_head
+        timed = self.record_fold_time and torch.cuda.is_available() and self.head.W_out.is_cuda
+        if timed:
+            start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+            start.record()
+        with torch.autocast(device_type=self.head.W_out.device.type, enabled=False):
+            W, b = fold_kas_head(self.head)
+        if timed:
+            end.record()
+            self.fold_events = (start, end)
+        return W, b
+
+    def masks_per_step(self, mtp: bool = True) -> int:
+        """KAS dropout masks drawn per training forward: one per head call (chunked), one per step
+        (chunked_one_mask, fold_*)."""
+        if self.head_mode != "kas_v2":
+            return 0
+        return 1 if self.ce_impl != "chunked" else self.ce_chunks * (2 if mtp else 1)
+
+    def head_loss(self, h_ntp, y_ntp, h_mtp=None, y_mtp=None):
+        """(loss, parts): NTP CE + MTP_WEIGHT * MTP CE through the configured ce_impl; the fold arms fold once and
+        reuse (W, b) for MTP, as V4 shares lm_head; chunked_one_mask draws one mask and reuses it the same way.
+        Split out of forward() so the runner can time the head alone."""
+        fold = self.fold_head() if self.folds else None
+        keep = self.draw_keep() if self.ce_impl == "chunked_one_mask" else None
+        loss_ntp = self._ce(h_ntp, y_ntp, fold, keep)
+        loss, parts = loss_ntp, {"loss_ntp": loss_ntp.detach()}
+        if h_mtp is not None:
+            loss_mtp = self._ce(h_mtp, y_mtp, fold, keep)
+            loss = loss + MTP_WEIGHT * loss_mtp
+            parts["loss_mtp"] = loss_mtp.detach()
+        return loss, parts
+
+    def mark(self, name: str):
+        """Phase timing (record_phases): a CUDA event on the current stream, in order. Called from the autograd
+        thread too (gradient hooks); the backward runs on the forward's stream, so the events stay in stream order."""
+        if self.record_phases and self.phase_marks is not None:
+            ev = torch.cuda.Event(enable_timing=True)
+            ev.record()
+            self.phase_marks.append((name, ev))
+
+    def enable_phase_marks(self):
+        """Mark the end of the head's backward: when the head's gradient reaches its inputs (aliases of h_ntp, h_mtp;
+        hooked in forward) and each time a head parameter's gradient is accumulated (all its uses, the fold included). Autograd
+        runs ready nodes in reverse creation order, and the head's nodes are created after the body's, so the head's
+        backward finishes before the body's starts; the last such mark is its end."""
+        if getattr(self, "_phase_hooks", None) is None:
+            head = {id(p) for p in self.head.parameters()}
+            self._phase_hooks = [p.register_post_accumulate_grad_hook(lambda _p: self.mark("head_bwd"))
+                                 for p in self.head.parameters() if p.requires_grad]
+            # The check of that order on every phase step: a mark at each body gradient (phase_times head_first).
+            self._phase_hooks += [p.register_post_accumulate_grad_hook(lambda _p: self.mark("body_grad"))
+                                  for p in self.parameters() if p.requires_grad and id(p) not in head]
+        self.record_phases = True
+
+    def phase_times(self) -> dict:
+        """ms per phase of the last step from its marks (needs a synchronize after the step)."""
+        m = self.phase_marks
+        first = {}
+        for name, ev in m:
+            first.setdefault(name, ev)
+        t0 = first["fwd_start"]
+        at = {name: t0.elapsed_time(ev) for name, ev in first.items()}
+        head_bwd_end = max(t0.elapsed_time(ev) for name, ev in m if name == "head_bwd")
+        names = [name for name, _ in m]
+        last_head = max(i for i, name in enumerate(names) if name == "head_bwd")
+        first_body = min((i for i, name in enumerate(names) if name == "body_grad"), default=len(names))
+        out = {"body_fwd": at["head_start"] - at["fwd_start"], "head_fwd": at["head_end"] - at["head_start"],
+               "head_bwd": head_bwd_end - at["bwd_start"], "body_bwd": at["bwd_end"] - head_bwd_end,
+               "opt": at["step_end"] - at["bwd_end"], "step": at["step_end"]}
+        out["other"] = out["step"] - sum(v for k, v in out.items() if k != "step")
+        out["head_first"] = last_head < first_body          # the head's backward ended before any body gradient
+        return out
+
     def forward(self, ids: torch.Tensor):
         """ids: [B, T + 2] token ids. Returns (None, loss, parts) with V4's loss composition."""
         x, y_ntp, y_mtp = ids[:, :-2].contiguous(), ids[:, 1:-1].contiguous(), ids[:, 2:].contiguous()
-        h_ntp, h_mtp, aux = self.body(x, next_token_ids=y_ntp, attention_mask=None, return_loss=True,
-                                      return_memory=False, prev_memory_stream=None, return_hidden=True)
-        loss_ntp = self._ce(h_ntp, y_ntp)
-        loss = loss_ntp
-        parts = {"loss_ntp": loss_ntp.detach()}
-        if h_mtp is not None:
-            loss_mtp = self._ce(h_mtp, y_mtp)
-            loss = loss + MTP_WEIGHT * loss_mtp
-            parts["loss_mtp"] = loss_mtp.detach()
+        if self.record_phases:
+            self.phase_marks = []
+        label = torch.profiler.record_function if self.profile_labels else (lambda _n: contextlib.nullcontext())
+        self.mark("fwd_start")
+        with label("v4_body_fwd"):
+            h_ntp, h_mtp, aux = self.body(x, next_token_ids=y_ntp, attention_mask=None, return_loss=True,
+                                          return_memory=False, prev_memory_stream=None, return_hidden=True)
+        self.mark("head_start")
+        if self.record_phases:
+            # The head reads an alias of each hidden state, so the hook sees the head's own gradient only (h_ntp also
+            # feeds V4's MTP branch, so a hook on h_ntp itself would wait for part of the body's backward).
+            h_ntp, h_mtp = h_ntp.view_as(h_ntp), h_mtp.view_as(h_mtp)
+            for h in (h_ntp, h_mtp):
+                h.register_hook(lambda g: self.mark("head_bwd"))
+        with label("kas_head_loss_fwd"):
+            loss, parts = self.head_loss(h_ntp, y_ntp, h_mtp, y_mtp)
+        self.mark("head_end")
         if aux is not None and aux.numel() > 0:
             aux_term = (aux if aux.numel() == 1 else aux.mean()).squeeze().float()
             loss = loss + aux_term

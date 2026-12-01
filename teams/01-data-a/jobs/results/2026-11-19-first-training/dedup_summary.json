@@ -1,0 +1,529 @@
+{
+  "status": "complete",
+  "config": {
+    "results": "out/pipeline/first-training-v1/overlap",
+    "inputs": "out/pipeline/first-training-v1-clean/clean",
+    "out": "out/pipeline/first-training-v1/dedup",
+    "cross_pack": true,
+    "pack_order": [
+      "code-go",
+      "code-js-ts",
+      "code-java",
+      "code-cpp",
+      "code-rust",
+      "code-python",
+      "en-fineweb-edu",
+      "en-dclm",
+      "en-nemotroncc-synth",
+      "en-nemotroncc",
+      "math-megamath",
+      "math-finemath",
+      "sci-finepdfs",
+      "cadj-commits",
+      "cadj-notebooks",
+      "cadj-stackexchange",
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v",
+      "ind-gu-fw2",
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v",
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v",
+      "ind-ml-fw2",
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v",
+      "ind-or-fw2",
+      "ind-sa-fw2",
+      "ind-ta-fw2",
+      "ind-ta-sangraha-s",
+      "ind-ta-sangraha-v",
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "licence_usable": {
+      "code-go": true,
+      "code-js-ts": true,
+      "code-java": true,
+      "code-cpp": true,
+      "code-rust": true,
+      "code-python": true,
+      "en-fineweb-edu": true,
+      "en-dclm": true,
+      "en-nemotroncc-synth": true,
+      "en-nemotroncc": true,
+      "math-megamath": true,
+      "math-finemath": true,
+      "sci-finepdfs": true,
+      "cadj-commits": true,
+      "cadj-notebooks": true,
+      "cadj-stackexchange": true,
+      "ind-bn-fw2": true,
+      "ind-bn-sangraha-v": true,
+      "ind-gu-fw2": true,
+      "ind-hi-fw2": true,
+      "ind-hi-hplt": true,
+      "ind-hi-indiccorp": true,
+      "ind-hi-sangraha-s": true,
+      "ind-hi-sangraha-v": true,
+      "ind-kn-fw2": true,
+      "ind-kn-sangraha-s": true,
+      "ind-kn-sangraha-v": true,
+      "ind-ml-fw2": true,
+      "ind-mr-fw2": true,
+      "ind-mr-sangraha-v": true,
+      "ind-or-fw2": true,
+      "ind-sa-fw2": true,
+      "ind-ta-fw2": true,
+      "ind-ta-sangraha-s": true,
+      "ind-ta-sangraha-v": true,
+      "ind-te-fw2": true,
+      "ind-te-sangraha-s": true,
+      "ind-te-sangraha-v": true
+    },
+    "default_licence_usable": false,
+    "gold_dirs": [
+      "teams/01-data-a/gold",
+      "teams/02-data-b/gold"
+    ],
+    "h3": {
+      "matches": "out/pipeline/first-training-v1/h3/h3_matches.csv",
+      "remove": {
+        "hi-en": true
+      },
+      "parallel_packs": []
+    }
+  },
+  "overlap_run": {
+    "commit_note": "see overlap_summary.json",
+    "documents_all": 4102241,
+    "checked_sha256": {
+      "overlap_matches.csv": "5f826531bcac5a8ee46196e05f6dae7926630cca3f93bfc366806fe85c31fddf",
+      "overlap_docs.parquet": "2483869436a6df555d6c31e7442ebc820a4a276a06be4dc7850c73768c6fd1c9"
+    }
+  },
+  "matches_used": 277856,
+  "cross_pack_matches_dropped": 0,
+  "empty_documents": 35,
+  "empty_document_matches_set_aside": 34,
+  "clusters": 18857,
+  "clusters_decided_by_rule": {
+    "0": 138,
+    "3": 7884,
+    "4": 10835
+  },
+  "groups_without_survivor": 0,
+  "groups_with_several_survivors": 58,
+  "documents_all": 4102241,
+  "removed": 28879,
+  "removed_share": 0.00704,
+  "removed_by_rule": {
+    "H1": 11221,
+    "H2": 17658
+  },
+  "removed_by_stage": {
+    "within_pack": 28214,
+    "cross_pack": 665
+  },
+  "heldout_removed": 0,
+  "heldout_heldout_pairs_reported": 64,
+  "url_known": false,
+  "rule2_url": {
+    "status": "absent",
+    "parts_read": 47,
+    "parts_without_url": 47
+  },
+  "rule_2_note": "47 of 47 cleaned parts have no url column: url unknown for their documents (rule 2 ties them with each other and prefers a copy with a known url)",
+  "licence_default_used_for": [],
+  "h3": {
+    "matches": {
+      "path": "out/pipeline/first-training-v1/h3/h3_matches.csv",
+      "sha256": "336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485",
+      "pairs": 5
+    },
+    "remove": {
+      "hi-en": true
+    },
+    "parallel_packs": [],
+    "outcomes": {
+      "removed": 0,
+      "would_remove": 0,
+      "already_removed": 0,
+      "reported_indirect": 0,
+      "reported_train_train": 5,
+      "reported_heldout_heldout": 0,
+      "same_group": 0,
+      "parallel_pack": 0
+    },
+    "removed": 0,
+    "train_docs_targeted": 0,
+    "groups_survivor_removed": 0
+  },
+  "harm_check": {
+    "status": "not_testable",
+    "gold_ids_in_input": 0,
+    "gold_ids_in_input_by_pack": {
+      "code-cpp": 0,
+      "code-go": 0,
+      "code-java": 0,
+      "code-js-ts": 0,
+      "code-python": 0,
+      "code-rust": 0,
+      "en-fineweb-edu": 0,
+      "math-megamath": 0,
+      "sci-finepdfs": 0,
+      "cadj-commits": 0,
+      "ind-bn-fw2": 0,
+      "ind-bn-sangraha-v": 0,
+      "ind-gu-fw2": 0,
+      "ind-hi-fw2": 0,
+      "ind-hi-indiccorp": 0,
+      "ind-hi-sangraha-s": 0,
+      "ind-hi-sangraha-v": 0,
+      "ind-kn-fw2": 0,
+      "ind-kn-sangraha-s": 0,
+      "ind-kn-sangraha-v": 0,
+      "ind-mr-fw2": 0,
+      "ind-mr-sangraha-v": 0,
+      "ind-sa-fw2": 0,
+      "ind-ta-fw2": 0,
+      "ind-ta-sangraha-v": 0,
+      "ind-te-fw2": 0,
+      "ind-te-sangraha-s": 0,
+      "ind-te-sangraha-v": 0
+    },
+    "gold_removed": 0,
+    "gold_removed_ids": [],
+    "note": "not_testable means no gold ID is in this input, so the check tested nothing (dedup_design_v1.md, Validation): run it on the diagnosis packs"
+  },
+  "by_pack": {
+    "cadj-commits": {
+      "documents_in": 302316,
+      "removed": 23754,
+      "removed_H1": 9329,
+      "removed_H2": 14425,
+      "removed_cross_pack": 346,
+      "removed_H3": 0,
+      "documents_out": 278562
+    },
+    "cadj-notebooks": {
+      "documents_in": 62928,
+      "removed": 273,
+      "removed_H1": 0,
+      "removed_H2": 273,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 62655
+    },
+    "cadj-stackexchange": {
+      "documents_in": 167220,
+      "removed": 1704,
+      "removed_H1": 0,
+      "removed_H2": 1704,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 165516
+    },
+    "code-cpp": {
+      "documents_in": 220811,
+      "removed": 77,
+      "removed_H1": 17,
+      "removed_H2": 60,
+      "removed_cross_pack": 4,
+      "removed_H3": 0,
+      "documents_out": 220734
+    },
+    "code-go": {
+      "documents_in": 310423,
+      "removed": 140,
+      "removed_H1": 49,
+      "removed_H2": 91,
+      "removed_cross_pack": 4,
+      "removed_H3": 0,
+      "documents_out": 310283
+    },
+    "code-java": {
+      "documents_in": 342145,
+      "removed": 79,
+      "removed_H1": 15,
+      "removed_H2": 64,
+      "removed_cross_pack": 9,
+      "removed_H3": 0,
+      "documents_out": 342066
+    },
+    "code-js-ts": {
+      "documents_in": 465849,
+      "removed": 116,
+      "removed_H1": 43,
+      "removed_H2": 73,
+      "removed_cross_pack": 18,
+      "removed_H3": 0,
+      "documents_out": 465733
+    },
+    "code-python": {
+      "documents_in": 294002,
+      "removed": 66,
+      "removed_H1": 33,
+      "removed_H2": 33,
+      "removed_cross_pack": 1,
+      "removed_H3": 0,
+      "documents_out": 293936
+    },
+    "code-rust": {
+      "documents_in": 234666,
+      "removed": 332,
+      "removed_H1": 42,
+      "removed_H2": 290,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 234334
+    },
+    "en-fineweb-edu": {
+      "documents_in": 288430,
+      "removed": 228,
+      "removed_H1": 114,
+      "removed_H2": 114,
+      "removed_cross_pack": 7,
+      "removed_H3": 0,
+      "documents_out": 288202
+    },
+    "ind-bn-fw2": {
+      "documents_in": 43960,
+      "removed": 10,
+      "removed_H1": 0,
+      "removed_H2": 10,
+      "removed_cross_pack": 7,
+      "removed_H3": 0,
+      "documents_out": 43950
+    },
+    "ind-bn-sangraha-v": {
+      "documents_in": 40886,
+      "removed": 21,
+      "removed_H1": 6,
+      "removed_H2": 15,
+      "removed_cross_pack": 20,
+      "removed_H3": 0,
+      "documents_out": 40865
+    },
+    "ind-gu-fw2": {
+      "documents_in": 92264,
+      "removed": 9,
+      "removed_H1": 0,
+      "removed_H2": 9,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 92255
+    },
+    "ind-hi-fw2": {
+      "documents_in": 55522,
+      "removed": 4,
+      "removed_H1": 0,
+      "removed_H2": 4,
+      "removed_cross_pack": 2,
+      "removed_H3": 0,
+      "documents_out": 55518
+    },
+    "ind-hi-indiccorp": {
+      "documents_in": 443108,
+      "removed": 285,
+      "removed_H1": 235,
+      "removed_H2": 50,
+      "removed_cross_pack": 7,
+      "removed_H3": 0,
+      "documents_out": 442823
+    },
+    "ind-hi-sangraha-s": {
+      "documents_in": 30681,
+      "removed": 8,
+      "removed_H1": 3,
+      "removed_H2": 5,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 30673
+    },
+    "ind-hi-sangraha-v": {
+      "documents_in": 58505,
+      "removed": 1061,
+      "removed_H1": 918,
+      "removed_H2": 143,
+      "removed_cross_pack": 41,
+      "removed_H3": 0,
+      "documents_out": 57444
+    },
+    "ind-kn-fw2": {
+      "documents_in": 31285,
+      "removed": 27,
+      "removed_H1": 0,
+      "removed_H2": 27,
+      "removed_cross_pack": 25,
+      "removed_H3": 0,
+      "documents_out": 31258
+    },
+    "ind-kn-sangraha-s": {
+      "documents_in": 20957,
+      "removed": 14,
+      "removed_H1": 14,
+      "removed_H2": 0,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 20943
+    },
+    "ind-kn-sangraha-v": {
+      "documents_in": 33769,
+      "removed": 44,
+      "removed_H1": 6,
+      "removed_H2": 38,
+      "removed_cross_pack": 41,
+      "removed_H3": 0,
+      "documents_out": 33725
+    },
+    "ind-ml-fw2": {
+      "documents_in": 76644,
+      "removed": 2,
+      "removed_H1": 0,
+      "removed_H2": 2,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 76642
+    },
+    "ind-mr-fw2": {
+      "documents_in": 45726,
+      "removed": 30,
+      "removed_H1": 1,
+      "removed_H2": 29,
+      "removed_cross_pack": 30,
+      "removed_H3": 0,
+      "documents_out": 45696
+    },
+    "ind-mr-sangraha-v": {
+      "documents_in": 49183,
+      "removed": 57,
+      "removed_H1": 11,
+      "removed_H2": 46,
+      "removed_cross_pack": 57,
+      "removed_H3": 0,
+      "documents_out": 49126
+    },
+    "ind-or-fw2": {
+      "documents_in": 136048,
+      "removed": 7,
+      "removed_H1": 0,
+      "removed_H2": 7,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 136041
+    },
+    "ind-sa-fw2": {
+      "documents_in": 21032,
+      "removed": 101,
+      "removed_H1": 17,
+      "removed_H2": 84,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 20931
+    },
+    "ind-ta-fw2": {
+      "documents_in": 27296,
+      "removed": 7,
+      "removed_H1": 0,
+      "removed_H2": 7,
+      "removed_cross_pack": 7,
+      "removed_H3": 0,
+      "documents_out": 27289
+    },
+    "ind-ta-sangraha-s": {
+      "documents_in": 17488,
+      "removed": 0,
+      "removed_H1": 0,
+      "removed_H2": 0,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 17488
+    },
+    "ind-ta-sangraha-v": {
+      "documents_in": 27444,
+      "removed": 10,
+      "removed_H1": 0,
+      "removed_H2": 10,
+      "removed_cross_pack": 10,
+      "removed_H3": 0,
+      "documents_out": 27434
+    },
+    "ind-te-fw2": {
+      "documents_in": 23066,
+      "removed": 7,
+      "removed_H1": 0,
+      "removed_H2": 7,
+      "removed_cross_pack": 7,
+      "removed_H3": 0,
+      "documents_out": 23059
+    },
+    "ind-te-sangraha-s": {
+      "documents_in": 17647,
+      "removed": 2,
+      "removed_H1": 1,
+      "removed_H2": 1,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 17645
+    },
+    "ind-te-sangraha-v": {
+      "documents_in": 34716,
+      "removed": 16,
+      "removed_H1": 5,
+      "removed_H2": 11,
+      "removed_cross_pack": 16,
+      "removed_H3": 0,
+      "documents_out": 34700
+    },
+    "math-megamath": {
+      "documents_in": 62700,
+      "removed": 388,
+      "removed_H1": 362,
+      "removed_H2": 26,
+      "removed_cross_pack": 6,
+      "removed_H3": 0,
+      "documents_out": 62312
+    },
+    "sci-finepdfs": {
+      "documents_in": 23524,
+      "removed": 0,
+      "removed_H1": 0,
+      "removed_H2": 0,
+      "removed_cross_pack": 0,
+      "removed_H3": 0,
+      "documents_out": 23524
+    }
+  },
+  "outputs": {
+    "remove_list.csv": {
+      "bytes": 2375337,
+      "sha256": "382dd5028f3628db944273ce770f12f1b5f83cc92663645786926b62de6e2d2b"
+    },
+    "dedup_log.jsonl": {
+      "bytes": 12943456,
+      "sha256": "6fd41ac986619b9eb615b04b3035141d90d37589d0cf932b0a288bf1cd2c0518"
+    },
+    "heldout_duplicates.csv": {
+      "bytes": 9614,
+      "sha256": "a352caf2b08f0eff003ce51aa06743d4958152c1277a085b3796b76e7a223b7c"
+    },
+    "empty_documents.csv": {
+      "bytes": 2609,
+      "sha256": "f0651a54bce789360d3b733b9631906b69ce72aead0342a18c4d0cb650ab932c"
+    },
+    "dedup_groups.csv": {
+      "bytes": 4907463,
+      "sha256": "1ba41ff43530cf4088d8c8917142d6aec865222064c65db4935c8d45c334390e"
+    },
+    "h3_pairs.csv": {
+      "bytes": 1106,
+      "sha256": "35497ca766acf857dc463a4da86202a20be7c917d382500a436102af6ffccebe"
+    }
+  },
+  "seconds": 12.4
+}

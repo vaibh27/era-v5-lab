@@ -1,0 +1,13 @@
+# 1-GPU kill test (#1020), GPU run: the same command as the CPU rehearsal in jobs/2026-11-29-restart-gpu.log, with --device cuda.
+# 2026-11-30T15:32:02Z, Linux x86_64, 1 GPU (Kaggle Tesla T4, CUDA_VISIBLE_DEVICES=0), Python 3.13.16, torch 2.14.1+cu130, CUDA 13.0, numpy 2.2.6, lab main 1e998c5b
+$ python jobs/restart_test/restart_test.py --run-id g7-restart-gpu-20261130-01 --device cuda --optim muon --kill-seed 20261128 --max-time-min 30
+kill step drawn with --kill-seed 20261128: 142
+restart_test: run g7-restart-gpu-20261130-01, device cuda, steps 200, save every 25, kill after step 142, optim muon, torch 2.14.1+cu130
+[supervisor] attempt 0: exit -9 (crash: killed by SIGKILL) -> restart (crash: retry), latest.json at step 125
+[supervisor] attempt 1: exit 0 (done) -> stop (finished)
+PASS restart_test cuda muon: SIGKILL after step 142, restarted from COMPLETE checkpoint step 125, steps 1-200: loss_ntp and loss_mtp bit-equal, data ids equal
+exit 0
+$ python queue/queue_rules.py check-out ./out --run-id g7-restart-gpu-20261130-01
+PASS: ./out follows queue rules v1.
+$ result.json
+{"status": "pass", "exit_code": 0, "elapsed_s": 27.6} {"bit_equal_steps": 200, "compared_steps": 200, "killed_after_step": 142, "restarted_from_step": 125, "pointer_step": 125, "redone_steps": 17, "restarts": 1}

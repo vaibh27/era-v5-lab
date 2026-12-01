@@ -14,6 +14,11 @@ Differences from the source, all outside the maths:
   * load_kas_table() is new: the frozen p1536 raw byte table from Team 4 (teams/04-ke2/results/tables/p1536-s0),
     hash-checked by Team 4's ByteTable, as the (rows, lengths) the head needs. Team 5 builds the same rows from the
     tokenizer JSON (harness/week2/artifacts.py).
+  * KASHead.forward(hidden, keep=None) takes an optional tok_u row mask ([V] or [V, 1], bool or 0/1), so a caller can
+    draw one mask per step and pass it to every head call (Udit Singhania OK'd this in G5, 30 Nov). Without keep the
+    head draws its own mask with correction_row_dropout exactly as the source; with keep (training, tok_dropout > 0)
+    it uses that mask, with the same 1 / (1 - p) scaling, and draws nothing. In eval keep is ignored. This matches
+    keep in teams/04-ke2/handoff/kas_v2_fold/kas_fold.py (#1069), and correctness/test_kas_head.py tests both paths.
 The head returns [N, V] logits as a transposed view (embedding_bag(...).t()); GPT makes them contiguous before the loss.
 """
 from __future__ import annotations
@@ -129,7 +134,7 @@ class KASHead(nn.Module):
         # Keep canonical double weights for float64 parity and cast at use.
         self.register_buffer("scales", lengths.double().rsqrt().repeat_interleave(lengths), persistent=False)
 
-    def forward(self, hidden):
+    def forward(self, hidden, keep=None):
         shape = hidden.shape[:-1]
         with torch.autocast(device_type=hidden.device.type, enabled=False):
             h = hidden.reshape(-1, self.in_features).to(self.W_out.dtype)
@@ -139,7 +144,12 @@ class KASHead(nn.Module):
                 self.indices, byte_scores.flatten(1).t().contiguous(), self.offsets,
                 mode="sum", per_sample_weights=self.scales.to(h.dtype), include_last_offset=True,
             ).t()
-            correction = correction_row_dropout(self.tok_u, probability=self.tok_dropout, training=self.training)
+            if keep is None:
+                correction = correction_row_dropout(self.tok_u, probability=self.tok_dropout, training=self.training)
+            elif self.training and self.tok_dropout > 0:
+                correction = self.tok_u * keep.reshape(-1, 1).to(self.tok_u.dtype) / (1.0 - self.tok_dropout)
+            else:
+                correction = self.tok_u
             logits = scores * self.beta[self.lengths] + self.unigram + (h @ self.tok_c.t()) @ correction.t()
         return logits.reshape(*shape, self.out_features)
 

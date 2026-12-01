@@ -137,6 +137,11 @@ def attn(**extra):
     return GQA(m)
 
 
+def tracked(**extra):
+    """An attention layer with the screen-only score tracking on."""
+    return attn(track_attn_scores=True, **extra)
+
+
 class QKNormTests(unittest.TestCase):
     def test_off_adds_no_weights_and_records_nothing(self):
         a = attn()
@@ -153,7 +158,7 @@ class QKNormTests(unittest.TestCase):
         x = torch.randn(2, 5, 32)
         results = {}
         for qk in (False, True):
-            a = attn(qk_norm=qk)
+            a = tracked(qk_norm=qk)
             a.train()
             a(x)
             before = a.max_score
@@ -166,7 +171,7 @@ class QKNormTests(unittest.TestCase):
         self.assertAlmostEqual(results[True][1], results[True][0], places=3)    # unchanged with it
 
     def test_max_score_is_the_step_maximum_and_resets(self):
-        a = attn(qk_norm=False)
+        a = tracked(qk_norm=False)
         a.train()
         a(torch.randn(1, 5, 32))
         first = a.max_score
@@ -183,6 +188,21 @@ class QKNormTests(unittest.TestCase):
         self.assertEqual(validate(c), [])
         c["model"]["qk_norm"] = "yes"
         self.assertTrue(any("qk_norm" in e for e in validate(c)))
+
+    def test_score_tracking_is_an_explicit_screen_only_switch(self):
+        # qk_norm alone no longer turns tracking on (TSAI's review of #893): it syncs the device in every layer
+        for qk in (False, True):
+            a = attn(qk_norm=qk)
+            a.train()
+            a(torch.randn(1, 5, 32))
+            self.assertIsNone(a.max_score)
+        for arm in ("qk_norm", "control_scores"):
+            c = load_runtime(TEAM / f"configs/arms/recipe/{arm}.yaml")
+            self.assertIs(c["model"]["track_attn_scores"], True)
+            self.assertEqual(validate(c), [])
+        c["model"]["track_attn_scores"] = "on"
+        self.assertTrue(any("track_attn_scores" in e for e in validate(c)))
+        self.assertNotIn("track_attn_scores", load_runtime(TEAM / "configs/arms/recipe/control.yaml")["model"])
 
 
 if __name__ == "__main__":

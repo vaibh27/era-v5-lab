@@ -1,0 +1,95 @@
+$ <job_root>/repo_clean2/../pipeenv/bin/python -I <job_root>/repo_clean2/teams/01-data-a/pipeline/f2_pool.py --inputs <job_root>/repo_clean2/out/pipeline/first-training-v1/deduped/heldout --out <job_root>/repo_clean2/out/pipeline/first-training-v1/final/heldout --workers 16 --script <job_root>/repo_clean2/teams/01-data-a/spec_v1/run_f2.py
+part-00000.parquet: 1000/4341 dropped=0 errors=0
+part-00000.parquet: 1000/3304 dropped=1 errors=0
+part-00000.parquet: 2000/4341 dropped=0 errors=0
+part-00000.parquet: 3000/4341 dropped=0 errors=0
+part-00000.parquet: 2000/3304 dropped=2 errors=0
+part-00000.parquet: 4000/4341 dropped=0 errors=0
+part-00000.parquet: 4341/4341 dropped=0 errors=0
+f2_pool [1/33] ind-hi-indiccorp/part-00000.parquet: 4341 rows, kept 4341, dropped 0, errors 0
+part-00000.parquet: 3000/3304 dropped=2 errors=0
+part-00000.parquet: 1000/1312 dropped=0 errors=0
+part-00000.parquet: 3304/3304 dropped=2 errors=0
+f2_pool [2/33] cadj-commits/part-00000.parquet: 3304 rows, kept 3302, dropped 2, errors 0
+part-00000.parquet: 573/573 dropped=0 errors=0
+f2_pool [3/33] math-megamath/part-00000.parquet: 573 rows, kept 573, dropped 0, errors 0
+part-00000.parquet: 1000/3250 dropped=2 errors=0
+part-00000.parquet: 953/953 dropped=0 errors=0
+f2_pool [4/33] ind-gu-fw2/part-00000.parquet: 953 rows, kept 953, dropped 0, errors 0
+part-00000.parquet: 1312/1312 dropped=0 errors=0
+f2_pool [5/33] ind-or-fw2/part-00000.parquet: 1312 rows, kept 1312, dropped 0, errors 0
+part-00000.parquet: 1000/1636 dropped=0 errors=0
+part-00000.parquet: 380/380 dropped=1 errors=0
+f2_pool [6/33] ind-mr-fw2/part-00000.parquet: 380 rows, kept 379, dropped 1, errors 0
+part-00000.parquet: 508/508 dropped=0 errors=0
+f2_pool [7/33] ind-mr-sangraha-v/part-00000.parquet: 508 rows, kept 508, dropped 0, errors 0
+part-00000.parquet: 520/520 dropped=0 errors=0
+f2_pool [8/33] ind-hi-fw2/part-00000.parquet: 520 rows, kept 520, dropped 0, errors 0
+part-00000.parquet: 1000/4649 dropped=1 errors=0
+part-00000.parquet: 1000/2803 dropped=4 errors=0
+part-00000.parquet: 397/397 dropped=0 errors=0
+f2_pool [9/33] ind-bn-sangraha-v/part-00000.parquet: 397 rows, kept 397, dropped 0, errors 0
+part-00000.parquet: 740/740 dropped=0 errors=0
+f2_pool [10/33] ind-ml-fw2/part-00000.parquet: 740 rows, kept 740, dropped 0, errors 0
+part-00000.parquet: 235/235 dropped=1 errors=0
+f2_pool [11/33] sci-finepdfs/part-00000.parquet: 235 rows, kept 234, dropped 1, errors 0
+part-00000.parquet: 224/224 dropped=0 errors=0
+f2_pool [12/33] ind-sa-fw2/part-00000.parquet: 224 rows, kept 224, dropped 0, errors 0
+part-00000.parquet: 475/475 dropped=0 errors=0
+f2_pool [13/33] ind-hi-sangraha-v/part-00000.parquet: 475 rows, kept 475, dropped 0, errors 0
+part-00000.parquet: 230/230 dropped=0 errors=0
+f2_pool [14/33] ind-te-fw2/part-00000.parquet: 230 rows, kept 230, dropped 0, errors 0
+part-00000.parquet: 1000/2383 dropped=0 errors=0
+part-00000.parquet: 432/432 dropped=0 errors=0
+f2_pool [15/33] ind-bn-fw2/part-00000.parquet: 432 rows, kept 432, dropped 0, errors 0
+part-00000.parquet: 332/332 dropped=0 errors=0
+f2_pool [16/33] ind-te-sangraha-v/part-00000.parquet: 332 rows, kept 332, dropped 0, errors 0
+part-00000.parquet: 323/323 dropped=0 errors=0
+f2_pool [17/33] ind-hi-sangraha-s/part-00000.parquet: 323 rows, kept 323, dropped 0, errors 0
+part-00000.parquet: 1636/1636 dropped=0 errors=0
+part-00000.parquet: 2000/3250 dropped=4 errors=0
+f2_pool [18/33] cadj-stackexchange/part-00000.parquet: 1636 rows, kept 1636, dropped 0, errors 0
+part-00000.parquet: 325/325 dropped=0 errors=0
+f2_pool [19/33] ind-kn-fw2/part-00000.parquet: 325 rows, kept 325, dropped 0, errors 0
+part-00000.parquet: 1000/2899 dropped=1 errors=0
+part-00000.parquet: 232/232 dropped=0 errors=0
+f2_pool [20/33] ind-ta-fw2/part-00000.parquet: 232 rows, kept 232, dropped 0, errors 0
+part-00000.parquet: 212/212 dropped=0 errors=0
+f2_pool [21/33] ind-kn-sangraha-s/part-00000.parquet: 212 rows, kept 212, dropped 0, errors 0
+part-00000.parquet: 172/172 dropped=0 errors=0
+f2_pool [22/33] ind-te-sangraha-s/part-00000.parquet: 172 rows, kept 172, dropped 0, errors 0
+part-00000.parquet: 350/350 dropped=0 errors=0
+f2_pool [23/33] ind-kn-sangraha-v/part-00000.parquet: 350 rows, kept 350, dropped 0, errors 0
+part-00000.parquet: 144/144 dropped=0 errors=0
+f2_pool [24/33] ind-ta-sangraha-s/part-00000.parquet: 144 rows, kept 144, dropped 0, errors 0
+part-00000.parquet: 260/260 dropped=0 errors=0
+f2_pool [25/33] ind-ta-sangraha-v/part-00000.parquet: 260 rows, kept 260, dropped 0, errors 0
+part-00000.parquet: 1000/3377 dropped=0 errors=0
+part-00000.parquet: 676/676 dropped=2 errors=0
+f2_pool [26/33] cadj-notebooks/part-00000.parquet: 676 rows, kept 674, dropped 2, errors 0
+part-00000.parquet: 2000/4649 dropped=3 errors=0
+part-00000.parquet: 3000/3250 dropped=4 errors=0
+part-00000.parquet: 2000/2803 dropped=10 errors=0
+part-00000.parquet: 3000/4649 dropped=3 errors=0
+part-00000.parquet: 1000/2417 dropped=2 errors=0
+part-00000.parquet: 2000/3377 dropped=1 errors=0
+part-00000.parquet: 3250/3250 dropped=4 errors=0
+f2_pool [27/33] code-go/part-00000.parquet: 3250 rows, kept 3246, dropped 4, errors 0
+part-00000.parquet: 2000/2383 dropped=2 errors=0
+part-00000.parquet: 2383/2383 dropped=2 errors=0
+f2_pool [28/33] code-rust/part-00000.parquet: 2383 rows, kept 2381, dropped 2, errors 0
+part-00000.parquet: 4000/4649 dropped=4 errors=0
+part-00000.parquet: 2000/2899 dropped=1 errors=0
+part-00000.parquet: 2803/2803 dropped=11 errors=0
+f2_pool [29/33] code-python/part-00000.parquet: 2803 rows, kept 2792, dropped 11, errors 0
+part-00000.parquet: 3000/3377 dropped=1 errors=0
+part-00000.parquet: 4649/4649 dropped=4 errors=0
+f2_pool [30/33] code-js-ts/part-00000.parquet: 4649 rows, kept 4645, dropped 4, errors 0
+part-00000.parquet: 3377/3377 dropped=1 errors=0
+f2_pool [31/33] code-java/part-00000.parquet: 3377 rows, kept 3376, dropped 1, errors 0
+part-00000.parquet: 2000/2417 dropped=4 errors=0
+part-00000.parquet: 2899/2899 dropped=2 errors=0
+f2_pool [32/33] en-fineweb-edu/part-00000.parquet: 2899 rows, kept 2897, dropped 2, errors 0
+part-00000.parquet: 2417/2417 dropped=6 errors=0
+f2_pool [33/33] code-cpp/part-00000.parquet: 2417 rows, kept 2411, dropped 6, errors 0
+{"set_sha256": "2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a", "run_f2_py_sha256": "1651b3725357b2a2b684fda6a047cc5697c1331d1b43bb242712f422403af040", "files": 33, "rows": 41064, "kept": 41028, "dropped_by_f2": 36, "errors": 0, "pool": {"workers": 16, "start_method": "fork", "parts": 33, "set_load_seconds": 9.9, "wall_seconds": 52.5, "docs_per_second": 782.2, "f2_pool_py_sha256": "b3d41a5f844ea573a35a826a0f313e006a91c883031a9448b7a328dd275d81e8"}}

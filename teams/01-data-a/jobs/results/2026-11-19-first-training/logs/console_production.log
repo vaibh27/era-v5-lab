@@ -1,0 +1,136 @@
+03:39:44
+clean: {"rows": 4102241, "by_split": {"train": 4061177, "heldout": 41064}}
+overlap: {"documents_all": 4102241, "parts": 66, "files_sha256": {"overlap_matches.csv": "5f826531bcac5a8ee46196e05f6dae7926630cca3f93bfc366806fe85c31fddf", "overlap_docs.parquet": "2483869436a6df555d6c31e7442ebc820a4a276a06be4dc7850c73768c6fd1c9"}}
+run_pipeline: h3: h3.py failed with exit code 1: $ <job_root>/cleanenv/bin/python -I <job_root>/repo_clean2/teams/01-data-a/dedup/h3.py --config <job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/h3.json | ERROR: needs numpy, pyarrow and torch: python3 -m pip install -r teams/01-data-a/dedup/requirements_h3.txt
+Command exited with non-zero status 1
+prod wall 5654.83s maxrss 11794972KB
+exit 1 05:13:59
+06:21:18
+h3: {"matches": 5, "matches_sha256": "336004b0d064c6eecb49cd16dc2f21c00d8190b989db5b0d5405a576cf9c8485", "verified": 10000, "not_verified_over_max_verify": 25884}
+run_pipeline: dedup: dedup.py failed with exit code 1: lang_label: string | __fragment_index: int32 | __batch_index: int32 | __last_in_fragment: bool | __filename: string
+Command exited with non-zero status 1
+	Command being timed: "../pipeenv/bin/python -I teams/01-data-a/pipeline/run_pipeline.py --config out/first-training-inputs/run_production_from_h3.json"
+	User time (seconds): 870.51
+	System time (seconds): 238.96
+	Percent of CPU this job got: 168%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 10:58.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4722600
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 91
+	Minor (reclaiming a frame) page faults: 8525086
+	Voluntary context switches: 3386769
+	Involuntary context switches: 8885759
+	Swaps: 0
+	File system inputs: 7516362
+	File system outputs: 1098680
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+exit 1
+15:12:04
+dedup: {"remove_list_rows": 28879, "removed": 28879, "heldout_removed": 0, "groups": 18857}
+apply: {"rows": 4102241, "removed": 28879, "kept": 4073362, "kept_by_split": {"train": 4032298, "heldout": 41064}}
+f2: {"rows": 4073362, "kept": 4068185, "dropped_by_f2": 5177, "errors": 0, "by_split": {"train": {"rows": 4032298, "kept": 4027157, "dropped_by_f2": 5141, "errors": 0}, "heldout": {"rows": 41064, "kept": 41028, "dropped_by_f2": 36, "errors": 0}}}
+survivor_loss: {"total": 18857, "with_survivor": 18857, "without_survivor": 0, "with_several_survivors": 58, "lost": 42, "partly_hit": 0, "untouched": 18815, "survivors_dropped_by_f2": 42}
+ledger: {"rows": 4208430, "rows_cleaned": 4102241, "kept": 4068185, "dropped_by_clean": 106189, "removed_by_dedup": 28879, "dropped_by_f2": 5177, "f2_error": 0, "clean_fix_by_text": 1299177}
+shards: {"written": 66, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 103, "parts": 66}
+reconcile: {"kept": 4068185, "in_shards": 4062134, "in_shard": 4062134, "left_out:empty": 16, "left_out:secret": 6005, "left_out:special": 30}
+pack                split          raw   -clean    cleaned  -dedup    -f2      final
+cadj-commits        train      299,012        0    299,012  23,754    636    274,622
+cadj-commits        heldout      3,304        0      3,304       0      2      3,302
+cadj-notebooks      train       62,252        0     62,252     273    196     61,783
+cadj-notebooks      heldout        676        0        676       0      2        674
+cadj-stackexchange  train      165,584        0    165,584   1,704     34    163,846
+cadj-stackexchange  heldout      1,636        0      1,636       0      0      1,636
+code-cpp            train      222,180    3,786    218,394      77    310    218,007
+code-cpp            heldout      2,452       35      2,417       0      6      2,411
+code-go             train      333,068   25,895    307,173     140    362    306,671
+code-go             heldout      3,488      238      3,250       0      4      3,246
+code-java           train      340,852    2,084    338,768      79     63    338,626
+code-java           heldout      3,388       11      3,377       0      1      3,376
+code-js-ts          train      487,752   26,552    461,200     116    221    460,863
+code-js-ts          heldout      4,936      287      4,649       0      4      4,645
+code-python         train      299,772    8,573    291,199      66    886    290,247
+code-python         heldout      2,872       69      2,803       0     11      2,792
+code-rust           train      240,504    8,221    232,283     332     98    231,853
+code-rust           heldout      2,448       65      2,383       0      2      2,381
+en-fineweb-edu      train      287,732    2,201    285,531     228    358    284,945
+en-fineweb-edu      heldout      2,928       29      2,899       0      2      2,897
+ind-bn-fw2          train       44,820    1,292     43,528      10      7     43,511
+ind-bn-fw2          heldout        448       16        432       0      0        432
+ind-bn-sangraha-v   train       41,312      823     40,489      21      1     40,467
+ind-bn-sangraha-v   heldout        408       11        397       0      0        397
+ind-gu-fw2          train       92,472    1,161     91,311       9    241     91,061
+ind-gu-fw2          heldout        956        3        953       0      0        953
+ind-hi-fw2          train       57,044    2,042     55,002       4    136     54,862
+ind-hi-fw2          heldout        528        8        520       0      0        520
+ind-hi-indiccorp    train      443,344    4,577    438,767     285      7    438,475
+ind-hi-indiccorp    heldout      4,376       35      4,341       0      0      4,341
+ind-hi-sangraha-s   train       33,120    2,762     30,358       8      1     30,349
+ind-hi-sangraha-s   heldout        352       29        323       0      0        323
+ind-hi-sangraha-v   train       58,836      806     58,030   1,061      6     56,963
+ind-hi-sangraha-v   heldout        488       13        475       0      0        475
+ind-kn-fw2          train       31,336      376     30,960      27     96     30,837
+ind-kn-fw2          heldout        328        3        325       0      0        325
+ind-kn-sangraha-s   train       20,764       19     20,745      14      0     20,731
+ind-kn-sangraha-s   heldout        212        0        212       0      0        212
+ind-kn-sangraha-v   train       34,204      785     33,419      44      2     33,373
+ind-kn-sangraha-v   heldout        356        6        350       0      0        350
+ind-ml-fw2          train       75,904        0     75,904       2    806     75,096
+ind-ml-fw2          heldout        740        0        740       0      0        740
+ind-mr-fw2          train       45,840      494     45,346      30    190     45,126
+ind-mr-fw2          heldout        380        0        380       0      1        379
+ind-mr-sangraha-v   train       48,688       13     48,675      57      0     48,618
+ind-mr-sangraha-v   heldout        508        0        508       0      0        508
+ind-or-fw2          train      134,736        0    134,736       7      8    134,721
+ind-or-fw2          heldout      1,312        0      1,312       0      0      1,312
+ind-sa-fw2          train       21,453      645     20,808     101      0     20,707
+ind-sa-fw2          heldout        233        9        224       0      0        224
+ind-ta-fw2          train       27,064        0     27,064       7     41     27,016
+ind-ta-fw2          heldout        232        0        232       0      0        232
+ind-ta-sangraha-s   train       17,344        0     17,344       0      0     17,344
+ind-ta-sangraha-s   heldout        144        0        144       0      0        144
+ind-ta-sangraha-v   train       27,184        0     27,184      10      3     27,171
+ind-ta-sangraha-v   heldout        260        0        260       0      0        260
+ind-te-fw2          train       23,988    1,152     22,836       7    278     22,551
+ind-te-fw2          heldout        236        6        230       0      0        230
+ind-te-sangraha-s   train       19,128    1,653     17,475       2      0     17,473
+ind-te-sangraha-s   heldout        188       16        172       0      0        172
+ind-te-sangraha-v   train       34,436       52     34,384      16      9     34,359
+ind-te-sangraha-v   heldout        332        0        332       0      0        332
+math-megamath       train       70,588    8,461     62,127     388     98     61,641
+math-megamath       heldout        676      103        573       0      0        573
+sci-finepdfs        train       24,044      755     23,289       0     47     23,242
+sci-finepdfs        heldout        252       17        235       0      1        234
+total                        4,208,430  106,189  4,102,241  28,879  5,177  4,068,185
+{"raw": 4208430, "dropped_by_clean": 106189, "cleaned": 4102241, "removed_by_dedup": 28879, "dropped_by_f2": 5177, "final": 4068185, "shards_written": 66}
+	Command being timed: "../pipeenv/bin/python -I teams/01-data-a/pipeline/run_pipeline.py --config out/first-training-inputs/run_production_from_dedup.json"
+	User time (seconds): 59355.73
+	System time (seconds): 794.75
+	Percent of CPU this job got: 351%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:44:58
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3824584
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 427
+	Minor (reclaiming a frame) page faults: 55910222
+	Voluntary context switches: 3110733
+	Involuntary context switches: 20687494
+	Swaps: 0
+	File system inputs: 20836811
+	File system outputs: 51748728
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0

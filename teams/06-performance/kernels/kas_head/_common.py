@@ -16,7 +16,7 @@ return dS^T, dhc, du, dunigram and dbeta.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import torch
@@ -46,19 +46,23 @@ class VocabMeta:
     len_order: torch.Tensor       # sorted rows ordered by length (stable)
     block_v: int
     order: str
+    cache: dict = field(default_factory=dict, repr=False)   # tables derived from this metadata (v10: tile cells, CSR)
 
 
-_META: dict = {}
+_CACHE_ATTR = "_kas_meta_cache"   # per-head cache, stored on the head itself: it lives and dies with the head
 
 
 def vocab_meta(head, *, block_v: int = 128, order: str = "length_bytes") -> VocabMeta:
-    """Kernel-order metadata of a KASHead's byte table, built once on the CPU and cached per head and device."""
+    """Kernel-order metadata of a KASHead's byte table, built once on the CPU and cached on the head (per device,
+    tile and order). The cache is an attribute of the head, not a global keyed by id(head): a freed head's id can be
+    reused by a new head, which would then get stale metadata."""
     if order not in ORDERS:
         raise ValueError(f"order {order!r} not in {ORDERS}")
     dev = head.lengths.device
-    key = (id(head), str(dev), block_v, order)
-    if key in _META:
-        return _META[key]
+    cache = head.__dict__.setdefault(_CACHE_ATTR, {})
+    key = (str(dev), block_v, order)
+    if key in cache:
+        return cache[key]
     L = head.lengths.detach().cpu().numpy().astype(np.int64)
     idx = head.indices.detach().cpu().numpy().astype(np.int64)
     off = head.offsets.detach().cpu().numpy().astype(np.int64)
@@ -88,7 +92,7 @@ def vocab_meta(head, *, block_v: int = 128, order: str = "length_bytes") -> Voca
         tile_maxlen=t(tile_maxlen, torch.int32), len_values=t(vals, torch.int64),
         len_starts=t(starts, torch.int64), len_ends=t(starts + counts, torch.int64),
         len_order=t(len_order, torch.int64), block_v=block_v, order=order)
-    _META[key] = meta
+    cache[key] = meta
     return meta
 
 

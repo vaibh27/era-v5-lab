@@ -109,11 +109,14 @@ class GQA(nn.Module):
             else None
         )
         # T4 proposal (#893): QK-norm, an RMS norm on each head's query and key before RoPE (Wortsman et al. 2023;
-        # OLMo 2). model.qk_norm present (true or false) also records the largest attention score per layer.
+        # OLMo 2).
         qk = m.get("qk_norm")
         self.q_norm = RMSNorm(self.d, m.get("norm_eps", 1e-5)) if qk else None
         self.k_norm = RMSNorm(self.d, m.get("norm_eps", 1e-5)) if qk else None
-        self.track_scores = qk is not None
+        # SCREEN ONLY (TSAI's review of #893): model.track_attn_scores records the largest attention score per
+        # layer on the eager path. It reads the value back to the host in every layer, which syncs the device each
+        # step, so it is off by default and the trainer refuses it outside smoke runs.
+        self.track_scores = bool(m.get("track_attn_scores", False))
         self.max_score = None
         self.gate = None
         if m.get("attn_gate", False):
@@ -431,7 +434,7 @@ class LanguageModel(nn.Module):
 
     def attention_max_scores(self):
         """T4 QK-norm screen (#893): the largest attention score per layer in the last training forward (eager
-        attention; None where not recorded), or None when model.qk_norm is not set."""
+        attention; None where not recorded), or None when model.track_attn_scores is off (screen-only switch)."""
         if not any(b.attn.track_scores for b in self.blocks):
             return None
         scores = [b.attn.max_score for b in self.blocks]

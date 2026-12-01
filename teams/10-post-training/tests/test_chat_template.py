@@ -52,13 +52,6 @@ def test_canonical_template_and_handoff_doc_exist():
     assert "chat_template.jinja" in doc_text
 
 
-awaiting_t12_sync = pytest.mark.xfail(
-    strict=True,
-    reason="Awaiting Team 12 copy sync of updated chat_template.jinja (#1071 finding 7 / #1072: reasoning_content/reasoning)",
-)
-
-
-@awaiting_t12_sync
 def test_team12_template_sync():
     # Verify parity with Team 12's copy if present; skip with clear reason if not yet copied.
     present_path = next((p for p in TEAM12_CANDIDATE_PATHS if p.is_file()), None)

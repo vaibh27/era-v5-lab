@@ -1,0 +1,198 @@
+{
+  "check": "v4_baseline_1b",
+  "status": "bring-up (synthetic ids, reduced shape; not the official 1(b) number)",
+  "head": "kas_v2",
+  "ce_impl": "fold_chunked",
+  "kas_masks_per_step": 1,
+  "seed": 1234,
+  "batch": 1,
+  "seq": 2048,
+  "tokens_per_step": {
+    "positions": 2048,
+    "scored_tokens": 2048,
+    "scored_bytes": 15996.0
+  },
+  "step_ms_median": 316.2,
+  "step_ms_min": 311.56,
+  "timed_steps": 30,
+  "positions_per_s": 6476.9,
+  "scored_tokens_per_s": 6476.9,
+  "bytes_per_s": 50587.8,
+  "peak_mem_GiB": 6.332,
+  "head_timing": {
+    "head_loss_ms": 250.57,
+    "fold_fwd_bwd_ms": 28.97,
+    "fold_fwd_ms_in_step": 7.57,
+    "head_share_of_step": 0.792
+  },
+  "head_phase": {
+    "body_fwd_ms": 16.01,
+    "head_fwd_ms": 57.18,
+    "head_bwd_ms": 191.71,
+    "body_bwd_ms": 40.81,
+    "opt_ms": 15.22,
+    "step_ms": 321.05,
+    "other_ms": 0.0,
+    "head_first_all_steps": true,
+    "head_share_of_step": 0.776,
+    "steps": 10
+  },
+  "head_profile": {
+    "steps": 2,
+    "gpu_busy_ms_per_step": 321.14,
+    "head_fwd_kernel_ms_per_step": 57.28,
+    "body_fwd_kernel_ms_per_step": 19.44,
+    "head_fwd_share_of_gpu_busy": 0.178,
+    "trace": "fold_chunked_b1_s1234.trace.json.gz"
+  },
+  "params_total": 215520773,
+  "params_head": 10682401,
+  "loss_first": 19.3862247467041,
+  "loss_last": 1.0369285345077515,
+  "loss_parts_first_step": {
+    "loss_ntp": 14.924798965454102,
+    "loss_mtp": 14.871418952941895,
+    "aux": 0.0
+  },
+  "grad_coverage": {
+    "uncovered_count": 41,
+    "explained": [
+      {
+        "reason": "memory injection runs only with prev_memory_stream; V4 train.py passes prev_memory_stream=None",
+        "params": [
+          "body.lambda_r_raw",
+          "body.memory_ln.weight",
+          "body.memory_ln.bias",
+          "body.memory_gate_proj.weight",
+          "body.memory_gate_proj.bias"
+        ]
+      },
+      {
+        "reason": "V4 finding: DeltaNet beta / decay-gate projections. On CUDA V4 computes them with fused_beta_gk_proj_triton (lightninglm/kernels/triton_fused_proj.py), a forward-only Triton kernel with no autograd backward, so they never train; with the kernel switched off (torch path) they get gradients",
+        "params": [
+          "body.layers.0.attn_block.sublayer.b_proj.weight",
+          "body.layers.0.attn_block.sublayer.b_proj.bias",
+          "body.layers.0.attn_block.sublayer.gk_proj.weight",
+          "body.layers.0.attn_block.sublayer.gk_proj.bias",
+          "body.layers.1.attn_block.sublayer.b_proj.weight",
+          "body.layers.1.attn_block.sublayer.b_proj.bias",
+          "body.layers.1.attn_block.sublayer.gk_proj.weight",
+          "body.layers.1.attn_block.sublayer.gk_proj.bias",
+          "body.layers.2.attn_block.sublayer.b_proj.weight",
+          "body.layers.2.attn_block.sublayer.b_proj.bias",
+          "body.layers.2.attn_block.sublayer.gk_proj.weight",
+          "body.layers.2.attn_block.sublayer.gk_proj.bias",
+          "body.layers.4.attn_block.sublayer.b_proj.weight",
+          "body.layers.4.attn_block.sublayer.b_proj.bias",
+          "body.layers.4.attn_block.sublayer.gk_proj.weight",
+          "body.layers.4.attn_block.sublayer.gk_proj.bias",
+          "body.layers.5.attn_block.sublayer.b_proj.weight",
+          "body.layers.5.attn_block.sublayer.b_proj.bias",
+          "body.layers.5.attn_block.sublayer.gk_proj.weight",
+          "body.layers.5.attn_block.sublayer.gk_proj.bias",
+          "body.layers.6.attn_block.sublayer.b_proj.weight",
+          "body.layers.6.attn_block.sublayer.b_proj.bias",
+          "body.layers.6.attn_block.sublayer.gk_proj.weight",
+          "body.layers.6.attn_block.sublayer.gk_proj.bias"
+        ]
+      },
+      {
+        "reason": "GSA indexer gate bias: read only by fused_indexer_topk (top-k selection), as the indexer weights",
+        "params": [
+          "body.layers.3.attn_block.sublayer.gate_bias",
+          "body.layers.7.attn_block.sublayer.gate_bias",
+          "body.mtp_block.attn.gate_bias"
+        ]
+      },
+      {
+        "reason": "GSA lightning indexer: used only to pick the top-k keys (fused_indexer_topk); the selection is not differentiable and V4 has no indexer loss",
+        "params": [
+          "body.layers.3.attn_block.sublayer.W_Iq.weight",
+          "body.layers.3.attn_block.sublayer.W_Ik.weight",
+          "body.layers.3.attn_block.sublayer.W_Iw.weight",
+          "body.layers.7.attn_block.sublayer.W_Iq.weight",
+          "body.layers.7.attn_block.sublayer.W_Ik.weight",
+          "body.layers.7.attn_block.sublayer.W_Iw.weight",
+          "body.mtp_block.attn.W_Iq.weight",
+          "body.mtp_block.attn.W_Ik.weight",
+          "body.mtp_block.attn.W_Iw.weight"
+        ]
+      }
+    ],
+    "unexplained": [],
+    "passed": true
+  },
+  "config": {
+    "model": {
+      "head": "kas_v2",
+      "kas_prior": true,
+      "vocab_size": 131072,
+      "ce_chunks": 8,
+      "shape": {
+        "hidden_size": 1024,
+        "num_layers": 8,
+        "num_deltanet_layers": 6,
+        "num_gsa_layers": 2,
+        "delta_v_heads": 8,
+        "delta_head_dim": 128,
+        "delta_gate_dim": 96,
+        "gsa_num_heads": 4,
+        "gsa_head_dim": 256,
+        "shared_expert_intermediate_size": 512
+      },
+      "ce_impl": "fold_chunked"
+    },
+    "data": {
+      "source": "synthetic",
+      "batch": 1,
+      "seq": 2048
+    },
+    "optim": {
+      "lr": 0.0003,
+      "betas": [
+        0.9,
+        0.99
+      ],
+      "eps": 1e-10,
+      "weight_decay": 0.1,
+      "grad_clip": 1.0
+    },
+    "run": {
+      "seeds": [
+        1234,
+        4321
+      ],
+      "steps": 30,
+      "warmup": 5
+    }
+  },
+  "v4": {
+    "v4_repo": "https://github.com/The-School-of-AI/LLM",
+    "v4_commit": "2c18402e6394de37b7d6b1a1655c7ca878ad377f",
+    "v4_model_file": "lightninglm/models/recurrence_model_1b_non_rev.py",
+    "v4_model_sha256": "cfc4d841b01a356f75059ab8f5309a9ee13ea63b512c8bbe743a626549ed5581"
+  },
+  "v4_shape": {
+    "hidden_size": 1024,
+    "num_layers": 8,
+    "num_deltanet_layers": 6,
+    "num_gsa_layers": 2,
+    "delta_v_heads": 8,
+    "delta_head_dim": 128,
+    "delta_gate_dim": 96,
+    "gsa_num_heads": 4,
+    "gsa_head_dim": 256,
+    "shared_expert_intermediate_size": 512
+  },
+  "env": {
+    "device": "NVIDIA GeForce RTX 5070 Ti",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "python": "3.14.4",
+    "triton": "3.8.0",
+    "flash-linear-attention": "0.4.2"
+  },
+  "git_sha": "73ba0c4eb34756af0fbf4d5b2676ffb36ae14985",
+  "git_dirty": false,
+  "command": "python jobs/run_v4_baseline_1b.py --seed 1234 model.ce_impl=fold_chunked data.batch=1 --out results/v4_1c/fold_chunked_b1_s1234.json"
+}

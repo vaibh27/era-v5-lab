@@ -1,0 +1,121 @@
+{
+ "_comment": "A score with \"held\": \"#909\" has its value left out (HellaSwag: TSAI decides public tables). Published scores of the peer-table models, as printed by each publisher (percent). 'setting' quotes or closely paraphrases what the source states about shots, scoring and harness; null means not stated. 'match' names the run here that has the same shots and split (profile check), so build_table.py can put the two side by side; every other row is listed as 'published, different setting'. Checked against the sources on 28 Nov 2026.",
+ "sources": {
+  "qwen3_report": {
+   "title": "Qwen3 Technical Report, Table 5 (Qwen3-30B-A3B-Base column); shots from section 3.3 'Pre-training Evaluation'",
+   "url": "https://arxiv.org/abs/2505.09388",
+   "version": "v1",
+   "harness": "not named: 'All models are evaluated using the same evaluation pipeline and the widely-used evaluation settings'"
+  },
+  "smollm3_card": {
+   "title": "HuggingFaceTB/SmolLM3-3B-Base model card, 'Base Pre-Trained Model', English benchmarks table (SmolLM3-3B column)",
+   "url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B-Base",
+   "revision": "d78a42f79198603e614095753484a04c10c2b940",
+   "harness": "lighteval; 'All evaluations are zero-shot unless stated otherwise'"
+  },
+  "sarvam1_card": {
+   "title": "sarvamai/sarvam-1 model card, 'Performance'",
+   "url": "https://huggingface.co/sarvamai/sarvam-1",
+   "revision": "e9607337286ddf496d4a2562b194e489dcf3feea",
+   "harness": "not stated"
+  },
+  "sarvam30b_card": {
+   "title": "sarvamai/sarvam-30b model card, 'Benchmarks' and 'Footnote'",
+   "url": "https://huggingface.co/sarvamai/sarvam-30b",
+   "revision": "2784c524a2f2a08f597adc5530d13ec66079e347",
+   "harness": "not stated; footnote: maximum context 65,536 tokens; MMLU, MMLU Pro, Math500, GPQA Diamond, AIME 25, HumanEval, MBPP ... 'Evaluated with temperature=1.0, top_p=1.0, max_new_tokens=65536'"
+  },
+  "kolibri1_card": {
+   "title": "Aleph-Alpha/Kolibri-1 model card, 'Evaluation', 'Pre-training' table (Kolibri Base column: 'the checkpoint Kolibri's post-training starts from'; its weights are not released)",
+   "url": "https://huggingface.co/Aleph-Alpha/Kolibri-1",
+   "revision": "59859a13334b0de9ba328799db7ea49f5161f460",
+   "harness": "Aleph Alpha eval-framework, 'identical prompts, few-shot configurations and task settings' for every model; sampled with temperature 0.6, top_p 0.6, max_tokens 1024; shot counts not given in the card"
+  }
+ },
+ "models": {
+  "Qwen/Qwen3-30B-A3B-Base": {
+   "source": "qwen3_report",
+   "scores": [
+    {"benchmark": "MMLU", "value": 81.38, "setting": "5-shot", "match": {"task": "mmlu", "num_fewshot": 5, "item_set": "full", "metric": "acc"}},
+    {"benchmark": "MMLU-Redux", "value": 81.17, "setting": "5-shot"},
+    {"benchmark": "MMLU-Pro", "value": 61.49, "setting": "5-shot, CoT"},
+    {"benchmark": "SuperGPQA", "value": 35.72, "setting": "5-shot, CoT"},
+    {"benchmark": "BBH", "value": 81.54, "setting": "3-shot, CoT"},
+    {"benchmark": "GPQA", "value": 43.94, "setting": "5-shot, CoT"},
+    {"benchmark": "GSM8K", "value": 91.81, "setting": "4-shot, CoT"},
+    {"benchmark": "MATH", "value": 59.04, "setting": "4-shot, CoT"},
+    {"benchmark": "EvalPlus", "value": 71.45, "setting": "0-shot (average of HumanEval, MBPP, HumanEval+, MBPP+)"},
+    {"benchmark": "MultiPL-E", "value": 66.53, "setting": "0-shot (8 languages)"},
+    {"benchmark": "MBPP", "value": 74.40, "setting": "3-shot"},
+    {"benchmark": "CRUX-O", "value": 67.20, "setting": "1-shot"},
+    {"benchmark": "MGSM", "value": 79.11, "setting": "8-shot, CoT"},
+    {"benchmark": "MMMLU", "value": 81.46, "setting": "5-shot"},
+    {"benchmark": "INCLUDE", "value": 67.00, "setting": "5-shot"}
+   ]
+  },
+  "HuggingFaceTB/SmolLM3-3B-Base": {
+   "source": "smollm3_card",
+   "scores": [
+    {"benchmark": "HellaSwag", "value": null, "held": "#909", "setting": "zero-shot, lighteval; metric not stated"},
+    {"benchmark": "ARC-CF (Average)", "value": 65.61, "setting": "zero-shot, cloze form, average of ARC-Easy and ARC-Challenge, lighteval; metric not stated", "match": {"task": "arc_average", "num_fewshot": 0, "item_set": "full", "metric": "acc_norm"}},
+    {"benchmark": "PIQA", "value": 78.89, "setting": "zero-shot, lighteval; metric not stated", "match": {"task": "piqa", "num_fewshot": 0, "item_set": "full", "metric": "acc_norm"}},
+    {"benchmark": "Winogrande", "value": 58.88, "setting": "zero-shot, lighteval"},
+    {"benchmark": "CommonsenseQA", "value": 55.28, "setting": "zero-shot, lighteval"},
+    {"benchmark": "MMLU-CF (Average)", "value": 44.13, "setting": "zero-shot, cloze form, lighteval"},
+    {"benchmark": "MMLU Pro CF", "value": 19.61, "setting": "zero-shot, cloze form, lighteval"},
+    {"benchmark": "MMLU Pro MCF", "value": 32.70, "setting": "zero-shot, multiple-choice form, lighteval"},
+    {"benchmark": "OpenBookQA", "value": 40.60, "setting": "zero-shot, lighteval"},
+    {"benchmark": "BoolQ", "value": 78.99, "setting": "zero-shot, lighteval"},
+    {"benchmark": "HumanEval+", "value": 30.48, "setting": "zero-shot, lighteval"},
+    {"benchmark": "MBPP+", "value": 52.91, "setting": "zero-shot, lighteval"},
+    {"benchmark": "MATH", "value": 46.10, "setting": "4-shot, lighteval"},
+    {"benchmark": "GSM8k", "value": 67.63, "setting": "5-shot, lighteval"}
+   ]
+  },
+  "sarvamai/sarvam-1": {
+   "source": "sarvam1_card",
+   "scores": [
+    {"benchmark": "MMLU (translated)", "value": 44.44, "setting": "'Translated Academic Benchmarks (Zero-shot)'; the card names neither the translations nor the languages"},
+    {"benchmark": "ARC-Challenge (translated)", "value": 58.50, "setting": "same"},
+    {"benchmark": "TriviaQA (translated)", "value": 90.62, "setting": "same"},
+    {"benchmark": "BoolQ (translated)", "value": 80.68, "setting": "same"},
+    {"benchmark": "IndicGenBench Flores English-to-Indic", "value": 39.83, "setting": "one-shot, chrF++"},
+    {"benchmark": "IndicGenBench CrossSum", "value": 20.48, "setting": "one-shot, chrF++"},
+    {"benchmark": "IndicGenBench XORQA", "value": 25.27, "setting": "one-shot, F1"},
+    {"benchmark": "IndicGenBench XQUAD", "value": 41.58, "setting": "one-shot, F1"}
+   ]
+  },
+  "sarvamai/sarvam-30b": {
+   "source": "sarvam30b_card",
+   "run_as": ["sarvamai/sarvam-30b-gguf"],
+   "scores": [
+    {"benchmark": "MMLU", "value": 85.1, "setting": "post-trained model, sampled (temperature 1.0, top_p 1.0, up to 65,536 new tokens)"},
+    {"benchmark": "MMLU Pro", "value": 80.0, "setting": "same"},
+    {"benchmark": "MILU", "value": 76.8, "setting": "post-trained model; the footnote does not list MILU's settings"},
+    {"benchmark": "Math500", "value": 97.0, "setting": "same as MMLU"},
+    {"benchmark": "HumanEval", "value": 92.1, "setting": "same as MMLU"},
+    {"benchmark": "MBPP", "value": 92.7, "setting": "same as MMLU"},
+    {"benchmark": "Live Code Bench v6", "value": 70.0, "setting": "temperature 1.0, top_p 1.0, max_new_tokens 65,536"},
+    {"benchmark": "GPQA Diamond", "value": 66.5, "setting": "same as MMLU"},
+    {"benchmark": "AIME 25", "value": 88.3, "setting": "same as MMLU; 96.7 with tools"}
+   ]
+  },
+  "Aleph-Alpha/Kolibri-1": {
+   "source": "kolibri1_card",
+   "label": "Kolibri Base (not released)",
+   "note": "numbers of Kolibri Base, the unreleased pre-trained checkpoint; the released Kolibri-1 is post-trained",
+   "scores": [
+    {"benchmark": "MMLU (EN)", "value": 81.0, "setting": "eval-framework, sampled (temperature 0.6, top_p 0.6, max_tokens 1024); shots not given"},
+    {"benchmark": "ARC (EN)", "value": 95.7, "setting": "same"},
+    {"benchmark": "HellaSwag (EN)", "value": null, "held": "#909", "setting": "same"},
+    {"benchmark": "PIQA (EN)", "value": 89.5, "setting": "same"},
+    {"benchmark": "MMLU-Pro (EN)", "value": 61.1, "setting": "same"},
+    {"benchmark": "TriviaQA (EN)", "value": 77.2, "setting": "same"},
+    {"benchmark": "GSM8K (EN)", "value": 89.8, "setting": "same"},
+    {"benchmark": "MATH Minerva (EN)", "value": 80.1, "setting": "same"},
+    {"benchmark": "HumanEval (EN)", "value": 86.7, "setting": "same"},
+    {"benchmark": "MBPP (EN)", "value": 67.3, "setting": "same"}
+   ]
+  }
+ }
+}

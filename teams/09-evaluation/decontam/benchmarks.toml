@@ -487,3 +487,250 @@ split = "heldout"
 id = "{id}"
 texts = ["{text}"]
 boilerplate = ["scoped/heldout_g5_v1.txt"]
+
+# ---------------------------------------------------------------- Lab 5: closing the known gap
+# Teams 09-evaluation/results/known_failures.md lists 12 benchmarks with no fingerprint rows.
+# Eleven are closed here; HellaSwag is recorded as "skip" and must not be fingerprint- or redistributed.
+# Revisions and file hashes read 28 Nov 2026.
+
+[arc_challenge]
+name = "ARC-Challenge"
+status = "active"
+tags = ["english", "knowledge"]
+licence = "CC-BY-SA-4.0"
+source = "hf"
+repo = "allenai/ai2_arc"
+revision = "210d026faf9955653af8916fad021475a3f00453"
+files = [{ path = "ARC-Challenge/test-00000-of-00001.parquet", sha256 = "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9" }]
+split = "test"
+id = "{id}"
+texts = ["{question}", "{question}\n{choices.text|lines}", "{question}\n{choices.text|lettered}"]
+
+[arc_easy]
+name = "ARC-Easy"
+status = "active"
+tags = ["english", "knowledge"]
+licence = "CC-BY-SA-4.0"
+source = "hf"
+repo = "allenai/ai2_arc"
+revision = "210d026faf9955653af8916fad021475a3f00453"
+files = [{ path = "ARC-Easy/test-00000-of-00001.parquet", sha256 = "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177" }]
+split = "test"
+id = "{id}"
+texts = ["{question}", "{question}\n{choices.text|lines}", "{question}\n{choices.text|lettered}"]
+
+[hellaswag]
+name = "HellaSwag"
+status = "skip"
+tags = ["english", "knowledge"]
+licence = "MIT per the dataset card, but disputed: wikiHow, Inc. filed a DMCA takedown on 2026-09-14 naming github.com/rowanz/hellaswag, which now returns HTTP 451"
+repo = "Rowan/hellaswag"
+reason = "Do not fingerprint or redistribute. wikiHow DMCA takedown 2026-09-14; the MIT grant covers the authors' release, not the wikiHow article text the contexts are taken from. Score as a diagnostic only, and ask TSAI before quoting it in a release."
+# Two different tables. This `skip` is a fingerprints-table status, meaning "do not build a set and
+# do not publish item text"; it says nothing about whether the benchmark may be scored or trained on.
+# Team 10's licence table (teams/10-post-training/licences/licence_table.md, #960) uses `excluded`
+# for a different question: is the data admitted to the corpus or the training pools. A benchmark can
+# be `excluded` there and `skip` here at the same time, and HellaSwag is exactly that case.
+
+[truthfulqa]
+name = "TruthfulQA"
+status = "active"
+tags = ["english", "knowledge"]
+licence = "Apache-2.0"
+source = "hf"
+repo = "truthfulqa/truthful_qa"
+revision = "741b8276f2d1982aa3d5b832d3ee81ed3b896490"
+files = [{ path = "multiple_choice/validation-00000-of-00001.parquet", sha256 = "23f08e230ca4ed66babf3a72419af7cbde1f3d734dd396ac4cf6d088bd162afd" }]
+split = "validation"
+# Opaque id: the row number (default). An item-text id would write every question into the committed TSV and
+# this repository is public; fingerprints hold hashes, never item text (TSAI review, #909).
+texts = ["{question}", "{question}\n{mc1_targets.choices|lines}"]
+
+[mmlu_pro]
+name = "MMLU-Pro"
+status = "active"
+tags = ["english", "knowledge"]
+licence = "MIT"
+source = "hf"
+repo = "TIGER-Lab/MMLU-Pro"
+revision = "b189ec765aa7ed75c8acfea42df31fdae71f97be"
+files = [{ path = "data/test-00000-of-00001.parquet", sha256 = "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8" }]
+split = "test"
+id = "{question_id}"
+texts = ["{question}", "{question}\n{options|lines}", "{question}\n{options|lettered}"]
+
+[bbh]
+name = "BBH"
+status = "active"
+tags = ["english", "reasoning"]
+licence = "MIT (Suzgun et al.); the lukaemon mirror declares no licence tag -- source check pending"
+source = "hf"
+repo = "lukaemon/bbh"
+revision = "982bb89fd79532a8ac676a61fc42eb1aeec63f99"
+files = [{ path = "date_understanding/test-00000-of-00001.parquet", sha256 = "886b90d48cc66c87d26c36d64ef8119523b2021aa02dcc78ea326d7595440e1f" }]
+split = "date_understanding"
+# id must be single-line: BBH `input` contains newlines and an "Options:" list, so it cannot be the id.
+# The default (row number) is used, and the text template fingerprints the whole input including the options.
+texts = ["{input}"]
+
+[musr]
+name = "MuSR"
+status = "active"
+tags = ["english", "reasoning"]
+licence = "CC-BY-4.0"
+source = "hf"
+repo = "TAUR-Lab/MuSR"
+revision = "7c365b439a222150f317764d4f16ae6c96d7d94a"
+files = [{ path = "all.csv", sha256 = "f825539ca1893f105943231e7ad5d0721a48c1570500fdf2a78080de27336531" }]
+split = "test"
+# Opaque id: the row number (default), for the same reason as truthfulqa above.
+texts = ["{narrative}\n{question}", "{narrative}\n{question}\n{choices|lines}"]
+
+[humaneval]
+name = "HumanEval"
+status = "active"
+tags = ["code"]
+licence = "MIT"
+source = "hf"
+repo = "openai/openai_humaneval"
+revision = "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544"
+files = [{ path = "openai_humaneval/test-00000-of-00001.parquet", sha256 = "2f2871a15fbc95b6c683043359f4ed8e144c5a1c4f24f25f66bc51f598dfcfb6" }]
+split = "test"
+id = "{task_id}"
+texts = ["{prompt}"]
+code = ["{canonical_solution}"]
+
+[humanevalplus]
+name = "HumanEval+"
+status = "active"
+tags = ["code"]
+licence = "Apache-2.0"
+source = "hf"
+repo = "evalplus/humanevalplus"
+revision = "d32357cf319e50e9c8d8dab5ea876c72b0fd321b"
+files = [{ path = "data/test-00000-of-00001-5973903632b82d40.parquet", sha256 = "4436f5c03d77c17e0cbc57543b90665b5c1266f55a43992a5ed7922cd34a7558" }]
+split = "test"
+id = "{task_id}"
+texts = ["{prompt}"]
+code = ["{canonical_solution}"]
+
+[mbpp]
+name = "MBPP"
+status = "active"
+tags = ["code"]
+licence = "CC-BY-4.0"
+source = "hf"
+repo = "google-research-datasets/mbpp"
+revision = "4bb6404fdc6cacfda99d4ac4205087b89d32030c"
+files = [{ path = "full/test-00000-of-00001.parquet", sha256 = "566fd53060ffba5766dace1d1e2f4c38906781526de222b0dfbdbc325b696c77" }]
+split = "test"
+id = "{task_id}"
+texts = ["{text}"]
+code = ["{code}"]
+
+[mbppplus]
+name = "MBPP+"
+status = "active"
+tags = ["code"]
+licence = "Apache-2.0"
+source = "hf"
+repo = "evalplus/mbppplus"
+revision = "b2d74c91837c3f2a20c1299ae98133cbe7cfa077"
+files = [{ path = "data/test-00000-of-00001-d5781c9c51e02795.parquet", sha256 = "dc20030b3788fccf617444edcb34138ef13d7e4fafd17bfcb8c1279dbb12399b" }]
+split = "test"
+id = "{task_id}"
+texts = ["{prompt}"]
+code = ["{code}"]
+
+[belebele]
+name = "Belebele"
+status = "active"
+tags = ["indic", "english", "knowledge"]
+licence = "CC-BY-SA-4.0"
+source = "hf"
+repo = "facebook/belebele"
+revision = "7899cdfa4e1e0d733fd77c848e2c273cb1d32be2"
+files = [{ path = "data/hin_Deva.jsonl", sha256 = "41d34aab7f8fc4d57dc5d61fb36c3ce6ce230fe8e1c156c4d3cff0ba4710ed8f" }, { path = "data/tel_Telu.jsonl", sha256 = "10403c5d76edf5112b0703217836e15857119a58f431052eb47b7874d9fc419e" }, { path = "data/tam_Taml.jsonl", sha256 = "f950eb23a6e7001087d0dbc3ebc892f1b92a99cfc35b929b4cdfb07288037044" }]
+format = "jsonl"
+split = "test"
+id = "{link}"
+texts = ["{flores_passage}\n{question}", "{flores_passage}\n{question}\n{mc_answer1}\n{mc_answer2}\n{mc_answer3}\n{mc_answer4}"]
+
+[math]
+name = "MATH (Hendrycks competition mathematics)"
+status = "active"
+tags = ["english", "math"]
+licence = "MIT per the dataset card, but the original repo is disabled: Hugging Face set hendrycks/competition_math to disabled on 2025-01-15 after a DMCA takedown notice from Art of Problem Solving (notice dated 2025-01-02, huggingface.co/datasets/huggingface-legal/takedown-notices 2025-01-02-AoPS.md). The MIT grant covers Hendrycks et al.'s release; it does not settle the competition problems' own provenance. Built from EleutherAI/hendrycks_math, a copy of the same files, which is still served. Hashes and row numbers only, no item text, so this is the same disclosure shape as HellaSwag; TSAI decides whether MATH stays active."
+source = "hf"
+repo = "EleutherAI/hendrycks_math"
+revision = "21a5633873b6a120296cce3e2df9d5550074f4a3"
+files = [
+  { path = "algebra/test-00000-of-00001.parquet", sha256 = "0e04a850dac9cfc758eac0c80afd2d0cc65e29ea72f916c8ac1045b12af937f5" },
+  { path = "counting_and_probability/test-00000-of-00001.parquet", sha256 = "c324818949c75a6227c0328a8499d58023cbbf6757cfc1736f5ab24cc8d87966" },
+  { path = "geometry/test-00000-of-00001.parquet", sha256 = "98720f3a8134ad9784fd8951195245264495df03ffc5c9485a9a54ff5ae2431a" },
+  { path = "intermediate_algebra/test-00000-of-00001.parquet", sha256 = "e859f72486c951c2017da880541ca729940eaa986b0364eb23e238983df9bfeb" },
+  { path = "number_theory/test-00000-of-00001.parquet", sha256 = "ba156c9c9fa2040836ba12135fd964e6e67d6bccd8c469ec4a3ad941f8f6fbe9" },
+  { path = "prealgebra/test-00000-of-00001.parquet", sha256 = "301e5d8ade5c7b5038032532e498bdc9dca799e7f1061a63f2e7d980803240cc" },
+  { path = "precalculus/test-00000-of-00001.parquet", sha256 = "da37474ba3761ae5727af3844a7ba963a735bd6a14c65e6137593669a4fe3b9c" },
+]
+# opaque id: the row number (default). The problem text must never enter a committed TSV (#909 review point 1).
+split = "test"
+texts = ["{problem}", "{problem}\n{solution}"]
+
+# ---------------------------------------------------------------- Benchmarks Team 10's data was built from
+# Added 30 Nov after #1039: Tamil_tnpscExam is 325/516 INCLUDE Tamil items, Malayalam_KPSC_MCQ is 371/371
+# INCLUDE Malayalam items, and AssameseQA's non-author half is IndicQA. Neither benchmark had a set, which
+# is the same gap v3 closed for the other twelve.
+
+[include]
+name = "INCLUDE (44-language knowledge benchmark)"
+status = "active"
+tags = ["indic", "knowledge"]
+licence = "Apache-2.0 (dataset card, license tag license:apache-2.0). Paper arXiv 2411.19799."
+note = "Only 5 of our 10 pack languages are in INCLUDE: bn, hi, ml, ta, te. It has NO as, gu, kn, mr, or, pa. The other 39 of its 44 languages are outside our pack list and are not built here, so a leak check on those languages has no set."
+source = "hf"
+repo = "CohereLabs/include-base-44"
+revision = "d2e1f6015f67a43c02a9a68db98e2298e2d6a660"
+files = [{ path = "Bengali/test-00000-of-00001.parquet", sha256 = "e226c52f265617f02d8e36ce469c181cc7a6bf7f641481d5436698818eafdfe0" }, { path = "Bengali/validation-00000-of-00001.parquet", sha256 = "85eb589a213067a395a3ecd114c6971cdc8e832ff4fa4b1222717acc3a8428af" }, { path = "Hindi/test-00000-of-00001.parquet", sha256 = "b694570d8ce03a2f223e0422eac199b90e10fd0b0b980c23c1a35ce8fc7476ec" }, { path = "Hindi/validation-00000-of-00001.parquet", sha256 = "53a9ed6a2a0e28423a52db386b90a4a7efadc13e9097bf8aa9ae18feaedacdcc" }, { path = "Malayalam/test-00000-of-00001.parquet", sha256 = "f9e6fad01decf3a241f36624d7cacd1ebd2f0716b6fb7600ee73c876eafa61a9" }, { path = "Malayalam/validation-00000-of-00001.parquet", sha256 = "cfb31a6b599e44984ec284b42f1b1fefa9c17f4f2775a8cf13eb440845391648" }, { path = "Tamil/test-00000-of-00001.parquet", sha256 = "e417ba60a6b734f07d906e53af3da2113a5e4eeecf9396a7eee794d7157eb8d6" }, { path = "Tamil/validation-00000-of-00001.parquet", sha256 = "c4c9e28cf82bae771fcdab9e5a0733868c6c5882916aa04d60905e646e69a663" }, { path = "Telugu/test-00000-of-00001.parquet", sha256 = "51bde5e46ade71c1b761785f4e2bdc44e7a290188a12e7fc492c38cd58704aa0" }, { path = "Telugu/validation-00000-of-00001.parquet", sha256 = "d6e954e1e1eabc7c53c010686d22ff304c8b7c5eb929220fb8751d3099930198" }]
+split = "test"
+texts = ["{question}", "{question}\n{option_a}\n{option_b}\n{option_c}\n{option_d}"]
+
+[indicqa]
+name = "IndicQA (extractive QA over Indic Wikipedia)"
+status = "planned"
+tags = ["indic", "knowledge"]
+licence = "CC-BY-4.0 (dataset card)."
+note = "11 languages, covering all 10 pack languages plus Assamese. This is the benchmark AssameseQA's non-author half is taken from."
+reason = "The files are SQuAD-style: a version key plus a data list of title and paragraphs, each paragraph holding a context and its qas. The generic JSON reader expects one object per line, so this needs its own reader before it can be built. The licence, revision and per-file sha256 are pinned here so only the reader is missing."
+source = "hf"
+repo = "ai4bharat/IndicQA"
+revision = "d7e91454f5c8a85b82e2549453521a2b7a185c44"
+files = [{ path = "data/indicqa.as.json", sha256 = "2bb91906d9a9a0390f02a79e08f67a1e72fcda95335a9e98ec8884e8063286f2" }, { path = "data/indicqa.bn.json", sha256 = "a0e65c5b28e90d1912c0ec114eba5fa81aa39cbcf76ec968412c7d77900d666b" }, { path = "data/indicqa.gu.json", sha256 = "0964fbdb056c1d21942a4332da31a2c70eba7387c327ee604bcae8785b32569f" }, { path = "data/indicqa.hi.json", sha256 = "9c91d20e7c095956a097e8d2962c0e4bd7029006f2031e86fc4af16f7fef8cb5" }, { path = "data/indicqa.kn.json", sha256 = "7041d848ac33981008454ba49d1ddc023112ad02955e0ab34135012f61cee33c" }, { path = "data/indicqa.ml.json", sha256 = "aebd0ebf2d40ad4625a17194127cefa0e834ba60f85bc01e694a006c51a6f44f" }, { path = "data/indicqa.mr.json", sha256 = "03c14357ce3e54bb02f9d0b4a0e531ad687c70f68416cc46400216a3376d9d52" }, { path = "data/indicqa.or.json", sha256 = "c55506f5d8d5e4dfac2c2939308f0405a0312d6d077b087688d0d471e01c63cf" }, { path = "data/indicqa.pa.json", sha256 = "99a3407f0d59401a24193a94d7fa793ea647adaa4476b3ed9261879810c6a695" }, { path = "data/indicqa.ta.json", sha256 = "247c9e74623f8e73e723f0dabd725c4504b3ca6690c4019c0c6e78f4a7aae77c" }, { path = "data/indicqa.te.json", sha256 = "6e32cd280bc4792c9b0852abe6450984a7ba807cb7d1d004df8c9e6eaf33dc6d" }]
+split = "train"
+texts = ["{question}"]
+
+[indic_sentiment]
+name = "IndicSentiment (IndicXTREME subset)"
+status = "active"
+tags = ["indic", "knowledge"]
+licence = "No licence field on the dataset card. IndicXTREME's own terms apply; recorded as unstated and flagged to TSAI rather than assumed permissive."
+note = "Standalone repo ai4bharat/IndicSentiment, test split, 13 languages. Team 10 excluded aya_collection templated_indic_sentiment in every language because it is built on this benchmark (#1039, #1043), and it had no fingerprint until now."
+source = "hf"
+repo = "ai4bharat/IndicSentiment"
+revision = "dc8f3f66886531c6897fedffca1e938a68fc5013"
+files = [{ format = "jsonl", path = "data/test/as.json", sha256 = "599682e42fc03d8a88ae65b99d2c39fa62097daef6ea1dc5ea8fd5ea915a9966" }, { format = "jsonl", path = "data/test/bd.json", sha256 = "b44cd31dcc9efc4cc01e6e11ae1147e08c380103a00fd9e79b35c1fe9c481588" }, { format = "jsonl", path = "data/test/bn.json", sha256 = "af4144965f16e8398682a6b6bae6fea138c6e07aec41bb6ac153eac4a30692ef" }, { format = "jsonl", path = "data/test/gu.json", sha256 = "1b78455591f9813ca9fd2d267d63c18ddd56869cffb5e5a6e90c6c67ed3bf9d3" }, { format = "jsonl", path = "data/test/hi.json", sha256 = "b9af19f7345b0e9700d88012d362ae67a25431e690a4a70418d7e9d435cd5542" }, { format = "jsonl", path = "data/test/kn.json", sha256 = "77470377016d138338bb9fc008ed4cbc2f7f3f7447da78f3742d64135f24d3a6" }, { format = "jsonl", path = "data/test/ml.json", sha256 = "d75c6c4e290d6d22e558b271af7fe7aaa10e11c30478fa48eabbd7ae5321ea22" }, { format = "jsonl", path = "data/test/mr.json", sha256 = "f148fc7b24e09831992067da2c597c0ace1ccfc4e7941e939766b5556511cd61" }, { format = "jsonl", path = "data/test/or.json", sha256 = "a22366bd08dc8e9c7bb7813100f16b8f18c6fd49f1a847e0a1de7384b62c3d00" }, { format = "jsonl", path = "data/test/pa.json", sha256 = "56d280e665042d74e21042b9bbb330e5dbb4741387ebe58a8804429a1c42219a" }, { format = "jsonl", path = "data/test/ta.json", sha256 = "655265517c077a52cad54e25b4e92330f665913e1a090eaf8a533a72bd47d439" }, { format = "jsonl", path = "data/test/te.json", sha256 = "5054768bd2bb91ca6e8988d3aff28585bdd1a49925c38c5cc2cf2fecc70fdf71" }, { format = "jsonl", path = "data/test/ur.json", sha256 = "79437026a99e8b1430a6c8622cd99d58e083ed72be254fe9d376d28c1eacaf8a" }]
+split = "test"
+texts = ["{INDIC REVIEW}", "{ENGLISH REVIEW}"]
+
+[indic_xparaphrase]
+name = "IndicXParaphrase (IndicXTREME subset)"
+status = "active"
+tags = ["indic", "knowledge"]
+licence = "No licence field on the dataset card. IndicXTREME's own terms apply; recorded as unstated and flagged to TSAI rather than assumed permissive."
+note = "Standalone repo ai4bharat/IndicXParaphrase, TSV with sentence1/sentence2 per language. Team 10 excluded aya_collection templated_indic_paraphrase in every language because it is built on this benchmark (#1039, #1043), and it had no fingerprint until now."
+source = "hf"
+repo = "ai4bharat/IndicXParaphrase"
+revision = "181031f9e69c465e0c72fc84fd33b66114adb3e8"
+files = [{ path = "data/as.tsv", sha256 = "0c343a108a36afbf4e76e721d5a301045fdeff5925019282777ba5108c75b63c" }, { path = "data/bn.tsv", sha256 = "b80bda6a7ef81a4967b02e030814890c3cad9fc8247ece34be3a5b6f66897ddd" }, { path = "data/gu.tsv", sha256 = "a638f6cbd88e3119a4da008ec5da0b143cc23dd93873410ce7db51b09baa3b79" }, { path = "data/hi.tsv", sha256 = "e35ac3463c2b7cf19160657b527c624f7f697f44326af3f251a8faf96e9f5c64" }, { path = "data/kn.tsv", sha256 = "13258c93f166d6b6d92a980bc8f600c73fba0033fac37059e17c977d5193f851" }, { path = "data/ml.tsv", sha256 = "e399901cc1893453d742d2a17bfdc29dfecd26468f08ff338ab442b9d944ca89" }, { path = "data/mr.tsv", sha256 = "afb48baee72da3926c063d3d64eaa499e176606bc736d0a5b853ba8f81e56588" }, { path = "data/or.tsv", sha256 = "760ae02188b587428395269693140afe76d91fa912e51b5040ee3acd59156b81" }, { path = "data/pa.tsv", sha256 = "a48fa03fd0da667da22318857325d4447bc02067cbccfeba7c974ec9fe1e7332" }, { path = "data/te.tsv", sha256 = "de156de9e0b5f9bbb96f4b5f5d36103cf684478d354656f5de6e3dcf28b4a31d" }]
+split = "train"
+texts = ["{sentence1}", "{sentence2}"]

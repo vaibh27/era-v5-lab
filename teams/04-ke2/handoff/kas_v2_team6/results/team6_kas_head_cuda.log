@@ -15,6 +15,13 @@ PASS  F6_one_draw_per_training_forward_none_in_eval
 PASS  F6b_dropped_rows_float64_abs  2.22e-16  [derived]
 PASS  F6b_dropped_rows_float32_rel_to_row_max  6.64e-08  [derived]
 INFO  F6b_mask_rows_dropped  10  [derived]
+PASS  F6c_passed_fixture_keep_vs_logits_dropped_abs  2.22e-16
+PASS  F6c_passed_derived_keep_float64_abs  2.22e-16  [derived]
+PASS  F6c_passed_vs_drawn_same_mask_float64_bit_equal
+PASS  F6c_passed_derived_keep_float32_rel_to_row_max  6.64e-08  [derived]
+PASS  F6c_passed_vs_drawn_same_mask_float32_bit_equal
+PASS  F6c_no_draw_with_a_passed_mask
+PASS  F6c_passed_mask_ignored_in_eval_bit_equal
 PASS  D1_gradients_eval_float64  2.07e-15  [derived]
 PASS  D1_gradients_eval_float32  2.52e-07  [derived]
 PASS  D1_gradients_train_float64  2.33e-15  [derived]
@@ -24,4 +31,4 @@ PASS  T2_codes_fp32_sha256_matches
 PASS  T2_codes_bf16_sha256_matches
 PASS  T3_head_byte_path_all_ids_float64_abs  8.88e-16  [derived]
 PASS  T3_head_byte_path_all_ids_float32_rel_to_row_max  2.87e-07  [derived]
-OVERALL PASS (12.4 s, device cuda)
+OVERALL PASS (11.5 s, device cuda)

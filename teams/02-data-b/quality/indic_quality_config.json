@@ -1,0 +1,96 @@
+{
+  "_note": "Settings of indic_quality.py (Lab 5 lead 5). Every line below is fixed before the full run; Heldout, heldout_v1 and Team 9 sets are never used for fitting. Paths are relative to this file; --tokenizer and the other flags override them.",
+  "version": "indic_quality v1",
+  "lid_1061": {
+    "sha": "c4989164ed3fce6467c390ac21980d58b46f5fda",
+    "_note": "The language-ID columns (lid_lang, vote_share, lid2_lang, lid2_share, verdict) come from the <pack>_lang.csv files of lang_label_check.py run at this #1061 head."
+  },
+  "tokenizer": {
+    "path": "../../../../era-v5-data/tokenizers/p1536-sample-v0/tokenizer.json",
+    "sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+    "vocab_size": 131072,
+    "bos_id": 131072,
+    "key_base": 131073
+  },
+  "packs": {
+    "ind-hi-fw2": "hi",
+    "ind-hi-hplt": "hi",
+    "ind-hi-indiccorp": "hi",
+    "ind-hi-sangraha-s": "hi",
+    "ind-hi-sangraha-v": "hi",
+    "ind-mr-fw2": "mr",
+    "ind-mr-sangraha-v": "mr",
+    "ind-sa-fw2": "sa",
+    "ind-bn-fw2": "bn",
+    "ind-bn-sangraha-v": "bn",
+    "ind-gu-fw2": "gu",
+    "ind-kn-fw2": "kn",
+    "ind-kn-sangraha-s": "kn",
+    "ind-kn-sangraha-v": "kn",
+    "ind-ml-fw2": "ml",
+    "ind-or-fw2": "or",
+    "ind-ta-fw2": "ta",
+    "ind-ta-sangraha-s": "ta",
+    "ind-ta-sangraha-v": "ta",
+    "ind-te-fw2": "te",
+    "ind-te-sangraha-s": "te",
+    "ind-te-sangraha-v": "te"
+  },
+  "lang_script": {
+    "hi": "Devanagari",
+    "mr": "Devanagari",
+    "sa": "Devanagari",
+    "bn": "Bengali",
+    "gu": "Gujarati",
+    "or": "Oriya",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "kn": "Kannada",
+    "ml": "Malayalam"
+  },
+  "lid": {
+    "min_vote_share": 0.6,
+    "not_judged_verdicts": ["short", "other_script", "short_disagree"],
+    "abstain_prefix": "other:",
+    "_note": "TSAI, 30 Nov (G2): the low-resource labels from one model alone are not evidence. A document fails only when BOTH models are judged (neither says 'other:') and both name the SAME other check language, each with a vote share >= min_vote_share. A model that names the pack's language, whatever its share, never fails a document; models that name different languages are counted as lid_split and not removed. lid_conf (min over the voting models of s for the pack's language, 1 - s for another) is a reported score only. A missing GlotLID result is an error."
+  },
+  "script": {
+    "min_letters": 20,
+    "fail_below": 0.5,
+    "latin_report_low": 0.25,
+    "latin_report_high": 0.5,
+    "_note": "p = letters of the pack's script / all letters (Unicode L and M); min_letters counts all letters. Latin share from latin_report_low up to latin_report_high is reported for kept documents, not removed."
+  },
+  "ppl": {
+    "discount": 0.75,
+    "folds": 2,
+    "min_tokens": 20,
+    "ref_min_purity": 0.9,
+    "ref_max_bp": 0.5,
+    "z_fail": 4.0,
+    "z_sensitivity": [3, 4, 5],
+    "_z_fail_note": "z > 3 was the first line; reading documents just above it in the bn-fw2 Part_1 smoke run (training data, not an eval set) found ordinary Bengali (a poem, a news story, sports), so the line is z > 4, fixed before the full run. table also gives the removed counts at 3, 4 and 5.",
+    "mad_scale": 1.4826,
+    "_scored_positions": "ln ppl is the mean over the positions whose token holds a letter of the pack's own script; the bigram context is the previous token whatever it is. Under min_tokens such positions: not judged. Training counts every position of the reference documents.",
+    "min_docs_for_z": 20,
+    "_note": "Token-bigram interpolated Kneser-Ney, one model per language and fold. fold = int(sha256(doc_id).hexdigest()[:16], 16) % folds; a document is scored by the other fold's model."
+  },
+  "bp": {
+    "min_other_docs": 3,
+    "fail_at": 0.5,
+    "_note": "A line is boilerplate when it is in at least min_other_docs other documents of the same pack (distinct texts, Part_1)."
+  },
+  "sample": {
+    "seed": 1234,
+    "lang": "bn",
+    "part": "Part_1",
+    "per_signal": 5,
+    "max_chars": 1500
+  },
+  "harm": {
+    "limit_pct": 1,
+    "min_docs": 1,
+    "_note": "harm_test_indic.py rule: a gold set may lose at most limit_pct percent or min_docs documents, whichever is more."
+  },
+  "removed_ids_max_bytes": 5000000
+}

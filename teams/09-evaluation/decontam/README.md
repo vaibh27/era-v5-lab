@@ -303,6 +303,147 @@ Only 23 of these documents have a joiner, so this test covers few documents with
 
 The 19 benchmarks of v2 built with `g9-v2` are byte for byte the set that these numbers were measured on.
 
+## The fingerprint set (v3) — Lab 5
+
+**set_sha256 (v3): `db85c9a070ced3efe6ef9d798ca32be3133671de516083c2adef0d6106b89150`**, normalizer `g9-v2`
+(the same as v2, so v2 and v3 scores are directly comparable). Changed from `876f3b86…` when the MATH licence
+text was corrected in `benchmarks.toml` and MATH was rebuilt: the licence string is copied into
+`math/MANIFEST.json`, so the set hash moves even though no hash, item or id changed. **A result that quotes
+`876f3b86…` does not need re-running** — every fingerprint hash, item and id is identical, so no score can differ;
+only the manifest text changed. Re-quote the new `set_sha256` if the old one is being cited, and nothing else.
+
+v3 exists to close the gap recorded in `results/known_failures.md`: **12 benchmarks were scored or reported with no
+fingerprint at all**, including four of the six tasks the watcher scores on every tenth checkpoint.
+
+| | v2 | v3 |
+|---|---|---|
+| Benchmarks | 20 | **35** |
+| Items | 133,285 | **195,406** |
+| Hashes (13-word / 20-token runs) | 8,940,301 | **12,807,619** |
+| Size on disk | 149 MB | 205 MB |
+| Largest file | 4.00 MB | 4.00 MB (guard is 5 MB) |
+
+Added (revision and file sha256 pinned in `benchmarks.toml`, read 28 Nov 2026):
+
+| Set | Items | Hashes | Items with no n-gram |
+|---|---:|---:|---:|
+| ARC-Challenge | 1,172 | 13,812 | 64 |
+| ARC-Easy | 2,376 | 21,068 | 176 |
+| MMLU-Pro | 12,032 | 1,900,073 | 0 |
+| Belebele (hi/te/ta) | 2,700 | 232,747 | 0 |
+| MuSR | 756 | 572,565 | 0 |
+| BBH (date_understanding) | 250 | 9,153 | 0 |
+| TruthfulQA (MC1/MC2) | 817 | 1,719 | 218 |
+| HumanEval | 164 | 11,464 | 0 |
+| HumanEval+ | 164 | 11,408 | 0 |
+| MBPP | 500 | 7,504 | 2 |
+| MBPP+ | 378 | 4,424 | 2 |
+| **MATH** (added for lead 8, #931) | 5,000 | 638,110 | 0 |
+| **INCLUDE** (added 30 Nov, #1039) | 2,792 | 33,348 | 78 |
+| **IndicSentiment** (added 30 Nov, #1039/#1043) | 13,000 | 294,625 | 1,027 |
+| **IndicXParaphrase** (added 30 Nov, #1039/#1043) | 20,020 | 115,298 | 700 |
+
+**HellaSwag is NOT in v3, deliberately.** wikiHow, Inc. filed a DMCA takedown on 2026-09-14 naming
+`github.com/rowanz/hellaswag`, which now returns HTTP 451. The dataset card says MIT, but that grant covers the
+authors' release, not the wikiHow article text about 45k of the 70k contexts are taken from. The row is
+`status = "skip"` with the reason recorded, so the decision is in the repo and not only in chat. **Do not fingerprint
+or redistribute it, and ask TSAI before quoting HellaSwag numbers in a release.** It remains the one benchmark in
+`known_failures.md`'s list of 12 that v3 does not close.
+
+**MATH was added after the lead-8 list (#931)** asked for it. It matters beyond coverage: Team 1's reply #914 reports
+that `zwhe99/DeepMath-103K` contains MATH test items, and with MATH in the set that is now checkable. Measured
+(`tanmays369`, Apple M1 Pro, 32 GB, macOS 26.6.2, final, 29 Nov):
+
+- **302 of the first 3,000 rows** in DeepMath's `train-0000-9` are flagged by the MATH fingerprint, against
+  **2 of 3,000** in `train-0000-0`.
+- That shard holds **10,302 rows**, so 302 is **10.1 % of the 3,000 sampled** and **at least 2.9 % of the shard**
+  (302 of 10,302). It cannot be less: those 302 rows are in the shard, so the shard's true rate is 2.9 % or higher.
+  The whole-shard scan was not run, so the upper bound is unknown.
+
+The exact-copy count is measured independently by Team 10 and is **2,118 exact copies of MATH test items, all of
+them in shard 9 and none in the other nine** (G10, `saitej123/era-v5-lab#183`; that is the G10 licence PR in the
+lead's fork, not upstream `theschoolofai#183`, which is a tokenizer PR from 1 Nov). The two numbers measure different things — 2,118 is exact
+text copies over every row of every shard, 302 is the fingerprint flagging a sample of one shard — so they should not
+be quoted as the same finding. This README does not claim the fingerprint "matches" the 2,118.
+
+### Measured on v3
+
+All measurements below were run by `tanmays369` on an Apple M1 Pro, 32 GB, macOS 26.6.2 (25G83), Python 3.12.9,
+and are **final** except where a row says otherwise.
+
+- **Recall**, real item text checked back (50 sampled per set): ARC-Challenge **94%**, MMLU-Pro / HumanEval / MBPP /
+  BBH **100%**. Final.
+- **False hits on a real pack**, `cadj-stackexchange` (500 documents): **identical between v2 and v3** — 1 document
+  (0.20%), the same `swe_bench_live` hit, same offset, same coverage. **v3 adds no false hits on this pack.** Final.
+- `pytest teams/09-evaluation/decontam/tests -q`: **199 passed, 2 skipped**, Python 3.12.9 / pytest 9.2.0 with
+  `numpy`, `pyarrow` and `tokenizers` installed. The two skips need an optional input, not a dependency:
+  `test_decode_shard.py` skips when `tokenizers` is missing, and `test_decontam.py` skips unless `ERA_CLEAN_DOCS`
+  points at a Parquet pack. **The count depends on the environment**: without `tokenizers` this folder collects
+  **145** tests and reports 144 passed instead of 199, so quote 199 only with the install line above. Final.
+- The 38-pack false-hit baseline is now **measured on v3 and v2 on the same 19,000 documents** — see the next
+  section. Final.
+- **Known limitation, inherited:** items under 8 words have no n-gram. That is why 218 of TruthfulQA's 817 and 176
+  of ARC-Easy's 2,376 are uncovered — the items are short questions, under the 8-word floor. It is
+  the documented `short_min` behaviour, not a template fault, but it means v3 does not fully cover those two sets.
+  1,939 items across v3 are in this class.
+
+### False hits on the 38 sample packs — v2 against v3, same 19,000 documents
+
+Sample: 500 documents drawn at random (seed `20261129`) from `Part_1` of each of the 38 packs, **19,000 documents**
+in total, from 1,198,843 rows. `decontam_check.py --min-hits 1` (the default), full set, no `--exclude`. Run by
+`tanmays369`, Apple M1 Pro, 32 GB, macOS 26.6.2, Python 3.12.9, 29 Nov 2026. **Final.**
+
+Source packs: Aneesha's raw week-2 packs (`Cap1-packs`), the same 38 packs the v2 baseline used.
+
+| | v2 (`2826a3b8…`) | v3 (`3f14c40a…`) |
+|---|---:|---:|
+| Documents flagged | **29 (0.15 %)** | **34 (0.18 %)** |
+| By benchmark | `heldout_g5_v1` 9, `milu` 6, `swe_bench_live` 5, `hle` 3, `swe_bench_pro` 3, `mmlu` 2, `terminal_bench_2` 1, `livecodebench` 1 | the same, **plus** `math` 4, `humanevalplus` 1 |
+
+**The `mmlu_pro` hits do not add a document.** v3 reports 2 `mmlu_pro` hits, and both are on documents v2 already
+flagged (`1db3b268f4876f17` on `mmlu`, `bec4011905bc0eff` on `milu` + `mmlu`). They appear in the v3 benchmark list
+because the column counts benchmark hits, not documents. So the whole 5-document increase is `math` (4) plus
+`humanevalplus` (1).
+
+**Every document v2 flags, v3 also flags — 0 regressions.** The 5 that v3 adds are all shared *idiom*, not shared
+*problem*, and all sit in code or LaTeX scaffolding:
+
+| Pack | Item | Coverage | What the shared text actually is |
+|---|---|---:|---|
+| `code-python` | `humanevalplus:test:HumanEval/39` | 7.8 % (10 grams) | a **Miller–Rabin primality test** in a CTF write-up. HumanEval/39 is `prime_fib`; the shared n-grams are the standard modular-exponentiation loop |
+| `code-cpp` | `math:test:1308`, `math:test:1490` | 2.0 % | C++ camera-matrix accessors; the shared runs are `for(int i = 0; i < 3; ++i)`-style loops |
+| `math-finemath` | `math:test:3528` | 1.0 % | LaTeX scaffolding |
+| `math-megamath` | `math:test:1940` | 1.3 % | LaTeX scaffolding |
+| `cadj-stackexchange` | `math:test:1640`, `math:test:3623` | 1.0 % | LaTeX scaffolding |
+
+At `--min-hits 1` a hit means "shares one 13-word run", which catches boilerplate. This is a finding for the F2
+gate definition, not a v3 defect — v3 is strictly more sensitive than v2 at the same threshold.
+
+> **Proposal, not a change.** I suggest a gate could read the `coverage` column rather than the boolean, because
+> 0.01 coverage on a 103-gram MATH item is one shared LaTeX line. **I am not asking for it and I am not
+> implementing it:** TSAI's #985 condition is "0 flagged", and this README does not reinterpret a ruling. It is
+> recorded as an observation for whoever defines the gate.
+
+The earlier v2 figure in this README (**20 flagged of 19,000, 0.11 %**) was measured on the 4–13 Nov sample, which
+is no longer available. The paired numbers above supersede it; they are on identical documents, so the difference
+is attributable to the set and not to the sample.
+
+### Which jobs pin a version, and which follow the default
+
+Adding v3 must not change what an existing job checks. `fpset.VERSION` is the newest set (**v3**);
+`fpset.DEFAULT_VERSION` is what the checkers use when `--fingerprints` is not given and stays **v2**.
+
+| Reader | Version it uses | Why |
+|---|---|---|
+| `decontam_check.py` without `--fingerprints` | **v2** (`DEFAULT_SET`) | a shard check whose report quotes `2826a3b8…` must keep quoting it |
+| `canary_scan.py` without `--fingerprints` | **v2** | same |
+| `check_jsonl.py`, `check_shards.py` without `--fingerprints` | **v2** | the corpus-v1 F2 step must not switch sets mid-run |
+| `Fingerprints()` with `--fingerprints <folder>` | whatever is given | explicit opt-in to v3 |
+| the registry-consistency tests | **v3** (`LATEST_SET`) | those check the newest set against `benchmarks.toml` |
+
+The corpus-v1 F2 step therefore stays on v2 until someone passes `--fingerprints .../v3` deliberately. A test
+(`test_v2_still_ships_and_resolves_to_g9_v2`) asserts v2 still ships, keeps its `set_sha256` and stays the default.
+
 ## The fingerprint set (v2)
 
 **set_sha256 (v2): `2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a`**, normalizer `g9-v2`.

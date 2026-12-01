@@ -1,0 +1,10 @@
+$ <job_root>/repo_clean2/../pipeenv/bin/python -I <job_root>/repo_clean2/teams/01-data-a/dedup/dedup.py --config <job_root>/repo_clean2/out/pipeline/first-training-v1/cfg/dedup.json
+4,102,241 documents, 277,856 matches, 18,857 clusters
+removed 28,879 (0.7040%): by rule {'H1': 11221, 'H2': 17658}, by stage {'within_pack': 28214, 'cross_pack': 665}
+clusters decided by priority rule: {'0': 138, '3': 7884, '4': 10835}
+held-out removed: 0 (must be 0); held-out <-> held-out pairs reported: 64
+empty documents: 35 listed, not removed; 34 matches between them set aside
+note: 47 of 47 cleaned parts have no url column: url unknown for their documents (rule 2 ties them with each other and prefers a copy with a known url)
+h3: 5 matches, 0 removed (remove: {'hi-en': True}); outcomes {'removed': 0, 'would_remove': 0, 'already_removed': 0, 'reported_indirect': 0, 'reported_train_train': 5, 'reported_heldout_heldout': 0, 'same_group': 0, 'parallel_pack': 0}
+harm check: not_testable
+wrote remove_list.csv, dedup_log.jsonl, heldout_duplicates.csv, empty_documents.csv, dedup_groups.csv and dedup_summary.json to out/pipeline/first-training-v1/dedup

@@ -1,7 +1,7 @@
 # Sequence length and a review of pre-training speed-ups (Lab 5, Team 5)
 
 **Brief item (Team 5, Tasks):** "Write a sequence-length strategy: the length at each stage of training, the batch size at each, and what changes when the length changes (memory, loader, evaluation). Also review published methods that speed up pre-training (for example Token Superposition Training, arXiv 2605.06546). Say which one you would test first, what it costs, and what it needs from the loader."
-**Owner:** Deepjyoti Saha (@deepjyotisaha), Team 5. **PR:** #891. **Builds on:** Revant Gupta's #825 (`docs/long_context_plan.md`), Tanmay Sharma's design A1 (#906), Team 7's memory budget (#944), Data A's token supply (#959), Team 6's loader (#991), packed rows (#890); [credits](#credits-the-work-this-plan-builds-on).
+**Owner:** @deepjyotisaha, Team 5. **PR:** #891. **Builds on:** @revantg's #825 (`docs/long_context_plan.md`), @tanmays369's design A1 (#906), Team 7's memory budget (#944), Data A's token supply (#959), Team 6's loader (#991), packed rows (#890); [credits](#credits-the-work-this-plan-builds-on).
 
 > **Status, 30 Nov.** **Proposed, to be tested: train the main run at 4,096 from the start.** Measured on Kaggle T4s (fp32, early screens): the rate at 2,048, and the memory limit of a 4,096 row on a 15 GB GPU (below). **Run A** (T4's 82M model, 2,048 against 4,096, 500 steps): **4,096 fits, trains no worse and scores no worse** at the same window. **The third arm** (#825's plan, 2,048 then 4,096, Colab) scores the same as both. **Cost on one GPU:** about 17% fewer tokens per second at 4,096 for this small model, inside the estimate for its size (+16% to +28%); the main-run estimate is +7% to +14% (below). The team-GPU speed check is **not requested** (TSAI does not fund GPU runs for these questions; 05 Architecture, 30 Nov); no TST run before Wed (below). This README is the canonical file; there is no copy in `docs/`.
 
@@ -11,7 +11,7 @@
 
 | Question | Answer | Where |
 |---|---|---|
-| Length during pre-training | **4,096 from the start** (proposed), one length stage, then the long-context stage (design task 5b). Fallback: 2,048 then 4,096 (80/20, Revant's method) | [Length plan](#the-length-plan-4096-from-the-start) |
+| Length during pre-training | **4,096 from the start** (proposed), one length stage, then the long-context stage (design task 5b). Fallback: 2,048 then 4,096 (80/20, @revantg's method) | [Length plan](#the-length-plan-4096-from-the-start) |
 | Why not 2,048 first, as #825 recommends | #825 chose 2,048 because, without packing, 4,096 cost 1.81&times; the positions and 3.62&times; the attention. **Packing (#890) removed that padding**, and for the main-run design (A1, #906) a token at 4,096 costs only **+7% to +14%** more compute (estimate). Qwen3, DeepSeek-V3 and OLMo 2 train at 4K for nearly all of pre-training | [Why](#why-4096-from-the-start) |
 | Batch at each length | The batch size (tokens per step) is the recipe's (#893, still open for the main run); rows per step = batch tokens &divide; 4,096 | [What 4,096 needs](#what-4096-needs) |
 | Batch at each stage | **The same tokens per step at every length**: half the rows at twice the length. The value is the recipe's (#893) | [Length plan](#the-length-plan-4096-from-the-start) |
@@ -21,7 +21,7 @@
 | What TST needs | A trainer change (packed rows with TST, refused today); 4&times; the data per step in its phase | [What TST needs](#what-tst-costs-and-needs) |
 | Our own TST test | **Not run before Wed**: our trainer's TST is TSAI's recipe (the same data per step); the paper's form needs a trainer change first. TST stays a costed proposal | [No TST run](#no-tst-run-before-wed) |
 
-**Asked of TSAI on #891:** review the plan; test 4,096 from the start on TSAI's proxy runs, to TSAI's protocol ([the proposed test](#the-proposed-test-to-tsais-protocol)); and say whether it can be the main run's length if it holds. Revant is asked to agree, since it changes #825's start.
+**Asked of TSAI on #891:** review the plan; test 4,096 from the start on TSAI's proxy runs, to TSAI's protocol ([the proposed test](#the-proposed-test-to-tsais-protocol)); and say whether it can be the main run's length if it holds. @revantg is asked to agree, since it changes #825's start.
 
 ---
 
@@ -97,7 +97,7 @@ None switches from a short length to 4K partway through pre-training.
 
 | Option | Plan | Extra time | Verdict |
 |---|---|---|---|
-| A | 2,048 then 4,096, 80/20 by Revant's method | +1.5% to 2.7% | **The fallback** |
+| A | 2,048 then 4,096, 80/20 by @revantg's method | +1.5% to 2.7% | **The fallback** |
 | B | 2,048 then 4,096, split from measurement only | after measuring | A blank in the plan until measured |
 | C | 2,048 then 4,096, a fixed split | +0.7% to 4.1% | No source for the split |
 | **D** | **4,096 throughout** | **+7% to 14%** | **Proposed** |
@@ -198,13 +198,13 @@ For TSAI's proxy runs, not a job file. Each arm makes one change from the contro
 
 | Who | What changes | Where |
 |---|---|---|
-| TSAI, Shivanshu | Set `data.seq_len: 4096` in the main config (it stays empty until then) | `configs/config_v1.yaml` |
-| Team 6 (Vaibhav) | One loader stage at 4,096: `stages: [{from_batch: 0, seq_len: 4096, rows: tokens per step ÷ 4,096}]`. The placeholder (`4096 × 32`) already has the length | #991's loader config |
-| Team 7 (Suresh) | Memory at 4,096: a row needs twice the memory per pass. The KAS v2 head needs 2 GiB of scores per 4,096 row in fp32; `run.head_chunk` scores it in pieces. The loader's position is in the checkpoint (#1006) | #944's budget |
-| Team 9 (Rahul, Sagar); gates (Stephen) | Score held-out bpb at **both** 2,048 and 4,096, and compare runs, baselines and gates only at the same window. Only 15 held-out documents reach 4,096, none in English, code or science, so long held-out examples are needed. The distant-fact scorer (`distant_fact.py`) is available for "better" | Team 9's scorer, #1051; #951's gates |
-| #825 (Revant) | The recommendation changes from "2,048, then 4,096" to "4,096 from the start". The distant-fact test built here is your step 4 | `docs/long_context_plan.md` |
+| TSAI, @shivman | Set `data.seq_len: 4096` in the main config (it stays empty until then) | `configs/config_v1.yaml` |
+| Team 6 (@vaibh27) | One loader stage at 4,096: `stages: [{from_batch: 0, seq_len: 4096, rows: tokens per step ÷ 4,096}]`. The placeholder (`4096 × 32`) already has the length | #991's loader config |
+| Team 7 (@sureshmantha) | Memory at 4,096: a row needs twice the memory per pass. The KAS v2 head needs 2 GiB of scores per 4,096 row in fp32; `run.head_chunk` scores it in pieces. The loader's position is in the checkpoint (#1006) | #944's budget |
+| Team 9 (@rahulni, @Sagar063); gates (@asraj) | Score held-out bpb at **both** 2,048 and 4,096, and compare runs, baselines and gates only at the same window. Only 15 held-out documents reach 4,096, none in English, code or science, so long held-out examples are needed. The distant-fact scorer (`distant_fact.py`) is available for "better" | Team 9's scorer, #1051; #951's gates |
+| #825 (@revantg) | The recommendation changes from "2,048, then 4,096" to "4,096 from the start". The distant-fact test built here is your step 4 | `docs/long_context_plan.md` |
 | T4 recipe ([#893](https://github.com/theschoolofai/era-v5-lab/pull/893)) | The batch is set in tokens per step; at 4,096, rows = tokens ÷ 4,096 | #893 |
-| Data A (Tejaskumar) | Nothing for 4,096. Only if TST goes ahead (#1089): about 1.9× the data in its phase | #959 |
+| Data A (@TEJASKUMAR-REDDY-J) | Nothing for 4,096. Only if TST goes ahead (#1089): about 1.9× the data in its phase | #959 |
 
 If TSAI keeps 2,048, the same rows apply with 2,048, and nothing else changes.
 
@@ -271,7 +271,7 @@ Peng, Gigant, Quesnelle (Nous Research), "Efficient Pre-Training with Token Supe
 
 The plan was a Kaggle run of T4's control against TST in the paper's form. Our trainer's TST (`harness/week2/tst.py`) is TSAI's recipe: it bags the same window (the same data per step, less compute, power weights at s = 6), and TSAI found no gain with it on KE2. The paper's form needs a trainer change first: packed rows with TST (refused today) and 4&times; the tokens per step in its phase. So TST stays a costed proposal (above); testing it is for TSAI's proxy runs, with the change listed in [What TST costs and needs](#what-tst-costs-and-needs).
 
-**A small test of the paper's form, in a separate PR: #1089 (draft, plan only; code and the run after Lab 5).** Control against TST as the paper runs it: bags of 4, plain average, the first 30% of steps at 4&times; the tokens per step (the same compute per step), on T4's 82M model with unpacked rows in both arms (packing with TST is a main-run fix, not needed for a fair small test). Trainer changes it needs: a plain-average option, and 4&times; the rows while TST is on. An early screen, like the others. If it shows a gain, the next steps are:
+**A small test of the paper's form, in a separate PR: #1089 (draft; code from Tue 1 Dec, the screen Wed 2 Dec).** Control against TST as the paper runs it: bags of 4, plain average, the first 30% of steps at 4&times; the tokens per step (the same compute per step), on T4's 82M model with unpacked rows in both arms (packing with TST is a main-run fix, not needed for a fair small test). Trainer changes it needs: a plain-average option, and 4&times; the rows while TST is on. An early screen, like the others. If it shows a gain, the next steps are:
 
 1. **TSAI's protocol test:** control against the paper's TST at equal compute on a 49M to 100M model, 100M tokens, 2 seeds, also recording the tokens each arm uses (about 1.9&times; with TST).
 2. **The data check:** TST trades data for compute. Use it only if Stage 1 has the tokens to spare (Data A, #959); if tokens are scarce, the paper's output-only form needs no extra data.
@@ -285,11 +285,11 @@ The plan was a Kaggle run of T4's control against TST in the paper's form. Our t
 
 | PR | Author | What this plan uses |
 |---|---|---|
-| #825 | Revant Gupta (Team 5) | The context-length recommendation (2,048, then 4,096; 8,192 held), the document-length table over the 41 shards that every measured number here comes from, `context_length_profile.py`, and the method for deciding 4,096 (measure R2 and R4 on the intended hardware; the split formula; the distant-fact test). This plan takes up #825's own alternative, 4K from the start |
-| #906 | Tanmay Sharma (Team 5) | Design A1 (29.7B total, 2.55B active, 32 layers, width 3,072, GQA 24/4, head dim 128): the shape behind the cost estimate for the main run |
-| #944 | Suresh Mantha (Team 7) | The memory budget at 4k and 8k (44 GB and 50 GB per GPU for 25B with Muon, ZeRO-3 and recompute) and the one-process trainer's limit (about 6B parameters) |
-| #959 | Tejaskumar Reddy J (Data A, Team 1) | The 20T Stage 1 budget and the unique-token supply (code, math and Indic short at 4 reads), which sets when TST's extra data use matters |
-| #991 | Vaibhav (Team 6) | The mixture loader's length stages (`stages: [{from_batch, seq_len, rows}]`) and its loader doc, section 8: what TST needs from the loader, and the two fixes for packed rows with TST |
+| #825 | @revantg (Team 5) | The context-length recommendation (2,048, then 4,096; 8,192 held), the document-length table over the 41 shards that every measured number here comes from, `context_length_profile.py`, and the method for deciding 4,096 (measure R2 and R4 on the intended hardware; the split formula; the distant-fact test). This plan takes up #825's own alternative, 4K from the start |
+| #906 | @tanmays369 (Team 5) | Design A1 (29.7B total, 2.55B active, 32 layers, width 3,072, GQA 24/4, head dim 128): the shape behind the cost estimate for the main run |
+| #944 | @sureshmantha (Team 7) | The memory budget at 4k and 8k (44 GB and 50 GB per GPU for 25B with Muon, ZeRO-3 and recompute) and the one-process trainer's limit (about 6B parameters) |
+| #959 | @TEJASKUMAR-REDDY-J (Data A, Team 1) | The 20T Stage 1 budget and the unique-token supply (code, math and Indic short at 4 reads), which sets when TST's extra data use matters |
+| #991 | @vaibh27 (Team 6) | The mixture loader's length stages (`stages: [{from_batch, seq_len, rows}]`) and its loader doc, section 8: what TST needs from the loader, and the two fixes for packed rows with TST |
 | #869 | TSAI | Dry run 2's record: the model, recipe and step times the speed check builds on; TSAI's TST recipe and evidence in `harness/week2/tst.py` |
 
 Papers: Peng, Gigant and Quesnelle (TST, arXiv 2605.06546); Li, Zhang and He (sequence-length warm-up, arXiv 2108.06084); Pouransari et al. (dataset decomposition, arXiv 2405.13226); the Qwen3, DeepSeek-V3, OLMo 2 and Llama 3 reports (cited where used).
@@ -298,7 +298,7 @@ Papers: Peng, Gigant and Quesnelle (TST, arXiv 2605.06546); Li, Zhang and He (se
 
 | Item | With | State |
 |---|---|---|
-| 4,096 from the start changes #825's 2,048 start | Revant, TSAI | Asked on #891 |
+| 4,096 from the start changes #825's 2,048 start | @revantg, TSAI | Asked on #891 |
 | Data A's shard format gives "8k now, 16k later" as its example length | Data A | Asked: a plan or an example? The shards work at any length |
 | Packed rows with TST (the fix above) | Team 6 | Agree option 1 if TST goes ahead |
 | Long held-out examples (only 15 documents reach 4,096) | Team 9 | Named |
@@ -335,7 +335,7 @@ python -m pytest -q teams/05-architecture/tests/test_distant_fact.py
 
 - Whether 4,096 trains a **better** model: the plan argues the cost is small and follows published practice; #825's distant-fact test (its step 4, now built: `distant_fact.py`) is the way to show the gain, in the proposed test above, if the proxy models solve near facts.
 - The main-run model's real speed: A1 cannot run in today's trainer; the T4 runs measure small models in fp32, and the estimate carries them to A1. The team GPU in bf16 is not measured.
-- **Held-out bits per byte depends on the window.** The trainer cuts held-out text into windows of its own training length, so a model trained at 4,096 is scored with more context; comparisons (with dry run 2, a baseline, a gate) must score at the same window. Team 9's scorer and Stephen's gates (#951) must follow.
+- **Held-out bits per byte depends on the window.** The trainer cuts held-out text into windows of its own training length, so a model trained at 4,096 is scored with more context; comparisons (with dry run 2, a baseline, a gate) must score at the same window. Team 9's scorer and @asraj's gates (#951) must follow.
 - TST at the main-run size, and whether Stage 1 is limited by compute or by data.
 
 ## Plan and dates
