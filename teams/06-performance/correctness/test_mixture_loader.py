@@ -464,6 +464,19 @@ def test_resume_preserves_valid_future_skip_ledger(corpus):
     assert resumed.next_batch_id()["position"] == 5
 
 
+def test_resume_accepts_legacy_state_without_skip(corpus):
+    """Historical checkpoint states without skip resume with no skipped batches."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st.pop("skip")
+
+    resumed = ml.MixtureLoader(cfg)
+    resumed.load_state_dict(st)
+
+    assert resumed.position == 3
+    assert resumed.skip == []
+    assert resumed.next_batch_id()["position"] == 3
+
 
 @pytest.mark.parametrize("bad_position", ["3", True, 3.7, -1, None])
 def test_resume_rejects_invalid_position(corpus, bad_position):
@@ -505,7 +518,6 @@ def test_resume_rejects_invalid_plan_pool_integer(corpus, bad, index):
     st["plan"]["pool"][0][index] = bad
     with pytest.raises(ValueError, match="state plan"):
         ml.MixtureLoader(corpus.config()).load_state_dict(st)
-
 
 
 def test_stages_change_shape_and_resume(corpus):

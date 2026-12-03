@@ -693,7 +693,7 @@ class MixtureLoader:
         """Raises ValueError on another shard list, another config, stages that differ before the saved position
         (stages from the saved position on may differ: that is how a later stage is added on resume), or when this
         loader lays out the next batches differently from the saved run (changed code, library or config)."""
-        check_keys(d, STATE_KEYS, "state")
+        check_keys(d, STATE_KEYS - {"skip"}, "state", {"skip"})
         if d.get("manifest") != self.manifest:
             raise ValueError(f"state manifest {d.get('manifest')!r} is not this loader's shard list {self.manifest}")
         if d.get("config_sha256") != self.config_sha256:
@@ -702,7 +702,7 @@ class MixtureLoader:
         pos = d["position"]
         if type(pos) is not int or pos < 0:
             raise ValueError("state position must be a nonnegative integer")
-        saved_skip = d.get("skip")
+        saved_skip = d.get("skip", [])
         if (not isinstance(saved_skip, list)
                 or any(type(n) is not int or n < pos for n in saved_skip)
                 or saved_skip != sorted(set(saved_skip))):
@@ -754,7 +754,7 @@ class MixtureLoader:
                                  "code, library or config): refusing to resume")
         self._snapshots[pos], self._plan_next, self._plan_last = plan.copy(), plan, plan.copy()
         self._layouts = OrderedDict()
-        self.position, self.skip, self._peek = pos, sorted(int(x) for x in d.get("skip", [])), None
+        self.position, self.skip, self._peek = pos, list(saved_skip), None
 
     # ---- composition log --------------------------------------------------------------------------------------
 
