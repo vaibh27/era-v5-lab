@@ -33,12 +33,21 @@ def _rows():
         return list(csv.DictReader(f))
 
 
-def _synthetic_corpus(tmp_path):
+def _synthetic_corpus(tmp_path, production_lanes=False):
     rows = _rows()
     # Use production CSV unmodified; generate tiny synthetic manifests for every staged pack.
     packs = {pk: ("indic", r["lang"], [5]) for r in rows for pk in r["packs"].split()}
     # At least one non-Indic lane must remain for the other 92% of the mix.
     packs["code-go"] = ("code", "go", [5])
+    if production_lanes:
+        # The shipped weight files give positive weight to all five lanes.
+        # Include a synthetic pack for each, so missing='error' stays strict.
+        packs.update({
+            "cadj-commits": ("code-adjacent", "code", [5]),
+            "en-web": ("english", "en", [5]),
+            "math-web": ("math", "en", [5]),
+            "sci-pdf": ("science", "en", [5]),
+        })
     corpus = Corpus(tmp_path / "shards", packs=packs)
     cfg = corpus.config(rows=8, seq_len=64, lanes={"code": 1.0})
     cfg["weights"]["always_on"][0]["split_csv"] = str(SPLIT)
@@ -90,3 +99,62 @@ def test_omitting_translated_pack_from_split_fails_closed(tmp_path):
     cfg["weights"]["always_on"][0]["split_csv"] = str(altered)
     with pytest.raises(ValueError, match=r"ind-hi-sangraha-s.*not in missing_translated.csv"):
         ml.MixtureLoader(cfg)
+
+
+# ---- R2 production configuration handoff (5 Dec decision pending) ----------------
+
+PRODUCTION_WEIGHTS = (
+    "weights_equal.yaml",
+    "weights_skewed.yaml",
+)
+CONFIG_DIR = REPO / "teams/06-performance/configs/mixture"
+
+
+@pytest.mark.parametrize("filename", PRODUCTION_WEIGHTS)
+def test_production_weights_pin_v1_until_approved_switch(filename):
+    """Record the actual shipped production config; do not silently claim v2 is live."""
+    import yaml
+
+    path = CONFIG_DIR / filename
+    weights = yaml.safe_load(path.read_text())
+    (indic,) = weights["always_on"]
+    assert indic["name"] == "indic"
+    assert indic["select"] == {"lane": "indic"}
+    assert indic["share"] == pytest.approx(0.08)
+    configured = (path.parent / indic["split_csv"]).resolve()
+    assert configured.is_file()
+    assert configured.name == "indic_share_v1.csv", (
+        "Production split changed: update R2 handoff evidence and get the "
+        "5 Dec configuration decision before treating v2 as live"
+    )
+
+
+@pytest.mark.parametrize("filename", PRODUCTION_WEIGHTS)
+def test_production_lane_weights_with_v2_candidate_split(tmp_path, filename):
+    """Exercise the actual production lane weights, replacing only the split for a v2 dry run."""
+    import yaml
+
+    path = CONFIG_DIR / filename
+    weights = yaml.safe_load(path.read_text())
+    _, cfg, packs = _synthetic_corpus(tmp_path, production_lanes=True)
+    cfg["weights"] = weights
+    (indic,) = cfg["weights"]["always_on"]
+    # Candidate only: neither the shipped YAML files nor trainer configs are modified.
+    indic["split_csv"] = str(SPLIT)
+    loader = ml.MixtureLoader(cfg)
+    expected_indic = {p for p, (lane, _, _) in packs.items() if lane == "indic"}
+    assert set(loader.always_on[0]["packs"]) == expected_indic
+    assert loader.always_on[0]["share"] == pytest.approx(0.08)
+    assert sum(loader.weights[p] for p in expected_indic) == pytest.approx(0.08)
+    assert all(loader.weights[p] > 0 for p in TRANSLATED)
+    # Verify that all FIVE production lane weights are actually applied.
+    lane_to_pack = {
+        "code": "code-go", "code-adjacent": "cadj-commits",
+        "english": "en-web", "math": "math-web", "science": "sci-pdf",
+    }
+    lane_weights = weights["lanes"]
+    normalizer = sum(lane_weights.values())
+    assert set(lane_weights) == set(lane_to_pack)
+    for lane, pack in lane_to_pack.items():
+        assert loader.weights[pack] == pytest.approx(0.92 * lane_weights[lane] / normalizer)
+    assert sum(loader.weights.values()) == pytest.approx(1.0)
