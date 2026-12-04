@@ -11,6 +11,16 @@
 | `profile_dryrun1.md` | Week-3 Gate 3: full-width dry run 1 profiler + Nsight | _awaiting TSAI_ | stub on `g6/dev` |
 | `speed_dryrun1.md` | Week-3: MoE dispatch / a2a / ckpt + per-rank / slow ranks | _awaiting TSAI_ | stub on `g6/dev` |
 | `kernels_dryrun2.md` | Week-3: proposed dry-run-2 kernels, each with a test | n/a until pairs PASS | stub on `g6/dev` |
+| `checkpoint_dryrun1.md` | Week-3: dry run 1 checkpoint save timing (TSAI job; §3 of `speed_dryrun1.md` cites it) | TSAI job GPU (not named) | TSAI job [#485](https://github.com/theschoolofai/era-v5-lab/pull/485) (no SHA posted) |
+| `speed_model_compile_gate2_t4.md` | Gate 2: opt-in full-model `torch.compile`, preliminary Kaggle evidence (not TSAI-validated) | Kaggle Tesla T4 | prototype source `4a1fd315` (needs a rerun on the PR code) |
+| `b5_performance_validation_report.md` | B5 loader primitives: correctness validated, prefetch gain not demonstrated (2026-11-11) | Colab CUDA runner (named in the report) | primitives at `df2b9e098e` / `0968eb8f11`; bench run `commit: null` (Colab ZIP, no Git checkout) |
+| `speed_dryrun2.md` | W4 dry run 2 switch A/Bs (SDPA, caches, compile, micro-batch, fused, grouped_mm) + W5 fills: #805 TSAI A/B, #869 wall split, Muon NS cost | named per row (Modal A100-80GB; TSAI #805 GPU not reported) | named per row |
+| `design3_packing.md` | W5 Design 3 bring-up: window vs packed rows (mask / no mask), scored tokens/s and provisional bpb | Colab Tesla T4 (fp16) | run `9d25e2d`, merged `203a6ad` ([#940](https://github.com/theschoolofai/era-v5-lab/pull/940)) |
+| `design6_waste.md` | W5 Design 6 bring-up: GPU idle / loader stalls within steps; #869 outside-step wall split | Colab Tesla T4 (+ the #869 TSAI record) | run base `081b6ef` (dirty: only `waste.py` + `test_waste.py` added), merged `228bf52` ([#920](https://github.com/theschoolofai/era-v5-lab/pull/920)) |
+| `v4_1b/README.md` | Lab 5 1(b): V4 body + KAS v2 head baseline pin — three rates, peak mem, rule 6; bpb pending (synthetic ids), not the official 1(b) | RTX 5070 Ti 16 GB | pin `4c65fc06`, merged `c7f241e3` ([#995](https://github.com/theschoolofai/era-v5-lab/pull/995)) |
+| `v4_1c/README.md` | Lab 5 1(c): fold + fused CE on the 1(b) pin, batch 1 and 2 | RTX 5070 Ti 16 GB | runs `73ba0c4e`, merged `a6a8cc08` ([#1123](https://github.com/theschoolofai/era-v5-lab/pull/1123)) |
+| `v4_1c_kas_v10/README.md` | Lab 5 1(c): fused KAS head kernel (kas_v10) in the V4 step, 3.66x the pin's scored tokens/s | one 16 GB CUDA GPU | runs `3ea41863`, merged via [#1219](https://github.com/theschoolofai/era-v5-lab/pull/1219) |
+| `kas_head/v10.md` | Lab 5 TSAI head-speed task: fused KAS v2 head + softcapped CE (`kas_v10`) alone vs dense/fold/gather arms, d 768 / 4096 | Modal A100-SXM4-80GB | rows run at `779e9c5f` (clean tree), merged via class [#1167](https://github.com/theschoolofai/era-v5-lab/pull/1167) |
 
 The v0 pairs are `baseline_v0` + `baseline_v0-run2` and `mtp_v0` + `mtp_v0-run2` (`model.mtp=true`). Their run JSONs,
 JSONL sidecars, part traces and logs are in the gist https://gist.github.com/vaibh27/574990425455e4a9cb64822f14e3d85b.
