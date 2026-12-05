@@ -254,7 +254,7 @@ def test_reference_mode_passes_and_fails_by_the_limits(tmp_path, art, monkeypatc
     import torch
 
     jsonl, sources = write_mini_heldout(tmp_path)
-    first = run(tmp_path, art, monkeypatch, "--jsonl", str(jsonl), "--sources", str(sources))["result"]
+    first = run(tmp_path, art, monkeypatch, "--jsonl", str(jsonl), "--sources", str(sources), "--rule", "lab")["result"]
     assert first["all"]["non_nfc_docs"] >= 0 and set(first["nfc_by_slice"]) == set(first["slices"])
 
     # a checkpoint of the same seeded model, and a "trainer" metrics row made from the first run
@@ -288,3 +288,89 @@ def test_reference_mode_passes_and_fails_by_the_limits(tmp_path, art, monkeypatc
     assert off["verdict"] == "FAIL"
     assert by["ALL (pooled)"]["bpb_pass"] is False  # 0.0015 > 0.001
     assert by["code"]["bpb_pass"] is True  # 0.0015 <= 0.002
+
+
+# --rule (TSAI, G9 3 Dec): production = one leading EOS, final EOS scored with 0 bytes; lab = BOS start, final EOS not scored
+
+
+def test_both_rules_give_identical_bits_on_text_and_shards(tmp_path, art, monkeypatch):
+    write_packs(tmp_path / "text")
+    write_shards(tmp_path / "shards", art)
+    for rule in ("production", "lab"):
+        a = run(tmp_path, art, monkeypatch, "--packs", str(tmp_path / "text"), "--rule", rule)
+        b = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--rule", rule)
+        assert a["header"]["rule"] == b["header"]["rule"] == rule
+        for x, y in zip(a["result"]["packs"], b["result"]["packs"]):
+            assert (x["docs"], x["utf8_bytes"], x["scored_tokens"]) == (y["docs"], y["utf8_bytes"], y["scored_tokens"])
+            assert x["nll_nats"] == pytest.approx(y["nll_nats"], rel=1e-9), rule
+
+
+def test_production_scores_one_eos_per_document_and_adds_no_bytes(tmp_path, art, monkeypatch):
+    write_shards(tmp_path / "shards", art)
+    prod = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))["result"]
+    lab = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--rule", "lab")["result"]
+    for p, q in zip(prod["packs"], lab["packs"]):
+        assert p["scored_tokens"] == q["scored_tokens"] + p["docs"]   # one EOS target per document
+        assert p["utf8_bytes"] == q["utf8_bytes"]                     # ... with 0 bytes: same denominator
+    assert prod["all"]["scored_tokens"] == sum(len(art.encode(x)) + 1 for v in TEXTS.values() for x in v)
+
+
+def test_shard_windows_start_and_end_by_rule(tmp_path, art):
+    write_shards(tmp_path / "shards", art, texts_by_pack={"en-dclm": TEXTS["en-dclm"][:1]})
+    manifests = sorted((tmp_path / "shards").glob("*-validation-*.json"))
+    ids = art.encode(TEXTS["en-dclm"][0])
+    prod = val_bpb.ShardWindows(manifests, art, 16, rule="production")
+    lab = val_bpb.ShardWindows(manifests, art, 16, rule="lab")
+    assert prod.windows[0][0][0] == EOS and lab.windows[0][0][0] == art.bos_id     # start token
+    assert prod.windows[-1][1][-1] == EOS and prod.windows[-1][2][-1] == 0         # final EOS: a target, 0 bytes
+    assert [t for w in lab.windows for t in w[1]] == ids                           # lab: text tokens only
+    assert [t for w in prod.windows for t in w[1]] == ids + [EOS]
+    assert prod.encoded_bytes == lab.encoded_bytes == sum(int(art.lengths[t]) for t in ids)
+
+
+def test_text_windows_use_the_eos_as_start_token(tmp_path, art):
+    jsonl = tmp_path / "one.jsonl"
+    jsonl.write_text(json.dumps({"id": "d0", "text": TEXTS["en-dclm"][0]}) + "\n", encoding="utf-8")
+    t5 = val_bpb.Team5(REPO)
+    prod = val_bpb.text_windows(t5, art, jsonl, 16, None, "production")
+    lab = val_bpb.text_windows(t5, art, jsonl, 16, None, "lab")
+    ids = art.encode(TEXTS["en-dclm"][0])
+    assert [t for w in prod.windows for t in w[1]] == ids + [EOS] and [t for w in lab.windows for t in w[1]] == ids
+    assert prod.windows[0][0][0] == EOS and lab.windows[0][0][0] == art.bos_id
+    assert prod.windows[-1][1][-1] == EOS and prod.windows[-1][2][-1] == 0
+    assert prod.raw_bytes == lab.raw_bytes
+
+
+def test_reference_mode_needs_the_lab_rule(tmp_path, art, monkeypatch, capsys):
+    jsonl, sources = write_mini_heldout(tmp_path)
+    metrics = tmp_path / "metrics.jsonl"
+    metrics.write_text(json.dumps({"step": 1, "val/bpb": 1.0}) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        run(tmp_path, art, monkeypatch, "--jsonl", str(jsonl), "--sources", str(sources),
+            "--reference-metrics", str(metrics), "--reference-step", "1", "--rule", "production")
+    assert "uses the lab rule" in capsys.readouterr().err
+
+
+def test_production_eos_opens_its_own_window_when_the_text_fills_the_last_one(tmp_path, art):
+    ids = art.encode(TEXTS["en-dclm"][1])
+    n = 16
+    text_ids = (ids * 3)[: 2 * n]                       # exactly two full windows of text
+    root = tmp_path / "shards"
+    root.mkdir()
+    import numpy as np, pyarrow as pa, pyarrow.parquet as pq
+    toks = text_ids + [EOS]
+    sid = "en-dclm-validation-000000"
+    head = np.zeros(256, dtype="<i4"); head[:3] = [val_bpb.SHARD_MAGIC, val_bpb.SHARD_VERSION, len(toks)]
+    (root / f"{sid}.bin").write_bytes(head.tobytes() + np.array(toks, dtype="<u4").tobytes())
+    np.save(root / f"{sid}.idx.npy", np.array([0, len(toks)], dtype=np.int64))
+    nb = sum(int(art.lengths[t]) for t in text_ids)
+    pq.write_table(pa.Table.from_pylist([{"doc_id": "d0", "n_tokens": len(toks), "n_bytes": nb, "n_raw_bytes": nb}]),
+                   root / f"{sid}.docs.parquet")
+    m = {"shard_id": sid, "pack_id": "en-dclm", "split": "validation", "eos_token_id": EOS, "capability_lane": "english",
+         "tokenizer_sha256": art.tokenizer_sha, "token_count": len(toks), "doc_count": 1}
+    for key, ext in (("payload", ".bin"), ("index", ".idx.npy"), ("sample_metadata", ".docs.parquet")):
+        m[f"{key}_uri"] = sid + ext
+        m[f"{key}_sha256"] = hashlib.sha256((root / (sid + ext)).read_bytes()).hexdigest()
+    (root / f"{sid}.json").write_text(json.dumps(m), encoding="utf-8")
+    w = val_bpb.ShardWindows([root / f"{sid}.json"], art, n, rule="production").windows
+    assert len(w) == 3 and w[-1] == ([text_ids[-1]], [EOS], [0])  # the EOS alone, context = the last text token

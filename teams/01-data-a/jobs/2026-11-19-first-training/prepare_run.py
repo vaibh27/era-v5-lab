@@ -77,9 +77,21 @@ def check_f1_parsers():
         raise ValueError(f"tree-sitter grammars for F1 are not downloaded: {', '.join(missing)}; run the setup step")
 
 
-def prepare(bundle, raw, tokenizer, pack_table, run_id, model_path=None, f2_workers=1):
+def prepare(bundle, raw, tokenizer, pack_table, run_id, model_path=None, f2_workers=1, text_hash=False, shard_workers=None,
+            require_url_source=False):
+    """text_hash: write "text_hash": true into stages.clean (the clean job adds text_hash and key_words to every cleaned part;
+    corpus-v2 asks for it, corpus-v1 did not). shard_workers: write "workers": N into stages.shards (packs written at once);
+    left out when None. N is to be measured on the job machine first (shards/time_writers.py). require_url_source: write
+    "required_columns": ["url", "source"] into stages.clean, so the clean job stops when a staged part lacks either (corpus-v2:
+    staging keeps url and source in the parts, TSAI 29 Nov; corpus-v1's parts had neither)."""
     if type(f2_workers) is not int or f2_workers < 1:
         raise ValueError("f2_workers must be a positive integer")
+    if type(text_hash) is not bool:
+        raise ValueError("text_hash must be true or false")
+    if shard_workers is not None and (type(shard_workers) is not int or shard_workers < 1):
+        raise ValueError("shard_workers must be a positive integer")
+    if type(require_url_source) is not bool:
+        raise ValueError("require_url_source must be true or false")
     bundle, raw, tokenizer = (Path(p).resolve() for p in (bundle, raw, tokenizer))
     make_table = pack_table is None
     pack_table = bundle / "pack_metadata.json" if make_table else Path(pack_table).resolve()
@@ -178,6 +190,12 @@ def prepare(bundle, raw, tokenizer, pack_table, run_id, model_path=None, f2_work
             "reconcile": {},
         },
     }
+    if text_hash:
+        cfg["stages"]["clean"]["text_hash"] = True
+    if require_url_source:
+        cfg["stages"]["clean"]["required_columns"] = ["url", "source"]
+    if shard_workers is not None:
+        cfg["stages"]["shards"]["workers"] = shard_workers
     if make_table:
         pack_table.write_text(json.dumps({"packs": table}, indent=2) + "\n", encoding="utf-8", newline="\n")
     output.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -195,12 +213,20 @@ def main():
                     help="Optional explicit table; by default materialize the approved input metadata in the bundle.")
     ap.add_argument("--f2-workers", type=int, default=1,
                     help="F2 processes; default 1. Set explicitly for the host's available CPU and RAM.")
+    ap.add_argument("--text-hash", action="store_true",
+                    help="corpus-v2: add text_hash and key_words to every cleaned part (stages.clean.text_hash); default off, as in corpus-v1.")
+    ap.add_argument("--require-url-source", action="store_true",
+                    help="corpus-v2: stop the clean job when a staged part lacks url or source (stages.clean.required_columns); "
+                         "default off, as in corpus-v1, whose parts had neither.")
+    ap.add_argument("--shard-workers", type=int,
+                    help="packs written at once by the shard stage (stages.shards.workers); default: not written (1). Measure first on "
+                         "the job machine: python -I teams/01-data-a/shards/time_writers.py --help")
     ap.add_argument("--run-id", required=True)
     args = ap.parse_args()
     try:
         check_f1_parsers()
         print(prepare(args.bundle, args.input_root, args.tokenizer, args.pack_table, args.run_id,
-                      f2_workers=args.f2_workers))
+                      f2_workers=args.f2_workers, text_hash=args.text_hash, shard_workers=args.shard_workers, require_url_source=args.require_url_source))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         ap.exit(1, f"prepare_run: {exc}\n")
 

@@ -1,0 +1,5 @@
+WARNING: routing differs from the checkpoint: blocks.7.moe.router_bias has max |router_bias| 0.331 (bias_gamma 0.001), which GraniteMoeShared cannot represent. Read A1 and A3 with that in mind.
+WARNING: the export has no unigram output bias: logits differ from the checkpoint by head.unigram (see verify.head_bias_effect)
+A1: max logit difference 6.34 (limit 0.001), same top-1 on 869/1024 positions: FAIL
+A1 with router_bias zeroed: max logit difference 5.72e-05 (limit 0.001), same top-1 on 1024/1024 positions: PASS
+exported 299,966,976 parameters (bf16) to ./work/hf_export

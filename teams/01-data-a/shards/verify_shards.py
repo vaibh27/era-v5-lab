@@ -1,7 +1,12 @@
 """Check the shards in a folder against the files on disk, not against shards_summary.json alone.
 
   python -I teams/01-data-a/shards/verify_shards.py --out <shards dir> --manifest <run>/pipeline_manifest.json \
-      --tokenizer <c3>/tokenizer.json [--pack-table pack_table.json]
+      --tokenizer <tokenizer.json> --vocab-size N --eos-id ID --tokenizer-sha256 SHA [--special-start ID] [--pack-table pack_table.json]
+
+The vocabulary size, the EOS id and the tokenizer's sha256 are arguments (ShardSpec), not constants: nothing here is wired to one
+tokenizer. The one fixed thing is EOS_NAME, the name of the token at the EOS id, which the writer requires and this checks for
+every shard whose dataset_version is not "test" (the writer marks every --any-tokenizer shard "test"). --special-start (optional) is the first id of a block of reserved ids, up to the end of the vocabulary, that may not
+occur in a document either; without it only the tokens the tokenizer marks special (and the EOS) are special.
 
 verify() looks at every shard manifest (<shard_id>.json) in --out and returns the problems it found (an empty list: all
 good) and the sha256 of the big files it read, so a caller does not have to hash them again.
@@ -10,11 +15,15 @@ For each shard:
   files      payload (.bin), index (.idx.npy), sample metadata (.docs.parquet), quality report, dump and the run's
              cleaning_pipeline.json exist; their sha256 are the manifest's (cleaning_pipeline.json: also the run's own copy)
   format     the manifest has every field of shard_manifest_v1.template.json and the fixed ones are right; the .bin header
-             (magic, version, token count) and size agree with the manifest (1,024 + 4 x token_count); the index is int64,
+             (magic, version, token count) and size agree with the manifest (1,024 + 4 x token_count); header slots 3-10
+             hold the manifest's tokenizer_sha256 (R5; zero in a shard written before it, accepted only with
+             --allow-no-header-sha, and never in a folder whose summary was written with R5) and slots 11-255 are zero;
+             the index is int64,
              strictly increasing, from 0 to token_count, doc_count + 1 entries; every id is below the vocabulary; the only
              special ids are the EOS at the end of each document; the metadata has doc_count rows and n_tokens = the index steps
   pack       language, script, domain and capability_lane are the pack's row in pack_table.json
-  run        the tokenizer is the one given, the F2 fingerprint set is the pipeline manifest's
+  run        the tokenizer is the one given (for a shard that is not dataset_version "test": its token at the EOS id is named
+             <|endoftext|>), the F2 fingerprint set is the pipeline manifest's
   content    (skipped when the folder's cleaning_pipeline.json is not the run's own: other processing, other final data)
              the first and the last document of the shard: its row in the run's final part (found by input_part and
              input_row) has the doc_id the metadata says, its text encodes to the tokens in the .bin, followed by EOS, and
@@ -22,13 +31,16 @@ For each shard:
              both only in shards written since they were added). Checking every document is the writer's job; this ties the
              .bin to the final data at two points
 With a summary (shards_summary.json in --out): the shards it lists as written are the shards in --out, with its docs and
-tokens. Needs numpy, pyarrow and tokenizers (no torch).
+tokens; a written part's tokenizer_sha256 (R5) is its shards' manifests' and the summary settings'. An entry written
+before R5 has none; in a summary written with R5 (its settings record header_sha256_slots) a written part without one is
+named. Needs numpy, pyarrow and tokenizers (no torch).
 """
 import sys
 sys.dont_write_bytecode = True
 
-import argparse, hashlib, json
+import argparse, hashlib, json, re
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 import numpy as np
 import pyarrow.parquet as pq
@@ -38,9 +50,7 @@ sys.path.insert(0, str(HERE))
 import pack_table  # noqa: E402
 
 MAGIC, VERSION, HEADER_BYTES = 20261025, 2, 1024  # G6's .bin header: magic, version, token count (256 little-endian int32)
-VOCAB = 131_072
-EOS_ID, EOS = 130_822, "<|endoftext|>"
-SPECIAL_BLOCK = range(130_725, VOCAB)  # G3: named specials and reserved slots; plus every added token marked special
+SHA_SLOTS = slice(3, 11)  # header slots 3-10 (bytes 12-43): the tokenizer's sha256, written by shard_writer.py (R5); 11-255 stay zero
 SUMMARY, RECORD = "shards_summary.json", "cleaning_pipeline.json"
 TEMPLATE = HERE / "shard_manifest_v1.template.json"
 CHUNK = 1 << 24  # tokens looked at per step: a full shard is 2^26 tokens
@@ -54,9 +64,66 @@ def sha256(path):
     return h.hexdigest()
 
 
-def special_ids(tok):
-    """Every id that may not occur inside a document: the added tokens marked special, and G3's block of specials."""
-    return {i for i, t in tok.get_added_tokens_decoder().items() if t.special} | set(SPECIAL_BLOCK)
+EOS_NAME = "<|endoftext|>"  # the name of the token at the EOS id: G10's end-of-document marker, the same in every tokenizer a real run uses
+
+
+def header_sha(header):
+    """The tokenizer sha256 in a .bin header (its 256 little-endian int32 slots) as 64 hex digits, or None when slots 3-10 are
+    all zero (a shard written before R5). The header stays version 2: G6's loader reads slots 0-2 and the size only."""
+    slots = np.asarray(header[SHA_SLOTS], dtype="<i4")
+    return slots.tobytes().hex() if slots.any() else None
+
+
+class ShardSpec(NamedTuple):
+    """What a shard is written and checked against: the tokenizer's vocabulary size, its EOS id and its sha256, and
+    (optional) special_start, the first id of a block of reserved ids that runs to the end of the vocabulary."""
+    vocab_size: int
+    eos_id: int
+    tokenizer_sha256: str
+    special_start: Optional[int] = None
+
+
+def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None):
+    """A ShardSpec, or ValueError saying what is wrong with the values."""
+    if not isinstance(vocab_size, int) or isinstance(vocab_size, bool) or vocab_size < 2:
+        raise ValueError(f"vocab size {vocab_size!r} is not an integer of at least 2")
+    if not isinstance(eos_id, int) or isinstance(eos_id, bool) or not 0 <= eos_id < vocab_size:
+        raise ValueError(f"EOS id {eos_id!r} is not an id below the vocab size {vocab_size}")
+    if not isinstance(tokenizer_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", tokenizer_sha256):
+        raise ValueError(f"tokenizer sha256 {tokenizer_sha256!r} is not 64 lowercase hex digits")
+    if special_start is not None and (not isinstance(special_start, int) or isinstance(special_start, bool) or not 0 <= special_start < vocab_size):
+        raise ValueError(f"special start {special_start!r} is not an id below the vocab size {vocab_size}")
+    return ShardSpec(vocab_size, eos_id, tokenizer_sha256, special_start)
+
+
+def add_spec_arguments(ap):
+    """The four arguments of a ShardSpec (the same for the writer, run_shards.py and this checker); spec_from_args reads them."""
+    ap.add_argument("--vocab-size", type=int, required=True, help="the tokenizer's vocabulary size, added tokens included")
+    ap.add_argument("--eos-id", type=int, required=True, help="the id that ends every document")
+    ap.add_argument("--tokenizer-sha256", required=True, help="the sha256 of the tokenizer.json the shards are made with")
+    ap.add_argument("--special-start", type=int, default=None,
+                    help="optional: the first id of a block of reserved ids, up to the end of the vocabulary, that may not occur in a "
+                         "document (default: only the tokens the tokenizer marks special, and the EOS)")
+
+
+def spec_from_args(a):
+    try:
+        return make_spec(a.vocab_size, a.eos_id, a.tokenizer_sha256, a.special_start)
+    except ValueError as e:
+        sys.exit(f"{Path(sys.argv[0]).name}: {e}")
+
+
+def spec_argv(spec):
+    """The command-line form of a ShardSpec (what add_spec_arguments reads): for a caller that starts the writer."""
+    return ["--vocab-size", str(spec.vocab_size), "--eos-id", str(spec.eos_id), "--tokenizer-sha256", spec.tokenizer_sha256,
+            *(["--special-start", str(spec.special_start)] if spec.special_start is not None else [])]
+
+
+def special_ids(tok, spec):
+    """Every id that may not occur inside a document: the added tokens marked special, the EOS, and the block from
+    spec.special_start to the end of the vocabulary (when there is one)."""
+    block = range(spec.special_start, spec.vocab_size) if spec.special_start is not None else ()
+    return {i for i, t in tok.get_added_tokens_decoder().items() if t.special} | {spec.eos_id} | set(block)
 
 
 def summary_shards(summary):
@@ -84,7 +151,7 @@ def check_shard(out, sid, m, ctx, bad, hashes):
     if lacking:
         return bad(sid, f"the manifest lacks {', '.join(lacking)}")
     for field, want in (("shard_id", sid), ("schema_version", "shard-v1"), ("format", "brahmic_u32_v2+doc_index"),
-                        ("token_dtype", "uint32"), ("eos_token_id", EOS_ID)):
+                        ("token_dtype", "uint32"), ("eos_token_id", ctx["spec"].eos_id)):
         if m[field] != want:
             bad(sid, f"{field} is {m[field]!r}, expected {want!r}")
     if m["split"] not in ("train", "validation") or not sid.startswith(f"{m['pack_id']}-{m['split']}-"):
@@ -102,8 +169,14 @@ def check_shard(out, sid, m, ctx, bad, hashes):
                 bad(sid, f"{field} is {m.get(field)!r}, the pack table says {row.get(field)!r} for {m['pack_id']}")
     if m["tokenizer_sha256"] != ctx["tok_sha"]:
         bad(sid, f"tokenizer_sha256 {m['tokenizer_sha256'][:12]}…, the tokenizer given has {ctx['tok_sha'][:12]}…")
-    if ctx["f2_set"] and m["decontam_set_sha256"] != ctx["f2_set"]:
-        bad(sid, f"decontam_set_sha256 {m['decontam_set_sha256'][:12]}…, the pipeline manifest's F2 set is {ctx['f2_set'][:12]}…")
+    eos_name = ctx["tok"].id_to_token(ctx["spec"].eos_id)
+    if m["dataset_version"] != "test" and eos_name != EOS_NAME:  # --any-tokenizer shards are always "test": the writer let them through
+        bad(sid, f"the token at the EOS id {ctx['spec'].eos_id} is {eos_name!r}, not {EOS_NAME!r}")
+    if ctx["f2_set"] == "" and m["decontam_set_sha256"] != "":  # a no-F2 run (settings "f2"): no set may be named
+        bad(sid, f"decontam_set_sha256 {m['decontam_set_sha256'][:12]}…, but the folder's run has no F2 (not run by decision): "
+                 "it must be empty")
+    elif ctx["f2_set"] and m["decontam_set_sha256"] != ctx["f2_set"]:
+        bad(sid, f"decontam_set_sha256 {str(m['decontam_set_sha256'])[:12] or 'empty'}…, the pipeline manifest's F2 set is {ctx['f2_set'][:12]}…")
     if ctx["record_sha"] and m["cleaning_pipeline_sha256"] != ctx["record_sha"]:
         bad(sid, f"cleaning_pipeline_sha256 {m['cleaning_pipeline_sha256'][:12]}…, {RECORD} in the folder has {ctx['record_sha'][:12]}…")
 
@@ -135,6 +208,20 @@ def check_shard(out, sid, m, ctx, bad, hashes):
             bad(sid, f"{path.name}: not a G6 shard header (magic {MAGIC}, version {VERSION})")
         elif int(header[2]) != n:
             bad(sid, f"{path.name}: the header says {int(header[2]):,} tokens, the manifest {n:,}")
+        if len(header) == 256:
+            in_header = header_sha(header)
+            if in_header is None:
+                if ctx["r5_summary"]:  # run_shards.py never mixes the two headers in one folder, so this is a fault
+                    bad(sid, f"{path.name}: no tokenizer sha256 in header slots 3-10, in a folder whose summary was written "
+                             "with R5 (--allow-no-header-sha does not cover it)")
+                elif not ctx["allow_no_header_sha"]:
+                    bad(sid, f"{path.name}: no tokenizer sha256 in header slots 3-10 (a shard written before R5; "
+                             "--allow-no-header-sha accepts it)")
+            elif in_header != m["tokenizer_sha256"]:
+                bad(sid, f"{path.name}: header slots 3-10 hold tokenizer sha256 {in_header[:12]}…, the manifest "
+                         f"{str(m['tokenizer_sha256'])[:12]}…")
+            if header[SHA_SLOTS.stop:].any():
+                bad(sid, f"{path.name}: header slots {SHA_SLOTS.stop}-255 are not all zero")
         if size != HEADER_BYTES + 4 * n or m["payload_bytes"] != size:
             bad(sid, f"{path.name}: {size:,} bytes, token_count {n:,} gives {HEADER_BYTES + 4 * n:,}, payload_bytes says {m['payload_bytes']:,}")
         elif n > 0:
@@ -170,11 +257,11 @@ def check_shard(out, sid, m, ctx, bad, hashes):
         special_at = []
         for a in range(0, n, CHUNK):
             chunk = np.asarray(tokens[a:a + CHUNK])
-            if int(chunk.max()) >= VOCAB:
-                return bad(sid, f"{files['payload_uri'].name}: a token id of {VOCAB} or more")
+            if int(chunk.max()) >= ctx["spec"].vocab_size:
+                return bad(sid, f"{files['payload_uri'].name}: a token id of {ctx['spec'].vocab_size} or more")
             special_at.append(np.flatnonzero(ctx["special"][chunk]) + a)
         special_at = np.concatenate(special_at)
-        if special_at.shape != (docs,) or not (special_at == idx[1:] - 1).all() or not (tokens[idx[1:] - 1] == EOS_ID).all():
+        if special_at.shape != (docs,) or not (special_at == idx[1:] - 1).all() or not (tokens[idx[1:] - 1] == ctx["spec"].eos_id).all():
             bad(sid, "a special id other than the EOS at the end of each document, or a document without it")
         elif meta is not None and ctx["content"]:
             for k in sorted({0, docs - 1}):  # the first and the last document, against the final data
@@ -191,7 +278,7 @@ def check_document(sid, k, meta, tokens, idx, ctx, bad):
     if got is None or got[0] != doc_id:
         return bad(sid, f"document {k}: row {row} of {part} is {got[0] if got else 'not there'}, the metadata says {doc_id}")
     ids = ctx["tok"].encode_batch([got[1]], add_special_tokens=False)[0].ids
-    if tokens[idx[k]:idx[k + 1]].tolist() != ids + [EOS_ID]:
+    if tokens[idx[k]:idx[k + 1]].tolist() != ids + [ctx["spec"].eos_id]:
         bad(sid, f"document {k} ({doc_id}) is not the tokens of its text in {part}")
     elif ctx["tok"].decode(ids, skip_special_tokens=False) != ctx["norm"](got[1]):
         bad(sid, f"document {k} ({doc_id}) does not decode to its normalized text")
@@ -202,32 +289,46 @@ def check_document(sid, k, meta, tokens, idx, ctx, bad):
             bad(sid, f"document {k} ({doc_id}): n_bytes, n_raw_bytes are {have}, its text gives {want}")
 
 
-def verify(out, manifest, tokenizer, table=pack_table.TABLE, summary=None):
+def verify(out, manifest, tokenizer, table=pack_table.TABLE, summary=None, *, spec, allow_no_header_sha=False,
+           final=None, f2_set=None):
     """(problems, hashes). out: the shard folder; manifest: the run's pipeline_manifest.json (its final/ folder and F2 set);
-    tokenizer: tokenizer.json; table: pack_table.json; summary: shards_summary.json as a dict, or None.
-    hashes: {file name: sha256} of every .bin, .idx.npy and .docs.parquet it read."""
+    tokenizer: tokenizer.json; table: pack_table.json; summary: shards_summary.json as a dict, or None;
+    spec: the ShardSpec (vocab size, EOS id, tokenizer sha256, optional special start) the shards must have;
+    allow_no_header_sha: accept a .bin whose header slots 3-10 are zero (written before R5) instead of naming it; not in a
+    folder whose summary was written with R5 (its settings record header_sha256_slots), where zeros are always named.
+    hashes: {file name: sha256} of every .bin, .idx.npy and .docs.parquet it read.
+    Streaming provenance (R7): manifest None, with final (the folder the parts are under) and f2_set (the pinned set the
+    shards must name) given instead; there is no run-level cleaning_pipeline.json to compare the shard folder's with."""
     from tokenizers import Tokenizer
-    out, manifest = Path(out), Path(manifest)
+    if manifest is None and (final is None or f2_set is None):
+        raise ValueError("verify: give the run's manifest, or final and f2_set (streaming provenance)")
+    out = Path(out)
     problems, hashes = [], {}
 
     def bad(sid, message):
         problems.append(f"{sid}: {message}" if sid else message)
 
-    run = manifest.resolve().parent
-    pm = json.loads(manifest.read_text(encoding="utf-8"))
+    run = Path(manifest).resolve().parent if manifest is not None else None
+    pm = json.loads(Path(manifest).read_text(encoding="utf-8")) if manifest is not None else {}
     tok = Tokenizer.from_file(str(tokenizer))
-    special = np.zeros(VOCAB, dtype=bool)
-    special[sorted(i for i in special_ids(tok) if i < VOCAB)] = True
+    tok_sha = sha256(tokenizer)
+    if tok_sha != spec.tokenizer_sha256:
+        bad(None, f"the tokenizer given has sha256 {tok_sha[:12]}…, the spec says {spec.tokenizer_sha256[:12]}…")
+    if tok.get_vocab_size(with_added_tokens=True) != spec.vocab_size:
+        bad(None, f"the tokenizer given has a vocabulary of {tok.get_vocab_size(with_added_tokens=True)}, the spec says {spec.vocab_size}")
+    special = np.zeros(spec.vocab_size, dtype=bool)
+    special[sorted(i for i in special_ids(tok, spec) if i < spec.vocab_size)] = True
     record = out / RECORD
-    ctx = {"keys": set(json.loads(TEMPLATE.read_text(encoding="utf-8"))) - set(pack_table.LICENCE),  # the licence fields are optional
+    r5_summary = isinstance(summary, dict) and "header_sha256_slots" in (summary.get("settings") or {})
+    ctx = {"r5_summary": r5_summary, "keys": set(json.loads(TEMPLATE.read_text(encoding="utf-8"))) - set(pack_table.LICENCE),  # the licence fields are optional
            "table": pack_table.load(table), "tok": tok,
-           "tok_sha": sha256(tokenizer), "special": special, "final": run / "final",
+           "tok_sha": tok_sha, "spec": spec, "special": special, "final": Path(final) if final is not None else run / "final",
            "norm": tok.normalizer.normalize_str if tok.normalizer is not None else (lambda t: t),
-           "f2_set": next((s.get("set_sha256") for s in pm.get("stages", []) if s.get("stage") == "f2"), None),
-           "record_sha": sha256(record) if record.is_file() else None, "content": True}
+           "f2_set": f2_set if f2_set is not None else next((s.get("set_sha256") for s in pm.get("stages", []) if s.get("stage") == "f2"), None),
+           "record_sha": sha256(record) if record.is_file() else None, "content": True, "allow_no_header_sha": allow_no_header_sha}
     if ctx["record_sha"] is None:
         bad(None, f"{RECORD} is missing in {out}")
-    elif (run / RECORD).is_file() and sha256(run / RECORD) != ctx["record_sha"]:
+    elif run is not None and (run / RECORD).is_file() and sha256(run / RECORD) != ctx["record_sha"]:
         bad(None, f"{RECORD} in {out} is not the run's own ({run / RECORD}): the shards are from other processing, "
                   "so their documents are not compared with this run's final data")
         ctx["content"] = False
@@ -263,19 +364,50 @@ def verify(out, manifest, tokenizer, table=pack_table.TABLE, summary=None):
         parts = sum(e.get("status") == "written" for e in summary.get("parts", {}).values())
         if summary.get("counts", {}).get("written") != parts:
             bad(None, f"the summary counts {summary.get('counts', {}).get('written')} written parts, and lists {parts}")
+        run_sha = summary.get("settings", {}).get("tokenizer_sha256")
+        for name, e in summary.get("parts", {}).items():
+            if e.get("status") != "written":
+                continue
+            if "tokenizer_sha256" not in e:  # a part entry written before R5 has none; one in a summary written with R5 must
+                if r5_summary:
+                    bad(None, f"{name}: the summary was written with R5, but this written part has no tokenizer_sha256")
+                continue
+            got = str(e["tokenizer_sha256"])  # str(): a hand-edited null or number is a named problem, not a TypeError
+            if run_sha and e["tokenizer_sha256"] != run_sha:
+                bad(None, f"{name}: the summary gives the part tokenizer_sha256 {got[:12]}…, its settings {str(run_sha)[:12]}…")
+            for x in e.get("shards", []):
+                if x["shard_id"] in manifests and manifests[x["shard_id"]].get("tokenizer_sha256") != e["tokenizer_sha256"]:
+                    bad(x["shard_id"], f"the summary gives its part {name} tokenizer_sha256 {got[:12]}…, "
+                                       f"the manifest {str(manifests[x['shard_id']].get('tokenizer_sha256'))[:12]}…")
     return problems, hashes
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True, help="the shard folder")
-    ap.add_argument("--manifest", type=Path, required=True, help="the run's pipeline_manifest.json")
+    ap.add_argument("--manifest", type=Path, help="the run's pipeline_manifest.json (not needed for a streamed folder)")
+    ap.add_argument("--final", type=Path, help="a streamed folder (summary settings.provenance streaming): the folder the parts "
+                                               "are under, the F2 output or, for a no-F2 folder (settings.f2), the clean output; "
+                                               "the F2 set is then the pinned one, or empty for no-F2")
     ap.add_argument("--tokenizer", type=Path, required=True, help="the tokenizer.json the shards were made with")
+    add_spec_arguments(ap)
     ap.add_argument("--pack-table", type=Path, default=pack_table.TABLE)
-    a = ap.parse_args()
+    ap.add_argument("--allow-no-header-sha", action="store_true",
+                    help="accept shards whose .bin header has no tokenizer sha256 in slots 3-10 (written before R5); "
+                         "not in a folder whose summary was written with R5")
+    a = ap.parse_args(argv)
     summary = a.out / SUMMARY
-    problems, _ = verify(a.out, a.manifest, a.tokenizer, a.pack_table,
-                         json.loads(summary.read_text(encoding="utf-8")) if summary.is_file() else None)
+    data = json.loads(summary.read_text(encoding="utf-8")) if summary.is_file() else None
+    streamed = ((data or {}).get("settings") or {}).get("provenance") == "streaming"
+    if streamed and a.final is None:
+        sys.exit(f"verify_shards: {summary} is a streamed folder: give --final <the F2 output its parts are under>")
+    import provenance
+    if not streamed and a.manifest is None:
+        sys.exit("verify_shards: --manifest is required (the folder is not a streamed one)")
+    no_f2 = ((data or {}).get("settings") or {}).get("f2") == provenance.F2_NOT_RUN  # the mode is read from the settings
+    stream = {"final": a.final, "f2_set": "" if no_f2 else provenance.f2_pin()} if streamed else {}
+    problems, _ = verify(a.out, None if streamed else a.manifest, a.tokenizer, a.pack_table, data, spec=spec_from_args(a),
+                         allow_no_header_sha=a.allow_no_header_sha, **stream)
     for p in problems:
         print(p, file=sys.stderr)
     print(f"verify_shards: {len(problems)} problem(s) in {a.out}")

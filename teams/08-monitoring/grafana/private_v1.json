@@ -65,8 +65,14 @@
       "id": 44,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -134,8 +140,14 @@
       "id": 2,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -203,8 +215,14 @@
       "id": 3,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -272,8 +290,14 @@
       "id": 4,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -341,8 +365,14 @@
       "id": 5,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -390,7 +420,7 @@
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
-      "description": "",
+      "description": "GPU memory allocated per step (torch.cuda.memory_allocated, in GiB): gpu_alloc_gib as metrics_writer.py stores it, or gpu_alloc_gb as Team 05's trainer writes it in its own metrics.jsonl (the same quantity; gpu_alloc_gib wins if a row has both).",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -431,8 +461,14 @@
       "id": 6,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -448,7 +484,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT step, run_id, value FROM metrics_raw WHERE name = 'gpu_alloc_gib' AND run_id IN ($run) AND value IS NOT NULL ORDER BY step",
+          "rawSql": "SELECT step, run_id, v AS value FROM (SELECT step, run_id, coalesce(anyIf(value, name = 'gpu_alloc_gib'), anyIf(value, name = 'gpu_alloc_gb')) AS v FROM metrics_raw WHERE name IN ('gpu_alloc_gib', 'gpu_alloc_gb') AND run_id IN ($run) AND value IS NOT NULL GROUP BY run_id, step) ORDER BY step",
           "refId": "A"
         }
       ],
@@ -521,8 +557,14 @@
       "id": 7,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -639,8 +681,14 @@
       "id": 20,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -721,8 +769,14 @@
       "id": 9,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -802,8 +856,14 @@
       "id": 11,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -849,8 +909,14 @@
       "id": 12,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -942,8 +1008,14 @@
       "id": 13,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1051,8 +1123,14 @@
       "id": 15,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1153,8 +1231,14 @@
       "id": 16,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1271,8 +1355,14 @@
       "id": 21,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1389,8 +1479,14 @@
       "id": 27,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1552,8 +1648,14 @@
       "id": 22,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1646,8 +1748,14 @@
       "id": 23,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1736,8 +1844,14 @@
       "id": 18,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1842,8 +1956,14 @@
       "id": 17,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1954,8 +2074,14 @@
       "id": 19,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2044,8 +2170,14 @@
       "id": 24,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2139,8 +2271,14 @@
       "id": 25,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2414,8 +2552,14 @@
       "id": 26,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2494,7 +2638,9 @@
           "placement": "right",
           "calcs": [
             "lastNotNull",
-            "max"
+            "max",
+            "min",
+            "mean"
           ]
         },
         "tooltip": {
@@ -2563,8 +2709,14 @@
       "id": 29,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2738,7 +2890,7 @@
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
-      "description": "Open infrastructure health per run, counted from stored rows in run_events (so the numbers do not reset on refresh): restarts (restore.done, a new process restored a committed checkpoint), failed restores, committed and failed checkpoints (Team 07 v5-event lines or commits.jsonl), and alarm hits by severity (alarms.py output). Loaded by clickhouse/load_run_events.py. A blank cell means that input was never loaded for the run (no Team 07 events, or alarms not run), not zero; a 0 means it was loaded and nothing happened.",
+      "description": "Open infrastructure health per run, counted from stored rows in run_events (so the numbers do not reset on refresh): restarts (restore.done, a new process restored a committed checkpoint), failed restores, committed and failed checkpoints (Team 07 v5-event lines or commits.jsonl), and alarm hits by severity (alarms.py output). Loaded by clickhouse/load_run_events.py. A blank cell means that input was never loaded for the run (no Team 07 events, or alarms not run), not zero; a 0 means it was loaded and nothing happened. Restarts come from Team 07's event files (restore.done). From commits.jsonl alone a restart shows only when an attempt epoch rises between commits; otherwise the cell stays blank, because a commit log cannot show a restart that never committed. Failed restores need the event files.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -2769,7 +2921,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT run_id, if(countIf(event IN ('events.loaded', 'commits.loaded')) = 0, NULL, countIf(kind = 'restart')) AS restarts, if(countIf(event IN ('events.loaded', 'commits.loaded')) = 0, NULL, countIf(kind = 'restart_failed')) AS failed_restores, if(countIf(event IN ('events.loaded', 'commits.loaded')) = 0, NULL, countIf(kind = 'checkpoint')) AS checkpoints, if(countIf(event IN ('events.loaded', 'commits.loaded')) = 0, NULL, countIf(kind = 'checkpoint_failed')) AS failed_checkpoints, if(countIf(event = 'alarms.loaded') = 0, NULL, countIf(kind = 'alarm' AND severity = 'stop')) AS alarm_stop, if(countIf(event = 'alarms.loaded') = 0, NULL, countIf(kind = 'alarm' AND severity = 'page')) AS alarm_page, if(countIf(event = 'alarms.loaded') = 0, NULL, countIf(kind = 'alarm' AND severity = 'warn')) AS alarm_warn, maxIf(step, kind != 'coverage') AS last_event_step FROM run_events FINAL WHERE run_id IN ($event_run) GROUP BY run_id ORDER BY run_id",
+          "rawSql": "SELECT run_id, multiIf(countIf(event = 'events.loaded') > 0, countIf(kind = 'restart'), countIf(event = 'commits.loaded') > 0 AND countIf(kind = 'restart') > 0, countIf(kind = 'restart'), NULL) AS restarts, if(countIf(event = 'events.loaded') = 0, NULL, countIf(kind = 'restart_failed')) AS failed_restores, if(countIf(event IN ('events.loaded', 'commits.loaded')) = 0, NULL, countIf(kind = 'checkpoint')) AS checkpoints, if(countIf(event IN ('events.loaded', 'commits.loaded')) = 0, NULL, countIf(kind = 'checkpoint_failed')) AS failed_checkpoints, if(countIf(event = 'alarms.loaded') = 0, NULL, countIf(kind = 'alarm' AND severity = 'stop')) AS alarm_stop, if(countIf(event = 'alarms.loaded') = 0, NULL, countIf(kind = 'alarm' AND severity = 'page')) AS alarm_page, if(countIf(event = 'alarms.loaded') = 0, NULL, countIf(kind = 'alarm' AND severity = 'warn')) AS alarm_warn, maxIf(step, kind != 'coverage') AS last_event_step FROM run_events FINAL WHERE run_id IN ($event_run) GROUP BY run_id ORDER BY run_id",
           "refId": "A"
         }
       ],
@@ -2826,8 +2978,14 @@
       "id": 33,
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2888,7 +3046,7 @@
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
-      "description": "Native-script Indic share of each batch's tokens (Team 02: a fixed 8% of every batch; translated and romanised Indic do not count), and its 100-batch rolling mean, which is what the indic_share alarm checks: it pages once when the mean leaves 5% to 11% (alarms.py rule 8; defaults measured in docs/composition_w5.md section 3). The green band is 5% to 11%; the mean's first 99 points average fewer batches than the alarm does. Dry run 2 (dryrun2-1234) trained on one English shard (#869 README), so its share is 0% and the alarm fires at step 100, when the first 100 batches are in.",
+      "description": "Native-script Indic share of each batch's tokens (Team 02: a fixed 8% of every batch; translated and romanised Indic do not count), and its 50-batch rolling mean, which is what the indic_share alarm checks: it pages once when the mean leaves 7% to 9% (alarms.py rule 8; defaults set for Team 06's MixtureLoader, docs/composition_w5.md section 3). The green band is 7% to 9%; the mean's first 49 points average fewer batches than the alarm does. Dry run 2 (dryrun2-1234) trained on one English shard (#869 README), so its share is 0% and the alarm fires at step 50, when the first 50 batches are in.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -2914,11 +3072,11 @@
               },
               {
                 "color": "green",
-                "value": 0.05
+                "value": 0.07
               },
               {
                 "color": "red",
-                "value": 0.11
+                "value": 0.09
               }
             ]
           }
@@ -2980,10 +3138,10 @@
           "format": 1,
           "queryType": "table",
           "refId": "A",
-          "rawSql": "SELECT step, series, v AS value FROM (SELECT step, concat(run_id, ' per batch') AS series, value AS v FROM metrics_raw WHERE name = 'indic_share' AND run_id IN ($run) AND value IS NOT NULL UNION ALL SELECT step, concat(run_id, ' 100-batch mean (alarm)') AS series, avg(value) OVER (PARTITION BY run_id ORDER BY step ROWS BETWEEN 99 PRECEDING AND CURRENT ROW) AS v FROM metrics_raw WHERE name = 'indic_share' AND run_id IN ($run) AND value IS NOT NULL) ORDER BY step, series"
+          "rawSql": "SELECT step, series, v AS value FROM (SELECT step, concat(run_id, ' per batch') AS series, value AS v FROM metrics_raw WHERE name = 'indic_share' AND run_id IN ($run) AND value IS NOT NULL UNION ALL SELECT step, concat(run_id, ' 50-batch mean (alarm)') AS series, avg(value) OVER (PARTITION BY run_id ORDER BY step ROWS BETWEEN 49 PRECEDING AND CURRENT ROW) AS v FROM metrics_raw WHERE name = 'indic_share' AND run_id IN ($run) AND value IS NOT NULL) ORDER BY step, series"
         }
       ],
-      "title": "Native Indic share per batch (indic_share, target 8% +/- 3 points)",
+      "title": "Native Indic share per batch (indic_share, target 8% +/- 1 point)",
       "transformations": [
         {
           "id": "partitionByValues",
@@ -3114,7 +3272,7 @@
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
-      "description": "Training bits per byte of each batch (train/ce_loss x train/scored_tokens / (train/utf8_bytes x ln 2), left) next to the data position: tokens the run has trained on so far (data_tokens_seen, right). A loss jump that lines up with a data position points at the data there (a bad shard, a lane change) rather than the optimizer.",
+      "description": "Training bits per byte of each batch, combined over GPU ranks as panel 44 does (sum over ranks of train/ce_loss x train/scored_tokens / (ln 2 x sum of train/utf8_bytes), left) next to the data position: tokens the run has trained on so far (data_tokens_seen, right). A loss jump that lines up with a data position points at the data there (a bad shard, a lane change) rather than the optimizer.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -3212,7 +3370,7 @@
           "format": 1,
           "queryType": "table",
           "refId": "A",
-          "rawSql": "SELECT step, series, v AS value FROM (SELECT step, concat(run_id, ' training bits per byte') AS series, sumIf(value, name = 'train/ce_loss') * sumIf(value, name = 'train/scored_tokens') / (sumIf(value, name = 'train/utf8_bytes') * ln(2)) AS v FROM metrics_raw WHERE name IN ('train/ce_loss', 'train/scored_tokens', 'train/utf8_bytes') AND run_id IN ($run) AND value IS NOT NULL GROUP BY run_id, step HAVING countIf(name = 'train/ce_loss') = 1 AND countIf(name = 'train/scored_tokens') = 1 AND countIf(name = 'train/utf8_bytes') = 1 AND sumIf(value, name = 'train/utf8_bytes') > 0 UNION ALL SELECT step, concat(run_id, ' tokens seen') AS series, value AS v FROM metrics_raw WHERE name = 'data_tokens_seen' AND run_id IN ($run) AND value IS NOT NULL) ORDER BY step, series"
+          "rawSql": "SELECT step, series, v AS value FROM (SELECT step, concat(run_id, ' training bits per byte') AS series, if(countIf(valid = 0) > 0 OR sum(bytes) <= 0, NULL, sum(nll) / (ln(2) * sum(bytes))) AS v FROM (SELECT run_id, step, rank, (countIf(name = 'train/ce_loss' AND value IS NOT NULL) = 1 AND countIf(name = 'train/scored_tokens' AND value IS NOT NULL) = 1 AND countIf(name = 'train/utf8_bytes' AND value IS NOT NULL) = 1 AND sumIf(value, name = 'train/utf8_bytes') > 0) AS valid, sumIf(value, name = 'train/ce_loss') * sumIf(value, name = 'train/scored_tokens') AS nll, sumIf(value, name = 'train/utf8_bytes') AS bytes FROM metrics_raw WHERE run_id IN ($run) AND name IN ('train/ce_loss', 'train/scored_tokens', 'train/utf8_bytes') GROUP BY run_id, step, rank) GROUP BY run_id, step UNION ALL SELECT step, concat(run_id, ' tokens seen') AS series, value AS v FROM metrics_raw WHERE name = 'data_tokens_seen' AND run_id IN ($run) AND value IS NOT NULL) ORDER BY step, series"
         }
       ],
       "title": "Data position next to the loss (data_tokens_seen, training bits per byte)",
@@ -3256,7 +3414,7 @@
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
-      "description": "Each alarms.py rule for each run whose alarms were loaded, in one of five states: fired (hits, first and last step, severity of the last hit); ok (the rule evaluated the data and did not fire); could not evaluate (its input was missing, never in a form it reads, or never enough consecutive steps for its patience; the reason column says which); off (disabled by default); not recorded (the alarm hits were loaded without alarms.py --coverage, so whether the rule could see the data is unknown). The states other than fired come from alarms.py --jsonl ... --coverage FILE, loaded with load_run_events.py --alarm-coverage. Dry run 2's raw log: moe_routing could not evaluate (expert_load logged as a list of per-layer lists), indic_share could not evaluate (no indic_share in the log).",
+      "description": "Each alarms.py rule, eval_lag (alarms/eval_lag.py), and no_new_step, node_lost, data_part_failed and worker_no_event (alarms/r1_rules.py), all loaded as alarm hits, for each run whose alarms were loaded, in one of five states: fired (hits, first and last step, severity of the last hit); ok (the rule evaluated the data and did not fire); could not evaluate (its input was missing, never in a form it reads, or never enough consecutive steps for its patience; the reason column says which); off (disabled by default); not recorded (the alarm hits were loaded without alarms.py --coverage, so whether the rule could see the data is unknown). The states other than fired come from alarms.py --jsonl ... --coverage FILE, loaded with load_run_events.py --alarm-coverage. Dry run 2's raw log: moe_routing could not evaluate (expert_load logged as a list of per-layer lists), indic_share could not evaluate (no indic_share in the log). eval_lag reads not recorded until its pages and coverage are loaded.",
       "gridPos": {
         "h": 9,
         "w": 12,
@@ -3289,7 +3447,7 @@
           "format": 1,
           "queryType": "table",
           "refId": "A",
-          "rawSql": "WITH runs AS (SELECT DISTINCT run_id FROM run_events FINAL WHERE (event = 'alarms.loaded' OR startsWith(event, 'rule.')) AND run_id IN ($event_run)), hits AS (SELECT run_id, replaceOne(event, 'alarm.', '') AS rule, count() AS n, min(step) AS first_step, max(step) AS last_step, argMax(severity, step) AS sev FROM run_events FINAL WHERE kind = 'alarm' AND run_id IN ($event_run) GROUP BY run_id, rule), cov AS (SELECT run_id, replaceOne(event, 'rule.', '') AS rule, JSONExtractString(detail, 'status') AS status, JSONExtractString(detail, 'reason') AS reason, JSONExtractUInt(detail, 'rows_evaluated') AS evaluated FROM run_events FINAL WHERE kind = 'coverage' AND startsWith(event, 'rule.') AND run_id IN ($event_run)) SELECT runs.run_id AS run_id, r.rule AS rule, multiIf(hits.n > 0, 'fired', cov.status = 'not_evaluated', 'could not evaluate', cov.status = 'off', 'off', cov.status = 'evaluated', 'ok', 'not recorded') AS state, hits.sev AS severity, ifNull(hits.n, 0) AS hits, hits.first_step AS first_step, hits.last_step AS last_step, cov.evaluated AS rows_evaluated, nullIf(cov.reason, '') AS reason FROM runs CROSS JOIN (SELECT arrayJoin(['non_finite', 'spike_score', 'ema_z', 'throughput_drop', 'moe_routing', 'static_bound', 'val_regression', 'indic_share']) AS rule) AS r LEFT JOIN hits ON hits.run_id = runs.run_id AND hits.rule = r.rule LEFT JOIN cov ON cov.run_id = runs.run_id AND cov.rule = r.rule ORDER BY run_id, indexOf(['non_finite', 'spike_score', 'ema_z', 'throughput_drop', 'moe_routing', 'static_bound', 'val_regression', 'indic_share'], rule) SETTINGS join_use_nulls = 1"
+          "rawSql": "WITH runs AS (SELECT DISTINCT run_id FROM run_events FINAL WHERE (event = 'alarms.loaded' OR startsWith(event, 'rule.')) AND run_id IN ($event_run)), hits AS (SELECT run_id, replaceOne(event, 'alarm.', '') AS rule, count() AS n, min(step) AS first_step, max(step) AS last_step, argMax(severity, ifNull(step, 0)) AS sev FROM run_events FINAL WHERE kind = 'alarm' AND run_id IN ($event_run) GROUP BY run_id, rule), cov AS (SELECT run_id, replaceOne(event, 'rule.', '') AS rule, JSONExtractString(detail, 'status') AS status, JSONExtractString(detail, 'reason') AS reason, JSONExtractUInt(detail, 'rows_evaluated') AS evaluated FROM run_events FINAL WHERE kind = 'coverage' AND startsWith(event, 'rule.') AND run_id IN ($event_run)) SELECT runs.run_id AS run_id, r.rule AS rule, multiIf(hits.n > 0, 'fired', cov.status = 'not_evaluated', 'could not evaluate', cov.status = 'off', 'off', cov.status = 'evaluated', 'ok', 'not recorded') AS state, hits.sev AS severity, ifNull(hits.n, 0) AS hits, hits.first_step AS first_step, hits.last_step AS last_step, cov.evaluated AS rows_evaluated, nullIf(cov.reason, '') AS reason FROM runs CROSS JOIN (SELECT arrayJoin(['non_finite', 'spike_score', 'ema_z', 'throughput_drop', 'moe_routing', 'static_bound', 'val_regression', 'indic_share', 'eval_lag', 'no_new_step', 'node_lost', 'data_part_failed', 'worker_no_event']) AS rule) AS r LEFT JOIN hits ON hits.run_id = runs.run_id AND hits.rule = r.rule LEFT JOIN cov ON cov.run_id = runs.run_id AND cov.rule = r.rule ORDER BY run_id, indexOf(['non_finite', 'spike_score', 'ema_z', 'throughput_drop', 'moe_routing', 'static_bound', 'val_regression', 'indic_share', 'eval_lag', 'no_new_step', 'node_lost', 'data_part_failed', 'worker_no_event'], rule) SETTINGS join_use_nulls = 1"
         }
       ]
     },
@@ -3608,7 +3766,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 235
+        "y": 243
       },
       "id": 50,
       "panels": [],
@@ -3621,7 +3779,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 236
+        "y": 244
       },
       "id": 51,
       "panels": [],
@@ -3644,7 +3802,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 237
+        "y": 245
       },
       "id": 52,
       "options": {
@@ -3692,7 +3850,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 237
+        "y": 245
       },
       "id": 53,
       "options": {
@@ -3740,7 +3898,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 237
+        "y": 245
       },
       "id": 54,
       "options": {
@@ -3787,7 +3945,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 237
+        "y": 245
       },
       "id": 55,
       "options": {
@@ -3834,7 +3992,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 237
+        "y": 245
       },
       "id": 56,
       "options": {
@@ -3882,7 +4040,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 237
+        "y": 245
       },
       "id": 57,
       "options": {
@@ -3919,7 +4077,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 241
+        "y": 249
       },
       "id": 58,
       "panels": [],
@@ -3948,7 +4106,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 242
+        "y": 250
       },
       "id": 59,
       "options": {
@@ -4004,7 +4162,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 242
+        "y": 250
       },
       "id": 60,
       "options": {
@@ -4071,7 +4229,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 242
+        "y": 250
       },
       "id": 61,
       "options": {
@@ -4126,7 +4284,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 242
+        "y": 250
       },
       "id": 62,
       "options": {
@@ -4177,7 +4335,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 250
+        "y": 258
       },
       "id": 63,
       "panels": [],
@@ -4206,7 +4364,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 251
+        "y": 259
       },
       "id": 64,
       "options": {
@@ -4261,7 +4419,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 251
+        "y": 259
       },
       "id": 65,
       "options": {
@@ -4316,7 +4474,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 251
+        "y": 259
       },
       "id": 66,
       "options": {
@@ -4382,7 +4540,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 251
+        "y": 259
       },
       "id": 67,
       "options": {
@@ -4433,7 +4591,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 259
+        "y": 267
       },
       "id": 68,
       "panels": [],
@@ -4461,7 +4619,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 260
+        "y": 268
       },
       "id": 69,
       "options": {
@@ -4527,7 +4685,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 260
+        "y": 268
       },
       "id": 70,
       "options": {
@@ -4580,7 +4738,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 260
+        "y": 268
       },
       "id": 71,
       "options": {
@@ -4677,7 +4835,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 268
+        "y": 276
       },
       "id": 72,
       "options": {
@@ -4718,7 +4876,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 277
+        "y": 285
       },
       "id": 73,
       "options": {
@@ -4740,6 +4898,81 @@
       ],
       "title": "Restarts (newest first)",
       "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "description": "Wall time of each optimizer step in milliseconds: perf/step_ms from Team 05's trainer (step_time_ms when a run logs that name instead), per rank. Slower steps with the same work point at the data loader, a thermal slowdown or a slow rank.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 235
+      },
+      "id": 47,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "step"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "refId": "A",
+          "rawSql": "SELECT step, run_id, v AS value FROM (SELECT step, run_id, coalesce(anyIf(value, name = 'perf/step_ms'), anyIf(value, name = 'step_time_ms')) AS v FROM metrics_raw WHERE name IN ('perf/step_ms', 'step_time_ms') AND run_id IN ($run) AND value IS NOT NULL GROUP BY run_id, step, rank) ORDER BY step"
+        }
+      ],
+      "title": "Step time (ms, perf/step_ms)",
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "run_id"
+            ],
+            "naming": {
+              "asLabels": true
+            }
+          }
+        },
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "step",
+            "mode": "outer"
+          }
+        }
+      ],
+      "type": "trend"
     }
   ],
   "refresh": "10s",

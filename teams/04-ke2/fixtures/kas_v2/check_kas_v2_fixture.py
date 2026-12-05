@@ -3,6 +3,9 @@
     python teams/04-ke2/fixtures/kas_v2/check_kas_v2_fixture.py                       # self-check: the equations below vs the fixture
     python teams/04-ke2/fixtures/kas_v2/check_kas_v2_fixture.py --p1536-table PATH    # also fingerprint the full 131,072-id code table
 
+If ``kas_v2_dropmask.npz`` sits next to the fixture (made by ``make_dropmask.py``), its ``keep`` mask, which drops rows,
+is checked too: the pinned fixture's own ``keep`` keeps all 48 rows, so on its own it tests only the rescaling.
+
 The fixture (``kas_v2_fixture.npz`` + ``kas_v2_fixture.json``) was produced by the pinned reference (ke2-head 81cf1c0,
 arm ``a10_kas_tokdrop``) at the chosen configuration, d_c = 64, L_max = 32, D = 2,048, on 48 real p1536 tokens.  The
 functions below are the integration contract written out as code.  To test your own module, replace the two
@@ -36,6 +39,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 NPZ, META = HERE / "kas_v2_fixture.npz", HERE / "kas_v2_fixture.json"
+DROPMASK, DROPMASK_META = HERE / "kas_v2_dropmask.npz", HERE / "kas_v2_dropmask.json"
 D_C, L_MAX, TOK_DROPOUT = 64, 32, 0.05
 
 
@@ -88,7 +92,8 @@ def fingerprint_table(G, Phi, bytes_, lengths, chunk=4096):
 
 # ------------------------------------------------------------------ checks
 
-def run_checks(z, meta, p1536_table: Path | None = None) -> dict:
+def run_checks(z, meta, p1536_table: Path | None = None, dropmask=None) -> dict:
+    """``dropmask``: the arrays of kas_v2_dropmask.npz (``keep`` that drops rows, its ``logits_dropped``), optional."""
     tol64, tol32 = meta["tolerances"]["float64_abs"], meta["tolerances"]["float32_rel_to_row_max"]
     rows = [z["bytes"][i, : z["lengths"][i]].tobytes() for i in range(len(z["ids"]))]
     assert [r.hex() for r in rows] == meta["bytes_hex"], "fixture bytes disagree with the JSON"
@@ -115,6 +120,11 @@ def run_checks(z, meta, p1536_table: Path | None = None) -> dict:
         and out["M_pos_abs"] < tol64 and out["K_abs"] < tol64 and out["E_abs"] < tol64
         and out["logits_float64_abs"] < tol64 and out["logits_f32_rel_to_row_max"] < tol32 and out["logits_dropped_abs"] < tol64
     )
+    if dropmask is not None:
+        keep = dropmask["keep"]
+        out["dropmask_rows_dropped"] = int((keep == 0).sum())
+        out["logits_dropmask_abs"] = float(np.abs(reference_logits(*args, keep=keep) - dropmask["logits_dropped"]).max())
+        out["pass"] = out["pass"] and out["dropmask_rows_dropped"] > 0 and out["logits_dropmask_abs"] < tol64
     if p1536_table is not None:
         t = np.load(p1536_table, allow_pickle=False)
         assert str(t["tokenizer_sha256"]) == meta["tokenizer_sha256"], "not the frozen p1536 table"
@@ -132,7 +142,13 @@ def main(argv=None) -> int:
     meta = json.loads(META.read_text(encoding="utf-8"))
     assert hashlib.sha256(NPZ.read_bytes()).hexdigest() == meta["npz_sha256"], "kas_v2_fixture.npz does not match its JSON"
     z = np.load(NPZ, allow_pickle=False)
-    out = run_checks(z, meta, a.p1536_table)
+    dropmask = None
+    if DROPMASK.is_file():
+        info = json.loads(DROPMASK_META.read_text(encoding="utf-8"))
+        assert hashlib.sha256(DROPMASK.read_bytes()).hexdigest() == info["npz_sha256"], "kas_v2_dropmask.npz does not match its JSON"
+        assert info["source_npz_sha256"] == meta["npz_sha256"], "kas_v2_dropmask.npz was derived from another fixture"
+        dropmask = np.load(DROPMASK, allow_pickle=False)
+    out = run_checks(z, meta, a.p1536_table, dropmask)
     print(json.dumps(out, indent=1))
     return 0 if out["pass"] else 1
 

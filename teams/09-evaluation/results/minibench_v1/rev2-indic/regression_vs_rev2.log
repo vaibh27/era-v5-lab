@@ -1,0 +1,51 @@
+# Revision 2 with IndicGenBench (this PR) against #1413's revision 2 copies, same inputs. Built 2026-12-04T20:16:54Z.
+$ python check_vs_rev2.py ../rev2/full-cuda.json full-cuda.json full-cuda
+full-cuda: 20 shared tasks, 1221 items, largest |gold NLL diff| 0 nats, 0 correctness or greedy-match changes, largest |held-out bpb diff| 0
+  added igb_crosssum_bn_gen: 25 items, gold bpb 1.7485
+  added igb_crosssum_hi_gen: 25 items, gold bpb 1.3197
+  added igb_crosssum_ta_gen: 25 items, gold bpb 1.4066
+  added igb_crosssum_te_gen: 25 items, gold bpb 1.6314
+  added igb_xquad_bn_gen: 25 items, gold bpb 2.5965, greedy exact match 0/25
+  added igb_xquad_hi_gen: 25 items, gold bpb 2.1692, greedy exact match 0/25
+  added igb_xquad_ta_gen: 25 items, gold bpb 2.0138, greedy exact match 0/25
+  added igb_xquad_te_gen: 25 items, gold bpb 2.3172, greedy exact match 0/25
+$ python check_vs_rev2.py ../rev2/quick-cpu.json quick-cpu.json quick-cpu
+quick-cpu: 20 shared tasks, 417 items, largest |gold NLL diff| 0 nats, 0 correctness or greedy-match changes, largest |held-out bpb diff| 0
+  added igb_crosssum_bn_gen: 8 items, gold bpb 1.7520
+  added igb_crosssum_hi_gen: 8 items, gold bpb 1.2788
+  added igb_crosssum_ta_gen: 8 items, gold bpb 1.3781
+  added igb_crosssum_te_gen: 8 items, gold bpb 1.6435
+  added igb_xquad_bn_gen: 8 items, gold bpb 2.1158, greedy exact match 0/8
+  added igb_xquad_hi_gen: 8 items, gold bpb 1.8727, greedy exact match 0/8
+  added igb_xquad_ta_gen: 8 items, gold bpb 2.0562, greedy exact match 0/8
+  added igb_xquad_te_gen: 8 items, gold bpb 1.9572, greedy exact match 0/8
+$ python check_vs_rev2.py ../rev2/step1221-full-cuda.json step1221-full-cuda.json step1221-full-cuda
+step1221-full-cuda: 20 shared tasks, 1221 items, largest |gold NLL diff| 0 nats, 0 correctness or greedy-match changes, largest |held-out bpb diff| 0
+  added igb_crosssum_bn_gen: 25 items, gold bpb 2.1269
+  added igb_crosssum_hi_gen: 25 items, gold bpb 1.8510
+  added igb_crosssum_ta_gen: 25 items, gold bpb 1.7057
+  added igb_crosssum_te_gen: 25 items, gold bpb 1.9067
+  added igb_xquad_bn_gen: 25 items, gold bpb 3.0294, greedy exact match 0/25
+  added igb_xquad_hi_gen: 25 items, gold bpb 2.5416, greedy exact match 0/25
+  added igb_xquad_ta_gen: 25 items, gold bpb 2.3161, greedy exact match 0/25
+  added igb_xquad_te_gen: 25 items, gold bpb 2.4091, greedy exact match 0/25
+$ python check_vs_rev2.py ../rev2/step1221-quick-cpu.json step1221-quick-cpu.json step1221-quick-cpu
+step1221-quick-cpu: 20 shared tasks, 417 items, largest |gold NLL diff| 0 nats, 0 correctness or greedy-match changes, largest |held-out bpb diff| 0
+  added igb_crosssum_bn_gen: 8 items, gold bpb 2.1461
+  added igb_crosssum_hi_gen: 8 items, gold bpb 1.8208
+  added igb_crosssum_ta_gen: 8 items, gold bpb 1.6875
+  added igb_crosssum_te_gen: 8 items, gold bpb 1.9066
+  added igb_xquad_bn_gen: 8 items, gold bpb 2.6372, greedy exact match 0/8
+  added igb_xquad_hi_gen: 8 items, gold bpb 2.3013, greedy exact match 0/8
+  added igb_xquad_ta_gen: 8 items, gold bpb 2.3375, greedy exact match 0/8
+  added igb_xquad_te_gen: 8 items, gold bpb 2.1093, greedy exact match 0/8
+$ python check_vs_rev2.py ../rev2/step1221-gguf-bf16-quick-cpu.json step1221-gguf-bf16-quick-cpu.json step1221-gguf-bf16-quick-cpu
+step1221-gguf-bf16-quick-cpu: 20 shared tasks, 417 items, largest |gold NLL diff| 0 nats, 0 correctness or greedy-match changes, largest |held-out bpb diff| 0
+  added igb_crosssum_bn_gen: 8 items, gold bpb 2.6249
+  added igb_crosssum_hi_gen: 8 items, gold bpb 2.7891
+  added igb_crosssum_ta_gen: 8 items, gold bpb 2.1622
+  added igb_crosssum_te_gen: 8 items, gold bpb 2.4849
+  added igb_xquad_bn_gen: 8 items, gold bpb 3.1248, greedy exact match 0/8
+  added igb_xquad_hi_gen: 8 items, gold bpb 3.2596, greedy exact match 0/8
+  added igb_xquad_ta_gen: 8 items, gold bpb 3.0984, greedy exact match 0/8
+  added igb_xquad_te_gen: 8 items, gold bpb 2.8401, greedy exact match 0/8

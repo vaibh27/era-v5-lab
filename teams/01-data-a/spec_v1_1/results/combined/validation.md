@@ -18,12 +18,12 @@
 | cadj-commits | 413 (4) | 0: no rule runs on a cadj pack | PASS | — |
 
 - **Spec v1.1 adds only its own 11 gold docs**, the ones in the table above. On the other 17 Indic packs, the gold docs changed are exactly those spec v1's own Data B rules change (`DB-A6-017`, `DB-G4-007` …), all within the limit: no v1.1 rule runs there.
-- **Every v1.1 gold doc touched is a gold contradiction or a recorded false positive.** Vijay agreed to marking gold contradictions: they are left out of the count for their rule, and re-read at the next gold refresh.
+- **Every v1.1 gold doc touched is a gold contradiction or a recorded false positive.** The Data A lead agreed to mark gold contradictions: they are left out of the count for their rule, and re-read at the next gold refresh.
 - **Rules that fail on their own:** only `DA-C7-004` (3/202) and `DB-C6-001` (2/80), both on gold contradictions.
 - **Scope holds:** on every pack, only the rules that cover it changed a gold doc.
 - **No gold set, so NOT TESTABLE:** cadj-notebooks, cadj-stackexchange, ind-ml-fw2, ind-or-fw2, ind-ta-fw2 and ind-ta-sangraha-s.
 
-**Speed (14 Nov).** `spec_v1/run_clean.py` timed the whole `clean()` built from this sheet, shared F1 included, on 500 docs a pack: Apple M4, one core, Python 3.12.10, the best of 3 runs, 0 errors. Spec v1 is as on TSAI main.
+**Speed (14 Nov).** `spec_v1/run_clean.py` timed the whole `clean()` built from this sheet, shared F1 included, on 500 docs a pack: ARM CPU, one core, Python 3.12.10, the best of 3 runs, 0 errors. Spec v1 is as on TSAI main.
 
 | pack | spec v1 → combined, docs/s |
 |---|---|

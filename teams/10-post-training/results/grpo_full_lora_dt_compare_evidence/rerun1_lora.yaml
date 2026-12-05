@@ -1,0 +1,41 @@
+seed: 1234
+device: cuda
+out_dir: /vol/runs/rerun1/lora
+model:
+  kind: hf
+  path: /vol/hf/Qwen2.5-0.5B@060db6499f32
+  dtype: bfloat16
+  stop_at_eos: true
+  dense: true
+task:
+  kind: math
+  tasks: /root/data/math_tasks.jsonl
+  train_ids: /vol/runs/rerun1/lora.train_ids.txt
+  heldout_ids: /vol/runs/rerun1/lora.heldout_ids.txt
+  instruction_file: /root/data/instruction.txt
+train:
+  algo: objective_v1
+  steps: 40
+  prompts_per_step: 64
+  k: 8
+  max_new: 1024
+  temperature: 1.0
+  ppo_epochs: 1
+  kl_coef: 0.0
+  grad_clip: 1.0
+  eval_every: 10
+  eval_k: 2
+  sampler: vllm
+  vllm:
+    gpu_memory_utilization: 0.22
+    max_model_len: 2048
+  micro_rows: 1
+  time_sync: true
+  kl_to_start: true
+  state_dir: /vol/runs/rerun1/lora/state
+  state_every: 10
+  deadline_unix: 1796153747.433687
+  lr: 0.0001
+  lora:
+    r: 4
+    alpha: 8.0

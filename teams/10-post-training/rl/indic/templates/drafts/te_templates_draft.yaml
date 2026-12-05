@@ -1,0 +1,42 @@
+# AI-drafted: eval only, never train.
+# Telugu (te) RL templates, eval draft. Wording drafted via open-weight DeepSeek (MIT licence) and reviewed by f20201351h-maker.
+# Mechanics follow the signed-off Hindi templates hi_f1_change and hi_f6_minutes (matching RaviNaik's kn_templates_draft.yaml in #238).
+# Check: python teams/10-post-training/rl/indic/generate.py --templates <this file> --check
+
+- id: te_f1_change
+  author: f20201351h-maker
+  team2_reviewer: ""
+  eligibility: eval
+  language: te
+  script: Telu
+  answer_type: integer
+  difficulty: medium
+  prompt: |
+    ఒక్కో పుస్తకం ధర {p} రూపాయలు. రవి {x} పుస్తకాలు కొన్నాడు. అతను {note} రూపాయల నోటు ఇచ్చాడు. అతనికి ఎన్ని రూపాయల చిల్లర తిరిగి వస్తుంది?
+    మీ సమాధానాన్ని పదాలలో కాకుండా అంకెలలో మాత్రమే <answer>సంఖ్య</answer> లోపల రాయండి.
+  params:
+    x: {int: [2, 9]}
+    p: {int: [5, 45]}
+    note: {pick: [100, 200, 500]}
+  derive:
+    cost: x * p
+  require: [note > cost]
+  answer: note - cost
+  wrong: [cost, note - x - p]
+
+- id: te_f6_minutes
+  author: f20201351h-maker
+  team2_reviewer: ""
+  eligibility: eval
+  language: te
+  script: Telu
+  answer_type: integer
+  difficulty: easy
+  prompt: |
+    రవి {h} గంటల {m} నిమిషాలు రైలు ప్రయాణం చేశాడు. ఆ ప్రయాణం మొత్తం ఎన్ని నిమిషాలు సాగింది?
+    మీ సమాధానాన్ని పదాలలో కాకుండా అంకెలలో మాత్రమే <answer>సంఖ్య</answer> లోపల రాయండి.
+  params:
+    h: {int: [1, 6]}
+    m: {int: [5, 55]}
+  answer: h * 60 + m
+  wrong: [h * 100 + m, h + m]

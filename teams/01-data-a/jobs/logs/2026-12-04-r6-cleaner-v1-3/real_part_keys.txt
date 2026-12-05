@@ -1,0 +1,17 @@
+# Cleaner v1.2 against v1.3 on four real parts (counts and doc_ids, no text)
+cleaner v1.3: spec_v1_3/clean.py sha256 5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a
+command: python -I teams/01-data-a/spec_v1_3/scripts/real_part_keys.py --out result.json <part.parquet> ...
+placeholder only: v1.2's output with EXAMPLE_SECRET mapped to <SECRET> equals v1.3's. key rule: v1.3 has more <SECRET> (DA-E3-005).
+email: v1.3 differs from v1.3 run without DA-F1-007 (the rest of the difference to v1.2 is placeholder or key rule). other: none of these.
+address left: a kept v1.3 document where DA-F1-007 would still change the text.
+
+train-math-megamath-part-00000: rows 17647, kept v1.2 15099, kept v1.3 15099, documents that differ 57 (placeholder only 0, key rule 0, email 57, other 0)
+    kept text with one of the writer's 5 key patterns: v1.2 0, v1.3 0; address left in v1.3: 0
+train-en-nemotroncc-part-00001: rows 23043, kept v1.2 22195, kept v1.3 22195, documents that differ 281 (placeholder only 0, key rule 0, email 281, other 0)
+    kept text with one of the writer's 5 key patterns: v1.2 0, v1.3 0; address left in v1.3: 0
+train-code-js-ts-part-00001: rows 31978, kept v1.2 30957, kept v1.3 30957, documents that differ 29 (placeholder only 27, key rule 0, email 2, other 0)
+    kept text with one of the writer's 5 key patterns: v1.2 0, v1.3 0; address left in v1.3: 0
+train-code-python-part-00000: rows 55143, kept v1.2 53419, kept v1.3 53419, documents that differ 73 (placeholder only 56, key rule 4, email 13, other 0)
+    kept text with one of the writer's 5 key patterns: v1.2 4, v1.3 0; address left in v1.3: 0
+
+all four: rows 127811, differ 440 (placeholder only 83, key rule 4, email 353, other 0), address left 0

@@ -1,0 +1,21 @@
+name: minibench_indic_gen_v1
+revision: 1
+# Pins for minibench_indic_gen.py. decontam/benchmarks.toml is the source of truth; a test keeps these equal.
+source:
+  repo: google-research-datasets/indic-gen-bench
+  commit: c96a10d90ed9b38cc2108cac6f515a1b8bfdc230
+languages: [hi, bn, ta, te]
+profiles:
+  full: {items_per_language_per_task: 25}
+  quick: {items_per_language_per_task: 8}
+xquad_max_context_bytes: 1536
+crosssum_max_article_bytes: 1024
+files:
+  crosssum_in/crosssum_english-bn_test.json: ef2563fb2bbdaac6f24deacd5ebf707e08ce288d39fab03bb155b4edf8971881
+  crosssum_in/crosssum_english-hi_test.json: 815fc232d8490765dcd473c1fd1c7e105097512c58884d54db8bfcc93fb643bd
+  crosssum_in/crosssum_english-ta_test.json: 7ef2c34d1d5ea0342b875de134733465fb36761622a9e4731fd8c2e71983e220
+  crosssum_in/crosssum_english-te_test.json: d46cc2b6e4fe781c7d7d2f43b549abbd144da681dba6328f24f34c3394f2ce27
+  xquad_in/xquad_bn_test.json: c5dfd8b6218732387f29483da4528ac082f2a137cbb46c9efa74ba7740731294
+  xquad_in/xquad_hi_test.json: effd199c7f8f4a9de9420127bee0b09e70f77f5a37f10293559c1f2328528b51
+  xquad_in/xquad_ta_test.json: a5d61d068e803953c0dad18d65b2b5b2a0dc9b135e55c61660d9be8c5a4cc2ea
+  xquad_in/xquad_te_test.json: fabf1ad5ac27df35fedad241e17ab3b3aca37a59efee8bfafcd1957b292d8d67

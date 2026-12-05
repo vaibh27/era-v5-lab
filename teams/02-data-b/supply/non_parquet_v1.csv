@@ -1,0 +1,17 @@
+lane,pack_id,status,hub_id,worker,formats,files,bytes,largest_bytes,largest_gb,largest_path,note
+indic,ind-hi-indiccorp,corpus v1,ai4bharat/IndicCorpV2,shared,.txt 3,3,79983290646,26661096882,26.661,data/hi-3.txt,
+indic,ind-hi-hplt,"in the 38, not staged for corpus v1",data.hplt-project.org/three/sorted,shared,.jsonl.zst 6,6,59972025657,19340762596,19.341,hin_Deva/8_1.jsonl.zst,
+indic,ind-pa-indiccorp,"proposed, #1223 group 1",ai4bharat/IndicCorpV2,shared,.txt 1,1,9480517356,9480517356,9.481,data/pa.txt,
+indic,ind-as-indiccorp,"proposed, #1223 group 1",ai4bharat/IndicCorpV2,shared,.txt 1,1,1182787233,1182787233,1.183,data/as.txt,
+indic,ind-ne-indiccorp,"proposed, #1223 group 2",ai4bharat/IndicCorpV2,shared,.txt 1,1,14773136386,14773136386,14.773,data/ne.txt,
+indic,ind-mai-indiccorp,"proposed, #1223 group 3",ai4bharat/IndicCorpV2,shared,.txt 1,1,198401487,198401487,0.198,data/mai.txt,
+indic,ind-gom-indiccorp,"proposed, #1223 group 3",ai4bharat/IndicCorpV2,shared,.txt 1,1,533108246,533108246,0.533,data/gom.txt,
+indic,ind-doi-indiccorp,"proposed, #1223 group 3",ai4bharat/IndicCorpV2,shared,.txt 1,1,1417459,1417459,0.001,data/dg.txt,
+indic,ind-brx-indiccorp,"proposed, #1223 group 3",ai4bharat/IndicCorpV2,shared,.txt 1,1,45069440,45069440,0.045,data/bd.txt,
+code-adjacent,cadj-commits,corpus v1,bigcode/commitpackft,shared,.jsonl 277,277,1580402782,199971326,0.200,data/ruby/data.jsonl,
+english,en-nemotroncc,"in the 38, blocked (corpus-v1 staging)",data.commoncrawl.org/contrib/Nemotron/Nemotron-CC,tsai-only,.jsonl.zstd 21138,21138,,,,,"largest file not read: the source list has no sizes for this source (source_list_v1.md, Notes)"
+english,en-nemotroncc-synth,"in the 38, blocked (corpus-v1 staging)",data.commoncrawl.org/contrib/Nemotron/Nemotron-CC,tsai-only,.jsonl.zstd 10141,10141,,,,,"largest file not read: the source list has no sizes for this source (source_list_v1.md, Notes)"
+code,code-swallow-code-v2,"R8 (Stage 1 plan, Admin in G2 4 Dec)",tokyotech-llm/swallow-code-v2,shared,.jsonl 150,150,953666999988,7197639981,7.198,stage5-auto-format/python/medium/train_0150.jsonl,
+code,code-opc-annealing,"R8 (Stage 1 plan, Admin in G2 4 Dec)",OpenCoder-LLM/opc-annealing-corpus,shared,.jsonl 191,191,26812961965,187054238,0.187,synthetic_qa/78.jsonl,
+math,math-swallow-math-v2,"R8 (Stage 1 plan, Admin in G2 4 Dec)",tokyotech-llm/swallow-math-v2,shared,.jsonl 208,208,109504322916,790499924,0.790,stage3-textbook/train-00085-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl,
+science,sci-pes2o,"R8 (Stage 1 plan, Admin in G2 4 Dec)",allenai/peS2o,shared,.json.gz 22,22,87129211904,7094041709,7.094,data/v2/train-00017-of-00020.json.gz,

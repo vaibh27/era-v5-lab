@@ -193,6 +193,7 @@ def test_a_commit_that_fails_stops_the_run(standin, monkeypatch, capsys, failing
         calls.append(None)
         if len(calls) != failing:
             return real(self, *args, **kwargs)
+        self._saved_step = args[0]    # the real method records the step first; wait() judges the newest save (#1187)
         self._ok, self.fenced = False, fenced
 
     monkeypatch.setattr(sft_g5, "_load_team7_ckpt", lambda: t7)

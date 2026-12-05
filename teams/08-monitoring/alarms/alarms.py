@@ -8,16 +8,20 @@ using the rules from Session 15:
   3. ema_z (warn):       ZClip EMA z-score (alpha=0.97) on gradient_norm exceeds 2.5.
   4. throughput_drop (warn): tokens_per_second drops > 10% below the trailing 100-step
                          mean for 100 consecutive steps (step 0 setup is skipped).
-  5. moe_routing (warn): expert_load MaxVio > 1.0 or dead_experts > 0 for moe_patience steps.
+  5. moe_routing (warn): expert_load MaxVio > 1.0 or dead_experts > 0 for moe_patience steps. expert_load may be one
+                         layer (a list), {layer: list}, or a list of per-layer lists / 2-D array (the trainer's
+                         format). Snapshots count as consecutive when their steps are at most moe_gap_steps apart
+                         (default 1: every step); a run that logs expert_load every N steps needs --moe-gap N.
   6. static_bound (warn): optional (lo, hi) bounds per metric, edge-triggered (off unless `bounds` is passed).
   7. val_regression (warn): optional; validation_bpb or validation_loss more than val_regression_frac above its
                          best value so far for val_patience validation runs in a row (off unless the fraction is set).
   8. indic_share (page): the mean native Indic share (`indic_share`, metrics_logger/composition.py) of the last
-                         indic_window logged batches (default 100) leaves indic_target +/- indic_tolerance (default
-                         8% +/- 3 points; Team 02's fixed 8% of every batch). Fires once per excursion and re-arms when
+                         indic_window logged batches (default 50) leaves indic_target +/- indic_tolerance (default
+                         8% +/- 1 point; Team 02's fixed 8% of every batch). Fires once per excursion and re-arms when
                          the mean is back in the band. Only rows that carry indic_share count; none -> never fires.
-                         Defaults from alarms/indic_share_false_alarm.py: 0 false pages in 200,000 clean batches
-                         whether or not the loader holds 8% per batch (docs/composition_w5.md section 3).
+                         Defaults for Team 06's MixtureLoader, which holds the share within 0.16 points in every batch:
+                         0 false pages in 200,000 clean batches (alarms/indic_share_false_alarm.py). A loader that does
+                         not hold it per batch needs 100 batches, +/- 3 points (docs/composition_w5.md section 3).
 
 Coverage (three states): besides the alarms it fires, the monitor records for each rule whether it could evaluate
 the data it was given: `coverage()` reports each rule as `evaluated` (it reached the point where it could fire),
@@ -30,10 +34,10 @@ Usage:
   python -I alarms.py --jsonl path/to/metrics.jsonl
   python -I alarms.py --jsonl path/to/metrics.jsonl --moe-patience 10 --bound gpu_alloc_gib::40
   python -I alarms.py --jsonl path/to/metrics.jsonl --coverage coverage.jsonl
-  python -I alarms.py --jsonl path/to/metrics.jsonl --indic-target 0.08 --indic-tolerance 0.03 --indic-window 100
+  python -I alarms.py --jsonl path/to/metrics.jsonl --indic-target 0.08 --indic-tolerance 0.01 --indic-window 50
 
---moe-patience and --bound apply only with --jsonl. Omitting them leaves
-moe_patience at 1,000 and static_bound off. --bound is name:lo:hi; an empty
+--moe-patience, --moe-gap and --bound apply only with --jsonl. Omitting them leaves
+moe_patience at 1,000, moe_gap_steps at 1 and static_bound off. --bound is name:lo:hi; an empty
 side is open, and the flag may be repeated once per metric.
 """
 from collections import deque
@@ -138,12 +142,13 @@ class AlarmMonitor:
         tps_patience=100,
         moe_max_vio_limit=1.0,
         moe_patience=1000,
+        moe_gap_steps=1,
         bounds=None,
         val_regression_frac=None,
         val_patience=1,
         indic_target=0.08,
-        indic_tolerance=0.03,
-        indic_window=100,
+        indic_tolerance=0.01,
+        indic_window=50,
     ):
         self.window = window
         self.min_window = min(min_window, window)
@@ -155,6 +160,9 @@ class AlarmMonitor:
         self.tps_patience = tps_patience
         self.moe_max_vio_limit = moe_max_vio_limit
         self.moe_patience = moe_patience
+        if int(moe_gap_steps) < 1:
+            raise ValueError("moe_gap_steps must be >= 1")
+        self.moe_gap_steps = int(moe_gap_steps)
         self.bounds = dict(bounds) if bounds else {}
         self.val_regression_frac = val_regression_frac
         self.val_patience = val_patience
@@ -198,7 +206,8 @@ class AlarmMonitor:
         last, run = c["runs"].get(str(key), (None, 0))
         if last == step:
             return
-        run = run + 1 if last is not None and step == last + 1 else 1
+        gap = self.moe_gap_steps if rule == "moe_routing" else 1
+        run = run + 1 if last is not None and 0 < step - last <= gap else 1
         c["runs"][str(key)] = (step, run)
         c["best_run"] = max(c["best_run"], run)
         if c.get("last_eval_step") != step:
@@ -237,8 +246,10 @@ class AlarmMonitor:
                 }.get(rule, f"{inputs[rule]} present but never a valid number")
             elif c["best_run"] < need:
                 status = "not_evaluated"
-                reason = (f"evaluated on {c['evaluated']} rows but at most {c['best_run']} consecutive steps; "
-                          f"it needs {need} in a row (sparse logging resets its streak)")
+                gap = f" at most {self.moe_gap_steps} steps apart" if rule == "moe_routing" and self.moe_gap_steps > 1 else ""
+                reason = (f"evaluated on {c['evaluated']} rows but at most {c['best_run']} consecutive{gap}; "
+                          f"it needs {need} in a row (sparse logging resets its streak"
+                          + ("; set --moe-gap to the logging interval)" if rule == "moe_routing" else ")"))
             else:
                 status, reason = "evaluated", ""
             out[rule] = {"status": status, **info, "reason": reason}
@@ -457,13 +468,21 @@ class AlarmMonitor:
         if "expert_load" in metrics:
             self._saw("moe_routing", step)
             raw_load = metrics["expert_load"]
-            layers = raw_load if isinstance(raw_load, dict) else {"all": raw_load}
+            if hasattr(raw_load, "tolist") and not isinstance(raw_load, dict):  # numpy array, torch tensor
+                raw_load = raw_load.tolist()
+            if isinstance(raw_load, dict):
+                layers = raw_load
+            elif (isinstance(raw_load, (list, tuple)) and raw_load
+                  and all(isinstance(x, (list, tuple)) or getattr(x, "ndim", 0) >= 1 for x in raw_load)):  # not numpy scalars
+                layers = dict(enumerate(raw_load))  # a list of per-layer lists: the trainer's own format
+            else:
+                layers = {"all": raw_load}
             if "expert_load" in nonfinite_names:
                 layers = dict.fromkeys(layers)  # treat every layer in this row as invalid
             for layer, loads in layers.items():
                 key = str(layer)
                 last = self._moe_last_step.get(key)
-                if last is not None and step != last + 1:
+                if last is not None and not (0 < step - last <= self.moe_gap_steps):
                     self._moe_bad_streak[key] = 0
                 self._moe_last_step[key] = step
                 if not isinstance(loads, (list, tuple)) and not hasattr(loads, "tolist"):
@@ -727,6 +746,8 @@ def main():
     ap.add_argument("--jsonl", help="run AlarmMonitor on a metrics.jsonl file")
     ap.add_argument("--moe-patience", type=_moe_patience_arg, default=None,
                     help="consecutive bad expert_load steps before moe_routing on --jsonl (default 1,000)")
+    ap.add_argument("--moe-gap", type=int, default=None, metavar="STEPS",
+                    help="with --jsonl: expert_load snapshots up to STEPS apart count as consecutive (default 1)")
     ap.add_argument("--bound", action="append", type=parse_bound, default=None, metavar="NAME:LO:HI",
                     help="static bound for one metric on --jsonl; an empty side is open; repeat once per metric")
     ap.add_argument("--coverage", metavar="FILE",
@@ -734,15 +755,15 @@ def main():
     ap.add_argument("--indic-target", type=float, default=None,
                     help="native Indic share target for indic_share on --jsonl (default 0.08)")
     ap.add_argument("--indic-tolerance", type=float, default=None,
-                    help="allowed distance of the rolling mean from the target (default 0.03, i.e. 3 points)")
+                    help="allowed distance of the rolling mean from the target (default 0.01, i.e. 1 point)")
     ap.add_argument("--indic-window", type=int, default=None,
-                    help="batches in the rolling mean for indic_share (default 100)")
+                    help="batches in the rolling mean for indic_share (default 50)")
     a = ap.parse_args()
 
     indic_args = {"indic_target": a.indic_target, "indic_tolerance": a.indic_tolerance, "indic_window": a.indic_window}
-    if not a.jsonl and (a.moe_patience is not None or a.bound or a.coverage
+    if not a.jsonl and (a.moe_patience is not None or a.moe_gap is not None or a.bound or a.coverage
                         or any(v is not None for v in indic_args.values())):
-        ap.error("--bound, --moe-patience, --coverage and --indic-* apply only with --jsonl")
+        ap.error("--bound, --moe-patience, --moe-gap, --coverage and --indic-* apply only with --jsonl")
 
     if a.jsonl:
         bounds = {}
@@ -753,6 +774,8 @@ def main():
         kwargs = {}
         if a.moe_patience is not None:
             kwargs["moe_patience"] = a.moe_patience
+        if a.moe_gap is not None:
+            kwargs["moe_gap_steps"] = a.moe_gap
         if bounds:
             kwargs["bounds"] = bounds
         kwargs.update({k: v for k, v in indic_args.items() if v is not None})

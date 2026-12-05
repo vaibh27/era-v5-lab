@@ -1,0 +1,1688 @@
+{
+ "cleaner_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+ "documents": 134,
+ "trace_mismatch": 0,
+ "by_pattern": {
+  "f1_rule.py added <ADDRESS>": 84,
+  "f1_rule.py added <ADDRESS>x2": 16,
+  "DA-C2-003 other text": 8,
+  "f1_rule.py added <PHONE>": 3,
+  "f1_rule.py added <ADDRESS>x3": 3,
+  "DB-C2-015 removed 1 line": 2,
+  "DA-F1-005 added <PHONE>": 2,
+  "DB-C2-013 removed 1 line": 2,
+  "f1_rule.py added <ADDRESS>x5": 2,
+  "f1_rule.py added <ADDRESS>x7": 2,
+  "DA-C2-003 removed 1 line": 1,
+  "f1_rule.py added <ADDRESS>x4": 1,
+  "f1_rule.py added <ADDRESS>x4+<PHONE>": 1,
+  "f1_rule.py added <ADDRESS>x12": 1,
+  "DA-C7-005 drop": 1,
+  "f1_rule.py added <ADDRESS>x10": 1,
+  "f1_rule.py added <ADDRESS>x17": 1,
+  "f1_rule.py added <ADDRESS>+<PHONE>": 1,
+  "f1_rule.py added <ADDRESS>x29+<PHONE>": 1,
+  "f1_rule.py added <ADDRESS>x2+<PHONE>": 1
+ },
+ "by_rule": {
+  "f1_rule.py added": 118,
+  "DA-C2-003 other": 8,
+  "DB-C2-015 removed": 2,
+  "DA-F1-005 added": 2,
+  "DB-C2-013 removed": 2,
+  "DA-C2-003 removed": 1,
+  "DA-C7-005 drop": 1
+ },
+ "by_pack": {
+  "en-dclm": {
+   "DA-C2-003 other text": 4,
+   "DA-C2-003 removed 1 line": 1
+  },
+  "en-nemotroncc": {
+   "DA-C2-003 other text": 4,
+   "DA-F1-005 added <PHONE>": 1
+  },
+  "en-nemotroncc-synth": {
+   "DA-F1-005 added <PHONE>": 1
+  },
+  "ind-kn-fw2": {
+   "f1_rule.py added <PHONE>": 1
+  },
+  "ind-mr-fw2": {
+   "DB-C2-015 removed 1 line": 2
+  },
+  "ind-te-fw2": {
+   "DB-C2-013 removed 1 line": 2
+  },
+  "math-megamath": {
+   "f1_rule.py added <ADDRESS>": 1
+  },
+  "sci-finepdfs": {
+   "f1_rule.py added <ADDRESS>": 83,
+   "f1_rule.py added <ADDRESS>x2": 16,
+   "f1_rule.py added <ADDRESS>x3": 3,
+   "f1_rule.py added <PHONE>": 2,
+   "f1_rule.py added <ADDRESS>x5": 2,
+   "f1_rule.py added <ADDRESS>x7": 2,
+   "f1_rule.py added <ADDRESS>x4": 1,
+   "f1_rule.py added <ADDRESS>x4+<PHONE>": 1,
+   "f1_rule.py added <ADDRESS>x12": 1,
+   "DA-C7-005 drop": 1,
+   "f1_rule.py added <ADDRESS>x10": 1,
+   "f1_rule.py added <ADDRESS>x17": 1,
+   "f1_rule.py added <ADDRESS>+<PHONE>": 1,
+   "f1_rule.py added <ADDRESS>x29+<PHONE>": 1,
+   "f1_rule.py added <ADDRESS>x2+<PHONE>": 1
+  }
+ },
+ "documents_list": [
+  {
+   "part": "heldout/ind-mr-fw2/part-00000.parquet",
+   "doc_id": "845fbc42b71b2191",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DB-C2-015",
+     "removed 1 line"
+    ]
+   ]
+  },
+  {
+   "part": "heldout/sci-finepdfs/part-00000.parquet",
+   "doc_id": "568627afa7c92da8",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-dclm/part-00000.parquet",
+   "doc_id": "32278189a19fc66b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-dclm/part-00000.parquet",
+   "doc_id": "b16367f7d27657ce",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "removed 1 line"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-dclm/part-00000.parquet",
+   "doc_id": "4a794932f6b986ca",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-dclm/part-00001.parquet",
+   "doc_id": "d7942ae24f462241",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-dclm/part-00001.parquet",
+   "doc_id": "c798d83fa8cac19b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-nemotroncc-synth/part-00000.parquet",
+   "doc_id": "2a03ee247a0896ff",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-F1-005",
+     "added <PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-nemotroncc/part-00000.parquet",
+   "doc_id": "8292bf5b252ef225",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-nemotroncc/part-00000.parquet",
+   "doc_id": "317d1f7134b91493",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-nemotroncc/part-00000.parquet",
+   "doc_id": "b111f3840233420e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-nemotroncc/part-00000.parquet",
+   "doc_id": "2ef14cd76ac177f8",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-C2-003",
+     "other text"
+    ]
+   ]
+  },
+  {
+   "part": "train/en-nemotroncc/part-00000.parquet",
+   "doc_id": "54b875ebe9c7d221",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DA-F1-005",
+     "added <PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/ind-kn-fw2/part-00000.parquet",
+   "doc_id": "f385215b297807ad",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/ind-mr-fw2/part-00000.parquet",
+   "doc_id": "70b3858facfe9ffe",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DB-C2-015",
+     "removed 1 line"
+    ]
+   ]
+  },
+  {
+   "part": "train/ind-te-fw2/part-00000.parquet",
+   "doc_id": "8068115909f61366",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DB-C2-013",
+     "removed 1 line"
+    ]
+   ]
+  },
+  {
+   "part": "train/ind-te-fw2/part-00000.parquet",
+   "doc_id": "7573cbd45643601d",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "DB-C2-013",
+     "removed 1 line"
+    ]
+   ]
+  },
+  {
+   "part": "train/math-megamath/part-00000.parquet",
+   "doc_id": "70151a764679d79a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2ad10ef43ad576e1",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "5b012fda363ac798",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "94a25dff4b63f7a6",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "51e70772a2d08250",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "d7bde1666d5a411a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "129249fbd6b1257a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "12733391bc7b945a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "cf250cd44c18b3f8",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "c4fb29980ed32ab0",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "5a046c283ff409eb",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "72417434dc6ee123",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "4feeeea77fb6fa49",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "a7860c32b97e3657",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "47632816b48c6f6c",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "0477cc7c203a5c9b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "47ac0cb054f2b475",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "cc612e72e4898fbe",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "faef02aa4f74f44b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "15dd9bff56ce4309",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "dd699a9287edd7e0",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x5"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "29aea4090921dc46",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "fee229d57f846fd7",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "680f741f14798ab5",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "61f958670f9d275d",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "9903acd199f127bf",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x3"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "3582e8c3890d6ab1",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x4"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "9b3bea0950161d55",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "7c66025bd11a0b42",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "1782ce35541a91e4",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "44b00ca0070b587c",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "8115aac185be7b08",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "906774e79030b4aa",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "837fb78c3c139428",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x4+<PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "ad56ec98784de162",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "04c506aa3c0e6435",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "8a335c0b70525045",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "52d8e40d9de29817",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "d6a583372bd34118",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "62d539f36cbdf145",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "f129a54909c027cf",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "830c59ca103dbf56",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "7aef396ff79deba2",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "589790fc2bd7feca",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "62d95fcd99a1e481",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "005e04423cac81d2",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "d0d7360e786da70e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x12"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "48a25b379c58cf23",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "fb4d3ebb1db6f482",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2b5d7b044fdb2a2f",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "6716be7e135758ac",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "1637d02437aad526",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2ca6f95a138cab8b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "ac104b426b54b805",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "f8e29482a37116cf",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "9d1a183b53aba5db",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "48a705925d2b195c",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "67ee8d1d2b8bbf5d",
+   "first_pass": "fix",
+   "second_pass": "drop",
+   "rules": [
+    [
+     "DA-C7-005",
+     "drop"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "c80461162bd5ad1e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "bfab557de3282eaa",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "a391f0a883aff204",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2def5d3950758bd0",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "e0be80fc5628f1e2",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "8e34963ec1e1e262",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x5"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "ac7d2dbdbe4b143c",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "bc43e2207a4dbc91",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "ad7c21b1fe753ed6",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x10"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2b0e3eae7070b07e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "0e03a7e2a56ecd2b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "547e0499c7b9b322",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2056211824a44bbc",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "355713813aefe721",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "fb9629b2f3556282",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "3bc505962e258fb0",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "d11192bfe990d049",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x3"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "b09eb43bffbc0abb",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "d3a33fb4d9f6331e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "eebd7712133c3446",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "2fcafd3f5ad328d7",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x7"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "d1b805acc49261ed",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "df1fb24ae2d5284d",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "1d2b7dc50e13f39a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x17"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "80dcde044caf3939",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "b29ee01673aba040",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "db955ac64864c36c",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "163a3264c9a34a9b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>+<PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "4be35a947d8d27f2",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "ff5ff36072a18101",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "794f2d860703daea",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "c5f3169da904aae5",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "980d490625a9634d",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x7"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "83df490e18a5b70b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "157d1d026d3ce303",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "b5c1092189fe170d",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "12cffc86eeb1b520",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "11d5a27eb0cabcde",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "a93ba93fc1a29a41",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "30ee3a29f82561ed",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x29+<PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "f1dc8cdd5511bb03",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "dc43735254d92153",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x3"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "bdfadc4b9148f29a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2+<PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "bc0e81561179a204",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "0f3c6cb6760a400d",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "0bcaad74bfc6092b",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "fd221e5dea913157",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "27cdefa6ef09351e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "9e41af4b060b4f3e",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "bd336aed455aaf69",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "74ba9d5dd50d82fe",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "1919cc7ffa035059",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "4fa25f87265b0710",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "e60d167c8b3e9fbf",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "e7b8d964324c422a",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "8e98ef7371ecdcde",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <PHONE>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "fb297a0d49f8be89",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>x2"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "384441dd518b14de",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "doc_id": "927de538c4b86458",
+   "first_pass": "fix",
+   "second_pass": "fix",
+   "rules": [
+    [
+     "f1_rule.py",
+     "added <ADDRESS>"
+    ]
+   ]
+  }
+ ]
+}

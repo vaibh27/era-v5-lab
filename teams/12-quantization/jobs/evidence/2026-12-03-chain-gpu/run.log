@@ -1,0 +1,32 @@
+$ python teams/12-quantization/scripts/chain_gpu.py --checkpoint <inputs>/model.safetensors --tokenizer <inputs>/tokenizer.json --work <work> --out <out> --qe-args --llama-bin <llama.cpp>/build/bin --drop-router-bias --drop-head-bias   (CUDA_VISIBLE_DEVICES=0)
+$ quantize_eval.py --checkpoint <inputs>/model.safetensors --tokenizer <inputs>/tokenizer.json --formats bf16,Q8_0,Q6_K,Q5_K_M,Q4_K_M --work <work> --runs-csv <out>/runs.csv --scores-out <out>/scores.json --ngl 99 --ctx 4096 --llama-bin <llama.cpp>/build/bin --drop-router-bias --drop-head-bias
+[15:34:07] llama.cpp b11669 (620d2225c) | hardware line omitted (hardware type: 1 GPU, 15 GB)
+(git clone of llama.cpp b11669, the conversion venv and its package installs: progress output omitted)
+[15:34:14] $ export_hf.py --checkpoint <inputs>/model.safetensors --out <work>/hf/g12-dryrun2-inputs-10e2f017 --tokenizer <inputs>/tokenizer.json --bos <|begin_of_text|> --eos <|endoftext|> --verify 64 --drop-router-bias --drop-head-bias --target granite_moe_shared
+WARNING: routing differs from the checkpoint: blocks.7.moe.router_bias has max |router_bias| 0.331 (bias_gamma 0.001), which GraniteMoeShared cannot represent. Read A1 and A3 with that in mind.
+WARNING: the export has no unigram output bias: logits differ from the checkpoint by head.unigram (see verify.head_bias_effect)
+A1: max logit difference 12 (limit 0.001), same top-1 on 3554/4096 positions: FAIL
+A1 with router_bias zeroed: max logit difference 4.58e-05 (limit 0.001), same top-1 on 4096/4096 positions: PASS
+exported 299,966,976 parameters (bf16) to <work>/hf/g12-dryrun2-inputs-10e2f017
+[15:37:21] $ convert_hf_to_gguf.py (pre-tokenizer granite-embed-multi-97m) <work>/hf/g12-dryrun2-inputs-10e2f017 --outtype bf16 --outfile <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf
+A3: same top-1 on 16/16 prompts, max log-probability difference 0.0132 (limit 0.05): PASS
+[15:38:04] context 2048 (the model's trained length), not --ctx 4096
+[15:38:06] stand-in eval written: <work>/eval_standin_v0.json (200 items)
+[15:38:06] eval: standin-v0 (mmlu100+gsm8k100, seed 0), 200 items
+[15:38:16] bf16: sha256 5ab320920994afcdd925ae1d5eaed53accf84efdb87fbbaf145009f422f32e9a -> manifest_2026-12-03.json
+[15:38:16] $ llama-server -m <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf --port <port> -ngl 99 -c 2048 --temp 0 --seed 0 --no-webui -np 1
+[15:41:06] bf16: score 0.0 {"mcq": 0.0, "numeric": 0.0} | 0.61 GB, 16.0 bpw | quant 0.0s, eval 167.2s, 320.3 tok/s
+[15:41:07] $ llama-quantize <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf <work>/g12-dryrun2-inputs-10e2f017-Q8_0.gguf Q8_0
+[15:41:18] Q8_0: sha256 4013e7e296680bfd2ec3b22c8d77ac5a3eaf0f307bd4c7d73b830f1711ac2a6f -> manifest_2026-12-03.json
+[15:42:48] Q8_0: score 0.0 {"mcq": 0.0, "numeric": 0.0} | 0.32 GB, 8.58 bpw | quant 1.7s, eval 88.2s, 597.5 tok/s
+[15:42:49] $ llama-quantize --output-tensor-type q8_0 <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf <work>/g12-dryrun2-inputs-10e2f017-Q6_K.gguf Q6_K
+[15:43:03] Q6_K: sha256 e8994bbddc95464dcd75d190dfe5246f71ff38dae62ced9621cf3f5e47fbb9d0 -> manifest_2026-12-03.json
+[15:44:31] Q6_K: score 0.0 {"mcq": 0.0, "numeric": 0.0} | 0.27 GB, 7.09 bpw | quant 5.5s, eval 85.1s, 615.8 tok/s
+[15:44:32] $ llama-quantize --output-tensor-type q8_0 <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf <work>/g12-dryrun2-inputs-10e2f017-Q5_K_M.gguf Q5_K_M
+[15:44:50] Q5_K_M: sha256 6463a4f258058cd0e6eb19bd8b2b12d103fef31034e9c3f2d350799178305951 -> manifest_2026-12-03.json
+[15:46:16] Q5_K_M: score 0.0 {"mcq": 0.0, "numeric": 0.0} | 0.24 GB, 6.37 bpw | quant 10.0s, eval 83.6s, 630.2 tok/s
+[15:46:17] $ llama-quantize --output-tensor-type q8_0 <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf <work>/g12-dryrun2-inputs-10e2f017-Q4_K_M.gguf Q4_K_M
+[15:46:38] Q4_K_M: sha256 3caf5ea1b4e8bf416483b930a2f33e87a8aa35fd20e7479befdde38e701b0563 -> manifest_2026-12-03.json
+[15:48:02] Q4_K_M: score 0.0 {"mcq": 0.0, "numeric": 0.0} | 0.22 GB, 5.69 bpw | quant 11.7s, eval 82.0s, 635.4 tok/s
+[15:48:02] scores: <out>/scores.json
+(the per-25-item progress lines "acc so far 0.000" are omitted; every one of them reads 0.000)

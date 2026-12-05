@@ -16,7 +16,8 @@ Faults (expert faults hit expert 0; the number of experts is a parameter, tested
   - expert 0 gets no tokens from step 200 on;
   - expert 0's share falls from a fair share to 0.0 over steps 200-249;
   - GPU memory climbs from 60 to 80 GiB over steps 300-499 and the process dies of OOM at 499;
-  - GPU memory jumps to 80 GiB at step 205 and the process dies at 206;
+  - GPU memory jumps to 80 GiB at step 205 and the process dies at 206, once with the default 10-step flush and
+    once with MetricsWriter(flush_bounds=...) set to monitor B's memory line;
   - tokens_per_second (and MFU, which is proportional to it) falls 30% over 150 steps, or over 300 steps.
 
 Run the test:   python -m pytest teams/08-monitoring/alarms/test_alert_injection_nikshrimali.py -q
@@ -71,6 +72,7 @@ TUNED = dict(moe_patience=TUNED_PATIENCE, bounds={
     "dead_experts_count": (None, DEAD_BOUND),
 })
 MONITORS = {"A": {}, "B": TUNED}
+MEM_FLUSH_BOUNDS = {"gpu_memory_used": TUNED["bounds"]["gpu_memory_used"]}   # the writer flushes on B's memory line
 
 
 # Fault shapes: each maps a step to a factor (expert 0's weight, speed) or a value (memory in GiB).
@@ -149,11 +151,12 @@ class JsonlTail:
                 self.alarms.append(dict(a, seen_at=now_step, flush_to_alert_ms=ms))
 
 
-def run_stream(path, rows, crash_at=None):
+def run_stream(path, rows, crash_at=None, flush_bounds=None):
     """Write rows[0..] through MetricsWriter; both monitors tail the file. With crash_at, the process dies
-    before step crash_at: no close(), so the rows after the last flush never reach the file."""
+    before step crash_at: no close(), so the rows after the last flush never reach the file. flush_bounds is
+    passed to MetricsWriter."""
     write_t = {}
-    writer = MetricsWriter(str(path), flush_every=FLUSH_EVERY)
+    writer = MetricsWriter(str(path), flush_every=FLUSH_EVERY, flush_bounds=flush_bounds)
     tails = {name: JsonlTail(path, **kw) for name, kw in MONITORS.items()}
     last = len(rows) if crash_at is None else crash_at
     for step in range(last):
@@ -192,10 +195,11 @@ def mock_metrics_jsonl(tmp_path):
     """Factory: write one mock metrics.jsonl for the given faults and return a MockRun."""
     count = [0]
 
-    def make(steps=STEPS, crash_at=None, **faults):
+    def make(steps=STEPS, crash_at=None, flush_bounds=None, **faults):
         count[0] += 1
         path = tmp_path / f"mock_metrics_{count[0]}.jsonl"
-        return MockRun(path, run_stream(path, make_rows(steps, **faults), crash_at=crash_at))
+        return MockRun(path, run_stream(path, make_rows(steps, **faults), crash_at=crash_at,
+                                        flush_bounds=flush_bounds))
     return make
 
 
@@ -271,6 +275,18 @@ def test_finding_sudden_oom_never_reaches_the_file(mock_metrics_jsonl):
     assert crashed.alarms == {"A": [], "B": []}
     flushed = mock_metrics_jsonl(steps=JUMP_STEP + 1, mem_gib=mem_jump)          # same rows, clean close()
     assert flushed.steps("B") == [(JUMP_STEP, "static_bound", "gpu_memory_used")]
+
+
+def test_sudden_oom_reaches_the_file_with_flush_bounds(mock_metrics_jsonl):
+    # The fix for the finding above is when the writer flushes, not where the bound sits: with flush_bounds on
+    # B's memory line, row 205 is written at once and the same crash leaves it on disk.
+    run = mock_metrics_jsonl(steps=JUMP_STEP + 1, mem_gib=mem_jump, crash_at=JUMP_STEP + 1,
+                             flush_bounds=MEM_FLUSH_BOUNDS)
+    assert run.rows[-1]["step"] == JUMP_STEP
+    assert run.steps("B") == [(JUMP_STEP, "static_bound", "gpu_memory_used")]
+    (mem,) = run.fired("B")
+    assert mem["seen_at"] == JUMP_STEP                 # 0 steps late, against up to 9 with the 10-step flush
+    assert run.alarms["A"] == []                       # the CLI still has no bounds
 
 
 def test_gpu_memory_used_is_bytes_from_mib(mock_metrics_jsonl):
@@ -375,6 +391,11 @@ def _scenarios():
     # Sudden jump to 80 GiB, then a crash: the row dies in the writer's buffer, so nothing fires.
     yield ("static_bound", "B", "`gpu_memory_used` jumps to 80 GiB at step 205, process dies at 206, hi 76 GiB",
            JUMP_STEP, dict(steps=JUMP_STEP + 1, mem_gib=mem_jump), JUMP_STEP + 1, "gpu_memory_used")
+    # The same jump and crash with the writer flushing on the 76 GiB line: row 205 is on disk before the crash.
+    yield ("static_bound", "B", "`gpu_memory_used` jumps to 80 GiB at step 205, process dies at 206, hi 76 GiB, "
+           "`MetricsWriter(flush_bounds=...)` on the same line",
+           JUMP_STEP, dict(steps=JUMP_STEP + 1, mem_gib=mem_jump, flush_bounds=MEM_FLUSH_BOUNDS), JUMP_STEP + 1,
+           "gpu_memory_used")
     # 30% slowdown over 150 steps, absolute MFU line at 0.30: fires the first step MFU dips below it.
     yield ("static_bound", "B", "speed and MFU fall 30% over steps 300-449, `model_flops_utilization` lo 0.30",
            SPEED_START, dict(steps=700, speed=speed_ramp(FAST_RAMP)), None, "model_flops_utilization")
@@ -390,8 +411,10 @@ def table_rows(tmp_dir):
     lines = []
     for i, (rule, monitor, mode, fault, faults, crash_at, key) in enumerate(_scenarios()):
         path = Path(tmp_dir) / f"row_{i}.jsonl"
+        faults = dict(faults)               # pop from a copy: the scenario keeps its "steps" if it is reused
         steps = faults.pop("steps", STEPS)
-        alarms = run_stream(path, make_rows(steps, **faults), crash_at=crash_at)[monitor]
+        flush_bounds = faults.pop("flush_bounds", None)
+        alarms = run_stream(path, make_rows(steps, **faults), crash_at=crash_at, flush_bounds=flush_bounds)[monitor]
         hit = [a for a in alarms if a["rule"] == rule and key in (a["rule"], a["metric"])]
         if hit:
             a = hit[0]

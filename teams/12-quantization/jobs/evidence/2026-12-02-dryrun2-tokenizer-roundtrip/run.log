@@ -1,0 +1,47 @@
+[22:26:23] llama.cpp b11669 (620d222) | one 64 GB laptop
+[22:26:23] $ convert_hf_to_gguf.py (pre-tokenizer granite-embed-multi-97m) ./work/hf/dryrun2-1234-10e2f017 --outtype bf16 --outfile ./work/dryrun2-1234-10e2f017-bf16.gguf
+[22:26:35] $ uv pip install --python ./work/.venv-convert/bin/python llama-cpp-python==0.3.36 datasets==4.8.5 regex
+Using Python 3.12.13 environment at: ./work/.venv-convert
+Resolved 39 packages in 1.06s
+Downloading pandas (10.7MiB)
+ Downloading pandas
+Prepared 4 packages in 3.94s
+Uninstalled 2 packages in 171ms
+Installed 21 packages in 92ms
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.5
+ + aiosignal==1.4.0
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + datasets==4.8.5
+ + dill==0.4.1
+ + frozenlist==1.8.0
+ - fsspec==2026.9.0
+ + fsspec==2026.2.0
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + multidict==7.2.1
+ + multiprocess==0.70.19
+ + pandas==3.1.2
+ + propcache==0.5.4
+ - pyarrow==18.1.0
+ + pyarrow==26.0.1
+ + python-dateutil==4.0.0
+ + tzdata==2026.6
+ + xxhash==4.1.0
+ + yarl==1.25.1
+[22:26:41] $ ./work/.venv-convert/bin/python <repo>/teams/12-quantization/tokenizer/gguf_roundtrip.py --tokenizer ./inputs/tokenizer.json --name dryrun2-1234-10e2f017 --gguf ./work/dryrun2-1234-10e2f017-bf16.gguf --normalize-first --llama-cpp ./work/llama.cpp-b11669 --work ./work/roundtrip --out ./work/dryrun2-1234-10e2f017-roundtrip --pre granite-embed-multi-97m --bos <|begin_of_text|> --eos <|endoftext|>
+Repo card metadata block was not found. Setting CardData to empty.
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+granite-embed-multi-97m: 3075 lines with different ids, 0 decode errors, 0 bad specials, 0+6 bad ids; normalized pass: 1 different, 3074 lines changed by the normalizer; verdict 1
+wrote ./work/dryrun2-1234-10e2f017-roundtrip/gguf_roundtrip_dryrun2-1234-10e2f017.md
+[22:31:35] tokenizer round trip: exit code 1, differences the dropped normalizer does not explain, on lines or in the whole-vocabulary check: read the report. Report: ./work/dryrun2-1234-10e2f017-roundtrip/gguf_roundtrip_dryrun2-1234-10e2f017.md
+[22:31:35] context 2048 (the model's trained length), not --ctx 4096
+[22:31:35] eval: own-eval-20 (G12: 10 multiple-choice + 10 arithmetic items written for the flow test, not a benchmark), 20 items
+[22:31:38] $ ./work/llama.cpp-b11669/build/bin/llama-server -m ./work/dryrun2-1234-10e2f017-bf16.gguf --port 62283 -ngl 99 -c 2048 --temp 0 --seed 0 --no-webui -np 1
+[22:31:47] bf16: score 0.0 {"mcq": 0.0, "numeric": 0.0} | 0.61 GB, 16.0 bpw | quant 0.0s, eval 8.0s, 644.4 tok/s
+[22:31:48] scores: ./rt/scores_rt.json
+real 325.50
+user 104.83
+sys 7.29

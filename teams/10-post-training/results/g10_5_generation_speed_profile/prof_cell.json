@@ -1,0 +1,469 @@
+{
+ "hardware": "1 GPU, 15 GB",
+ "prompt_tokens": 305,
+ "cap": 1024,
+ "profile_steps": 32,
+ "paths": {
+  "no_cache": {
+   "cell": {
+    "generated_tokens": 1024,
+    "seconds": 110.549,
+    "tok_per_s": 9.26,
+    "ms_per_token": 107.96,
+    "stop": "length"
+   },
+   "trace": {
+    "decode_wall_ms_per_token_profiled": 62.96,
+    "device_busy_ms_per_token": 38.721,
+    "kernel_launches_per_token": 940.0,
+    "stream_syncs_per_token": 9.0,
+    "item_calls_per_token": 14.0,
+    "memcpy_calls_per_token": 30.0,
+    "launch_api_host_ms_per_token": 8.496,
+    "parts": {
+     "norm": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 1.891,
+      "calls_per_token": 17.0
+     },
+     "moe": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 37.528,
+      "calls_per_token": 8.0
+     },
+     "embedding": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 2.031,
+      "calls_per_token": 1.0
+     },
+     "head": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 0.772,
+      "calls_per_token": 1.0
+     },
+     "attention": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 15.158,
+      "calls_per_token": 8.0
+     }
+    },
+    "top_ops_by_device": [
+     {
+      "op": "aten::bmm",
+      "calls_per_token": 51.0,
+      "device_ms_per_token": 23.233,
+      "host_ms_per_token": 5.379
+     },
+     {
+      "op": "aten::cat",
+      "calls_per_token": 41.0,
+      "device_ms_per_token": 5.157,
+      "host_ms_per_token": 1.099
+     },
+     {
+      "op": "aten::mm",
+      "calls_per_token": 67.0,
+      "device_ms_per_token": 3.617,
+      "host_ms_per_token": 7.137
+     },
+     {
+      "op": "aten::mul",
+      "calls_per_token": 148.0,
+      "device_ms_per_token": 2.22,
+      "host_ms_per_token": 2.218
+     },
+     {
+      "op": "aten::silu",
+      "calls_per_token": 16.0,
+      "device_ms_per_token": 1.07,
+      "host_ms_per_token": 0.35
+     },
+     {
+      "op": "aten::copy_",
+      "calls_per_token": 87.0,
+      "device_ms_per_token": 0.819,
+      "host_ms_per_token": 0.966
+     },
+     {
+      "op": "aten::_embedding_bag_forward_only",
+      "calls_per_token": 2.0,
+      "device_ms_per_token": 0.534,
+      "host_ms_per_token": 0.043
+     },
+     {
+      "op": "aten::div",
+      "calls_per_token": 32.0,
+      "device_ms_per_token": 0.27,
+      "host_ms_per_token": 0.596
+     },
+     {
+      "op": "aten::add",
+      "calls_per_token": 68.0,
+      "device_ms_per_token": 0.241,
+      "host_ms_per_token": 1.156
+     },
+     {
+      "op": "aten::_softmax",
+      "calls_per_token": 16.0,
+      "device_ms_per_token": 0.201,
+      "host_ms_per_token": 0.279
+     }
+    ],
+    "top_kernels_by_device": [
+     {
+      "op": "<arch>_sgemm_128x64_tn",
+      "calls_per_token": 68.13,
+      "device_ms_per_token": 24.623,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonym",
+      "calls_per_token": 24.0,
+      "device_ms_per_token": 5.048,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, ",
+      "calls_per_token": 17.0,
+      "device_ms_per_token": 1.613,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_",
+      "calls_per_token": 16.0,
+      "device_ms_per_token": 1.07,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "<arch>_sgemm_64x64_nn",
+      "calls_per_token": 8.0,
+      "device_ms_per_token": 0.552,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::(anonymous namespace)::EmbeddingBag_updateOutputKernel_sum_mean<float, lo",
+      "calls_per_token": 2.0,
+      "device_ms_per_token": 0.534,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "<arch>_sgemm_32x128_tn",
+      "calls_per_token": 24.0,
+      "device_ms_per_token": 0.533,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:",
+      "calls_per_token": 59.0,
+      "device_ms_per_token": 0.526,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:",
+      "calls_per_token": 114.0,
+      "device_ms_per_token": 0.431,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void gemv2N_kernel<int, int, float, float, float, float, 128, 1, 2, 4, 1, false, cublasGem",
+      "calls_per_token": 8.0,
+      "device_ms_per_token": 0.416,
+      "host_ms_per_token": 0.0
+     }
+    ],
+    "top_by_host": [
+     {
+      "op": "cudaLaunchKernel",
+      "calls_per_token": 861.0,
+      "device_ms_per_token": 0.0,
+      "host_ms_per_token": 8.496
+     },
+     {
+      "op": "aten::mm",
+      "calls_per_token": 67.0,
+      "device_ms_per_token": 3.617,
+      "host_ms_per_token": 7.137
+     },
+     {
+      "op": "aten::bmm",
+      "calls_per_token": 51.0,
+      "device_ms_per_token": 23.233,
+      "host_ms_per_token": 5.379
+     },
+     {
+      "op": "aten::mul",
+      "calls_per_token": 148.0,
+      "device_ms_per_token": 2.22,
+      "host_ms_per_token": 2.218
+     },
+     {
+      "op": "aten::add",
+      "calls_per_token": 68.0,
+      "device_ms_per_token": 0.241,
+      "host_ms_per_token": 1.156
+     },
+     {
+      "op": "aten::cat",
+      "calls_per_token": 41.0,
+      "device_ms_per_token": 5.157,
+      "host_ms_per_token": 1.099
+     },
+     {
+      "op": "aten::einsum",
+      "calls_per_token": 35.0,
+      "device_ms_per_token": 0.0,
+      "host_ms_per_token": 1.069
+     },
+     {
+      "op": "aten::pow",
+      "calls_per_token": 49.0,
+      "device_ms_per_token": 0.105,
+      "host_ms_per_token": 0.968
+     },
+     {
+      "op": "aten::copy_",
+      "calls_per_token": 87.0,
+      "device_ms_per_token": 0.819,
+      "host_ms_per_token": 0.966
+     },
+     {
+      "op": "cudaStreamSynchronize",
+      "calls_per_token": 9.0,
+      "device_ms_per_token": 0.0,
+      "host_ms_per_token": 0.92
+     }
+    ],
+    "device_busy_share_of_cell_wall": 0.359,
+    "bound": "host-bound (the device is idle more than half of the time)"
+   }
+  },
+  "kv_cache": {
+   "cell": {
+    "generated_tokens": 1024,
+    "seconds": 42.604,
+    "tok_per_s": 24.04,
+    "ms_per_token": 41.61,
+    "stop": "length"
+   },
+   "trace": {
+    "decode_wall_ms_per_token_profiled": 58.66,
+    "device_busy_ms_per_token": 12.558,
+    "kernel_launches_per_token": 889.0,
+    "stream_syncs_per_token": 5.0,
+    "item_calls_per_token": 6.0,
+    "memcpy_calls_per_token": 26.0,
+    "launch_api_host_ms_per_token": 8.419,
+    "parts": {
+     "norm": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 2.998,
+      "calls_per_token": 17.0
+     },
+     "moe": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 18.394,
+      "calls_per_token": 8.0
+     },
+     "embedding": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 1.992,
+      "calls_per_token": 1.0
+     },
+     "head": {
+      "host_ms_per_token": 0.0,
+      "device_ms_per_token": 1.461,
+      "calls_per_token": 1.0
+     }
+    },
+    "top_ops_by_device": [
+     {
+      "op": "aten::cat",
+      "calls_per_token": 57.0,
+      "device_ms_per_token": 5.157,
+      "host_ms_per_token": 1.363
+     },
+     {
+      "op": "aten::bmm",
+      "calls_per_token": 51.0,
+      "device_ms_per_token": 3.028,
+      "host_ms_per_token": 5.218
+     },
+     {
+      "op": "aten::_embedding_bag_forward_only",
+      "calls_per_token": 2.0,
+      "device_ms_per_token": 0.739,
+      "host_ms_per_token": 0.046
+     },
+     {
+      "op": "aten::mm",
+      "calls_per_token": 67.0,
+      "device_ms_per_token": 0.697,
+      "host_ms_per_token": 6.686
+     },
+     {
+      "op": "aten::copy_",
+      "calls_per_token": 79.0,
+      "device_ms_per_token": 0.638,
+      "host_ms_per_token": 0.84
+     },
+     {
+      "op": "aten::mul",
+      "calls_per_token": 148.0,
+      "device_ms_per_token": 0.564,
+      "host_ms_per_token": 2.121
+     },
+     {
+      "op": "aten::topk",
+      "calls_per_token": 8.0,
+      "device_ms_per_token": 0.202,
+      "host_ms_per_token": 0.325
+     },
+     {
+      "op": "aten::add",
+      "calls_per_token": 68.0,
+      "device_ms_per_token": 0.193,
+      "host_ms_per_token": 1.083
+     },
+     {
+      "op": "aten::pow",
+      "calls_per_token": 49.0,
+      "device_ms_per_token": 0.129,
+      "host_ms_per_token": 0.967
+     },
+     {
+      "op": "aten::mean",
+      "calls_per_token": 17.0,
+      "device_ms_per_token": 0.12,
+      "host_ms_per_token": 0.4
+     }
+    ],
+    "top_kernels_by_device": [
+     {
+      "op": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonym",
+      "calls_per_token": 24.0,
+      "device_ms_per_token": 4.98,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void gemv2T_kernel_val<int, int, float, float, float, float, 128, 16, 4, 4, false, false, ",
+      "calls_per_token": 24.0,
+      "device_ms_per_token": 1.79,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float",
+      "calls_per_token": 8.0,
+      "device_ms_per_token": 0.815,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::(anonymous namespace)::EmbeddingBag_updateOutputKernel_sum_mean<float, lo",
+      "calls_per_token": 2.0,
+      "device_ms_per_token": 0.739,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:",
+      "calls_per_token": 51.0,
+      "device_ms_per_token": 0.5,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float",
+      "calls_per_token": 57.0,
+      "device_ms_per_token": 0.466,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:",
+      "calls_per_token": 97.0,
+      "device_ms_per_token": 0.319,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "<arch>_sgemm_128x32_nn",
+      "calls_per_token": 2.0,
+      "device_ms_per_token": 0.316,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std:",
+      "calls_per_token": 66.0,
+      "device_ms_per_token": 0.191,
+      "host_ms_per_token": 0.0
+     },
+     {
+      "op": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::Tenso",
+      "calls_per_token": 37.0,
+      "device_ms_per_token": 0.185,
+      "host_ms_per_token": 0.0
+     }
+    ],
+    "top_by_host": [
+     {
+      "op": "cudaLaunchKernel",
+      "calls_per_token": 862.0,
+      "device_ms_per_token": 0.0,
+      "host_ms_per_token": 8.419
+     },
+     {
+      "op": "aten::mm",
+      "calls_per_token": 67.0,
+      "device_ms_per_token": 0.697,
+      "host_ms_per_token": 6.686
+     },
+     {
+      "op": "aten::bmm",
+      "calls_per_token": 51.0,
+      "device_ms_per_token": 3.028,
+      "host_ms_per_token": 5.218
+     },
+     {
+      "op": "aten::mul",
+      "calls_per_token": 148.0,
+      "device_ms_per_token": 0.564,
+      "host_ms_per_token": 2.121
+     },
+     {
+      "op": "aten::cat",
+      "calls_per_token": 57.0,
+      "device_ms_per_token": 5.157,
+      "host_ms_per_token": 1.363
+     },
+     {
+      "op": "aten::add",
+      "calls_per_token": 68.0,
+      "device_ms_per_token": 0.193,
+      "host_ms_per_token": 1.083
+     },
+     {
+      "op": "aten::einsum",
+      "calls_per_token": 35.0,
+      "device_ms_per_token": 0.0,
+      "host_ms_per_token": 1.017
+     },
+     {
+      "op": "aten::pow",
+      "calls_per_token": 49.0,
+      "device_ms_per_token": 0.129,
+      "host_ms_per_token": 0.967
+     },
+     {
+      "op": "aten::copy_",
+      "calls_per_token": 79.0,
+      "device_ms_per_token": 0.638,
+      "host_ms_per_token": 0.84
+     },
+     {
+      "op": "aten::view",
+      "calls_per_token": 297.0,
+      "device_ms_per_token": 0.0,
+      "host_ms_per_token": 0.738
+     }
+    ],
+    "device_busy_share_of_cell_wall": 0.302,
+    "bound": "host-bound (the device is idle more than half of the time)"
+   }
+  }
+ }
+}

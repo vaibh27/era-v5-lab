@@ -47,6 +47,7 @@ def _write(d, docs, dedup, first_row, part, rows):
     toks = np.array([t for doc in docs for t in doc], dtype="<u4")
     header = np.zeros(cs.HEADER_BYTES // 4, dtype="<i4")
     header[:3] = [cs.MAGIC, cs.VERSION, len(toks)]
+    header[3:11] = np.frombuffer(bytes.fromhex(cs.P1536_SHA256), dtype="<i4")  # R5: the manifest's tokenizer_sha256
     (d / f"{SID}.bin").write_bytes(header.tobytes() + toks.tobytes())
     idx = np.concatenate([[0], np.cumsum([len(x) for x in docs])]).astype(np.int64)
     np.save(d / f"{SID}.idx.npy", idx)
@@ -183,6 +184,42 @@ def test_changed_bin_fails_its_hash(tmp_path):
     raw[cs.HEADER_BYTES] ^= 1  # one bit of the first token
     b.write_bytes(bytes(raw))
     assert f"payload_sha256 ({SID}.bin)" in by_status(cs.run_checks(tmp_path, SID), cs.FAIL)
+
+
+def set_header_slots(tmp_path, values, start=3):
+    """Overwrite header slots start.. of the shard's .bin and give the manifest the new payload sha256, so only the header
+    checks can catch it."""
+    b = tmp_path / f"{SID}.bin"
+    raw = bytearray(b.read_bytes())
+    raw[4 * start:4 * start + len(values)] = values
+    b.write_bytes(bytes(raw))
+    man = json.loads((tmp_path / f"{SID}.json").read_text())
+    man["payload_sha256"] = _sha(b)
+    (tmp_path / f"{SID}.json").write_text(json.dumps(man))
+
+
+def test_the_header_holds_the_manifests_tokenizer_sha256(tmp_path):
+    """R5: header slots 3-10 are the manifest's tokenizer_sha256 and 11-255 are zero."""
+    write_shard(tmp_path)
+    passed = by_status(cs.run_checks(tmp_path, SID), cs.PASS)
+    assert ".bin header slots 3-10 = tokenizer_sha256" in passed and ".bin header slots 11-255 are zeros" in passed
+    set_header_slots(tmp_path, bytes.fromhex(cs.C3_SHA256))  # another tokenizer's sha256 in the header
+    assert by_status(cs.run_checks(tmp_path, SID), cs.FAIL) == [".bin header slots 3-10 = tokenizer_sha256"]
+    set_header_slots(tmp_path, bytes.fromhex(cs.P1536_SHA256))
+    set_header_slots(tmp_path, b"\x01", start=11)
+    assert by_status(cs.run_checks(tmp_path, SID), cs.FAIL) == [".bin header slots 11-255 are zeros"]
+
+
+def test_a_shard_from_before_r5_fails_unless_allowed(tmp_path):
+    """Zeros in slots 3-10 (the header G6's write_shard() writes, as before R5): FAIL, or NOT CHECKED with allow_no_header_sha."""
+    write_shard(tmp_path)
+    set_header_slots(tmp_path, bytes(32))
+    rows = cs.run_checks(tmp_path, SID)
+    assert by_status(rows, cs.FAIL) == [".bin header slots 3-10 = tokenizer_sha256"]
+    assert [r["observed"] for r in rows if r["status"] == cs.FAIL] == ["zeros (a shard written before R5)"]
+    rows = cs.run_checks(tmp_path, SID, special_ids=LOW_SPECIALS, expect_dataset_version="test", allow_no_header_sha=True)
+    assert by_status(rows, cs.FAIL) == [] and by_status(rows, cs.NOT_CHECKED) == [".bin header slots 3-10 = tokenizer_sha256"]
+    assert cs.main([str(tmp_path), SID]) == 1 and cs.main([str(tmp_path), SID, "--allow-no-header-sha"]) == 0
 
 
 def test_wrong_token_count_fails(tmp_path):

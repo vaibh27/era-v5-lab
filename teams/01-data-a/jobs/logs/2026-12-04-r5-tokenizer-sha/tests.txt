@@ -1,0 +1,16 @@
+# R5 (main 28f73b5d plus this change)
+$ python3 -B -m pytest -q -p no:cacheprovider teams/01-data-a/shards/tests teams/01-data-a/pipeline/tests teams/01-data-a/tests/audit/test_check_shard.py
+start 2026-12-04 09:34:37 IST
+1261 passed, 4 skipped, 232 warnings in 1290.57s (0:21:30)
+real 1291.51
+user 1119.68
+sys 268.79
+end 2026-12-04 09:56:08 IST
+
+# main 28f73b5d, the same command in a clean checkout (it ran alongside another test run, so its time is not comparable)
+start 2026-12-04 08:26:39 IST
+1251 passed, 4 skipped, 230 warnings in 1277.34s (0:21:17)
+real 1278.32
+user 1130.72
+sys 249.88
+end 2026-12-04 08:47:58 IST

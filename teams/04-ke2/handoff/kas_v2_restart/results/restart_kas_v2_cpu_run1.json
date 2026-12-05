@@ -14,8 +14,8 @@
    "redone_steps": 5,
    "bit_equal_steps": 60,
    "compared_steps": 60,
-   "run_a_s": 59.1,
-   "run_b_s": 63.3,
+   "run_a_s": 54.4,
+   "run_b_s": 63.6,
    "torch": "2.14.1"
   }
  },
@@ -33,11 +33,13 @@
   "restored": {
    "a": {
     "step": 60,
-    "from_path": "main/step_00000060-e1"
+    "from_path": "main/step_00000060-e1",
+    "code_sha256": "faab6ec444d9f6bce9e3c7d7b0f590f7065b30da07f324e94ff1abc393908991"
    },
    "b": {
     "step": 60,
-    "from_path": "main/step_00000060-e2"
+    "from_path": "main/step_00000060-e2",
+    "code_sha256": "faab6ec444d9f6bce9e3c7d7b0f590f7065b30da07f324e94ff1abc393908991"
    }
   },
   "scalars_equal": true,
@@ -200,25 +202,28 @@
   ]
  },
  "provenance": {
-  "trainer commit": "b0e84f3cb9aa5be654ee5d6354a7b42573987648",
+  "trainer commit": "be79fb34c6c44df226dcd38886c33c68414fc5a1",
   "python": "3.11.4",
   "torch": "2.14.1 (CPU only)",
   "numpy": "2.2.6",
   "OS": "macOS-14.4-arm64-arm-64bit",
   "optimizer": "muon (Muon on 2D, AdamW on 1D, by shape)",
-  "steps": "60, checkpoint every 10, SIGKILL once past step 35"
+  "steps": "60, checkpoint every 10, SIGKILL once past step 35",
+  "code_sha256 inputs": "ckpt.py, Team 7's CODE_PATHS, restart_test.py and the factory's code_paths: teams/04-ke2/handoff/kas_v2_restart/kas_v2_model.py, teams/05-architecture/configs/arms/kas_v2_smoke.yaml, teams/05-architecture/configs/arms/t1.yaml, teams/05-architecture/configs/runtime.yaml, teams/05-architecture/harness/train_week2.py, teams/05-architecture/harness/week2/__init__.py, teams/05-architecture/harness/week2/arch_arms.py, teams/05-architecture/harness/week2/artifacts.py, teams/05-architecture/harness/week2/config.py, teams/05-architecture/harness/week2/data.py, teams/05-architecture/harness/week2/evaluation.py, teams/05-architecture/harness/week2/growth_arm_import.py, teams/05-architecture/harness/week2/growth_arms.py, teams/05-architecture/harness/week2/growth_checkpoint.py, teams/05-architecture/harness/week2/growth_dense_channels.py, teams/05-architecture/harness/week2/growth_dense_shared.py, teams/05-architecture/harness/week2/growth_depth.py, teams/05-architecture/harness/week2/growth_diagnostics.py, teams/05-architecture/harness/week2/growth_experts.py, teams/05-architecture/harness/week2/growth_family_routing.py, teams/05-architecture/harness/week2/growth_mixture_budget.py, teams/05-architecture/harness/week2/growth_native.py, teams/05-architecture/harness/week2/growth_optimizer.py, teams/05-architecture/harness/week2/growth_reference.py, teams/05-architecture/harness/week2/growth_runtime.py, teams/05-architecture/harness/week2/growth_selection.py, teams/05-architecture/harness/week2/growth_shared.py, teams/05-architecture/harness/week2/growth_sparse.py, teams/05-architecture/harness/week2/growth_study.py, teams/05-architecture/harness/week2/kas_terms.py, teams/05-architecture/harness/week2/kas_v2.py, teams/05-architecture/harness/week2/mixture_source.py, teams/05-architecture/harness/week2/model.py, teams/05-architecture/harness/week2/optim.py, teams/05-architecture/harness/week2/precommit.py, teams/05-architecture/harness/week2/raw_vocab.py, teams/05-architecture/harness/week2/scoring.py, teams/05-architecture/harness/week2/shard_windows.py, teams/05-architecture/harness/week2/team7_checkpoints.py, teams/05-architecture/harness/week2/test_muon_zero_grad.py, teams/05-architecture/harness/week2/tst.py, teams/05-architecture/harness/week2/unigram.py, teams/05-architecture/harness/week2/watchdog.py"
  },
  "files": {
   "sha256 teams/05-architecture/configs/arms/kas_v2_smoke.yaml": "2c7af19359f58f44e228ca5730143edfc737816780c9f7d8dd02348919465eaf",
+  "sha256 teams/05-architecture/configs/arms/t1.yaml": "46f2f8bfcefa54138e6c0728504ec3e4ae285d978a2f6a8cfe1ccaacc2815dd7",
+  "sha256 teams/05-architecture/configs/runtime.yaml": "cee02ccadbad0ac39866ce227f06ba5194249ed56144249fc368dfa173481244",
   "sha256 teams/05-architecture/jobs/evidence/2026-11-15-rotation-attn4-seed1239/inputs/tokenizer_v0.json": "2de039f20d17afd17615095c406c43087359673b767ed0fe2c480b995f2af8e5",
   "sha256 teams/05-architecture/jobs/evidence/2026-11-15-rotation-attn4-seed1239/inputs/raw_table_P32.npz": "5e99508660799f43508a0df0060590e96fa253dd1bb69e2575d8e0f302fdd77f",
-  "sha256 teams/04-ke2/handoff/kas_v2_restart/kas_v2_model.py": "f157a2f97b9d5a5f3ac1c95af7d9dbf28129412008dfe18ebcbff67c605a0117",
-  "sha256 teams/04-ke2/handoff/kas_v2_restart/restart_kas_v2.py": "3b1ffcdeb7a169e4faa3d7a40e72d826bbd3b28959ae846861c31cf9a358a1b1",
-  "sha256 teams/07-infrastructure/jobs/restart_test/restart_test.py": "727c19cef62945ec5040e89b29738000ba07319f58bef7cdc5dea0a657c121f9",
-  "sha256 teams/05-architecture/harness/train_week2.py": "6dba1197217ae95e77e0d86357d2f1e98b7866a915b33388961eaee89d32b4e3",
-  "sha256 teams/05-architecture/harness/week2/kas_v2.py": "8b953c1e0f7222de5350bbc7086a68482c05769f6826b1bd3a2a505897f24e29",
-  "sha256 teams/05-architecture/harness/week2/optim.py": "b75425ce31372cddc448aee391186b5fc34154de93e4849dfc2642330403ffcb",
-  "sha256 teams/07-infrastructure/ckpt/ckpt.py": "52af72f68c12cd2124b54f7b6d2a0de85ff2bff297d861bea076788b7b44e02b"
+  "sha256 teams/04-ke2/handoff/kas_v2_restart/kas_v2_model.py": "087546a46838288501ba61bcd7ee632dda28bbfeeaf6b898e0c1a955bfd1d17f",
+  "sha256 teams/04-ke2/handoff/kas_v2_restart/restart_kas_v2.py": "c53f865a118fad1a44f393c3a75d418d5545e5284b5c606dbff37f13a0979257",
+  "sha256 teams/07-infrastructure/jobs/restart_test/restart_test.py": "e3790282cb8c6a3e3bc5605f4dd1d9684785834a09e87d44a363e234af91efae",
+  "sha256 teams/05-architecture/harness/train_week2.py": "2aa4912abd17573cd5f6df47467d9f454d2a0a0db38aaf73c7c4de6ca14c1da9",
+  "sha256 teams/05-architecture/harness/week2/kas_v2.py": "46d0819e6190fbeec08089c77de4579c935518a1edc91c972b378d31f766b52b",
+  "sha256 teams/05-architecture/harness/week2/optim.py": "31ba2bea3679f1515b6506f7b8b7f136f7da3ffc5b44809d0ce0fe4e3574c8a0",
+  "sha256 teams/07-infrastructure/ckpt/ckpt.py": "3d166320a99647f961e557297f2c06ea87cd44197b8d0fb7c03e531724d4c979"
  },
  "command": "python teams/07-infrastructure/jobs/restart_test/restart_test.py --model-factory kas_v2_model:factory --optim muon --steps 60 --save-every 10 --kill-at 35 --keep-shards --out <out>/run1  (PYTHONPATH=teams/04-ke2/handoff/kas_v2_restart), then the state check of this script: python teams/04-ke2/handoff/kas_v2_restart/restart_kas_v2.py --labels run1"
 }

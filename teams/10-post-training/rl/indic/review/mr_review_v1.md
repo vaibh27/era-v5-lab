@@ -11,7 +11,7 @@ Total templates: **37** | Total review items: **185** (generated with `--seed 12
 >
 > Changed as the first reader wrote: spelling in `mr_f2_words_to_digits` (items 3 to 5) and `mr_f2_crore_words_to_digits` (items 2 and 5); locative phrasing in `mr_f2_shambhar_and_half` (all 5 items); verb endings in `mr_f5_passage_who` (items 2, 4, 5) and `mr_f5_passage_neg_order` (items 1 to 5), plus joining `ने` to the names and `खेळ खेळले` in `mr_f5_passage_neg_order`; `पेक्षा` joined to the name in `mr_logic_ranking_4` (all 5 items).
 >
-> Not among the 5 items, for the readers to confirm: `mr_gram_vachan_plural` now keys `मुलगा` as `मुलगे` (before: `मुले`), and `mr_f3_month_marathi` also accepts `आश्विन`. Two questions for the Marathi readers: (1) is `मुलगे` right as the plural of `मुलगा`? `मुले` is listed as a wrong answer for it until a reader rules. (2) The reader's spelling changes made `त्रेसष्ट` (63), `पासष्ट` (65) and `अडुसष्ट` (68) end in `-सष्ट`, while `एकसष्ठ` (61), `बासष्ठ` (62), `चौसष्ठ` (64), `सहासष्ठ` (66) and `सदुसष्ठ` (67) still end in `-सष्ठ`, and `सत्याहत्तर` (77) and `सत्याऐंशी` (87) are as before. Please rule on the whole 61 to 68 range and on 77 and 87 in the same read.
+> Not among the 5 items, for the readers to confirm: `mr_gram_vachan_plural` now keys `मुलगा` as `मुलगे` (before: `मुले`), and `mr_f3_month_marathi` also accepts `आश्विन`. The second read (2 Dec, 174 OK, 11 FIX, on #226) answered both questions, and its fixes are applied: `मुलगे` is the plural of `मुलगा`, so `मुले` is no longer a wrong answer for it (the planted wrong answer is now `मुलगाँ`); 61 to 68 all end in `-सष्ट`, and 77, 87 and 97 use `सत्त्या-`. Also applied: `(अधिक मास वगळून)` in `mr_f3_month_marathi`, and no `शेकडा` in `mr_math_profit_loss`. Per TSAI's ruling (a native Marathi reader from any team can sign off for Team 2), `patilvijay23` (`vijay`, native Marathi reader) signed off on this version; 27 ready for train; the 10 benchmark slots stay eval (the actual eligibility change and `effort_manifest_v3_proposed.json` rebuild go in one later PR).
 
 Please verify per template: (1) natural Marathi wording, (2) correct `accepted` answer(s), (3) genuinely wrong `wrong` answers. Reply with `OK <template_id>` for each approved template.
 
@@ -32,7 +32,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** श्यामकडे 64 तिकिटे होती. त्याने 9 तिकिटे दिली. आता त्याच्याकडे किती तिकिटे शिल्लक आहेत? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[55]` | **Wrong:** `[73, 54]`
 
-
 ## `mr_f1_change` (integer, medium)
 
 1. **Prompt:** गोपालने प्रत्येक वस्तू 44 रुपये दराने 7 वस्तू खरेदी केल्या. त्याने 500 रुपयांची नोट दिली. त्याला किती रुपये परत मिळतील? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -49,7 +48,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** हरीने प्रत्येक वस्तू 38 रुपये दराने 2 वस्तू खरेदी केल्या. त्याने 500 रुपयांची नोट दिली. त्याला किती रुपये परत मिळतील? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[424]` | **Wrong:** `[76, 460]`
-
 
 ## `mr_f6_minutes` (integer, easy)
 
@@ -68,7 +66,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** रामने 5 तास 45 मिनिटांचा रेल्वे प्रवास केला. त्याचा प्रवास किती मिनिटांचा होता? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[345]` | **Wrong:** `[545, 50]`
 
-
 ## `mr_f3_weekday` (text, easy)
 
 1. **Prompt:** आज मंगळवार आहे. आजपासून 3 दिवसांनंतर कोणता वार असेल? / फक्त वाराचे नाव <answer>वाराचे नाव</answer> मध्ये लिहा.
@@ -86,13 +83,12 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** आज रविवार आहे. आजपासून 8 दिवसांनंतर कोणता वार असेल? / फक्त वाराचे नाव <answer>वाराचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['सोमवार']` | **Wrong:** `['मंगळवार', 'रविवार']`
 
-
 ## `mr_f2_words_to_digits` (integer, medium)
 
 1. **Prompt:** चाळीस लाख ऐंशी हजार एकशे त्र्याण्णव हे अंकांत लिहा. / तुमचे उत्तर फक्त अंकांत द्या आणि ते या स्वरूपात लिहा: <answer>संख्या</answer>
    - **Accepted:** `[4080193]` | **Wrong:** `[480193, 4080093]`
 
-2. **Prompt:** त्रेचाळीस लाख एकोणपन्नास हजार नऊशे सत्याहत्तर हे अंकांत लिहा. / तुमचे उत्तर फक्त अंकांत द्या आणि ते या स्वरूपात लिहा: <answer>संख्या</answer>
+2. **Prompt:** त्रेचाळीस लाख एकोणपन्नास हजार नऊशे सत्त्याहत्तर हे अंकांत लिहा. / तुमचे उत्तर फक्त अंकांत द्या आणि ते या स्वरूपात लिहा: <answer>संख्या</answer>
    - **Accepted:** `[4349977]` | **Wrong:** `[479977, 4349877]`
 
 3. **Prompt:** पासष्ट लाख अठ्ठावन्न हजार पाचशे सत्तर हे अंकांत लिहा. / तुमचे उत्तर फक्त अंकांत द्या आणि ते या स्वरूपात लिहा: <answer>संख्या</answer>
@@ -103,7 +99,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** सत्त्याण्णव लाख त्र्याण्णव हजार सातशे त्रेसष्ट हे अंकांत लिहा. / तुमचे उत्तर फक्त अंकांत द्या आणि ते या स्वरूपात लिहा: <answer>संख्या</answer>
    - **Accepted:** `[9793763]` | **Wrong:** `[1063763, 9793663]`
-
 
 ## `mr_f4_compare_choice` (choice, easy)
 
@@ -122,7 +117,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** यापैकी कोणती संख्या मोठी आहे? / अ) ५९७ / ब) ५८३ / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या आणि ते या स्वरूपात लिहा: <answer>अक्षर</answer>
    - **Accepted:** `['अ']` | **Wrong:** `['ब']`
 
-
 ## `mr_f1_divide` (integer, easy)
 
 1. **Prompt:** गीताकडे 30 आंबे आहेत. तिने ते 3 टोपल्यांमध्ये समान वाटले. प्रत्येक टोपलीत किती आंबे असतील? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -139,7 +133,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** राधाकडे 46 आंबे आहेत. तिने ते 2 टोपल्यांमध्ये समान वाटले. प्रत्येक टोपलीत किती आंबे असतील? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[23]` | **Wrong:** `[46, 25, 44]`
-
 
 ## `mr_f1_two_item_bill` (integer, medium)
 
@@ -158,7 +151,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** मीराने 94 रुपये प्रति किलो दराने 5 किलो सफरचंद आणि 47 रुपये प्रति किलो दराने 3 किलो केळी खरेदी केली. तिने एकूण किती रुपये खर्च केले? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[611]` | **Wrong:** `[149, 1128]`
 
-
 ## `mr_f1_age_diff` (integer, medium)
 
 1. **Prompt:** समीरचे वय 18 वर्षे आहे. अजय समीरपेक्षा 9 वर्षांनी मोठा आहे. 5 वर्षांनंतर अजयचे वय किती वर्षे असेल? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -175,7 +167,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** समीरचे वय 10 वर्षे आहे. सुरेश समीरपेक्षा 8 वर्षांनी मोठा आहे. 5 वर्षांनंतर सुरेशचे वय किती वर्षे असेल? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[23]` | **Wrong:** `[18, 15, 7]`
-
 
 ## `mr_f2_crore_words_to_digits` (integer, hard)
 
@@ -194,7 +185,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** एक कोटी सत्त्याण्णव लाख पन्नास हजार तीनशे एक्याऐंशी हे अंकांत लिहा. / तुमचे उत्तर फक्त अंकांत द्या आणि ते या स्वरूपात लिहा: <answer>संख्या</answer>
    - **Accepted:** `[19750381]` | **Wrong:** `[10750381, 19749381]`
 
-
 ## `mr_f2_shambhar_and_half` (integer, medium)
 
 1. **Prompt:** अडीच लाखांत 36 मिळवल्यास किती होतात? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -211,7 +201,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** अडीचशेमध्ये 78 मिळवल्यास किती होतात? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[328]` | **Wrong:** `[228, 172]`
-
 
 ## `mr_f3_weekday_ago` (text, easy)
 
@@ -230,7 +219,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** आज शनिवार आहे. आजपासून 18 दिवसांपूर्वी कोणता वार होता? / फक्त वाराचे नाव <answer>वाराचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['मंगळवार']` | **Wrong:** `['बुधवार', 'सोमवार']`
 
-
 ## `mr_f3_month_gregorian` (text, easy)
 
 1. **Prompt:** सध्या फेब्रुवारी महिना सुरू आहे. यापुढील 7 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
@@ -248,24 +236,22 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** सध्या जुलै महिना सुरू आहे. यापुढील 17 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['डिसेंबर']` | **Wrong:** `['जानेवारी', 'नोव्हेंबर']`
 
-
 ## `mr_f3_month_marathi` (text, medium)
 
-1. **Prompt:** मराठी पंचांगानुसार सध्या भाद्रपद महिना सुरू आहे. यापुढील 20 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
+1. **Prompt:** मराठी पंचांगानुसार (अधिक मास वगळून) सध्या भाद्रपद महिना सुरू आहे. यापुढील 20 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['वैशाख']` | **Wrong:** `['ज्येष्ठ', 'चैत्र']`
 
-2. **Prompt:** मराठी पंचांगानुसार सध्या माघ महिना सुरू आहे. यापुढील 22 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
+2. **Prompt:** मराठी पंचांगानुसार (अधिक मास वगळून) सध्या माघ महिना सुरू आहे. यापुढील 22 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['मार्गशीर्ष']` | **Wrong:** `['पौष', 'कार्तिक']`
 
-3. **Prompt:** मराठी पंचांगानुसार सध्या आषाढ महिना सुरू आहे. यापुढील 16 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
+3. **Prompt:** मराठी पंचांगानुसार (अधिक मास वगळून) सध्या आषाढ महिना सुरू आहे. यापुढील 16 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['कार्तिक']` | **Wrong:** `['मार्गशीर्ष', 'अश्विन']`
 
-4. **Prompt:** मराठी पंचांगानुसार सध्या भाद्रपद महिना सुरू आहे. यापुढील 7 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
+4. **Prompt:** मराठी पंचांगानुसार (अधिक मास वगळून) सध्या भाद्रपद महिना सुरू आहे. यापुढील 7 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['चैत्र']` | **Wrong:** `['वैशाख', 'फाल्गुन']`
 
-5. **Prompt:** मराठी पंचांगानुसार सध्या आषाढ महिना सुरू आहे. यापुढील 14 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
+5. **Prompt:** मराठी पंचांगानुसार (अधिक मास वगळून) सध्या आषाढ महिना सुरू आहे. यापुढील 14 महिन्यांनंतर कोणता महिना येईल? / फक्त महिन्याचे नाव <answer>महिन्याचे नाव</answer> मध्ये लिहा.
    - **Accepted:** `['भाद्रपद']` | **Wrong:** `['अश्विन', 'श्रावण']`
-
 
 ## `mr_f3_direction_turn` (text, medium)
 
@@ -284,7 +270,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** मीरा दक्षिण दिशेकडे तोंड करून उभी आहे. ती उजवीकडे 6 वेळा ९० अंश वळली. आता तिचे तोंड कोणत्या दिशेकडे असेल? / फक्त दिशेचे नाव <answer>दिशा</answer> मध्ये लिहा.
    - **Accepted:** `['उत्तर']` | **Wrong:** `['दक्षिण', 'पूर्व']`
 
-
 ## `mr_f4_largest_4choice` (choice, medium)
 
 1. **Prompt:** यापैकी कोणती संख्या सर्वात मोठी आहे? / अ) ४५८ / ब) ४१२ / क) ४७५ / ड) ४२५ / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या आणि ते या स्वरूपात लिहा: <answer>अक्षर</answer>
@@ -301,7 +286,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** यापैकी कोणती संख्या सर्वात मोठी आहे? / अ) ८५० / ब) ८५४ / क) ८१५ / ड) ८११ / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या आणि ते या स्वरूपात लिहा: <answer>अक्षर</answer>
    - **Accepted:** `['ब']` | **Wrong:** `['अ']`
-
 
 ## `mr_f4_deva_add` (integer, easy)
 
@@ -320,7 +304,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** खालील बेरीज करा: ५७९ + ५२२ / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[1101]` | **Wrong:** `[57, 1111, 1091]`
 
-
 ## `mr_f5_passage_who` (text, easy)
 
 1. **Prompt:** राधा सकाळी बाजारात गेली आणि तिने तांदूळ आणले. श्याम दुपारी ग्रंथालयात गेला आणि त्याने पुस्तक वाचले. कविता संध्याकाळी मैदानावर खेळायला गेली. / या उताऱ्यानुसार, पुस्तक कोणी वाचले? / फक्त नाव <answer>नाव</answer> मध्ये लिहा.
@@ -337,7 +320,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** मीरा सकाळी बाजारात गेली आणि तिने गूळ आणला. श्याम दुपारी ग्रंथालयात गेला आणि त्याने मासिक वाचले. अनिता संध्याकाळी मैदानावर खेळायला गेली. / या उताऱ्यानुसार, मासिक कोणी वाचले? / फक्त नाव <answer>नाव</answer> मध्ये लिहा.
    - **Accepted:** `['श्याम', 'श्यामने']` | **Wrong:** `['मीरा', 'अनिता']`
-
 
 ## `mr_f5_passage_place` (text, easy)
 
@@ -356,7 +338,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** रविवारी राम पुण्याला गेला. सीता साताऱ्याला गेली आणि विजय सोलापूरला गेला. / सीता कुठे गेली? / फक्त ठिकाणाचे नाव <answer>ठिकाण</answer> मध्ये लिहा.
    - **Accepted:** `['साताऱ्याला', 'सातारा']` | **Wrong:** `['पुण्याला', 'सोलापूरला']`
 
-
 ## `mr_f6_rupees_paise` (integer, easy)
 
 1. **Prompt:** राधाकडे 4 रुपये आणि 49 पैसे आहेत. तिच्याकडे एकूण किती पैसे आहेत? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -373,7 +354,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** सीताकडे 15 रुपये आणि 68 पैसे आहेत. तिच्याकडे एकूण किती पैसे आहेत? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[1568]` | **Wrong:** `[218, 83]`
-
 
 ## `mr_f6_metres_cm` (integer, easy)
 
@@ -392,7 +372,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** एका कापडाची लांबी 1 मीटर आणि 43 सेंटीमीटर आहे. त्या कापडाची एकूण लांबी किती सेंटीमीटर आहे? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[143]` | **Wrong:** `[53, 44]`
 
-
 ## `mr_f6_kg_grams` (integer, easy)
 
 1. **Prompt:** एका पिशवीत 4 किलोग्रॅम आणि 401 ग्रॅम साखर आहे. पिशवीत एकूण किती ग्रॅम साखर आहे? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -409,7 +388,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** एका पिशवीत 2 किलोग्रॅम आणि 281 ग्रॅम साखर आहे. पिशवीत एकूण किती ग्रॅम साखर आहे? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[2281]` | **Wrong:** `[481, 283]`
-
 
 ## `mr_gram_linga_3way` (choice, medium)
 
@@ -428,7 +406,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** 'शाळा' या शब्दाचे लिंग ओळखा: / अ) पुल्लिंग / ब) स्त्रीलिंग / क) नपुंसकलिंग / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
    - **Accepted:** `['ब']` | **Wrong:** `['अ']`
 
-
 ## `mr_gram_vachan_plural` (text, medium)
 
 1. **Prompt:** 'पुस्तक' या शब्दाचे योग्य अनेकवचन लिहा. / फक्त शब्द <answer>शब्द</answer> मध्ये लिहा.
@@ -445,7 +422,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** 'माणूस' या शब्दाचे योग्य अनेकवचन लिहा. / फक्त शब्द <answer>शब्द</answer> मध्ये लिहा.
    - **Accepted:** `['माणसे']` | **Wrong:** `['माणूसों']`
-
 
 ## `mr_gram_kaal_tense` (choice, medium)
 
@@ -464,7 +440,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** खालील वाक्याचा काळ ओळखा: / "उद्या अमित भाषण वाचेल." / अ) वर्तमानकाळ / ब) भूतकाळ / क) भविष्यकाळ / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
    - **Accepted:** `['क']` | **Wrong:** `['अ']`
 
-
 ## `mr_gram_prayog` (choice, hard)
 
 1. **Prompt:** खालील वाक्यातील प्रयोग ओळखा: / "श्यामने मित्राला पाहिले." / अ) कर्तरी प्रयोग / ब) कर्मणी प्रयोग / क) भावे प्रयोग / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
@@ -481,7 +456,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** खालील वाक्यातील प्रयोग ओळखा: / "किरण मोदक खातो." / अ) कर्तरी प्रयोग / ब) कर्मणी प्रयोग / क) भावे प्रयोग / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
    - **Accepted:** `['अ']` | **Wrong:** `['ब']`
-
 
 ## `mr_gram_agreement_fill` (choice, hard)
 
@@ -500,7 +474,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** रिकाम्या जागी योग्य क्रियापद निवडा: / "तो मुलगा रात्री घरी ____." / अ) गेला / ब) गेली / क) गेले / ड) गेल्या / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
    - **Accepted:** `['अ']` | **Wrong:** `['ब']`
 
-
 ## `mr_logic_kinship` (text, hard)
 
 1. **Prompt:** लता ही सागरच्या वडिलांची बहीण आहे. तर लता ही सागरची कोण? / फक्त नाते <answer>नाते</answer> मध्ये लिहा.
@@ -517,7 +490,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** सुनीता ही तेजसच्या आईची बहीण आहे. तर सुनीता ही तेजसची कोण? / फक्त नाते <answer>नाते</answer> मध्ये लिहा.
    - **Accepted:** `['मावशी']` | **Wrong:** `['आत्या']`
-
 
 ## `mr_logic_ranking_4` (text, hard)
 
@@ -536,7 +508,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** निखिल हा सुमितपेक्षा उंच आहे. अमित हा निखिलपेक्षा उंच आहे, पण विक्रमपेक्षा ठेंगणा आहे. तर या चौघांमध्ये सर्वात उंच कोण आहे? / फक्त नाव <answer>नाव</answer> मध्ये लिहा.
    - **Accepted:** `['विक्रम']` | **Wrong:** `['निखिल', 'अमित', 'सुमित']`
 
-
 ## `mr_logic_direction_2step` (text, medium)
 
 1. **Prompt:** रोहन पश्चिम दिशेकडे तोंड करून उभा आहे. तो उजवीकडे ९० अंश वळतो आणि नंतर पुन्हा डावीकडे ९० अंश वळतो. आता त्याचे तोंड कोणत्या दिशेकडे असेल? / फक्त दिशेचे नाव <answer>दिशा</answer> मध्ये लिहा.
@@ -553,7 +524,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** राम पश्चिम दिशेकडे तोंड करून उभा आहे. तो उजवीकडे ९० अंश वळतो आणि नंतर पुन्हा उजवीकडे ९० अंश वळतो. आता त्याचे तोंड कोणत्या दिशेकडे असेल? / फक्त दिशेचे नाव <answer>दिशा</answer> मध्ये लिहा.
    - **Accepted:** `['पूर्व']` | **Wrong:** `['दक्षिण']`
-
 
 ## `mr_math_percentage` (integer, medium)
 
@@ -572,24 +542,22 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** 880 चे 10 टक्के म्हणजे किती? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[88]` | **Wrong:** `[98, 890]`
 
-
 ## `mr_math_profit_loss` (integer, medium)
 
-1. **Prompt:** मीराने एक वस्तू 400 रुपयांना खरेदी केली आणि 520 रुपयांना विकली. तर तिला शेकडा किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
+1. **Prompt:** मीराने एक वस्तू 400 रुपयांना खरेदी केली आणि 520 रुपयांना विकली. तर तिला किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[30]` | **Wrong:** `[120, 40]`
 
-2. **Prompt:** राधाने एक वस्तू 400 रुपयांना खरेदी केली आणि 460 रुपयांना विकली. तर तिला शेकडा किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
+2. **Prompt:** राधाने एक वस्तू 400 रुपयांना खरेदी केली आणि 460 रुपयांना विकली. तर तिला किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[15]` | **Wrong:** `[60, 25]`
 
-3. **Prompt:** सीताने एक वस्तू 600 रुपयांना खरेदी केली आणि 840 रुपयांना विकली. तर तिला शेकडा किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
+3. **Prompt:** सीताने एक वस्तू 600 रुपयांना खरेदी केली आणि 840 रुपयांना विकली. तर तिला किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[40]` | **Wrong:** `[240, 50]`
 
-4. **Prompt:** राधाने एक वस्तू 700 रुपयांना खरेदी केली आणि 910 रुपयांना विकली. तर तिला शेकडा किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
+4. **Prompt:** राधाने एक वस्तू 700 रुपयांना खरेदी केली आणि 910 रुपयांना विकली. तर तिला किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[30]` | **Wrong:** `[210, 40]`
 
-5. **Prompt:** राधाने एक वस्तू 900 रुपयांना खरेदी केली आणि 1080 रुपयांना विकली. तर तिला शेकडा किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
+5. **Prompt:** राधाने एक वस्तू 900 रुपयांना खरेदी केली आणि 1080 रुपयांना विकली. तर तिला किती टक्के नफा झाला? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[20]` | **Wrong:** `[180, 30]`
-
 
 ## `mr_math_simple_interest` (integer, hard)
 
@@ -608,7 +576,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** 800 रुपये मुद्दलावर वार्षिक 9 टक्के दराने 3 वर्षांत किती रुपये सरळव्याज मिळेल? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[216]` | **Wrong:** `[1016, 72]`
 
-
 ## `mr_math_speed_dist` (integer, medium)
 
 1. **Prompt:** एक गाडी ताशी 80 किलोमीटर वेगाने धावते. ती 3 तासांत किती किलोमीटर अंतर कापेल? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
@@ -625,7 +592,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** एक गाडी ताशी 41 किलोमीटर वेगाने धावते. ती 5 तासांत किती किलोमीटर अंतर कापेल? / अंतिम उत्तर <answer>संख्या</answer> मध्ये लिहा.
    - **Accepted:** `[205]` | **Wrong:** `[46, 246]`
-
 
 ## `mr_lang_idioms_mhani` (choice, hard)
 
@@ -644,7 +610,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** 'अंथरूण पाहून पाय पसरावे' या मराठी म्हणीचा योग्य अर्थ कोणता? / अ) वस्तू जवळ असूनही सर्वत्र शोधत राहणे / ब) कोणत्याही गोष्टीचा अतिरेक नुकसानकारक असतो / क) कीर्ती मोठी पण प्रत्यक्ष गुण कमी असणे / ड) आपल्या ऐपतीप्रमाणेच खर्च करावा / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
    - **Accepted:** `['ड']` | **Wrong:** `['अ']`
 
-
 ## `mr_lang_antonym_synonym` (choice, medium)
 
 1. **Prompt:** 'प्राचीन' या शब्दाचा योग्य विरुद्धार्थी शब्द कोणता? / अ) अज्ञानी / ब) अर्वाचीन / क) दुर्मिळ / ड) निराशा / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
@@ -662,7 +627,6 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 5. **Prompt:** 'कृतज्ञ' या शब्दाचा योग्य विरुद्धार्थी शब्द कोणता? / अ) निस्तेज / ब) कृतघ्न / क) पारतंत्र्य / ड) दुर्गम / तुमचे उत्तर फक्त योग्य पर्यायाच्या अक्षरात द्या: <answer>अक्षर</answer>
    - **Accepted:** `['ब']` | **Wrong:** `['अ']`
 
-
 ## `mr_f5_passage_neg_order` (text, hard)
 
 1. **Prompt:** सीता, मीरा आणि सुनीता या तिघींनी शाळेच्या स्पर्धेत भाग घेतला. सीताने गायन पूर्ण केले, पण नृत्य केले नाही. मीराने आधी नृत्य केले आणि नंतर गायन केले. सुनीताने फक्त रांगोळी केली. / यापैकी कोणी गायन पूर्ण केले, पण नृत्य केले नाही? / फक्त नाव <answer>नाव</answer> मध्ये लिहा.
@@ -679,4 +643,3 @@ Please verify per template: (1) natural Marathi wording, (2) correct `accepted` 
 
 5. **Prompt:** सीता, मीरा आणि सुनीता या तिघींनी शाळेच्या स्पर्धेत भाग घेतला. सीताने चित्रकला पूर्ण केली, पण नृत्य केले नाही. मीराने आधी नृत्य केले आणि नंतर चित्रकला केली. सुनीताने फक्त नाटिका केली. / यापैकी कोणी चित्रकला पूर्ण केली, पण नृत्य केले नाही? / फक्त नाव <answer>नाव</answer> मध्ये लिहा.
    - **Accepted:** `['सीता', 'सीताने']` | **Wrong:** `['मीरा', 'सुनीता']`
-

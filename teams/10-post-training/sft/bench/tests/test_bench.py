@@ -588,7 +588,7 @@ def test_resolve_compute_dtype_matches_team9_watcher(monkeypatch):
 
 
 def test_emulated_bf16_gpu_scores_in_fp32_like_the_watcher(monkeypatch):
-    """T4/V100: torch says bf16 is supported only when emulation counts. Team 9 (lm_eval_lab.py) says no, so must we."""
+    """Older GPUs without native bf16: torch says bf16 is supported only when emulation counts. Team 9 (lm_eval_lab.py) says no, so must we."""
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda including_emulation=True: bool(including_emulation))
     assert evaluate.resolve_compute_dtype("cuda", "auto") == ("float32 (TF32 off)", False)

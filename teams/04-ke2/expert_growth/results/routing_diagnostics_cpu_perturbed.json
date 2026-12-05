@@ -1,0 +1,145 @@
+{
+ "config": {
+  "old": 96,
+  "new": 384,
+  "d_model": 16,
+  "hidden": 8,
+  "n_blocks": 2,
+  "vocab": 64,
+  "seq": 8,
+  "batch": 4,
+  "top_k": 2,
+  "prime_steps": 30,
+  "steps": 200,
+  "train_batches": 256,
+  "eval_batches": 2,
+  "seed": 1234,
+  "perturb_eps": 0.01,
+  "perturb_seed_offset": 3,
+  "review": null
+ },
+ "torch": "2.14.1",
+ "hardware_type": "cpu, 6 threads",
+ "source": {
+  "source": "pinned copy (v5_pin)",
+  "pin_commit": "a1591b6",
+  "files": {
+   "v5/optim/groups.py": {
+    "sha256": "daf2330f854c089c384c170f5bec588c5977610762e40f749ab57d512a75f2c2",
+    "matches_pin": true
+   },
+   "v5/optim/optim.py": {
+    "sha256": "391ec66c144522c33844900cd9ee97809b6739c53555407809fb0749e71c993b",
+    "matches_pin": true
+   },
+   "v5/optim/ns_fast.py": {
+    "sha256": "f6059bffce792197f43667d1e9c2f41cefac08aa27dab1df9147fc903125f904",
+    "matches_pin": true
+   }
+  },
+  "matches_pin": true
+ },
+ "perturbation": {
+  "eps": 0.01,
+  "seed": 1237,
+  "rule": "row[c] += eps * rms(row[parent[c]]) * N(0,1), children only; optimizer state untouched",
+  "rows_perturbed": 576,
+  "layers": {
+   "blocks.0.moe": {
+    "rows": 288,
+    "noise_rms": 0.0001313452812610194,
+    "parent_row_rms": 0.012453132309019566
+   },
+   "blocks.1.moe": {
+    "rows": 288,
+    "noise_rms": 0.0001300139701925218,
+    "parent_row_rms": 0.012164781801402569
+   }
+  },
+  "info": "applied right after grow() and before the snapshot, so 'moved' below counts the carried updates only"
+ },
+ "router_grad_max_first_batch": {
+  "info": "max |d loss / d router.gate.weight| on training batch 0, before any carried update",
+  "grown": {
+   "blocks.0.moe": 6.8438481548582786e-09,
+   "blocks.1.moe": 7.2462871258949235e-09
+  },
+  "parent": {
+   "blocks.0.moe": 0.11191146820783615,
+   "blocks.1.moe": 0.048878420144319534
+  }
+ },
+ "blocks": {
+  "blocks.0.moe": {
+   "groups": {
+    "zero_copies_moved": 67,
+    "two_copies_moved": 3,
+    "other": 26
+   },
+   "groups_with_three_or_four_copies_moved": 26,
+   "moved_slot_patterns": {
+    "none": 67,
+    "0 1": 2,
+    "0 1 2": 1,
+    "0 1 2 3": 24,
+    "0 2 3": 1,
+    "2 3": 1
+   },
+   "moved_pairs_bit_identical": 0,
+   "moved_pairs": 3,
+   "unmoved_copies_of_moved_groups_identical_to_snapshot": 8,
+   "unmoved_copies_of_moved_groups": 8,
+   "groups_never_routed_to": 67,
+   "moved_but_never_routed": 0,
+   "routed_but_never_moved": 0,
+   "router_rows_moved": 344,
+   "router_rows": 384,
+   "copies_of_a_parent_share_one_router_row": false
+  },
+  "blocks.1.moe": {
+   "groups": {
+    "zero_copies_moved": 66,
+    "two_copies_moved": 5,
+    "other": 25
+   },
+   "groups_with_three_or_four_copies_moved": 24,
+   "moved_slot_patterns": {
+    "none": 66,
+    "0 1": 1,
+    "0 1 2": 1,
+    "0 1 2 3": 22,
+    "0 1 3": 1,
+    "0 2": 2,
+    "1 3": 1,
+    "2": 1,
+    "2 3": 1
+   },
+   "moved_pairs_bit_identical": 0,
+   "moved_pairs": 5,
+   "unmoved_copies_of_moved_groups_identical_to_snapshot": 15,
+   "unmoved_copies_of_moved_groups": 15,
+   "groups_never_routed_to": 66,
+   "moved_but_never_routed": 0,
+   "routed_but_never_moved": 0,
+   "router_rows_moved": 344,
+   "router_rows": 384,
+   "copies_of_a_parent_share_one_router_row": false
+  }
+ },
+ "totals": {
+  "groups": 192,
+  "zero_copies_moved": 133,
+  "two_copies_moved": 8,
+  "other": 51,
+  "groups_with_three_or_four_copies_moved": 50,
+  "moved_pairs_bit_identical": 0,
+  "unmoved_copies_identical_to_snapshot": "23 of 23",
+  "groups_never_routed_to": 133,
+  "distinct_w_gate_matrices": 359,
+  "expected_if_symmetry_held": 192,
+  "max_distinct": 768,
+  "growth_factor": 4,
+  "carried_updates": 200,
+  "seconds": 4.972
+ }
+}

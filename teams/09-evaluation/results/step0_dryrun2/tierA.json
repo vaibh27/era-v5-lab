@@ -1,0 +1,236 @@
+{
+ "schema_version": "eval_mini_v1",
+ "generated": "2026-12-02",
+ "sources": [
+  {
+   "path": "<checkpoint store>/step0-rebuild/main/step_00000000-e1/MANIFEST.json",
+   "sha256": "7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f",
+   "schema_version": "v5-ckpt/2"
+  }
+ ],
+ "notes": [
+  "Lab checkpoint scored by teams/09-evaluation/harness_lab/run_lab_ckpt.py; the record's checkpoint block and model_revision follow results/eval_mini_v1_schema.md section 6."
+ ],
+ "records": [
+  {
+   "model": "lab:step0-rebuild",
+   "model_revision": "7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f",
+   "checkpoint": {
+    "run": "step0-rebuild",
+    "branch": "main",
+    "step": 0,
+    "epoch": 1,
+    "tokens_seen": 0,
+    "path": "<checkpoint store>/step0-rebuild/main/step_00000000-e1"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "mmlu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 25.79,
+   "stderr": 1.83,
+   "n_items": 570,
+   "n_items_total": 14042,
+   "item_set": "limit:10",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "notes": [
+    "freeze set (guard)"
+   ],
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-02"
+  },
+  {
+   "model": "lab:step0-rebuild",
+   "model_revision": "7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f",
+   "checkpoint": {
+    "run": "step0-rebuild",
+    "branch": "main",
+    "step": 0,
+    "epoch": 1,
+    "tokens_seen": 0,
+    "path": "<checkpoint store>/step0-rebuild/main/step_00000000-e1"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "milu_Bengali",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 24.0,
+   "stderr": 4.29,
+   "n_items": 100,
+   "n_items_total": 6637,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "freeze set (guard)"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-02"
+  },
+  {
+   "model": "lab:step0-rebuild",
+   "model_revision": "7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f",
+   "checkpoint": {
+    "run": "step0-rebuild",
+    "branch": "main",
+    "step": 0,
+    "epoch": 1,
+    "tokens_seen": 0,
+    "path": "<checkpoint store>/step0-rebuild/main/step_00000000-e1"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "milu_Hindi",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 21.0,
+   "stderr": 4.09,
+   "n_items": 100,
+   "n_items_total": 14831,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "freeze set (guard)"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-02"
+  },
+  {
+   "model": "lab:step0-rebuild",
+   "model_revision": "7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f",
+   "checkpoint": {
+    "run": "step0-rebuild",
+    "branch": "main",
+    "step": 0,
+    "epoch": 1,
+    "tokens_seen": 0,
+    "path": "<checkpoint store>/step0-rebuild/main/step_00000000-e1"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "milu_Tamil",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 23.0,
+   "stderr": 4.23,
+   "n_items": 100,
+   "n_items_total": 6372,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "freeze set (guard)"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-02"
+  },
+  {
+   "model": "lab:step0-rebuild",
+   "model_revision": "7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f",
+   "checkpoint": {
+    "run": "step0-rebuild",
+    "branch": "main",
+    "step": 0,
+    "epoch": 1,
+    "tokens_seen": 0,
+    "path": "<checkpoint store>/step0-rebuild/main/step_00000000-e1"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "milu_Telugu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 26.0,
+   "stderr": 4.41,
+   "n_items": 100,
+   "n_items_total": 7304,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "freeze set (guard)"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-02"
+  }
+ ]
+}

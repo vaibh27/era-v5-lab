@@ -274,8 +274,8 @@ def strict_rescore(records: list[dict], tasks: dict[str, dict], hidden: dict[str
 def register_gqa_decode_attention(name: str = "gqa_decode") -> str:
     """One-token decode attention for grouped-query models without the stock SDPA path's copies. For q_len == 1 the stock
     path (math kernel with a mask) repeats K and V by the group size, scales a full copy of K and then multiplies, so a
-    decode step costs about 7 ms per row at a 1,500-token context on a T4 whatever the dtype (17 Nov profile on a
-    Kaggle T4). Here the query heads of one KV head are batched as rows of one matmul
+    decode step costs about 7 ms per row at a 1,500-token context on a 16 GB GPU whatever the dtype (17 Nov profile on a
+    16 GB Kaggle GPU). Here the query heads of one KV head are batched as rows of one matmul
     (B x Hkv batches of [G, D] x [D, C]), so K and V are read once. Prefill (q_len > 1) uses the stock SDPA function.
     Select it with `from_pretrained(..., attn_implementation=name)`; same math, different reduction order."""
     import torch  # noqa: PLC0415
@@ -501,7 +501,7 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="mps")
     ap.add_argument("--max-batch-tokens", type=int, default=0, help="optional extra cap of sequences x (prompt + max_new)")
     ap.add_argument("--kv-cache-gb", type=float, default=3.0,
-                    help="KV-cache budget per batch (MPS 16 GB Mac: 3; a 16 GB T4: ~6; A100: 30)")
+                    help="KV-cache budget per batch (MPS 16 GB Mac: 3; a 16 GB GPU: ~6; an 80 GB GPU: 30)")
     ap.add_argument("--static-cache", action="store_true", help="fixed-shape KV cache (faster on MPS: fewer kernel shapes)")
     ap.add_argument("--dtype", default="float32", choices=("float32", "bfloat16", "float16"),
                     help="sampling dtype (float32 everywhere here; bfloat16 only on GPUs that have it, and say so)")

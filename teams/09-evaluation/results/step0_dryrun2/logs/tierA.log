@@ -1,0 +1,28 @@
+checkpoint: lab:step0-rebuild step 0 branch main epoch 1 (main/step_00000000-e1)
+model_revision (sha256 of MANIFEST.json): 7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f
+run manifest check ok: run_id step0-rebuild (config.model read from this manifest.json); artifacts bos_id, pad_id, pos_dim, table_content_sha256, table_file_sha256, tokenizer_sha256, vocab_size; Team 5 __init__.py, artifacts.py, kas_terms.py, kas_v2.py, model.py, raw_vocab.py, unigram.py
+W1202 21:10:56.877000 81594 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+export ok: step 0, probe loss bits equal the saved ones
+  scoring mmlu (limit 10)
+  scoring milu_Hindi, milu_Telugu, milu_Tamil, milu_Bengali (5-shot, spec items)
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Hindi from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Telugu from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Tamil from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Bengali from None to 5
+lm-eval (arm, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.4 s, task index 0.1 s, scoring 604.5 s
+GUARD pooled freeze-set accuracy 24.85 on 970 items, complete True, below the 22.2 floor False
+5 record(s)
+  ok  record count: 5 (expected 5)
+  ok  records missing a required field: 0 (expected 0)
+  ok  values outside 0-100: 0 (expected 0)
+  ok  stderr neither null nor a number >= 0: 0 (expected 0)
+  ok  duplicate keys: 0 (expected 0)
+  ok  records with an empty model_revision: 0 (expected 0)
+  ok  records with neither a seed nor greedy decoding: 0 (expected 0)
+RESULT mmlu acc/none = 25.79 (n=570) -> <work>/tierA.json
+RESULT milu_Hindi acc/none = 21.0 (n=100) -> <work>/tierA.json
+RESULT milu_Telugu acc/none = 26.0 (n=100) -> <work>/tierA.json
+RESULT milu_Tamil acc/none = 23.0 (n=100) -> <work>/tierA.json
+RESULT milu_Bengali acc/none = 24.0 (n=100) -> <work>/tierA.json
+wrote <work>/tierA.json (6,068 bytes, sha256 3ea7bdc92aba3609)
+TIME export 6.3 s, score 604.7 s, total 612.9 s (lm_eval_lab:team5, cpu)

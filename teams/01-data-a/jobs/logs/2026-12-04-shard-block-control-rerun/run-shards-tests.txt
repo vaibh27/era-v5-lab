@@ -1,0 +1,15 @@
+..............................................................           [100%]
+=============================== warnings summary ===============================
+../..<local-venv>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <local-venv>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+teams/01-data-a/shards/tests/test_run_shards.py: 101 warnings
+  <python-stdlib>/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=8) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+62 passed, 102 warnings in 281.70s (0:04:41)

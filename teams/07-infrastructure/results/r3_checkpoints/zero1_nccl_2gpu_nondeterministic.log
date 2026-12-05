@@ -1,0 +1,16 @@
+Hardware: 2 GPUs of a free-tier class. torch 2.11.0+cu130, CUDA 13.0, NCCL 2.28.9, Python 3.13.16.
+Same run as zero1_nccl_2gpu.log with deterministic mode OFF: the two lines removed from the worker first.
+$ sed -i -e '/CUBLAS_WORKSPACE_CONFIG/d' -e '/use_deterministic_algorithms/d' ckpt/zero1_view_worker.py
+$ grep -c "deterministic\|CUBLAS" ckpt/zero1_view_worker.py
+0
+$ python -m pytest -v -rs -p no:cacheprovider ckpt/test_zero1_view.py -k nccl
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: <repo>/teams/07-infrastructure
+plugins: anyio-4.15.1, langsmith-0.14.12, platformdirs-4.13.5, typeguard-4.6.0
+collecting ... collected 18 items / 16 deselected / 2 selected
+
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[folder] PASSED [ 50%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[s3] PASSED [100%]
+
+====================== 2 passed, 16 deselected in 49.35s =======================

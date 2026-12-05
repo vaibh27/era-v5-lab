@@ -1,0 +1,7 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider teams/01-data-a/dedup/tests/test_global_dedup.py teams/01-data-a/shards/tests/test_streaming_provenance.py teams/01-data-a/shards/tests/test_verify_shards.py teams/02-data-b/pipeline/test_stream_v1.py
+(commit 8fc3ade0, main dc96abc5, Python 3.12.10, one laptop, CPU)
+321 passed in 511.78s (0:08:31)
+real 512.64
+user 400.83
+sys 82.79
+exit 0

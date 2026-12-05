@@ -1,0 +1,500 @@
+{
+ "schema_version": "eval_mini_v1",
+ "generated": "2026-12-03",
+ "sources": [
+  {
+   "path": "<run folder>/dryrun2-1234/manifest.json",
+   "sha256": "b9a9baa4b648add6bfdb1b294e52004abd2dd5f3fae8bd3247b66df9cd964124",
+   "schema_version": "train_week2/manifest"
+  }
+ ],
+ "notes": [
+  "Lab checkpoint scored by teams/09-evaluation/harness_lab/run_lab_ckpt.py; the record's checkpoint block and model_revision follow results/eval_mini_v1_schema.md section 6."
+ ],
+ "records": [
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "hellaswag",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 28.5,
+   "stderr": 2.26,
+   "n_items": 400,
+   "n_items_total": 10042,
+   "item_set": "limit:400",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "hellaswag",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 28.25,
+   "stderr": 2.25,
+   "n_items": 400,
+   "n_items_total": 10042,
+   "item_set": "limit:400",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "arc_challenge",
+   "metric": "acc",
+   "filter": "none",
+   "primary": false,
+   "value": 18.4,
+   "stderr": 1.73,
+   "n_items": 500,
+   "n_items_total": 1172,
+   "item_set": "limit:500",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "arc_challenge",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": true,
+   "value": 21.8,
+   "stderr": 1.85,
+   "n_items": 500,
+   "n_items_total": 1172,
+   "item_set": "limit:500",
+   "profile": "mini",
+   "num_fewshot": 0,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 42,
+    "numpy": 42,
+    "torch": 42,
+    "fewshot": 42
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "belebele_hin_Deva",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 17.0,
+   "stderr": 3.78,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "belebele_hin_Deva",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 17.0,
+   "stderr": 3.78,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "belebele_tam_Taml",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 20.0,
+   "stderr": 4.02,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "belebele_tam_Taml",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 20.0,
+   "stderr": 4.02,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "belebele_tel_Telu",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 22.0,
+   "stderr": 4.16,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "belebele_tel_Telu",
+   "metric": "acc_norm",
+   "filter": "none",
+   "primary": false,
+   "value": 22.0,
+   "stderr": 4.16,
+   "n_items": 100,
+   "n_items_total": 900,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  },
+  {
+   "model": "lab:dryrun2-1234",
+   "model_revision": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "checkpoint": {
+    "run": "dryrun2-1234",
+    "branch": "main",
+    "step": 1221,
+    "epoch": null,
+    "tokens_seen": null,
+    "path": "<run folder>/dryrun2-1234/checkpoint.pt"
+   },
+   "format": "fp32",
+   "backend": "lab",
+   "dtype": "float32",
+   "decoding": "loglikelihood",
+   "derived_from": null,
+   "task": "leaderboard_mmlu_pro",
+   "metric": "acc",
+   "filter": "none",
+   "primary": true,
+   "value": 10.33,
+   "stderr": 1.76,
+   "n_items": 300,
+   "n_items_total": 12032,
+   "item_set": "spec:94de47d2334eff1d5419aad73c355c91abe16d278c9f45c9e2a4acf9ef3d399a",
+   "profile": "code_indic",
+   "num_fewshot": 5,
+   "notes": [
+    "diagnostic, not cleared for contamination"
+   ],
+   "seed": {
+    "random": 0,
+    "numpy": 1234,
+    "torch": 1234,
+    "fewshot": 1234
+   },
+   "harness": {
+    "name": "lm_eval",
+    "version": "0.4.13",
+    "script_sha256": "314fc02d18a19561a1487f08c2d3e062a2261586dc31e4a1ad0e3947859b14f4"
+   },
+   "hardware": "arm",
+   "run_date": "2026-12-03"
+  }
+ ]
+}

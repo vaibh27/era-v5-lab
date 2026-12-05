@@ -1,0 +1,59 @@
+# Documents the shard writer leaves out as secret-like, sample v0 train parts, by why F1 kept the address.
+
+## before (baseline b9e78f73)
+== math-finemath: 125 docs dropped; 68 with an org-context email
+   docs with a person-named org-context email (like 0b9be68720b81a40): 37
+   docs saved if person-named org-context emails were masked (no other hit): 29
+   hits by kind: {'role-mailbox': 83, 'org:person-named': 55, 'org:other': 44, 'key-pattern': 1, 'safe-domain': 1}
+   documents with at least one hit of kind: {'role-mailbox': 57, 'org:person-named': 37, 'org:other': 38, 'key-pattern': 1, 'safe-domain': 1}
+   org trigger words: [('department', 16), ('university', 15), ('college', 8), ('school', 8), ('for more information', 7), ('instructor', 7), ('office', 7), ('professor', 7), ('company', 5), ('contact us', 5), ('offers', 3), ('faculty', 3), ('inc', 3), ('discount', 2), ('board', 1)]
+   trigger side: {'before': 94, 'after': 5}
+   examples, person-named: [('56d94bf955bb4983', 1200), ('65b5bff1d686fba1', 3935), ('64711e2f98fcff49', 4614), ('27273e78b118b4c8', 6030), ('493e0ad476252271', 6403), ('5a08427cac73fbfb', 7111), ('7435b991d812b618', 7487), ('fbb683eae1ed82c7', 9097)]
+   examples, org:other only: [('5c4bcada6283e850', 2225), ('131afa5bc66a2fce', 2401), ('ef903f8637236188', 3008), ('c2df99a236e9ad63', 4201), ('4c26ac0c9ef73c45', 4268), ('35f0685782fcf8b8', 4895), ('372bb352e69f01d3', 5370), ('527126eeefb3af25', 5689)]
+== math-megamath: 209 docs dropped; 164 with an org-context email
+   docs with a person-named org-context email (like 0b9be68720b81a40): 91
+   docs saved if person-named org-context emails were masked (no other hit): 66
+   hits by kind: {'org:other': 213, 'org:person-named': 262, 'role-mailbox': 80, 'f1-regex-miss': 1}
+   documents with at least one hit of kind: {'org:other': 95, 'org:person-named': 91, 'role-mailbox': 48, 'f1-regex-miss': 1}
+   org trigger words: [('university', 266), ('department', 49), ('professor', 22), ('contact us', 21), ('inquiries', 18), ('college', 16), ('school', 15), ('office hours', 15), ('inc', 12), ('office', 11), ('faculty', 8), ('instructor', 7), ('for more information', 4), ('offer', 3), ('llc', 2)]
+   trigger side: {'before': 441, 'after': 34}
+   examples, person-named: [('a187fa0da523f9b9', 102), ('c00f3ed75ecf4cc0', 142), ('b13e4d64a22a7ad6', 386), ('0d63159b9a0ea674', 564), ('13a25b2cf93baa94', 639), ('2564fec3e0868360', 687), ('408a5d359db1cb88', 925), ('e52c806df2b47181', 1014)]
+   examples, org:other only: [('d0e859973afa070c', 6), ('7a3f3ee8b61441ab', 425), ('4a41281991faf489', 718), ('8f39e5c623861fc8', 846), ('3eb38e32131751ee', 891), ('3bff4a88dde8659b', 909), ('8c39fd021a3aecf3', 1201), ('9af8db0e1cbc9bac', 1293)]
+== sci-finepdfs: 3 docs dropped; 1 with an org-context email
+   docs with a person-named org-context email (like 0b9be68720b81a40): 1
+   docs saved if person-named org-context emails were masked (no other hit): 1
+   hits by kind: {'safe-domain': 1, 'f1-regex-miss': 2, 'org:person-named': 1}
+   documents with at least one hit of kind: {'safe-domain': 1, 'f1-regex-miss': 1, 'org:person-named': 1}
+   org trigger words: [('school', 1)]
+   trigger side: {'before': 1}
+   examples, person-named: [('7a2569f0a3cbed33', 5897)]
+   examples, org:other only: []
+
+## after (candidate 4da3c91d)
+== math-finemath: 59 docs dropped; 0 with an org-context email
+   docs with a person-named org-context email (like 0b9be68720b81a40): 0
+   docs saved if person-named org-context emails were masked (no other hit): 0
+   hits by kind: {'role-mailbox': 83, 'key-pattern': 1, 'safe-domain': 1}
+   documents with at least one hit of kind: {'role-mailbox': 57, 'key-pattern': 1, 'safe-domain': 1}
+   org trigger words: []
+   trigger side: {}
+   examples, person-named: []
+   examples, org:other only: []
+== math-megamath: 49 docs dropped; 0 with an org-context email
+   docs with a person-named org-context email (like 0b9be68720b81a40): 0
+   docs saved if person-named org-context emails were masked (no other hit): 0
+   hits by kind: {'role-mailbox': 80, 'f1-regex-miss': 1}
+   documents with at least one hit of kind: {'role-mailbox': 48, 'f1-regex-miss': 1}
+   org trigger words: []
+   trigger side: {}
+   examples, person-named: []
+   examples, org:other only: []
+== sci-finepdfs: 2 docs dropped; 0 with an org-context email
+   docs with a person-named org-context email (like 0b9be68720b81a40): 0
+   docs saved if person-named org-context emails were masked (no other hit): 0
+   hits by kind: {'safe-domain': 1, 'f1-regex-miss': 2}
+   documents with at least one hit of kind: {'safe-domain': 1, 'f1-regex-miss': 1}
+   org trigger words: []
+   trigger side: {}
+   examples, person-named: []
+   examples, org:other only: []

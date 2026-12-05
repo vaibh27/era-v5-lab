@@ -59,6 +59,7 @@ import inspect
 import sys
 from pathlib import Path
 from functools import lru_cache  # bare decorator: pr-guard reads '+@a.b' as an email
+import types
 from types import MethodType
 
 import torch
@@ -70,7 +71,10 @@ from torch.nn import functional as F
 #   pre-892: the version before it, which the dry run 2 run folder's sources match (lab main a685a439)
 TEAM5_MOE_FORWARD_SHA256 = "12a237ec0ae62ee51498d1fd24972d9e21e20572e3be0a8cf1b1af4538d4b6ce"
 TEAM5_MOE_FORWARD_SHA256_PRE_892 = "d8e789ba3f6583911a43b9cd319b4be794f4a64ab19a3a2921b98dc885d08e08"
-TEAM5_MOE_FORWARD_SUPPORTED = (TEAM5_MOE_FORWARD_SHA256, TEAM5_MOE_FORWARD_SHA256_PRE_892)
+#   a8: lab main 07fd2e1f (#1093, A8 router-drift log): adds an off-by-default block that keeps router inputs; the
+#       routing, gate and expert maths are the same as "current"
+TEAM5_MOE_FORWARD_SHA256_A8 = "d50b8fe9598ec38aa128ffab36118235f9829d7e3002a1470ec478900eefec3c"
+TEAM5_MOE_FORWARD_SUPPORTED = (TEAM5_MOE_FORWARD_SHA256, TEAM5_MOE_FORWARD_SHA256_PRE_892, TEAM5_MOE_FORWARD_SHA256_A8)
 # Team 5 #892 arms that change the choice, the gate rounding or add a loss term; _team5_forward implements none of them.
 _UNSUPPORTED_ARMS = (("route_sample", False), ("aux_weight", 0.0), ("gate_over_chosen", False))
 REPO = Path(__file__).resolve().parents[3]
@@ -88,14 +92,20 @@ def load_team5_model_module(model_py=TEAM5_MODEL_PY, name: str = "team5_week2_mo
         return sys.modules[name]
     old = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
+    # model.py has relative imports (.arch_arms since #1196): load it as <name>_pkg.model, where <name>_pkg is a bare
+    # package whose search path is Team 5's week2 folder, so those imports resolve to the files next to it.
+    pkg_name, mod_name = f"{name}_pkg", f"{name}_pkg.model"
     try:
-        spec = importlib.util.spec_from_file_location(name, str(model_py))
+        pkg = types.ModuleType(pkg_name)
+        pkg.__path__ = [str(Path(model_py).resolve().parent)]
+        spec = importlib.util.spec_from_file_location(mod_name, str(model_py))
         mod = importlib.util.module_from_spec(spec)
-        sys.modules[name] = mod
+        sys.modules.update({pkg_name: pkg, mod_name: mod, name: mod})
         try:
             spec.loader.exec_module(mod)
         except BaseException:
-            del sys.modules[name]
+            for n in [k for k in sys.modules if k == name or k == pkg_name or k.startswith(pkg_name + ".")]:
+                del sys.modules[n]
             raise
     finally:
         sys.dont_write_bytecode = old

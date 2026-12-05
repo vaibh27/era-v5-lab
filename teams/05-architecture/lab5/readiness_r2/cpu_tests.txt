@@ -1,0 +1,5 @@
+python -B -m pytest teams/05-architecture/tests/test_growth_step0_loss.py teams/05-architecture/tests/test_week2_growth_reference.py teams/05-architecture/tests/test_week2_growth_native.py teams/05-architecture/tests/test_week2_growth_sparse.py teams/05-architecture/tests/test_week2_growth_depth.py teams/05-architecture/tests/test_week2_growth_experts.py teams/05-architecture/tests/test_growth_dense_channels.py -q -p no:cacheprovider --disable-warnings
+
+.................................................... [ 74%]
+..................                                            [100%]
+70 passed, 1 warning, 31 subtests passed in 36.89s

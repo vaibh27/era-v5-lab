@@ -1,0 +1,86 @@
+{
+  "clean": {
+    "claim": {
+      "bytes": 246359,
+      "part": "train/ind-hi-fw2/part-00000.parquet",
+      "rows": 100,
+      "schema": "part-claim-v1",
+      "sha256": "7340acbdd344e8e06ddf8b81e211e77a3af8ce8f9877de2f93259a48764dbb3b"
+    },
+    "clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+    "cleaned_part_sha256": "5d78ebaab306d0d7af1f38d77ab009de889047e17fe645951a33f986307d7c3d",
+    "config_sha256": "fe9534f145f5ea4584459fa3dbfce8ec08c68dec2dae966666b4607a32d0b32d",
+    "scope": "streaming (claim)",
+    "status": "cleaned",
+    "summary": {
+      "actions": {
+        "drop": 12,
+        "fix": 11,
+        "keep": 77
+      },
+      "input_rows": 100,
+      "minhash": {
+        "code_documents": 0,
+        "documents": 88,
+        "files": {
+          ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+          ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+          ".docs.npz": "c806b060a15b2b1e352c1f4653921c59dc709c8c03d6f71a8ab912c4d98e8950",
+          ".numd.npy": "e73bf3b6ee36e940e94dff76d1e7628b16c6958387c7688aa588b8e82ff1c439",
+          ".sig.npy": "5c71ff9b1e798add26c77bce9fb25291c2f2e99b4cb9cf787c4a949dd8495dba",
+          ".url.npy": "48fcf34ddcf1598fbe64f2f1905558e274a6f6708f9c7bb9089027aa910b58da",
+          ".wsh.npy": "eb8a25172c049c22823f7a65f7db68933350fe6de26d5a6aa000c52fa1c11a5e"
+        }
+      },
+      "output_rows": 88,
+      "status": "cleaned"
+    }
+  },
+  "cleaning_pipeline_sha256": "f6648e9448fee6286a0402c11580d221eedb11e8e51b1d3c267d8718fe077388",
+  "deferred": {
+    "apply": "deferred to the global drop list",
+    "dedup": "deferred to the global drop list",
+    "overlap": "deferred to the global drop list"
+  },
+  "drop_list": {
+    "global_dedup_summary_sha256": "1309a732d1574451ed5152fb634bc063377ca45ce878fbed4dce4368064d1c9b",
+    "rows_dropped_in_part": 0,
+    "sha256": "b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69",
+    "status": "applied"
+  },
+  "f2": {
+    "dropped_by_f2": null,
+    "report_sha256": null,
+    "set_sha256": "",
+    "status": "not run by decision"
+  },
+  "final": {
+    "rows": 88,
+    "sha256": "5d78ebaab306d0d7af1f38d77ab009de889047e17fe645951a33f986307d7c3d"
+  },
+  "minhash": {
+    "files": {
+      ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+      ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+      ".docs.npz": "c806b060a15b2b1e352c1f4653921c59dc709c8c03d6f71a8ab912c4d98e8950",
+      ".json": "f4b2ebf81274307499dbb9ebe7906985e470d0183fbe0a25957979d05bbcb54b",
+      ".numd.npy": "e73bf3b6ee36e940e94dff76d1e7628b16c6958387c7688aa588b8e82ff1c439",
+      ".sig.npy": "5c71ff9b1e798add26c77bce9fb25291c2f2e99b4cb9cf787c4a949dd8495dba",
+      ".url.npy": "48fcf34ddcf1598fbe64f2f1905558e274a6f6708f9c7bb9089027aa910b58da",
+      ".wsh.npy": "eb8a25172c049c22823f7a65f7db68933350fe6de26d5a6aa000c52fa1c11a5e"
+    },
+    "path": "minhash/train/ind-hi-fw2/part-00000"
+  },
+  "mode": "streaming",
+  "part": {
+    "pack_id": "ind-hi-fw2",
+    "part": "ind-hi-fw2/part-00000.parquet",
+    "split": "train"
+  },
+  "raw_input": {
+    "part": "train/ind-hi-fw2/part-00000.parquet",
+    "sha256": "7340acbdd344e8e06ddf8b81e211e77a3af8ce8f9877de2f93259a48764dbb3b"
+  },
+  "schema": "part-provenance-v1",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+}

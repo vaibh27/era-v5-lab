@@ -1,0 +1,55 @@
+{
+  "run_id": "corpus-v1-stream-v13-clean",
+  "out": "out/pipeline",
+  "intermediates": "keep",
+  "stages": {
+    "clean": {
+      "mode": "run",
+      "settings": "teams/01-data-a/pipeline/clean.json",
+      "input": "out/corpus-v1-stream-v13-raw",
+      "manifest": "out/corpus-v1-stream-v13-inputs/input_manifest.json",
+      "manifest_sha256": "7298ba021c8be7279d505a7aa892c6a5d6c4c2e4b5c60492496d26fe2b6dfd84",
+      "expected_parts": {
+        "train": 38,
+        "heldout": 38
+      }
+    },
+    "overlap": {
+      "mode": "run",
+      "script": "teams/01-data-a/dedup/minhash_overlap.py",
+      "settings": "teams/01-data-a/dedup/minhash_overlap.json"
+    },
+    "h3": {
+      "mode": "run",
+      "settings": "teams/01-data-a/jobs/2026-11-19-first-training/h3.json",
+      "remove": {
+        "hi-en": true
+      }
+    },
+    "dedup": {
+      "mode": "run",
+      "settings": "teams/01-data-a/dedup/dedup.json"
+    },
+    "f2": {
+      "pool": true,
+      "workers": 1
+    },
+    "ledger": {
+      "raw": "out/corpus-v1-stream-v13-raw"
+    },
+    "shards": {
+      "tokenizer": "/work/courses/Capstone-erav5/0-Data/week-3/tokenizer.json",
+      "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+      "vocab_size": 131072,
+      "eos_id": 130822,
+      "special_start": 130725,
+      "dataset_version": "corpus-v1",
+      "split": "all",
+      "validation_fraction": 1.0,
+      "validation_seed": 20261101,
+      "pack_table": "out/corpus-v1-stream-v13-inputs/pack_metadata.json"
+    },
+    "reconcile": {}
+  },
+  "to": "clean"
+}

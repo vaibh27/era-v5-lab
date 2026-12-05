@@ -1,6 +1,6 @@
 # SFT data v1 (task 1): what is admissible today, what was applied, what still needs a ruling
 
-Week-3 work order, task 1 (Member B, due Tue 17 Nov): finish SFT data v1 with loss masks from the #391 mix. This note records the steps that needed no new ruling, run on 15 Nov 2026 on a laptop CPU (Apple M1 Pro, 8 cores, 16 GB, shared with other jobs). No dataset text, row id or held-out id is in this file; private outputs stay outside Git.
+Week-3 work order, task 1 (Member B, due Tue 17 Nov): finish SFT data v1 with loss masks from the #391 mix. This note records the steps that needed no new ruling, run on 15 Nov 2026 on a laptop CPU (8 cores, 16 GB, shared with other jobs). No dataset text, row id or held-out id is in this file; private outputs stay outside Git.
 
 ## 1. Rulings applied (G10 group, checked in the 15 Nov export)
 

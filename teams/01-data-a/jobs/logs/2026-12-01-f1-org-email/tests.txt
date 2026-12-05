@@ -1,0 +1,50 @@
+$ python -I teams/01-data-a/spec_v1_1/build/build_clean.py --out <scratch>/rebuilt.py && cmp teams/01-data-a/spec_v1_1/clean.py <scratch>/rebuilt.py
+rebuild byte-identical (sha256 4da3c91d95c46289…)
+
+$ python -m pytest $T -q -p no:cacheprovider --ignore=$T/test_speed_equivalence_round4_f1.py --ignore=$T/test_speed_equivalence_round4_indic.py   # T=teams/01-data-a/spec_v1_1/tests
+2049 passed, 26 subtests passed in 22.73s
+# 1,961 on main + 88 new. The two --ignore files are untracked local files, not in this branch: the F1 one fails to import on main too (it needs _F1P_PHONE_NA_FAST).
+
+$ python -m pytest $T/test_f1_org_email.py -q -p no:cacheprovider
+88 passed in 0.15s
+
+$ python -m pytest <scratch2>/$T/test_f1_org_email.py -q -p no:cacheprovider -rf   # <scratch2>/teams/01-data-a/: spec_v1_1/clean.py = baseline b9e78f73, spec_v1_1/tests/test_f1_org_email.py, shards -> teams/01-data-a/shards
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Department of Mathematics, University of Springfield-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Department of Mathematics, University of Springfield-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Department of Mathematics, University of Springfield-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Professor of Mathematics-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Professor of Mathematics-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Professor of Mathematics-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Jordan Lee, Ph.D {a} National Council of Teachers of Mathematics Annual Meeting-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Jordan Lee, Ph.D {a} National Council of Teachers of Mathematics Annual Meeting-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Jordan Lee, Ph.D {a} National Council of Teachers of Mathematics Annual Meeting-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Contact us for more information:-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Contact us for more information:-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Contact us for more information:-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Instructor, office hours Tuesday:-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Instructor, office hours Tuesday:-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Instructor, office hours Tuesday:-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Lee Education LLC-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Lee Education LLC-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Lee Education LLC-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Springfield College School of Education-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Springfield College School of Education-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Springfield College School of Education-sci-finepdfs]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Customer service desk:-math-finemath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Customer service desk:-math-megamath]
+FAILED test_a_named_persons_address_is_masked_whatever_organisation_word_is_near[Customer service desk:-sci-finepdfs]
+FAILED test_the_word_after_the_address_no_longer_keeps_it
+FAILED test_every_address_of_a_document_is_masked
+FAILED test_mailing_list_form_near_an_organisation_word_is_masked
+FAILED test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop[math-finemath]
+FAILED test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop[math-megamath]
+FAILED test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop[sci-finepdfs]
+FAILED test_the_unused_organisation_matcher_is_gone
+FAILED test_a_phone_next_to_a_masked_address_keeps_its_own_decision
+32 failed, 56 passed in 0.41s
+
+$ python -m pytest teams/01-data-a/pipeline/tests/test_clean_job.py teams/01-data-a/jobs/2026-11-19-first-training/tests -q -p no:cacheprovider
+    import pynvml  # type: ignore[import]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+149 passed, 8 warnings in 29.79s

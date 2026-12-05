@@ -38,6 +38,7 @@ import struct
 import subprocess
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import warnings
 from functools import lru_cache
@@ -207,6 +208,24 @@ def flatten(sd, prefix: str = "") -> dict:
 
 def tensor_items(sd) -> list:
     return sorted((k, v) for k, v in flatten(sd).items() if isinstance(v, torch.Tensor))
+
+
+def load_optim_state(model, optim, osd, strict):
+    """set_optimizer_state_dict that also works when some trainable parameters have no state in `osd` (recorded as
+    never updated; under ZeRO-1, owned by another rank). torch 2.9.1 indexes the state of every trainable parameter
+    (KeyError); 2.14 skips a missing one. Those parameters are hidden (requires_grad off) for the call only, so both
+    versions load the same thing."""
+    state = osd.get("state") or {}
+    from torch.distributed.checkpoint.state_dict import _get_fqns   # DDP/compile wrappers: "module.x" -> "x", the state's keys
+    hidden = [] if strict else [p for n, p in model.named_parameters()
+                                if p.requires_grad and not (_get_fqns(model, n) & state.keys())]
+    for p in hidden:
+        p.requires_grad_(False)
+    try:
+        set_optimizer_state_dict(model, optim, osd, options=StateDictOptions(strict=strict))
+    finally:
+        for p in hidden:
+            p.requires_grad_(True)
 
 
 def own_cpu_copies(obj):
@@ -541,6 +560,8 @@ class Checkpointer:
         self.verify_mode = verify_mode or os.environ.get("V5_VERIFY_MODE", "full")
         # async (default where torch has it): the stall is only the GPU -> host copy (ADR 0001 §2)
         self.async_save = hasattr(dcp, "async_save") and os.environ.get("V5_ASYNC_SAVE", "1") == "1"
+        # parallel save: threads per rank for the local DCP write, the upload and rank 0's verify (1 = serial)
+        self.save_threads = max(1, int(os.environ.get("V5_SAVE_THREADS", "8")))
         self._group = None
         self._thread = None
         self._ok = True
@@ -660,10 +681,12 @@ class Checkpointer:
         # the files from a background thread on its own gloo group (so it never shares NCCL with training).
         # It does not copy tensors that are already on the CPU, so we do (own_cpu_copies, test T27).
         fut = None
+        # thread_count > 1 splits this rank's state into that many __<rank>_<i>.distcp files written at once
+        writer = dcp.FileSystemWriter(local_dir, thread_count=self.save_threads)
         if self.async_save:
-            fut = dcp.async_save(own_cpu_copies(state), checkpoint_id=local_dir, process_group=self._save_group())
+            fut = dcp.async_save(own_cpu_copies(state), storage_writer=writer, process_group=self._save_group())
         else:
-            dcp.save(state, checkpoint_id=local_dir)
+            dcp.save(state, storage_writer=writer)
         extra = {"step": step, "tokens": tokens, "world_size": world(), "rank": rank(),
                  "rng": rng_capture(), "loader": ld}
         with open(os.path.join(local_dir, f"extra_rank{rank()}.json"), "w") as f:
@@ -718,14 +741,16 @@ class Checkpointer:
                 fut.result()  # the async DCP write to this node's disk has finished (raises if it failed)
             write_s = tw.s()
             tu = Timer()
-            sums, nbytes = {}, 0
             delay = drill_value("upload_delay_s")
-            for name in self._own_files(local_dir):
+
+            def put(name):
                 if delay:
                     time.sleep(delay)  # drill only: a slow upload, so a kill lands mid-save
-                sha, n = st.put_file(os.path.join(local_dir, name), f"{rel}/{name}")
-                sums[name] = {"sha256": sha, "bytes": n}
-                nbytes += n
+                return st.put_file(os.path.join(local_dir, name), f"{rel}/{name}")
+            names = self._own_files(local_dir)
+            with ThreadPoolExecutor(self.save_threads) as pool:      # any failed upload raises here
+                sums = {n: {"sha256": sha, "bytes": b} for n, (sha, b) in zip(names, pool.map(put, names))}
+            nbytes = sum(s["bytes"] for s in sums.values())
             self.last_rank_bytes = nbytes
             upload_s = tu.s()
             st.put_json(f"{rel}/sums_rank{rank()}.json", sums)
@@ -739,7 +764,9 @@ class Checkpointer:
                     raise UploadTimeout(f"rank {r} did not finish its upload in time")
                 files.update(st.get_json(key))
             tv = Timer()
-            bad = [n for n, s in files.items() if st.sha256(f"{rel}/{n}", self.verify_mode) != s["sha256"]]
+            with ThreadPoolExecutor(self.save_threads) as pool:
+                got = list(pool.map(lambda n: st.sha256(f"{rel}/{n}", self.verify_mode), files))
+            bad = [n for n, g in zip(files, got) if g != files[n]["sha256"]]
             if bad:
                 raise IntegrityError(f"checksum mismatch after upload: {bad}")
             verify_s = tv.s()
@@ -934,11 +961,11 @@ class Checkpointer:
         # without state; the key check above has already matched every other name, shape and dtype exactly.
         set_model_state_dict(model, target["model"], options=StateDictOptions(strict=True))
         try:
-            set_optimizer_state_dict(model, optim, target["optim"], options=StateDictOptions(strict=not absent))
+            load_optim_state(model, optim, target["optim"], strict=not absent)
         except KeyError as e:
-            # torch before 2.14 cannot load a checkpoint with a parameter that has no optimizer state (G10 on
-            # saitej123/era-v5-lab#221; 2.7.1 and 2.8.0). Without this a trainer that catches only our errors
-            # exits 1, and the supervisor retries it as a crash.
+            # load_optim_state covers the known case (torch 2.9.1). Any other KeyError from torch (G10 on
+            # saitej123/era-v5-lab#221 hit one on 2.7.1 and 2.8.0) becomes StrictLoadError: without this a trainer
+            # that catches only our errors exits 1, and the supervisor retries it as a crash.
             raise StrictLoadError(f"strict load failed: torch {torch.__version__} cannot load optimizer state "
                                   f"with parameters never updated={sorted(absent)} (KeyError {e}); "
                                   f"restore on the lab's torch (2.14.1)") from e

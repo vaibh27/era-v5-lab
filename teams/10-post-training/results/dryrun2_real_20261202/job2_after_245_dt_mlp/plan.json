@@ -1,0 +1,41 @@
+{
+ "ok": true,
+ "decode_seconds_per_prompt": 2.9719659175000004,
+ "rate_basis": "measured",
+ "screen": {
+  "n": 64,
+  "fits": null,
+  "basis": "fixed by --screen-n"
+ },
+ "table": {
+  "rows": [
+   [
+    "fixed (guard, pins, tricks, model load)",
+    50.6
+   ],
+   [
+    "SFT rebuild of one arm",
+    0.0
+   ],
+   [
+    "screen 64 prompts",
+    222.2
+   ],
+   [
+    "3 updates (16 prompts x 8 samples each)",
+    214.7
+   ],
+   [
+    "2 evaluations (64 prompts x 4)",
+    222.2
+   ]
+  ],
+  "total_s": 709.7
+ },
+ "time_left": {
+  "remaining_s": 1749.4,
+  "needed_s": 548.0,
+  "ok": true
+ },
+ "seconds": 0.0
+}

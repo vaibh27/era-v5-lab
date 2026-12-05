@@ -282,7 +282,7 @@ def score_exec(generations: Path, tasks_path: Path, limit: int, workers: int) ->
 
 def _native_bf16() -> bool:
     """Native bf16 only, as Team 9's lm_eval_lab.py asks (including_emulation=False). torch's default (True) also says yes
-    for a GPU that emulates bf16 (T4, V100), where the watcher scores in fp32 and the two rows would not be comparable."""
+    for a GPU that emulates bf16 (older 16 GB and 32 GB GPUs), where the watcher scores in fp32 and the two rows would not be comparable."""
     import torch
 
     return bool(torch.cuda.is_bf16_supported(including_emulation=False))

@@ -41,7 +41,7 @@
   "licence_row_sha256": "ea8ead80b677324fea5842b1c5ed8074901455658c6dedb91b690cadbb76a9a5",
   "sites": {
    "Modal CPU (2 cores, 4 GiB)": 66,
-   "laptop (Apple M1 Pro, run_ocr2 --workers 4)": 4
+   "laptop (8-core CPU, run_ocr2 --workers 4)": 4
   }
  },
  "sources": {
@@ -291,7 +291,7 @@
  "shards": [
   {
    "shard_id": 0,
-   "built_on": "laptop (Apple M1 Pro, run_ocr2 --workers 4)",
+   "built_on": "laptop (8-core CPU, run_ocr2 --workers 4)",
    "input_sha256": "18f09c9b93a41d1b5c405e653889b4bf30e9a9bf18de3849c0986989a9c1f28f",
    "raw_rows": 20000,
    "eligible_joined": 10564,
@@ -312,7 +312,7 @@
   },
   {
    "shard_id": 1,
-   "built_on": "laptop (Apple M1 Pro, run_ocr2 --workers 4)",
+   "built_on": "laptop (8-core CPU, run_ocr2 --workers 4)",
    "input_sha256": "21f5d72fb28af7c80b6ab4fdbcb1c8dcab98cbf0eafc2af19732bf72559a422b",
    "raw_rows": 20000,
    "eligible_joined": 10434,
@@ -333,7 +333,7 @@
   },
   {
    "shard_id": 2,
-   "built_on": "laptop (Apple M1 Pro, run_ocr2 --workers 4)",
+   "built_on": "laptop (8-core CPU, run_ocr2 --workers 4)",
    "input_sha256": "170c6b7e5c5faf2d7ebf8dca0182d7a5e218069573098f7ec7768630528aecd7",
    "raw_rows": 20000,
    "eligible_joined": 10445,
@@ -354,7 +354,7 @@
   },
   {
    "shard_id": 3,
-   "built_on": "laptop (Apple M1 Pro, run_ocr2 --workers 4)",
+   "built_on": "laptop (8-core CPU, run_ocr2 --workers 4)",
    "input_sha256": "8e94cc67a354c259cc00accd332dbf189ed2772930e9ceaa306618a77694b10a",
    "raw_rows": 20000,
    "eligible_joined": 10558,
@@ -1791,7 +1791,7 @@
    "merged_branch_rendered_sha256": "30068a5f9596b546ebecaf4737e40abfdfe415d4658c40989bb22aaac1bf6e7a",
    "merged_branch_commit": "ff0f656",
    "identical": true,
-   "machine": "Apple M1 Pro, RAYON_NUM_THREADS=4",
+   "machine": "laptop CPU (8 cores), RAYON_NUM_THREADS=4",
    "seconds": 227.08,
    "scope": "one shard, render stage only. The join (prepare_ocr2.py) and pack (pack_admission.py) stages use convert.py's licence_row, read_rows, token_mask and train_spans; those four functions are AST-identical between 91ee136 and ff0f656. The other convert.py changes touch the Hub revision in remote reads, a byte guard, Aya and the batched render path checked here. The join and pack stages were not re-run with the merged code."
   },

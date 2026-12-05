@@ -14,7 +14,7 @@ watchers, as in the "Later runs" section of `jobs/2026-11-15-eval-watcher-dry-ru
 the run (`eval_schedule.md` section 2).
 
 TSAI confirmed on 28 Nov that the watcher did not run with dry run 2. The [run record](../../05-architecture/results/dryrun2-1234/README.md)
-has nine commits, from step 0 through step 1,221. Replay can validate the watcher with test weights. Scoring the real final
+has nine commits, from step 0 through step 1,221 (`commits.jsonl` sha256 `05a052c390e6f80b7303eacd3be9b284c9a6a430e38478be5880012f75a2e0e8`). Replay can validate the watcher with test weights. Scoring the real final
 commit requires TSAI's separately delivered weights.
 
 ```text

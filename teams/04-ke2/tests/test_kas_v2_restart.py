@@ -9,6 +9,7 @@ checkpoint state check) runs only with KE2_KAS_RESTART_FULL=1: it trains the kas
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -17,8 +18,19 @@ import pytest
 import torch
 
 HANDOFF = Path(__file__).resolve().parents[1] / "handoff" / "kas_v2_restart"
+TEAMS = HANDOFF.parents[2]
+RESTART_TEST = TEAMS / "07-infrastructure" / "jobs" / "restart_test" / "restart_test.py"
 FULL = os.environ.get("KE2_KAS_RESTART_FULL") == "1"
 pytestmark = pytest.mark.no_kronecker
+
+
+@pytest.fixture(scope="module")
+def model_mod():
+    """kas_v2_model.py as a module: its constants and the inherit chain of the config it fingerprints (no torch)."""
+    spec = importlib.util.spec_from_file_location("kas_v2_model_under_test", HANDOFF / "kas_v2_model.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
 @pytest.fixture(scope="module")
@@ -147,6 +159,49 @@ def test_report_holds_the_required_sections(mod):
         restored={"a": {"step": 6, "from_path": "p"}, "b": {"step": 6, "from_path": "q"}}, scalars_equal=True,
         provenance={}, files={}, command="", roots=[])
     assert "Result: FAIL" in bad
+
+
+def _inherit_chain(path, arms_root):
+    """The YAML files week2.config.load_runtime reads for an arm: the arm itself and each `inherit:` parent, stopping
+    at the lead profile (t1/t2/t3 in configs/arms); the G6 base.yaml that t1.yaml names is not loaded there."""
+    chain, p = [], path.resolve()
+    while True:
+        chain.append(p)
+        if p.parent == arms_root and p.stem in ("t1", "t2", "t3"):
+            return chain
+        m = re.search(r"^inherit:\s*(\S+)", p.read_text(), re.M)
+        if not m:
+            return chain
+        p = (p.parent / m.group(1)).resolve()
+
+
+def test_factory_code_paths_hold_the_config_and_its_inherit_chain(model_mod):
+    """Team 7's review of #1197 (sureshmantha, item 1): the Checkpointer's config_sha256 is the tiny MoE's YAML, so the
+    KAS config and every file that shapes the resolved model must be in code_paths (code_sha256) or a change to it
+    between kill and restart would not be caught."""
+    code_paths = [Path(p).resolve() for p in model_mod.CODE_PATHS]
+    assert all(p.is_file() for p in code_paths), [str(p) for p in code_paths if not p.is_file()]
+    config = Path(model_mod.CONFIG).resolve()
+    assert config.name == "kas_v2_smoke.yaml" and config in code_paths
+    chain = _inherit_chain(config, config.parent)
+    assert [p.name for p in chain] == ["kas_v2_smoke.yaml", "t1.yaml"], [str(p) for p in chain]
+    for p in chain:
+        assert p in code_paths, f"{p.name} shapes the resolved model but is not fingerprinted"
+    runtime = Path(model_mod.RUNTIME).resolve()
+    assert runtime.name == "runtime.yaml" and runtime.is_file() and runtime in code_paths
+    assert tuple(model_mod.config_chain()) == (*chain, runtime)
+    # the fingerprint still holds the code: this module, Team 5's trainer and every week2 module
+    names = {p.name for p in code_paths}
+    assert {"kas_v2_model.py", "train_week2.py", "kas_v2.py", "optim.py", "model.py"} <= names
+
+
+def test_restart_test_refuses_model_factory_with_run_id():
+    """Team 7's review of #1197 (sureshmantha, item 3): a job's 45 MB prune (R4) is per output folder, not per model,
+    so a model checkpoint over 45 MB would be pruned down to nothing; --model-factory is refused with --run-id."""
+    cmd = [sys.executable, str(RESTART_TEST), "--run-id", "g7-kas-restart-20261202-01", "--model-factory", "a:b"]
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=300, cwd=str(RESTART_TEST.parents[2]))
+    assert p.returncode == 2, p.stdout + p.stderr
+    assert "--model-factory is for local runs" in p.stderr and "45 MB prune (R4)" in p.stderr, p.stderr
 
 
 @pytest.mark.skipif(not FULL, reason="set KE2_KAS_RESTART_FULL=1 to run the full SIGKILL proof (minutes, CPU)")

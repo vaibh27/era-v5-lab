@@ -99,6 +99,12 @@ class LabLM(LM):
                 self.encode_fallbacks += 1
             self._ids[text] = ids
 
+    def token_ids(self, texts) -> list[np.ndarray]:
+        """The tokenizer's IDs of each text (cached, fallbacks counted as above)."""
+        texts = list(texts)
+        self._encode_many(texts)
+        return [self._ids[text] for text in texts]
+
     # ------------------------------------------------------------------ scoring
     def loglikelihood(self, requests, disable_tqdm: bool = False):
         pairs = [split_pair(*req.args) for req in requests]

@@ -1,0 +1,35 @@
+ok   three part manifests: two parts of one pack, one of another: {'en-fineweb-edu': ['train/en-fineweb-edu/part-00000.parquet', 'train/en-fineweb-edu/part-00001.parquet'], 'ind-hi-fw2': ['train/ind-hi-fw2/part-00000.parquet']}
+ok   the two copies have the same raw sha256 and rows: {'train/en-fineweb-edu/part-00000.parquet': ('a47f663c8f9d', 100), 'train/en-fineweb-edu/part-00001.parquet': ('a47f663c8f9d', 100)}
+ok   global_dedup complete: complete
+ok   documents in = the parts' rows: (288, 288)
+ok   dropped = one copy's rows: (100, 100, 100)
+ok   every invariant true: {'documents_in_equals_sum_of_part_records': True, 'drop_list_rows_equal_dedup_remove_list': True, 'documents_in_equal_manifest_rows': True, 'no_heldout_dropped': True, 'drop_list_unique': True, 'no_kept_copy_dropped': True}
+ok   every drop in one of the two copies: ['train/en-fineweb-edu/part-00001.parquet']
+ok   no row of the other pack dropped: ['en-fineweb-edu']
+ok   each kept copy: the same row and doc_id in the other copy: train/en-fineweb-edu/part-00000.parquet
+ok   one reason and one priority rule for every drop: [('H1', '4', 'within_pack')]
+ok   the summary says H3 is not applied: not applied: H3 (the same text in another language, dedup/h3.py) compares text w
+FAIL reconcile_check.json: ok: ["1 shard_id(s) found more than once across the parts' folders, e.g. ['en-fineweb-edu-train-000000']: each worker numbers its pack's shards from 000000, so the loader would refuse them"]
+FAIL reconcile.json: ok: ["1 shard_id(s) found more than once across the parts' folders, e.g. ['en-fineweb-edu-train-000000']: each worker numbers its pack's shards from 000000, so the loader would refuse them"]
+FAIL every part manifest names the drop list, applied: {'train/en-fineweb-edu/part-00000.parquet': 'deferred to the global drop list', 'train/en-fineweb-edu/part-00001.parquet': 'deferred to the global drop list', 'train/ind-hi-fw2/part-00000.parquet': 'deferred to the global drop list'}
+FAIL rows dropped per part, as stamped: {'train/en-fineweb-edu/part-00000.parquet': None, 'train/en-fineweb-edu/part-00001.parquet': None, 'train/ind-hi-fw2/part-00000.parquet': None}
+check_control: 4 check(s) failed: ['reconcile_check.json: ok', 'reconcile.json: ok', 'every part manifest names the drop list, applied', 'rows dropped per part, as stamped']
+        0.04 real         0.03 user         0.01 sys
+            16367616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1976  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  10  involuntary context switches
+           227346032  instructions retired
+            85382710  cycles elapsed
+             8372680  peak memory footprint
+exit 1

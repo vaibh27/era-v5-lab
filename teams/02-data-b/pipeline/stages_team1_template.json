@@ -1,0 +1,10 @@
+{
+  "_note": "TEMPLATE, not run here. Team 1's per-part stages for one raw part from source_list_v1_files.csv: clean, F2, shards. <RUN> is the folder of a run_pipeline.py run whose cfg/clean.json (pinned cleaner, input manifest) and pipeline_manifest.json exist; run_shards.py needs that manifest. Data A's cross-part stages (overlap, H3, dedup) are not per part: they run over the cleaned parts' hashes once the parts are cleaned, or as an incremental index; that is Team 1's and TSAI's call. Fill the <...> values and TSAI runs it. `upload` (T02 R9): the files run_shards.py writes in streaming mode: the shard files (shard_writer.py), cleaning_pipeline.json, shards_summary.json, the quality report, the part manifest (parts/<split>/<pack>/<part>.json), and the MinHash signature files that R2's global dedup reads (minhash/<split>/<pack>/<part>.*, the endings of dedup/part_signature.py SUFFIXES and its .json). `skip`: <shard>.dump.md, a readable dump of documents, is not uploaded (Team 1 and TSAI may move it to `upload`). Any other output file fails its part.",
+  "upload": ["*.bin", "*.idx.npy", "*.docs.parquet", "*.json", "*.sig.npy", "*.csig.npy", "*.docs.npz", "*.code.npy", "*.wsh.npy", "*.numd.npy", "*.url.npy"],
+  "skip": ["*.dump.md"],
+  "stages": [
+    {"name": "clean", "cmd": ["{python}", "-I", "teams/01-data-a/pipeline/clean_job.py", "--config", "<RUN>/cfg/clean.json", "--input-root", "{in}", "--out", "{out}"]},
+    {"name": "f2", "cmd": ["{python}", "-I", "teams/01-data-a/pipeline/f2_part.py", "--inputs", "{in}", "--out", "{out}"]},
+    {"name": "shards", "cmd": ["{python}", "-I", "teams/01-data-a/shards/run_shards.py", "--input", "{in}", "--manifest", "<RUN>/pipeline_manifest.json", "--tokenizer", "<p1536 tokenizer.json>", "--dataset-version", "<corpus version>", "--first-shard", "{first_shard}", "--max-shards", "{max_shards}", "--out", "{out}"]}
+  ]
+}

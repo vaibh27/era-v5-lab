@@ -1,0 +1,42 @@
+{
+ "schema": "g10-bench-eval/1",
+ "device": "cpu",
+ "torch": "2.15.0",
+ "compute_dtype": "float32 (TF32 off)",
+ "model": "full (the folder rl-loop/pilots/grpo_dt_compare_20261129/forgetting_models.py builds)",
+ "revision": null,
+ "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+ "model_safetensors_sha256": "73849b61f211494b68994699799771f9163dd3d6fc36756b1076fe2ea8242bae",
+ "forgetting": {
+  "heldout_sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb",
+  "documents": 1059,
+  "tokens": 1579001,
+  "windows": 1548,
+  "window": 2048,
+  "bpb_all": 0.9255381891915327,
+  "groups": {
+   "val/groups/english_bpb": 0.935236635617361,
+   "val/groups/code_bpb": 0.5723405928576407,
+   "val/groups/indic_mean_bpb": 0.9893721957067033,
+   "val/three_group_bpb": 0.832316474727235
+  },
+  "slices": {
+   "ta": 0.8157963665823387,
+   "gu": 1.0572810658923648,
+   "code": 0.5723405928576407,
+   "kn": 1.0639884580322145,
+   "pa": 1.1287885112880178,
+   "en": 0.935236635617361,
+   "math": 0.7778537056958994,
+   "or": 1.2096472173447852,
+   "sci": 0.7523756435339066,
+   "ml": 0.8770465816423028,
+   "as": 1.116081752047933,
+   "te": 1.0246119543112144,
+   "bn": 0.8137549291717989,
+   "hi": 0.7953120453894861,
+   "mr": 0.9807852710712796
+  },
+  "seconds": 1348.0
+ }
+}

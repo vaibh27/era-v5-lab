@@ -1,0 +1,126 @@
+Global dedup, streaming provenance, shard blocks (#1427), and PR hygiene
+Started 2026-12-05 09:05:03 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+........................................................................ [ 54%]
+............................................................             [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+teams/01-data-a/dedup/tests/test_global_dedup.py: 51 warnings
+  <python environment>/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=12) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+132 passed, 52 warnings in 76.71s (0:01:16)
+Finished 2026-12-05 09:06:26 IST
+
+Strict verifier, batch 1 of 3
+Started 2026-12-05 09:05:20 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+..............                                                           [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 1 warning in 441.24s (0:07:21)
+Finished 2026-12-05 09:12:49 IST
+
+Strict verifier, batch 2 of 3
+Started 2026-12-05 09:05:21 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+..............                                                           [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 1 warning in 452.76s (0:07:32)
+Finished 2026-12-05 09:12:59 IST
+
+Strict verifier, batch 3 of 3
+Started 2026-12-05 09:05:20 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+..............                                                           [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 1 warning in 445.96s (0:07:25)
+Finished 2026-12-05 09:12:52 IST
+
+Run-shards, batch 1 of 2
+Started 2026-12-05 09:05:18 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+...............................                                          [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+teams/01-data-a/shards/tests/test_run_shards.py: 44 warnings
+  <python environment>/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=17) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+31 passed, 45 warnings in 372.28s (0:06:12)
+Finished 2026-12-05 09:11:42 IST
+
+Run-shards, batch 2 of 2
+Started 2026-12-05 09:05:21 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+...............................                                          [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+teams/01-data-a/shards/tests/test_run_shards.py: 57 warnings
+  <python environment>/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=17) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+31 passed, 58 warnings in 363.55s (0:06:03)
+Finished 2026-12-05 09:11:37 IST
+
+Team 2 stream (loopback enabled)
+Started 2026-12-05 09:05:07 IST
+627fbc6bbdf01a65635d4013281f33ce9f95f6df
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+..........................................                               [100%]
+=============================== warnings summary ===============================
+../../..<python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  <python environment>/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+186 passed, 1 warning in 94.76s (0:01:34)
+Finished 2026-12-05 09:06:43 IST

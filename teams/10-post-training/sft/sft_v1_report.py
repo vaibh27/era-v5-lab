@@ -201,7 +201,7 @@ def main() -> int:
     w("")
     w("## 4. Throughput and resources (first 1,000 rows)")
     w("")
-    w("Hardware: Apple M1 Pro, 8 cores, 16 GB, shared with other sessions (host load average 5 to 9 during the runs, swap "
+    w("Hardware: laptop CPU, 8 cores, 16 GB, shared with other sessions (host load average 5 to 9 during the runs, swap "
       "nearly full). These are the runs on the frozen code: one set at a time (the other conversion slot was busy with a "
       "full-set run), 4 tokenizer threads, 2 for the check pass. Rows per second include the Hub read, which dominates for the "
       "large-row sets and for the parquet sets with big row groups (`indic-align`, `terminal`, `proofs-v3-sft`); it is not a "

@@ -5,7 +5,7 @@
 # natural default alarms on unmodified dryrun2-1234 (+composition): 3
 # unmodified firings for injected rules: {"eval_lag": 0, "moe_routing": 0, "non_finite": 0, "static_bound": 0}
 # total distinct alarm rules fired: 9/9
-{"detail": "native Indic share 0.00% over the last 100 batches is outside 8% +/- 3 points", "metric": "indic_share", "rule": "indic_share", "severity": "page", "source": "natural_dryrun2", "step": 100, "target": 0.08, "tolerance": 0.03, "value": 0.0, "window": 100}
+{"detail": "native Indic share 0.00% over the last 50 batches is outside 8% +/- 1 points", "metric": "indic_share", "rule": "indic_share", "severity": "page", "source": "natural_dryrun2", "step": 50, "target": 0.08, "tolerance": 0.01, "value": 0.0, "window": 50}
 {"baseline_mean": 8569.44, "detail": "tokens_per_second dropped 38.8% below baseline 8569.4 for 100 consecutive steps", "metric": "tokens_per_second", "rule": "throughput_drop", "severity": "warn", "source": "natural_dryrun2", "step": 226, "value": 5243.905232975226}
 {"detail": "gradient_norm=1.804 is 8.1 sigma above trailing 1000-step mean 0.8144", "metric": "gradient_norm", "rule": "spike_score", "severity": "page", "source": "natural_dryrun2", "step": 1184, "trailing_mean": 0.814378, "trailing_std": 0.122432, "value": 1.8042978048324585, "z_score": 8.09}
 {"detail": "gradient_norm EMA z-score 8.39 > 5.0", "metric": "gradient_norm", "rule": "ema_z", "severity": "warn", "source": "natural_dryrun2_optin", "step": 544, "value": 1.7105635404586792, "z_score": 8.39}

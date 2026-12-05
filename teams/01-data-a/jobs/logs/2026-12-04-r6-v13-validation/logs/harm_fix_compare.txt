@@ -1,0 +1,7 @@
+# Harm test with the e-mail fix suggested on #1342 (scripts/harm_fix.py), main 1175e821, the 38 sample packs
+$ python3 -I -B L/scripts/harm_fix.py --variant v13 --packs <38 sample packs> --out <v13 dir>
+$ python3 -I -B L/scripts/harm_fix.py --variant B --packs <38 sample packs> --out <B dir>
+v13 status lines equal to #1342's harm.txt (2026-12-04-r6-cleaner-v1-3): True (38 packs)
+v13 per-pack reports byte-identical to run_current_harm.py's on cleaner 5136c82d: 38 of 38
+B per-pack reports byte-identical to v13's (every rule alone, clean(), the Indic engine): 38 of 38
+B status lines equal to v13's: True

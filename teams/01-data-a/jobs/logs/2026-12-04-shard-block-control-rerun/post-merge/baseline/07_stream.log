@@ -1,0 +1,8 @@
+warning: --idle-shutdown 0 s is not longer than --claim-ttl 240 s: if another worker dies, the parts it held stay claimed for up to the ttl, and this worker may stop before they can be taken over. (A longer idle shutdown is needed but not enough: if the last holder dies late in this worker's idle window, its parts are listed in the summary as claimed by another worker, and a worker must be run again.)
+done en-fineweb-edu--train--part-00000: 17 files uploaded and verified
+done ind-hi-fw2--train--part-00000: 17 files uploaded and verified
+idle for 0.0 s: stopping
+done 2, failed 0, skipped (already done) 0, claimed by another worker 0; 53.8 s
+real 54.22
+user 21.98
+sys 3.37

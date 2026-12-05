@@ -1,0 +1,178 @@
+{
+ "algo": "objective_v1",
+ "steps": 40,
+ "k": 8,
+ "prompts_per_step": 64,
+ "max_new": 1024,
+ "sampler": "vllm",
+ "trainable_params": 494032768,
+ "fp32_master_params": 494032768,
+ "tis_clip": null,
+ "router_params_frozen": [],
+ "router_checksum_before": "dense model: no router",
+ "router_checksum_after": "dense model: no router",
+ "router_unchanged": true,
+ "router_bias_checksum": null,
+ "router_bias_unchanged": true,
+ "router_bias_check": {
+  "before": null,
+  "after": null,
+  "expected": false,
+  "buffers": 0,
+  "pass": true,
+  "rule": "the bias stays as delivered; update_router_bias() is never called"
+ },
+ "heldout_reward_start": 0.025390625,
+ "heldout_reward_end": 0.0703125,
+ "heldout_curve": [
+  [
+   0,
+   0.025390625
+  ],
+  [
+   10,
+   0.0390625
+  ],
+  [
+   20,
+   0.0703125
+  ],
+  [
+   30,
+   0.0625
+  ],
+  [
+   40,
+   0.0703125
+  ]
+ ],
+ "heldout_change": {
+  "problems": 256,
+  "start": 0.0254,
+  "end": 0.0703,
+  "diff": 0.0449,
+  "ci_low": 0.0176,
+  "ci_high": 0.0742,
+  "ci_excludes_zero": true,
+  "resamples": 10000
+ },
+ "groups_used_total": 1483,
+ "trainable_weight_change": {
+  "share_changed": 1.0,
+  "relative_l2": 0.0008538
+ },
+ "step1_s": 130.292,
+ "mean_step_s_after_step1": 103.879,
+ "mean_times_s_after_step1": {
+  "rollout": 27.072,
+  "reward": 2.953,
+  "old_logprobs": 17.742,
+  "train": 56.075,
+  "sync": 0.037
+ },
+ "mean_rollout_tokens_per_s": 10362.1,
+ "routing_curve": [
+  {
+   "step": 0,
+   "truncated": 0.2617,
+   "mean_tokens": 635.3,
+   "kl_to_start": 0.0
+  },
+  {
+   "step": 10,
+   "truncated": 0.1133,
+   "mean_tokens": 656.9,
+   "kl_to_start": 0.0213
+  },
+  {
+   "step": 20,
+   "truncated": 0.0547,
+   "mean_tokens": 535.3,
+   "kl_to_start": 0.05453
+  },
+  {
+   "step": 30,
+   "truncated": 0.0273,
+   "mean_tokens": 451.3,
+   "kl_to_start": 0.1009
+  },
+  {
+   "step": 40,
+   "truncated": 0.0078,
+   "mean_tokens": 360.4,
+   "kl_to_start": 0.1488
+  }
+ ],
+ "vllm_sync_path": "collective_rpc",
+ "vllm_sync_check": {
+  "baseline_k3": 0.000924163032323122,
+  "zeroed_unsynced_k3": 2.3952882289886475,
+  "zeroed_synced_k3": 0.000737188383936882,
+  "restored_k3": 0.0010050291602965444,
+  "ok": true,
+  "sync_path": "collective_rpc"
+ },
+ "gpu_name": "24 GB cloud GPU",
+ "seconds": 4766.1,
+ "seconds_per_step": 119.15,
+ "peak_gpu_memory_gb": 16.18,
+ "end_peak_torch_gb": 16.18,
+ "end_gpu_used_gb": 17.27,
+ "end_gpu_total_gb": 22.08,
+ "versions": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.19.0",
+  "vllm": "0.32.0"
+ },
+ "mean_mismatch_k3": 0.000506,
+ "router_trainable": false,
+ "objective": {
+  "name": "objective_v1",
+  "contract": "rl/objective_v1.md (lead, commit ff19ce2)",
+  "tr_epsilon": 0.2,
+  "reference_kl": "none (not in the contract)",
+  "steps_with_optimizer_update": 40,
+  "group_kinds_total": {
+   "all_one": 178,
+   "all_zero": 899,
+   "tied_other": 0,
+   "singleton": 0,
+   "mixed": 1483
+  }
+ },
+ "quant_mask_audit": {
+  "steps": 40,
+  "steps_warned": 0,
+  "max_outside_band_frac": 0.002562
+ },
+ "saved_trainable_weights": null,
+ "optimizer": {
+  "kind": "adamw",
+  "adamw_lr": 5e-06,
+  "muon_lr": null,
+  "muon_params": 0,
+  "adamw_params": 494032768,
+  "dt_gate_optim": "adamw",
+  "optim_steps": 40,
+  "optim_seconds": 6.1932,
+  "train_seconds": 4766.1003,
+  "optim_step_share": 0.0013
+ },
+ "update_mode_resolution": {
+  "requested": "auto",
+  "resolved": "train",
+  "train_mode_randomness": [],
+  "reason": "no train-mode randomness: historical train mode"
+ },
+ "status": "COMPLETE",
+ "state": {
+  "step": 40,
+  "file": "state.step000040.pt",
+  "bytes": 5928776023,
+  "identity_sha256": "c02021193bef1d49582f402626a2fb510ea1a615a622684ecf777494602420a4",
+  "saved_unix": 1796151762.4059646,
+  "write_s": 22.56
+ },
+ "resumed_from_step": null,
+ "seconds_all_invocations": 4766.1
+}

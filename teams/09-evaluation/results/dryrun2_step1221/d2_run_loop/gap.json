@@ -1,0 +1,1753 @@
+{
+ "weights_sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+ "guards": "RELAXED: --drop-head-bias (the GGUF is not the checkpoint as trained; every gap is against the bf16 GGUF of the same export)",
+ "formats": [
+  {
+   "format": "bf16",
+   "score": 0.0,
+   "by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   },
+   "size_gb": 0.61,
+   "bpw": 16.0,
+   "tok_s": 134.1,
+   "n_items": 20,
+   "sha256": "d45b83e88248666913c1af9f4951f25c38d10c8221d139d25f9daedfc8256e71",
+   "source": "q/bf16/scores.json",
+   "command": "python <run-checkout>/teams/12-quantization/scripts/quantize_eval.py --checkpoint <work>/out/loop/weights/model.safetensors --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --eval <run-checkout>/teams/12-quantization/prompts/eval_own_20.json --formats bf16 --work <work>/work --runs-csv <work>/out/loop/runs.csv --scores-out <work>/out/loop/q/bf16/scores.json --verify 16 --name loop --spec <work>/out/loop/weights/manifest.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --drop-head-bias --target ernie4_5_moe --llama-bin <llama.cpp-b11669-bin> --no-record",
+   "a1": true,
+   "a1_zero": null,
+   "a3": true,
+   "gap": 0.0,
+   "gap_by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   }
+  },
+  {
+   "format": "Q8_0",
+   "score": 0.0,
+   "by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   },
+   "size_gb": 0.32,
+   "bpw": 8.58,
+   "tok_s": 237.4,
+   "n_items": 20,
+   "sha256": "c1a6ce7b050dd3219875af9e493b3809436ecbdc3acd154a1abf858a781763aa",
+   "source": "q/Q8_0/scores.json",
+   "command": "python <run-checkout>/teams/12-quantization/scripts/quantize_eval.py --checkpoint <work>/out/loop/weights/model.safetensors --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --eval <run-checkout>/teams/12-quantization/prompts/eval_own_20.json --formats Q8_0 --work <work>/work --runs-csv <work>/out/loop/runs.csv --scores-out <work>/out/loop/q/Q8_0/scores.json --verify 16 --name loop --spec <work>/out/loop/weights/manifest.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --drop-head-bias --target ernie4_5_moe --llama-bin <llama.cpp-b11669-bin> --no-record",
+   "a1": true,
+   "a1_zero": null,
+   "a3": true,
+   "gap": 0.0,
+   "gap_by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   }
+  },
+  {
+   "format": "Q6_K",
+   "score": 0.0,
+   "by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   },
+   "size_gb": 0.27,
+   "bpw": 7.09,
+   "tok_s": 256.9,
+   "n_items": 20,
+   "sha256": "12a7e14cf55238901dfb104e558fe5bb85a7d2de5f7263684bd51f8d2981b334",
+   "source": "q/Q6_K/scores.json",
+   "command": "python <run-checkout>/teams/12-quantization/scripts/quantize_eval.py --checkpoint <work>/out/loop/weights/model.safetensors --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --eval <run-checkout>/teams/12-quantization/prompts/eval_own_20.json --formats Q6_K --work <work>/work --runs-csv <work>/out/loop/runs.csv --scores-out <work>/out/loop/q/Q6_K/scores.json --verify 16 --name loop --spec <work>/out/loop/weights/manifest.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --drop-head-bias --target ernie4_5_moe --llama-bin <llama.cpp-b11669-bin> --no-record",
+   "a1": true,
+   "a1_zero": null,
+   "a3": true,
+   "gap": 0.0,
+   "gap_by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   }
+  },
+  {
+   "format": "Q4_K_M",
+   "score": 0.0,
+   "by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   },
+   "size_gb": 0.22,
+   "bpw": 5.69,
+   "tok_s": 279.1,
+   "n_items": 20,
+   "sha256": "dca445ad4cf34aed055e07fa4e1831a5636310c389814b497867f6e9749e24a5",
+   "source": "q/Q4_K_M/scores.json",
+   "command": "python <run-checkout>/teams/12-quantization/scripts/quantize_eval.py --checkpoint <work>/out/loop/weights/model.safetensors --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --eval <run-checkout>/teams/12-quantization/prompts/eval_own_20.json --formats Q4_K_M --work <work>/work --runs-csv <work>/out/loop/runs.csv --scores-out <work>/out/loop/q/Q4_K_M/scores.json --verify 16 --name loop --spec <work>/out/loop/weights/manifest.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --drop-head-bias --target ernie4_5_moe --llama-bin <llama.cpp-b11669-bin> --no-record",
+   "a1": true,
+   "a1_zero": null,
+   "a3": true,
+   "gap": 0.0,
+   "gap_by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   }
+  }
+ ],
+ "score_full": null,
+ "watcher": {
+  "status": "no watcher score given (--watcher-json): not compared"
+ },
+ "eval_mini": {},
+ "model_note": "dry run 2 step 1,221 (8.4M real tokens): scores near chance are expected",
+ "eval": "<run-checkout>/teams/12-quantization/prompts/eval_own_20.json",
+ "eval_sha256": "5d4fec16221c3d2dd1aa2695f6f6ded97d5a493afd460bf7f927e19e36fbb069",
+ "minibench_v1": {
+  "bf16": {
+   "gguf_sha256": "d45b83e88248666913c1af9f4951f25c38d10c8221d139d25f9daedfc8256e71",
+   "profile": "quick",
+   "tasks": {
+    "arc_challenge_cloze": {
+     "accuracy_points": 12.5,
+     "gold_bpb": 2.834919303169052,
+     "gold_bpb_stderr": 0.29008292267810987,
+     "items": 32,
+     "stderr_points": 5.939887041393643,
+     "utf8_bytes": 1023
+    },
+    "arc_easy_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.41059324792468,
+     "gold_bpb_stderr": 0.14274179375282647,
+     "items": 32,
+     "stderr_points": 7.77713771047819,
+     "utf8_bytes": 750
+    },
+    "arith_v1_add2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 5.5901347614517425,
+     "gold_bpb_stderr": 0.11713687028994911,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 77
+    },
+    "arith_v1_add2_deva": {
+     "accuracy_points": 30.0,
+     "gold_bpb": 6.447573532778545,
+     "gold_bpb_stderr": 0.20933928286781503,
+     "items": 20,
+     "stderr_points": 10.513149660756936,
+     "utf8_bytes": 179
+    },
+    "arith_v1_add3": {
+     "accuracy_points": 20.0,
+     "gold_bpb": 6.899767476434777,
+     "gold_bpb_stderr": 0.19718795171839493,
+     "items": 20,
+     "stderr_points": 9.176629354822472,
+     "utf8_bytes": 92
+    },
+    "arith_v1_mul2x1": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 5.183094451743097,
+     "gold_bpb_stderr": 0.05203765500132573,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 80
+    },
+    "arith_v1_sub2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 6.518967091081469,
+     "gold_bpb_stderr": 0.17879421163122425,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 59
+    },
+    "humaneval_gold": {
+     "gold_bpb": 4.065352837950545,
+     "gold_bpb_stderr": 0.12885306906189664,
+     "items": 16,
+     "utf8_bytes": 2609
+    },
+    "mbpp_gold": {
+     "gold_bpb": 6.059013743132907,
+     "gold_bpb_stderr": 0.18882794786231508,
+     "items": 16,
+     "utf8_bytes": 3026
+    },
+    "milu_Bengali_cloze": {
+     "accuracy_points": 20.0,
+     "gold_bpb": 3.1985815655186167,
+     "gold_bpb_stderr": 0.19268612368922297,
+     "items": 20,
+     "stderr_points": 9.176629354822472,
+     "utf8_bytes": 764
+    },
+    "milu_Hindi_cloze": {
+     "accuracy_points": 35.0,
+     "gold_bpb": 3.024525419048122,
+     "gold_bpb_stderr": 0.27455979046220197,
+     "items": 20,
+     "stderr_points": 10.942433098048312,
+     "utf8_bytes": 820
+    },
+    "milu_Tamil_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.650300197324681,
+     "gold_bpb_stderr": 0.21049400059455617,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 598
+    },
+    "milu_Telugu_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.963808563611884,
+     "gold_bpb_stderr": 0.27319606459680573,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 1197
+    },
+    "mmlu_cloze": {
+     "accuracy_points": 28.07017543859649,
+     "gold_bpb": 2.736479773076479,
+     "gold_bpb_stderr": 0.14995756489108605,
+     "items": 57,
+     "stderr_points": 6.004585739704731,
+     "utf8_bytes": 2005
+    }
+   },
+   "diagnostic_tasks": [
+    "arc_challenge_cloze",
+    "arc_easy_cloze",
+    "hellaswag_cloze",
+    "humaneval_gold",
+    "mbpp_gold"
+   ],
+   "heldout": {
+    "val/bpb": 2.7405741454051746,
+    "val/groups/code_bpb": 4.034366392479798,
+    "val/groups/english_bpb": 2.64922233315777,
+    "val/groups/indic_mean_bpb": 2.697742187838134,
+    "val/nll_nats": 106967.67213719335,
+    "val/scored_tokens": 7703,
+    "val/slices/as/bpb": 2.9770782507218194,
+    "val/slices/as/nll_nats": 8444.060495589716,
+    "val/slices/as/scored_tokens": 538,
+    "val/slices/as/utf8_bytes": 4092,
+    "val/slices/bn/bpb": 2.6825870447420552,
+    "val/slices/bn/nll_nats": 7612.496785465307,
+    "val/slices/bn/scored_tokens": 479,
+    "val/slices/bn/utf8_bytes": 4094,
+    "val/slices/code/bpb": 4.034366392479798,
+    "val/slices/code/nll_nats": 5290.807134034677,
+    "val/slices/code/scored_tokens": 443,
+    "val/slices/code/utf8_bytes": 1892,
+    "val/slices/en/bpb": 2.64922233315777,
+    "val/slices/en/nll_nats": 3971.9190433269705,
+    "val/slices/en/scored_tokens": 433,
+    "val/slices/en/utf8_bytes": 2163,
+    "val/slices/gu/bpb": 2.901337329534789,
+    "val/slices/gu/nll_nats": 8233.254215524554,
+    "val/slices/gu/scored_tokens": 507,
+    "val/slices/gu/utf8_bytes": 4094,
+    "val/slices/hi/bpb": 2.9005669211936356,
+    "val/slices/hi/nll_nats": 7794.78520043879,
+    "val/slices/hi/scored_tokens": 465,
+    "val/slices/hi/utf8_bytes": 3877,
+    "val/slices/kn/bpb": 2.517240347259083,
+    "val/slices/kn/nll_nats": 7143.285094629955,
+    "val/slices/kn/scored_tokens": 461,
+    "val/slices/kn/utf8_bytes": 4094,
+    "val/slices/math/bpb": 3.424318002587802,
+    "val/slices/math/nll_nats": 8172.154577896834,
+    "val/slices/math/scored_tokens": 904,
+    "val/slices/math/utf8_bytes": 3443,
+    "val/slices/ml/bpb": 2.3165506042726416,
+    "val/slices/ml/nll_nats": 6567.3560267019175,
+    "val/slices/ml/scored_tokens": 419,
+    "val/slices/ml/utf8_bytes": 4090,
+    "val/slices/mr/bpb": 2.477186484641961,
+    "val/slices/mr/nll_nats": 7029.622463992883,
+    "val/slices/mr/scored_tokens": 413,
+    "val/slices/mr/utf8_bytes": 4094,
+    "val/slices/or/bpb": 2.778761937447563,
+    "val/slices/or/nll_nats": 7879.6382907736825,
+    "val/slices/or/scored_tokens": 498,
+    "val/slices/or/utf8_bytes": 4091,
+    "val/slices/pa/bpb": 3.026376731535474,
+    "val/slices/pa/nll_nats": 8583.88864899154,
+    "val/slices/pa/scored_tokens": 546,
+    "val/slices/pa/utf8_bytes": 4092,
+    "val/slices/sci/bpb": 2.0812343626195764,
+    "val/slices/sci/nll_nats": 5779.062532520142,
+    "val/slices/sci/scored_tokens": 701,
+    "val/slices/sci/utf8_bytes": 4006,
+    "val/slices/ta/bpb": 2.508585115066326,
+    "val/slices/ta/nll_nats": 7118.7237565835485,
+    "val/slices/ta/scored_tokens": 431,
+    "val/slices/ta/utf8_bytes": 4094,
+    "val/slices/te/bpb": 2.5888932998041216,
+    "val/slices/te/nll_nats": 7346.617870722838,
+    "val/slices/te/scored_tokens": 465,
+    "val/slices/te/utf8_bytes": 4094,
+    "val/three_group_bpb": 3.1271103044919006,
+    "val/utf8_bytes": 56310
+   },
+   "timing_seconds": {
+    "load_and_heldout": 46.75244780000503,
+    "tasks": 78.06534439999814
+   },
+   "paired_gap": null
+  },
+  "Q8_0": {
+   "gguf_sha256": "c1a6ce7b050dd3219875af9e493b3809436ecbdc3acd154a1abf858a781763aa",
+   "profile": "quick",
+   "tasks": {
+    "arc_challenge_cloze": {
+     "accuracy_points": 12.5,
+     "gold_bpb": 2.8363873359272262,
+     "gold_bpb_stderr": 0.2903530043930205,
+     "items": 32,
+     "stderr_points": 5.939887041393643,
+     "utf8_bytes": 1023
+    },
+    "arc_easy_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.410686541810263,
+     "gold_bpb_stderr": 0.1427649804281401,
+     "items": 32,
+     "stderr_points": 7.77713771047819,
+     "utf8_bytes": 750
+    },
+    "arith_v1_add2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 5.595051198267092,
+     "gold_bpb_stderr": 0.1170087818360949,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 77
+    },
+    "arith_v1_add2_deva": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 6.451382278732229,
+     "gold_bpb_stderr": 0.20923714380421102,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 179
+    },
+    "arith_v1_add3": {
+     "accuracy_points": 20.0,
+     "gold_bpb": 6.90420148139824,
+     "gold_bpb_stderr": 0.1968830196685323,
+     "items": 20,
+     "stderr_points": 9.176629354822472,
+     "utf8_bytes": 92
+    },
+    "arith_v1_mul2x1": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 5.187205750520964,
+     "gold_bpb_stderr": 0.05192905528412235,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 80
+    },
+    "arith_v1_sub2": {
+     "accuracy_points": 30.0,
+     "gold_bpb": 6.518315148221734,
+     "gold_bpb_stderr": 0.17900677279928234,
+     "items": 20,
+     "stderr_points": 10.513149660756936,
+     "utf8_bytes": 59
+    },
+    "humaneval_gold": {
+     "gold_bpb": 4.064973845826329,
+     "gold_bpb_stderr": 0.12887584162478438,
+     "items": 16,
+     "utf8_bytes": 2609
+    },
+    "mbpp_gold": {
+     "gold_bpb": 6.0600234780404465,
+     "gold_bpb_stderr": 0.18896561977619164,
+     "items": 16,
+     "utf8_bytes": 3026
+    },
+    "milu_Bengali_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.197822303689864,
+     "gold_bpb_stderr": 0.19255637337467757,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 764
+    },
+    "milu_Hindi_cloze": {
+     "accuracy_points": 35.0,
+     "gold_bpb": 3.0251865626172365,
+     "gold_bpb_stderr": 0.2745358001397907,
+     "items": 20,
+     "stderr_points": 10.942433098048312,
+     "utf8_bytes": 820
+    },
+    "milu_Tamil_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.6505310242522246,
+     "gold_bpb_stderr": 0.21069415607758576,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 598
+    },
+    "milu_Telugu_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.9634878718703552,
+     "gold_bpb_stderr": 0.273298606295554,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 1197
+    },
+    "mmlu_cloze": {
+     "accuracy_points": 29.82456140350877,
+     "gold_bpb": 2.736404199182364,
+     "gold_bpb_stderr": 0.14997167953175897,
+     "items": 57,
+     "stderr_points": 6.113439056466399,
+     "utf8_bytes": 2005
+    }
+   },
+   "diagnostic_tasks": [
+    "arc_challenge_cloze",
+    "arc_easy_cloze",
+    "hellaswag_cloze",
+    "humaneval_gold",
+    "mbpp_gold"
+   ],
+   "heldout": {
+    "val/bpb": 2.7403469894521275,
+    "val/groups/code_bpb": 4.034699231531458,
+    "val/groups/english_bpb": 2.648966735621042,
+    "val/groups/indic_mean_bpb": 2.6974219767588306,
+    "val/nll_nats": 106958.80598644524,
+    "val/scored_tokens": 7703,
+    "val/slices/as/bpb": 2.9771035600901414,
+    "val/slices/as/nll_nats": 8444.132282025683,
+    "val/slices/as/scored_tokens": 538,
+    "val/slices/as/utf8_bytes": 4092,
+    "val/slices/bn/bpb": 2.6823297064574407,
+    "val/slices/bn/nll_nats": 7611.76652514878,
+    "val/slices/bn/scored_tokens": 479,
+    "val/slices/bn/utf8_bytes": 4094,
+    "val/slices/code/bpb": 4.034699231531458,
+    "val/slices/code/nll_nats": 5291.243630638528,
+    "val/slices/code/scored_tokens": 443,
+    "val/slices/code/utf8_bytes": 1892,
+    "val/slices/en/bpb": 2.648966735621042,
+    "val/slices/en/nll_nats": 3971.535831729042,
+    "val/slices/en/scored_tokens": 433,
+    "val/slices/en/utf8_bytes": 2163,
+    "val/slices/gu/bpb": 2.9007510570242894,
+    "val/slices/gu/nll_nats": 8231.59052389884,
+    "val/slices/gu/scored_tokens": 507,
+    "val/slices/gu/utf8_bytes": 4094,
+    "val/slices/hi/bpb": 2.9003557686427146,
+    "val/slices/hi/nll_nats": 7794.21776351226,
+    "val/slices/hi/scored_tokens": 465,
+    "val/slices/hi/utf8_bytes": 3877,
+    "val/slices/kn/bpb": 2.516972863420908,
+    "val/slices/kn/nll_nats": 7142.526043824031,
+    "val/slices/kn/scored_tokens": 461,
+    "val/slices/kn/utf8_bytes": 4094,
+    "val/slices/math/bpb": 3.42499636682796,
+    "val/slices/math/nll_nats": 8173.773498051592,
+    "val/slices/math/scored_tokens": 904,
+    "val/slices/math/utf8_bytes": 3443,
+    "val/slices/ml/bpb": 2.31587330759444,
+    "val/slices/ml/nll_nats": 6565.435909604866,
+    "val/slices/ml/scored_tokens": 419,
+    "val/slices/ml/utf8_bytes": 4090,
+    "val/slices/mr/bpb": 2.477221034431473,
+    "val/slices/mr/nll_nats": 7029.720507470023,
+    "val/slices/mr/scored_tokens": 413,
+    "val/slices/mr/utf8_bytes": 4094,
+    "val/slices/or/bpb": 2.7783153816495916,
+    "val/slices/or/nll_nats": 7878.372008075174,
+    "val/slices/or/scored_tokens": 498,
+    "val/slices/or/utf8_bytes": 4091,
+    "val/slices/pa/bpb": 3.0258166800517743,
+    "val/slices/pa/nll_nats": 8582.300142338127,
+    "val/slices/pa/scored_tokens": 546,
+    "val/slices/pa/utf8_bytes": 4092,
+    "val/slices/sci/bpb": 2.0810261283446625,
+    "val/slices/sci/nll_nats": 5778.484318495929,
+    "val/slices/sci/scored_tokens": 701,
+    "val/slices/sci/utf8_bytes": 4006,
+    "val/slices/ta/bpb": 2.5081316968610974,
+    "val/slices/ta/nll_nats": 7117.437071539521,
+    "val/slices/ta/scored_tokens": 431,
+    "val/slices/ta/utf8_bytes": 4094,
+    "val/slices/te/bpb": 2.588770688123269,
+    "val/slices/te/nll_nats": 7346.269930092847,
+    "val/slices/te/scored_tokens": 465,
+    "val/slices/te/utf8_bytes": 4094,
+    "val/three_group_bpb": 3.12702931463711,
+    "val/utf8_bytes": 56310
+   },
+   "timing_seconds": {
+    "load_and_heldout": 37.248132499997155,
+    "tasks": 61.81261509999604
+   },
+   "paired_gap": {
+    "suite": "minibench_v1",
+    "profile": "quick",
+    "direction": "candidate_minus_baseline",
+    "settings": {
+     "baseline": {
+      "device": "cpu",
+      "hardware": "<cpu>",
+      "format": "bf16",
+      "dtype": null
+     },
+     "candidate": {
+      "device": "cpu",
+      "hardware": "<cpu>",
+      "format": "Q8_0",
+      "dtype": null
+     }
+    },
+    "device_change": false,
+    "tasks": {
+     "arc_challenge_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 0.001468032758174749,
+      "gold_bpb_ci95": [
+       0.00039823823376862623,
+       0.002579406183818539
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arc_easy_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 9.329388558280846e-05,
+      "gold_bpb_ci95": [
+       -0.0008249947890872319,
+       0.0010995604915038613
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add2": {
+      "items": 20,
+      "gold_bpb_delta": 0.004916436815350179,
+      "gold_bpb_ci95": [
+       0.0008553655398182515,
+       0.009315867155513836
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add2_deva": {
+      "items": 20,
+      "gold_bpb_delta": 0.0038087459536822266,
+      "gold_bpb_ci95": [
+       0.001184039586665295,
+       0.006612691361161288
+      ],
+      "accuracy_delta_points": -5.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       0.0
+      ]
+     },
+     "arith_v1_add3": {
+      "items": 20,
+      "gold_bpb_delta": 0.004434004963463681,
+      "gold_bpb_ci95": [
+       -0.00983104437749658,
+       0.022001193245712737
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_mul2x1": {
+      "items": 20,
+      "gold_bpb_delta": 0.0041112987778677635,
+      "gold_bpb_ci95": [
+       0.0019133577171930496,
+       0.0066515998576631786
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_sub2": {
+      "items": 20,
+      "gold_bpb_delta": -0.0006519428597361037,
+      "gold_bpb_ci95": [
+       -0.004627555630297063,
+       0.003192919498682455
+      ],
+      "accuracy_delta_points": 5.0,
+      "accuracy_ci95_points": [
+       0.0,
+       15.0
+      ]
+     },
+     "humaneval_gold": {
+      "items": 16,
+      "gold_bpb_delta": -0.00037899212421620246,
+      "gold_bpb_ci95": [
+       -0.0010667500160105067,
+       0.00028291061680108844
+      ]
+     },
+     "mbpp_gold": {
+      "items": 16,
+      "gold_bpb_delta": 0.0010097349075387425,
+      "gold_bpb_ci95": [
+       0.00032391504043590525,
+       0.0019474118399569538
+      ]
+     },
+     "milu_Bengali_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.000759261828752393,
+      "gold_bpb_ci95": [
+       -0.002358455512082445,
+       0.0008372199602638524
+      ],
+      "accuracy_delta_points": -5.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       0.0
+      ]
+     },
+     "milu_Hindi_cloze": {
+      "items": 20,
+      "gold_bpb_delta": 0.0006611435691140929,
+      "gold_bpb_ci95": [
+       -0.0006589011368026918,
+       0.0022138080235863493
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "milu_Tamil_cloze": {
+      "items": 20,
+      "gold_bpb_delta": 0.00023082692754284212,
+      "gold_bpb_ci95": [
+       -0.0007060637527569087,
+       0.0012441791466072192
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "milu_Telugu_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.0003206917415285886,
+      "gold_bpb_ci95": [
+       -0.0010866925085126068,
+       0.0011236193187903652
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "mmlu_cloze": {
+      "items": 57,
+      "gold_bpb_delta": -7.557389411497053e-05,
+      "gold_bpb_ci95": [
+       -0.0008338197738747227,
+       0.0006800050466922638
+      ],
+      "accuracy_delta_points": 1.7543859649122806,
+      "accuracy_ci95_points": [
+       0.0,
+       5.263157894736842
+      ]
+     }
+    },
+    "heldout_bpb_delta": {
+     "val/bpb": -0.0002271559530471201,
+     "val/groups/code_bpb": 0.0003328390516594837,
+     "val/groups/english_bpb": -0.00025559753672776964,
+     "val/groups/indic_mean_bpb": -0.00032021107930324533,
+     "val/slices/as/bpb": 2.5309368322012915e-05,
+     "val/slices/bn/bpb": -0.0002573382846144945,
+     "val/slices/code/bpb": 0.0003328390516594837,
+     "val/slices/en/bpb": -0.00025559753672776964,
+     "val/slices/gu/bpb": -0.0005862725104996969,
+     "val/slices/hi/bpb": -0.00021115255092096774,
+     "val/slices/kn/bpb": -0.00026748383817487564,
+     "val/slices/math/bpb": 0.0006783642401582135,
+     "val/slices/ml/bpb": -0.0006772966782015999,
+     "val/slices/mr/bpb": 3.454978951200616e-05,
+     "val/slices/or/bpb": -0.0004465557979713708,
+     "val/slices/pa/bpb": -0.0005600514836996418,
+     "val/slices/sci/bpb": -0.0002082342749138988,
+     "val/slices/ta/bpb": -0.0004534182052284841,
+     "val/slices/te/bpb": -0.00012261168085281327,
+     "val/three_group_bpb": -8.098985479065846e-05
+    }
+   }
+  },
+  "Q6_K": {
+   "gguf_sha256": "12a7e14cf55238901dfb104e558fe5bb85a7d2de5f7263684bd51f8d2981b334",
+   "profile": "quick",
+   "tasks": {
+    "arc_challenge_cloze": {
+     "accuracy_points": 12.5,
+     "gold_bpb": 2.835686775636086,
+     "gold_bpb_stderr": 0.28961204999576556,
+     "items": 32,
+     "stderr_points": 5.939887041393643,
+     "utf8_bytes": 1023
+    },
+    "arc_easy_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.413032132060771,
+     "gold_bpb_stderr": 0.1424875325880393,
+     "items": 32,
+     "stderr_points": 7.77713771047819,
+     "utf8_bytes": 750
+    },
+    "arith_v1_add2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 5.5894819729497005,
+     "gold_bpb_stderr": 0.1161549271659979,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 77
+    },
+    "arith_v1_add2_deva": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 6.45451310455627,
+     "gold_bpb_stderr": 0.2093782873247222,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 179
+    },
+    "arith_v1_add3": {
+     "accuracy_points": 20.0,
+     "gold_bpb": 6.909634970942682,
+     "gold_bpb_stderr": 0.1979992601082696,
+     "items": 20,
+     "stderr_points": 9.176629354822472,
+     "utf8_bytes": 92
+    },
+    "arith_v1_mul2x1": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 5.194396446306458,
+     "gold_bpb_stderr": 0.051479864523130324,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 80
+    },
+    "arith_v1_sub2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 6.523948056361265,
+     "gold_bpb_stderr": 0.17764103434707665,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 59
+    },
+    "humaneval_gold": {
+     "gold_bpb": 4.064266073719039,
+     "gold_bpb_stderr": 0.12928785926691613,
+     "items": 16,
+     "utf8_bytes": 2609
+    },
+    "mbpp_gold": {
+     "gold_bpb": 6.057525954331643,
+     "gold_bpb_stderr": 0.18910909206406326,
+     "items": 16,
+     "utf8_bytes": 3026
+    },
+    "milu_Bengali_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.196458711397886,
+     "gold_bpb_stderr": 0.19251913026870376,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 764
+    },
+    "milu_Hindi_cloze": {
+     "accuracy_points": 35.0,
+     "gold_bpb": 3.022278950652524,
+     "gold_bpb_stderr": 0.27470060715738465,
+     "items": 20,
+     "stderr_points": 10.942433098048312,
+     "utf8_bytes": 820
+    },
+    "milu_Tamil_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.6502460616380543,
+     "gold_bpb_stderr": 0.2109046532691748,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 598
+    },
+    "milu_Telugu_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.962639169399578,
+     "gold_bpb_stderr": 0.273205436619691,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 1197
+    },
+    "mmlu_cloze": {
+     "accuracy_points": 28.07017543859649,
+     "gold_bpb": 2.736474256994341,
+     "gold_bpb_stderr": 0.14990081609721675,
+     "items": 57,
+     "stderr_points": 6.004585739704731,
+     "utf8_bytes": 2005
+    }
+   },
+   "diagnostic_tasks": [
+    "arc_challenge_cloze",
+    "arc_easy_cloze",
+    "hellaswag_cloze",
+    "humaneval_gold",
+    "mbpp_gold"
+   ],
+   "heldout": {
+    "val/bpb": 2.7410504778762674,
+    "val/groups/code_bpb": 4.033314655386964,
+    "val/groups/english_bpb": 2.649930189588099,
+    "val/groups/indic_mean_bpb": 2.6983300248366153,
+    "val/nll_nats": 106986.26392595468,
+    "val/scored_tokens": 7703,
+    "val/slices/as/bpb": 2.9778785433895023,
+    "val/slices/as/nll_nats": 8446.330412310397,
+    "val/slices/as/scored_tokens": 538,
+    "val/slices/as/utf8_bytes": 4092,
+    "val/slices/bn/bpb": 2.6829751487957916,
+    "val/slices/bn/nll_nats": 7613.59812563143,
+    "val/slices/bn/scored_tokens": 479,
+    "val/slices/bn/utf8_bytes": 4094,
+    "val/slices/code/bpb": 4.033314655386964,
+    "val/slices/code/nll_nats": 5289.427849762364,
+    "val/slices/code/scored_tokens": 443,
+    "val/slices/code/utf8_bytes": 1892,
+    "val/slices/en/bpb": 2.649930189588099,
+    "val/slices/en/nll_nats": 3972.980316441113,
+    "val/slices/en/scored_tokens": 433,
+    "val/slices/en/utf8_bytes": 2163,
+    "val/slices/gu/bpb": 2.902061483288936,
+    "val/slices/gu/nll_nats": 8235.30917889897,
+    "val/slices/gu/scored_tokens": 507,
+    "val/slices/gu/utf8_bytes": 4094,
+    "val/slices/hi/bpb": 2.8998350446407817,
+    "val/slices/hi/nll_nats": 7792.818405437077,
+    "val/slices/hi/scored_tokens": 465,
+    "val/slices/hi/utf8_bytes": 3877,
+    "val/slices/kn/bpb": 2.5182994331945,
+    "val/slices/kn/nll_nats": 7146.290509978805,
+    "val/slices/kn/scored_tokens": 461,
+    "val/slices/kn/utf8_bytes": 4094,
+    "val/slices/math/bpb": 3.4252533133255643,
+    "val/slices/math/nll_nats": 8174.386702343682,
+    "val/slices/math/scored_tokens": 904,
+    "val/slices/math/utf8_bytes": 3443,
+    "val/slices/ml/bpb": 2.317338116638444,
+    "val/slices/ml/nll_nats": 6569.588602183807,
+    "val/slices/ml/scored_tokens": 419,
+    "val/slices/ml/utf8_bytes": 4090,
+    "val/slices/mr/bpb": 2.477274358124585,
+    "val/slices/mr/nll_nats": 7029.8718264899235,
+    "val/slices/mr/scored_tokens": 413,
+    "val/slices/mr/utf8_bytes": 4094,
+    "val/slices/or/bpb": 2.7797398763649306,
+    "val/slices/or/nll_nats": 7882.411398046918,
+    "val/slices/or/scored_tokens": 498,
+    "val/slices/or/utf8_bytes": 4091,
+    "val/slices/pa/bpb": 3.0266317486280516,
+    "val/slices/pa/nll_nats": 8584.611968829242,
+    "val/slices/pa/scored_tokens": 546,
+    "val/slices/pa/utf8_bytes": 4092,
+    "val/slices/sci/bpb": 2.080594703503771,
+    "val/slices/sci/nll_nats": 5777.2863606021065,
+    "val/slices/sci/scored_tokens": 701,
+    "val/slices/sci/utf8_bytes": 4006,
+    "val/slices/ta/bpb": 2.5102683960786423,
+    "val/slices/ta/nll_nats": 7123.500478114509,
+    "val/slices/ta/scored_tokens": 431,
+    "val/slices/ta/utf8_bytes": 4094,
+    "val/slices/te/bpb": 2.5893281240586066,
+    "val/slices/te/nll_nats": 7347.851790884346,
+    "val/slices/te/scored_tokens": 465,
+    "val/slices/te/utf8_bytes": 4094,
+    "val/three_group_bpb": 3.12719162327056,
+    "val/utf8_bytes": 56310
+   },
+   "timing_seconds": {
+    "load_and_heldout": 37.447042200001306,
+    "tasks": 62.7911380000005
+   },
+   "paired_gap": {
+    "suite": "minibench_v1",
+    "profile": "quick",
+    "direction": "candidate_minus_baseline",
+    "settings": {
+     "baseline": {
+      "device": "cpu",
+      "hardware": "<cpu>",
+      "format": "bf16",
+      "dtype": null
+     },
+     "candidate": {
+      "device": "cpu",
+      "hardware": "<cpu>",
+      "format": "Q6_K",
+      "dtype": null
+     }
+    },
+    "device_change": false,
+    "tasks": {
+     "arc_challenge_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 0.0007674724670345147,
+      "gold_bpb_ci95": [
+       -0.0011199481017432273,
+       0.002795821286502802
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arc_easy_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 0.002438884136090687,
+      "gold_bpb_ci95": [
+       -0.00036525936889090187,
+       0.005576419922579759
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add2": {
+      "items": 20,
+      "gold_bpb_delta": -0.0006527885020403217,
+      "gold_bpb_ci95": [
+       -0.013801038972640737,
+       0.008612386429423066
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add2_deva": {
+      "items": 20,
+      "gold_bpb_delta": 0.006939571777723119,
+      "gold_bpb_ci95": [
+       0.004425375053959443,
+       0.009344486744981615
+      ],
+      "accuracy_delta_points": -5.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       0.0
+      ]
+     },
+     "arith_v1_add3": {
+      "items": 20,
+      "gold_bpb_delta": 0.009867494507905538,
+      "gold_bpb_ci95": [
+       -0.0019761611363737276,
+       0.022894156072602798
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_mul2x1": {
+      "items": 20,
+      "gold_bpb_delta": 0.011301994563361362,
+      "gold_bpb_ci95": [
+       0.001278064931165556,
+       0.023985370938475283
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_sub2": {
+      "items": 20,
+      "gold_bpb_delta": 0.004980965279794005,
+      "gold_bpb_ci95": [
+       -0.0034474033394832375,
+       0.013372431140495333
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "humaneval_gold": {
+      "items": 16,
+      "gold_bpb_delta": -0.0010867642315062981,
+      "gold_bpb_ci95": [
+       -0.0020895474953094,
+       0.00032999533581497395
+      ]
+     },
+     "mbpp_gold": {
+      "items": 16,
+      "gold_bpb_delta": -0.00148778880126465,
+      "gold_bpb_ci95": [
+       -0.004169498395148202,
+       0.0014378627378021697
+      ]
+     },
+     "milu_Bengali_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.002122854120730548,
+      "gold_bpb_ci95": [
+       -0.004703589078364612,
+       -4.3863555024022174e-05
+      ],
+      "accuracy_delta_points": -5.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       0.0
+      ]
+     },
+     "milu_Hindi_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.0022464683955986504,
+      "gold_bpb_ci95": [
+       -0.004699057843248512,
+       -0.0004136261223936779
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "milu_Tamil_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -5.413568662781576e-05,
+      "gold_bpb_ci95": [
+       -0.0031326827573542335,
+       0.0029689087332091415
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "milu_Telugu_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.0011693942123054363,
+      "gold_bpb_ci95": [
+       -0.003713354992173103,
+       0.0011282794125556629
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "mmlu_cloze": {
+      "items": 57,
+      "gold_bpb_delta": -5.516082138111997e-06,
+      "gold_bpb_ci95": [
+       -0.0014610954436450503,
+       0.0014124588856930275
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "heldout_bpb_delta": {
+     "val/bpb": 0.00047633247109279964,
+     "val/groups/code_bpb": -0.0010517370928342373,
+     "val/groups/english_bpb": 0.0007078564303291124,
+     "val/groups/indic_mean_bpb": 0.0005878369984815279,
+     "val/slices/as/bpb": 0.0008002926676828892,
+     "val/slices/bn/bpb": 0.00038810405373634893,
+     "val/slices/code/bpb": -0.0010517370928342373,
+     "val/slices/en/bpb": 0.0007078564303291124,
+     "val/slices/gu/bpb": 0.0007241537541471388,
+     "val/slices/hi/bpb": -0.000731876552853894,
+     "val/slices/kn/bpb": 0.0010590859354171478,
+     "val/slices/math/bpb": 0.0009353107377623182,
+     "val/slices/ml/bpb": 0.0007875123658025451,
+     "val/slices/mr/bpb": 8.787348262417893e-05,
+     "val/slices/or/bpb": 0.0009779389173676378,
+     "val/slices/pa/bpb": 0.0002550170925776918,
+     "val/slices/sci/bpb": -0.0006396591158055465,
+     "val/slices/ta/bpb": 0.0016832810123164066,
+     "val/slices/te/bpb": 0.00043482425448493345,
+     "val/three_group_bpb": 8.131877865924508e-05
+    }
+   }
+  },
+  "Q4_K_M": {
+   "gguf_sha256": "dca445ad4cf34aed055e07fa4e1831a5636310c389814b497867f6e9749e24a5",
+   "profile": "quick",
+   "tasks": {
+    "arc_challenge_cloze": {
+     "accuracy_points": 12.5,
+     "gold_bpb": 2.8383169785454125,
+     "gold_bpb_stderr": 0.2912848885667368,
+     "items": 32,
+     "stderr_points": 5.939887041393643,
+     "utf8_bytes": 1023
+    },
+    "arc_easy_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.4104427627830494,
+     "gold_bpb_stderr": 0.1421944593127038,
+     "items": 32,
+     "stderr_points": 7.77713771047819,
+     "utf8_bytes": 750
+    },
+    "arith_v1_add2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 5.611379737435704,
+     "gold_bpb_stderr": 0.1190734466636915,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 77
+    },
+    "arith_v1_add2_deva": {
+     "accuracy_points": 30.0,
+     "gold_bpb": 6.416190330899922,
+     "gold_bpb_stderr": 0.2087250214280496,
+     "items": 20,
+     "stderr_points": 10.513149660756936,
+     "utf8_bytes": 179
+    },
+    "arith_v1_add3": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 6.8901420441698855,
+     "gold_bpb_stderr": 0.19991874131948795,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 92
+    },
+    "arith_v1_mul2x1": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 5.182488299720818,
+     "gold_bpb_stderr": 0.0555187220064383,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 80
+    },
+    "arith_v1_sub2": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 6.622684724757993,
+     "gold_bpb_stderr": 0.18231026454665647,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 59
+    },
+    "humaneval_gold": {
+     "gold_bpb": 4.0665165167210615,
+     "gold_bpb_stderr": 0.12915147434799062,
+     "items": 16,
+     "utf8_bytes": 2609
+    },
+    "mbpp_gold": {
+     "gold_bpb": 6.0739736390244765,
+     "gold_bpb_stderr": 0.1911867323103244,
+     "items": 16,
+     "utf8_bytes": 3026
+    },
+    "milu_Bengali_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.208639534178688,
+     "gold_bpb_stderr": 0.19328588451463902,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 764
+    },
+    "milu_Hindi_cloze": {
+     "accuracy_points": 30.0,
+     "gold_bpb": 3.0239301295848207,
+     "gold_bpb_stderr": 0.2749932342460514,
+     "items": 20,
+     "stderr_points": 10.513149660756936,
+     "utf8_bytes": 820
+    },
+    "milu_Tamil_cloze": {
+     "accuracy_points": 15.0,
+     "gold_bpb": 3.6443807133507455,
+     "gold_bpb_stderr": 0.20869208580246926,
+     "items": 20,
+     "stderr_points": 8.191780219091253,
+     "utf8_bytes": 598
+    },
+    "milu_Telugu_cloze": {
+     "accuracy_points": 25.0,
+     "gold_bpb": 2.9647617792705043,
+     "gold_bpb_stderr": 0.27498373661677883,
+     "items": 20,
+     "stderr_points": 9.933992677987828,
+     "utf8_bytes": 1197
+    },
+    "mmlu_cloze": {
+     "accuracy_points": 28.07017543859649,
+     "gold_bpb": 2.734450906281732,
+     "gold_bpb_stderr": 0.1495640522188586,
+     "items": 57,
+     "stderr_points": 6.004585739704731,
+     "utf8_bytes": 2005
+    }
+   },
+   "diagnostic_tasks": [
+    "arc_challenge_cloze",
+    "arc_easy_cloze",
+    "hellaswag_cloze",
+    "humaneval_gold",
+    "mbpp_gold"
+   ],
+   "heldout": {
+    "val/bpb": 2.7419875794595003,
+    "val/groups/code_bpb": 4.037205611825632,
+    "val/groups/english_bpb": 2.6529723107168057,
+    "val/groups/indic_mean_bpb": 2.6982480390329076,
+    "val/nll_nats": 107022.84004818168,
+    "val/scored_tokens": 7703,
+    "val/slices/as/bpb": 2.984944770313796,
+    "val/slices/as/nll_nats": 8466.3727634343,
+    "val/slices/as/scored_tokens": 538,
+    "val/slices/as/utf8_bytes": 4092,
+    "val/slices/bn/bpb": 2.6891655385938433,
+    "val/slices/bn/nll_nats": 7631.164870587874,
+    "val/slices/bn/scored_tokens": 479,
+    "val/slices/bn/utf8_bytes": 4094,
+    "val/slices/code/bpb": 4.037205611825632,
+    "val/slices/code/nll_nats": 5294.530584140257,
+    "val/slices/code/scored_tokens": 443,
+    "val/slices/code/utf8_bytes": 1892,
+    "val/slices/en/bpb": 2.6529723107168057,
+    "val/slices/en/nll_nats": 3977.541299750058,
+    "val/slices/en/scored_tokens": 433,
+    "val/slices/en/utf8_bytes": 2163,
+    "val/slices/gu/bpb": 2.901965834551813,
+    "val/slices/gu/nll_nats": 8235.037752215794,
+    "val/slices/gu/scored_tokens": 507,
+    "val/slices/gu/utf8_bytes": 4094,
+    "val/slices/hi/bpb": 2.8969537227759483,
+    "val/slices/hi/nll_nats": 7785.075338085106,
+    "val/slices/hi/scored_tokens": 465,
+    "val/slices/hi/utf8_bytes": 3877,
+    "val/slices/kn/bpb": 2.517645924919587,
+    "val/slices/kn/nll_nats": 7144.436020428577,
+    "val/slices/kn/scored_tokens": 461,
+    "val/slices/kn/utf8_bytes": 4094,
+    "val/slices/math/bpb": 3.430427336601879,
+    "val/slices/math/nll_nats": 8186.734538605305,
+    "val/slices/math/scored_tokens": 904,
+    "val/slices/math/utf8_bytes": 3443,
+    "val/slices/ml/bpb": 2.313180097515194,
+    "val/slices/ml/nll_nats": 6557.800734524948,
+    "val/slices/ml/scored_tokens": 419,
+    "val/slices/ml/utf8_bytes": 4090,
+    "val/slices/mr/bpb": 2.4740243387203775,
+    "val/slices/mr/nll_nats": 7020.6491016147975,
+    "val/slices/mr/scored_tokens": 413,
+    "val/slices/mr/utf8_bytes": 4094,
+    "val/slices/or/bpb": 2.7834353381169303,
+    "val/slices/or/nll_nats": 7892.89049002336,
+    "val/slices/or/scored_tokens": 498,
+    "val/slices/or/utf8_bytes": 4091,
+    "val/slices/pa/bpb": 3.024412804020011,
+    "val/slices/pa/nll_nats": 8578.318246955416,
+    "val/slices/pa/scored_tokens": 546,
+    "val/slices/pa/utf8_bytes": 4092,
+    "val/slices/sci/bpb": 2.0866065060851557,
+    "val/slices/sci/nll_nats": 5793.979619023642,
+    "val/slices/sci/scored_tokens": 701,
+    "val/slices/sci/utf8_bytes": 4006,
+    "val/slices/ta/bpb": 2.506038173347731,
+    "val/slices/ta/nll_nats": 7111.496186584069,
+    "val/slices/ta/scored_tokens": 431,
+    "val/slices/ta/utf8_bytes": 4094,
+    "val/slices/te/bpb": 2.588961886486753,
+    "val/slices/te/nll_nats": 7346.812502208172,
+    "val/slices/te/scored_tokens": 465,
+    "val/slices/te/utf8_bytes": 4094,
+    "val/three_group_bpb": 3.129475320525115,
+    "val/utf8_bytes": 56310
+   },
+   "timing_seconds": {
+    "load_and_heldout": 36.89469729999837,
+    "tasks": 60.18307620000269
+   },
+   "paired_gap": {
+    "suite": "minibench_v1",
+    "profile": "quick",
+    "direction": "candidate_minus_baseline",
+    "settings": {
+     "baseline": {
+      "device": "cpu",
+      "hardware": "<cpu>",
+      "format": "bf16",
+      "dtype": null
+     },
+     "candidate": {
+      "device": "cpu",
+      "hardware": "<cpu>",
+      "format": "Q4_K_M",
+      "dtype": null
+     }
+    },
+    "device_change": false,
+    "tasks": {
+     "arc_challenge_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 0.003397675376361244,
+      "gold_bpb_ci95": [
+       -0.002005806509939585,
+       0.009008252427610674
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arc_easy_cloze": {
+      "items": 32,
+      "gold_bpb_delta": -0.00015048514163094778,
+      "gold_bpb_ci95": [
+       -0.006764642993854034,
+       0.005776545304581236
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add2": {
+      "items": 20,
+      "gold_bpb_delta": 0.021244975983963504,
+      "gold_bpb_ci95": [
+       -0.01627316775716349,
+       0.05716489309494452
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add2_deva": {
+      "items": 20,
+      "gold_bpb_delta": -0.03138320187862365,
+      "gold_bpb_ci95": [
+       -0.03716608980237399,
+       -0.02534789665558048
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_add3": {
+      "items": 20,
+      "gold_bpb_delta": -0.009625432264890621,
+      "gold_bpb_ci95": [
+       -0.02923977118054686,
+       0.00869177888161093
+      ],
+      "accuracy_delta_points": 5.0,
+      "accuracy_ci95_points": [
+       0.0,
+       15.0
+      ]
+     },
+     "arith_v1_mul2x1": {
+      "items": 20,
+      "gold_bpb_delta": -0.000606152022278619,
+      "gold_bpb_ci95": [
+       -0.021905836202073845,
+       0.022357110898617607
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "arith_v1_sub2": {
+      "items": 20,
+      "gold_bpb_delta": 0.10371763367652229,
+      "gold_bpb_ci95": [
+       0.05484874478878397,
+       0.15460069011967342
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       15.0
+      ]
+     },
+     "humaneval_gold": {
+      "items": 16,
+      "gold_bpb_delta": 0.0011636787705166832,
+      "gold_bpb_ci95": [
+       -0.0026860950185729356,
+       0.005793573020889199
+      ]
+     },
+     "mbpp_gold": {
+      "items": 16,
+      "gold_bpb_delta": 0.014959895891568466,
+      "gold_bpb_ci95": [
+       0.005910621817067918,
+       0.023249960864653318
+      ]
+     },
+     "milu_Bengali_cloze": {
+      "items": 20,
+      "gold_bpb_delta": 0.010057968660070986,
+      "gold_bpb_ci95": [
+       0.0075107488872108025,
+       0.013461854364529883
+      ],
+      "accuracy_delta_points": -5.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       0.0
+      ]
+     },
+     "milu_Hindi_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.000595289463301248,
+      "gold_bpb_ci95": [
+       -0.003200208365974059,
+       0.002868040550428067
+      ],
+      "accuracy_delta_points": -5.0,
+      "accuracy_ci95_points": [
+       -15.0,
+       0.0
+      ]
+     },
+     "milu_Tamil_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.005919483973936014,
+      "gold_bpb_ci95": [
+       -0.012492809576312729,
+       0.0001101669411375709
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "milu_Telugu_cloze": {
+      "items": 20,
+      "gold_bpb_delta": 0.0009532156586204052,
+      "gold_bpb_ci95": [
+       -0.0026494463090341366,
+       0.009406107338999575
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     },
+     "mmlu_cloze": {
+      "items": 57,
+      "gold_bpb_delta": -0.002028866794747128,
+      "gold_bpb_ci95": [
+       -0.006466805949532724,
+       0.0020241113554331216
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "heldout_bpb_delta": {
+     "val/bpb": 0.0014134340543257018,
+     "val/groups/code_bpb": 0.0028392193458337545,
+     "val/groups/english_bpb": 0.003749977559035944,
+     "val/groups/indic_mean_bpb": 0.0005058511947737543,
+     "val/slices/as/bpb": 0.007866519591976484,
+     "val/slices/bn/bpb": 0.006578493851788103,
+     "val/slices/code/bpb": 0.0028392193458337545,
+     "val/slices/en/bpb": 0.003749977559035944,
+     "val/slices/gu/bpb": 0.0006285050170240503,
+     "val/slices/hi/bpb": -0.003613198417687258,
+     "val/slices/kn/bpb": 0.00040557766050408617,
+     "val/slices/math/bpb": 0.006109334014077206,
+     "val/slices/ml/bpb": -0.0033705067574474334,
+     "val/slices/mr/bpb": -0.0031621459215833703,
+     "val/slices/or/bpb": 0.004673400669367389,
+     "val/slices/pa/bpb": -0.0019639275154630376,
+     "val/slices/sci/bpb": 0.005372143465579349,
+     "val/slices/ta/bpb": -0.0025469417185948195,
+     "val/slices/te/bpb": 6.8586682631544e-05,
+     "val/three_group_bpb": 0.0023650160332144843
+    }
+   }
+  }
+ },
+ "native_to_bf16_gguf": {
+  "suite": "minibench_v1",
+  "profile": "quick",
+  "direction": "candidate_minus_baseline",
+  "settings": {
+   "baseline": {
+    "device": "cpu",
+    "hardware": "<cpu>",
+    "format": "fp32",
+    "dtype": "float32"
+   },
+   "candidate": {
+    "device": "cpu",
+    "hardware": "<cpu>",
+    "format": "bf16",
+    "dtype": null
+   }
+  },
+  "device_change": false,
+  "tasks": {
+   "arc_challenge_cloze": {
+    "items": 32,
+    "gold_bpb_delta": 0.9504142359852974,
+    "gold_bpb_ci95": [
+     0.782385619680404,
+     1.1671967164843005
+    ],
+    "accuracy_delta_points": -3.125,
+    "accuracy_ci95_points": [
+     -18.75,
+     12.5
+    ]
+   },
+   "arc_easy_cloze": {
+    "items": 32,
+    "gold_bpb_delta": 0.6339901856212999,
+    "gold_bpb_ci95": [
+     0.43182097480667425,
+     0.8037066551289732
+    ],
+    "accuracy_delta_points": 6.25,
+    "accuracy_ci95_points": [
+     0.0,
+     15.625
+    ]
+   },
+   "arith_v1_add2": {
+    "items": 20,
+    "gold_bpb_delta": 2.6608539960700353,
+    "gold_bpb_ci95": [
+     2.501964444627568,
+     2.8468372523042076
+    ],
+    "accuracy_delta_points": 15.0,
+    "accuracy_ci95_points": [
+     -10.0,
+     40.0
+    ]
+   },
+   "arith_v1_add2_deva": {
+    "items": 20,
+    "gold_bpb_delta": 2.941957889918928,
+    "gold_bpb_ci95": [
+     2.7116497801442976,
+     3.213981193987024
+    ],
+    "accuracy_delta_points": 10.0,
+    "accuracy_ci95_points": [
+     0.0,
+     25.0
+    ]
+   },
+   "arith_v1_add3": {
+    "items": 20,
+    "gold_bpb_delta": 3.483553864838819,
+    "gold_bpb_ci95": [
+     3.0856839733886954,
+     3.843168166980707
+    ],
+    "accuracy_delta_points": 10.0,
+    "accuracy_ci95_points": [
+     -10.0,
+     30.0
+    ]
+   },
+   "arith_v1_mul2x1": {
+    "items": 20,
+    "gold_bpb_delta": 1.8481624058231199,
+    "gold_bpb_ci95": [
+     1.6633347762172015,
+     2.0505247839539535
+    ],
+    "accuracy_delta_points": -15.0,
+    "accuracy_ci95_points": [
+     -35.0,
+     5.0
+    ]
+   },
+   "arith_v1_sub2": {
+    "items": 20,
+    "gold_bpb_delta": 3.978419680704722,
+    "gold_bpb_ci95": [
+     3.6306400507748995,
+     4.402146759789575
+    ],
+    "accuracy_delta_points": -10.0,
+    "accuracy_ci95_points": [
+     -25.0,
+     0.0
+    ]
+   },
+   "humaneval_gold": {
+    "items": 16,
+    "gold_bpb_delta": 1.2466209699169788,
+    "gold_bpb_ci95": [
+     1.1123964952143055,
+     1.4382516790957252
+    ]
+   },
+   "mbpp_gold": {
+    "items": 16,
+    "gold_bpb_delta": 1.5938681331763012,
+    "gold_bpb_ci95": [
+     1.3263499755061832,
+     1.8782252091022573
+    ]
+   },
+   "milu_Bengali_cloze": {
+    "items": 20,
+    "gold_bpb_delta": 0.6213839722341103,
+    "gold_bpb_ci95": [
+     0.5007986157049644,
+     0.8438760568717332
+    ],
+    "accuracy_delta_points": 0.0,
+    "accuracy_ci95_points": [
+     0.0,
+     0.0
+    ]
+   },
+   "milu_Hindi_cloze": {
+    "items": 20,
+    "gold_bpb_delta": 0.9892816045583657,
+    "gold_bpb_ci95": [
+     0.7716217196171863,
+     1.3374080324224369
+    ],
+    "accuracy_delta_points": 5.0,
+    "accuracy_ci95_points": [
+     -10.0,
+     20.0
+    ]
+   },
+   "milu_Tamil_cloze": {
+    "items": 20,
+    "gold_bpb_delta": 0.8956477309147961,
+    "gold_bpb_ci95": [
+     0.7326412424498682,
+     1.1165330710167622
+    ],
+    "accuracy_delta_points": -5.0,
+    "accuracy_ci95_points": [
+     -20.0,
+     10.0
+    ]
+   },
+   "milu_Telugu_cloze": {
+    "items": 20,
+    "gold_bpb_delta": 0.7840249006469698,
+    "gold_bpb_ci95": [
+     0.6441168867158689,
+     1.2556941611352557
+    ],
+    "accuracy_delta_points": 10.0,
+    "accuracy_ci95_points": [
+     0.0,
+     25.0
+    ]
+   },
+   "mmlu_cloze": {
+    "items": 57,
+    "gold_bpb_delta": 0.9405634445454707,
+    "gold_bpb_ci95": [
+     0.79541122140584,
+     1.1236793400762377
+    ],
+    "accuracy_delta_points": 7.017543859649122,
+    "accuracy_ci95_points": [
+     -1.7543859649122806,
+     17.543859649122805
+    ]
+   }
+  },
+  "heldout_bpb_delta": {
+   "val/bpb": 0.7256343534448333,
+   "val/groups/code_bpb": 0.6898069573534791,
+   "val/groups/english_bpb": 0.7344858135650765,
+   "val/groups/indic_mean_bpb": 0.7071674262313339,
+   "val/slices/as/bpb": 0.6379142581443968,
+   "val/slices/bn/bpb": 0.5536157547452301,
+   "val/slices/code/bpb": 0.6898069573534791,
+   "val/slices/en/bpb": 0.7344858135650765,
+   "val/slices/gu/bpb": 0.8774837235636679,
+   "val/slices/hi/bpb": 1.0211621617959594,
+   "val/slices/kn/bpb": 0.6383061937252894,
+   "val/slices/math/bpb": 1.1028953367461667,
+   "val/slices/ml/bpb": 0.533268227063475,
+   "val/slices/mr/bpb": 0.7148814341270706,
+   "val/slices/or/bpb": 0.8397155183472214,
+   "val/slices/pa/bpb": 0.703288440583592,
+   "val/slices/sci/bpb": 0.6369803197893362,
+   "val/slices/ta/bpb": 0.5918847972940506,
+   "val/slices/te/bpb": 0.667321179154716,
+   "val/three_group_bpb": 0.7104867323832966
+  }
+ }
+}

@@ -1,0 +1,11 @@
+...                                                                      [100%]
+=============================== warnings summary ===============================
+correctness/test_bench_kas_mtp.py::test_shared_fold_is_built_once_and_matches
+  /tmp/era-v5-lab/teams/06-performance/jobs/bench_kas_head.py:281: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    self.vals.append(float(loss))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 1 warning in 15.84s
+
+--- stderr ---

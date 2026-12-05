@@ -1,0 +1,959 @@
+{
+  "_status": "materialized_from_staged_raw_inputs",
+  "_approval": "confirmed_22_nov_2026: the 38 unique sample-v0 pack IDs are the final allowed training-source universe for corpus-v1. Pull full raw Parquets of the same source/subsets, same pack and train/heldout layout. No additional packs admitted without a separate ruling. TSAI 28 Nov 2026, PR #952: shard train and heldout together (split all), heldout as validation with fraction 1.0; G9 selects its evaluation slice later.",
+  "input_manifest_sha256": "7298ba021c8be7279d505a7aa892c6a5d6c4c2e4b5c60492496d26fe2b6dfd84",
+  "packs": [
+    "code-go",
+    "code-js-ts",
+    "code-java",
+    "code-cpp",
+    "code-rust",
+    "code-python",
+    "en-fineweb-edu",
+    "en-dclm",
+    "en-nemotroncc-synth",
+    "en-nemotroncc",
+    "math-megamath",
+    "math-finemath",
+    "sci-finepdfs",
+    "cadj-commits",
+    "cadj-notebooks",
+    "cadj-stackexchange",
+    "ind-bn-fw2",
+    "ind-bn-sangraha-v",
+    "ind-gu-fw2",
+    "ind-hi-fw2",
+    "ind-hi-hplt",
+    "ind-hi-indiccorp",
+    "ind-hi-sangraha-s",
+    "ind-hi-sangraha-v",
+    "ind-kn-fw2",
+    "ind-kn-sangraha-s",
+    "ind-kn-sangraha-v",
+    "ind-ml-fw2",
+    "ind-mr-fw2",
+    "ind-mr-sangraha-v",
+    "ind-or-fw2",
+    "ind-sa-fw2",
+    "ind-ta-fw2",
+    "ind-ta-sangraha-s",
+    "ind-ta-sangraha-v",
+    "ind-te-fw2",
+    "ind-te-sangraha-s",
+    "ind-te-sangraha-v"
+  ],
+  "parts": [
+    {
+      "part": "heldout/cadj-commits/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "cadj-commits",
+      "raw_sha256": "cc332d61f4c5d1d3202d7f47430337ac1f80240121dc08b1e49b9d53e14885d7",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/cadj-notebooks/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "cadj-notebooks",
+      "raw_sha256": "b64546b2b0a12d5476677f974fa2b4f1499ef038b7b5af4a2d5d9bbe3b14b7cc",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/cadj-stackexchange/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "cadj-stackexchange",
+      "raw_sha256": "117b06443615586bdd9af54566f3d5ee8fcfbcdea8e6c6894cfa0a80a1fc104c",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/code-cpp/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-cpp",
+      "raw_sha256": "72b09f28baeda019d22170941c0de5023da25f065e29d3d0f63c5f9320ff49bd",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/code-go/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-go",
+      "raw_sha256": "ebb642e7d063b2db45839b5dd6e3e1af11aef6de59cce3e869cbfa21f5f2c6b3",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/code-java/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-java",
+      "raw_sha256": "6986d94bce776d807c9ec396e972334493f45a9644e9177032d862848232eaec",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/code-js-ts/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-js-ts",
+      "raw_sha256": "09cab23f4eb58456a504f82bde667e21ec1284e2679a8085f1f475ccfe7a8459",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/code-python/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-python",
+      "raw_sha256": "329cc2d138130708a87dc3339439b92b8e7c8530c4a6bf4753819c2950880e4b",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/code-rust/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-rust",
+      "raw_sha256": "c8325f5721f42bbcbbf8507e20734fc178621ccbb5135a9891ce24c5856b75af",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/en-dclm/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-dclm",
+      "raw_sha256": "2ce4617e15a259ec2d05ca236dd39567ae31ca0e56516ae451c889bc4cfe2936",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/en-fineweb-edu/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-fineweb-edu",
+      "raw_sha256": "60be5828e268ca92ba564607d226df9d6d4e571db325ccb3ebe47504ec51ea99",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/en-nemotroncc/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-nemotroncc",
+      "raw_sha256": "102c6d02ae0f16da81d6f0c2f3abb37e6f8b1fa50a5a5ad33e2ed4ac966db8ed",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/en-nemotroncc-synth/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-nemotroncc-synth",
+      "raw_sha256": "f55bf120326914b3b50b591704c139ad51dd02d5c57ec822a2940209c4d905f5",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-bn-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-bn-fw2",
+      "raw_sha256": "652d2b01b10e4ba8e8e840b8c83d002c1da6f1bc95274419cf3aaf470f6632f4",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-bn-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-bn-sangraha-v",
+      "raw_sha256": "1e27c124327ead157e10e46ce59ee8c88da7fcb38b6b0fd6a1d6c7c9b9a653e4",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-gu-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-gu-fw2",
+      "raw_sha256": "34cfffea47f7393a9462d6c04811d7a36afff13c1489dda81a701555d97167d5",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-hi-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-fw2",
+      "raw_sha256": "0b10f81a12c3910dbf582b82f5d6a37a5d9041ff1d7f7574bfe7d5636dfd1899",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-hi-hplt/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-hplt",
+      "raw_sha256": "4b613ea7816ca505adc2e10c7e5328e633a0a9be3745c3ce2e036c98fffbbc05",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-hi-indiccorp/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-indiccorp",
+      "raw_sha256": "25bbd9097ca139b95b111462a5034f16976de5591cfab69e2eb917b37bf9b876",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-hi-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-sangraha-s",
+      "raw_sha256": "f096b730aec899fde7498f8fa0e61c2c1c243cc6e13f30b2d01394bbde85af85",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-hi-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-sangraha-v",
+      "raw_sha256": "319eb761616677c1b7adf05d3bb87f659b9ae0ea8639e220239e09fbf6acceeb",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-kn-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-kn-fw2",
+      "raw_sha256": "79dcb3ed61bbc00e27767dc96fcdeff44d1f4a17bb8f4f760498914ea5b29d67",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-kn-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-kn-sangraha-s",
+      "raw_sha256": "bdb322d9fe244a689b2180bcd8871158be46f91710598dbc26709bfe6aba9699",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-kn-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-kn-sangraha-v",
+      "raw_sha256": "142b0eebbabec896c43ba80cf75ce5c5dbb292dfee4cca452a884ddf6bcd2007",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-ml-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ml-fw2",
+      "raw_sha256": "5d270fe8f5f6e7c7f305da2c787a88bda208e3f36462c597a85c565b317b26bd",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-mr-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-mr-fw2",
+      "raw_sha256": "dc274664d9a4f1cd8bff2c2364205799d0e2cface8903b4ba8c5e6cd3433ed22",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-mr-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-mr-sangraha-v",
+      "raw_sha256": "2b1c79ccd6466efb95aa87f56cdf2337b292d7df619269f96607f75ba4f973a7",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-or-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-or-fw2",
+      "raw_sha256": "f5c1727cbf3821e97fc52bf739845a4fc3d36b11f9f19ed6ae555f377c643730",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-sa-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-sa-fw2",
+      "raw_sha256": "a13a8c2baa6eb4193b3daf247e436d8ece187dbaf0bde07163c13c643647fb4f",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-ta-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ta-fw2",
+      "raw_sha256": "a4785f1eae2d6c2f4e40a3f89f0a6b9b5ce23577e664671ac68e41f6300789f9",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-ta-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ta-sangraha-s",
+      "raw_sha256": "e48c6e2c7ffab5cc3436994642c70cec8fd0058a649a9b51563aec91eea6b528",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-ta-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ta-sangraha-v",
+      "raw_sha256": "1fc857f9c1677bfc1da1008e6f89aa287658690be2ca782c07b9a9fb889cf911",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-te-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-te-fw2",
+      "raw_sha256": "6a0dcf75cdbb8a0b6b0853db872879d2658256a78995f6b45e5ddb392d94f796",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-te-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-te-sangraha-s",
+      "raw_sha256": "af4ee085e68f4e3a396e65a39e5ad847d97a36d9a04c5a4d31fda1e79114bbc1",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/ind-te-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-te-sangraha-v",
+      "raw_sha256": "8f028d026d796d72950fb2f6c11f9eb54fd920b17cbca583410150788d3635af",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/math-finemath/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "math-finemath",
+      "raw_sha256": "ba773428c25a674c6491ca0dcf8b050ca2c34201879bc93c9bfcea56e10123d1",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/math-megamath/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "math-megamath",
+      "raw_sha256": "30c4c6f49455d02987d9e88b869e3e7a295ff6f7db5a7a5bf70cdf5d09c01fb1",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "heldout/sci-finepdfs/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "sci-finepdfs",
+      "raw_sha256": "08fe2b74bd4c00051c9d39a3f3a1c7237db71bfba3e8557764f68916b06065d5",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/cadj-commits/part-00000.parquet",
+      "split": "train",
+      "pack_id": "cadj-commits",
+      "raw_sha256": "f6c1ab7d62922a62ae462391b677a6d089c756d8f495be2bd9c517e05035536b",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/cadj-notebooks/part-00000.parquet",
+      "split": "train",
+      "pack_id": "cadj-notebooks",
+      "raw_sha256": "140aabbaf8cd9882883d65489f357f71cba40b4ad340ce83947b73274815ca08",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/cadj-stackexchange/part-00000.parquet",
+      "split": "train",
+      "pack_id": "cadj-stackexchange",
+      "raw_sha256": "bc8b17b347c8c4e760ce1fe94f257b2c75580ab479e9615b25f08b456d4a82b4",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/code-cpp/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-cpp",
+      "raw_sha256": "2b3c6f3cecc16b082bb360eba5fffada559f1fc319403490019cc35a6ed4faff",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/code-go/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-go",
+      "raw_sha256": "74110f684931d309e3487736cad9923d172b00dcb727e93b27e028aa0254bea9",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/code-java/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-java",
+      "raw_sha256": "0fd36f43c9efa1b644ca77efedd770e0aba5daa11889b4d5c60f98323b755b18",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/code-js-ts/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-js-ts",
+      "raw_sha256": "ba0c9522898517d6511bb824e7272e766ad2e5239d8924a63f23f4004ba4ba04",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/code-python/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-python",
+      "raw_sha256": "2a2fad3d0def10a66e04cb040aba11aa6d89159352a13511c8db331ef9e73bf2",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/code-rust/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-rust",
+      "raw_sha256": "51ae24a4081d2330c265e851a67be55449480fe3c8fb780bf654b40086b5b259",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/en-dclm/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-dclm",
+      "raw_sha256": "03473ad56cc35d51c4f394a4f5f8b34e621c1f95c00ff97aa1629a2ec642d6ff",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/en-fineweb-edu/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-fineweb-edu",
+      "raw_sha256": "a47f663c8f9dd1aad878b2ea1c1199ba14084aaeb4d886710afc1af1706e3c7f",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/en-nemotroncc/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-nemotroncc",
+      "raw_sha256": "5bed828b39a5d0a2852fe8dc21c47209781117e509d2e9382950cb3478527267",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/en-nemotroncc-synth/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-nemotroncc-synth",
+      "raw_sha256": "249990741483eac7e3f4c5b4ea62729863916b4238144e071b45276098d53b1b",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-bn-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-bn-fw2",
+      "raw_sha256": "e526a3cf7954971cccb41743e9cde904b72ae6cb8b320c582c447c7bd0801900",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-bn-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-bn-sangraha-v",
+      "raw_sha256": "68b0e7245cde662ae49f522268af72b62246d8a13d7dd5dbf6ce32d92f1bf231",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-gu-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-gu-fw2",
+      "raw_sha256": "b48d5288c4557f2a23b4339121ff02c94ac0750d3fd5c677aadd073e90365244",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-hi-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-fw2",
+      "raw_sha256": "7340acbdd344e8e06ddf8b81e211e77a3af8ce8f9877de2f93259a48764dbb3b",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-hi-hplt/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-hplt",
+      "raw_sha256": "3250dd9c4da1fa0e524a7f70453bfa5c5923a271f4aeae1d360e13196f6bdac4",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-hi-indiccorp/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-indiccorp",
+      "raw_sha256": "7acaead98300a0cbd8abe936d81f1e2f6d159035b226ea23e0c5b90c57a862b0",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-hi-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-sangraha-s",
+      "raw_sha256": "ee98d0a044eab4a40dd85306596e4984cf39ca10d2e1aaedc8b7bb3b8989ea24",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-hi-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-sangraha-v",
+      "raw_sha256": "0d294708169f3039f75b64423f263e041702226b3cd136d95a64d3f4a96af458",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-kn-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-kn-fw2",
+      "raw_sha256": "b1627950a9810ffb32c3901a866eb6c50c7582989ef81b335c82af75d99728b2",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-kn-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-kn-sangraha-s",
+      "raw_sha256": "d9190c518c2e5aec1f92424c9de68957cd54987b488894bfecd1cbc389b42907",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-kn-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-kn-sangraha-v",
+      "raw_sha256": "572e1fdcd558aea42d2180f6464a720061cac67fe038629a803d85b4711be8d4",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-ml-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ml-fw2",
+      "raw_sha256": "063d616985591002884e512ebecdf31fe5d81012991c6e41c31573a7534d22ab",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-mr-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-mr-fw2",
+      "raw_sha256": "1f6015f39c1b2d491c643802ad143912b3ef69fe5201727845effd508e3d805b",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-mr-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-mr-sangraha-v",
+      "raw_sha256": "d47df4e5b6197b9c66c26576f80bb8da3b74d2c49f64bbeb16a8c29e483a06bd",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-or-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-or-fw2",
+      "raw_sha256": "18dda4f36bf524fbd41beea974e6876ad8c1498fa5da4a1a9309d84ee02666b1",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-sa-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-sa-fw2",
+      "raw_sha256": "7ac66421c5e6bcd1acee172965cefb34487a32a2463e837f44787aa426442547",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-ta-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ta-fw2",
+      "raw_sha256": "0d808a58a56c118dd683a2653706bbf9c00c5cc62c9e6c78bf2ddd48ef3784fb",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-ta-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ta-sangraha-s",
+      "raw_sha256": "3d0c2d9b89e797c99f9645ae16e705d658b51744fc20e5bc903c66ac9f1cb795",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-ta-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ta-sangraha-v",
+      "raw_sha256": "bad8adb47b661434df053e068a89b3890c0ca7a388f7b1afcc1282e490507e14",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-te-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-te-fw2",
+      "raw_sha256": "9dcd2e45713ef081eee1f6540c8fda984abf5c9146d13137a814742f5a42d584",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-te-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-te-sangraha-s",
+      "raw_sha256": "db5ff672a688d839374ad6e7c4782ec56f2e2619d148f80840de0349c4566974",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/ind-te-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-te-sangraha-v",
+      "raw_sha256": "df02f42ea17e9391295914fefbb1af9358a21f8fe7a99659be23b9805a772647",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/math-finemath/part-00000.parquet",
+      "split": "train",
+      "pack_id": "math-finemath",
+      "raw_sha256": "ef0b57086f26a71bf04248fa7b49924629f23e7e621ea5ec4191b59359b8a316",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/math-megamath/part-00000.parquet",
+      "split": "train",
+      "pack_id": "math-megamath",
+      "raw_sha256": "39eb95ac27cbe18b6113756cb6b7715ab69046c02ddeef93f46a3fd3c5d3dc3e",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    },
+    {
+      "part": "train/sci-finepdfs/part-00000.parquet",
+      "split": "train",
+      "pack_id": "sci-finepdfs",
+      "raw_sha256": "096a96be54236bf8f2d6eb118c4e359ab1fa12bca971bd27da2259fe327f0661",
+      "raw_rows": 100,
+      "expected": [
+        "written",
+        "empty",
+        "all_left_out"
+      ]
+    }
+  ]
+}

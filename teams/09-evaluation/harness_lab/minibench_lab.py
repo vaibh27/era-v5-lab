@@ -25,10 +25,35 @@ SUITE = HERE / "minibench_v1.yaml"
 MILU_SPEC = TEAM / "harness_code_indic" / "eval_mini_v0_spec.json"
 # Label-only diagnostics on lab checkpoints: ARC-Challenge and HellaSwag by benchmarks_v1.md Decision 7 (TSAI on #357,
 # 12 Nov); ARC-Easy, HumanEval and MBPP by TSAI on #929, under the same 12 Nov conditions. They never pick or block a config.
-UNCLEARED = {"arc_easy_cloze", "arc_challenge_cloze", "hellaswag_cloze", "humaneval_gold", "mbpp_gold"}
+# R2 (TSAI, 3 Dec): science beyond ARC. MMLU-Pro is a Decision 7 diagnostic; F2 covers it from v3, while
+# Team 1's corpus pin is v2. Not "mmlu_...": Team 10's rollout gate decides on that prefix.
+SCIENCE_TASKS = {f"science_mmlu_pro_{category}_cloze" for category in ("biology", "chemistry", "physics")}
+# R2 Indic generation: IndicGenBench XQuAD-IN and CrossSum-IN (the suite's indic_generation slot; items from
+# minibench_indic_gen.py). F2 covers them from v3.2 only. Not in Decision 7, so they also wait for TSAI's OK.
+INDIC_GENERATION_TASKS = {f"igb_{task}_{lang}_gen" for task in ("xquad", "crosssum")
+                          for lang in ("hi", "bn", "ta", "te")}
+# Gold text tasks score one reference continuation, encoded apart from the prompt with the tokenizer's IDs (the
+# watcher's IDs; Bengali nukta text would fail the strict byte-table encode that the code rows use).
+GOLD_TEXT_TASKS = INDIC_GENERATION_TASKS
+# Short reference answers also get greedy exact match: every answer token is the model's argmax, which is exactly
+# when greedy decoding from the prompt emits the answer. No decode loop and no extra forward pass.
+EXACT_MATCH_TASKS = {name for name in INDIC_GENERATION_TASKS if name.startswith("igb_xquad_")}
+UNCLEARED = {"arc_easy_cloze", "arc_challenge_cloze", "hellaswag_cloze", "humaneval_gold", "mbpp_gold",
+             *SCIENCE_TASKS, *INDIC_GENERATION_TASKS}
+AWAITING_APPROVAL = INDIC_GENERATION_TASKS
 # TSAI on #909 (28 Nov): HellaSwag is "skip" for fingerprints, internal scoring is allowed, TSAI decides public tables.
 INTERNAL_ONLY = {"hellaswag_cloze"}
+# Tasks whose scores may pick or block a config (proposed): the F2 v2 freeze set and locally generated items.
+CLEARED_PREFIXES = ("mmlu_cloze", "milu_", "arith_v1_", "latex_v1_")
 ITEM_PINS = {
+    "full": "5d833ac99267328b4362d51b185a7ee18c8826a7837eea0b404ee99e9745f3e9",
+    "quick": "940bdee6758a8769fb7aaa1104d33ffcc61306f65ee16d82a9917d6a1ccb0d3f",
+}
+# Suite revision 1 (#929): its 15 tasks render byte for byte the same in revision 2 (tests check this).
+REVISION_1_TASKS = ("arc_easy_cloze", "arc_challenge_cloze", "hellaswag_cloze", "mmlu_cloze", "milu_Hindi_cloze",
+                    "milu_Telugu_cloze", "milu_Tamil_cloze", "milu_Bengali_cloze", "humaneval_gold", "mbpp_gold",
+                    "arith_v1_add2", "arith_v1_sub2", "arith_v1_add3", "arith_v1_mul2x1", "arith_v1_add2_deva")
+REVISION_1_ITEM_PINS = {
     "full": "01fe24d16955131b71f7511e6daba040a2087be677fe52663e8deb0c5766556e",
     "quick": "ec2a00275f444e5064cf640c633a3b30415c3069644dedaa06080bdaa37520a0",
 }
@@ -89,12 +114,16 @@ def score_items(lm, tasks):
     """Shared task semantics for any backend with lm-eval-style loglikelihood."""
     by_task = {}
     for name, items in tasks.items():
-        # Reference code is a fixed continuation. Encode each part with the
-        # verified byte table and concatenate IDs at the exact task boundary.
-        # Joint BPE can merge across that boundary and lose completion bytes.
-        is_code = len(items[0].choices) == 1
+        # Reference code and gold text are a fixed continuation. Encode each part on
+        # its own and concatenate IDs at the exact task boundary. Joint BPE can merge
+        # across that boundary and lose completion bytes. Code uses the verified byte
+        # table; gold text uses the tokenizer IDs, as the held-out path does.
+        is_gold = len(items[0].choices) == 1
         pairs = [(item.prompt, choice) for item in items for choice in item.choices]
-        if is_code:
+        if name in GOLD_TEXT_TASKS:
+            ids = lm.token_ids([text for pair in pairs for text in pair])
+            scores = iter(lm.loglikelihood_tokens(zip(ids[0::2], ids[1::2]), allow_truncation=False))
+        elif is_gold:
             tokens = ((lm.art.encode(prompt), lm.art.encode(choice)) for prompt, choice in pairs)
             scores = iter(lm.loglikelihood_tokens(tokens, allow_truncation=False))
         else:
@@ -102,7 +131,7 @@ def score_items(lm, tasks):
         rows = []
         for item in items:
             choices = [next(scores) for _ in item.choices]
-            sizes = [len((choice if is_code else split_pair(item.prompt, choice)[1]).encode("utf-8"))
+            sizes = [len((choice if is_gold else split_pair(item.prompt, choice)[1]).encode("utf-8"))
                      for choice in item.choices]
             if not all(math.isfinite(score[0]) and size > 0 for score, size in zip(choices, sizes)):
                 raise ValueError(f"Unscorable continuation in {name}")
@@ -111,6 +140,8 @@ def score_items(lm, tasks):
             if len(choices) > 1:
                 prediction = max(range(len(choices)), key=lambda i: choices[i][0] / sizes[i])
                 row["correct"] = prediction == item.answer
+            if name in EXACT_MATCH_TASKS:
+                row["greedy_match"] = bool(choices[item.answer][1])
             rows.append(row)
         by_task[name] = rows
     return by_task
@@ -118,9 +149,12 @@ def score_items(lm, tasks):
 
 def task_notes(name, profile):
     """The labels every record of this task carries (the 12 Nov conditions for diagnostic runs)."""
-    notes = ["Byte-normalized likelihood of choice text, zero shot"]
+    notes = ["Greedy exact match of the reference answer, zero shot" if name in EXACT_MATCH_TASKS
+             else "Byte-normalized likelihood of choice text, zero shot"]
     if name in UNCLEARED:
         notes.append("diagnostic, not cleared for contamination")
+    if name in AWAITING_APPROVAL:
+        notes.append("awaiting TSAI approval for lab checkpoints")
     if name in INTERNAL_ONLY:
         notes.append("internal only, TSAI decides public tables")
     if profile == "smoke":
@@ -147,11 +181,22 @@ def summarize(rows):
     residuals = [r["gold_nll_nats"] / math.log(2) - bpb * r["utf8_bytes"] for r in rows]
     result = {"items": n, "gold_bpb": bpb, "utf8_bytes": size,
               "gold_bpb_stderr": statistics.stdev(residuals) * math.sqrt(n) / size if n > 1 else None}
-    if "correct" in rows[0]:
-        accuracy = sum(r["correct"] for r in rows) / n
-        result["accuracy_points"] = 100 * accuracy
-        result["stderr_points"] = 100 * math.sqrt(accuracy * (1 - accuracy) / (n - 1)) if n > 1 else None
+    for field, key in (("correct", "accuracy"), ("greedy_match", "exact_match")):
+        if field in rows[0]:
+            share = sum(r[field] for r in rows) / n
+            result[f"{key}_points"] = 100 * share
+            result["stderr_points" if key == "accuracy" else f"{key}_stderr_points"] = (
+                100 * math.sqrt(share * (1 - share) / (n - 1)) if n > 1 else None)
     return result
+
+
+def primary_score(result):
+    """The eval_mini_v1 metric, value and stderr of one task summary, or None for bpb-only tasks."""
+    if "accuracy_points" in result:
+        return "acc_norm", result["accuracy_points"], result["stderr_points"]
+    if "exact_match_points" in result:
+        return "exact_match", result["exact_match_points"], result["exact_match_stderr_points"]
+    return None
 
 
 def atomic_write(path, raw):
@@ -256,13 +301,14 @@ class MiniBenchmark:
         item_set = sha256(json_bytes([self.suite_sha, self.items_sha]))
         records = []
         for name, result in summaries.items():
-            if "accuracy_points" not in result:
+            score = primary_score(result)
+            if score is None:
                 continue
+            metric, value, stderr = score
             notes = task_notes(name, self.a.profile)
             records.append({
-                "task": name, "metric": "acc_norm", "filter": "none", "primary": True,
-                "value": round(result["accuracy_points"], 2),
-                "stderr": None if result["stderr_points"] is None else round(result["stderr_points"], 2),
+                "task": name, "metric": metric, "filter": "none", "primary": True,
+                "value": round(value, 2), "stderr": None if stderr is None else round(stderr, 2),
                 "n_items": result["items"], "item_set": f"spec:{item_set}", "profile": f"{self.name}/{self.a.profile}",
                 "num_fewshot": 0, "decoding": "loglikelihood", "format": fmt, "dtype": dtype,
                 "hardware": hardware, "harness": {"name": self.name, "version": str(self.revision), "script_sha256": self.script_sha},
@@ -279,6 +325,7 @@ class MiniBenchmark:
             "heldout_documents": self.doc_counts,
             # Labels travel with the evidence, so every copy of a score (dashboard rows, gap reports) can keep them.
             "diagnostic_tasks": sorted(UNCLEARED),
+            "awaiting_approval_tasks": sorted(AWAITING_APPROVAL),
             "internal_only_tasks": sorted(INTERNAL_ONLY),
         }
 

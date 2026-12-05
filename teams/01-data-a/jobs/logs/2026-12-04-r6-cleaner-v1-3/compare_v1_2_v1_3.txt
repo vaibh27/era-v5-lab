@@ -1,0 +1,44 @@
+# Cleaner v1.2 against v1.3 on every document of the 38 sample packs (T01 R6, counts and doc_ids, no text)
+cleaner v1.3: spec_v1_3/clean.py sha256 5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a
+command: python -I teams/01-data-a/spec_v1_3/scripts/compare_v1_2_v1_3.py --packs <the 38 sample pack Parquets>
+
+pack                    docs identical placeholder only key rule e-mail other e-mail other differ in gold  doc_ids that differ other than by e-mail
+cadj-commits             500       495                0        0      5     0            0              1    | e-mail in gold: 47bb35e905ade74d
+cadj-notebooks           500       500                0        0      0     0            0              0  
+cadj-stackexchange       500       499                0        0      1     0            0              0  
+code-cpp                 500       500                0        0      0     0            0              0  
+code-go                  500       499                1        0      0     0            0              0  98e4c493f32c8bfa
+code-java                500       499                1        0      0     0            0              0  76f01e2eb8018be6
+code-js-ts               500       498                2        0      0     0            0              0  0d3bff117f465b99, 8302c459b07901ca
+code-python              500       500                0        0      0     0            0              0  
+code-rust                500       499                1        0      0     0            0              0  85fa4d03a2a63982
+en-dclm                  500       496                0        0      4     0            0              0  
+en-fineweb-edu           500       496                0        0      4     0            0              0  
+en-nemotroncc-synth      500       499                0        0      1     0            0              0  
+en-nemotroncc            500       492                0        0      8     0            0              2    | e-mail in gold: 45b126bd3b538779, 48cb07c100d0d901
+ind-bn-fw2               500       495                0        0      5     0            0              1    | e-mail in gold: c1a6de14a0de428a
+ind-bn-sangraha-v        500       500                0        0      0     0            0              0  
+ind-gu-fw2               500       496                0        0      4     0            0              0  
+ind-hi-fw2               500       497                0        0      3     0            0              0  
+ind-hi-hplt              500       497                0        0      3     0            0              0  
+ind-hi-indiccorp         500       500                0        0      0     0            0              0  
+ind-hi-sangraha-s        500       500                0        0      0     0            0              0  
+ind-hi-sangraha-v        500       500                0        0      0     0            0              0  
+ind-kn-fw2               500       500                0        0      0     0            0              0  
+ind-kn-sangraha-s        500       500                0        0      0     0            0              0  
+ind-kn-sangraha-v        500       499                0        0      1     0            0              0  
+ind-ml-fw2               500       498                0        0      2     0            0              0  
+ind-mr-fw2               500       498                0        0      2     0            0              0  
+ind-mr-sangraha-v        500       500                0        0      0     0            0              0  
+ind-or-fw2               500       500                0        0      0     0            0              0  
+ind-sa-fw2               500       499                0        0      1     0            0              0  
+ind-ta-fw2               500       498                0        0      2     0            0              0  
+ind-ta-sangraha-s        500       500                0        0      0     0            0              0  
+ind-ta-sangraha-v        500       500                0        0      0     0            0              0  
+ind-te-fw2               500       496                0        0      4     0            0              0  
+ind-te-sangraha-s        500       500                0        0      0     0            0              0  
+ind-te-sangraha-v        500       500                0        0      0     0            0              0  
+math-finemath            500       500                0        0      0     0            0              0  
+math-megamath            500       497                0        0      3     0            0              0  
+sci-finepdfs             500       388                0        0    112     0            0              0  
+all                    19000     18830                5        0    165     0            0

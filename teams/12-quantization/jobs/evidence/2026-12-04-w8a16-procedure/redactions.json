@@ -1,0 +1,15 @@
+{
+ "note": "Copies of the sidecars as the scorers wrote them, with the internal-only HellaSwag results left out (#909) and, in the CPU file, the CPU architecture in `hardware` replaced by its hardware type. Hashes recorded inside the files (items_sha256, gguf_sha256, model_sha256) are of the originals.",
+ "files": {
+  "vllm_fp16.json": {
+   "original_sha256": "7248c9c565943a0d93384598433df1462546f36546c4b367518203d2e45746c1",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": false
+  },
+  "gguf_bf16_cpu.json": {
+   "original_sha256": "b420fba85999ab7a2250f5266878b38578a0cf4b891fe156392d669b1c89234e",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  }
+ }
+}

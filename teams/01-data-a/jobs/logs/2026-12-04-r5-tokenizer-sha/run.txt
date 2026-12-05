@@ -1,0 +1,277 @@
+# 1. Shard stage with R5, from an empty --out (run 2, the code in this PR)
+$ /usr/bin/time -l python3 -I teams/01-data-a/shards/run_shards.py --input out/pipeline/sample-1pct-p1536/final --manifest out/pipeline/sample-1pct-p1536/pipeline_manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json --vocab-size 131072 --eos-id 130822 --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --special-start 130725 --dataset-version sample-1pct --split all --workers 4 --out <scratch>/r5b
+start 2026-12-04 09:56:21 IST
+28f73b5d
+written  train/en-nemotroncc/part-00000.parquet: 1 shard(s), 649 docs, 455760 tokens, 4.0 s, 413.2 MiB peak
+written  train/en-nemotroncc-synth/part-00000.parquet: 1 shard(s), 1464 docs, 484167 tokens, 4.0 s, 374.8 MiB peak
+written  train/en-fineweb-edu/part-00000.parquet: 1 shard(s), 534 docs, 545426 tokens, 4.1 s, 414.6 MiB peak
+written  train/en-dclm/part-00000.parquet: 1 shard(s), 451 docs, 546407 tokens, 4.1 s, 435.5 MiB peak
+written  train/en-nemotroncc-synth/part-00001.parquet: 1 shard(s), 493 docs, 185341 tokens, 2.9 s, 395.8 MiB peak
+written  train/en-fineweb-edu/part-00001.parquet: 1 shard(s), 177 docs, 180805 tokens, 2.9 s, 391.4 MiB peak
+written  train/en-dclm/part-00001.parquet: 1 shard(s), 149 docs, 189912 tokens, 3.0 s, 411.3 MiB peak
+written  train/en-nemotroncc/part-00001.parquet: 1 shard(s), 221 docs, 204749 tokens, 3.1 s, 406.9 MiB peak
+written  train/code-python/part-00000.parquet: 1 shard(s), 534 docs, 579283 tokens, 3.9 s, 438.9 MiB peak
+written  train/code-js-ts/part-00000.parquet: 1 shard(s), 859 docs, 652812 tokens, 4.1 s, 446.4 MiB peak
+written  train/code-java/part-00000.parquet: 1 shard(s), 617 docs, 625234 tokens, 4.1 s, 447.8 MiB peak
+written  train/code-cpp/part-00000.parquet: 1 shard(s), 403 docs, 731794 tokens, 4.2 s, 461.5 MiB peak
+written  train/code-python/part-00001.parquet: 1 shard(s), 192 docs, 247904 tokens, 3.0 s, 418.8 MiB peak
+written  train/code-java/part-00001.parquet: 1 shard(s), 223 docs, 181740 tokens, 3.0 s, 405.3 MiB peak
+written  train/code-js-ts/part-00001.parquet: 1 shard(s), 309 docs, 253054 tokens, 3.2 s, 405.6 MiB peak
+written  train/code-cpp/part-00001.parquet: 1 shard(s), 141 docs, 220835 tokens, 3.0 s, 405.5 MiB peak
+written  train/sci-finepdfs/part-00000.parquet: 1 shard(s), 57 docs, 293579 tokens, 3.4 s, 449.3 MiB peak
+written  train/cadj-stackexchange/part-00000.parquet: 1 shard(s), 412 docs, 357861 tokens, 3.4 s, 412.1 MiB peak
+written  train/code-rust/part-00000.parquet: 1 shard(s), 429 docs, 603162 tokens, 4.0 s, 449.2 MiB peak
+written  train/code-go/part-00000.parquet: 1 shard(s), 555 docs, 546062 tokens, 3.8 s, 440.9 MiB peak
+written  train/ind-ml-fw2/part-00000.parquet: 1 shard(s), 189 docs, 153456 tokens, 2.9 s, 486.9 MiB peak
+written  train/math-finemath/part-00000.parquet: 1 shard(s), 268 docs, 312285 tokens, 3.1 s, 405.2 MiB peak
+written  train/code-rust/part-00001.parquet: 1 shard(s), 152 docs, 221090 tokens, 3.0 s, 407.1 MiB peak
+written  train/code-go/part-00001.parquet: 1 shard(s), 206 docs, 191239 tokens, 2.9 s, 394.0 MiB peak
+written  train/ind-sa-fw2/part-00000.parquet: 1 shard(s), 59 docs, 245292 tokens, 3.1 s, 508.3 MiB peak
+written  train/ind-gu-fw2/part-00000.parquet: 1 shard(s), 229 docs, 173897 tokens, 3.0 s, 427.7 MiB peak
+written  train/ind-or-fw2/part-00000.parquet: 1 shard(s), 337 docs, 156842 tokens, 2.9 s, 416.5 MiB peak
+written  train/cadj-notebooks/part-00000.parquet: 1 shard(s), 155 docs, 337579 tokens, 3.2 s, 414.5 MiB peak
+written  train/ind-hi-indiccorp/part-00000.parquet: 1 shard(s), 1100 docs, 99027 tokens, 2.8 s, 387.5 MiB peak
+written  train/ind-te-sangraha-s/part-00000.parquet: 1 shard(s), 44 docs, 123057 tokens, 2.9 s, 473.0 MiB peak
+written  train/math-megamath/part-00000.parquet: 1 shard(s), 141 docs, 155707 tokens, 2.8 s, 395.8 MiB peak
+written  train/cadj-commits/part-00000.parquet: 1 shard(s), 745 docs, 326942 tokens, 3.2 s, 393.7 MiB peak
+written  train/ind-te-sangraha-v/part-00000.parquet: 1 shard(s), 86 docs, 86554 tokens, 2.7 s, 432.7 MiB peak
+written  train/ind-mr-fw2/part-00000.parquet: 1 shard(s), 114 docs, 75997 tokens, 2.7 s, 413.6 MiB peak
+written  train/ind-hi-fw2/part-00000.parquet: 1 shard(s), 138 docs, 81179 tokens, 2.7 s, 399.7 MiB peak
+written  train/ind-hi-sangraha-v/part-00000.parquet: 1 shard(s), 145 docs, 76002 tokens, 2.6 s, 393.5 MiB peak
+written  train/ind-bn-sangraha-v/part-00000.parquet: 1 shard(s), 99 docs, 73912 tokens, 2.6 s, 399.4 MiB peak
+written  train/ind-hi-hplt/part-00000.parquet: 1 shard(s), 85 docs, 78388 tokens, 2.7 s, 404.8 MiB peak
+written  train/ind-mr-sangraha-v/part-00000.parquet: 1 shard(s), 122 docs, 64011 tokens, 2.6 s, 398.4 MiB peak
+written  train/ind-ta-fw2/part-00000.parquet: 1 shard(s), 68 docs, 54459 tokens, 2.6 s, 417.2 MiB peak
+written  train/ind-kn-sangraha-v/part-00000.parquet: 1 shard(s), 86 docs, 55873 tokens, 2.5 s, 403.1 MiB peak
+written  train/ind-bn-fw2/part-00000.parquet: 1 shard(s), 107 docs, 55452 tokens, 2.6 s, 396.1 MiB peak
+written  train/ind-te-fw2/part-00000.parquet: 1 shard(s), 55 docs, 46186 tokens, 2.5 s, 396.0 MiB peak
+written  train/ind-kn-fw2/part-00000.parquet: 1 shard(s), 77 docs, 45167 tokens, 2.6 s, 405.1 MiB peak
+written  train/ind-ta-sangraha-s/part-00000.parquet: 1 shard(s), 43 docs, 44864 tokens, 2.7 s, 404.1 MiB peak
+written  train/ind-ta-sangraha-v/part-00000.parquet: 1 shard(s), 68 docs, 40866 tokens, 2.7 s, 389.3 MiB peak
+written  train/ind-kn-sangraha-s/part-00000.parquet: 1 shard(s), 52 docs, 42195 tokens, 2.7 s, 403.2 MiB peak
+written  train/ind-hi-sangraha-s/part-00000.parquet: 1 shard(s), 74 docs, 43212 tokens, 2.7 s, 378.3 MiB peak
+written  heldout/en-dclm/part-00000.parquet: 1 shard(s), 6 docs, 14264 tokens, 2.4 s, 365.6 MiB peak
+written  heldout/en-nemotroncc-synth/part-00000.parquet: 1 shard(s), 20 docs, 6164 tokens, 2.4 s, 366.6 MiB peak
+written  heldout/en-nemotroncc/part-00000.parquet: 1 shard(s), 10 docs, 7691 tokens, 2.4 s, 368.0 MiB peak
+written  heldout/code-rust/part-00000.parquet: 1 shard(s), 6 docs, 17433 tokens, 2.5 s, 367.3 MiB peak
+written  heldout/en-fineweb-edu/part-00000.parquet: 1 shard(s), 7 docs, 4385 tokens, 2.3 s, 360.7 MiB peak
+written  heldout/code-go/part-00000.parquet: 1 shard(s), 8 docs, 6052 tokens, 2.4 s, 372.8 MiB peak
+written  heldout/ind-hi-fw2/part-00000.parquet: 1 shard(s), 1 docs, 432 tokens, 2.4 s, 362.9 MiB peak
+written  heldout/code-cpp/part-00000.parquet: 1 shard(s), 6 docs, 5864 tokens, 2.4 s, 368.8 MiB peak
+written  heldout/math-megamath/part-00000.parquet: 1 shard(s), 2 docs, 6457 tokens, 2.4 s, 356.9 MiB peak
+written  heldout/ind-ta-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 331 tokens, 2.4 s, 369.0 MiB peak
+written  heldout/code-python/part-00000.parquet: 1 shard(s), 7 docs, 4303 tokens, 2.4 s, 359.4 MiB peak
+written  heldout/ind-or-fw2/part-00000.parquet: 1 shard(s), 3 docs, 1710 tokens, 2.4 s, 367.2 MiB peak
+written  heldout/code-java/part-00000.parquet: 1 shard(s), 8 docs, 8139 tokens, 2.4 s, 371.2 MiB peak
+written  heldout/ind-kn-fw2/part-00000.parquet: 1 shard(s), 1 docs, 289 tokens, 2.4 s, 366.4 MiB peak
+written  heldout/code-js-ts/part-00000.parquet: 1 shard(s), 11 docs, 5514 tokens, 2.4 s, 356.7 MiB peak
+written  heldout/ind-kn-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 262 tokens, 2.4 s, 355.7 MiB peak
+written  heldout/cadj-commits/part-00000.parquet: 1 shard(s), 8 docs, 3574 tokens, 2.3 s, 369.0 MiB peak
+written  heldout/ind-te-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 276 tokens, 2.4 s, 371.0 MiB peak
+written  heldout/cadj-stackexchange/part-00000.parquet: 1 shard(s), 4 docs, 4414 tokens, 2.4 s, 367.0 MiB peak
+written  heldout/ind-mr-fw2/part-00000.parquet: 1 shard(s), 1 docs, 284 tokens, 2.4 s, 356.8 MiB peak
+written  heldout/ind-gu-fw2/part-00000.parquet: 1 shard(s), 2 docs, 452 tokens, 2.3 s, 371.7 MiB peak
+written  heldout/ind-ml-fw2/part-00000.parquet: 1 shard(s), 2 docs, 608 tokens, 2.4 s, 367.1 MiB peak
+written  heldout/ind-te-fw2/part-00000.parquet: 1 shard(s), 1 docs, 2178 tokens, 2.4 s, 367.9 MiB peak
+written  heldout/cadj-notebooks/part-00000.parquet: 1 shard(s), 2 docs, 3457 tokens, 2.4 s, 367.9 MiB peak
+written  heldout/ind-ta-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 176 tokens, 2.3 s, 378.1 MiB peak
+written  heldout/math-finemath/part-00000.parquet: 1 shard(s), 2 docs, 1576 tokens, 2.4 s, 365.5 MiB peak
+written  heldout/ind-hi-indiccorp/part-00000.parquet: 1 shard(s), 11 docs, 710 tokens, 2.4 s, 357.9 MiB peak
+written  heldout/ind-te-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 137 tokens, 2.4 s, 362.5 MiB peak
+written  heldout/ind-hi-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 1244 tokens, 2.3 s, 375.2 MiB peak
+written  heldout/ind-kn-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 135 tokens, 2.4 s, 348.0 MiB peak
+written  heldout/sci-finepdfs/part-00000.parquet: 1 shard(s), 1 docs, 7367 tokens, 2.4 s, 361.0 MiB peak
+written  heldout/ind-hi-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 109 tokens, 2.4 s, 353.8 MiB peak
+written  heldout/ind-hi-hplt/part-00000.parquet: 1 shard(s), 1 docs, 725 tokens, 2.4 s, 345.8 MiB peak
+written  heldout/ind-bn-fw2/part-00000.parquet: 1 shard(s), 1 docs, 459 tokens, 2.3 s, 370.5 MiB peak
+written  heldout/ind-sa-fw2/part-00000.parquet: 1 shard(s), 1 docs, 949 tokens, 2.4 s, 362.7 MiB peak
+written  heldout/ind-ta-fw2/part-00000.parquet: 1 shard(s), 1 docs, 497 tokens, 2.4 s, 344.6 MiB peak
+written  heldout/ind-bn-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 599 tokens, 2.0 s, 349.5 MiB peak
+written  heldout/ind-mr-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 391 tokens, 2.0 s, 364.1 MiB peak
+{"written": 86, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 86}
+       63.75 real       228.51 user        25.67 sys
+           537411584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4415590  page reclaims
+                1745  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1703  voluntary context switches
+               64953  involuntary context switches
+         22172925345  instructions retired
+          7696958732  cycles elapsed
+           329122944  peak memory footprint
+exit 0
+end 2026-12-04 09:57:25 IST
+
+# 2. Shard stage on main 28f73b5d, from an empty --out, right after (run 2)
+$ /usr/bin/time -l python3 -I teams/01-data-a/shards/run_shards.py --input out/pipeline/sample-1pct-p1536/final --manifest out/pipeline/sample-1pct-p1536/pipeline_manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json --vocab-size 131072 --eos-id 130822 --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --special-start 130725 --dataset-version sample-1pct --split all --workers 4 --out <scratch>/main2
+start 2026-12-04 09:57:41 IST
+28f73b5d
+written  train/en-nemotroncc/part-00000.parquet: 1 shard(s), 649 docs, 455760 tokens, 3.7 s, 370.4 MiB peak
+written  train/en-nemotroncc-synth/part-00000.parquet: 1 shard(s), 1464 docs, 484167 tokens, 3.7 s, 362.2 MiB peak
+written  train/en-dclm/part-00000.parquet: 1 shard(s), 451 docs, 546407 tokens, 3.8 s, 380.6 MiB peak
+written  train/en-fineweb-edu/part-00000.parquet: 1 shard(s), 534 docs, 545426 tokens, 3.8 s, 376.3 MiB peak
+written  train/en-nemotroncc-synth/part-00001.parquet: 1 shard(s), 493 docs, 185341 tokens, 2.9 s, 394.0 MiB peak
+written  train/en-nemotroncc/part-00001.parquet: 1 shard(s), 221 docs, 204749 tokens, 3.0 s, 407.3 MiB peak
+written  train/en-dclm/part-00001.parquet: 1 shard(s), 149 docs, 189912 tokens, 3.0 s, 409.5 MiB peak
+written  train/en-fineweb-edu/part-00001.parquet: 1 shard(s), 177 docs, 180805 tokens, 3.0 s, 396.1 MiB peak
+written  train/code-python/part-00000.parquet: 1 shard(s), 534 docs, 579283 tokens, 3.9 s, 450.9 MiB peak
+written  train/code-js-ts/part-00000.parquet: 1 shard(s), 859 docs, 652812 tokens, 4.2 s, 453.3 MiB peak
+written  train/code-java/part-00000.parquet: 1 shard(s), 617 docs, 625234 tokens, 4.1 s, 459.8 MiB peak
+written  train/code-cpp/part-00000.parquet: 1 shard(s), 403 docs, 731794 tokens, 4.2 s, 468.1 MiB peak
+written  train/code-python/part-00001.parquet: 1 shard(s), 192 docs, 247904 tokens, 3.0 s, 411.4 MiB peak
+written  train/code-java/part-00001.parquet: 1 shard(s), 223 docs, 181740 tokens, 2.9 s, 396.7 MiB peak
+written  train/code-cpp/part-00001.parquet: 1 shard(s), 141 docs, 220835 tokens, 2.9 s, 404.1 MiB peak
+written  train/code-js-ts/part-00001.parquet: 1 shard(s), 309 docs, 253054 tokens, 3.1 s, 409.1 MiB peak
+written  train/cadj-stackexchange/part-00000.parquet: 1 shard(s), 412 docs, 357861 tokens, 3.6 s, 415.5 MiB peak
+written  train/sci-finepdfs/part-00000.parquet: 1 shard(s), 57 docs, 293579 tokens, 3.5 s, 440.1 MiB peak
+written  train/code-rust/part-00000.parquet: 1 shard(s), 429 docs, 603162 tokens, 4.1 s, 455.7 MiB peak
+written  train/code-go/part-00000.parquet: 1 shard(s), 555 docs, 546062 tokens, 4.0 s, 437.8 MiB peak
+written  train/ind-ml-fw2/part-00000.parquet: 1 shard(s), 189 docs, 153456 tokens, 3.1 s, 502.2 MiB peak
+written  train/math-finemath/part-00000.parquet: 1 shard(s), 268 docs, 312285 tokens, 3.2 s, 409.4 MiB peak
+written  train/code-go/part-00001.parquet: 1 shard(s), 206 docs, 191239 tokens, 2.9 s, 406.7 MiB peak
+written  train/code-rust/part-00001.parquet: 1 shard(s), 152 docs, 221090 tokens, 3.0 s, 397.3 MiB peak
+written  train/ind-or-fw2/part-00000.parquet: 1 shard(s), 337 docs, 156842 tokens, 5.6 s, 409.9 MiB peak
+written  train/ind-gu-fw2/part-00000.parquet: 1 shard(s), 229 docs, 173897 tokens, 5.7 s, 421.1 MiB peak
+written  train/ind-sa-fw2/part-00000.parquet: 1 shard(s), 59 docs, 245292 tokens, 5.9 s, 522.8 MiB peak
+written  train/cadj-notebooks/part-00000.parquet: 1 shard(s), 155 docs, 337579 tokens, 6.1 s, 377.4 MiB peak
+written  train/ind-hi-indiccorp/part-00000.parquet: 1 shard(s), 1100 docs, 99027 tokens, 6.3 s, 327.0 MiB peak
+written  train/ind-te-sangraha-s/part-00000.parquet: 1 shard(s), 44 docs, 123057 tokens, 6.5 s, 397.5 MiB peak
+written  train/math-megamath/part-00000.parquet: 1 shard(s), 141 docs, 155707 tokens, 6.3 s, 324.3 MiB peak
+written  train/cadj-commits/part-00000.parquet: 1 shard(s), 745 docs, 326942 tokens, 7.1 s, 324.5 MiB peak
+written  train/ind-mr-fw2/part-00000.parquet: 1 shard(s), 114 docs, 75997 tokens, 3.9 s, 379.8 MiB peak
+written  train/ind-te-sangraha-v/part-00000.parquet: 1 shard(s), 86 docs, 86554 tokens, 3.9 s, 412.8 MiB peak
+written  train/ind-hi-fw2/part-00000.parquet: 1 shard(s), 138 docs, 81179 tokens, 3.7 s, 385.2 MiB peak
+written  train/ind-hi-sangraha-v/part-00000.parquet: 1 shard(s), 145 docs, 76002 tokens, 3.7 s, 386.5 MiB peak
+written  train/ind-bn-sangraha-v/part-00000.parquet: 1 shard(s), 99 docs, 73912 tokens, 3.6 s, 393.5 MiB peak
+written  train/ind-hi-hplt/part-00000.parquet: 1 shard(s), 85 docs, 78388 tokens, 3.7 s, 385.2 MiB peak
+written  train/ind-mr-sangraha-v/part-00000.parquet: 1 shard(s), 122 docs, 64011 tokens, 3.6 s, 398.3 MiB peak
+written  train/ind-ta-fw2/part-00000.parquet: 1 shard(s), 68 docs, 54459 tokens, 3.4 s, 407.6 MiB peak
+written  train/ind-bn-fw2/part-00000.parquet: 1 shard(s), 107 docs, 55452 tokens, 3.1 s, 397.2 MiB peak
+written  train/ind-kn-sangraha-v/part-00000.parquet: 1 shard(s), 86 docs, 55873 tokens, 3.1 s, 405.9 MiB peak
+written  train/ind-kn-fw2/part-00000.parquet: 1 shard(s), 77 docs, 45167 tokens, 3.1 s, 399.1 MiB peak
+written  train/ind-te-fw2/part-00000.parquet: 1 shard(s), 55 docs, 46186 tokens, 3.1 s, 397.2 MiB peak
+written  train/ind-ta-sangraha-v/part-00000.parquet: 1 shard(s), 68 docs, 40866 tokens, 2.9 s, 395.3 MiB peak
+written  train/ind-ta-sangraha-s/part-00000.parquet: 1 shard(s), 43 docs, 44864 tokens, 2.9 s, 404.3 MiB peak
+written  train/ind-kn-sangraha-s/part-00000.parquet: 1 shard(s), 52 docs, 42195 tokens, 2.9 s, 413.8 MiB peak
+written  train/ind-hi-sangraha-s/part-00000.parquet: 1 shard(s), 74 docs, 43212 tokens, 2.9 s, 390.0 MiB peak
+written  heldout/en-nemotroncc-synth/part-00000.parquet: 1 shard(s), 20 docs, 6164 tokens, 2.6 s, 367.9 MiB peak
+written  heldout/en-dclm/part-00000.parquet: 1 shard(s), 6 docs, 14264 tokens, 2.7 s, 359.3 MiB peak
+written  heldout/en-nemotroncc/part-00000.parquet: 1 shard(s), 10 docs, 7691 tokens, 2.6 s, 354.5 MiB peak
+written  heldout/code-rust/part-00000.parquet: 1 shard(s), 6 docs, 17433 tokens, 2.7 s, 374.7 MiB peak
+written  heldout/code-go/part-00000.parquet: 1 shard(s), 8 docs, 6052 tokens, 3.9 s, 324.8 MiB peak
+written  heldout/en-fineweb-edu/part-00000.parquet: 1 shard(s), 7 docs, 4385 tokens, 4.0 s, 341.4 MiB peak
+written  heldout/ind-hi-fw2/part-00000.parquet: 1 shard(s), 1 docs, 432 tokens, 3.9 s, 324.0 MiB peak
+written  heldout/code-cpp/part-00000.parquet: 1 shard(s), 6 docs, 5864 tokens, 3.9 s, 311.3 MiB peak
+written  heldout/ind-ta-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 331 tokens, 3.2 s, 379.0 MiB peak
+written  heldout/math-megamath/part-00000.parquet: 1 shard(s), 2 docs, 6457 tokens, 3.3 s, 383.2 MiB peak
+written  heldout/code-python/part-00000.parquet: 1 shard(s), 7 docs, 4303 tokens, 3.4 s, 382.3 MiB peak
+written  heldout/ind-or-fw2/part-00000.parquet: 1 shard(s), 3 docs, 1710 tokens, 3.5 s, 386.2 MiB peak
+written  heldout/ind-kn-fw2/part-00000.parquet: 1 shard(s), 1 docs, 289 tokens, 2.9 s, 368.5 MiB peak
+written  heldout/code-java/part-00000.parquet: 1 shard(s), 8 docs, 8139 tokens, 2.9 s, 378.5 MiB peak
+written  heldout/code-js-ts/part-00000.parquet: 1 shard(s), 11 docs, 5514 tokens, 2.8 s, 367.6 MiB peak
+written  heldout/ind-kn-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 262 tokens, 2.6 s, 382.4 MiB peak
+written  heldout/cadj-commits/part-00000.parquet: 1 shard(s), 8 docs, 3574 tokens, 2.6 s, 366.9 MiB peak
+written  heldout/ind-te-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 276 tokens, 2.6 s, 369.9 MiB peak
+written  heldout/cadj-stackexchange/part-00000.parquet: 1 shard(s), 4 docs, 4414 tokens, 2.6 s, 370.7 MiB peak
+written  heldout/ind-mr-fw2/part-00000.parquet: 1 shard(s), 1 docs, 284 tokens, 2.6 s, 371.9 MiB peak
+written  heldout/ind-gu-fw2/part-00000.parquet: 1 shard(s), 2 docs, 452 tokens, 2.5 s, 374.4 MiB peak
+written  heldout/ind-ml-fw2/part-00000.parquet: 1 shard(s), 2 docs, 608 tokens, 2.5 s, 372.5 MiB peak
+written  heldout/ind-te-fw2/part-00000.parquet: 1 shard(s), 1 docs, 2178 tokens, 2.5 s, 381.0 MiB peak
+written  heldout/cadj-notebooks/part-00000.parquet: 1 shard(s), 2 docs, 3457 tokens, 2.5 s, 352.9 MiB peak
+written  heldout/math-finemath/part-00000.parquet: 1 shard(s), 2 docs, 1576 tokens, 2.6 s, 361.0 MiB peak
+written  heldout/ind-ta-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 176 tokens, 2.6 s, 365.0 MiB peak
+written  heldout/ind-hi-indiccorp/part-00000.parquet: 1 shard(s), 11 docs, 710 tokens, 2.6 s, 361.6 MiB peak
+written  heldout/ind-te-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 137 tokens, 2.6 s, 357.7 MiB peak
+written  heldout/ind-hi-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 1244 tokens, 2.4 s, 350.8 MiB peak
+written  heldout/ind-kn-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 135 tokens, 2.5 s, 369.5 MiB peak
+written  heldout/ind-hi-sangraha-s/part-00000.parquet: 1 shard(s), 1 docs, 109 tokens, 2.4 s, 346.1 MiB peak
+written  heldout/sci-finepdfs/part-00000.parquet: 1 shard(s), 1 docs, 7367 tokens, 2.5 s, 350.0 MiB peak
+written  heldout/ind-hi-hplt/part-00000.parquet: 1 shard(s), 1 docs, 725 tokens, 2.4 s, 372.3 MiB peak
+written  heldout/ind-bn-fw2/part-00000.parquet: 1 shard(s), 1 docs, 459 tokens, 2.4 s, 371.5 MiB peak
+written  heldout/ind-sa-fw2/part-00000.parquet: 1 shard(s), 1 docs, 949 tokens, 2.4 s, 361.0 MiB peak
+written  heldout/ind-ta-fw2/part-00000.parquet: 1 shard(s), 1 docs, 497 tokens, 2.4 s, 363.8 MiB peak
+written  heldout/ind-bn-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 599 tokens, 2.0 s, 351.9 MiB peak
+written  heldout/ind-mr-sangraha-v/part-00000.parquet: 1 shard(s), 1 docs, 391 tokens, 2.0 s, 359.5 MiB peak
+{"written": 86, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 86}
+       76.97 real       252.38 user        32.67 sys
+           548143104  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4539623  page reclaims
+                2739  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1977  voluntary context switches
+              437804  involuntary context switches
+         22833954931  instructions retired
+          8046058613  cycles elapsed
+           328533240  peak memory footprint
+exit 0
+end 2026-12-04 09:58:58 IST
+
+# 3. Earlier pair (run 1, 08:48-08:50 IST): main, then R5 before the review fix to run_shards (header_sha256_slots and the rerun refusal)
+main:
+{"written": 86, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 86}
+       73.81 real       256.03 user        34.31 sys
+           548503552  maximum resident set size
+exit 0
+R5:
+{"written": 86, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 86}
+       73.02 real       255.18 user        31.46 sys
+           553385984  maximum resident set size
+exit 0
+
+# 4. R5 into main's --out (written before R5): refused
+$ python3 -I teams/01-data-a/shards/run_shards.py --input out/pipeline/sample-1pct-p1536/final --manifest out/pipeline/sample-1pct-p1536/pipeline_manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json --vocab-size 131072 --eos-id 130822 --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --special-start 130725 --dataset-version sample-1pct --split all --workers 4 --out <scratch>/main
+run_shards: <scratch>/main/shards_summary.json was written before R5: its shards have no tokenizer sha256 in the .bin header, and these would. Nothing was written; use a new --out
+exit 1
+
+# 5. verify_shards.py, both ways
+$ python3 -I teams/01-data-a/shards/verify_shards.py --out <scratch>/r5b ... (R5 code, R5 shards)
+verify_shards: 0 problem(s) in <scratch>/r5b
+real 2.00
+user 1.63
+sys 0.29
+exit 0
+
+$ python3 -I teams/01-data-a/shards/verify_shards.py --out <scratch>/r5b ... (main code at 28f73b5d, R5 shards)
+verify_shards: 0 problem(s) in <scratch>/r5b
+exit 0
+
+$ python3 -I teams/01-data-a/shards/verify_shards.py --out <scratch>/main2 ... (R5 code, main's shards)
+sci-finepdfs-train-000000: sci-finepdfs-train-000000.bin: no tokenizer sha256 in header slots 3-10 (a shard written before R5; --allow-no-header-sha accepts it)
+sci-finepdfs-validation-000000: sci-finepdfs-validation-000000.bin: no tokenizer sha256 in header slots 3-10 (a shard written before R5; --allow-no-header-sha accepts it)
+verify_shards: 86 problem(s) in <scratch>/main2
+exit (of the checker) 1 expected
+
+$ python3 -I teams/01-data-a/shards/verify_shards.py --out <scratch>/main2 ... --allow-no-header-sha (R5 code, main's shards)
+verify_shards: 0 problem(s) in <scratch>/main2
+exit 0
+
+# 6. The outputs compared
+main2 against r5b, cmp -l over all .bin files: 86 files, 86 differ, 0 differing bytes outside bytes 13-44 (cmp counts from 1)
+main2 against r5b, cmp -s over .idx.npy, .docs.parquet and .quality_report.json: 258 files, 0 differ
+R5 run 1 (r5) against R5 run 2 (r5b), cmp -s over .bin, .idx.npy, .docs.parquet, quality reports and dumps: 430 files, 0 differ
+main run 1 against main run 2, cmp -s over .bin, .idx.npy, .docs.parquet: 258 files, 0 differ
+header bytes 12-43 of r5b/en-dclm-train-000000.bin: e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b
+header_sha256_slots in r5b's settings: [3, 10] (grep -A3; absent in main2's)
+tokenizer_sha256 keys in shards_summary.json: main2 1, r5b 87
+
+# 7. audit/check_shard.py --expect-tokenizer p1536 --expect-dataset-version sample-1pct --specials-from teams/03-tokenizer/release/tokenizer.json
+## audit_final_maincode_main2: 86 shard(s): {'PASS': 5108, 'FAIL': 124, 'NOT CHECKED': 0}; FAIL rows: 86 clean.py, 38 heldout numbering, 0 header
+## audit_final_r5code_r5b: 86 shard(s): {'PASS': 5194, 'FAIL': 124, 'NOT CHECKED': 0}; FAIL rows: 86 clean.py, 38 heldout numbering, 0 header
+## audit_final_maincode_r5b: 86 shard(s): {'PASS': 5022, 'FAIL': 210, 'NOT CHECKED': 0}; FAIL rows: 86 clean.py, 38 heldout numbering, 86 header
+## audit_final_r5code_main2_allow: 86 shard(s): {'PASS': 5108, 'FAIL': 124, 'NOT CHECKED': 86}; FAIL rows: 86 clean.py, 38 heldout numbering, 0 header

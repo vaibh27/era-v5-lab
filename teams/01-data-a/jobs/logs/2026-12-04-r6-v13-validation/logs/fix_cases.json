@@ -1,0 +1,228 @@
+{
+ "forms": {
+  "personal": {
+   "v13": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "A": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "B": {
+    "masked": 36,
+    "dropped": 2
+   }
+  },
+  "personal, ligature": {
+   "v13": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "A": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "B": {
+    "masked": 36,
+    "dropped": 2
+   }
+  },
+  "role": {
+   "v13": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "A": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "B": {
+    "masked": 36,
+    "dropped": 2
+   }
+  },
+  "role, ligature": {
+   "v13": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "A": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "B": {
+    "masked": 36,
+    "dropped": 2
+   }
+  },
+  "example domain": {
+   "v13": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "A": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "B": {
+    "masked": 36,
+    "dropped": 2
+   }
+  },
+  ".gov": {
+   "v13": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "A": {
+    "masked": 36,
+    "dropped": 2
+   },
+   "B": {
+    "masked": 36,
+    "dropped": 2
+   }
+  }
+ },
+ "stuck": [
+  {
+   "case": "digit after (forum dump)",
+   "pack": "math-megamath",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  },
+  {
+   "case": "hyphen after (bzr revid)",
+   "pack": "cadj-commits",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  },
+  {
+   "case": "Gujarati suffix after",
+   "pack": "ind-gu-fw2",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  },
+  {
+   "case": "Tamil suffix after",
+   "pack": "ind-ta-fw2",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  },
+  {
+   "case": "Bengali word before",
+   "pack": "ind-bn-fw2",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  },
+  {
+   "case": "Korean word before",
+   "pack": "en-fineweb-edu",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  },
+  {
+   "case": "feed dump, digits both sides",
+   "pack": "ind-hi-hplt",
+   "want": "masked",
+   "v13": "kept",
+   "A": "masked",
+   "B": "masked"
+  }
+ ],
+ "keep": [
+  {
+   "case": "matmul with digit",
+   "pack": "code-python",
+   "want": "kept",
+   "v13": "kept",
+   "A": "masked",
+   "B": "kept"
+  },
+  {
+   "case": "matmul, attribute with _",
+   "pack": "code-python",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "matmul, short name",
+   "pack": "code-python",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "doc comment id",
+   "pack": "code-rust",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "retina image",
+   "pack": "cadj-stackexchange",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "npm version",
+   "pack": "cadj-commits",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "systemd unit",
+   "pack": "cadj-stackexchange",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "decorator",
+   "pack": "code-python",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "npm scope",
+   "pack": "code-js-ts",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  },
+  {
+   "case": "localhost",
+   "pack": "en-dclm",
+   "want": "kept",
+   "v13": "kept",
+   "A": "kept",
+   "B": "kept"
+  }
+ ]
+}

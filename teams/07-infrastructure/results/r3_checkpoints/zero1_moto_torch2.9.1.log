@@ -1,0 +1,16 @@
+Hardware: a laptop CPU, moto S3 server on the same host. Commit 0388a488.
+$ cd teams/07-infrastructure
+$ python -m pytest -v -rs -p no:cacheprovider ckpt/test_zero1_view.py -k s3
+torch 2.9.1 moto 5.2.6 boto3 1.44.18 python 3.13.14
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-1-0] PASSED [ 11%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-4-0] PASSED [ 22%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-4-1] PASSED [ 33%]
+ckpt/test_zero1_view.py::test_zero1_state_is_sharded_and_every_share_saved[s3] PASSED [ 44%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-2-3] SKIPPED [ 55%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-3-2] SKIPPED [ 66%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-2-4] SKIPPED [ 77%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-4-2] SKIPPED [ 88%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[s3] SKIPPED [100%]
+SKIPPED [4] ckpt/test_zero1_view.py:139: reshard covered on the folder store
+SKIPPED [1] ckpt/test_zero1_view.py:149: needs 2 CUDA GPUs (NCCL); the same steps run on CPU (gloo) above
+================= 4 passed, 5 skipped, 9 deselected in 37.83s ==================

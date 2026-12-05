@@ -1,0 +1,30 @@
+ok   queue assigns one block per part: {'en-fineweb-edu--train--part-00000': 0, 'ind-hi-fw2--train--part-00000': 0, 'en-fineweb-edu--train--part-00001': 64}
+ok   six-digit shard ID within its queue block: ('en-fineweb-edu--train--part-00000', 'en-fineweb-edu-train-000000', 0, 63)
+ok   six-digit shard ID within its queue block: ('en-fineweb-edu--train--part-00001', 'en-fineweb-edu-train-000064', 64, 127)
+ok   six-digit shard ID within its queue block: ('ind-hi-fw2--train--part-00000', 'ind-hi-fw2-train-000000', 0, 63)
+ok   every queue part has shard manifests: {'en-fineweb-edu--train--part-00000': ['en-fineweb-edu-train-000000'], 'en-fineweb-edu--train--part-00001': ['en-fineweb-edu-train-000064'], 'ind-hi-fw2--train--part-00000': ['ind-hi-fw2-train-000000']}
+ok   shard IDs unique across the store: {'en-fineweb-edu-train-000000': 1, 'en-fineweb-edu-train-000064': 1, 'ind-hi-fw2-train-000000': 1}
+ok   three part manifests: two parts of one pack, one of another: {'en-fineweb-edu': ['train/en-fineweb-edu/part-00000.parquet', 'train/en-fineweb-edu/part-00001.parquet'], 'ind-hi-fw2': ['train/ind-hi-fw2/part-00000.parquet']}
+ok   the two copies have the same raw sha256 and rows: {'train/en-fineweb-edu/part-00000.parquet': ('a47f663c8f9d', 100), 'train/en-fineweb-edu/part-00001.parquet': ('a47f663c8f9d', 100)}
+ok   global_dedup complete: complete
+ok   documents in = the parts' rows: (288, 288)
+ok   100 dropped = one copy's rows: (100, 100, 100)
+ok   288 documents in, 188 logically retained: (288, 188)
+ok   every invariant true: {'documents_in_equals_sum_of_part_records': True, 'drop_list_rows_equal_dedup_remove_list': True, 'documents_in_equal_manifest_rows': True, 'no_heldout_dropped': True, 'drop_list_unique': True, 'no_kept_copy_dropped': True}
+ok   every drop in the duplicate English part: ['train/en-fineweb-edu/part-00001.parquet']
+ok   every duplicate row dropped once: 100
+ok   no row of the other pack dropped: ['en-fineweb-edu']
+ok   each kept copy: the same row and doc_id in the other copy: train/en-fineweb-edu/part-00000.parquet
+ok   every drop is H1, priority rule 4, within pack: [('H1', '4', 'within_pack')]
+ok   the summary says H3 is not applied: not applied: H3 (the same text in another language, dedup/h3.py) compares text w
+ok   reconcile_check.json: ok: True
+ok   reconcile.json: ok: True
+ok   reconcile --stamp wrote part manifests: True
+ok   every part manifest names the drop list, applied: {'train/en-fineweb-edu/part-00000.parquet': 'applied', 'train/en-fineweb-edu/part-00001.parquet': 'applied', 'train/ind-hi-fw2/part-00000.parquet': 'applied'}
+ok   every stamp names the actual drop-list SHA-256: {'train/en-fineweb-edu/part-00000.parquet': 'b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69', 'train/en-fineweb-edu/part-00001.parquet': 'b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69', 'train/ind-hi-fw2/part-00000.parquet': 'b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69'}
+ok   rows dropped per part, as stamped: {'train/en-fineweb-edu/part-00000.parquet': 0, 'train/en-fineweb-edu/part-00001.parquet': 100, 'train/ind-hi-fw2/part-00000.parquet': 0}
+check_control: all as expected
+real 0.07
+user 0.06
+sys 0.01
+exit 0

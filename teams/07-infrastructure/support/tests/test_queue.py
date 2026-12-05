@@ -373,8 +373,8 @@ def test_mainrun_holds_claim_without_commit(tmp_path):
     assert process.returncode == 78 and got["argv"] == []
     assert "claim but no committed checkpoint" in process.stderr
     assert "not confirmed ended" in process.stderr and "confirm in sacct that it has ended" in process.stderr
-    assert "resubmit with a new RUN_ID" in process.stderr and "nothing was committed" in process.stderr
-    assert "--recover-precommit" not in process.stderr
+    assert "then release the job" in process.stderr and "nothing was committed" in process.stderr
+    assert "new RUN_ID" not in process.stderr and "--recover-precommit" not in process.stderr
 
 
 @pytest.mark.parametrize("state", ["RUNNING", "PENDING", "REQUEUED", "SUSPENDED", "COMPLETING", "CONFIGURING", "WEIRD"])
@@ -389,23 +389,46 @@ def test_claimed_only_with_an_active_or_unknown_job_is_not_confirmed(tmp_path, s
 
 @pytest.mark.parametrize("state", ["COMPLETED", "FAILED", "CANCELLED by 1000", "TIMEOUT", "NODE_FAIL",
                                    "OUT_OF_MEMORY", "BOOT_FAIL", "DEADLINE", "PREEMPTED"])
-def test_claimed_only_with_an_ended_job_still_holds_until_the_trainer_can_start_over_it(tmp_path, state):
-    """The sacct check passes, but train_week2.py refuses --checkpoint-at-start over a claim until #826. No trainer
-    starts, and the flag is not passed."""
+def test_claimed_only_with_an_ended_job_starts_over_with_checkpoint_at_start(tmp_path, state):
+    """The earlier job ended (sacct): the claim is dead. The trainer starts over (#826) with --checkpoint-at-start
+    and none of the committed-resume flags, in a new --out."""
     claim_only(tmp_path, job="7")
     fake_sacct(tmp_path, f"7|{state}\n")
     process, got = run_mainrun(tmp_path)
-    assert process.returncode == 78 and got["argv"] == []
+    assert process.returncode == 0, process.stderr
+    args = trainer_args(got)
+    assert args[-1] == "--checkpoint-at-start"
+    assert "--resume-committed" not in args and "--resume" not in args
+    assert args[:len(REQUIRED_ARGS)] == list(REQUIRED_ARGS)
+    assert args[args.index("--out") + 1] == str(tmp_path / "out" / "r1" / "42.1" / "train")
     assert f"job 7 has ended (sacct state {state.split()[0]})" in process.stderr
-    assert "resubmit with a new RUN_ID" in process.stderr and "nothing was committed" in process.stderr
-    assert "not confirmed ended" not in process.stderr
+    assert "starting over with --checkpoint-at-start" in process.stderr
+    assert "V5 HELD" not in process.stderr and held_events(tmp_path) == []
+    assert (tmp_path / "sacct.args").read_text() == "-j 7 -X -n -P -o JobID,State"
+
+
+def test_a_commit_in_the_store_never_takes_the_claimed_only_route(tmp_path):
+    """A run with a committed checkpoint resumes, whatever sacct says about the job in latest.json. The launcher
+    does not pass --checkpoint-at-start and does not even ask sacct. (If a commit lands after this check, the
+    trainer itself refuses --checkpoint-at-start and exits 78 with "use --resume-committed", #826.)"""
+    run = tmp_path / "store" / "r1"
+    run.mkdir(parents=True)
+    (run / "latest.json").write_text('{"epoch": 2, "branch": "main", "path": "main/step_0-e1", "step": 0, "job": "7"}')
+    (run / "commits.jsonl").write_text('{"step": 0, "branch": "main", "path": "main/step_0-e1"}\n')
+    write_manifest(run)
+    fake_sacct(tmp_path, "7|COMPLETED\n")
+    process, got = run_mainrun(tmp_path)
+    assert process.returncode == 0, process.stderr
+    assert "--resume-committed" in trainer_args(got) and "--checkpoint-at-start" not in trainer_args(got)
+    assert not (tmp_path / "sacct.args").exists()
 
 
 def test_claimed_only_checks_the_newest_row_of_a_requeued_job(tmp_path):
     """sacct normally prints only the newest record of a requeued job. If it prints several, the last one counts."""
     claim_only(tmp_path, job="7")
     fake_sacct(tmp_path, "7|REQUEUED\n7|REQUEUED\n7|FAILED\n")
-    process, _ = run_mainrun(tmp_path)
+    process, got = run_mainrun(tmp_path)
+    assert process.returncode == 0 and trainer_args(got)[-1] == "--checkpoint-at-start"
     assert "job 7 has ended (sacct state FAILED)" in process.stderr
     fake_sacct(tmp_path, "7|REQUEUED\n7|FAILED\n7|REQUEUED\n")
     process, got = run_mainrun(tmp_path)
@@ -414,11 +437,13 @@ def test_claimed_only_checks_the_newest_row_of_a_requeued_job(tmp_path):
 
 
 def test_claimed_only_claim_made_by_this_job_counts_as_ended(tmp_path):
-    """A requeue of the same job (SLURM_JOB_ID 42): its earlier restart has stopped. sacct is not even asked."""
+    """A requeue of the same job (SLURM_JOB_ID 42): its earlier restart has stopped. sacct is not even asked, and
+    the job starts over with --checkpoint-at-start."""
     claim_only(tmp_path, job="42")
     fake_sacct(tmp_path, "42|RUNNING\n")
     process, got = run_mainrun(tmp_path)
-    assert process.returncode == 78 and got["argv"] == []
+    assert process.returncode == 0, process.stderr
+    assert trainer_args(got)[-1] == "--checkpoint-at-start" and "--resume-committed" not in trainer_args(got)
     assert "the claim was made by this job (42)" in process.stderr
     assert not (tmp_path / "sacct.args").exists()
 

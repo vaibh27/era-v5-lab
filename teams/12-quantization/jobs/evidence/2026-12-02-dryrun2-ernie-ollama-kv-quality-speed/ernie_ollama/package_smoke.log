@@ -1,0 +1,46 @@
+WARNING: the release check (ship rows) was SKIPPED, reason: dry run 2 (dryrun2-1234, step 1,221) ERNIE export: not a release; no per-item benchmark scores
+WARNING: the release check (ship rows) was SKIPPED, reason: dry run 2 (dryrun2-1234, step 1,221) ERNIE export: not a release; no per-item benchmark scores
+$ ./work/llama.cpp-b11669/build/bin/llama-quantize ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf.part Q8_0
+note: README.md is the packager's own draft card, not for upload; pass --card (publish_plan.md)
+$ ollama create era-v5-dryrun2-ernie-smoke:bf16 -f ./work/release_ernie/Modelfile.BF16
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p The capital of France is -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p The capital of France is --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p def fibonacci(n): -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p def fibonacci(n): --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p भारत की राजधानी -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p भारत की राजधानी --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p আমার নাম জয় এবং আমি বাংলায় কথা বলি -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p আমার নাম জয় এবং আমি বাংলায় কথা বলি --ids --log-disable --no-bos
+$ ollama rm era-v5-dryrun2-ernie-smoke:bf16
+$ ollama create era-v5-dryrun2-ernie-smoke:q8_0 -f ./work/release_ernie/Modelfile.Q8_0
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p The capital of France is -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p The capital of France is --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p def fibonacci(n): -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p def fibonacci(n): --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p भारत की राजधानी -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p भारत की राजधानी --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ --ids --log-disable --no-bos
+$ ./work/llama.cpp-b11669/build/bin/llama-completion -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p আমার নাম জয় এবং আমি বাংলায় কথা বলি -n 8 --temp 0 --top-k 1 -no-cnv --no-warmup --seed 0 --no-display-prompt
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-Q8_0.gguf -p আমার নাম জয় এবং আমি বাংলায় কথা বলি --ids --log-disable --no-bos
+$ ollama rm era-v5-dryrun2-ernie-smoke:q8_0
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ --ids --log-disable --no-bos
+$ llama-tokenize -m ./work/release_ernie/era-v5-dryrun2-ernie-BF16.gguf -p ਪੰਜਾਬ ਦੀ ਭਾਸ਼ਾ ਬਾਰੇ ਜ਼ਰੂਰੀ ਗੱਲ --ids --log-disable --no-bos
+WARNING: the release check (ship rows) was SKIPPED, reason: dry run 2 (dryrun2-1234, step 1,221) ERNIE export: not a release; no per-item benchmark scores
+note: README.md is the packager's own draft card, not for upload; pass --card (publish_plan.md)
+smoke (ollama version is 0.40.19): same tokenization 14/14, same text 14/14, Gurmukhi (split form) ids = training ids 1/1
+release folder: ./work/release_ernie
+note: README.md is the packager's own draft card, not for upload; pass --card (publish_plan.md)
+real 25.05
+user 15.91
+sys 5.08

@@ -14,19 +14,96 @@ def option_values(cmd, flag):
 
 
 def test_scoring_run_has_no_network():
-    cmd = ced.run_command(Path("/s"), Path("/o"), "qwen2.5-1.5b", ["humaneval"], "6g")
+    cmd = ced.run_command(Path("/s"), Path("/o"), "qwen2.5-1.5b", ["humaneval"], "6g", "501:20")
 
     assert option_values(cmd, "--network") == ["none"]
 
 
 def test_samples_are_mounted_read_only_and_only_the_out_folder_is_writable():
-    cmd = ced.run_command(Path("/s"), Path("/o"), "qwen2.5-1.5b", ["humaneval"], "6g")
+    cmd = ced.run_command(Path("/s"), Path("/o"), "qwen2.5-1.5b", ["humaneval"], "6g", "501:20")
 
     assert option_values(cmd, "-v") == ["/s:/samples:ro", "/o:/out"]
 
 
+def test_scoring_run_drops_every_capability():
+    cmd = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", "501:20")
+
+    assert option_values(cmd, "--cap-drop") == ["ALL"]
+    assert "--cap-add" not in cmd and "--privileged" not in cmd
+
+
+def test_scoring_run_limits_the_number_of_processes():
+    cmd = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", "501:20")
+
+    assert option_values(cmd, "--pids-limit") == [str(ced.PIDS_LIMIT)]
+    assert 0 < ced.PIDS_LIMIT <= 4096
+
+
+def test_scoring_run_cannot_gain_new_privileges():
+    cmd = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", "501:20")
+
+    assert option_values(cmd, "--security-opt") == ["no-new-privileges"]
+
+
+def test_scoring_run_uses_the_user_it_is_given():
+    cmd = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", "501:20")
+
+    assert option_values(cmd, "--user") == ["501:20"]
+
+
+def test_every_docker_option_comes_before_the_image_name():
+    cmd = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", "501:20")
+    image_at = cmd.index(ced.SCORER_IMAGE)
+
+    for flag in ("--network", "--cap-drop", "--pids-limit", "--security-opt", "--user", "--memory"):
+        assert cmd.index(flag) < image_at
+
+
+@pytest.mark.parametrize("user", ["0", "0:0", "root", "root:root", "0:20", ""])
+def test_scoring_run_refuses_root(user):
+    with pytest.raises(SystemExit):
+        ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", user)
+
+
+def test_container_user_is_the_caller_when_the_caller_is_not_root():
+    assert ced.container_user(501, 20) == ("501:20", False)
+
+
+@pytest.mark.parametrize("uid", [0, None])
+def test_container_user_falls_back_to_the_image_user(uid):
+    """Root on Linux, or a host without user ids (Windows): the image's own user, and the out folder must be opened."""
+    assert ced.container_user(uid, 0) == (f"{ced.SCORER_UID}:{ced.SCORER_UID}", True)
+    assert ced.SCORER_UID > 0
+
+
+def test_dockerfile_ends_as_a_user_that_is_not_root():
+    lines = ced.dockerfile().strip().splitlines()
+    users = [line.split()[1] for line in lines if line.startswith("USER ")]
+
+    assert users and users[-1] == str(ced.SCORER_UID)
+    assert lines[-1].startswith("USER "), "nothing may run as root after the user is set"
+
+
+def test_dockerfile_keeps_the_tests_outside_roots_home_and_read_only():
+    text = ced.dockerfile()
+
+    assert f"ENV XDG_CACHE_HOME={ced.CACHE_HOME}\n" in text
+    assert not ced.CACHE_HOME.startswith("/root")
+    assert text.index("XDG_CACHE_HOME") < text.index("get_human_eval_plus()")
+    assert f"chmod -R a+rX,go-w {ced.CACHE_HOME}" in text
+
+
+def test_dockerfile_computes_the_expected_outputs_at_build_time():
+    """evalplus writes them into its cache on first use. The scoring user cannot write there, so the build does it."""
+    text = ced.dockerfile()
+
+    assert text.count("get_groundtruth(") == 2
+    assert "MBPP_OUTPUT_NOT_NONE_TASKS" in text
+    assert text.index("get_groundtruth(") < text.index("USER ")
+
+
 def test_scoring_run_uses_the_built_image_and_installs_nothing():
-    cmd = ced.run_command(Path("/s"), Path("/o"), "qwen2.5-1.5b", ["humaneval", "mbpp"], "6g")
+    cmd = ced.run_command(Path("/s"), Path("/o"), "qwen2.5-1.5b", ["humaneval", "mbpp"], "6g", "501:20")
     script = cmd[-1]
 
     assert ced.SCORER_IMAGE in cmd
@@ -36,7 +113,7 @@ def test_scoring_run_uses_the_built_image_and_installs_nothing():
 
 
 def test_pip_freeze_is_written_before_any_sample_is_executed():
-    script = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g")[-1]
+    script = ced.run_command(Path("/s"), Path("/o"), "m", ["humaneval"], "6g", "501:20")[-1]
 
     assert script.index("pip freeze") < script.index("evalplus.evaluate")
 

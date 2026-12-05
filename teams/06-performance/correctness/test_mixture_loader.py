@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import socket
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -252,6 +253,86 @@ def test_always_on_selections(corpus):
     assert plain.always_on == [] and plain.composition(3)["always_on"] == {}
 
 
+def _with_bounds(cfg, loader, lanes, always_on, on="warn"):
+    """cfg plus bounds: lanes and always_on are {name: points} or one number for every name."""
+    pick = lambda v, names: dict(v) if isinstance(v, dict) else {k: v for k in names}
+    return dict(cfg, bounds={"on_violation": on, "lanes": pick(lanes, loader.bound_lanes),
+                             "always_on": pick(always_on, [e["name"] for e in loader.always_on])})
+
+
+def test_per_batch_bounds_warn_or_stop_at_the_batch(corpus):
+    """TSAI review of #991, item 2: every lane and always-on entry has a per-batch bound, checked in next();
+    warn goes on (rank 0 warns), error stops at that batch with the position unchanged; batches never change."""
+    cfg = corpus.config(rows=8, seq_len=256)
+    plain = ml.MixtureLoader(cfg)
+    ref = [plain.next() for _ in range(30)]
+    probe = ml.MixtureLoader(_with_bounds(cfg, plain, 1e-9, 1e-9))     # every share counts as outside: measure
+    worst = {}
+    for n in range(30):
+        for x in probe.share_check(n):
+            worst[x["name"]] = max(worst.get(x["name"], 0), x["off_pts"])
+    assert set(worst) == set(plain.bound_lanes) | {"indic"} and worst["indic"] < 1.5 and max(worst.values()) > 1
+
+    loose = ml.MixtureLoader(_with_bounds(cfg, plain, {k: v + 0.01 for k, v in worst.items() if k in plain.bound_lanes},
+                                          worst["indic"] + 0.01, on="error"))
+    assert loose.config_sha256 == plain.config_sha256                  # bounds are not part of the batches
+    assert all(torch.equal(loose.next(), ref[n]) for n in range(30))
+
+    lane = max(plain.bound_lanes, key=worst.get)
+    tight = {k: (worst[lane] / 2 if k == lane else 100) for k in plain.bound_lanes}
+    first = next(n for n in range(30) if any(x["name"] == lane and x["off_pts"] > worst[lane] / 2
+                                              for x in probe.share_check(n)))
+    warn = ml.MixtureLoader(_with_bounds(cfg, plain, tight, 100))
+    with pytest.warns(UserWarning, match=f"batch {first} share outside bounds: {lane} "):
+        got = [warn.next() for _ in range(30)]
+    assert all(torch.equal(a, b) for a, b in zip(got, ref))
+    quiet = ml.MixtureLoader(_with_bounds(cfg, plain, tight, 100), dp_rank=1, dp_world=2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        [quiet.next() for _ in range(30)]                              # only rank 0 warns
+
+    for rank, world in ((0, 1), (1, 2)):
+        stop = ml.MixtureLoader(_with_bounds(cfg, plain, tight, 100, on="error"), dp_rank=rank, dp_world=world)
+        for n in range(first):
+            assert torch.equal(stop.next(), ref[n][rank::world])
+        with pytest.raises(ml.ShareOutOfBounds, match=f"batch {first}: {lane} .*points off, bound"):
+            stop.next()
+        assert stop.position == first and stop.state_dict()["position"] == first
+
+
+def test_bounds_config_errors(corpus):
+    cfg = corpus.config()
+    loader = ml.MixtureLoader(cfg)
+    ok = _with_bounds(cfg, loader, 5, 0.25)
+    ml.MixtureLoader(ok)
+    lanes = dict(ok["bounds"]["lanes"])
+    cases = [({"on_violation": "stop"}, "on_violation: 'stop'"),
+             ({"lanes": {k: v for k, v in lanes.items() if k != "math"}}, r"bounds.lanes: missing \['math'\]"),
+             ({"lanes": dict(lanes, maths=5)}, r"unknown \['maths'\]"),
+             ({"always_on": {}}, r"bounds.always_on: missing \['indic'\]"),
+             ({"lanes": dict(lanes, math=0)}, "numbers > 0"),
+             ({"lanes": dict(lanes, math=True)}, "numbers > 0"),
+             ({"extra": 1}, "unknown")]
+    for change, msg in cases:
+        with pytest.raises(ValueError, match=msg):
+            ml.MixtureLoader(dict(ok, bounds=dict(ok["bounds"], **change)))
+    gone = corpus.config(lanes=dict(LANES, physics=1), missing="renormalise")   # a weights lane not read: allowed
+    ml.MixtureLoader(dict(gone, bounds=dict(ok["bounds"], lanes=dict(lanes, physics=5))))
+
+
+def test_bounds_check_a_lane_that_is_an_always_on_entry_once(corpus):
+    """The indic lane holds exactly the always-on entry's packs: it is checked once, by bounds.always_on, and a
+    bounds.lanes value for it is refused (one number, one message)."""
+    cfg = corpus.config()
+    loader = ml.MixtureLoader(cfg)
+    assert loader._lane_is_always == {"indic": "indic"} and "indic" not in loader.bound_lanes
+    ok = _with_bounds(cfg, loader, 100, 1e-9)                          # only the always-on entry is outside
+    bad = ml.MixtureLoader(ok).share_check(0)
+    assert [(x["kind"], x["name"]) for x in bad] == [("always_on", "indic")]
+    with pytest.raises(ValueError, match=r"bounds.lanes: \['indic'\]: these lanes are exactly the always-on"):
+        ml.MixtureLoader(dict(ok, bounds=dict(ok["bounds"], lanes=dict(ok["bounds"]["lanes"], indic=1))))
+
+
 WEIGHT_SETS = {
     "equal": {"code": 1, "code-adjacent": 1, "english": 1, "math": 1, "science": 1},
     "skewed": {"code": 0.60, "code-adjacent": 0.05, "english": 0.20, "math": 0.10, "science": 0.05},
@@ -372,9 +453,91 @@ def test_caps_stop_before_any_pack_passes_its_cap(corpus, caps, limit):
     a.load_state_dict(_state_at(corpus.config(caps=caps), stop))
     with pytest.raises(ml.CapReached):
         a.next()
-    ml.MixtureLoader(corpus.config(caps=caps, total=stop))             # exact: every batch up to stop can be laid out
-    with pytest.raises(ValueError, match="exceeds the caps"):
+    exact = ml.MixtureLoader(corpus.config(caps=caps, total=stop))
+    assert exact.cap_check() == {"total_batches": stop, "ok": True, "stop": None, "cap": "",
+                                 "passes": exact.cap_check(stop)["passes"]}
+    over = exact.cap_check(stop + 1)                                   # exact: the batch next() refuses, and why
+    assert over["ok"] is False and over["stop"] == stop and over["cap"] == why[0]
+    assert over["passes"] == {s: round(max(passes[p] for p in ps), 6) for s, ps in exact.source_packs.items()}
+    est, name = exact.cap_estimate()                                   # early, never late
+    assert est is not None and est <= stop and "source" in name
+    with pytest.warns(UserWarning, match="may pass a cap"):
         ml.MixtureLoader(corpus.config(caps=caps, total=stop + 1))
+
+
+def test_start_up_does_not_replay_to_total_batches(corpus, monkeypatch):
+    """TSAI review of #991, item 1: start-up is O(packs) whatever total_batches is (no plan step at start)."""
+    steps = []
+    step = ml.MixtureLoader._step
+    monkeypatch.setattr(ml.MixtureLoader, "_step", lambda self, *a, **k: (steps.append(1), step(self, *a, **k))[1])
+    for total in (1, 10**4, 10**9):
+        ml.MixtureLoader(corpus.config(total=total, caps={"max_source_passes": 3}))
+    assert steps == []
+
+
+@pytest.mark.parametrize("weights", sorted(WEIGHT_SETS))
+@pytest.mark.parametrize("stages", [[{"from_batch": 0, "seq_len": 64, "rows": 8}],
+                                    [{"from_batch": 0, "seq_len": 64, "rows": 8},
+                                     {"from_batch": 3, "seq_len": 128, "rows": 4}]], ids=["one-stage", "two-stages"])
+@pytest.mark.parametrize("caps", [{"max_source_passes": 2},
+                                  {"max_dataset_epochs": 4, "prior_epochs": {"math-web": 3.5}}],
+                         ids=["passes", "epochs"])
+def test_cap_estimate_is_never_later_than_the_exact_stop(corpus, weights, stages, caps):
+    """The start-up estimate warns early, never late: its batch is at or before the first batch the exact check
+    (cap_check, a full replay) refuses, for both weight sets, one or two stages and both cap kinds."""
+    loader = ml.MixtureLoader(corpus.config(lanes=WEIGHT_SETS[weights], stages=stages, caps=caps))
+    exact = loader.cap_check(5000)
+    assert exact["stop"] is not None                                   # the caps bind on this small corpus
+    est, name = loader.cap_estimate()
+    assert est is not None and est <= exact["stop"] and "source" in name
+
+
+@pytest.mark.parametrize("tokens", [1, 511, 512, 513, 2048, 2049, 10**6])
+def test_cap_estimate_batch_across_stages(corpus, tokens):
+    """_batch_reaching: the first batch whose positions so far reach the tokens, stage by stage."""
+    stages = [{"from_batch": 0, "seq_len": 64, "rows": 8}, {"from_batch": 3, "seq_len": 128, "rows": 8}]
+    loader = ml.MixtureLoader(corpus.config(stages=stages))
+    n = loader._batch_reaching(tokens)
+    assert loader._positions_before(n + 1) >= tokens > loader._positions_before(n)
+
+
+CAPS = {"max_source_passes": 3, "max_dataset_epochs": 4, "prior_epochs": {"math-web": 0.5}}
+
+
+@pytest.mark.parametrize("change, named", [({"max_source_passes": 4}, "caps.max_source_passes: 3.0 -> 4.0"),
+                                           ({"max_dataset_epochs": 3}, "caps.max_dataset_epochs: 4.0 -> 3.0"),
+                                           ({"prior_epochs": {"math-web": 1.5}},
+                                            "caps.prior_epochs.math-web: 0.5 -> 1.5")])
+def test_state_carries_the_caps_and_a_resume_refuses_a_change(corpus, change, named):
+    """Team 1 on #991: caps are not in config_sha256 (they never change the batches, only where the run stops), so
+    the state carries them and a resume with other caps is refused, naming the change; with
+    caps.allow_change_on_resume: true it goes on (warning, the same batches)."""
+    st = _state_at(corpus.config(caps=CAPS), 3)
+    assert st["caps"] == {"max_source_passes": 3.0, "max_dataset_epochs": 4.0,
+                          "prior_epochs": {s: (0.5 if s == "math-web" else 0.0) for s in st["caps"]["prior_epochs"]}}
+    other = dict(CAPS, **change)
+    with pytest.raises(ValueError, match=f"caps differ from this loader's: {named}.*allow_change_on_resume"):
+        ml.MixtureLoader(corpus.config(caps=other)).load_state_dict(st)
+    ok = ml.MixtureLoader(corpus.config(caps=dict(other, allow_change_on_resume=True)))
+    assert ok.config_sha256 == ml.MixtureLoader(corpus.config(caps=CAPS)).config_sha256
+    with pytest.warns(UserWarning, match=f"resuming with changed caps: {named}"):
+        ok.load_state_dict(st)
+    ref = ml.MixtureLoader(corpus.config(caps=CAPS))
+    assert torch.equal(ok.next(), ref.global_batch(3))
+    assert ok.state_dict()["caps"]["max_source_passes"] == other.get("max_source_passes", 3)   # the new caps from here
+
+
+def test_caps_on_resume_same_caps_old_state_and_bad_flag(corpus):
+    st = _state_at(corpus.config(caps=CAPS), 3)
+    same = ml.MixtureLoader(corpus.config(caps=dict(CAPS)))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        same.load_state_dict(st)                                       # the same caps: no warning
+    old = {k: v for k, v in st.items() if k != "caps"}                 # a state from before caps were saved
+    ml.MixtureLoader(corpus.config(caps=CAPS)).load_state_dict(old)
+    for bad in ("yes", 1, None):
+        with pytest.raises(ValueError, match="caps.allow_change_on_resume"):
+            ml.MixtureLoader(corpus.config(caps=dict(CAPS, allow_change_on_resume=bad)))
 
 
 def test_source_cap_binds_on_its_most_read_pack(tmp_path):
@@ -405,7 +568,7 @@ def test_state_random_access_peek_skip_and_refusals(corpus):
     assert loader.next_batch_id() == peek and peek["position"] == 3 and peek["sha256"] == ml.batch_sha256(ref[3])
     st = json.loads(json.dumps(loader.state_dict()))
     assert set(st) == ml.STATE_KEYS == {"position", "skip", "manifest", "config_sha256", "config", "stages", "plan",
-                                        "next_layouts"}
+                                        "next_layouts", "caps"}
     assert [x["n"] for x in st["next_layouts"]] == [3, 4]
     assert st["plan"]["n"] == 3
     loader.add_skip(2)
@@ -432,6 +595,92 @@ def test_state_random_access_peek_skip_and_refusals(corpus):
         ml.MixtureLoader(with_packing(corpus.config(), pool=8)).load_state_dict(st)
     with pytest.raises(ValueError, match=r"per-pack shares .* changed"):
         ml.MixtureLoader(corpus.config(lanes=dict(LANES, code=0.5))).load_state_dict(st)
+
+
+@pytest.mark.parametrize("bad_skip", [
+    [-1],                     # negative batch ID
+    [0],                      # consumed batch (saved position is 3)
+    [3, 3],                   # duplicate future skip
+    [4, 3],                   # unsorted future skips
+    ["3"],                    # string silently coerced to int before this fix
+    [True],                   # bool is an int subclass; must not be accepted
+    [3.0],                    # float silently coerced to int before this fix
+    None,                     # malformed skip state
+])
+def test_resume_rejects_corrupt_skip_ledger(corpus, bad_skip):
+    """Do not normalize a corrupt checkpoint ledger into a different data stream."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st["skip"] = bad_skip
+    with pytest.raises(ValueError, match="state skip"):
+        ml.MixtureLoader(cfg).load_state_dict(st)
+
+
+def test_resume_preserves_valid_future_skip_ledger(corpus):
+    """A well-formed future skip survives a checkpoint round trip."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st["skip"] = [3, 4]
+    resumed = ml.MixtureLoader(cfg)
+    resumed.load_state_dict(st)
+    assert resumed.skip == [3, 4]
+    assert resumed.next_batch_id()["position"] == 5
+
+
+def test_resume_accepts_legacy_state_without_skip(corpus):
+    """Historical checkpoint states without skip resume with no skipped batches."""
+    cfg = corpus.config()
+    st = _state_at(cfg, 3)
+    st.pop("skip")
+
+    resumed = ml.MixtureLoader(cfg)
+    resumed.load_state_dict(st)
+
+    assert resumed.position == 3
+    assert resumed.skip == []
+    assert resumed.next_batch_id()["position"] == 3
+
+
+@pytest.mark.parametrize("bad_position", ["3", True, 3.7, -1, None])
+def test_resume_rejects_invalid_position(corpus, bad_position):
+    """Saved global position must be an actual nonnegative integer."""
+    st = _state_at(corpus.config(), 3)
+    st["position"] = bad_position
+    with pytest.raises(ValueError, match="state position"):
+        ml.MixtureLoader(corpus.config()).load_state_dict(st)
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("n", "3"), ("n", True), ("n", 3.7), ("n", -1),
+    ("rows", "10"), ("rows", True), ("rows", 3.7), ("rows", -1),
+    ("pulled_tokens", "3"), ("pulled_tokens", True),
+    ("pulled_tokens", 3.7), ("pulled_tokens", -1),
+    ("placed_tokens", "3"), ("placed_tokens", True),
+    ("placed_tokens", 3.7), ("placed_tokens", -1),
+])
+def test_resume_rejects_invalid_plan_integer(corpus, field, bad):
+    """Do not coerce saved plan counters, booleans, floats, or negative values."""
+    st = _state_at(corpus.config(), 3)
+    if field in ("pulled_tokens", "placed_tokens"):
+        st["plan"][field][0] = bad
+    else:
+        st["plan"][field] = bad
+    with pytest.raises(ValueError, match="state plan"):
+        ml.MixtureLoader(corpus.config()).load_state_dict(st)
+
+
+@pytest.mark.parametrize("bad", ["3", True, 3.7, -1])
+@pytest.mark.parametrize("index", range(4))
+def test_resume_rejects_invalid_plan_pool_integer(corpus, bad, index):
+    """A forged pool record must not be silently converted."""
+    st = _state_at(corpus.config(), 3)
+    # Valid snapshots may have an empty pool. Insert a malformed record to
+    # exercise validation before _locate() is allowed to read any shard.
+    if not st["plan"]["pool"]:
+        st["plan"]["pool"] = [[0, 0, 1, 0]]
+    st["plan"]["pool"][0][index] = bad
+    with pytest.raises(ValueError, match="state plan"):
+        ml.MixtureLoader(corpus.config()).load_state_dict(st)
 
 
 def test_stages_change_shape_and_resume(corpus):

@@ -1,0 +1,120 @@
+{
+  "plan": "eval_data_plan_v1",
+  "about": "Team 9 evaluation data: every dataset, its pinned revision, licence and size, and the shard set (lane) it goes into. Sizes are in measured_v1.json, written by eval_data_plan.py measure.",
+  "shard_contract": "teams/01-data-a/shards/shard_format_v1.md",
+  "registry": "teams/09-evaluation/decontam/benchmarks.toml",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "eos_token_id": 130822,
+  "release_manifest": "manifest.json",
+  "lanes": [
+    {
+      "lane": "pretrain_checks",
+      "prefix": "corpus/private/eval/pretrain_checks/<release>/",
+      "access": "Eval jobs and the trainer's in-run eval only. Never a training input. TSAI sets the store permissions; a prefix name alone does not enforce them.",
+      "consumers": ["in_run_eval/in_run_eval.py", "val_bpb/val_bpb.py", "harness_lab/minibench_lab.py (held-out part)"],
+      "document": "One held-out document = one shard document, its text then one EOS (Team 1's rule). Bits per byte divide by n_raw_bytes.",
+      "split": "heldout",
+      "pack_rule": "pack_id = pc-<source>; the slice is a docs.parquet column. corpus-v1 validation keeps Data A's own pack ids and split.",
+      "sources": [
+        {
+          "key": "corpus_v1_validation",
+          "kind": "shards",
+          "owner": "Team 1 (Data A)",
+          "name": "corpus-v1 validation split",
+          "revision": "corpus-v1 (33 shard manifests; files checked against them by val_bpb/get_corpus_v1.py)",
+          "licence": "Per pack, in each shard manifest (license, license_source)",
+          "use": "All 33 validation shards, scored per lane (metric_v1). Already in shard-v1 format, so not rewritten: the lane manifest lists their 33 per-shard manifests by sha256.",
+          "status": "on main",
+          "evidence": "teams/09-evaluation/val_bpb/results/2026-12-03_corpus_v1_validation_dryrun2_gpu/val_bpb.json"
+        },
+        {
+          "key": "heldout_v1",
+          "kind": "repo_file",
+          "owner": "Team 5",
+          "name": "Team 5 heldout_v1 (15 slices)",
+          "registry": "heldout_g5_v1",
+          "files": [
+            {"path": "teams/05-architecture/heldout_v1/data/heldout_v1.jsonl", "sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb"},
+            {"path": "teams/05-architecture/heldout_v1/data/heldout_v1_sources.jsonl", "sha256": "95585a25bdccb077130432d49b6427c5ff5f756d5b43b9c7033803326f65e0d6"}
+          ],
+          "revision": "file sha256 21c6e4b2... (pinned in minibench_v1.yaml heldout.text_sha256)",
+          "licence": "ODC-By-1.0 or MIT, per slice (teams/05-architecture/heldout_v1/README.md)",
+          "use": "All 1,059 documents; 15 slices. The per-document dataset, revision and licence are in the sources file; measure lists them per slice. Protected set in the fingerprints.",
+          "status": "on main"
+        },
+        {
+          "key": "heldout_v1_quick",
+          "kind": "derived",
+          "derived_from": "heldout_v1",
+          "name": "heldout_v1 quick prefixes",
+          "revision": "minibench_lab.py heldout_inputs(profile quick): 4 documents per slice by sha256 of the id, each cut at 1,024 UTF-8 bytes",
+          "text_sha256": "08f366c146057fa563bedb18a2ff411d54715d6ee459367ea0675cfb35bc0046",
+          "licence": "As heldout_v1",
+          "use": "The held-out part of the quick profile (minibench and the rollout check). A token prefix of a document is not the encoding of its byte prefix, so these 60 documents are stored as their own pack, not as a row selection of pc-heldout-v1.",
+          "items": {"quick": 60},
+          "status": "on main"
+        }
+      ]
+    },
+    {
+      "lane": "mini_benchmarks",
+      "prefix": "corpus/private/eval/mini_benchmarks/<release>/",
+      "access": "Eval slot only (eval_firewall.md section 3, rule 4). Training workers have no read access.",
+      "consumers": ["harness_lab/minibench_lab.py", "harness_lab/minibench_gguf.py", "Team 12 run_loop.py"],
+      "document": "One scored row = one shard document: prompt tokens then continuation tokens (one per option; one gold continuation for code and gold-text tasks), then one storage EOS that the reader drops. Token IDs are the ones the scorer builds today, not a fresh encode of the joined text.",
+      "split": "full",
+      "pack_rule": "pack_id = mb-<source>; the task is a docs.parquet column. quick and smoke are row selections (docs.parquet columns), not more shards.",
+      "suite": "minibench_v1",
+      "sources": [
+        {"key": "arc", "kind": "hf", "registry": "arc_challenge", "repo": "allenai/ai2_arc", "revision": "210d026faf9955653af8916fad021475a3f00453", "patterns": ["ARC-Challenge/test-*.parquet", "ARC-Easy/test-*.parquet"], "licence": "CC-BY-SA-4.0", "use": "arc_challenge_cloze and arc_easy_cloze: first four-option test rows in file order", "items": {"full": 200, "quick": 64}, "label": "diagnostic, label-only (ARC-Easy approved by TSAI on #929, 28 Nov)", "status": "on main"},
+        {"key": "hellaswag", "kind": "hf", "registry": "hellaswag", "repo": "Rowan/hellaswag", "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76", "patterns": ["data/validation-*.parquet"], "licence": "MIT per the dataset card, but disputed (wikiHow DMCA, 2026-09-14)", "use": "hellaswag_cloze: first validation rows", "items": {"full": 100, "quick": 32}, "label": "internal only; do not redistribute or fingerprint (registry status skip)", "redistribute": false, "status": "on main"},
+        {"key": "mmlu", "kind": "hf", "registry": "mmlu", "repo": "cais/mmlu", "revision": "c30699e8356da336a370243923dbaf21066bb9fe", "patterns": ["*/test-*.parquet"], "exclude": ["all/*", "auxiliary_train/*"], "licence": "MIT", "use": "mmlu_cloze: first rows of each of the 57 subject test files", "items": {"full": 171, "quick": 57}, "status": "on main"},
+        {"key": "milu", "kind": "hf", "registry": "milu", "repo": "ai4bharat/MILU", "revision": "846d7016558b2004386f30e59a2158731262492f", "patterns": ["Hindi/test-*.parquet", "Telugu/test-*.parquet", "Tamil/test-*.parquet", "Bengali/test-*.parquet"], "licence": "CC-BY-4.0 (gated)", "gated": true, "use": "milu_<lang>_cloze: doc ids from eval_mini_v0_spec.json (sha256 94de47d2...)", "items": {"full": 200, "quick": 80}, "status": "on main"},
+        {"key": "humaneval", "kind": "hf", "registry": "humaneval", "repo": "openai/openai_humaneval", "revision": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544", "patterns": ["openai_humaneval/test-*.parquet"], "licence": "MIT", "use": "humaneval_gold: prompt + canonical solution", "items": {"full": 50, "quick": 16}, "label": "diagnostic, label-only (approved by TSAI on #929, 28 Nov)", "status": "on main"},
+        {"key": "mbpp", "kind": "hf", "registry": "mbpp", "repo": "google-research-datasets/mbpp", "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c", "patterns": ["full/test-*.parquet"], "licence": "CC-BY-4.0", "use": "mbpp_gold: text + first test + reference code", "items": {"full": 50, "quick": 16}, "label": "diagnostic, label-only (approved by TSAI on #929, 28 Nov)", "status": "on main"},
+        {"key": "arithmetic", "kind": "generated", "generator": "harness_lab/minibench_items.py arithmetic_items", "revision": "seed 20261128, kinds add2 sub2 add3 mul2x1 add2_deva", "licence": "Generated by Team 9 (no third-party text)", "use": "arith_v1_<kind>: 5 kinds", "items": {"full": 250, "quick": 100}, "status": "on main"},
+        {"key": "mmlu_pro_science", "kind": "hf", "registry": "mmlu_pro", "repo": "TIGER-Lab/MMLU-Pro", "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be", "patterns": ["data/test-00000-of-00001.parquet"], "licence": "MIT", "use": "science_mmlu_pro_<cat>_cloze: biology, chemistry, physics; 10 options, src not ori_mmlu", "items": {"full": 150, "quick": 24}, "label": "diagnostic, not cleared for contamination", "status": "on main (revision 2)"},
+        {"key": "indicgenbench_xquad", "name": "indic-gen-bench XQuAD-IN (hi bn ta te)", "kind": "github", "registry": "indicgenbench_xquad", "repo": "google-research-datasets/indic-gen-bench", "revision": "c96a10d90ed9b38cc2108cac6f515a1b8bfdc230", "paths": ["xquad_in/xquad_hi_test.json", "xquad_in/xquad_bn_test.json", "xquad_in/xquad_ta_test.json", "xquad_in/xquad_te_test.json"], "licence": "CC-BY-SA-4.0", "use": "XQuAD-IN hi, bn, ta, te: context + question, gold answer (greedy exact match)", "items": {"full": 100, "quick": 32}, "label": "diagnostic; awaiting TSAI approval for lab checkpoints", "status": "on main (revision 2); items from minibench_indic_gen.py"},
+        {"key": "indicgenbench_crosssum", "name": "indic-gen-bench CrossSum-IN (hi bn ta te)", "kind": "github", "registry": "indicgenbench_crosssum", "repo": "google-research-datasets/indic-gen-bench", "revision": "c96a10d90ed9b38cc2108cac6f515a1b8bfdc230", "paths": ["crosssum_in/crosssum_english-hi_test.json", "crosssum_in/crosssum_english-bn_test.json", "crosssum_in/crosssum_english-ta_test.json", "crosssum_in/crosssum_english-te_test.json"], "licence": "CC-BY-NC-SA-4.0", "use": "CrossSum-IN English article -> hi, bn, ta, te summary: gold bpb", "items": {"full": 100, "quick": 32}, "label": "diagnostic; awaiting TSAI approval for lab checkpoints; non-commercial licence", "redistribute": false, "status": "on main (revision 2); items from minibench_indic_gen.py"},
+        {"key": "latex", "kind": "generated", "generator": "harness_lab/minibench_items.py latex_items", "revision": "seed 20261128, kinds frac power env", "licence": "Generated by Team 9 (no third-party text)", "use": "latex_v1_<kind>: 3 kinds", "items": {"full": 150, "quick": 60}, "status": "on main (revision 2)"}
+      ]
+    },
+    {
+      "lane": "post_training",
+      "prefix": "corpus/private/eval/post_training/<release>/",
+      "access": "Eval slot only. Team 10's SFT and RL workers have no read access.",
+      "consumers": ["harness_lab/run_lab_ckpt.py --tier AB (base vs SFT vs RL, Team 10's forgetting.py)", "Team 10's SFT evaluation (held-out prompts)"],
+      "document": "lm-eval tasks: one rendered request (few-shot context + continuation, as lm-eval 0.4.13 builds it with the spec's seeds) = one document. Chat prompts: the serving prefix up to the open assistant turn, rendered with Team 10's template; the storage EOS is dropped on read. Expected answers go to a private sidecar keyed by prompt id.",
+      "split": "test",
+      "pack_rule": "pack_id = pt-<source>; the task is a docs.parquet column",
+      "spec": "harness_code_indic/eval_mini_v0_spec.json (sha256 94de47d2...) and harness_lab/eval_lab_v1.yaml",
+      "sources": [
+        {"key": "pt_mmlu", "kind": "hf", "registry": "mmlu", "repo": "cais/mmlu", "revision": "c30699e8356da336a370243923dbaf21066bb9fe", "patterns": ["*/test-*.parquet"], "exclude": ["all/*", "auxiliary_train/*"], "licence": "MIT", "use": "mmlu, 0-shot, first 10 per subject (lm-eval limit; lm-eval reads the 57 subject configs)", "items": {"full": 570}, "label": "freeze set (guard)", "status": "on main"},
+        {"key": "pt_arc_challenge", "kind": "hf", "registry": "arc_challenge", "repo": "allenai/ai2_arc", "revision": "210d026faf9955653af8916fad021475a3f00453", "patterns": ["ARC-Challenge/test-*.parquet"], "licence": "CC-BY-SA-4.0", "use": "arc_challenge, 0-shot, first 500", "items": {"full": 500}, "label": "diagnostic", "status": "on main"},
+        {"key": "pt_hellaswag", "kind": "hf", "registry": "hellaswag", "repo": "Rowan/hellaswag", "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76", "patterns": ["data/validation-*.parquet"], "licence": "MIT per the dataset card, but disputed (wikiHow DMCA, 2026-09-14)", "use": "hellaswag, 0-shot, first 400", "items": {"full": 400}, "label": "diagnostic; internal only", "redistribute": false, "status": "on main"},
+        {"key": "pt_milu", "kind": "hf", "registry": "milu", "repo": "ai4bharat/MILU", "revision": "846d7016558b2004386f30e59a2158731262492f", "patterns": ["Hindi/*.parquet", "Telugu/*.parquet", "Tamil/*.parquet", "Bengali/*.parquet"], "licence": "CC-BY-4.0 (gated)", "gated": true, "use": "milu_<lang>, 5-shot, 100 spec doc ids per language (few-shot rows from the validation split)", "items": {"full": 400}, "label": "freeze set (guard)", "status": "on main"},
+        {"key": "pt_mmlu_pro", "kind": "hf", "registry": "mmlu_pro", "repo": "TIGER-Lab/MMLU-Pro", "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be", "patterns": ["data/*.parquet"], "licence": "MIT", "use": "leaderboard_mmlu_pro, 5-shot, 300 spec doc ids (few-shot rows from the validation split)", "items": {"full": 300}, "label": "diagnostic", "status": "on main"},
+        {"key": "pt_belebele", "kind": "hf", "registry": "belebele", "repo": "facebook/belebele", "revision": "7899cdfa4e1e0d733fd77c848e2c273cb1d32be2", "patterns": ["data/hin_Deva.jsonl", "data/tel_Telu.jsonl", "data/tam_Taml.jsonl"], "licence": "CC-BY-SA-4.0", "use": "belebele_<lang>, 5-shot, 100 spec doc ids per language (few-shot rows from the same test file: the task has no few-shot split)", "items": {"full": 300}, "label": "diagnostic", "status": "on main"},
+        {"key": "pt_instr_v1", "name": "prompts_heldout/instr_v1.jsonl", "kind": "repo_file", "owner": "Team 9", "files": [{"path": "teams/09-evaluation/prompts_heldout/instr_v1.jsonl"}], "revision": "file sha256 (measure)", "licence": "Written by Team 9 (no third-party text)", "use": "Held-out instruction-following prompts in Team 10's schema; expect goes to the sidecar", "items": {"full": 13}, "status": "on main"}
+      ]
+    },
+    {
+      "lane": "rl_prompts",
+      "prefix": "corpus/private/eval/rl_prompts/<release>/",
+      "access": "Eval slot only. Held-out RL evaluation prompts never enter policy updates.",
+      "consumers": ["harness_lab/rollout_scorer.py (Team 10's rollout check)", "Team 10's RL evaluation (held-out math prompts)"],
+      "document": "Math prompts: the serving prefix up to the open assistant turn; expected answers in a private sidecar keyed by prompt id. Rollout check: the rows and the held-out input of the profile the rollout job runs, written as this lane's own shards in the same build, so the rollout check never reads the other sets and its items_sha256 and heldout_sha256 are equal by construction.",
+      "split": "test",
+      "pack_rule": "pack_id = rl-<source>",
+      "sources": [
+        {"key": "rl_math_v1", "name": "prompts_heldout/math_v1.jsonl", "kind": "repo_file", "owner": "Team 9", "files": [{"path": "teams/09-evaluation/prompts_heldout/math_v1.jsonl"}], "revision": "file sha256 (measure)", "licence": "Written by Team 9 (no third-party text)", "use": "Held-out math prompts with checkable answers (Team 10's schema)", "items": {"full": 16}, "status": "on main"},
+        {"key": "rl_rollout_check", "name": "rollout-check items", "kind": "copy", "copy_of": "mini_benchmarks", "profile": "quick", "licence": "As each mini_benchmarks source", "use": "rollout_scorer.py runs minibench_lab.py with a --profile (quick in its usage; the dry run 2 rehearsal ran full): the rows of that profile from mini_benchmarks and its held-out input from pretrain_checks, built in the same run", "status": "on main (revision 2)"}
+      ]
+    }
+  ],
+  "not_in_any_lane": [
+    {"what": "FLORES-200, IN22-Gen, IN22-Conv, GSM8K", "why": "Decontamination only (benchmarks_v1.md rule 6; GSM8K by team decision 25 Oct): fingerprinted, never scored."},
+    {"what": "Team 10's SFT, RL prompt pools and post-training mini benchmarks", "why": "Team 10's own three sets (PR #1394, teams/10-post-training/docs/post_training_shard_plan.md). Team 9 checks them with the v3.2 fingerprints; it does not copy them."},
+    {"what": "Safety and refusal test list (PR #1308)", "why": "Open PR. Added to post_training as a new release when it merges."}
+  ]
+}

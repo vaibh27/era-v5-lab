@@ -35,6 +35,7 @@ from collections import Counter
 from pathlib import Path
 
 from decontam_check import DEFAULT_SET
+from fpset import pin_arg, verify_set
 from lab_canary import find, load_canaries
 
 SUFFIXES = {".parquet", ".jsonl", ".json", ".txt", ".md",
@@ -90,10 +91,20 @@ def main(argv=None):
                      help="fingerprint set folder for the benchmark canaries (default: the shipped set)")
     src.add_argument("--lab-only", action="store_true", help="look only for the lab canary (and --canary strings)")
     ap.add_argument("--canary", action="append", default=[], metavar="STRING", help="an extra string to look for")
+    ap.add_argument("--expect-set-sha256", metavar="SHA256", type=pin_arg,
+                    help="the pinned set_sha256 of --fingerprints. The whole set is checked against it "
+                         "(fpset.verify_set), and a set with another set_sha256 is refused.")
     args = ap.parse_args(argv)
     if any(not c.strip() for c in args.canary):
         ap.error("--canary must not be empty")
 
+    if args.expect_set_sha256:
+        if args.lab_only:
+            ap.error("--expect-set-sha256 pins a fingerprint set: it cannot be used with --lab-only")
+        try:  # every file, not only SHA256SUMS: canaries.txt and the MANIFEST.json files decide what is loaded
+            verify_set(args.fingerprints, expect_sha256=args.expect_set_sha256)
+        except (OSError, ValueError, KeyError) as e:
+            ap.error(f"{args.fingerprints}: {e}")
     try:
         canaries = load_canaries(None if args.lab_only else args.fingerprints)
     except (OSError, ValueError, KeyError) as e:

@@ -32,6 +32,16 @@ verifies them); it is written into the generated config for the job to read, and
 "workers": N in stages.clean is how many parts the clean job cleans at once. It replaces "workers" of the settings file in the
 generated config; without it the settings file's value stands (the job's default is 1).
 
+"text_hash": true in stages.clean turns on the clean job's text_hash and key_words columns (clean_job.py, "Text hash") and, like
+"workers", replaces "text_hash" of the settings file in the generated config. pipeline/clean.json leaves it off. A run used to turn
+it on by naming a second settings file (clean_text_hash.json, #898), which copies the cleaner pin; this key sets it over
+pipeline/clean.json, so a run config that wants the columns (corpus-v2) needs no settings file of its own.
+
+"required_columns": ["url", "source"] in stages.clean likewise replaces "required_columns" of the settings file: the clean job
+stops, before it writes anything, when an input part lacks one of them (clean_job.py, "Columns that come through"). It checks the
+column, not its values: a document with no url has a null url in the part (not an empty or blank string), never the placeholder text "not in source data" (dedup
+rule 2 would rank that text as a real url; pipeline/README.md, dedup/tests/test_missing_url.py).
+
   build("overlap", spec, folders=..., cfg_dir=..., repo=...) -> {"command", "settings", "settings_sha256", "config", "config_sha256"}
 """
 import hashlib
@@ -130,6 +140,10 @@ def generated_values(stage, folders, repo, spec=None, h3_remove=False):
         values["resume"] = True
     if stage == "clean" and (spec or {}).get("workers") is not None:  # replaces "workers" of the settings file
         values["workers"] = spec["workers"]
+    if stage == "clean" and (spec or {}).get("text_hash") is not None:  # replaces "text_hash" of the settings file
+        values["text_hash"] = spec["text_hash"]
+    if stage == "clean" and (spec or {}).get("required_columns") is not None:  # replaces "required_columns" of the settings file
+        values["required_columns"] = spec["required_columns"]
     values.update({key: relative(folders[owner], repo) for key, owner in STAGES[stage]["keys"].items()})
     if stage == "h3":
         values["cache"] = relative(folders["h3"].parent / "h3_cache", repo)

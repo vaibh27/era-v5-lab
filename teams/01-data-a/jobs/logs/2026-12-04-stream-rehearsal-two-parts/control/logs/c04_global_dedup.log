@@ -1,0 +1,61 @@
+{
+ "documents_in": 288,
+ "documents_dropped": 100,
+ "documents_kept": 188,
+ "dropped_by_reason": {
+  "H1": 100
+ },
+ "qualifying_pairs_by_rule": {
+  "H1": 100
+ },
+ "mixed_code_text_pairs_unresolved": 0,
+ "text_reread": {
+  "documents": 0,
+  "parts": 0
+ },
+ "manifest_checked": {
+  "part_manifests": 3,
+  "queue_parts": 3,
+  "queue_sha256": "cd71c9d5159d58a97f9f706d10a0308479ee813f717f927ff28fc94de8c68bc7",
+  "rows": 288
+ },
+ "invariants": {
+  "documents_in_equals_sum_of_part_records": true,
+  "drop_list_rows_equal_dedup_remove_list": true,
+  "documents_in_equal_manifest_rows": true,
+  "no_heldout_dropped": true,
+  "drop_list_unique": true,
+  "no_kept_copy_dropped": true
+ },
+ "stage_seconds": {
+  "load": 0.0,
+  "h1": 0.0,
+  "lsh": 0.0,
+  "verify_words": 0.0,
+  "rules": 0.0,
+  "dedup": 0.6
+ },
+ "wall_seconds": 0.7,
+ "peak_rss_mb": {
+  "main": 123.7,
+  "largest_worker": 0.0
+ }
+}
+        1.04 real         0.83 user         0.16 sys
+           129712128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21992  page reclaims
+                 257  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 200  voluntary context switches
+                 315  involuntary context switches
+          7098488063  instructions retired
+          2074058851  cycles elapsed
+            80855856  peak memory footprint

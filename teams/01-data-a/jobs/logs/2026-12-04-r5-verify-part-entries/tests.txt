@@ -1,0 +1,11 @@
+# This branch (main 98391116 plus this change)
+$ python3 -B -m pytest -q -p no:cacheprovider teams/01-data-a/shards/tests teams/01-data-a/pipeline/tests teams/01-data-a/tests/audit/test_check_shard.py
+start 2026-12-04 12:03:02 IST
+1315 passed, 4 skipped, 235 warnings in 1560.19s (0:26:00)
+real 1562.25
+user 1307.21
+sys 287.03
+end 2026-12-04 12:29:05 IST
+
+$ python3 -B -m pytest -q -p no:cacheprovider teams/01-data-a/shards/tests/test_verify_shards.py
+42 passed in 615.60s (0:10:15)

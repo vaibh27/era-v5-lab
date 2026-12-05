@@ -43,7 +43,7 @@ Part C on CPU (private inputs named in an `inputs.json`: tokenizer, byte table, 
 
 ## The GPU half
 
-Run on a Colab L4 with `G10_SURROGATE_PROFILE=qwen3`, the same scripts without `--steps`/`--batch-target-tokens`
+Run on a 24 GB Colab GPU with `G10_SURROGATE_PROFILE=qwen3`, the same scripts without `--steps`/`--batch-target-tokens`
 (the arm table in `reh_common.py` is the full size) and `--device cuda`. The stage order was: prep and Team 10's tests;
 a smoke of every method; A0 and A1 to A6; dev selection, A7 to A9, the killed-and-resumed full FT and LoRA arms; the
 canary and RL input folders; B1 (killed after the step-7 row, resumed), B4, B2, B3; the final model's regrowth count and

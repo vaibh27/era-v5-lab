@@ -115,6 +115,44 @@ class ConfigTests(unittest.TestCase):
         c["optim"].update(WSD)
         self.assertFalse(any("wsd" in e or "schedule" in e for e in validate(c)))
 
+    def test_prints_lr_at_wsd_stage_boundaries(self):
+        """The run config drives warmup, stable, and decay. Print the LR at each boundary."""
+        c = self.resolved("muon_screen/muon_1e-2.yaml")
+        c["optim"].update(WSD)
+        self.assertFalse(any("wsd" in e or "schedule" in e for e in validate(c)))
+        o = c["optim"]
+        total = c["run"]["steps"]
+        warm = round(o["warmup_frac"] * total)
+        decay = round(o["decay_frac"] * total)
+        stable_end = total - decay
+        points = (
+            ("warmup_start", 1),
+            ("warmup_end", warm),
+            ("stable_start", warm + 1),
+            ("stable_end", stable_end),
+            ("decay_start", stable_end + 1),
+            ("decay_end", total),
+        )
+        printed = []
+        for name, step in points:
+            scale = lr_scale(step, total, o)
+            adamw = o["lr"] * scale
+            muon = o["muon_lr"] * scale
+            line = (
+                f"wsd {name} step={step} scale={scale:.8f} "
+                f"adamw_lr={adamw:.8f} muon_lr={muon:.8f}"
+            )
+            print(line)
+            printed.append((name, scale, adamw, muon))
+        by_name = {name: (scale, adamw, muon) for name, scale, adamw, muon in printed}
+        self.assertEqual(by_name["warmup_end"][0], 1.0)
+        self.assertEqual(by_name["stable_start"][0], 1.0)
+        self.assertEqual(by_name["stable_end"][0], 1.0)
+        self.assertAlmostEqual(by_name["decay_end"][0], o["final_lr_frac"])
+        self.assertAlmostEqual(by_name["warmup_start"][0], 1.0 / warm)
+        self.assertEqual(by_name["stable_start"][1], o["lr"])
+        self.assertEqual(by_name["stable_start"][2], o["muon_lr"])
+
     def test_wsd_needs_every_setting(self):
         c = self.resolved("muon_screen/muon_1e-2.yaml")
         c["optim"].update(schedule="wsd", warmup_frac=0.1)

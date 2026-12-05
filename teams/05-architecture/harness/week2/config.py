@@ -453,8 +453,11 @@ def validate(c, *, external_route_window=False):
     if not number(m.get("norm_eps")) or not 0 < m["norm_eps"] < 1:
         errors.append("Explicit norm epsilon required")
     fraction = m.get("rotary_fraction", 1.0)
-    if not number(fraction) or fraction not in (0.5, 1.0):
-        errors.append("rotary_fraction must be 0.5 or 1.0")
+    # 0 is the position-free (DroPE) switch: rotary becomes the identity.
+    if not number(fraction) or fraction not in (0, 0.5, 1.0):
+        errors.append("rotary_fraction must be 0, 0.5 or 1.0")
+    elif fraction == 0:
+        pass
     elif 2 * math.floor(fraction * (m["n_embd"] // m["n_head"]) / 2) < 2:
         errors.append("Rotary dimension must be at least 2")
     pattern = m.get("attn_pattern", ["G"] * m["n_layer"])

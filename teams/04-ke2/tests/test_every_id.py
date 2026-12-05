@@ -39,6 +39,7 @@ import json
 import os
 import sys
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -76,6 +77,7 @@ FROZEN_TOKENIZER_SHA256 = "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d8
 FROZEN_RAW_TABLE_SHA256 = "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a"  # build_tables.py, P = 32
 ROLE_IDS = (36, 130725, 130726, 130727, 130822)  # <|end_of_text|>, bos, pad, unk, eos: same ids in C3 and p1536
 FULL = os.environ.get("KE2_EVERY_ID_FULL") == "1"
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # as train_week2.py, for deterministic CUDA matmuls
 DEVICE = torch.device(os.environ.get("KE2_EVERY_ID_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu"))
 REPORT = os.environ.get("KE2_EVERY_ID_REPORT")
 CHUNK = 2048  # IDs per chunk: an fp64 code chunk is CHUNK x 8,192 x 8 bytes = 128 MiB
@@ -275,6 +277,22 @@ def test_round_trip_cosine(subject, scorer, dtype):
 # --- 4. input path against the float64 codec, with Team 6's framework -------------------------------------------
 
 
+@contextmanager
+def deterministic_algorithms():
+    """Run the input-path check as Team 5's trainer runs: train_week2.py sets torch.use_deterministic_algorithms(True).
+
+    Without it the backward of KE2.projected's gather (index_put_ with accumulate) sums in thread order on a CPU with
+    more than one thread, and Team 6's framework rightly reports two identical runs as not bit-equal (max abs diff
+    about 4e-3 at width 512). With the switch, or with one thread, the two runs are bit-equal. warn_only, so an op
+    without a deterministic CUDA kernel warns instead of stopping the check."""
+    prev = torch.are_deterministic_algorithms_enabled()
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    try:
+        yield
+    finally:
+        torch.use_deterministic_algorithms(prev)
+
+
 def embedding(impl: str, subject: Subject):
     """(module, its projection weight) on DEVICE, seeded: Team 5's KE2 or Team 6's KE2Embedding."""
     torch.manual_seed(0)
@@ -311,7 +329,8 @@ def test_input_path_matches_float64_codec(subject, impl, dtype):
         def build(device, ids_t=ids_t):
             return Case(ref=ref, fast=fast, inputs=[ids_t], params_ref=[w_ref], params_fast=[w])
 
-        errors = check(Pair(f"ke2.every_id.{impl}.{dtype}", build, tol, grad_tol, tdtype), DEVICE)
+        with deterministic_algorithms():
+            errors = check(Pair(f"ke2.every_id.{impl}.{dtype}", build, tol, grad_tol, tdtype), DEVICE)
         worst["out"] = max(worst["out"], *(v for k, v in errors.items() if k.startswith("out")))
         worst["grad"] = max(worst["grad"], *(v for k, v in errors.items() if k.startswith("grad")))
         with torch.no_grad():  # Team 6's rel_err is one number per chunk; every ID must also pass on its own row

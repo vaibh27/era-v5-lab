@@ -1,0 +1,46 @@
+{
+ "hardware_type": "cuda gpu, 16 GiB",
+ "torch": "2.14.1+cu130",
+ "dtype_mode": "bf16",
+ "source": "pinned copy (v5_pin)",
+ "kegram_sha256": "259c8be85966ed1f03b31a7cd7c00c327a54287e733f094ad547f2f438a4500c",
+ "pin_commit": "f4af28c",
+ "matches_pin": true,
+ "table": "raw_table_P32.npz",
+ "sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+ "V": 131072,
+ "P": 32,
+ "config": {
+  "d_model": 4096,
+  "n_layer": 24,
+  "kegram_n": 3,
+  "kegram_layers": [
+   1
+  ],
+  "join": "pre_spread",
+  "hash_slots": 0,
+  "L": 32,
+  "batch": 2,
+  "seq": 4096,
+  "tokens_per_step": 8192
+ },
+ "ms_per_step_median": 137.26044999202713,
+ "ms_per_step_min": 122.15359997935593,
+ "ms_per_step_all": [
+  152.42389997001737,
+  149.3170000030659,
+  144.9552999692969,
+  141.60669996635988,
+  139.20759997563437,
+  135.3133000084199,
+  131.32790004601702,
+  128.19379998836666,
+  125.74569997377694,
+  122.15359997935593
+ ],
+ "cells_build_ms_median": 8.191350032575428,
+ "scope": "KE-gram memory + gate at one block, forward and backward; not a full model or optimizer step",
+ "warmup": 3,
+ "steps": 10,
+ "peak_memory_mib": 3185.61962890625
+}

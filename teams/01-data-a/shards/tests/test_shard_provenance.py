@@ -152,10 +152,13 @@ def test_a_pack_id_column_that_is_not_the_packs_stops(run):
 
 
 def test_a_file_outside_the_runs_final_folder_stops(run, tmp_path):
+    """R7: a part outside <run>/final is checked as a streamed part, and a run that records overlap, dedup or apply is not
+    a streaming run: a full-run part copied out passes neither chain."""
     elsewhere = tmp_path / "elsewhere" / "train" / "code-go" / "part-00000.parquet"
     elsewhere.parent.mkdir(parents=True)
     shutil.copy(run / "final/train/code-go/part-00000.parquet", elsewhere)
-    with pytest.raises(provenance.Stop, match="not under"):
+    assert provenance.mode_of(elsewhere, run / "pipeline_manifest.json") == "streaming"
+    with pytest.raises(provenance.Stop, match="records stage.s. apply, dedup, overlap"):
         provenance.load(elsewhere, run / "pipeline_manifest.json")
 
 

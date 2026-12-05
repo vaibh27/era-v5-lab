@@ -108,7 +108,49 @@ and H3 requirements agree on NumPy 2.4.3 and PyArrow 23.0.1.
 | `stages.shards.validation_seed` | `20261101` (recorded; fraction 1.0 does not sample) |
 | `stages.reconcile` | Enabled |
 | `stages.f2.workers` | Selected with `--f2-workers` |
+| `stages.clean.required_columns` | Left out for corpus-v1 (its staged parts had no `url` or `source`). `--require-url-source` writes `["url", "source"]` (corpus-v2: TSAI, 29 Nov, "staging keeps url and source in the parts"): the clean job stops before writing anything when a staged part lacks either, and names the parts (it checks the column, not its values: a document with no url has a null there (not an empty or blank string), never the placeholder text `not in source data`, which dedup rule 2 would rank as a real url; see `pipeline/README.md`). Both columns then come through clean, dedup, F2 and `final/` unchanged |
+| `stages.shards.workers` | Left out (1 writer) unless `--shard-workers N` is given. N is to be measured on the job machine first, with `shards/time_writers.py` (below), not taken from #1010's 12-core Mac |
+| `stages.clean.text_hash` | Left out (off) for corpus-v1. `--text-hash` writes `true` (corpus-v2): the clean job adds `text_hash` and `key_words` to every cleaned part, for `dedup/hash_overlap.py` |
 | `stages.shards.pack_table` | Generated `out/first-training-inputs/pack_metadata.json` |
+
+Timing step for `stages.shards.workers` (TSAI, 29 Nov, on #1010: a recommendation from a 12-core Mac is to be
+measured on the job machine first). After the F2 stage has written `final/`, on the machine that will run the shard stage:
+
+```
+python -I teams/01-data-a/shards/time_writers.py --input <run>/final --manifest <run>/pipeline_manifest.json \
+    --tokenizer <p1536>/tokenizer.json --dataset-version corpus-v1 --pack-table <pack_metadata.json> \
+    --work-dir out/time_writers --workers 1 8 16 32 --split all --strict
+```
+
+Give it at least max(N) jobs. `run_shards.py` makes one job of each (split folder, pack), with the pack's parts in order, and
+runs at most N at once, so a count above the number of jobs runs no more writers than there are jobs (and, with
+`RAYON_NUM_THREADS` not set, only cuts each writer's tokenizer threads to CPUs / N, which makes a large N look slower than it
+is). The command above has no `--pack`, so every pack is a job (two with `--split all`: its train and held-out parts), and it
+stops (`--strict`, exit 2, nothing written) when a count is above the number of jobs; without `--strict` it only warns on
+stderr. Do not pick a few packs for 32 writers: `--pack` must give at least 32 jobs. The step writes every part it is given once per
+count, so on a full `final/` it is not short: corpus-v1's 66 parts (one per pack and split) took 11,435 writer-seconds
+(`jobs/results/2026-11-19-first-training/shards_summary.json`), so `--workers 1` alone takes hours, and no count is faster
+than the longest part (`train/code-cpp`, 1,180 s); leave out 1 if time is short. Where a pack has more than one part, a slice
+of every pack is shorter: the first part of each pack and its sidecar (`<part>.parquet.f2.json`), linked into a new folder that
+becomes `--input` (with one part per pack and split, as in corpus-v1, the slice is all of `final/`):
+
+```
+RUN=<run, as an absolute path>; mkdir slice
+for d in "$RUN"/final/*/*/; do rel=${d#"$RUN"/final/}; f=$(ls "$d"*.parquet | head -1); mkdir -p "slice/$rel"; ln -s "$f"* "slice/$rel"; done
+```
+
+It writes the same shards once for each number of writers and prints, for each, the writers that ran (`running` =
+min(N, jobs), also `concurrency` in `timing.json`), wall seconds, tokens per second, tokens per second per running writer, and
+each writer's peak memory (the running writers times it bounds the run), and checks the shards are identical for every
+number. Put the number that is fastest and fits in memory into the job request (`--shard-workers N`); #1010 measured 4.78 to
+4.97M tokens per second with 12 writers on 12 cores, and a writer peaks at 1 to 4 GB, so 12 writers fit a 64 GiB machine.
+Set `RAYON_NUM_THREADS=1` first to time one tokenizer thread per writer. It prints the CPUs the process may use, the
+machine's, and the container's CPU limit (cgroup v2 `/sys/fs/cgroup/cpu.max`, or v1 `cpu.cfs_quota_us` / `cpu.cfs_period_us`:
+quota / period vCPUs, `none` when the quota is `max`, `n/a` when the files are not there; also `cgroup_vcpu_limit` in
+`timing.json`). On a pod limited by a quota (Runpod) both CPU counts can be the host's, so CPUs / N would oversubscribe the
+tokenizer threads: when the limit is below the CPU count and `RAYON_NUM_THREADS` is not set it warns. On the job machine, if the
+limit is below the CPU count, set `RAYON_NUM_THREADS` (or give `--threads`) explicitly, to the same value in the timing step
+and in the job.
 
 Process both splits through clean, overlap, dedup/apply, F2 and the raw ledger.
 For H3, add `"h3": {"mode": "run", "settings":

@@ -1,0 +1,233 @@
+{
+ "suite": "minibench_v1",
+ "suite_revision": 2,
+ "what": "seeded, untrained replay of the dry run 2 model shape (seed 1234), and dry run 2 step 1,221 weights; times scoring only, without checkpoint loading",
+ "hardware": "hardware type only (TSAI, G9 3 Dec)",
+ "kinds": {
+  "full-cuda": {
+   "repeats": 3,
+   "median_total_seconds": 67.9,
+   "min_total_seconds": 66.0,
+   "max_total_seconds": 69.3,
+   "identical_scores": true,
+   "runs": [
+    {
+     "repeat": 1,
+     "total_seconds": 66.0,
+     "timing_seconds": {
+      "heldout": 53.9,
+      "setup": 0.8,
+      "tasks": 10.3
+     },
+     "hardware": "laptop GPU, 8 GB",
+     "software": {
+      "cuda": "12.6",
+      "python": "3.12.10",
+      "torch": "2.11.0+cu126"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": 2130577920,
+     "val_bpb": 2.1607343399609427,
+     "items_sha256": "0531d97b5314505311ed70b05d938299fbca82bc35b36ffd000bd116845927e6",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    },
+    {
+     "repeat": 2,
+     "total_seconds": 67.9,
+     "timing_seconds": {
+      "heldout": 55.3,
+      "setup": 0.9,
+      "tasks": 10.6
+     },
+     "hardware": "laptop GPU, 8 GB",
+     "software": {
+      "cuda": "12.6",
+      "python": "3.12.10",
+      "torch": "2.11.0+cu126"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": 2130577920,
+     "val_bpb": 2.1607343399609427,
+     "items_sha256": "0531d97b5314505311ed70b05d938299fbca82bc35b36ffd000bd116845927e6",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    },
+    {
+     "repeat": 3,
+     "total_seconds": 69.3,
+     "timing_seconds": {
+      "heldout": 56.4,
+      "setup": 1.0,
+      "tasks": 10.7
+     },
+     "hardware": "laptop GPU, 8 GB",
+     "software": {
+      "cuda": "12.6",
+      "python": "3.12.10",
+      "torch": "2.11.0+cu126"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": 2130577920,
+     "val_bpb": 2.1607343399609427,
+     "items_sha256": "0531d97b5314505311ed70b05d938299fbca82bc35b36ffd000bd116845927e6",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    }
+   ]
+  },
+  "quick-cpu": {
+   "repeats": 3,
+   "median_total_seconds": 179.9,
+   "min_total_seconds": 171.4,
+   "max_total_seconds": 196.7,
+   "identical_scores": true,
+   "runs": [
+    {
+     "repeat": 1,
+     "total_seconds": 179.9,
+     "timing_seconds": {
+      "heldout": 26.4,
+      "setup": 0.9,
+      "tasks": 151.4
+     },
+     "hardware": "laptop CPU, 8 cores / 16 threads",
+     "software": {
+      "cuda": null,
+      "python": "3.12.10",
+      "torch": "2.14.1+cpu"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": null,
+     "val_bpb": 2.020971602347066,
+     "items_sha256": "c71ea2576e8763ece76030c8a1ca815ae019835d2b090e60fe205267ab036cc9",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    },
+    {
+     "repeat": 2,
+     "total_seconds": 171.4,
+     "timing_seconds": {
+      "heldout": 23.7,
+      "setup": 0.8,
+      "tasks": 145.9
+     },
+     "hardware": "laptop CPU, 8 cores / 16 threads",
+     "software": {
+      "cuda": null,
+      "python": "3.12.10",
+      "torch": "2.14.1+cpu"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": null,
+     "val_bpb": 2.020971602347066,
+     "items_sha256": "c71ea2576e8763ece76030c8a1ca815ae019835d2b090e60fe205267ab036cc9",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    },
+    {
+     "repeat": 3,
+     "total_seconds": 196.7,
+     "timing_seconds": {
+      "heldout": 27.4,
+      "setup": 0.8,
+      "tasks": 167.5
+     },
+     "hardware": "laptop CPU, 8 cores / 16 threads",
+     "software": {
+      "cuda": null,
+      "python": "3.12.10",
+      "torch": "2.14.1+cpu"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": null,
+     "val_bpb": 2.020971602347066,
+     "items_sha256": "c71ea2576e8763ece76030c8a1ca815ae019835d2b090e60fe205267ab036cc9",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    }
+   ]
+  },
+  "step1221-full-cuda": {
+   "repeats": 1,
+   "median_total_seconds": 65.8,
+   "min_total_seconds": 65.8,
+   "max_total_seconds": 65.8,
+   "identical_scores": true,
+   "runs": [
+    {
+     "repeat": 1,
+     "total_seconds": 65.8,
+     "timing_seconds": {
+      "heldout": 53.5,
+      "setup": 0.8,
+      "tasks": 9.9
+     },
+     "hardware": "laptop GPU, 8 GB",
+     "software": {
+      "cuda": "12.6",
+      "python": "3.12.10",
+      "torch": "2.11.0+cu126"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": 2130577920,
+     "val_bpb": 2.0560877020378068,
+     "items_sha256": "0531d97b5314505311ed70b05d938299fbca82bc35b36ffd000bd116845927e6",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    }
+   ]
+  },
+  "step1221-gguf-bf16-quick-cpu": {
+   "repeats": 1,
+   "median_total_seconds": 146.3,
+   "min_total_seconds": 146.3,
+   "max_total_seconds": 146.3,
+   "identical_scores": true,
+   "runs": [
+    {
+     "repeat": 1,
+     "total_seconds": 146.3,
+     "timing_seconds": {
+      "load_and_heldout": 44.8,
+      "tasks": 101.6
+     },
+     "hardware": "laptop CPU, 8 cores / 16 threads",
+     "software": {
+      "cuda": null,
+      "llama_cpp_python": "0.3.36",
+      "python": "3.12.10",
+      "torch": "2.14.1+cpu"
+     },
+     "cpu_threads": null,
+     "peak_gpu_bytes": null,
+     "val_bpb": 2.7405741454051746,
+     "items_sha256": "c71ea2576e8763ece76030c8a1ca815ae019835d2b090e60fe205267ab036cc9",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    }
+   ]
+  },
+  "step1221-quick-cpu": {
+   "repeats": 1,
+   "median_total_seconds": 165.7,
+   "min_total_seconds": 165.7,
+   "max_total_seconds": 165.7,
+   "identical_scores": true,
+   "runs": [
+    {
+     "repeat": 1,
+     "total_seconds": 165.7,
+     "timing_seconds": {
+      "heldout": 23.1,
+      "setup": 0.8,
+      "tasks": 140.1
+     },
+     "hardware": "laptop CPU, 8 cores / 16 threads",
+     "software": {
+      "cuda": null,
+      "python": "3.12.10",
+      "torch": "2.14.1+cpu"
+     },
+     "cpu_threads": 8,
+     "peak_gpu_bytes": null,
+     "val_bpb": 2.0149397919603413,
+     "items_sha256": "c71ea2576e8763ece76030c8a1ca815ae019835d2b090e60fe205267ab036cc9",
+     "suite_sha256": "a1c4923575f589925681cca88e684a9cb566976ec3861b6b9d9070c22e7feda9"
+    }
+   ]
+  }
+ }
+}

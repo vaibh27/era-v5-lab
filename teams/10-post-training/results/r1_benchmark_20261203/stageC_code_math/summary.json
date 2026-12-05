@@ -1,0 +1,332 @@
+{
+ "artifact": "g10-effort-eval-output",
+ "do_not_train": true,
+ "manifest_sha256": "b7c85f5051dc5ea3af2579c2c7628d90134dc1da7e4389c743b9b8107a43bfc5",
+ "stage": "C",
+ "cells_ran": [
+  [
+   "code-00",
+   "16k"
+  ],
+  [
+   "code-00",
+   "1k"
+  ],
+  [
+   "code-00",
+   "4k"
+  ],
+  [
+   "code-08",
+   "16k"
+  ],
+  [
+   "code-08",
+   "1k"
+  ],
+  [
+   "code-08",
+   "4k"
+  ],
+  [
+   "code-15",
+   "16k"
+  ],
+  [
+   "code-15",
+   "1k"
+  ],
+  [
+   "code-15",
+   "4k"
+  ],
+  [
+   "code-22",
+   "16k"
+  ],
+  [
+   "code-22",
+   "1k"
+  ],
+  [
+   "code-22",
+   "4k"
+  ],
+  [
+   "math-05",
+   "16k"
+  ],
+  [
+   "math-05",
+   "1k"
+  ],
+  [
+   "math-05",
+   "4k"
+  ],
+  [
+   "math-10",
+   "16k"
+  ],
+  [
+   "math-10",
+   "1k"
+  ],
+  [
+   "math-10",
+   "4k"
+  ],
+  [
+   "math-15",
+   "16k"
+  ],
+  [
+   "math-15",
+   "1k"
+  ],
+  [
+   "math-15",
+   "4k"
+  ],
+  [
+   "math-20",
+   "16k"
+  ],
+  [
+   "math-20",
+   "1k"
+  ],
+  [
+   "math-20",
+   "4k"
+  ]
+ ],
+ "cells_unsupported": [
+  [
+   "code-00",
+   "64k",
+   "context 32768 cannot hold prompt 528 + 64k budget 65536"
+  ],
+  [
+   "code-08",
+   "64k",
+   "context 32768 cannot hold prompt 263 + 64k budget 65536"
+  ],
+  [
+   "code-15",
+   "64k",
+   "context 32768 cannot hold prompt 219 + 64k budget 65536"
+  ],
+  [
+   "code-22",
+   "64k",
+   "context 32768 cannot hold prompt 178 + 64k budget 65536"
+  ],
+  [
+   "math-05",
+   "64k",
+   "context 32768 cannot hold prompt 48 + 64k budget 65536"
+  ],
+  [
+   "math-10",
+   "64k",
+   "context 32768 cannot hold prompt 68 + 64k budget 65536"
+  ],
+  [
+   "math-15",
+   "64k",
+   "context 32768 cannot hold prompt 181 + 64k budget 65536"
+  ],
+  [
+   "math-20",
+   "64k",
+   "context 32768 cannot hold prompt 981 + 64k budget 65536"
+  ]
+ ],
+ "per_label": {
+  "1k": {
+   "cells": 8,
+   "ran": 8,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 3,
+    "n": 8,
+    "rate": 0.375
+   },
+   "functional_success_censored_in_denominator": 0,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 0,
+    "n": 8,
+    "rate": 0.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 585.2,
+   "generated_tokens_median": 542.0,
+   "trace_tokens_median_parsed_only": 0.0,
+   "wall_s_total": 71.98
+  },
+  "4k": {
+   "cells": 8,
+   "ran": 8,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 3,
+    "n": 8,
+    "rate": 0.375
+   },
+   "functional_success_censored_in_denominator": 0,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 0,
+    "n": 8,
+    "rate": 0.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 626.5,
+   "generated_tokens_median": 517.0,
+   "trace_tokens_median_parsed_only": 0.0,
+   "wall_s_total": 76.75
+  },
+  "16k": {
+   "cells": 8,
+   "ran": 8,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 3,
+    "n": 8,
+    "rate": 0.375
+   },
+   "functional_success_censored_in_denominator": 0,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 0,
+    "n": 8,
+    "rate": 0.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 575.4,
+   "generated_tokens_median": 525.5,
+   "trace_tokens_median_parsed_only": 0.0,
+   "wall_s_total": 69.59
+  },
+  "64k": {
+   "cells": 8,
+   "ran": 0,
+   "unsupported": 8,
+   "functional_success": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "functional_success_censored_in_denominator": 0,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": null,
+   "generated_tokens_median": null,
+   "trace_tokens_median_parsed_only": null,
+   "wall_s_total": 0
+  }
+ },
+ "matched_vs_1k": {
+  "4k_vs_1k": {
+   "success_changes": {
+    "gained": 0,
+    "lost": 0,
+    "same": 8
+   },
+   "pairs": 8,
+   "generated_tokens_delta_median": 6.0
+  },
+  "16k_vs_1k": {
+   "success_changes": {
+    "gained": 0,
+    "lost": 0,
+    "same": 8
+   },
+   "pairs": 8,
+   "generated_tokens_delta_median": -7.5
+  },
+  "64k_vs_1k": {
+   "success_changes": {
+    "gained": 0,
+    "lost": 0,
+    "same": 0
+   },
+   "pairs": 0,
+   "generated_tokens_delta_median": null
+  }
+ },
+ "unavailable_slots": 0,
+ "unavailable_by_category": {},
+ "interpretation": "A plain-text effort label is not budget enforcement. Stage A/B use one common cap, so they test the effect of the label text at a fixed cap, not four-tier compliance.",
+ "slots_run": [
+  "code-00",
+  "code-08",
+  "code-15",
+  "code-22",
+  "math-05",
+  "math-10",
+  "math-15",
+  "math-20"
+ ],
+ "backend": "hf",
+ "template": "native",
+ "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+ "context": 32768,
+ "temperature": 0.0,
+ "fixture_smoke": false,
+ "instructions": {
+  "answer_key": "00708ac0df9321cdc5b7e345075d317e043bd1f37be9499caec5c0a0fb7d3e41",
+  "api_call": "728cb5c0fe45316407dc34ec9b2b43dd92a9517857c9c5248a08c5a3622562fd"
+ }
+}

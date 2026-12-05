@@ -1,0 +1,20 @@
+# Step-0 model_hash with two CPU kernel sets (Windows x86 laptop, torch 2.14.1+cpu, checkout 85b4f529, 3 Dec)
+
+$ python step0_model_hash.py (checkout 85b4f529; torch picks AVX2 on this CPU)
+torch 2.14.1+cpu | cpu capability AVX2 | seed 1234
+parameters 176,398,881 (run manifest 176,398,881)
+model_hash 9764d691ae7dc850ca56948c061973c1c55317fb2b99abd67de7217015941829
+
+$ ATEN_CPU_CAPABILITY=default python step0_model_hash.py (same checkout)
+torch 2.14.1+cpu | cpu capability DEFAULT | seed 1234
+parameters 176,398,881 (run manifest 176,398,881)
+model_hash 2859a0de316ae4b7386b81e1ce8b0525fab76b2cb847f21b1e29e6fdf5069cc8
+
+$ python step0_model_hash.py --compare avx2.pt default.pt
+tensors 483, differing tensors 4
+elements 180,741,793, differing elements 3,822,204 (2.11%)
+tensor | shape | differing elements | largest difference | largest value
+embedding.projection.weight | (512, 2048) | 378,986 | 4.843e-08 | 0.106
+head.W_out | (512, 2048) | 377,691 | 4.470e-08 | 0.114
+head.tok_c | (64, 512) | 11,927 | 7.451e-08 | 0.178
+head.tok_u | (131072, 64) | 3,053,600 | 6.170e-09 | 0.013

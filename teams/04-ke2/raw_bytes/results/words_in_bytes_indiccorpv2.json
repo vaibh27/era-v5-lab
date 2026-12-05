@@ -1,0 +1,7358 @@
+{
+ "what": "words of IndicCorpV2 text that fall into raw bytes under p1536, per language",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "raw_table": {
+  "file": "raw_table_P32.npz",
+  "file_sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0"
+ },
+ "source": {
+  "repo": "ai4bharat/IndicCorpV2",
+  "revision": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+  "bytes_per_range": 1048576,
+  "ranges_per_file": 2,
+  "document": "one non-empty line (TSAI ruling, 5 Dec)",
+  "text_kept": "none; counts only"
+ },
+ "partial_ids": 1135,
+ "software": {
+  "python": "3.13.5",
+  "numpy": "2.5.4",
+  "tokenizers": "0.23.3"
+ },
+ "per_language": {
+  "as": {
+   "file": "data/as.txt",
+   "file_bytes": 1182787233,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1387,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    },
+    {
+     "start": 591393616,
+     "bytes": 1048576,
+     "lines": 1445,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 2832,
+   "words": 116857,
+   "tokens": 246936,
+   "partial_tokens": 778,
+   "partial_token_share": 0.0031506139242556777,
+   "split_words": 386,
+   "split_word_share": 0.003303182522228022,
+   "words_with_cause": {
+    "bytes": 67,
+    "space": 47,
+    "chars": 272
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0005733503341691127,
+    "space": 0.00040220098068579545,
+    "chars": 0.002327631207373114
+   },
+   "split_chars_by_cause": {
+    "bytes": 68,
+    "space": 47,
+    "chars": 274
+   },
+   "tokens_per_word": {
+    "whole": 2.0809643602270094,
+    "split": 4.533678756476684
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "ড্রাগ৲ছ",
+      9
+     ],
+     [
+      "ড৹",
+      6
+     ],
+     [
+      "ভেক৲চিন",
+      3
+     ],
+     [
+      "ড্রাগ৲ছৰ",
+      3
+     ],
+     [
+      "অব৲",
+      2
+     ],
+     [
+      "ড॰",
+      2
+     ],
+     [
+      "ফৰ৲",
+      2
+     ],
+     [
+      "প্ৰসংগ,ঊষা",
+      1
+     ],
+     [
+      "বাড৲ছ",
+      1
+     ],
+     [
+      "এইম৲ছৰ",
+      1
+     ],
+     [
+      "অফ৲",
+      1
+     ],
+     [
+      "এমহফ৲",
+      1
+     ],
+     [
+      "চিন্তা-ঐতিহ্য",
+      1
+     ],
+     [
+      "“ঈশ্বৰৰ",
+      1
+     ],
+     [
+      "ঐতিহাসিক",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ঃ",
+      27
+     ],
+     [
+      "ঊর্ধ্বতন",
+      2
+     ],
+     [
+      "Āgneya",
+      2
+     ],
+     [
+      "ঢ়ৌৰ",
+      2
+     ],
+     [
+      "ঢ়াকাত",
+      1
+     ],
+     [
+      "ঢ়াকাৰ",
+      1
+     ],
+     [
+      "ঢ়াল",
+      1
+     ],
+     [
+      "ঊর্ধ্বমুখী",
+      1
+     ],
+     [
+      "ঢ়েৰুৱা",
+      1
+     ],
+     [
+      "ঊদ্যোগত",
+      1
+     ],
+     [
+      "Āgneyā",
+      1
+     ],
+     [
+      "ঊর্ধ্বত৷",
+      1
+     ],
+     [
+      "ঊৰ্ধত",
+      1
+     ],
+     [
+      "ঊৰ্ধৰ",
+      1
+     ],
+     [
+      "‍‘চাওক,",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "বিটিআৰ",
+      8
+     ],
+     [
+      "বিটিচি",
+      7
+     ],
+     [
+      "কাঞ্চনজংঘা",
+      6
+     ],
+     [
+      "বিটিএডি",
+      5
+     ],
+     [
+      "বিটিআৰত",
+      5
+     ],
+     [
+      "বিঘা",
+      5
+     ],
+     [
+      "সুফল",
+      5
+     ],
+     [
+      "নিখিল",
+      4
+     ],
+     [
+      "নিছিল",
+      4
+     ],
+     [
+      "নিগমৰ",
+      4
+     ],
+     [
+      "বিটিআৰৰ",
+      3
+     ],
+     [
+      "বিটিচিৰ",
+      3
+     ],
+     [
+      "আৰ্হিত",
+      3
+     ],
+     [
+      "নিগেটিভ",
+      3
+     ],
+     [
+      "বিঘ্নিত",
+      3
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "৲",
+      "code_point": "U+09F2",
+      "name": "BENGALI RUPEE MARK",
+      "count": 45
+     },
+     {
+      "char": "ঐ",
+      "code_point": "U+0990",
+      "name": "BENGALI LETTER AI",
+      "count": 6
+     },
+     {
+      "char": "৹",
+      "code_point": "U+09F9",
+      "name": "BENGALI CURRENCY DENOMINATOR SIXTEEN",
+      "count": 6
+     },
+     {
+      "char": "ঊ",
+      "code_point": "U+098A",
+      "name": "BENGALI LETTER UU",
+      "count": 2
+     },
+     {
+      "char": "憲",
+      "code_point": "U+61B2",
+      "name": "CJK UNIFIED IDEOGRAPH-61B2",
+      "count": 2
+     },
+     {
+      "char": "॰",
+      "code_point": "U+0970",
+      "name": "DEVANAGARI ABBREVIATION SIGN",
+      "count": 2
+     },
+     {
+      "char": "ঈ",
+      "code_point": "U+0988",
+      "name": "BENGALI LETTER II",
+      "count": 1
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 1
+     },
+     {
+      "char": "ঋ",
+      "code_point": "U+098B",
+      "name": "BENGALI LETTER VOCALIC R",
+      "count": 1
+     },
+     {
+      "char": "戦",
+      "code_point": "U+6226",
+      "name": "CJK UNIFIED IDEOGRAPH-6226",
+      "count": 1
+     },
+     {
+      "char": "ৗ",
+      "code_point": "U+09D7",
+      "name": "BENGALI AU LENGTH MARK",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ঃ",
+      "code_point": "U+0983",
+      "name": "BENGALI SIGN VISARGA",
+      "count": 27
+     },
+     {
+      "char": "ঢ়",
+      "code_point": "U+09DD",
+      "name": "BENGALI LETTER RHA",
+      "count": 8
+     },
+     {
+      "char": "ঊ",
+      "code_point": "U+098A",
+      "name": "BENGALI LETTER UU",
+      "count": 8
+     },
+     {
+      "char": "Ā",
+      "code_point": "U+0100",
+      "name": "LATIN CAPITAL LETTER A WITH MACRON",
+      "count": 3
+     },
+     {
+      "char": "‍",
+      "code_point": "U+200D",
+      "name": "ZERO WIDTH JOINER",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ট",
+      "code_point": "U+099F",
+      "name": "BENGALI LETTER TTA",
+      "count": 42
+     },
+     {
+      "char": "ঞ",
+      "code_point": "U+099E",
+      "name": "BENGALI LETTER NYA",
+      "count": 32
+     },
+     {
+      "char": "হ",
+      "code_point": "U+09B9",
+      "name": "BENGALI LETTER HA",
+      "count": 25
+     },
+     {
+      "char": "ঙ",
+      "code_point": "U+0999",
+      "name": "BENGALI LETTER NGA",
+      "count": 25
+     },
+     {
+      "char": "ঘ",
+      "code_point": "U+0998",
+      "name": "BENGALI LETTER GHA",
+      "count": 20
+     },
+     {
+      "char": "গ",
+      "code_point": "U+0997",
+      "name": "BENGALI LETTER GA",
+      "count": 19
+     },
+     {
+      "char": "ফ",
+      "code_point": "U+09AB",
+      "name": "BENGALI LETTER PHA",
+      "count": 11
+     },
+     {
+      "char": "খ",
+      "code_point": "U+0996",
+      "name": "BENGALI LETTER KHA",
+      "count": 10
+     },
+     {
+      "char": "ঃ",
+      "code_point": "U+0983",
+      "name": "BENGALI SIGN VISARGA",
+      "count": 10
+     },
+     {
+      "char": "ছ",
+      "code_point": "U+099B",
+      "name": "BENGALI LETTER CHA",
+      "count": 10
+     },
+     {
+      "char": "স",
+      "code_point": "U+09B8",
+      "name": "BENGALI LETTER SA",
+      "count": 9
+     },
+     {
+      "char": "ঠ",
+      "code_point": "U+09A0",
+      "name": "BENGALI LETTER TTHA",
+      "count": 8
+     },
+     {
+      "char": "ঢ",
+      "code_point": "U+09A2",
+      "name": "BENGALI LETTER DDHA",
+      "count": 8
+     },
+     {
+      "char": "প",
+      "code_point": "U+09AA",
+      "name": "BENGALI LETTER PA",
+      "count": 5
+     },
+     {
+      "char": "উ",
+      "code_point": "U+0989",
+      "name": "BENGALI LETTER U",
+      "count": 5
+     }
+    ]
+   }
+  },
+  "bn": {
+   "file": "data/bn.txt",
+   "file_bytes": 15992871652,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1354,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 7996435826,
+     "bytes": 1048576,
+     "lines": 1321,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    }
+   ],
+   "lines": 2675,
+   "words": 118433,
+   "tokens": 243816,
+   "partial_tokens": 828,
+   "partial_token_share": 0.0033960035436558715,
+   "split_words": 369,
+   "split_word_share": 0.0031156856619354405,
+   "words_with_cause": {
+    "bytes": 32,
+    "space": 34,
+    "chars": 306
+   },
+   "word_share_with_cause": {
+    "bytes": 0.00027019496255266693,
+    "space": 0.0002870821477122086,
+    "chars": 0.0025837393294098772
+   },
+   "split_chars_by_cause": {
+    "bytes": 58,
+    "space": 34,
+    "chars": 311
+   },
+   "tokens_per_word": {
+    "whole": 2.0221744138772193,
+    "split": 4.799457994579946
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "ঈদের",
+      2
+     ],
+     [
+      "ঊষা",
+      2
+     ],
+     [
+      "নঈম",
+      2
+     ],
+     [
+      "বিধৈৗত",
+      1
+     ],
+     [
+      "অধ্যাপক৤",
+      1
+     ],
+     [
+      "নেতা৤",
+      1
+     ],
+     [
+      "যঃঃঢ়ং://বিন.ভধপবনড়ড়শ.পড়স/ঈযরঃঃধমড়হমওহফবঢ়বহফবহঃটহরাবৎংরঃু।",
+      1
+     ],
+     [
+      "মঈনুদ্দিন",
+      1
+     ],
+     [
+      "የኢትዮጵያ",
+      1
+     ],
+     [
+      "እግር",
+      1
+     ],
+     [
+      "ኳስ",
+      1
+     ],
+     [
+      "ፌዴሬሽን,",
+      1
+     ],
+     [
+      "ঈদুল",
+      1
+     ],
+     [
+      "২৪০৳",
+      1
+     ],
+     [
+      "الزرقاوي‎‎‎)",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "◈",
+      5
+     ],
+     [
+      "",
+      4
+     ],
+     [
+      "ঃ",
+      3
+     ],
+     [
+      "ঊর্ধ্বতন",
+      2
+     ],
+     [
+      "ঊর্ধ্বে",
+      2
+     ],
+     [
+      "≣",
+      2
+     ],
+     [
+      "িি.িপরঁ.বফঁ.নফ-এই",
+      1
+     ],
+     [
+      "ঊর্মিলা",
+      1
+     ],
+     [
+      "ুয়ামারা",
+      1
+     ],
+     [
+      "‌’হালদা’",
+      1
+     ],
+     [
+      "ঊর্ধ্বমুখী",
+      1
+     ],
+     [
+      "িইতিহাসে",
+      1
+     ],
+     [
+      "ঊর্ধ্বগতির",
+      1
+     ],
+     [
+      "ঃ-",
+      1
+     ],
+     [
+      "🏆১০/৮জিতাবো",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "মুছে",
+      7
+     ],
+     [
+      "লঙ্ঘন",
+      7
+     ],
+     [
+      "নিখোঁজ",
+      7
+     ],
+     [
+      "চুনারুঘাট",
+      7
+     ],
+     [
+      "বিঘা,",
+      7
+     ],
+     [
+      "বুথ",
+      6
+     ],
+     [
+      "বিঘা",
+      6
+     ],
+     [
+      "কাভার্ড",
+      5
+     ],
+     [
+      "বিটকয়েন",
+      5
+     ],
+     [
+      "লুঙ্গি",
+      4
+     ],
+     [
+      "নিখোজ",
+      4
+     ],
+     [
+      "বিট",
+      4
+     ],
+     [
+      "বিআরটিএ",
+      4
+     ],
+     [
+      "সাঈদ",
+      3
+     ],
+     [
+      "বিডিনিউজ",
+      3
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "ঈ",
+      "code_point": "U+0988",
+      "name": "BENGALI LETTER II",
+      "count": 7
+     },
+     {
+      "char": "💯",
+      "code_point": "U+1F4AF",
+      "name": "HUNDRED POINTS SYMBOL",
+      "count": 6
+     },
+     {
+      "char": "🆗",
+      "code_point": "U+1F197",
+      "name": "SQUARED OK",
+      "count": 5
+     },
+     {
+      "char": "ঊ",
+      "code_point": "U+098A",
+      "name": "BENGALI LETTER UU",
+      "count": 3
+     },
+     {
+      "char": "‎",
+      "code_point": "U+200E",
+      "name": "LEFT-TO-RIGHT MARK",
+      "count": 3
+     },
+     {
+      "char": "৤",
+      "code_point": "U+09E4",
+      "name": "U+09E4",
+      "count": 2
+     },
+     {
+      "char": "ঋ",
+      "code_point": "U+098B",
+      "name": "BENGALI LETTER VOCALIC R",
+      "count": 2
+     },
+     {
+      "char": "ঔ",
+      "code_point": "U+0994",
+      "name": "BENGALI LETTER AU",
+      "count": 2
+     },
+     {
+      "char": "🏏",
+      "code_point": "U+1F3CF",
+      "name": "CRICKET BAT AND BALL",
+      "count": 2
+     },
+     {
+      "char": "ৗ",
+      "code_point": "U+09D7",
+      "name": "BENGALI AU LENGTH MARK",
+      "count": 1
+     },
+     {
+      "char": "የ",
+      "code_point": "U+12E8",
+      "name": "ETHIOPIC SYLLABLE YA",
+      "count": 1
+     },
+     {
+      "char": "ኢ",
+      "code_point": "U+12A2",
+      "name": "ETHIOPIC SYLLABLE GLOTTAL I",
+      "count": 1
+     },
+     {
+      "char": "ት",
+      "code_point": "U+1275",
+      "name": "ETHIOPIC SYLLABLE TE",
+      "count": 1
+     },
+     {
+      "char": "ዮ",
+      "code_point": "U+12EE",
+      "name": "ETHIOPIC SYLLABLE YO",
+      "count": 1
+     },
+     {
+      "char": "ጵ",
+      "code_point": "U+1335",
+      "name": "ETHIOPIC SYLLABLE PHE",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ঊ",
+      "code_point": "U+098A",
+      "name": "BENGALI LETTER UU",
+      "count": 7
+     },
+     {
+      "char": "◈",
+      "code_point": "U+25C8",
+      "name": "WHITE DIAMOND CONTAINING BLACK SMALL DIAMOND",
+      "count": 5
+     },
+     {
+      "char": "ঃ",
+      "code_point": "U+0983",
+      "name": "BENGALI SIGN VISARGA",
+      "count": 4
+     },
+     {
+      "char": "",
+      "code_point": "U+F06C",
+      "name": "U+F06C",
+      "count": 4
+     },
+     {
+      "char": "‍",
+      "code_point": "U+200D",
+      "name": "ZERO WIDTH JOINER",
+      "count": 3
+     },
+     {
+      "char": "ি",
+      "code_point": "U+09BF",
+      "name": "BENGALI VOWEL SIGN I",
+      "count": 3
+     },
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 2
+     },
+     {
+      "char": "≣",
+      "code_point": "U+2263",
+      "name": "STRICTLY EQUIVALENT TO",
+      "count": 2
+     },
+     {
+      "char": "ু",
+      "code_point": "U+09C1",
+      "name": "BENGALI VOWEL SIGN U",
+      "count": 1
+     },
+     {
+      "char": "🏆",
+      "code_point": "U+1F3C6",
+      "name": "TROPHY",
+      "count": 1
+     },
+     {
+      "char": "👈",
+      "code_point": "U+1F448",
+      "name": "WHITE LEFT POINTING BACKHAND INDEX",
+      "count": 1
+     },
+     {
+      "char": "☞",
+      "code_point": "U+261E",
+      "name": "WHITE RIGHT POINTING INDEX",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ঘ",
+      "code_point": "U+0998",
+      "name": "BENGALI LETTER GHA",
+      "count": 37
+     },
+     {
+      "char": "খ",
+      "code_point": "U+0996",
+      "name": "BENGALI LETTER KHA",
+      "count": 28
+     },
+     {
+      "char": "ঙ",
+      "code_point": "U+0999",
+      "name": "BENGALI LETTER NGA",
+      "count": 27
+     },
+     {
+      "char": "আ",
+      "code_point": "U+0986",
+      "name": "BENGALI LETTER AA",
+      "count": 19
+     },
+     {
+      "char": "ট",
+      "code_point": "U+099F",
+      "name": "BENGALI LETTER TTA",
+      "count": 19
+     },
+     {
+      "char": "ঈ",
+      "code_point": "U+0988",
+      "name": "BENGALI LETTER II",
+      "count": 17
+     },
+     {
+      "char": "ঝ",
+      "code_point": "U+099D",
+      "name": "BENGALI LETTER JHA",
+      "count": 15
+     },
+     {
+      "char": "ড",
+      "code_point": "U+09A1",
+      "name": "BENGALI LETTER DDA",
+      "count": 13
+     },
+     {
+      "char": "ঞ",
+      "code_point": "U+099E",
+      "name": "BENGALI LETTER NYA",
+      "count": 13
+     },
+     {
+      "char": "দ",
+      "code_point": "U+09A6",
+      "name": "BENGALI LETTER DA",
+      "count": 13
+     },
+     {
+      "char": "ভ",
+      "code_point": "U+09AD",
+      "name": "BENGALI LETTER BHA",
+      "count": 12
+     },
+     {
+      "char": "এ",
+      "code_point": "U+098F",
+      "name": "BENGALI LETTER E",
+      "count": 11
+     },
+     {
+      "char": "থ",
+      "code_point": "U+09A5",
+      "name": "BENGALI LETTER THA",
+      "count": 10
+     },
+     {
+      "char": "ছ",
+      "code_point": "U+099B",
+      "name": "BENGALI LETTER CHA",
+      "count": 9
+     },
+     {
+      "char": "ফ",
+      "code_point": "U+09AB",
+      "name": "BENGALI LETTER PHA",
+      "count": 9
+     }
+    ]
+   }
+  },
+  "gom": {
+   "file": "data/gom.txt",
+   "file_bytes": 533108246,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 2636,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 266554123,
+     "bytes": 1048576,
+     "lines": 2676,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 5312,
+   "words": 126186,
+   "tokens": 263668,
+   "partial_tokens": 586,
+   "partial_token_share": 0.002222491921659056,
+   "split_words": 293,
+   "split_word_share": 0.0023219691566417826,
+   "words_with_cause": {
+    "bytes": 42,
+    "space": 27,
+    "chars": 224
+   },
+   "word_share_with_cause": {
+    "bytes": 0.00033284199515001665,
+    "space": 0.0002139698540250107,
+    "chars": 0.0017751573074667555
+   },
+   "split_chars_by_cause": {
+    "bytes": 42,
+    "space": 27,
+    "chars": 224
+   },
+   "tokens_per_word": {
+    "whole": 2.063085318484745,
+    "split": 4.887372013651877
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "(ऍक्वीजीशन)",
+      1
+     ],
+     [
+      "ऋणनिर्देश",
+      1
+     ],
+     [
+      "दॄष्टीने",
+      1
+     ],
+     [
+      "अधिकॄत",
+      1
+     ],
+     [
+      "डॊक्टर",
+      1
+     ],
+     [
+      "डॊक्टर,",
+      1
+     ],
+     [
+      "ॐ",
+      1
+     ],
+     [
+      "सु​शिक्षीत",
+      1
+     ],
+     [
+      "ऍसएजीव्हाय",
+      1
+     ],
+     [
+      "सुदॄढ",
+      1
+     ],
+     [
+      "होऩारी",
+      1
+     ],
+     [
+      "प्र​तिक्रिया",
+      1
+     ],
+     [
+      "मडवऴ",
+      1
+     ],
+     [
+      "गृहआधार​",
+      1
+     ],
+     [
+      "दॄष्यमूक",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ऽऽ",
+      2
+     ],
+     [
+      "णव",
+      2
+     ],
+     [
+      "ॲंड",
+      1
+     ],
+     [
+      "ॲसोसिएशन",
+      1
+     ],
+     [
+      "ंत",
+      1
+     ],
+     [
+      "बापा,",
+      1
+     ],
+     [
+      "ॐ",
+      1
+     ],
+     [
+      "ळ,",
+      1
+     ],
+     [
+      "ऱ्य",
+      1
+     ],
+     [
+      "ऱ्ह",
+      1
+     ],
+     [
+      "ॲप्टीट्यूड",
+      1
+     ],
+     [
+      "ना,",
+      1
+     ],
+     [
+      "Apoiloleank",
+      1
+     ],
+     [
+      "णको",
+      1
+     ],
+     [
+      "ऎकून",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "मेळ्ळी.",
+      7
+     ],
+     [
+      "निर्बंध",
+      5
+     ],
+     [
+      "विडंबन",
+      5
+     ],
+     [
+      "बॅन्क",
+      4
+     ],
+     [
+      "विठ्ठल",
+      3
+     ],
+     [
+      "पिऊन",
+      3
+     ],
+     [
+      "कळ्ळें.",
+      2
+     ],
+     [
+      "पिझ्झा,",
+      2
+     ],
+     [
+      "अनिर्बंध",
+      2
+     ],
+     [
+      "मेळ्ळें.",
+      2
+     ],
+     [
+      "विणकाम",
+      2
+     ],
+     [
+      "विघापिठाची",
+      2
+     ],
+     [
+      "दुर्बीण",
+      2
+     ],
+     [
+      "एकाएकी",
+      2
+     ],
+     [
+      "विडयो",
+      2
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "ॄ",
+      "code_point": "U+0944",
+      "name": "DEVANAGARI VOWEL SIGN VOCALIC RR",
+      "count": 9
+     },
+     {
+      "char": "",
+      "code_point": "U+0092",
+      "name": "U+0092",
+      "count": 7
+     },
+     {
+      "char": "ॊ",
+      "code_point": "U+094A",
+      "name": "DEVANAGARI VOWEL SIGN SHORT O",
+      "count": 6
+     },
+     {
+      "char": "ऴ",
+      "code_point": "U+0934",
+      "name": "DEVANAGARI LETTER LLLA",
+      "count": 4
+     },
+     {
+      "char": "ऍ",
+      "code_point": "U+090D",
+      "name": "DEVANAGARI LETTER CANDRA E",
+      "count": 3
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 3
+     },
+     {
+      "char": "ॆ",
+      "code_point": "U+0946",
+      "name": "DEVANAGARI VOWEL SIGN SHORT E",
+      "count": 3
+     },
+     {
+      "char": "ऋ",
+      "code_point": "U+090B",
+      "name": "DEVANAGARI LETTER VOCALIC R",
+      "count": 2
+     },
+     {
+      "char": "ऩ",
+      "code_point": "U+0929",
+      "name": "DEVANAGARI LETTER NNNA",
+      "count": 2
+     },
+     {
+      "char": "ɑ",
+      "code_point": "U+0251",
+      "name": "LATIN SMALL LETTER ALPHA",
+      "count": 2
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ॲ",
+      "code_point": "U+0972",
+      "name": "DEVANAGARI LETTER CANDRA A",
+      "count": 5
+     },
+     {
+      "char": "",
+      "code_point": "U+0091",
+      "name": "U+0091",
+      "count": 4
+     },
+     {
+      "char": "ण",
+      "code_point": "U+0923",
+      "name": "DEVANAGARI LETTER NNA",
+      "count": 4
+     },
+     {
+      "char": "ं",
+      "code_point": "U+0902",
+      "name": "DEVANAGARI SIGN ANUSVARA",
+      "count": 2
+     },
+     {
+      "char": "ळ",
+      "code_point": "U+0933",
+      "name": "DEVANAGARI LETTER LLA",
+      "count": 2
+     },
+     {
+      "char": "ऽ",
+      "code_point": "U+093D",
+      "name": "DEVANAGARI SIGN AVAGRAHA",
+      "count": 2
+     },
+     {
+      "char": "ऱ",
+      "code_point": "U+0931",
+      "name": "DEVANAGARI LETTER RRA",
+      "count": 2
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 1
+     },
+     {
+      "char": "ऎ",
+      "code_point": "U+090E",
+      "name": "DEVANAGARI LETTER SHORT E",
+      "count": 1
+     },
+     {
+      "char": "ङ",
+      "code_point": "U+0919",
+      "name": "DEVANAGARI LETTER NGA",
+      "count": 1
+     },
+     {
+      "char": "👆",
+      "code_point": "U+1F446",
+      "name": "WHITE UP POINTING BACKHAND INDEX",
+      "count": 1
+     },
+     {
+      "char": "ಂ",
+      "code_point": "U+0C82",
+      "name": "KANNADA SIGN ANUSVARA",
+      "count": 1
+     },
+     {
+      "char": "ऒ",
+      "code_point": "U+0912",
+      "name": "DEVANAGARI LETTER SHORT O",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ळ",
+      "code_point": "U+0933",
+      "name": "DEVANAGARI LETTER LLA",
+      "count": 46
+     },
+     {
+      "char": "ठ",
+      "code_point": "U+0920",
+      "name": "DEVANAGARI LETTER TTHA",
+      "count": 24
+     },
+     {
+      "char": "ड",
+      "code_point": "U+0921",
+      "name": "DEVANAGARI LETTER DDA",
+      "count": 16
+     },
+     {
+      "char": "क",
+      "code_point": "U+0915",
+      "name": "DEVANAGARI LETTER KA",
+      "count": 13
+     },
+     {
+      "char": "झ",
+      "code_point": "U+091D",
+      "name": "DEVANAGARI LETTER JHA",
+      "count": 13
+     },
+     {
+      "char": "ब",
+      "code_point": "U+092C",
+      "name": "DEVANAGARI LETTER BA",
+      "count": 11
+     },
+     {
+      "char": "घ",
+      "code_point": "U+0918",
+      "name": "DEVANAGARI LETTER GHA",
+      "count": 10
+     },
+     {
+      "char": "ग",
+      "code_point": "U+0917",
+      "name": "DEVANAGARI LETTER GA",
+      "count": 9
+     },
+     {
+      "char": "थ",
+      "code_point": "U+0925",
+      "name": "DEVANAGARI LETTER THA",
+      "count": 7
+     },
+     {
+      "char": "श",
+      "code_point": "U+0936",
+      "name": "DEVANAGARI LETTER SHA",
+      "count": 6
+     },
+     {
+      "char": "ऊ",
+      "code_point": "U+090A",
+      "name": "DEVANAGARI LETTER UU",
+      "count": 6
+     },
+     {
+      "char": "ल",
+      "code_point": "U+0932",
+      "name": "DEVANAGARI LETTER LA",
+      "count": 5
+     },
+     {
+      "char": "ऱ",
+      "code_point": "U+0931",
+      "name": "DEVANAGARI LETTER RRA",
+      "count": 5
+     },
+     {
+      "char": "उ",
+      "code_point": "U+0909",
+      "name": "DEVANAGARI LETTER U",
+      "count": 5
+     },
+     {
+      "char": "ज",
+      "code_point": "U+091C",
+      "name": "DEVANAGARI LETTER JA",
+      "count": 5
+     }
+    ]
+   }
+  },
+  "gu": {
+   "file": "data/gu.txt",
+   "file_bytes": 14130326225,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1592,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    },
+    {
+     "start": 7065163112,
+     "bytes": 1048576,
+     "lines": 1552,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 3144,
+   "words": 132771,
+   "tokens": 254105,
+   "partial_tokens": 2167,
+   "partial_token_share": 0.008527970720765037,
+   "split_words": 1063,
+   "split_word_share": 0.008006266428662886,
+   "words_with_cause": {
+    "bytes": 21,
+    "space": 23,
+    "chars": 1023
+   },
+   "word_share_with_cause": {
+    "bytes": 0.00015816706961610592,
+    "space": 0.00017323060005573507,
+    "chars": 0.007704995819870303
+   },
+   "split_chars_by_cause": {
+    "bytes": 26,
+    "space": 23,
+    "chars": 1032
+   },
+   "tokens_per_word": {
+    "whole": 1.8746925015944362,
+    "split": 4.1928504233301975
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "નિપુણતા/સર્વોપરિતા[ઐશ્વર્ય]ને",
+      1
+     ],
+     [
+      "(♲)ની",
+      1
+     ],
+     [
+      "સસલાએઙ્ગ",
+      1
+     ],
+     [
+      "આબ",
+      1
+     ],
+     [
+      "ઑડી",
+      1
+     ],
+     [
+      "વેપાર-ઊદ્યોગ",
+      1
+     ],
+     [
+      "ઋત્વિજને",
+      1
+     ],
+     [
+      "ઑક્ટોબર",
+      1
+     ],
+     [
+      "શકશો.​​​​​​",
+      1
+     ],
+     [
+      "ઊંચાઈ,",
+      1
+     ],
+     [
+      "ઔષધો",
+      1
+     ],
+     [
+      "ઈંજરટ્ઠર્દ્બીહર્મ્ઙ્મઙ્મર્અુર્ઙ્ઘ",
+      1
+     ],
+     [
+      "ગ્દરૃઁડ્ઢનાં",
+      1
+     ],
+     [
+      "ડ્ઢઇર્ંઁ,",
+      1
+     ],
+     [
+      "પીટર્જ઼્બર્ગ",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ઃ",
+      7
+     ],
+     [
+      "ષડયંત્ર",
+      4
+     ],
+     [
+      "ૈંજીૈંજીના",
+      2
+     ],
+     [
+      "‌ભારતીય",
+      1
+     ],
+     [
+      "‌િરપોર્ટર",
+      1
+     ],
+     [
+      "ી",
+      1
+     ],
+     [
+      "ૈંઇઝ્ર્ઝ્ર",
+      1
+     ],
+     [
+      "્‌રીસ્ટ્રેલિયા,",
+      1
+     ],
+     [
+      "ંસફળતા",
+      1
+     ],
+     [
+      "ંસંપૂર્ણપણે",
+      1
+     ],
+     [
+      "ાય",
+      1
+     ],
+     [
+      "ષડયંત્રમાં",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "સાજા",
+      17
+     ],
+     [
+      "૧૫",
+      13
+     ],
+     [
+      "અર્થે",
+      12
+     ],
+     [
+      "૧૬",
+      12
+     ],
+     [
+      "હોઇ",
+      11
+     ],
+     [
+      "૧૪",
+      11
+     ],
+     [
+      "૧૮",
+      11
+     ],
+     [
+      "દિલ્હીઃ",
+      10
+     ],
+     [
+      "સાઉદી",
+      10
+     ],
+     [
+      "માટી",
+      9
+     ],
+     [
+      "૧૭",
+      9
+     ],
+     [
+      "મેયર",
+      8
+     ],
+     [
+      "સાઉથ",
+      8
+     ],
+     [
+      "કોફી",
+      8
+     ],
+     [
+      "૧૩",
+      7
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 7
+     },
+     {
+      "char": "ઁ",
+      "code_point": "U+0A81",
+      "name": "GUJARATI SIGN CANDRABINDU",
+      "count": 4
+     },
+     {
+      "char": "ઙ",
+      "code_point": "U+0A99",
+      "name": "GUJARATI LETTER NGA",
+      "count": 3
+     },
+     {
+      "char": "ઑ",
+      "code_point": "U+0A91",
+      "name": "GUJARATI VOWEL CANDRA O",
+      "count": 2
+     },
+     {
+      "char": "ઊ",
+      "code_point": "U+0A8A",
+      "name": "GUJARATI LETTER UU",
+      "count": 2
+     },
+     {
+      "char": "ઔ",
+      "code_point": "U+0A94",
+      "name": "GUJARATI LETTER AU",
+      "count": 2
+     },
+     {
+      "char": "ઐ",
+      "code_point": "U+0A90",
+      "name": "GUJARATI LETTER AI",
+      "count": 1
+     },
+     {
+      "char": "♲",
+      "code_point": "U+2672",
+      "name": "UNIVERSAL RECYCLING SYMBOL",
+      "count": 1
+     },
+     {
+      "char": "",
+      "code_point": "U+0082",
+      "name": "U+0082",
+      "count": 1
+     },
+     {
+      "char": "ઋ",
+      "code_point": "U+0A8B",
+      "name": "GUJARATI LETTER VOCALIC R",
+      "count": 1
+     },
+     {
+      "char": "઼",
+      "code_point": "U+0ABC",
+      "name": "GUJARATI SIGN NUKTA",
+      "count": 1
+     },
+     {
+      "char": "ઍ",
+      "code_point": "U+0A8D",
+      "name": "GUJARATI VOWEL CANDRA E",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ઃ",
+      "code_point": "U+0A83",
+      "name": "GUJARATI SIGN VISARGA",
+      "count": 7
+     },
+     {
+      "char": "ષ",
+      "code_point": "U+0AB7",
+      "name": "GUJARATI LETTER SSA",
+      "count": 5
+     },
+     {
+      "char": "ૈ",
+      "code_point": "U+0AC8",
+      "name": "GUJARATI VOWEL SIGN AI",
+      "count": 3
+     },
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 2
+     },
+     {
+      "char": "ં",
+      "code_point": "U+0A82",
+      "name": "GUJARATI SIGN ANUSVARA",
+      "count": 2
+     },
+     {
+      "char": "ી",
+      "code_point": "U+0AC0",
+      "name": "GUJARATI VOWEL SIGN II",
+      "count": 1
+     },
+     {
+      "char": "્",
+      "code_point": "U+0ACD",
+      "name": "GUJARATI SIGN VIRAMA",
+      "count": 1
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 1
+     },
+     {
+      "char": "ા",
+      "code_point": "U+0ABE",
+      "name": "GUJARATI VOWEL SIGN AA",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "થ",
+      "code_point": "U+0AA5",
+      "name": "GUJARATI LETTER THA",
+      "count": 56
+     },
+     {
+      "char": "શ",
+      "code_point": "U+0AB6",
+      "name": "GUJARATI LETTER SHA",
+      "count": 48
+     },
+     {
+      "char": "ગ",
+      "code_point": "U+0A97",
+      "name": "GUJARATI LETTER GA",
+      "count": 47
+     },
+     {
+      "char": "ઃ",
+      "code_point": "U+0A83",
+      "name": "GUJARATI SIGN VISARGA",
+      "count": 47
+     },
+     {
+      "char": "ઇ",
+      "code_point": "U+0A87",
+      "name": "GUJARATI LETTER I",
+      "count": 42
+     },
+     {
+      "char": "ઘ",
+      "code_point": "U+0A98",
+      "name": "GUJARATI LETTER GHA",
+      "count": 40
+     },
+     {
+      "char": "૫",
+      "code_point": "U+0AEB",
+      "name": "GUJARATI DIGIT FIVE",
+      "count": 40
+     },
+     {
+      "char": "ટ",
+      "code_point": "U+0A9F",
+      "name": "GUJARATI LETTER TTA",
+      "count": 39
+     },
+     {
+      "char": "હ",
+      "code_point": "U+0AB9",
+      "name": "GUJARATI LETTER HA",
+      "count": 38
+     },
+     {
+      "char": "બ",
+      "code_point": "U+0AAC",
+      "name": "GUJARATI LETTER BA",
+      "count": 37
+     },
+     {
+      "char": "જ",
+      "code_point": "U+0A9C",
+      "name": "GUJARATI LETTER JA",
+      "count": 36
+     },
+     {
+      "char": "ઉ",
+      "code_point": "U+0A89",
+      "name": "GUJARATI LETTER U",
+      "count": 35
+     },
+     {
+      "char": "૮",
+      "code_point": "U+0AEE",
+      "name": "GUJARATI DIGIT EIGHT",
+      "count": 33
+     },
+     {
+      "char": "પ",
+      "code_point": "U+0AAA",
+      "name": "GUJARATI LETTER PA",
+      "count": 33
+     },
+     {
+      "char": "ઈ",
+      "code_point": "U+0A88",
+      "name": "GUJARATI LETTER II",
+      "count": 32
+     }
+    ]
+   }
+  },
+  "hi": {
+   "file": "data/hi-3.txt",
+   "file_bytes": 26661096882,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1474,
+     "start_mid_line": false,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": false
+    },
+    {
+     "start": 13330548441,
+     "bytes": 1048576,
+     "lines": 1441,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 2915,
+   "words": 159615,
+   "tokens": 239768,
+   "partial_tokens": 318,
+   "partial_token_share": 0.0013262820726702479,
+   "split_words": 154,
+   "split_word_share": 0.0009648216019797638,
+   "words_with_cause": {
+    "bytes": 20,
+    "space": 15,
+    "chars": 122
+   },
+   "word_share_with_cause": {
+    "bytes": 0.00012530150675061868,
+    "space": 9.3976130062964e-05,
+    "chars": 0.0007643391911787739
+   },
+   "split_chars_by_cause": {
+    "bytes": 21,
+    "space": 15,
+    "chars": 122
+   },
+   "tokens_per_word": {
+    "whole": 1.4817290748208025,
+    "split": 3.675324675324675
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "🔊",
+      5
+     ],
+     [
+      "बढऩे",
+      2
+     ],
+     [
+      "​​कि",
+      1
+     ],
+     [
+      "पाॢटयों",
+      1
+     ],
+     [
+      "मोडऩे",
+      1
+     ],
+     [
+      "􀂄",
+      1
+     ],
+     [
+      "​​है,",
+      1
+     ],
+     [
+      "ऋत्विक",
+      1
+     ],
+     [
+      "स्टारर​",
+      1
+     ],
+     [
+      "​भर्ती",
+      1
+     ],
+     [
+      "कि॰मी॰",
+      1
+     ],
+     [
+      "जोडऩे",
+      1
+     ],
+     [
+      "कहा​",
+      1
+     ],
+     [
+      "ऋषि",
+      1
+     ],
+     [
+      "​​है",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ः",
+      4
+     ],
+     [
+      "ऎबटाबाद",
+      2
+     ],
+     [
+      "​बंटी।",
+      1
+     ],
+     [
+      "ऎसे",
+      1
+     ],
+     [
+      "ऎसा",
+      1
+     ],
+     [
+      "ी",
+      1
+     ],
+     [
+      "ॐ",
+      1
+     ],
+     [
+      "ऎबटाबाद,",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "कुएं",
+      7
+     ],
+     [
+      "विडियो",
+      4
+     ],
+     [
+      "गर्व",
+      4
+     ],
+     [
+      "गर्लफ्रेंड",
+      4
+     ],
+     [
+      "गड्ढे",
+      4
+     ],
+     [
+      "डा़",
+      4
+     ],
+     [
+      "गड्ढों",
+      3
+     ],
+     [
+      "ब्रॉन्ज",
+      3
+     ],
+     [
+      "मिर्जापुर",
+      3
+     ],
+     [
+      "गड्ढा",
+      3
+     ],
+     [
+      "विफल",
+      3
+     ],
+     [
+      "सॉन्ग",
+      3
+     ],
+     [
+      "विफलता",
+      3
+     ],
+     [
+      "रिएक्शन",
+      2
+     ],
+     [
+      "कॉन्ग्रेस",
+      2
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 6
+     },
+     {
+      "char": "🔊",
+      "code_point": "U+1F50A",
+      "name": "SPEAKER WITH THREE SOUND WAVES",
+      "count": 5
+     },
+     {
+      "char": "ऩ",
+      "code_point": "U+0929",
+      "name": "DEVANAGARI LETTER NNNA",
+      "count": 4
+     },
+     {
+      "char": "ऋ",
+      "code_point": "U+090B",
+      "name": "DEVANAGARI LETTER VOCALIC R",
+      "count": 2
+     },
+     {
+      "char": "॰",
+      "code_point": "U+0970",
+      "name": "DEVANAGARI ABBREVIATION SIGN",
+      "count": 2
+     },
+     {
+      "char": "ॢ",
+      "code_point": "U+0962",
+      "name": "DEVANAGARI VOWEL SIGN VOCALIC L",
+      "count": 1
+     },
+     {
+      "char": "􀂄",
+      "code_point": "U+100084",
+      "name": "U+100084",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ऎ",
+      "code_point": "U+090E",
+      "name": "DEVANAGARI LETTER SHORT E",
+      "count": 5
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 4
+     },
+     {
+      "char": "ः",
+      "code_point": "U+0903",
+      "name": "DEVANAGARI SIGN VISARGA",
+      "count": 4
+     },
+     {
+      "char": "ी",
+      "code_point": "U+0940",
+      "name": "DEVANAGARI VOWEL SIGN II",
+      "count": 1
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ग",
+      "code_point": "U+0917",
+      "name": "DEVANAGARI LETTER GA",
+      "count": 16
+     },
+     {
+      "char": "ए",
+      "code_point": "U+090F",
+      "name": "DEVANAGARI LETTER E",
+      "count": 12
+     },
+     {
+      "char": "़",
+      "code_point": "U+093C",
+      "name": "DEVANAGARI SIGN NUKTA",
+      "count": 12
+     },
+     {
+      "char": "ढ",
+      "code_point": "U+0922",
+      "name": "DEVANAGARI LETTER DDHA",
+      "count": 10
+     },
+     {
+      "char": "फ",
+      "code_point": "U+092B",
+      "name": "DEVANAGARI LETTER PHA",
+      "count": 10
+     },
+     {
+      "char": "ज",
+      "code_point": "U+091C",
+      "name": "DEVANAGARI LETTER JA",
+      "count": 7
+     },
+     {
+      "char": "ल",
+      "code_point": "U+0932",
+      "name": "DEVANAGARI LETTER LA",
+      "count": 6
+     },
+     {
+      "char": "घ",
+      "code_point": "U+0918",
+      "name": "DEVANAGARI LETTER GHA",
+      "count": 6
+     },
+     {
+      "char": "व",
+      "code_point": "U+0935",
+      "name": "DEVANAGARI LETTER VA",
+      "count": 5
+     },
+     {
+      "char": "थ",
+      "code_point": "U+0925",
+      "name": "DEVANAGARI LETTER THA",
+      "count": 5
+     },
+     {
+      "char": "ड",
+      "code_point": "U+0921",
+      "name": "DEVANAGARI LETTER DDA",
+      "count": 4
+     },
+     {
+      "char": "इ",
+      "code_point": "U+0907",
+      "name": "DEVANAGARI LETTER I",
+      "count": 4
+     },
+     {
+      "char": "ठ",
+      "code_point": "U+0920",
+      "name": "DEVANAGARI LETTER TTHA",
+      "count": 4
+     },
+     {
+      "char": "ख",
+      "code_point": "U+0916",
+      "name": "DEVANAGARI LETTER KHA",
+      "count": 4
+     },
+     {
+      "char": "भ",
+      "code_point": "U+092D",
+      "name": "DEVANAGARI LETTER BHA",
+      "count": 3
+     }
+    ]
+   }
+  },
+  "kn": {
+   "file": "data/kn.txt",
+   "file_bytes": 19582655935,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1810,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 9791327967,
+     "bytes": 1048576,
+     "lines": 1820,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    }
+   ],
+   "lines": 3630,
+   "words": 93441,
+   "tokens": 223359,
+   "partial_tokens": 1287,
+   "partial_token_share": 0.0057620243643640955,
+   "split_words": 560,
+   "split_word_share": 0.005993086546590897,
+   "words_with_cause": {
+    "bytes": 311,
+    "space": 26,
+    "chars": 227
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0033283034214103015,
+    "space": 0.00027825044680600594,
+    "chars": 0.0024293404394216673
+   },
+   "split_chars_by_cause": {
+    "bytes": 389,
+    "space": 26,
+    "chars": 227
+   },
+   "tokens_per_word": {
+    "whole": 2.3473799808356928,
+    "split": 5.4660714285714285
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "ಡ್ಯಾನಿಶ್​",
+      5
+     ],
+     [
+      "ಲೇಔಟ್‌,",
+      5
+     ],
+     [
+      "ಕಾಂಗ್ರೆಸ್​",
+      5
+     ],
+     [
+      "ಲಾಕ್​ಡೌನ್",
+      3
+     ],
+     [
+      "ಪುನೀತ್​",
+      3
+     ],
+     [
+      "ಮಾಲ್​",
+      3
+     ],
+     [
+      "ಗೂಗಲ್​ನಲ್ಲಿ",
+      3
+     ],
+     [
+      "ಸುದೀಪ್​",
+      2
+     ],
+     [
+      "ವಿಜಯ್​",
+      2
+     ],
+     [
+      "ಪೋಸ್ಟ್​",
+      2
+     ],
+     [
+      "ಬಂದ್​ಗೆ",
+      2
+     ],
+     [
+      "ತಾಲಿಬಾನ್​",
+      2
+     ],
+     [
+      "ಗೇಮ್​ನ್ನು",
+      2
+     ],
+     [
+      "ಕಟ್​",
+      2
+     ],
+     [
+      "ನ್ಯೂಸ್​)",
+      2
+     ]
+    ],
+    "space": [
+     [
+      "₨",
+      3
+     ],
+     [
+      "್ಯ",
+      2
+     ],
+     [
+      "‌",
+      1
+     ],
+     [
+      "ಢಿಕ್ಕಿಯಾಗಿ",
+      1
+     ],
+     [
+      "್ಮಮ್ಮ",
+      1
+     ],
+     [
+      "ಳಲ್ಲಿ",
+      1
+     ],
+     [
+      "₨6",
+      1
+     ],
+     [
+      "ಢವಢವ",
+      1
+     ],
+     [
+      "ಢಾಂಬಿಕತನ",
+      1
+     ],
+     [
+      "‌ಪ್ರಶಂಸಿಸಿದ್ದಾರೆ",
+      1
+     ],
+     [
+      "ಂುುಾವತ್ತೂ",
+      1
+     ],
+     [
+      "ಣಕ್ಕೆ",
+      1
+     ],
+     [
+      "‌ನವಜಾತ",
+      1
+     ],
+     [
+      "‌ನಡೆಯುತ್ತಿರುವಾಗಲೇ",
+      1
+     ],
+     [
+      "​ಕಡೆಯಾದ್ರೆ,",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "ಬ್ಯಾನರ್ಜಿ",
+      5
+     ],
+     [
+      "ವಿಟ್ಲ",
+      5
+     ],
+     [
+      "ಗಾಢ",
+      4
+     ],
+     [
+      "ಕರ್ಫ್ಯೂ",
+      4
+     ],
+     [
+      "ವರ್ಮಾ",
+      4
+     ],
+     [
+      "ದಿಢೀರನೆ",
+      3
+     ],
+     [
+      "ವಿಟಮಿನ್",
+      3
+     ],
+     [
+      "ವಿಫಲವಾಗಿದೆ",
+      3
+     ],
+     [
+      "ಪಂಕ್ಚರ್",
+      3
+     ],
+     [
+      "ಮೂರ್ಛೆ",
+      3
+     ],
+     [
+      "ಕರ್ಫ್ಯೂಗೆ",
+      3
+     ],
+     [
+      "ಅಕ್ವೇರಿಯಂ",
+      3
+     ],
+     [
+      "ವರ್ಚುವಲ್",
+      3
+     ],
+     [
+      "ಆರ್‌ಟಿಓ",
+      2
+     ],
+     [
+      "ಅಲರ್ಜಿ",
+      2
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 360
+     },
+     {
+      "char": "ಔ",
+      "code_point": "U+0C94",
+      "name": "KANNADA LETTER AU",
+      "count": 14
+     },
+     {
+      "char": "ಊ",
+      "code_point": "U+0C8A",
+      "name": "KANNADA LETTER UU",
+      "count": 4
+     },
+     {
+      "char": "ಋ",
+      "code_point": "U+0C8B",
+      "name": "KANNADA LETTER VOCALIC R",
+      "count": 4
+     },
+     {
+      "char": "ಞ",
+      "code_point": "U+0C9E",
+      "name": "KANNADA LETTER NYA",
+      "count": 2
+     },
+     {
+      "char": "",
+      "code_point": "U+0081",
+      "name": "U+0081",
+      "count": 2
+     },
+     {
+      "char": "಼",
+      "code_point": "U+0CBC",
+      "name": "KANNADA SIGN NUKTA",
+      "count": 1
+     },
+     {
+      "char": " ",
+      "code_point": "U+2008",
+      "name": "PUNCTUATION SPACE",
+      "count": 1
+     },
+     {
+      "char": "",
+      "code_point": "U+0096",
+      "name": "U+0096",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 7
+     },
+     {
+      "char": "₨",
+      "code_point": "U+20A8",
+      "name": "RUPEE SIGN",
+      "count": 4
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 4
+     },
+     {
+      "char": "ಢ",
+      "code_point": "U+0CA2",
+      "name": "KANNADA LETTER DDHA",
+      "count": 3
+     },
+     {
+      "char": "್",
+      "code_point": "U+0CCD",
+      "name": "KANNADA SIGN VIRAMA",
+      "count": 3
+     },
+     {
+      "char": "ಳ",
+      "code_point": "U+0CB3",
+      "name": "KANNADA LETTER LLA",
+      "count": 1
+     },
+     {
+      "char": "ಱ",
+      "code_point": "U+0CB1",
+      "name": "KANNADA LETTER RRA",
+      "count": 1
+     },
+     {
+      "char": "ಂ",
+      "code_point": "U+0C82",
+      "name": "KANNADA SIGN ANUSVARA",
+      "count": 1
+     },
+     {
+      "char": "ಣ",
+      "code_point": "U+0CA3",
+      "name": "KANNADA LETTER NNA",
+      "count": 1
+     },
+     {
+      "char": "ಌ",
+      "code_point": "U+0C8C",
+      "name": "KANNADA LETTER VOCALIC L",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ಫ",
+      "code_point": "U+0CAB",
+      "name": "KANNADA LETTER PHA",
+      "count": 34
+     },
+     {
+      "char": "ಢ",
+      "code_point": "U+0CA2",
+      "name": "KANNADA LETTER DDHA",
+      "count": 15
+     },
+     {
+      "char": "ಟ",
+      "code_point": "U+0C9F",
+      "name": "KANNADA LETTER TTA",
+      "count": 15
+     },
+     {
+      "char": "ಜ",
+      "code_point": "U+0C9C",
+      "name": "KANNADA LETTER JA",
+      "count": 13
+     },
+     {
+      "char": "ವ",
+      "code_point": "U+0CB5",
+      "name": "KANNADA LETTER VA",
+      "count": 11
+     },
+     {
+      "char": "ಮ",
+      "code_point": "U+0CAE",
+      "name": "KANNADA LETTER MA",
+      "count": 11
+     },
+     {
+      "char": "ಚ",
+      "code_point": "U+0C9A",
+      "name": "KANNADA LETTER CA",
+      "count": 11
+     },
+     {
+      "char": "ಪ",
+      "code_point": "U+0CAA",
+      "name": "KANNADA LETTER PA",
+      "count": 11
+     },
+     {
+      "char": "ಒ",
+      "code_point": "U+0C92",
+      "name": "KANNADA LETTER O",
+      "count": 9
+     },
+     {
+      "char": "ಯ",
+      "code_point": "U+0CAF",
+      "name": "KANNADA LETTER YA",
+      "count": 9
+     },
+     {
+      "char": "ಕ",
+      "code_point": "U+0C95",
+      "name": "KANNADA LETTER KA",
+      "count": 7
+     },
+     {
+      "char": "ಅ",
+      "code_point": "U+0C85",
+      "name": "KANNADA LETTER A",
+      "count": 6
+     },
+     {
+      "char": "ಘ",
+      "code_point": "U+0C98",
+      "name": "KANNADA LETTER GHA",
+      "count": 6
+     },
+     {
+      "char": "ಠ",
+      "code_point": "U+0CA0",
+      "name": "KANNADA LETTER TTHA",
+      "count": 6
+     },
+     {
+      "char": "ಹ",
+      "code_point": "U+0CB9",
+      "name": "KANNADA LETTER HA",
+      "count": 6
+     }
+    ]
+   }
+  },
+  "mai": {
+   "file": "data/mai.txt",
+   "file_bytes": 198401487,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 2497,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 99200743,
+     "bytes": 1048576,
+     "lines": 2441,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 4938,
+   "words": 145410,
+   "tokens": 326267,
+   "partial_tokens": 1670,
+   "partial_token_share": 0.005118507234872053,
+   "split_words": 794,
+   "split_word_share": 0.005460422254315384,
+   "words_with_cause": {
+    "bytes": 123,
+    "space": 69,
+    "chars": 606
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0008458840519909222,
+    "space": 0.0004745203218485661,
+    "chars": 0.004167526304930885
+   },
+   "split_chars_by_cause": {
+    "bytes": 150,
+    "space": 69,
+    "chars": 608
+   },
+   "tokens_per_word": {
+    "whole": 2.19882309011451,
+    "split": 4.648614609571789
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      ")‎",
+      14
+     ],
+     [
+      "डॉ॰",
+      3
+     ],
+     [
+      "मॆ",
+      3
+     ],
+     [
+      "वॆब",
+      3
+     ],
+     [
+      "कि॰",
+      3
+     ],
+     [
+      "ग्रा॰",
+      3
+     ],
+     [
+      "के॰",
+      2
+     ],
+     [
+      "कि॰मि॰",
+      2
+     ],
+     [
+      "{{KKCatKavita‎}}",
+      2
+     ],
+     [
+      "नॄत्य,",
+      2
+     ],
+     [
+      "{{IPA-tr|bɑˈcɯ|IPA}})",
+      1
+     ],
+     [
+      "(+1,572)‎",
+      1
+     ],
+     [
+      "(+1,280)‎",
+      1
+     ],
+     [
+      "ऋतुपर्णो",
+      1
+     ],
+     [
+      "ऐब्टाबाद​",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "‎",
+      19
+     ],
+     [
+      "‍‍‍‍‍==================",
+      11
+     ],
+     [
+      "ँ",
+      5
+     ],
+     [
+      "ऽ",
+      4
+     ],
+     [
+      "ॐ",
+      2
+     ],
+     [
+      "िवचार",
+      1
+     ],
+     [
+      "िबयाह",
+      1
+     ],
+     [
+      "ि‍नर्मलीमे",
+      1
+     ],
+     [
+      "ऒ",
+      1
+     ],
+     [
+      "鉾",
+      1
+     ],
+     [
+      "巡行)",
+      1
+     ],
+     [
+      "िषितज",
+      1
+     ],
+     [
+      "िचड़ै-चुनमुनी",
+      1
+     ],
+     [
+      "ँअपन",
+      1
+     ],
+     [
+      "ि‍दन",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "किएक",
+      37
+     ],
+     [
+      "दुइ",
+      22
+     ],
+     [
+      "पश्चिमाञ्चल",
+      20
+     ],
+     [
+      "मध्यमाञ्चल",
+      17
+     ],
+     [
+      "बलिउड",
+      11
+     ],
+     [
+      "गुरुङ",
+      8
+     ],
+     [
+      "मध्यपश्चिमाञ्चल",
+      8
+     ],
+     [
+      "विख्यात",
+      7
+     ],
+     [
+      "पूर्वाञ्चल",
+      7
+     ],
+     [
+      "मध्य-पश्चिमाञ्चल",
+      6
+     ],
+     [
+      "काभ्रेपलाञ्चोक",
+      6
+     ],
+     [
+      "हुअ",
+      6
+     ],
+     [
+      "इन्जीनियर्स",
+      5
+     ],
+     [
+      "माएक",
+      5
+     ],
+     [
+      "हुअए",
+      5
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "‎",
+      "code_point": "U+200E",
+      "name": "LEFT-TO-RIGHT MARK",
+      "count": 41
+     },
+     {
+      "char": "ॆ",
+      "code_point": "U+0946",
+      "name": "DEVANAGARI VOWEL SIGN SHORT E",
+      "count": 23
+     },
+     {
+      "char": "॰",
+      "code_point": "U+0970",
+      "name": "DEVANAGARI ABBREVIATION SIGN",
+      "count": 21
+     },
+     {
+      "char": "ॊ",
+      "code_point": "U+094A",
+      "name": "DEVANAGARI VOWEL SIGN SHORT O",
+      "count": 10
+     },
+     {
+      "char": "ऋ",
+      "code_point": "U+090B",
+      "name": "DEVANAGARI LETTER VOCALIC R",
+      "count": 7
+     },
+     {
+      "char": " ",
+      "code_point": "U+202F",
+      "name": "NARROW NO-BREAK SPACE",
+      "count": 5
+     },
+     {
+      "char": "ॄ",
+      "code_point": "U+0944",
+      "name": "DEVANAGARI VOWEL SIGN VOCALIC RR",
+      "count": 3
+     },
+     {
+      "char": "॓",
+      "code_point": "U+0953",
+      "name": "DEVANAGARI GRAVE ACCENT",
+      "count": 2
+     },
+     {
+      "char": "ॱ",
+      "code_point": "U+0971",
+      "name": "DEVANAGARI SIGN HIGH SPACING DOT",
+      "count": 2
+     },
+     {
+      "char": "ɑ",
+      "code_point": "U+0251",
+      "name": "LATIN SMALL LETTER ALPHA",
+      "count": 1
+     },
+     {
+      "char": "ˈ",
+      "code_point": "U+02C8",
+      "name": "MODIFIER LETTER VERTICAL LINE",
+      "count": 1
+     },
+     {
+      "char": "ɯ",
+      "code_point": "U+026F",
+      "name": "LATIN SMALL LETTER TURNED M",
+      "count": 1
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 1
+     },
+     {
+      "char": "Ģ",
+      "code_point": "U+0122",
+      "name": "LATIN CAPITAL LETTER G WITH CEDILLA",
+      "count": 1
+     },
+     {
+      "char": "ॻ",
+      "code_point": "U+097B",
+      "name": "DEVANAGARI LETTER GGA",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "‎",
+      "code_point": "U+200E",
+      "name": "LEFT-TO-RIGHT MARK",
+      "count": 21
+     },
+     {
+      "char": "ि",
+      "code_point": "U+093F",
+      "name": "DEVANAGARI VOWEL SIGN I",
+      "count": 13
+     },
+     {
+      "char": "‍",
+      "code_point": "U+200D",
+      "name": "ZERO WIDTH JOINER",
+      "count": 13
+     },
+     {
+      "char": "ँ",
+      "code_point": "U+0901",
+      "name": "DEVANAGARI SIGN CANDRABINDU",
+      "count": 6
+     },
+     {
+      "char": "ऽ",
+      "code_point": "U+093D",
+      "name": "DEVANAGARI SIGN AVAGRAHA",
+      "count": 4
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 2
+     },
+     {
+      "char": "ऒ",
+      "code_point": "U+0912",
+      "name": "DEVANAGARI LETTER SHORT O",
+      "count": 1
+     },
+     {
+      "char": "鉾",
+      "code_point": "U+927E",
+      "name": "CJK UNIFIED IDEOGRAPH-927E",
+      "count": 1
+     },
+     {
+      "char": "巡",
+      "code_point": "U+5DE1",
+      "name": "CJK UNIFIED IDEOGRAPH-5DE1",
+      "count": 1
+     },
+     {
+      "char": "◌",
+      "code_point": "U+25CC",
+      "name": "DOTTED CIRCLE",
+      "count": 1
+     },
+     {
+      "char": "ी",
+      "code_point": "U+0940",
+      "name": "DEVANAGARI VOWEL SIGN II",
+      "count": 1
+     },
+     {
+      "char": "ॅ",
+      "code_point": "U+0945",
+      "name": "DEVANAGARI VOWEL SIGN CANDRA E",
+      "count": 1
+     },
+     {
+      "char": "ः",
+      "code_point": "U+0903",
+      "name": "DEVANAGARI SIGN VISARGA",
+      "count": 1
+     },
+     {
+      "char": "‏",
+      "code_point": "U+200F",
+      "name": "RIGHT-TO-LEFT MARK",
+      "count": 1
+     },
+     {
+      "char": "ར",
+      "code_point": "U+0F62",
+      "name": "TIBETAN LETTER RA",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ञ",
+      "code_point": "U+091E",
+      "name": "DEVANAGARI LETTER NYA",
+      "count": 109
+     },
+     {
+      "char": "ए",
+      "code_point": "U+090F",
+      "name": "DEVANAGARI LETTER E",
+      "count": 55
+     },
+     {
+      "char": "इ",
+      "code_point": "U+0907",
+      "name": "DEVANAGARI LETTER I",
+      "count": 53
+     },
+     {
+      "char": "ङ",
+      "code_point": "U+0919",
+      "name": "DEVANAGARI LETTER NGA",
+      "count": 41
+     },
+     {
+      "char": "ज",
+      "code_point": "U+091C",
+      "name": "DEVANAGARI LETTER JA",
+      "count": 38
+     },
+     {
+      "char": "आ",
+      "code_point": "U+0906",
+      "name": "DEVANAGARI LETTER AA",
+      "count": 30
+     },
+     {
+      "char": "उ",
+      "code_point": "U+0909",
+      "name": "DEVANAGARI LETTER U",
+      "count": 26
+     },
+     {
+      "char": "थ",
+      "code_point": "U+0925",
+      "name": "DEVANAGARI LETTER THA",
+      "count": 22
+     },
+     {
+      "char": "ऐ",
+      "code_point": "U+0910",
+      "name": "DEVANAGARI LETTER AI",
+      "count": 21
+     },
+     {
+      "char": "ँ",
+      "code_point": "U+0901",
+      "name": "DEVANAGARI SIGN CANDRABINDU",
+      "count": 18
+     },
+     {
+      "char": "ग",
+      "code_point": "U+0917",
+      "name": "DEVANAGARI LETTER GA",
+      "count": 17
+     },
+     {
+      "char": "ि",
+      "code_point": "U+093F",
+      "name": "DEVANAGARI VOWEL SIGN I",
+      "count": 15
+     },
+     {
+      "char": "क",
+      "code_point": "U+0915",
+      "name": "DEVANAGARI LETTER KA",
+      "count": 14
+     },
+     {
+      "char": "औ",
+      "code_point": "U+0914",
+      "name": "DEVANAGARI LETTER AU",
+      "count": 14
+     },
+     {
+      "char": "व",
+      "code_point": "U+0935",
+      "name": "DEVANAGARI LETTER VA",
+      "count": 13
+     }
+    ]
+   }
+  },
+  "ml": {
+   "file": "data/ml.txt",
+   "file_bytes": 26319980640,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1275,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 13159990320,
+     "bytes": 1048576,
+     "lines": 1294,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 2569,
+   "words": 74062,
+   "tokens": 209925,
+   "partial_tokens": 4252,
+   "partial_token_share": 0.020254852923663212,
+   "split_words": 965,
+   "split_word_share": 0.013029623828684075,
+   "words_with_cause": {
+    "bytes": 638,
+    "space": 51,
+    "chars": 288
+   },
+   "word_share_with_cause": {
+    "bytes": 0.008614404147876105,
+    "space": 0.0006886122437957387,
+    "chars": 0.0038886338473171126
+   },
+   "split_chars_by_cause": {
+    "bytes": 1781,
+    "space": 51,
+    "chars": 290
+   },
+   "tokens_per_word": {
+    "whole": 2.7304403737499485,
+    "split": 8.418652849740933
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "കോവിഡ്​",
+      5
+     ],
+     [
+      "തുടർന്ന്​",
+      4
+     ],
+     [
+      "പൊ​​ലീ​​സ്",
+      4
+     ],
+     [
+      "രോ​ഗം",
+      3
+     ],
+     [
+      "അബ്​ദുൽ",
+      3
+     ],
+     [
+      "∙",
+      3
+     ],
+     [
+      "രജിസ്​റ്റർ",
+      3
+     ],
+     [
+      "നിന്ന്​",
+      3
+     ],
+     [
+      "ജസ്​റ്റിസ്​",
+      3
+     ],
+     [
+      "മാർച്ച്​",
+      3
+     ],
+     [
+      "ചെയ്​തു.",
+      3
+     ],
+     [
+      "പഞ്ചായത്ത്​",
+      2
+     ],
+     [
+      "പ്രസിഡൻറ്​",
+      2
+     ],
+     [
+      "സംസ്​ഥാന",
+      2
+     ],
+     [
+      "എന്ന്​",
+      2
+     ]
+    ],
+    "space": [
+     [
+      "ംശവേ",
+      2
+     ],
+     [
+      "േട്രഡിൽ",
+      2
+     ],
+     [
+      "∙",
+      2
+     ],
+     [
+      "​ചെറുവട്ടൂർ,",
+      1
+     ],
+     [
+      "ഝാ",
+      1
+     ],
+     [
+      "്‌",
+      1
+     ],
+     [
+      "ംൃ‍ശേ‍ല്‍",
+      1
+     ],
+     [
+      "​ഗാസ",
+      1
+     ],
+     [
+      "ങ്കിലും",
+      1
+     ],
+     [
+      "െ്രെബഡ്‌സ്",
+      1
+     ],
+     [
+      "െ്രെകം'",
+      1
+     ],
+     [
+      "ഋഷഭ്‌",
+      1
+     ],
+     [
+      "ര്‍",
+      1
+     ],
+     [
+      "​കോഒാപറേഷൻ",
+      1
+     ],
+     [
+      "‍ഡിസ്നി",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "ഡിഗ്രി",
+      9
+     ],
+     [
+      "സിഇഒ",
+      4
+     ],
+     [
+      "കോവിഡിന്റെ",
+      3
+     ],
+     [
+      "റേഞ്ച്",
+      3
+     ],
+     [
+      "ഗാഢത",
+      3
+     ],
+     [
+      "ചിഞ്ചുറാണിയെ",
+      3
+     ],
+     [
+      "വിഎസ്",
+      3
+     ],
+     [
+      "മുങ്ങി.",
+      2
+     ],
+     [
+      "കവിഞ്ഞു.",
+      2
+     ],
+     [
+      "വിഡിയോ",
+      2
+     ],
+     [
+      "സുശാന്ത്",
+      2
+     ],
+     [
+      "കരകവിഞ്ഞ്‌",
+      2
+     ],
+     [
+      "സുചിത്ര",
+      2
+     ],
+     [
+      "സുഡാന്‍",
+      2
+     ],
+     [
+      "കവിഞ്ഞ്",
+      2
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 1723
+     },
+     {
+      "char": "🥀",
+      "code_point": "U+1F940",
+      "name": "WILTED FLOWER",
+      "count": 29
+     },
+     {
+      "char": "ഛ",
+      "code_point": "U+0D1B",
+      "name": "MALAYALAM LETTER CHA",
+      "count": 5
+     },
+     {
+      "char": "ഊ",
+      "code_point": "U+0D0A",
+      "name": "MALAYALAM LETTER UU",
+      "count": 4
+     },
+     {
+      "char": "∙",
+      "code_point": "U+2219",
+      "name": "BULLET OPERATOR",
+      "count": 3
+     },
+     {
+      "char": "",
+      "code_point": "U+EB9A",
+      "name": "U+EB9A",
+      "count": 3
+     },
+     {
+      "char": "ഔ",
+      "code_point": "U+0D14",
+      "name": "MALAYALAM LETTER AU",
+      "count": 2
+     },
+     {
+      "char": "ഌ",
+      "code_point": "U+0D0C",
+      "name": "MALAYALAM LETTER VOCALIC L",
+      "count": 1
+     },
+     {
+      "char": "🔳",
+      "code_point": "U+1F533",
+      "name": "WHITE SQUARE BUTTON",
+      "count": 1
+     },
+     {
+      "char": "ൡ",
+      "code_point": "U+0D61",
+      "name": "MALAYALAM LETTER VOCALIC LL",
+      "count": 1
+     },
+     {
+      "char": "ഋ",
+      "code_point": "U+0D0B",
+      "name": "MALAYALAM LETTER VOCALIC R",
+      "count": 1
+     },
+     {
+      "char": "ൿ",
+      "code_point": "U+0D7F",
+      "name": "MALAYALAM LETTER CHILLU K",
+      "count": 1
+     },
+     {
+      "char": "൯",
+      "code_point": "U+0D6F",
+      "name": "MALAYALAM DIGIT NINE",
+      "count": 1
+     },
+     {
+      "char": "൨",
+      "code_point": "U+0D68",
+      "name": "MALAYALAM DIGIT TWO",
+      "count": 1
+     },
+     {
+      "char": "൩",
+      "code_point": "U+0D69",
+      "name": "MALAYALAM DIGIT THREE",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 14
+     },
+     {
+      "char": "െ",
+      "code_point": "U+0D46",
+      "name": "MALAYALAM VOWEL SIGN E",
+      "count": 7
+     },
+     {
+      "char": "േ",
+      "code_point": "U+0D47",
+      "name": "MALAYALAM VOWEL SIGN EE",
+      "count": 4
+     },
+     {
+      "char": "ം",
+      "code_point": "U+0D02",
+      "name": "MALAYALAM SIGN ANUSVARA",
+      "count": 3
+     },
+     {
+      "char": "ഋ",
+      "code_point": "U+0D0B",
+      "name": "MALAYALAM LETTER VOCALIC R",
+      "count": 3
+     },
+     {
+      "char": "ൺ",
+      "code_point": "U+0D7A",
+      "name": "MALAYALAM LETTER CHILLU NN",
+      "count": 3
+     },
+     {
+      "char": "ു",
+      "code_point": "U+0D41",
+      "name": "MALAYALAM VOWEL SIGN U",
+      "count": 2
+     },
+     {
+      "char": "ങ",
+      "code_point": "U+0D19",
+      "name": "MALAYALAM LETTER NGA",
+      "count": 2
+     },
+     {
+      "char": "‍",
+      "code_point": "U+200D",
+      "name": "ZERO WIDTH JOINER",
+      "count": 2
+     },
+     {
+      "char": "ണ",
+      "code_point": "U+0D23",
+      "name": "MALAYALAM LETTER NNA",
+      "count": 2
+     },
+     {
+      "char": "∙",
+      "code_point": "U+2219",
+      "name": "BULLET OPERATOR",
+      "count": 2
+     },
+     {
+      "char": "🥀",
+      "code_point": "U+1F940",
+      "name": "WILTED FLOWER",
+      "count": 1
+     },
+     {
+      "char": "ഝ",
+      "code_point": "U+0D1D",
+      "name": "MALAYALAM LETTER JHA",
+      "count": 1
+     },
+     {
+      "char": "്",
+      "code_point": "U+0D4D",
+      "name": "MALAYALAM SIGN VIRAMA",
+      "count": 1
+     },
+     {
+      "char": "ൈ",
+      "code_point": "U+0D48",
+      "name": "MALAYALAM VOWEL SIGN AI",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ഡ",
+      "code_point": "U+0D21",
+      "name": "MALAYALAM LETTER DDA",
+      "count": 39
+     },
+     {
+      "char": "ഗ",
+      "code_point": "U+0D17",
+      "name": "MALAYALAM LETTER GA",
+      "count": 35
+     },
+     {
+      "char": "ഞ",
+      "code_point": "U+0D1E",
+      "name": "MALAYALAM LETTER NYA",
+      "count": 24
+     },
+     {
+      "char": "ജ",
+      "code_point": "U+0D1C",
+      "name": "MALAYALAM LETTER JA",
+      "count": 17
+     },
+     {
+      "char": "ച",
+      "code_point": "U+0D1A",
+      "name": "MALAYALAM LETTER CA",
+      "count": 16
+     },
+     {
+      "char": "ഇ",
+      "code_point": "U+0D07",
+      "name": "MALAYALAM LETTER I",
+      "count": 14
+     },
+     {
+      "char": "ങ",
+      "code_point": "U+0D19",
+      "name": "MALAYALAM LETTER NGA",
+      "count": 13
+     },
+     {
+      "char": "എ",
+      "code_point": "U+0D0E",
+      "name": "MALAYALAM LETTER E",
+      "count": 12
+     },
+     {
+      "char": "ധ",
+      "code_point": "U+0D27",
+      "name": "MALAYALAM LETTER DHA",
+      "count": 11
+     },
+     {
+      "char": "ബ",
+      "code_point": "U+0D2C",
+      "name": "MALAYALAM LETTER BA",
+      "count": 10
+     },
+     {
+      "char": "ഠ",
+      "code_point": "U+0D20",
+      "name": "MALAYALAM LETTER TTHA",
+      "count": 8
+     },
+     {
+      "char": "ഹ",
+      "code_point": "U+0D39",
+      "name": "MALAYALAM LETTER HA",
+      "count": 8
+     },
+     {
+      "char": "ആ",
+      "code_point": "U+0D06",
+      "name": "MALAYALAM LETTER AA",
+      "count": 8
+     },
+     {
+      "char": "ഘ",
+      "code_point": "U+0D18",
+      "name": "MALAYALAM LETTER GHA",
+      "count": 7
+     },
+     {
+      "char": "ഒ",
+      "code_point": "U+0D12",
+      "name": "MALAYALAM LETTER O",
+      "count": 7
+     }
+    ]
+   }
+  },
+  "mr": {
+   "file": "data/mr.txt",
+   "file_bytes": 14553660884,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1415,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 7276830442,
+     "bytes": 1048576,
+     "lines": 1434,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    }
+   ],
+   "lines": 2849,
+   "words": 114799,
+   "tokens": 220462,
+   "partial_tokens": 472,
+   "partial_token_share": 0.002140958532536219,
+   "split_words": 233,
+   "split_word_share": 0.0020296344044808752,
+   "words_with_cause": {
+    "bytes": 24,
+    "space": 26,
+    "chars": 185
+   },
+   "word_share_with_cause": {
+    "bytes": 0.00020906105453880262,
+    "space": 0.00022648280908370283,
+    "chars": 0.00161151229540327
+   },
+   "split_chars_by_cause": {
+    "bytes": 25,
+    "space": 26,
+    "chars": 185
+   },
+   "tokens_per_word": {
+    "whole": 1.890840214374247,
+    "split": 4.592274678111588
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "ऋषी",
+      2
+     ],
+     [
+      "⚡गोव्यात",
+      1
+     ],
+     [
+      "(ऌी१्र३ंॠी",
+      1
+     ],
+     [
+      "।।ॐ",
+      1
+     ],
+     [
+      "​जेव्हा",
+      1
+     ],
+     [
+      "इनॲक्टिव्ह",
+      1
+     ],
+     [
+      "नैर्ॠत्यला",
+      1
+     ],
+     [
+      "नैऋत्येला,",
+      1
+     ],
+     [
+      "​नेरूळ-उरण",
+      1
+     ],
+     [
+      "​किती",
+      1
+     ],
+     [
+      "​​आले",
+      1
+     ],
+     [
+      "​कोणत्या",
+      1
+     ],
+     [
+      "१൦",
+      1
+     ],
+     [
+      "५൦",
+      1
+     ],
+     [
+      "२൦",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ॲम्फोटेरिसिन-बी",
+      3
+     ],
+     [
+      "ऱ्हास",
+      2
+     ],
+     [
+      "ः",
+      2
+     ],
+     [
+      "ॲाक्सीजनचा",
+      1
+     ],
+     [
+      "ॲक्टीव्ह",
+      1
+     ],
+     [
+      "ॠषीकेश",
+      1
+     ],
+     [
+      "ळे",
+      1
+     ],
+     [
+      "‌‌-",
+      1
+     ],
+     [
+      "ॲप्रोप्रिएट",
+      1
+     ],
+     [
+      "ॲड.ठाकूर",
+      1
+     ],
+     [
+      "Європи",
+      1
+     ],
+     [
+      "ॲंग्लो-इंडियन",
+      1
+     ],
+     [
+      "ॲक्ट",
+      1
+     ],
+     [
+      "ॲक्ट’चं",
+      1
+     ],
+     [
+      "ॲक्टिव्ह",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "निर्बंध",
+      11
+     ],
+     [
+      "विठ्ठल",
+      9
+     ],
+     [
+      "नवनिर्वाचित",
+      6
+     ],
+     [
+      "बहुउद्देशीय",
+      5
+     ],
+     [
+      "विग",
+      5
+     ],
+     [
+      "निर्बिजीकरण",
+      4
+     ],
+     [
+      "एन्जॉय",
+      3
+     ],
+     [
+      "विळखा",
+      3
+     ],
+     [
+      "पेन्शन",
+      3
+     ],
+     [
+      "विगची",
+      3
+     ],
+     [
+      "चड्ढा",
+      2
+     ],
+     [
+      "गर्व",
+      2
+     ],
+     [
+      "शिर्डी",
+      2
+     ],
+     [
+      "विखे",
+      2
+     ],
+     [
+      "ट्रान्झॅक्शन",
+      2
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 8
+     },
+     {
+      "char": "ऋ",
+      "code_point": "U+090B",
+      "name": "DEVANAGARI LETTER VOCALIC R",
+      "count": 4
+     },
+     {
+      "char": "⚡",
+      "code_point": "U+26A1",
+      "name": "HIGH VOLTAGE SIGN",
+      "count": 3
+     },
+     {
+      "char": "൦",
+      "code_point": "U+0D66",
+      "name": "MALAYALAM DIGIT ZERO",
+      "count": 3
+     },
+     {
+      "char": "ॠ",
+      "code_point": "U+0960",
+      "name": "DEVANAGARI LETTER VOCALIC RR",
+      "count": 2
+     },
+     {
+      "char": "ॲ",
+      "code_point": "U+0972",
+      "name": "DEVANAGARI LETTER CANDRA A",
+      "count": 2
+     },
+     {
+      "char": "ऌ",
+      "code_point": "U+090C",
+      "name": "DEVANAGARI LETTER VOCALIC L",
+      "count": 1
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 1
+     },
+     {
+      "char": "ॄ",
+      "code_point": "U+0944",
+      "name": "DEVANAGARI VOWEL SIGN VOCALIC RR",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ॲ",
+      "code_point": "U+0972",
+      "name": "DEVANAGARI LETTER CANDRA A",
+      "count": 15
+     },
+     {
+      "char": "ः",
+      "code_point": "U+0903",
+      "name": "DEVANAGARI SIGN VISARGA",
+      "count": 3
+     },
+     {
+      "char": "ऱ",
+      "code_point": "U+0931",
+      "name": "DEVANAGARI LETTER RRA",
+      "count": 2
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 2
+     },
+     {
+      "char": "ॠ",
+      "code_point": "U+0960",
+      "name": "DEVANAGARI LETTER VOCALIC RR",
+      "count": 1
+     },
+     {
+      "char": "ळ",
+      "code_point": "U+0933",
+      "name": "DEVANAGARI LETTER LLA",
+      "count": 1
+     },
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 1
+     },
+     {
+      "char": "Є",
+      "code_point": "U+0404",
+      "name": "CYRILLIC CAPITAL LETTER UKRAINIAN IE",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ठ",
+      "code_point": "U+0920",
+      "name": "DEVANAGARI LETTER TTHA",
+      "count": 19
+     },
+     {
+      "char": "ब",
+      "code_point": "U+092C",
+      "name": "DEVANAGARI LETTER BA",
+      "count": 19
+     },
+     {
+      "char": "झ",
+      "code_point": "U+091D",
+      "name": "DEVANAGARI LETTER JHA",
+      "count": 18
+     },
+     {
+      "char": "व",
+      "code_point": "U+0935",
+      "name": "DEVANAGARI LETTER VA",
+      "count": 13
+     },
+     {
+      "char": "उ",
+      "code_point": "U+0909",
+      "name": "DEVANAGARI LETTER U",
+      "count": 10
+     },
+     {
+      "char": "ग",
+      "code_point": "U+0917",
+      "name": "DEVANAGARI LETTER GA",
+      "count": 10
+     },
+     {
+      "char": "ड",
+      "code_point": "U+0921",
+      "name": "DEVANAGARI LETTER DDA",
+      "count": 9
+     },
+     {
+      "char": "ज",
+      "code_point": "U+091C",
+      "name": "DEVANAGARI LETTER JA",
+      "count": 8
+     },
+     {
+      "char": "श",
+      "code_point": "U+0936",
+      "name": "DEVANAGARI LETTER SHA",
+      "count": 7
+     },
+     {
+      "char": "ढ",
+      "code_point": "U+0922",
+      "name": "DEVANAGARI LETTER DDHA",
+      "count": 6
+     },
+     {
+      "char": "घ",
+      "code_point": "U+0918",
+      "name": "DEVANAGARI LETTER GHA",
+      "count": 6
+     },
+     {
+      "char": "ल",
+      "code_point": "U+0932",
+      "name": "DEVANAGARI LETTER LA",
+      "count": 6
+     },
+     {
+      "char": "थ",
+      "code_point": "U+0925",
+      "name": "DEVANAGARI LETTER THA",
+      "count": 5
+     },
+     {
+      "char": "ह",
+      "code_point": "U+0939",
+      "name": "DEVANAGARI LETTER HA",
+      "count": 5
+     },
+     {
+      "char": "ऑ",
+      "code_point": "U+0911",
+      "name": "DEVANAGARI LETTER CANDRA O",
+      "count": 4
+     }
+    ]
+   }
+  },
+  "ne": {
+   "file": "data/ne.txt",
+   "file_bytes": 14773136386,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1727,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    },
+    {
+     "start": 7386568193,
+     "bytes": 1048576,
+     "lines": 1770,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 3497,
+   "words": 121328,
+   "tokens": 266753,
+   "partial_tokens": 3323,
+   "partial_token_share": 0.012457216976004019,
+   "split_words": 1485,
+   "split_word_share": 0.012239548991164447,
+   "words_with_cause": {
+    "bytes": 31,
+    "space": 10,
+    "chars": 1444
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0002555057365158908,
+    "space": 8.242120532770672e-05,
+    "chars": 0.01190162204932085
+   },
+   "split_chars_by_cause": {
+    "bytes": 201,
+    "space": 10,
+    "chars": 1451
+   },
+   "tokens_per_word": {
+    "whole": 2.1359612159241674,
+    "split": 4.657912457912458
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "महŒवपूर्ण",
+      3
+     ],
+     [
+      "२०७४÷७५",
+      3
+     ],
+     [
+      "२०७८÷०७९",
+      2
+     ],
+     [
+      "महŒव",
+      2
+     ],
+     [
+      "एक÷एक",
+      1
+     ],
+     [
+      "तराई÷मधेश",
+      1
+     ],
+     [
+      "◾यो",
+      1
+     ],
+     [
+      "९÷",
+      1
+     ],
+     [
+      "१३÷१४",
+      1
+     ],
+     [
+      "घोषित÷अघोषित",
+      1
+     ],
+     [
+      "नाफा÷नोक्सान",
+      1
+     ],
+     [
+      "गाभ्ने÷गाभिने",
+      1
+     ],
+     [
+      "नगरपालिका५",
+      1
+     ],
+     [
+      "२÷४",
+      1
+     ],
+     [
+      "२०७९÷८०",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ः",
+      2
+     ],
+     [
+      "ञ,",
+      2
+     ],
+     [
+      "‌‌हऱुको",
+      1
+     ],
+     [
+      "÷भदौ",
+      1
+     ],
+     [
+      "‌।",
+      1
+     ],
+     [
+      "ण,",
+      1
+     ],
+     [
+      "ुरिसेप्सनु",
+      1
+     ],
+     [
+      "¥यालिङहरु",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "सम्झौता",
+      30
+     ],
+     [
+      "फिर्ता",
+      30
+     ],
+     [
+      "दिइएको",
+      26
+     ],
+     [
+      "गर्छ",
+      25
+     ],
+     [
+      "सिर्जना",
+      25
+     ],
+     [
+      "दिँदै",
+      22
+     ],
+     [
+      "गर्नुपर्छ",
+      22
+     ],
+     [
+      "गर्छन्",
+      20
+     ],
+     [
+      "पर्छ",
+      18
+     ],
+     [
+      "हुनुपर्छ",
+      17
+     ],
+     [
+      "गर्नुपर्छ।",
+      16
+     ],
+     [
+      "थिइन्",
+      14
+     ],
+     [
+      "पर्छ।",
+      13
+     ],
+     [
+      "गर्छन्।",
+      11
+     ],
+     [
+      "दिउँसो",
+      10
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": " ",
+      "code_point": "U+202F",
+      "name": "NARROW NO-BREAK SPACE",
+      "count": 167
+     },
+     {
+      "char": "÷",
+      "code_point": "U+00F7",
+      "name": "DIVISION SIGN",
+      "count": 18
+     },
+     {
+      "char": "Œ",
+      "code_point": "U+0152",
+      "name": "LATIN CAPITAL LIGATURE OE",
+      "count": 5
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 3
+     },
+     {
+      "char": "◾",
+      "code_point": "U+25FE",
+      "name": "BLACK MEDIUM SMALL SQUARE",
+      "count": 1
+     },
+     {
+      "char": "",
+      "code_point": "U+0096",
+      "name": "U+0096",
+      "count": 1
+     },
+     {
+      "char": "♂",
+      "code_point": "U+2642",
+      "name": "MALE SIGN",
+      "count": 1
+     },
+     {
+      "char": "ำ",
+      "code_point": "U+0E33",
+      "name": "THAI CHARACTER SARA AM",
+      "count": 1
+     },
+     {
+      "char": "ะ",
+      "code_point": "U+0E30",
+      "name": "THAI CHARACTER SARA A",
+      "count": 1
+     },
+     {
+      "char": "เ",
+      "code_point": "U+0E40",
+      "name": "THAI CHARACTER SARA E",
+      "count": 1
+     },
+     {
+      "char": "ล",
+      "code_point": "U+0E25",
+      "name": "THAI CHARACTER LO LING",
+      "count": 1
+     },
+     {
+      "char": "ऋ",
+      "code_point": "U+090B",
+      "name": "DEVANAGARI LETTER VOCALIC R",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 2
+     },
+     {
+      "char": "ः",
+      "code_point": "U+0903",
+      "name": "DEVANAGARI SIGN VISARGA",
+      "count": 2
+     },
+     {
+      "char": "ञ",
+      "code_point": "U+091E",
+      "name": "DEVANAGARI LETTER NYA",
+      "count": 2
+     },
+     {
+      "char": "÷",
+      "code_point": "U+00F7",
+      "name": "DIVISION SIGN",
+      "count": 1
+     },
+     {
+      "char": "ण",
+      "code_point": "U+0923",
+      "name": "DEVANAGARI LETTER NNA",
+      "count": 1
+     },
+     {
+      "char": "ु",
+      "code_point": "U+0941",
+      "name": "DEVANAGARI VOWEL SIGN U",
+      "count": 1
+     },
+     {
+      "char": "¥",
+      "code_point": "U+00A5",
+      "name": "YEN SIGN",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "छ",
+      "code_point": "U+091B",
+      "name": "DEVANAGARI LETTER CHA",
+      "count": 309
+     },
+     {
+      "char": "ँ",
+      "code_point": "U+0901",
+      "name": "DEVANAGARI SIGN CANDRABINDU",
+      "count": 157
+     },
+     {
+      "char": "इ",
+      "code_point": "U+0907",
+      "name": "DEVANAGARI LETTER I",
+      "count": 142
+     },
+     {
+      "char": "ङ",
+      "code_point": "U+0919",
+      "name": "DEVANAGARI LETTER NGA",
+      "count": 112
+     },
+     {
+      "char": "झ",
+      "code_point": "U+091D",
+      "name": "DEVANAGARI LETTER JHA",
+      "count": 95
+     },
+     {
+      "char": "ज",
+      "code_point": "U+091C",
+      "name": "DEVANAGARI LETTER JA",
+      "count": 93
+     },
+     {
+      "char": "थ",
+      "code_point": "U+0925",
+      "name": "DEVANAGARI LETTER THA",
+      "count": 79
+     },
+     {
+      "char": "ए",
+      "code_point": "U+090F",
+      "name": "DEVANAGARI LETTER E",
+      "count": 69
+     },
+     {
+      "char": "उ",
+      "code_point": "U+0909",
+      "name": "DEVANAGARI LETTER U",
+      "count": 65
+     },
+     {
+      "char": "ग",
+      "code_point": "U+0917",
+      "name": "DEVANAGARI LETTER GA",
+      "count": 44
+     },
+     {
+      "char": "त",
+      "code_point": "U+0924",
+      "name": "DEVANAGARI LETTER TA",
+      "count": 36
+     },
+     {
+      "char": "ञ",
+      "code_point": "U+091E",
+      "name": "DEVANAGARI LETTER NYA",
+      "count": 32
+     },
+     {
+      "char": "ई",
+      "code_point": "U+0908",
+      "name": "DEVANAGARI LETTER II",
+      "count": 32
+     },
+     {
+      "char": "घ",
+      "code_point": "U+0918",
+      "name": "DEVANAGARI LETTER GHA",
+      "count": 25
+     },
+     {
+      "char": "व",
+      "code_point": "U+0935",
+      "name": "DEVANAGARI LETTER VA",
+      "count": 21
+     }
+    ]
+   }
+  },
+  "or": {
+   "file": "data/or.txt",
+   "file_bytes": 2177310918,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 3272,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 1088655459,
+     "bytes": 1048576,
+     "lines": 826,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 4098,
+   "words": 116000,
+   "tokens": 250513,
+   "partial_tokens": 3926,
+   "partial_token_share": 0.015671841381485193,
+   "split_words": 1920,
+   "split_word_share": 0.016551724137931035,
+   "words_with_cause": {
+    "bytes": 48,
+    "space": 89,
+    "chars": 1805
+   },
+   "word_share_with_cause": {
+    "bytes": 0.00041379310344827585,
+    "space": 0.0007672413793103448,
+    "chars": 0.015560344827586206
+   },
+   "split_chars_by_cause": {
+    "bytes": 49,
+    "space": 89,
+    "chars": 1845
+   },
+   "tokens_per_word": {
+    "whole": 2.0717128330995793,
+    "split": 4.040625
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "ହେରୋଇଜନ୍",
+      2
+     ],
+     [
+      "ସ˚ଯୋଗ",
+      2
+     ],
+     [
+      "ଖଗଙ",
+      2
+     ],
+     [
+      "ହୋଇଉଠିଛି।",
+      2
+     ],
+     [
+      "ସୁଇଫ୍ଟ",
+      2
+     ],
+     [
+      "କଲ୍ୟାଣ-ଇଗତପୁରୀ-ମନମଡ଼-ଔରାଙ୍ଗIବାଦ-ନାନ୍ଦେଡ଼-ସିକନ୍ଦରାବାଦ",
+      1
+     ],
+     [
+      "D॰",
+      1
+     ],
+     [
+      "​​ହେଉଛି",
+      1
+     ],
+     [
+      "ଗଢ଼ିଉଠିଥିବା",
+      1
+     ],
+     [
+      "ହୋଇଉଠେ।",
+      1
+     ],
+     [
+      "ଏବ˚",
+      1
+     ],
+     [
+      "˜",
+      1
+     ],
+     [
+      "ସିଇଓ",
+      1
+     ],
+     [
+      "ପିଇଏସଟି",
+      1
+     ],
+     [
+      "ଉପଵର୍ଗପ୍ରଦ",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ା",
+      34
+     ],
+     [
+      "ଊର୍ଦ୍ଧ୍ୱ",
+      13
+     ],
+     [
+      "ଐତିହାସିକ",
+      5
+     ],
+     [
+      "ଐତିହ୍ୟ",
+      3
+     ],
+     [
+      "ଈଶ୍ୱର",
+      3
+     ],
+     [
+      "ଊର୍ଦ୍ଧ୍ଵ",
+      2
+     ],
+     [
+      "ଊଦ୍ଧ୍ୱର୍",
+      2
+     ],
+     [
+      "ଊର୍ଦ୍ଧ୍ବ",
+      2
+     ],
+     [
+      "ଊଲ୍ଲଘଂନ",
+      2
+     ],
+     [
+      "ଈଶ୍ୱରୀୟ",
+      2
+     ],
+     [
+      "ଁ",
+      1
+     ],
+     [
+      "୍ରଙ୍କୁ",
+      1
+     ],
+     [
+      "॰",
+      1
+     ],
+     [
+      "ଊର୍ଦ୍ଧ୍ଵ,",
+      1
+     ],
+     [
+      "ଐତିହ୍ୟସ୍ଥଳୀ",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "ଦାରିଙ୍ଗବାଡ଼ି",
+      42
+     ],
+     [
+      "ଦାରିଙ୍ଗବାଡି",
+      27
+     ],
+     [
+      "ଅନୁଗୁଳ",
+      22
+     ],
+     [
+      "ବେଆଇନ",
+      22
+     ],
+     [
+      "ଆଇଆଇସି",
+      21
+     ],
+     [
+      "ହୋଇଥିବାରୁ",
+      20
+     ],
+     [
+      "ଦୁଇଜଣ",
+      19
+     ],
+     [
+      "ସୁଫଳ",
+      18
+     ],
+     [
+      "ଦାରିଙ୍ଗବାଡ଼ି",
+      18
+     ],
+     [
+      "ନେଇଥିବା",
+      17
+     ],
+     [
+      "ପୋଖରୀ",
+      13
+     ],
+     [
+      "ମାଝୀ",
+      13
+     ],
+     [
+      "ପିଛା",
+      12
+     ],
+     [
+      "ନିର୍ଧାରିତ",
+      11
+     ],
+     [
+      "ଦେଉଥିବା",
+      11
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "୤",
+      "code_point": "U+0B64",
+      "name": "U+0B64",
+      "count": 11
+     },
+     {
+      "char": "ଓ",
+      "code_point": "U+0B13",
+      "name": "ORIYA LETTER O",
+      "count": 6
+     },
+     {
+      "char": "ଠ",
+      "code_point": "U+0B20",
+      "name": "ORIYA LETTER TTHA",
+      "count": 5
+     },
+     {
+      "char": "˚",
+      "code_point": "U+02DA",
+      "name": "RING ABOVE",
+      "count": 3
+     },
+     {
+      "char": "ଵ",
+      "code_point": "U+0B35",
+      "name": "ORIYA LETTER VA",
+      "count": 3
+     },
+     {
+      "char": "ଋ",
+      "code_point": "U+0B0B",
+      "name": "ORIYA LETTER VOCALIC R",
+      "count": 3
+     },
+     {
+      "char": "ଜ",
+      "code_point": "U+0B1C",
+      "name": "ORIYA LETTER JA",
+      "count": 2
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 2
+     },
+     {
+      "char": "ଏ",
+      "code_point": "U+0B0F",
+      "name": "ORIYA LETTER E",
+      "count": 2
+     },
+     {
+      "char": "ଙ",
+      "code_point": "U+0B19",
+      "name": "ORIYA LETTER NGA",
+      "count": 2
+     },
+     {
+      "char": "ଫ",
+      "code_point": "U+0B2B",
+      "name": "ORIYA LETTER PHA",
+      "count": 2
+     },
+     {
+      "char": "ଔ",
+      "code_point": "U+0B14",
+      "name": "ORIYA LETTER AU",
+      "count": 1
+     },
+     {
+      "char": "॰",
+      "code_point": "U+0970",
+      "name": "DEVANAGARI ABBREVIATION SIGN",
+      "count": 1
+     },
+     {
+      "char": "˜",
+      "code_point": "U+02DC",
+      "name": "SMALL TILDE",
+      "count": 1
+     },
+     {
+      "char": "ଥ",
+      "code_point": "U+0B25",
+      "name": "ORIYA LETTER THA",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ା",
+      "code_point": "U+0B3E",
+      "name": "ORIYA VOWEL SIGN AA",
+      "count": 35
+     },
+     {
+      "char": "ଊ",
+      "code_point": "U+0B0A",
+      "name": "ORIYA LETTER UU",
+      "count": 23
+     },
+     {
+      "char": "ଐ",
+      "code_point": "U+0B10",
+      "name": "ORIYA LETTER AI",
+      "count": 10
+     },
+     {
+      "char": "ଈ",
+      "code_point": "U+0B08",
+      "name": "ORIYA LETTER II",
+      "count": 8
+     },
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 4
+     },
+     {
+      "char": "ଳ",
+      "code_point": "U+0B33",
+      "name": "ORIYA LETTER LLA",
+      "count": 3
+     },
+     {
+      "char": "ଁ",
+      "code_point": "U+0B01",
+      "name": "ORIYA SIGN CANDRABINDU",
+      "count": 1
+     },
+     {
+      "char": "୍",
+      "code_point": "U+0B4D",
+      "name": "ORIYA SIGN VIRAMA",
+      "count": 1
+     },
+     {
+      "char": "॰",
+      "code_point": "U+0970",
+      "name": "DEVANAGARI ABBREVIATION SIGN",
+      "count": 1
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 1
+     },
+     {
+      "char": "େ",
+      "code_point": "U+0B47",
+      "name": "ORIYA VOWEL SIGN E",
+      "count": 1
+     },
+     {
+      "char": "ଵ",
+      "code_point": "U+0B35",
+      "name": "ORIYA LETTER VA",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ଥ",
+      "code_point": "U+0B25",
+      "name": "ORIYA LETTER THA",
+      "count": 338
+     },
+     {
+      "char": "ଛ",
+      "code_point": "U+0B1B",
+      "name": "ORIYA LETTER CHA",
+      "count": 216
+     },
+     {
+      "char": "ଙ",
+      "code_point": "U+0B19",
+      "name": "ORIYA LETTER NGA",
+      "count": 163
+     },
+     {
+      "char": "ଆ",
+      "code_point": "U+0B06",
+      "name": "ORIYA LETTER AA",
+      "count": 69
+     },
+     {
+      "char": "ଗ",
+      "code_point": "U+0B17",
+      "name": "ORIYA LETTER GA",
+      "count": 68
+     },
+     {
+      "char": "ଇ",
+      "code_point": "U+0B07",
+      "name": "ORIYA LETTER I",
+      "count": 68
+     },
+     {
+      "char": "ଚ",
+      "code_point": "U+0B1A",
+      "name": "ORIYA LETTER CA",
+      "count": 65
+     },
+     {
+      "char": "ଫ",
+      "code_point": "U+0B2B",
+      "name": "ORIYA LETTER PHA",
+      "count": 61
+     },
+     {
+      "char": "ଡ",
+      "code_point": "U+0B21",
+      "name": "ORIYA LETTER DDA",
+      "count": 57
+     },
+     {
+      "char": "ଞ",
+      "code_point": "U+0B1E",
+      "name": "ORIYA LETTER NYA",
+      "count": 56
+     },
+     {
+      "char": "ଯ",
+      "code_point": "U+0B2F",
+      "name": "ORIYA LETTER YA",
+      "count": 55
+     },
+     {
+      "char": "ଝ",
+      "code_point": "U+0B1D",
+      "name": "ORIYA LETTER JHA",
+      "count": 55
+     },
+     {
+      "char": "ଷ",
+      "code_point": "U+0B37",
+      "name": "ORIYA LETTER SSA",
+      "count": 47
+     },
+     {
+      "char": "ଁ",
+      "code_point": "U+0B01",
+      "name": "ORIYA SIGN CANDRABINDU",
+      "count": 46
+     },
+     {
+      "char": "ଧ",
+      "code_point": "U+0B27",
+      "name": "ORIYA LETTER DHA",
+      "count": 44
+     }
+    ]
+   }
+  },
+  "pa": {
+   "file": "data/pa.txt",
+   "file_bytes": 9480517356,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1487,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 4740258678,
+     "bytes": 1048576,
+     "lines": 1567,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": true
+    }
+   ],
+   "lines": 3054,
+   "words": 161653,
+   "tokens": 271151,
+   "partial_tokens": 954,
+   "partial_token_share": 0.003518334802379486,
+   "split_words": 465,
+   "split_word_share": 0.0028765318305258797,
+   "words_with_cause": {
+    "bytes": 68,
+    "space": 63,
+    "chars": 342
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0004206541171521716,
+    "space": 0.00038972366736157076,
+    "chars": 0.0021156427656770986
+   },
+   "split_chars_by_cause": {
+    "bytes": 72,
+    "space": 63,
+    "chars": 342
+   },
+   "tokens_per_word": {
+    "whole": 1.6543725339355286,
+    "split": 4.146236559139785
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "੪ਰਮਾ",
+      6
+     ],
+     [
+      "ਸਪ੪ਟ",
+      2
+     ],
+     [
+      "ਪੁਜੀ੪ਨ",
+      2
+     ],
+     [
+      "ਜਗਦੀ੪",
+      2
+     ],
+     [
+      "ਔਨਲਾਈਨ",
+      2
+     ],
+     [
+      "ਕਰਫਿੳੂ",
+      2
+     ],
+     [
+      "ਮਃ",
+      2
+     ],
+     [
+      "ḩ",
+      2
+     ],
+     [
+      "​​ਉਟਾਹ",
+      1
+     ],
+     [
+      "​​ਅਰੀਜ਼ੋਨਾ",
+      1
+     ],
+     [
+      "ਟਾਈਮ੭",
+      1
+     ],
+     [
+      "ਪ੍ਰਕਾ੪ਵਤੀ",
+      1
+     ],
+     [
+      "ਅਸਪ੪ਟ",
+      1
+     ],
+     [
+      "ਰਿ੪ਵ",
+      1
+     ],
+     [
+      "ਹਰ੪ਪ੍ਰੀਤ",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ਿਢੱਲੋਂ",
+      11
+     ],
+     [
+      "ਿਢੱਲੋਂ,",
+      4
+     ],
+     [
+      "ਿਫ਼ਲਮ",
+      3
+     ],
+     [
+      "ਿਝੱਕੀ",
+      2
+     ],
+     [
+      "ਿਹਸਾਬ",
+      2
+     ],
+     [
+      "ਿਫ਼ਰੋਜ਼ਪੁਰ",
+      2
+     ],
+     [
+      "ਿਯਸ਼ਨ",
+      2
+     ],
+     [
+      "ੳਨ੍ਹਾਂ",
+      2
+     ],
+     [
+      "ਿਯਸ਼ਣ",
+      1
+     ],
+     [
+      "ਿਯਸਨ",
+      1
+     ],
+     [
+      "ਿਵਕਾਰ",
+      1
+     ],
+     [
+      "ਿਵੱਚ",
+      1
+     ],
+     [
+      "ਲ਼ਈ",
+      1
+     ],
+     [
+      "ਲ਼ੈੰਗਾ।ਅਗਲਿਆਂ",
+      1
+     ],
+     [
+      "ਿਯਕਟ",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "ਸਾਢੇ",
+      12
+     ],
+     [
+      "ਵਿਲੱਖਣ",
+      12
+     ],
+     [
+      "ਵਿਜੀਲੈਂਸ",
+      10
+     ],
+     [
+      "ਨਿੱਘੇ",
+      9
+     ],
+     [
+      "ਵਿਜੈ",
+      8
+     ],
+     [
+      "ਵਿਟਾਮਿਨ",
+      8
+     ],
+     [
+      "ਸ਼ਲਾਘਾ",
+      7
+     ],
+     [
+      "ਸਿੱਟੇ",
+      6
+     ],
+     [
+      "ਮਾਛੀਵਾੜਾ",
+      5
+     ],
+     [
+      "ਨਿਜੀ",
+      5
+     ],
+     [
+      "ਨਿਦਾਨ",
+      5
+     ],
+     [
+      "ਗੁੱਜਰਾਂ",
+      5
+     ],
+     [
+      "ਵਿਨੋਦ",
+      5
+     ],
+     [
+      "ਉੱਘੇ",
+      4
+     ],
+     [
+      "ਨਿੱਘਾ",
+      4
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "੪",
+      "code_point": "U+0A6A",
+      "name": "GURMUKHI DIGIT FOUR",
+      "count": 28
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 9
+     },
+     {
+      "char": "ਔ",
+      "code_point": "U+0A14",
+      "name": "GURMUKHI LETTER AU",
+      "count": 9
+     },
+     {
+      "char": "੭",
+      "code_point": "U+0A6D",
+      "name": "GURMUKHI DIGIT SEVEN",
+      "count": 4
+     },
+     {
+      "char": "ੳ",
+      "code_point": "U+0A73",
+      "name": "GURMUKHI URA",
+      "count": 4
+     },
+     {
+      "char": "੬",
+      "code_point": "U+0A6C",
+      "name": "GURMUKHI DIGIT SIX",
+      "count": 4
+     },
+     {
+      "char": "੯",
+      "code_point": "U+0A6F",
+      "name": "GURMUKHI DIGIT NINE",
+      "count": 3
+     },
+     {
+      "char": "੩",
+      "code_point": "U+0A69",
+      "name": "GURMUKHI DIGIT THREE",
+      "count": 2
+     },
+     {
+      "char": "ਃ",
+      "code_point": "U+0A03",
+      "name": "GURMUKHI SIGN VISARGA",
+      "count": 2
+     },
+     {
+      "char": "ḩ",
+      "code_point": "U+1E29",
+      "name": "LATIN SMALL LETTER H WITH CEDILLA",
+      "count": 2
+     },
+     {
+      "char": "Ÿ",
+      "code_point": "U+0178",
+      "name": "LATIN CAPITAL LETTER Y WITH DIAERESIS",
+      "count": 1
+     },
+     {
+      "char": "ઑ",
+      "code_point": "U+0A91",
+      "name": "GUJARATI VOWEL CANDRA O",
+      "count": 1
+     },
+     {
+      "char": "੮",
+      "code_point": "U+0A6E",
+      "name": "GURMUKHI DIGIT EIGHT",
+      "count": 1
+     },
+     {
+      "char": "ੑ",
+      "code_point": "U+0A51",
+      "name": "GURMUKHI SIGN UDAAT",
+      "count": 1
+     },
+     {
+      "char": "ṯ",
+      "code_point": "U+1E6F",
+      "name": "LATIN SMALL LETTER T WITH LINE BELOW",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ਿ",
+      "code_point": "U+0A3F",
+      "name": "GURMUKHI VOWEL SIGN I",
+      "count": 44
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 8
+     },
+     {
+      "char": "ੳ",
+      "code_point": "U+0A73",
+      "name": "GURMUKHI URA",
+      "count": 2
+     },
+     {
+      "char": "ੀ",
+      "code_point": "U+0A40",
+      "name": "GURMUKHI VOWEL SIGN II",
+      "count": 2
+     },
+     {
+      "char": "ੂ",
+      "code_point": "U+0A42",
+      "name": "GURMUKHI VOWEL SIGN UU",
+      "count": 2
+     },
+     {
+      "char": "਼",
+      "code_point": "U+0A3C",
+      "name": "GURMUKHI SIGN NUKTA",
+      "count": 1
+     },
+     {
+      "char": "ਲ਼",
+      "code_point": "U+0A33",
+      "name": "GURMUKHI LETTER LLA",
+      "count": 1
+     },
+     {
+      "char": "ੇ",
+      "code_point": "U+0A47",
+      "name": "GURMUKHI VOWEL SIGN EE",
+      "count": 1
+     },
+     {
+      "char": "¢",
+      "code_point": "U+00A2",
+      "name": "CENT SIGN",
+      "count": 1
+     },
+     {
+      "char": "ਾ",
+      "code_point": "U+0A3E",
+      "name": "GURMUKHI VOWEL SIGN AA",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ਜ",
+      "code_point": "U+0A1C",
+      "name": "GURMUKHI LETTER JA",
+      "count": 53
+     },
+     {
+      "char": "ਘ",
+      "code_point": "U+0A18",
+      "name": "GURMUKHI LETTER GHA",
+      "count": 52
+     },
+     {
+      "char": "ਢ",
+      "code_point": "U+0A22",
+      "name": "GURMUKHI LETTER DDHA",
+      "count": 35
+     },
+     {
+      "char": "ਛ",
+      "code_point": "U+0A1B",
+      "name": "GURMUKHI LETTER CHA",
+      "count": 24
+     },
+     {
+      "char": "ਟ",
+      "code_point": "U+0A1F",
+      "name": "GURMUKHI LETTER TTA",
+      "count": 20
+     },
+     {
+      "char": "ਠ",
+      "code_point": "U+0A20",
+      "name": "GURMUKHI LETTER TTHA",
+      "count": 17
+     },
+     {
+      "char": "ਲ",
+      "code_point": "U+0A32",
+      "name": "GURMUKHI LETTER LA",
+      "count": 17
+     },
+     {
+      "char": "ਨ",
+      "code_point": "U+0A28",
+      "name": "GURMUKHI LETTER NA",
+      "count": 17
+     },
+     {
+      "char": "ਝ",
+      "code_point": "U+0A1D",
+      "name": "GURMUKHI LETTER JHA",
+      "count": 16
+     },
+     {
+      "char": "ਬ",
+      "code_point": "U+0A2C",
+      "name": "GURMUKHI LETTER BA",
+      "count": 10
+     },
+     {
+      "char": "ਦ",
+      "code_point": "U+0A26",
+      "name": "GURMUKHI LETTER DA",
+      "count": 9
+     },
+     {
+      "char": "ਥ",
+      "code_point": "U+0A25",
+      "name": "GURMUKHI LETTER THA",
+      "count": 9
+     },
+     {
+      "char": "ਫ",
+      "code_point": "U+0A2B",
+      "name": "GURMUKHI LETTER PHA",
+      "count": 8
+     },
+     {
+      "char": "ਏ",
+      "code_point": "U+0A0F",
+      "name": "GURMUKHI LETTER EE",
+      "count": 6
+     },
+     {
+      "char": "ਡ",
+      "code_point": "U+0A21",
+      "name": "GURMUKHI LETTER DDA",
+      "count": 5
+     }
+    ]
+   }
+  },
+  "sa": {
+   "file": "data/sa.txt",
+   "file_bytes": 3106385011,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1691,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 1553192505,
+     "bytes": 1048576,
+     "lines": 1322,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": true
+    }
+   ],
+   "lines": 3013,
+   "words": 74177,
+   "tokens": 321941,
+   "partial_tokens": 9170,
+   "partial_token_share": 0.0284834798922784,
+   "split_words": 3484,
+   "split_word_share": 0.04696873694002184,
+   "words_with_cause": {
+    "bytes": 1921,
+    "space": 159,
+    "chars": 1469
+   },
+   "word_share_with_cause": {
+    "bytes": 0.025897515402348435,
+    "space": 0.0021435215767690793,
+    "chars": 0.019803982366501747
+   },
+   "split_chars_by_cause": {
+    "bytes": 1987,
+    "space": 159,
+    "chars": 1505
+   },
+   "tokens_per_word": {
+    "whole": 3.9840295361634106,
+    "split": 9.552238805970148
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "ॐ",
+      16
+     ],
+     [
+      "दे॒वता᳚",
+      12
+     ],
+     [
+      "मे᳚",
+      11
+     ],
+     [
+      "रुद्राणाꣴ",
+      11
+     ],
+     [
+      "रुद्राणीनाꣴ",
+      11
+     ],
+     [
+      "छन्दाꣳ॑सि॒",
+      11
+     ],
+     [
+      "भू॒तानां᳚",
+      10
+     ],
+     [
+      "इत्यथो᳚",
+      10
+     ],
+     [
+      "स्वाहा᳚।",
+      8
+     ],
+     [
+      "छन्दाꣳ॑सि",
+      7
+     ],
+     [
+      "तस्मै᳚",
+      6
+     ],
+     [
+      "मा᳚",
+      6
+     ],
+     [
+      "ते᳚",
+      6
+     ],
+     [
+      "दे॒वता᳚भ्यः",
+      6
+     ],
+     [
+      "लो॒को᳚ऽस्ति",
+      6
+     ]
+    ],
+    "space": [
+     [
+      "ॐ",
+      24
+     ],
+     [
+      "णयामि",
+      11
+     ],
+     [
+      "ऽ",
+      9
+     ],
+     [
+      "ऽपि",
+      8
+     ],
+     [
+      "ऽप्य्",
+      5
+     ],
+     [
+      "",
+      5
+     ],
+     [
+      "ऽयं",
+      4
+     ],
+     [
+      "ऽथ",
+      2
+     ],
+     [
+      "ऽत्र",
+      2
+     ],
+     [
+      "ऽहम्",
+      2
+     ],
+     [
+      "णां",
+      2
+     ],
+     [
+      "ण",
+      2
+     ],
+     [
+      "ऽयम्",
+      2
+     ],
+     [
+      "णमुल्",
+      2
+     ],
+     [
+      "¶ाास्त्रस्य",
+      2
+     ]
+    ],
+    "chars": [
+     [
+      "दुर्हार्दो",
+      16
+     ],
+     [
+      "विदुः",
+      13
+     ],
+     [
+      "किञ्च,",
+      11
+     ],
+     [
+      "तर्हि",
+      9
+     ],
+     [
+      "प्रभुः",
+      9
+     ],
+     [
+      "यदाहुः-",
+      9
+     ],
+     [
+      "कुष्ठो",
+      8
+     ],
+     [
+      "स्युः",
+      7
+     ],
+     [
+      "चक्षुः",
+      7
+     ],
+     [
+      "वाऽपि",
+      6
+     ],
+     [
+      "पितुः",
+      5
+     ],
+     [
+      "आयुः",
+      5
+     ],
+     [
+      "विष्णुः",
+      5
+     ],
+     [
+      "वायुः",
+      5
+     ],
+     [
+      "दुर्हार्दः",
+      5
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "᳚",
+      "code_point": "U+1CDA",
+      "name": "VEDIC TONE DOUBLE SVARITA",
+      "count": 1167
+     },
+     {
+      "char": "ꣳ",
+      "code_point": "U+A8F3",
+      "name": "DEVANAGARI SIGN CANDRABINDU VIRAMA",
+      "count": 510
+     },
+     {
+      "char": "ꣴ",
+      "code_point": "U+A8F4",
+      "name": "DEVANAGARI SIGN DOUBLE CANDRABINDU VIRAMA",
+      "count": 97
+     },
+     {
+      "char": "ᳶ",
+      "code_point": "U+1CF6",
+      "name": "VEDIC SIGN UPADHMANIYA",
+      "count": 55
+     },
+     {
+      "char": "ऋ",
+      "code_point": "U+090B",
+      "name": "DEVANAGARI LETTER VOCALIC R",
+      "count": 30
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 23
+     },
+     {
+      "char": "ॄ",
+      "code_point": "U+0944",
+      "name": "DEVANAGARI VOWEL SIGN VOCALIC RR",
+      "count": 23
+     },
+     {
+      "char": "॰",
+      "code_point": "U+0970",
+      "name": "DEVANAGARI ABBREVIATION SIGN",
+      "count": 17
+     },
+     {
+      "char": "ꣵ",
+      "code_point": "U+A8F5",
+      "name": "DEVANAGARI SIGN CANDRABINDU TWO",
+      "count": 11
+     },
+     {
+      "char": "",
+      "code_point": "U+E003",
+      "name": "U+E003",
+      "count": 10
+     },
+     {
+      "char": "ॢ",
+      "code_point": "U+0962",
+      "name": "DEVANAGARI VOWEL SIGN VOCALIC L",
+      "count": 7
+     },
+     {
+      "char": "",
+      "code_point": "U+F176",
+      "name": "U+F176",
+      "count": 7
+     },
+     {
+      "char": "",
+      "code_point": "U+E001",
+      "name": "U+E001",
+      "count": 5
+     },
+     {
+      "char": "ऌ",
+      "code_point": "U+090C",
+      "name": "DEVANAGARI LETTER VOCALIC L",
+      "count": 4
+     },
+     {
+      "char": "ॆ",
+      "code_point": "U+0946",
+      "name": "DEVANAGARI VOWEL SIGN SHORT E",
+      "count": 4
+     }
+    ],
+    "space": [
+     {
+      "char": "ऽ",
+      "code_point": "U+093D",
+      "name": "DEVANAGARI SIGN AVAGRAHA",
+      "count": 82
+     },
+     {
+      "char": "ण",
+      "code_point": "U+0923",
+      "name": "DEVANAGARI LETTER NNA",
+      "count": 27
+     },
+     {
+      "char": "ॐ",
+      "code_point": "U+0950",
+      "name": "DEVANAGARI OM",
+      "count": 24
+     },
+     {
+      "char": "¶",
+      "code_point": "U+00B6",
+      "name": "PILCROW SIGN",
+      "count": 14
+     },
+     {
+      "char": "",
+      "code_point": "U+0096",
+      "name": "U+0096",
+      "count": 5
+     },
+     {
+      "char": "ङ",
+      "code_point": "U+0919",
+      "name": "DEVANAGARI LETTER NGA",
+      "count": 4
+     },
+     {
+      "char": "ि",
+      "code_point": "U+093F",
+      "name": "DEVANAGARI VOWEL SIGN I",
+      "count": 2
+     },
+     {
+      "char": "ो",
+      "code_point": "U+094B",
+      "name": "DEVANAGARI VOWEL SIGN O",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ः",
+      "code_point": "U+0903",
+      "name": "DEVANAGARI SIGN VISARGA",
+      "count": 411
+     },
+     {
+      "char": "ऽ",
+      "code_point": "U+093D",
+      "name": "DEVANAGARI SIGN AVAGRAHA",
+      "count": 303
+     },
+     {
+      "char": "ञ",
+      "code_point": "U+091E",
+      "name": "DEVANAGARI LETTER NYA",
+      "count": 195
+     },
+     {
+      "char": "ह",
+      "code_point": "U+0939",
+      "name": "DEVANAGARI LETTER HA",
+      "count": 87
+     },
+     {
+      "char": "व",
+      "code_point": "U+0935",
+      "name": "DEVANAGARI LETTER VA",
+      "count": 84
+     },
+     {
+      "char": "थ",
+      "code_point": "U+0925",
+      "name": "DEVANAGARI LETTER THA",
+      "count": 65
+     },
+     {
+      "char": "ग",
+      "code_point": "U+0917",
+      "name": "DEVANAGARI LETTER GA",
+      "count": 49
+     },
+     {
+      "char": "प",
+      "code_point": "U+092A",
+      "name": "DEVANAGARI LETTER PA",
+      "count": 35
+     },
+     {
+      "char": "भ",
+      "code_point": "U+092D",
+      "name": "DEVANAGARI LETTER BHA",
+      "count": 34
+     },
+     {
+      "char": "ब",
+      "code_point": "U+092C",
+      "name": "DEVANAGARI LETTER BA",
+      "count": 32
+     },
+     {
+      "char": "न",
+      "code_point": "U+0928",
+      "name": "DEVANAGARI LETTER NA",
+      "count": 31
+     },
+     {
+      "char": "ङ",
+      "code_point": "U+0919",
+      "name": "DEVANAGARI LETTER NGA",
+      "count": 27
+     },
+     {
+      "char": "ज",
+      "code_point": "U+091C",
+      "name": "DEVANAGARI LETTER JA",
+      "count": 24
+     },
+     {
+      "char": "ष",
+      "code_point": "U+0937",
+      "name": "DEVANAGARI LETTER SSA",
+      "count": 21
+     },
+     {
+      "char": "क",
+      "code_point": "U+0915",
+      "name": "DEVANAGARI LETTER KA",
+      "count": 20
+     }
+    ]
+   }
+  },
+  "ta": {
+   "file": "data/ta.txt",
+   "file_bytes": 11790368869,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1364,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    },
+    {
+     "start": 5895184434,
+     "bytes": 1048576,
+     "lines": 1298,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": true
+    }
+   ],
+   "lines": 2662,
+   "words": 84754,
+   "tokens": 200986,
+   "partial_tokens": 716,
+   "partial_token_share": 0.00356243718467953,
+   "split_words": 305,
+   "split_word_share": 0.0035986502111994712,
+   "words_with_cause": {
+    "bytes": 82,
+    "space": 46,
+    "chars": 198
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0009675059584208415,
+    "space": 0.0005427472449677891,
+    "chars": 0.002336172923991788
+   },
+   "split_chars_by_cause": {
+    "bytes": 102,
+    "space": 46,
+    "chars": 200
+   },
+   "tokens_per_word": {
+    "whole": 2.3264573884829898,
+    "split": 6.560655737704918
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "நம꞉",
+      7
+     ],
+     [
+      "ஶம்போ⁴",
+      2
+     ],
+     [
+      "ப³ந்த⁴॑னான்ம்ரு॒த்யோர்ம்ரு॑க்ஷீய॒",
+      2
+     ],
+     [
+      "ர​ஷாட்",
+      1
+     ],
+     [
+      "(த⁴ந்யவாத³꞉",
+      1
+     ],
+     [
+      "ஶிவாநந்த³மூர்தி꞉)",
+      1
+     ],
+     [
+      "ருஷி꞉",
+      1
+     ],
+     [
+      "பங்க்த்யைஶ்ச²ந்த⁴꞉",
+      1
+     ],
+     [
+      "ஶ்ரீஸாம்ப³ஸதா³ஶிவ",
+      1
+     ],
+     [
+      "தே³வதா꞉",
+      1
+     ],
+     [
+      "ஶக்தி꞉",
+      1
+     ],
+     [
+      "ஶ்ரீஸாம்ப³ஸதா³ஶிவ...",
+      1
+     ],
+     [
+      "ப⁴க்தசிந்திதஸித்³தி⁴காலவிசக்ஷணம்",
+      1
+     ],
+     [
+      "பு⁴க்திமுக்திப²லப்ரத³ம்",
+      1
+     ],
+     [
+      "பு⁴விபத்³மஜாச்யுதபூஜிதம்",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "ஶ்ரீ",
+      3
+     ],
+     [
+      "ஶிவ",
+      2
+     ],
+     [
+      "ளும்",
+      1
+     ],
+     [
+      "றொமெலு",
+      1
+     ],
+     [
+      "‛ஒத்த",
+      1
+     ],
+     [
+      "‛அண்ணனுக்கு,",
+      1
+     ],
+     [
+      "ஶிவஹ்ருத³யஸ்தோத்ர",
+      1
+     ],
+     [
+      "ஶிவாயேதி",
+      1
+     ],
+     [
+      "ஶிரோபரிஸ்தி²த",
+      1
+     ],
+     [
+      "ஶ்ருங்கி³மகரவஜ்ரேஷு",
+      1
+     ],
+     [
+      "ஶ்ரீதே³வ்யுவாச...",
+      1
+     ],
+     [
+      "ஶங்கரம்",
+      1
+     ],
+     [
+      "ஶ்ரீபார்வத்யுவாச",
+      1
+     ],
+     [
+      "றட்,",
+      1
+     ],
+     [
+      "றோர்",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "ம்",
+      12
+     ],
+     [
+      "ம்ருத்யுஞ்ஜயா",
+      7
+     ],
+     [
+      "விந்தணுக்களை",
+      3
+     ],
+     [
+      "கிளவுஸ்",
+      3
+     ],
+     [
+      "கல்லுாரி",
+      3
+     ],
+     [
+      "சிபிஐ",
+      2
+     ],
+     [
+      "விந்து",
+      2
+     ],
+     [
+      "நிஃப்டி",
+      2
+     ],
+     [
+      "த³க்ஷிணாமுக²மாஶ்ரயே",
+      2
+     ],
+     [
+      "ஹரிஹரன்",
+      2
+     ],
+     [
+      "கல்லுாரிகளுக்கு",
+      2
+     ],
+     [
+      "ரால்ஃப்",
+      2
+     ],
+     [
+      "வாஞ்சை",
+      2
+     ],
+     [
+      "குன்னுார்,",
+      2
+     ],
+     [
+      "எம்எல்ஏ",
+      2
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "⁴",
+      "code_point": "U+2074",
+      "name": "SUPERSCRIPT FOUR",
+      "count": 44
+     },
+     {
+      "char": "ஶ",
+      "code_point": "U+0BB6",
+      "name": "TAMIL LETTER SHA",
+      "count": 22
+     },
+     {
+      "char": "꞉",
+      "code_point": "U+A789",
+      "name": "MODIFIER LETTER COLON",
+      "count": 17
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 12
+     },
+     {
+      "char": "⁄",
+      "code_point": "U+2044",
+      "name": "FRACTION SLASH",
+      "count": 2
+     },
+     {
+      "char": "᳚",
+      "code_point": "U+1CDA",
+      "name": "VEDIC TONE DOUBLE SVARITA",
+      "count": 1
+     },
+     {
+      "char": "௧",
+      "code_point": "U+0BE7",
+      "name": "TAMIL DIGIT ONE",
+      "count": 1
+     },
+     {
+      "char": "😅",
+      "code_point": "U+1F605",
+      "name": "SMILING FACE WITH OPEN MOUTH AND COLD SWEAT",
+      "count": 1
+     },
+     {
+      "char": "",
+      "code_point": "U+F02A",
+      "name": "U+F02A",
+      "count": 1
+     },
+     {
+      "char": "‛",
+      "code_point": "U+201B",
+      "name": "SINGLE HIGH-REVERSED-9 QUOTATION MARK",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "ஶ",
+      "code_point": "U+0BB6",
+      "name": "TAMIL LETTER SHA",
+      "count": 20
+     },
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 8
+     },
+     {
+      "char": "ற",
+      "code_point": "U+0BB1",
+      "name": "TAMIL LETTER RRA",
+      "count": 6
+     },
+     {
+      "char": "ள",
+      "code_point": "U+0BB3",
+      "name": "TAMIL LETTER LLA",
+      "count": 3
+     },
+     {
+      "char": "‛",
+      "code_point": "U+201B",
+      "name": "SINGLE HIGH-REVERSED-9 QUOTATION MARK",
+      "count": 3
+     },
+     {
+      "char": "😅",
+      "code_point": "U+1F605",
+      "name": "SMILING FACE WITH OPEN MOUTH AND COLD SWEAT",
+      "count": 1
+     },
+     {
+      "char": "ஃ",
+      "code_point": "U+0B83",
+      "name": "TAMIL SIGN VISARGA",
+      "count": 1
+     },
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 1
+     },
+     {
+      "char": "ஔ",
+      "code_point": "U+0B94",
+      "name": "TAMIL LETTER AU",
+      "count": 1
+     },
+     {
+      "char": "ண",
+      "code_point": "U+0BA3",
+      "name": "TAMIL LETTER NNA",
+      "count": 1
+     },
+     {
+      "char": "ெ",
+      "code_point": "U+0BC6",
+      "name": "TAMIL VOWEL SIGN E",
+      "count": 1
+     }
+    ],
+    "chars": [
+     {
+      "char": "ா",
+      "code_point": "U+0BBE",
+      "name": "TAMIL VOWEL SIGN AA",
+      "count": 39
+     },
+     {
+      "char": "ம",
+      "code_point": "U+0BAE",
+      "name": "TAMIL LETTER MA",
+      "count": 25
+     },
+     {
+      "char": "ஹ",
+      "code_point": "U+0BB9",
+      "name": "TAMIL LETTER HA",
+      "count": 19
+     },
+     {
+      "char": "ந",
+      "code_point": "U+0BA8",
+      "name": "TAMIL LETTER NA",
+      "count": 13
+     },
+     {
+      "char": "ஞ",
+      "code_point": "U+0B9E",
+      "name": "TAMIL LETTER NYA",
+      "count": 13
+     },
+     {
+      "char": "ஸ",
+      "code_point": "U+0BB8",
+      "name": "TAMIL LETTER SA",
+      "count": 13
+     },
+     {
+      "char": "ஏ",
+      "code_point": "U+0B8F",
+      "name": "TAMIL LETTER EE",
+      "count": 12
+     },
+     {
+      "char": "ஃ",
+      "code_point": "U+0B83",
+      "name": "TAMIL SIGN VISARGA",
+      "count": 11
+     },
+     {
+      "char": "இ",
+      "code_point": "U+0B87",
+      "name": "TAMIL LETTER I",
+      "count": 8
+     },
+     {
+      "char": "உ",
+      "code_point": "U+0B89",
+      "name": "TAMIL LETTER U",
+      "count": 8
+     },
+     {
+      "char": "ஐ",
+      "code_point": "U+0B90",
+      "name": "TAMIL LETTER AI",
+      "count": 7
+     },
+     {
+      "char": "ஆ",
+      "code_point": "U+0B86",
+      "name": "TAMIL LETTER AA",
+      "count": 7
+     },
+     {
+      "char": "ஶ",
+      "code_point": "U+0BB6",
+      "name": "TAMIL LETTER SHA",
+      "count": 6
+     },
+     {
+      "char": "அ",
+      "code_point": "U+0B85",
+      "name": "TAMIL LETTER A",
+      "count": 4
+     },
+     {
+      "char": "ங",
+      "code_point": "U+0B99",
+      "name": "TAMIL LETTER NGA",
+      "count": 4
+     }
+    ]
+   }
+  },
+  "te": {
+   "file": "data/te.txt",
+   "file_bytes": 15760603733,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 1435,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": false,
+     "end_mid_char": false
+    },
+    {
+     "start": 7880301866,
+     "bytes": 1048576,
+     "lines": 1375,
+     "start_mid_line": true,
+     "start_mid_char": true,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 2810,
+   "words": 96974,
+   "tokens": 233043,
+   "partial_tokens": 2621,
+   "partial_token_share": 0.011246851439433924,
+   "split_words": 1272,
+   "split_word_share": 0.013116917936766555,
+   "words_with_cause": {
+    "bytes": 88,
+    "space": 51,
+    "chars": 1144
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0009074597314744159,
+    "space": 0.0005259141625590365,
+    "chars": 0.011796976509167405
+   },
+   "split_chars_by_cause": {
+    "bytes": 101,
+    "space": 51,
+    "chars": 1155
+   },
+   "tokens_per_word": {
+    "whole": 2.3475998411736434,
+    "split": 4.830188679245283
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "పిట్ట🐥రెట్ట",
+      2
+     ],
+     [
+      "ర్యాన్​",
+      2
+     ],
+     [
+      "వ్యాక్సిన్​",
+      2
+     ],
+     [
+      "ప్లేస్​లో",
+      2
+     ],
+     [
+      "‘ఊర్వశి",
+      1
+     ],
+     [
+      "ఏకఛత్రాధిపత్యానికి",
+      1
+     ],
+     [
+      "కాబుల్​లోని(kabul",
+      1
+     ],
+     [
+      "latest)​",
+      1
+     ],
+     [
+      "ఇఛ్చిన",
+      1
+     ],
+     [
+      "​చంద్రుడిని",
+      1
+     ],
+     [
+      "ప్లేయర్​",
+      1
+     ],
+     [
+      "ఆఫ్​",
+      1
+     ],
+     [
+      "మంత్​",
+      1
+     ],
+     [
+      "వికెట్​",
+      1
+     ],
+     [
+      "కీపర్​",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "🚫ఆర్టికల్",
+      3
+     ],
+     [
+      "ఢీ",
+      2
+     ],
+     [
+      "​",
+      2
+     ],
+     [
+      "ఢోకా",
+      2
+     ],
+     [
+      "ఠాగూర్‌",
+      2
+     ],
+     [
+      "ఝళిపించింది.",
+      1
+     ],
+     [
+      "ఋతువులో,",
+      1
+     ],
+     [
+      "ఢీకొట్టబోయే",
+      1
+     ],
+     [
+      "‌మాత్రం",
+      1
+     ],
+     [
+      "ఢీకొనడంతో",
+      1
+     ],
+     [
+      "‌మార్పులు",
+      1
+     ],
+     [
+      "ఋషికేశ్",
+      1
+     ],
+     [
+      "ఝలక్",
+      1
+     ],
+     [
+      "ం",
+      1
+     ],
+     [
+      "ఢీకొట్టింది.",
+      1
+     ]
+    ],
+    "chars": [
+     [
+      "సాంఘిక",
+      28
+     ],
+     [
+      "బోర్డు",
+      12
+     ],
+     [
+      "న్యూఢిల్లీ:",
+      12
+     ],
+     [
+      "కెసిఆర్",
+      12
+     ],
+     [
+      "సంరక్షణ",
+      11
+     ],
+     [
+      "వేడి",
+      11
+     ],
+     [
+      "ఇంటర్వ్యూలో",
+      11
+     ],
+     [
+      "కెటిఆర్",
+      10
+     ],
+     [
+      "పేరిట",
+      8
+     ],
+     [
+      "హయాంలో",
+      8
+     ],
+     [
+      "వేచి",
+      8
+     ],
+     [
+      "జిఎస్‌టి",
+      7
+     ],
+     [
+      "సింధు",
+      7
+     ],
+     [
+      "తుది",
+      6
+     ],
+     [
+      "నిఘా",
+      6
+     ]
+    ]
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 74
+     },
+     {
+      "char": "ఢ",
+      "code_point": "U+0C22",
+      "name": "TELUGU LETTER DDHA",
+      "count": 6
+     },
+     {
+      "char": "ఊ",
+      "code_point": "U+0C0A",
+      "name": "TELUGU LETTER UU",
+      "count": 4
+     },
+     {
+      "char": "ఛ",
+      "code_point": "U+0C1B",
+      "name": "TELUGU LETTER CHA",
+      "count": 4
+     },
+     {
+      "char": "ప",
+      "code_point": "U+0C2A",
+      "name": "TELUGU LETTER PA",
+      "count": 2
+     },
+     {
+      "char": "🐥",
+      "code_point": "U+1F425",
+      "name": "FRONT-FACING BABY CHICK",
+      "count": 2
+     },
+     {
+      "char": "ద",
+      "code_point": "U+0C26",
+      "name": "TELUGU LETTER DA",
+      "count": 2
+     },
+     {
+      "char": "ఔ",
+      "code_point": "U+0C14",
+      "name": "TELUGU LETTER AU",
+      "count": 1
+     },
+     {
+      "char": "ట",
+      "code_point": "U+0C1F",
+      "name": "TELUGU LETTER TTA",
+      "count": 1
+     },
+     {
+      "char": "№",
+      "code_point": "U+2116",
+      "name": "NUMERO SIGN",
+      "count": 1
+     },
+     {
+      "char": "ఙ",
+      "code_point": "U+0C19",
+      "name": "TELUGU LETTER NGA",
+      "count": 1
+     },
+     {
+      "char": "ఋ",
+      "code_point": "U+0C0B",
+      "name": "TELUGU LETTER VOCALIC R",
+      "count": 1
+     },
+     {
+      "char": "☔",
+      "code_point": "U+2614",
+      "name": "UMBRELLA WITH RAIN DROPS",
+      "count": 1
+     },
+     {
+      "char": "🚫",
+      "code_point": "U+1F6AB",
+      "name": "NO ENTRY SIGN",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "​",
+      "code_point": "U+200B",
+      "name": "ZERO WIDTH SPACE",
+      "count": 11
+     },
+     {
+      "char": "🚫",
+      "code_point": "U+1F6AB",
+      "name": "NO ENTRY SIGN",
+      "count": 11
+     },
+     {
+      "char": "ఢ",
+      "code_point": "U+0C22",
+      "name": "TELUGU LETTER DDHA",
+      "count": 8
+     },
+     {
+      "char": "ఋ",
+      "code_point": "U+0C0B",
+      "name": "TELUGU LETTER VOCALIC R",
+      "count": 5
+     },
+     {
+      "char": "ఝ",
+      "code_point": "U+0C1D",
+      "name": "TELUGU LETTER JHA",
+      "count": 4
+     },
+     {
+      "char": "‌",
+      "code_point": "U+200C",
+      "name": "ZERO WIDTH NON-JOINER",
+      "count": 4
+     },
+     {
+      "char": "ం",
+      "code_point": "U+0C02",
+      "name": "TELUGU SIGN ANUSVARA",
+      "count": 4
+     },
+     {
+      "char": "ఠ",
+      "code_point": "U+0C20",
+      "name": "TELUGU LETTER TTHA",
+      "count": 4
+     }
+    ],
+    "chars": [
+     {
+      "char": "ఘ",
+      "code_point": "U+0C18",
+      "name": "TELUGU LETTER GHA",
+      "count": 100
+     },
+     {
+      "char": "ఆ",
+      "code_point": "U+0C06",
+      "name": "TELUGU LETTER AA",
+      "count": 67
+     },
+     {
+      "char": "జ",
+      "code_point": "U+0C1C",
+      "name": "TELUGU LETTER JA",
+      "count": 65
+     },
+     {
+      "char": "స",
+      "code_point": "U+0C38",
+      "name": "TELUGU LETTER SA",
+      "count": 63
+     },
+     {
+      "char": "చ",
+      "code_point": "U+0C1A",
+      "name": "TELUGU LETTER CA",
+      "count": 63
+     },
+     {
+      "char": "ఎ",
+      "code_point": "U+0C0E",
+      "name": "TELUGU LETTER E",
+      "count": 55
+     },
+     {
+      "char": "ల",
+      "code_point": "U+0C32",
+      "name": "TELUGU LETTER LA",
+      "count": 51
+     },
+     {
+      "char": "డ",
+      "code_point": "U+0C21",
+      "name": "TELUGU LETTER DDA",
+      "count": 48
+     },
+     {
+      "char": "ద",
+      "code_point": "U+0C26",
+      "name": "TELUGU LETTER DA",
+      "count": 45
+     },
+     {
+      "char": "ఢ",
+      "code_point": "U+0C22",
+      "name": "TELUGU LETTER DDHA",
+      "count": 44
+     },
+     {
+      "char": "బ",
+      "code_point": "U+0C2C",
+      "name": "TELUGU LETTER BA",
+      "count": 35
+     },
+     {
+      "char": "ఏ",
+      "code_point": "U+0C0F",
+      "name": "TELUGU LETTER EE",
+      "count": 34
+     },
+     {
+      "char": "ధ",
+      "code_point": "U+0C27",
+      "name": "TELUGU LETTER DHA",
+      "count": 34
+     },
+     {
+      "char": "ష",
+      "code_point": "U+0C37",
+      "name": "TELUGU LETTER SSA",
+      "count": 28
+     },
+     {
+      "char": "ర",
+      "code_point": "U+0C30",
+      "name": "TELUGU LETTER RA",
+      "count": 27
+     }
+    ]
+   }
+  },
+  "en": {
+   "file": "data/en.txt",
+   "file_bytes": 39742856192,
+   "ranges": [
+    {
+     "start": 0,
+     "bytes": 1048576,
+     "lines": 4549,
+     "start_mid_line": false,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    },
+    {
+     "start": 19871428096,
+     "bytes": 1048576,
+     "lines": 4333,
+     "start_mid_line": true,
+     "start_mid_char": false,
+     "end_mid_line": true,
+     "end_mid_char": false
+    }
+   ],
+   "lines": 8882,
+   "words": 343234,
+   "tokens": 454601,
+   "partial_tokens": 156,
+   "partial_token_share": 0.0003431580660843245,
+   "split_words": 63,
+   "split_word_share": 0.0001835482498820047,
+   "words_with_cause": {
+    "bytes": 36,
+    "space": 32,
+    "chars": 0
+   },
+   "word_share_with_cause": {
+    "bytes": 0.0001048847142182884,
+    "space": 9.323085708292303e-05,
+    "chars": 0.0
+   },
+   "split_chars_by_cause": {
+    "bytes": 43,
+    "space": 32,
+    "chars": 0
+   },
+   "tokens_per_word": {
+    "whole": 1.2989821400992507,
+    "split": 4.492063492063492
+   },
+   "top_words_by_cause": {
+    "bytes": [
+     [
+      "\"Xiānggǎng",
+      1
+     ],
+     [
+      "Fǎ'àn",
+      1
+     ],
+     [
+      "tests",
+      1
+     ],
+     [
+      "months",
+      1
+     ],
+     [
+      "Koreas",
+      1
+     ],
+     [
+      "ʔ",
+      1
+     ],
+     [
+      "ʾimāla",
+      1
+     ],
+     [
+      "...😈",
+      1
+     ],
+     [
+      "did,",
+      1
+     ],
+     [
+      "comfort.",
+      1
+     ],
+     [
+      "ÇλPUŦ",
+      1
+     ],
+     [
+      "Bahrām-doḵt",
+      1
+     ],
+     [
+      "section.￼",
+      1
+     ],
+     [
+      "徳士,",
+      1
+     ],
+     [
+      "(開元通寳)",
+      1
+     ]
+    ],
+    "space": [
+     [
+      "",
+      5
+     ],
+     [
+      "‒",
+      2
+     ],
+     [
+      "➡️",
+      1
+     ],
+     [
+      "­—",
+      1
+     ],
+     [
+      "🖤.....",
+      1
+     ],
+     [
+      "To",
+      1
+     ],
+     [
+      "I",
+      1
+     ],
+     [
+      "⁣",
+      1
+     ],
+     [
+      "▲",
+      1
+     ],
+     [
+      "Электроника",
+      1
+     ],
+     [
+      "ß",
+      1
+     ],
+     [
+      "🙌We",
+      1
+     ],
+     [
+      "👏",
+      1
+     ],
+     [
+      "Южный",
+      1
+     ],
+     [
+      "¥60",
+      1
+     ]
+    ],
+    "chars": []
+   },
+   "top_chars_by_cause": {
+    "bytes": [
+     {
+      "char": "",
+      "code_point": "U+0092",
+      "name": "U+0092",
+      "count": 5
+     },
+     {
+      "char": "",
+      "code_point": "U+0094",
+      "name": "U+0094",
+      "count": 5
+     },
+     {
+      "char": "̲",
+      "code_point": "U+0332",
+      "name": "COMBINING LOW LINE",
+      "count": 4
+     },
+     {
+      "char": "ǎ",
+      "code_point": "U+01CE",
+      "name": "LATIN SMALL LETTER A WITH CARON",
+      "count": 2
+     },
+     {
+      "char": "ʿ",
+      "code_point": "U+02BF",
+      "name": "MODIFIER LETTER LEFT HALF RING",
+      "count": 2
+     },
+     {
+      "char": "ʔ",
+      "code_point": "U+0294",
+      "name": "LATIN LETTER GLOTTAL STOP",
+      "count": 1
+     },
+     {
+      "char": "ʾ",
+      "code_point": "U+02BE",
+      "name": "MODIFIER LETTER RIGHT HALF RING",
+      "count": 1
+     },
+     {
+      "char": "😈",
+      "code_point": "U+1F608",
+      "name": "SMILING FACE WITH HORNS",
+      "count": 1
+     },
+     {
+      "char": "Ŧ",
+      "code_point": "U+0166",
+      "name": "LATIN CAPITAL LETTER T WITH STROKE",
+      "count": 1
+     },
+     {
+      "char": "ḵ",
+      "code_point": "U+1E35",
+      "name": "LATIN SMALL LETTER K WITH LINE BELOW",
+      "count": 1
+     },
+     {
+      "char": "￼",
+      "code_point": "U+FFFC",
+      "name": "OBJECT REPLACEMENT CHARACTER",
+      "count": 1
+     },
+     {
+      "char": "士",
+      "code_point": "U+58EB",
+      "name": "CJK UNIFIED IDEOGRAPH-58EB",
+      "count": 1
+     },
+     {
+      "char": "寳",
+      "code_point": "U+5BF3",
+      "name": "CJK UNIFIED IDEOGRAPH-5BF3",
+      "count": 1
+     },
+     {
+      "char": "ḍ",
+      "code_point": "U+1E0D",
+      "name": "LATIN SMALL LETTER D WITH DOT BELOW",
+      "count": 1
+     },
+     {
+      "char": "ḫ",
+      "code_point": "U+1E2B",
+      "name": "LATIN SMALL LETTER H WITH BREVE BELOW",
+      "count": 1
+     }
+    ],
+    "space": [
+     {
+      "char": "",
+      "code_point": "U+0097",
+      "name": "U+0097",
+      "count": 5
+     },
+     {
+      "char": "",
+      "code_point": "U+0093",
+      "name": "U+0093",
+      "count": 5
+     },
+     {
+      "char": "‒",
+      "code_point": "U+2012",
+      "name": "FIGURE DASH",
+      "count": 2
+     },
+     {
+      "char": "➡",
+      "code_point": "U+27A1",
+      "name": "BLACK RIGHTWARDS ARROW",
+      "count": 1
+     },
+     {
+      "char": "­",
+      "code_point": "U+00AD",
+      "name": "SOFT HYPHEN",
+      "count": 1
+     },
+     {
+      "char": "🖤",
+      "code_point": "U+1F5A4",
+      "name": "BLACK HEART",
+      "count": 1
+     },
+     {
+      "char": "⁣",
+      "code_point": "U+2063",
+      "name": "INVISIBLE SEPARATOR",
+      "count": 1
+     },
+     {
+      "char": "徳",
+      "code_point": "U+5FB3",
+      "name": "CJK UNIFIED IDEOGRAPH-5FB3",
+      "count": 1
+     },
+     {
+      "char": "▲",
+      "code_point": "U+25B2",
+      "name": "BLACK UP-POINTING TRIANGLE",
+      "count": 1
+     },
+     {
+      "char": "Э",
+      "code_point": "U+042D",
+      "name": "CYRILLIC CAPITAL LETTER E",
+      "count": 1
+     },
+     {
+      "char": "ß",
+      "code_point": "U+00DF",
+      "name": "LATIN SMALL LETTER SHARP S",
+      "count": 1
+     },
+     {
+      "char": "🙌",
+      "code_point": "U+1F64C",
+      "name": "PERSON RAISING BOTH HANDS IN CELEBRATION",
+      "count": 1
+     },
+     {
+      "char": "👏",
+      "code_point": "U+1F44F",
+      "name": "CLAPPING HANDS SIGN",
+      "count": 1
+     },
+     {
+      "char": "Ю",
+      "code_point": "U+042E",
+      "name": "CYRILLIC CAPITAL LETTER YU",
+      "count": 1
+     },
+     {
+      "char": "¥",
+      "code_point": "U+00A5",
+      "name": "YEN SIGN",
+      "count": 1
+     }
+    ],
+    "chars": []
+   }
+  }
+ }
+}

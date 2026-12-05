@@ -1,0 +1,82 @@
+{
+ "what": "Team 9 v3.2 overlap check of the staged xLAM-60k SFT file (TSAI closure list item 3, 4 Dec 2026)",
+ "lab_commit": "dc96abc5",
+ "source": {
+  "repo": "Salesforce/xlam-function-calling-60k",
+  "revision": "26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+  "file": "xlam_function_calling_60k.json",
+  "bytes": 96116570,
+  "sha256": "4ef5c6f0dc552f2231f93f5853a9ef431e9e806d7aa514d0f6b615606ce576c6",
+  "sha256_matches_pin": true
+ },
+ "staged_file_rebuild": {
+  "command": "G10_LOCAL_ROOT=<root> python -s teams/10-post-training/sft/convert.py --set sft-salesforce-xlam-60k --hf-file 60000 --revisions-json <rev.json> --tokenizer teams/03-tokenizer/release/tokenizer.json --out <out>/xlam_p1536.jsonl",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "drop_list": {
+   "file": "teams/01-data-a/post_training/evidence/xlam_v3_check.json",
+   "sha256": "f67b5b6cae52b96c8ec61f9d010d5ff9045c14c8a8332ca2544d83ca38cbf705",
+   "ids": 184
+  },
+  "rows_in": 60000,
+  "rows": 59816,
+  "skipped": {
+   "row on Team 1's v3 drop list (#1204)": 184
+  },
+  "bytes": 320275493,
+  "sha256": "d369286b9f5d8fd0c6f8a888cc0235fe1a5ad5e486e9c2ce0a34d0abd9c77b5e",
+  "tsai_staged": {
+   "rows": 59816,
+   "bytes": 320275493,
+   "sha256": "d369286b9f5d8fd0c6f8a888cc0235fe1a5ad5e486e9c2ce0a34d0abd9c77b5e"
+  }
+ },
+ "check": {
+  "command": "python -s teams/09-evaluation/decontam/check_jsonl.py <out>/xlam_p1536.jsonl --work <work> --fingerprints teams/09-evaluation/fingerprints/v32 --expect-set-sha256 6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c",
+  "fingerprints": {
+   "version": "v32",
+   "set_sha256": "6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c",
+   "scope": "full set"
+  },
+  "docs": 59816,
+  "flagged": 0,
+  "flagged_doc_ids": [],
+  "canaries_checked": 4,
+  "canary_hits": 0,
+  "exit_code": 0
+ },
+ "positive_control": {
+  "what": "the same v3.2 set on Team 1's projection of all 60,000 source rows (xlam_profile.py, text = tools + \\n\\n + query + \\n\\n + answers), before the 184 rows are dropped",
+  "command": "python -s teams/09-evaluation/decontam/decontam_check.py <work>/xlam_rows_text.parquet --fingerprints teams/09-evaluation/fingerprints/v32 --expect-set-sha256 6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c --max-items 100000",
+  "docs": 60000,
+  "flagged": 184,
+  "flagged_per_benchmark": {
+   "bfcl_v3": 164,
+   "hle": 4,
+   "math": 1,
+   "milu": 1,
+   "swe_bench_live": 13,
+   "truthfulqa": 1
+  },
+  "flagged_equal_to_drop_list": true,
+  "flagged_not_on_drop_list": [],
+  "drop_list_not_flagged": []
+ },
+ "tool_sha256": {
+  "teams/10-post-training/sft/convert.py": "fa1b06bdbdf8731ab31fc643f4219919654f129f5be92afa89c1b84ad8222531",
+  "teams/09-evaluation/decontam/check_jsonl.py": "e779d32d77e86cbe25069f7ab7e3c787558be2cea200fb94e6bb5d226c9ce93f",
+  "teams/09-evaluation/decontam/decontam_check.py": "482ab3f9037c31cf864b1a49cb791711c510061b4c9e6f4e15aff2f300d2b528",
+  "teams/09-evaluation/decontam/canary_scan.py": "ae9b215c531efc551d4f86af49daf35fc4f15a552ca7ef609d5e84db9d5d089c",
+  "teams/01-data-a/post_training/tools/xlam_profile.py": "fd96d5907394002a1d7c635f9dd2af08d32d40a17ac7980c129e0406081d9a37"
+ },
+ "environment": {
+  "hardware": "laptop CPU (Windows 11)",
+  "python": "3.12.10",
+  "pyarrow": "26.0.1",
+  "tokenizers": "0.23.3",
+  "seconds": {
+   "convert": 30,
+   "check_jsonl": 80.3,
+   "positive_control": 112
+  }
+ }
+}

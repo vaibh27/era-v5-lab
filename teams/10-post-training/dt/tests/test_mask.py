@@ -192,9 +192,9 @@ def test_bake_equals_hard_mask_and_masks_round_trip(tmp_path):
 
 def tiny_g5(attn_gate=False):
     harness = HERE.parents[2] / "05-architecture" / "harness"
-    spec_ = importlib.util.spec_from_file_location("g5_model_for_dt_test", harness / "week2" / "model.py")
-    g5 = importlib.util.module_from_spec(spec_)
-    spec_.loader.exec_module(g5)
+    if str(harness) not in sys.path:
+        sys.path.insert(0, str(harness))
+    g5 = importlib.import_module("week2.model")   # as a package: model.py has relative imports (arch_arms, #1196)
     import numpy as np  # noqa: PLC0415
     rows = np.zeros((64, 4), dtype=np.uint8)
     rows[:, 0] = np.arange(64)

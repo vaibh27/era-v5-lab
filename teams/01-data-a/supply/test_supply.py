@@ -41,7 +41,7 @@ split, have = {"hi": 4.0, "sa": 4.0}, {"hi": 300.0, "sa": 1.0}
 pooled = max(0.0, sum(split.values()) / 100 * STAGE1 / 1e9 / 4 - sum(have.values()))
 assert sum(v[1] for v in lang_gaps(have, split, {}, 4).values()) >= pooled
 
-# Translation: 1B tokens = 2 x 1.1B params x 2B tokens = 4.4e18 FLOPs; ~4.1 H100 hours at 30%, ~12.4 at 10%.
+# Translation: 1B tokens = 2 x 1.1B params x 2B tokens = 4.4e18 FLOPs; ~4.1 reference GPU-hours at 30%, ~12.4 at 10%.
 flops, hrs = mt_hours(1.0)
 assert flops == 4.4e18 and round(hrs[0], 1) == 4.1 and round(hrs[1], 1) == 12.4
 

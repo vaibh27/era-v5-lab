@@ -1,0 +1,10 @@
+{
+  "source": "theschoolofai/era-v5-review-team-05",
+  "commit": "a1591b66f1d06ecfa16bc6d9563c2de55a5876bd",
+  "note": "Read-only copy of the production optimizer (hybrid Muon + AdamW, batched Muon for 3-D expert stacks) so the expansion proof runs without a review checkout. Set KE2_V5_REVIEW_T05 (or --review) to use a live checkout instead; the proof reports which source it used and whether its sha256 matches this pin. Never edit or lint these files.",
+  "files": {
+    "v5/optim/groups.py": "daf2330f854c089c384c170f5bec588c5977610762e40f749ab57d512a75f2c2",
+    "v5/optim/optim.py": "391ec66c144522c33844900cd9ee97809b6739c53555407809fb0749e71c993b",
+    "v5/optim/ns_fast.py": "f6059bffce792197f43667d1e9c2f41cefac08aa27dab1df9147fc903125f904"
+  }
+}

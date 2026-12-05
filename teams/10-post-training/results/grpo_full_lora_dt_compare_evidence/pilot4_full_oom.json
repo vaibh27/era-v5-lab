@@ -1,0 +1,28 @@
+{
+ "run_id": "pilot4",
+ "arm": "full",
+ "returncode": 1,
+ "gpu": "24 GB cloud GPU",
+ "train_source": "runs/pilot4/full.yaml on the run's Modal volume",
+ "train": {
+  "micro_rows": 2,
+  "vllm": {
+   "gpu_memory_utilization": 0.3,
+   "max_model_len": 2048
+  },
+  "prompts_per_step": 64,
+  "k": 8,
+  "max_new": 1024,
+  "lr": 1e-06
+ },
+ "metrics": [
+  {
+   "step": 1,
+   "peak_torch_gb": 18.21,
+   "gpu_used_gb": 19.75
+  }
+ ],
+ "error": [
+  "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.16 GiB. GPU 0 has a total capacity of 22.08 GiB of which 1007.44 MiB is free. Process 1 has 21.09 GiB memory in use. Of the allocated memory 20.36 GiB is allocated by PyTorch, with 26.00 MiB allocated in private pools (e.g., CUDA Graphs"
+ ]
+}

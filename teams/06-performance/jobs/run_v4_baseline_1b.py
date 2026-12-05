@@ -20,6 +20,7 @@ Step time is the median of the timed steps; every step is synchronised. Phase an
 
 Training follows V4's DeepSpeed bf16 mode: the V4 body holds bf16 weights, the optimizer steps fp32 master copies
 (AdamW, V4's betas/eps, clip 1.0), and the master values are copied back after every step. The KAS head is fp32.
+AdamW is hard-coded because this is the V4 baseline: there is no optim.name, so optim.name=muon would be ignored.
 Not yet: bpb on Team 5's heldout_v1 (needs the p1536 data path); the p1536 mixture loader (synthetic ids until then).
 """
 from __future__ import annotations

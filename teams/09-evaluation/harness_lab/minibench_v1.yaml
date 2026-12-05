@@ -1,5 +1,5 @@
 name: minibench_v1
-revision: 1
+revision: 2
 heldout:
   text_sha256: 21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb
   sources_sha256: 95585a25bdccb077130432d49b6427c5ff5f756d5b43b9c7033803326f65e0d6
@@ -26,10 +26,39 @@ datasets:
   mbpp:
     repo: google-research-datasets/mbpp
     revision: 4bb6404fdc6cacfda99d4ac4205087b89d32030c
+  mmlu_pro:
+    repo: TIGER-Lab/MMLU-Pro
+    revision: b189ec765aa7ed75c8acfea42df31fdae71f97be
+    files: {data/test-00000-of-00001.parquet: 0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8}
+  indicgenbench:
+    repo: google-research-datasets/indic-gen-bench
+    revision: c96a10d90ed9b38cc2108cac6f515a1b8bfdc230
+    layout: github
+    files:
+      xquad_in/xquad_hi_test.json: effd199c7f8f4a9de9420127bee0b09e70f77f5a37f10293559c1f2328528b51
+      xquad_in/xquad_bn_test.json: c5dfd8b6218732387f29483da4528ac082f2a137cbb46c9efa74ba7740731294
+      xquad_in/xquad_ta_test.json: a5d61d068e803953c0dad18d65b2b5b2a0dc9b135e55c61660d9be8c5a4cc2ea
+      xquad_in/xquad_te_test.json: fabf1ad5ac27df35fedad241e17ab3b3aca37a59efee8bfafcd1957b292d8d67
+      crosssum_in/crosssum_english-hi_test.json: 815fc232d8490765dcd473c1fd1c7e105097512c58884d54db8bfcc93fb643bd
+      crosssum_in/crosssum_english-bn_test.json: ef2563fb2bbdaac6f24deacd5ebf707e08ce288d39fab03bb155b4edf8971881
+      crosssum_in/crosssum_english-ta_test.json: 7ef2c34d1d5ea0342b875de134733465fb36761622a9e4731fd8c2e71983e220
+      crosssum_in/crosssum_english-te_test.json: d46cc2b6e4fe781c7d7d2f43b549abbd144da681dba6328f24f34c3394f2ce27
 profiles:
-  full: {arc: 100, hellaswag: 100, mmlu_per_subject: 3, milu_per_language: 50, code_per_set: 50, arithmetic_per_kind: 50}
-  quick: {arc: 32, hellaswag: 32, mmlu_per_subject: 1, milu_per_language: 20, code_per_set: 16, arithmetic_per_kind: 20}
-  smoke: {arc: 1, hellaswag: 1, mmlu_per_subject: 1, milu_per_language: 1, code_per_set: 1, arithmetic_per_kind: 1}
+  full: {arc: 100, hellaswag: 100, mmlu_per_subject: 3, milu_per_language: 50, code_per_set: 50, arithmetic_per_kind: 50, latex_per_kind: 50, science_per_category: 50, indic_gen_per_language: 25}
+  quick: {arc: 32, hellaswag: 32, mmlu_per_subject: 1, milu_per_language: 20, code_per_set: 16, arithmetic_per_kind: 20, latex_per_kind: 20, science_per_category: 8, indic_gen_per_language: 8}
+  smoke: {arc: 1, hellaswag: 1, mmlu_per_subject: 1, milu_per_language: 1, code_per_set: 1, arithmetic_per_kind: 1, latex_per_kind: 1, science_per_category: 1, indic_gen_per_language: 1}
 arithmetic:
   seed: 20261128
   kinds: [add2, sub2, add3, mul2x1, add2_deva]
+latex:
+  seed: 20261128
+  kinds: [frac, power, env]
+science:
+  categories: [biology, chemistry, physics]
+indic_generation:
+  # IndicGenBench items: minibench_indic_gen.py, called by load_items. Task names
+  # igb_<task>_<language>_gen (minibench_lab.INDIC_GENERATION_TASKS); languages and byte caps must equal the loader's.
+  tasks: [xquad, crosssum]
+  languages: {hi: Hindi, bn: Bengali, ta: Tamil, te: Telugu}
+  xquad_max_context_bytes: 1536
+  crosssum_max_article_bytes: 1024

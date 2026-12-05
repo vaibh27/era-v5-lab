@@ -1,0 +1,43 @@
+--- a/src/models/granite-moe.cpp
++++ b/src/models/granite-moe.cpp
+@@ -6,6 +6,9 @@
+     ml.get_key(LLM_KV_RESIDUAL_SCALE,              hparams.f_residual_scale, false);
+     ml.get_key(LLM_KV_EMBEDDING_SCALE,             hparams.f_embedding_scale, false);
+     ml.get_key(LLM_KV_ATTENTION_SCALE,             hparams.f_attention_scale, false);
++    // optional final logit softcap (cap * tanh(z / cap)); hparams defaults it to 30, so it is set to 0 (off) first
++    hparams.f_final_logit_softcapping = 0.0f;
++    ml.get_key(LLM_KV_FINAL_LOGIT_SOFTCAPPING,     hparams.f_final_logit_softcapping, false);
+ 
+     switch (hparams.n_layer()) {
+         case 24: type = LLM_TYPE_1B_A400M; break;
+@@ -26,6 +29,8 @@
+     // output
+     output_norm = create_tensor(tn(LLM_TENSOR_OUTPUT_NORM, "weight"), {n_embd}, 0);
+     output      = create_tensor(tn(LLM_TENSOR_OUTPUT,      "weight"), {n_embd, n_vocab}, TENSOR_NOT_REQUIRED);
++    // optional output (lm_head) bias, one value per token
++    output_b    = create_tensor(tn(LLM_TENSOR_OUTPUT,      "bias"),   {n_vocab}, TENSOR_NOT_REQUIRED);
+ 
+     // if output is NULL, init from the input tok embed
+     if (output == NULL) {
+--- a/src/models/granite.cpp
++++ b/src/models/granite.cpp
+@@ -194,8 +194,19 @@
+     // lm_head
+     cur = build_lora_mm(model.output, cur, model.output_s);
+ 
++    if (model.output_b != nullptr) {
++        cur = ggml_add(ctx0, cur, model.output_b);
++    }
++
+     // For Granite architectures - scale logits
+     cur = ggml_scale(ctx0, cur, 1.0f / hparams.f_logit_scale);
++
++    // optional final logit softcap (set by granite-moe only; 0 = off)
++    if (hparams.f_final_logit_softcapping > 0.0f) {
++        cur = ggml_scale(ctx0, cur, 1.0f / hparams.f_final_logit_softcapping);
++        cur = ggml_tanh(ctx0, cur);
++        cur = ggml_scale(ctx0, cur, hparams.f_final_logit_softcapping);
++    }
+     cb(cur, "result_output", -1);
+     res->t_logits = cur;
+ }

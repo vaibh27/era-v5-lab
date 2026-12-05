@@ -5,7 +5,7 @@ Issue #26 was a week 3 rotation task. It moved to the core team on 24 Nov, so th
 
 | Task | Status | Where |
 |---|---|---|
-| R1. Test (1) `dead_experts_count` / `expert_load_imbalance` and (2) `gpu_memory_used` OOM / MFU drop with an injected fault | Done | [`test_alert_injection_nikshrimali.py`](test_alert_injection_nikshrimali.py) (17 pytest tests) |
+| R1. Test (1) `dead_experts_count` / `expert_load_imbalance` and (2) `gpu_memory_used` OOM / MFU drop with an injected fault | Done | [`test_alert_injection_nikshrimali.py`](test_alert_injection_nikshrimali.py) (19 pytest tests) |
 | R2. Record the time to alert | Done | below, and the shared table in [`../docs/alert_tests.md`](../docs/alert_tests.md) |
 
 ## Setup
@@ -37,6 +37,7 @@ experts with the same alarm steps.
 | expert 0 falls from a fair share to 0.0 over steps 200-249 | `static_bound` `dead_experts_count` 245, `moe_routing` 258 | `moe_routing` 1248 | PASS |
 | memory 60 to 80 GiB over steps 300-499, OOM at 499 | `static_bound` `gpu_memory_used` 459 | nothing | PASS on B |
 | memory jumps to 80 GiB at step 205, the process dies at 206 | nothing | nothing | MISS (finding 4) |
+| the same jump and crash, `MetricsWriter(flush_bounds=...)` on the 76 GiB line | `static_bound` `gpu_memory_used` 205 | nothing | PASS on B (finding 4 fix) |
 | speed and MFU fall 30% over steps 300-449 | `static_bound` MFU 404 (again 406, 411), `throughput_drop` 476 | `throughput_drop` 476 | PASS |
 | speed and MFU fall 30% over steps 300-599 | `static_bound` MFU 497 (7 times to 523) | nothing | MISS for `throughput_drop` (finding 5) |
 
@@ -52,11 +53,14 @@ experts with the same alarm steps.
 | `moe_routing`, collapse | B | 200 | 260 | 60 | 0.479 |
 | `moe_routing`, collapse | A | 200 | 1250 | 1050 | 0.480 |
 | `static_bound` `gpu_memory_used`, climb | B | 300 | 460 | 160 | 0.581 |
+| `static_bound` `gpu_memory_used`, sudden jump, `flush_bounds` | B | 205 | 205 | 0 | 0.317 |
 | `static_bound` MFU, 150-step ramp | B | 300 | 410 | 110 | 0.631 |
 | `throughput_drop`, 150-step ramp | A | 300 | 480 | 180 | 0.370 |
 
-One run on a laptop CPU (Apple Silicon). The milliseconds change by a few hundredths between runs. They are small
-because a synthetic step takes microseconds. In a real run, the time to alert is about `delta_steps` x step time.
+One run on a laptop CPU (Apple Silicon). The milliseconds change by a few hundredths between runs here, and depend on
+the machine: @tanmays369's run of the same printer gave 4.1 to 11.0 ms. The step columns are seeded and match on any
+machine; check those, not the milliseconds. The milliseconds are small because a synthetic step takes microseconds.
+In a real run, the time to alert is about `delta_steps` x step time.
 
 ## Findings
 
@@ -73,12 +77,17 @@ because a synthetic step takes microseconds. In a real run, the time to alert is
    then waits its patience. A `static_bound` on `dead_experts_count` fires at 245, 13 steps before `moe_routing` with
    patience 10. `expert_load_imbalance` can't see one dead expert. With one of 8 at zero, the busiest expert stays
    below 1.35 x the mean, far under the 2.0 line that `moe_routing`'s MaxVio > 1.0 draws.
-4. **A sudden OOM leaves no row.** When memory jumps to 80 GiB at step 205 and the process dies at 206, rows 201-205
-   are still in the writer's buffer and never reach the file, which ends at step 200. Nothing fires. The same rows with
-   a clean `close()` fire `static_bound` at 205, so the rule works and the crash is the gap. Only a slow climb can be
-   caught: in the climb test, the alarm reaches the file at step 460, 39 steps before the OOM, and the crash loses rows
-   491-498. Also, `metrics.jsonl` has one row per step and no rank field, so it holds only the writing process's
-   memory. An OOM on another rank never shows in this file.
+4. **A sudden OOM leaves no row, whatever the bound.** When memory jumps to 80 GiB at step 205 and the process dies
+   at 206, rows 201-205 are still in the writer's buffer and never reach the file, which ends at step 200. Nothing
+   fires. The same rows with a clean `close()` fire `static_bound` at 205, so the rule works and the crash is the gap.
+   A lower memory bound does not help: with `flush_every = 10` the newest row on disk can be 9 steps old, and a jump
+   inside one flush window dies with the buffer at any bound. The slow climb test fires 39 steps before the OOM only
+   because the climb takes 200 steps; it says nothing about a jump.
+   **Fix:** flush when a row crosses a bound, as the writer already does for a non-finite value.
+   `MetricsWriter(flush_bounds={"gpu_memory_used": (None, 76 * 2**30)})` writes row 205 at once, and the same crash
+   then leaves it on disk: monitor B fires at 205, 0 steps late. Pass the same lines as the alarm's `bounds`. It costs
+   one extra `fsync` per row past the line. Also, `metrics.jsonl` has one row per step and no rank field, so it holds
+   only the writing process's memory. An OOM on another rank never shows in this file.
 5. **A slow slowdown never fires `throughput_drop`.** A 30% drop over 150 steps fires at step 476. The same 30% drop
    over 300 steps never fires, even after 700 more steps at 30% below the start (34,730 tok/s against 50,000). A step
    within 10% of the trailing mean is added to that mean, so a slow decline drags the baseline down with it. An
@@ -89,8 +98,10 @@ because a synthetic step takes microseconds. In a real run, the time to alert is
 
 ## Possible follow-ups
 
-These are not part of this PR, which changes no rule.
+These are not part of #839, which changes no rule. The finding 4 fix (`flush_bounds`) came later, after
+@tanmays369's post-merge review.
 
+- Have the trainer pass `flush_bounds` to `MetricsWriter` with the same memory line as the alarm.
 - Pass default `bounds` for `gpu_memory_used` and `model_flops_utilization` in `alarms.py --jsonl`, or add flags for them.
 - Let `moe_routing` read `dead_experts_count`, so it uses the writer's 10% definition.
 - Compare `throughput_drop` against a fixed baseline (for example the first N steps after warm-up) as well as the

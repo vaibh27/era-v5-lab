@@ -489,6 +489,19 @@ def test_aya_collection_skips_the_rows_on_team_9s_drop_list_by_file_position(mon
     assert not any(r.get("dropped") for r in rows)
 
 
+def test_aya_collection_one_subset_file_gives_all_n_rows_from_that_file_only(monkeypatch):
+    seen = []
+    def fake(dataset, path, offset, n):
+        seen.append((path, offset, n))
+        return iter([dict(AYA_COLLECTION, id=offset + k, language="tel") for k in range(n)])
+    monkeypatch.setattr(convert, "hf_file_rows", fake)
+    one_file = convert.AYA_COLLECTION_SUBSETS[5]   # templated_telugu_news
+    rows = list(convert.aya_collection_rows("CohereLabs/aya_collection", one_file, 33770, 10))
+    assert seen == [(one_file, 33770, 10)] and len(rows) == 10
+    assert [r["source_key"] for r in rows if r.get("dropped")] == ["templated_telugu_news/33773"]   # the drop list still applies by file position
+    assert rows[0]["subset"] == "templated_telugu_news"
+
+
 def test_convert_streams_to_a_sink_with_the_same_manifest(tmp_path):
     rows = [COMMITPACK, dict(COMMITPACK, response="x = 1\n")]
     lines, manifest = convert.convert("sft-code-commitpackft", rows, None, None)
@@ -594,6 +607,31 @@ def test_full_set_source_of_openthoughts3():
 
 def test_full_set_source_of_proofs_v3_sft():
     assert convert.ADAPTERS["sft-math-nemotron-proofs-v3-sft"][2][1] == "glob:data/*.jsonl"
+
+
+def test_team1_v3_drop_lists_skip_the_flagged_oasst2_and_xlam_rows():
+    oasst = convert.team1_drop_ids("sft-oasst2")
+    xlam = convert.team1_drop_ids("sft-salesforce-xlam-60k")
+    assert len(oasst) == 11 and len(xlam) == 184 and convert.team1_drop_ids("sft-dolly-15k") == frozenset()
+    flagged_thread = dict(OASST_THREAD, id=sorted(oasst)[0])
+    lines, manifest = convert.convert("sft-oasst2", [flagged_thread, OASST_THREAD], None, None)
+    assert len(lines) == 1 and manifest["skipped"] == {convert.TEAM1_V3_DROP_REASON: 1}
+    tool_row = {"query": "Q?", "tools": json.dumps([{"name": "f", "parameters": {}}]),
+                "answers": json.dumps([{"name": "f", "arguments": {"x": 1}}])}
+    flagged_id = int(sorted(xlam, key=int)[0])
+    lines, manifest = convert.convert("sft-salesforce-xlam-60k", [dict(tool_row, id=flagged_id), dict(tool_row, id=-1)],
+                                      None, None)
+    assert len(lines) == 1 and manifest["skipped"] == {convert.TEAM1_V3_DROP_REASON: 1}
+    assert json.loads(lines[0])["source_id"] == -1
+
+
+def test_team1_drop_list_refuses_a_missing_or_changed_file(tmp_path):
+    with pytest.raises(RuntimeError, match="missing"):
+        convert.team1_drop_ids("sft-oasst2", evidence=tmp_path)
+    src = convert.TEAM1_EVIDENCE / "oasst2_v3_check.json"
+    (tmp_path / "oasst2_v3_check.json").write_bytes(src.read_bytes() + b"\n")
+    with pytest.raises(RuntimeError, match="not the pinned version"):
+        convert.team1_drop_ids("sft-oasst2", evidence=tmp_path)
 
 
 def test_xlam_row_becomes_one_tool_call_turn():

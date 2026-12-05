@@ -52,6 +52,26 @@ def test_actions_run_on_a_shard_folder(tmp_path, capsys):
     assert cli.main(["same"] + args) == 0
     out = capsys.readouterr().out
     assert out.count("PASS") >= 4 and "FAIL" not in out
+    assert cli.main(["caps", "--total-batches", "5"] + args) == 0
+    assert "PASS 5 batches" in capsys.readouterr().out
+    assert cli.main(["caps", "--total-batches", "10000000"] + args) == 1          # max_source_passes 3 stops it
+    out = capsys.readouterr().out
+    assert "FAIL 10000000 batches: a cap stops the run at batch" in out and "at 3 passes" in out
+    assert cli.main(["caps"] + args) == 2                                      # no --total-batches, none in config
+    assert "caps needs a batch count" in capsys.readouterr().err
+
+
+def test_shape_override_drops_bounds(tmp_path, capsys):
+    """Bounds are measured at the config's batch shape: --seq-len / --rows drop them, with a note."""
+    c = Corpus(tmp_path / "c")
+    base = _base(tmp_path)
+    base.write_text(yaml.safe_dump(yaml.safe_load(base.read_text())
+                                   | {"bounds": {"on_violation": "error", "lanes": {}, "always_on": {}}}))
+    args = ["--data", str(c.root), "--weights", str(_weights(c, tmp_path)), "--config", str(base),
+            "--work", str(tmp_path / "work")]
+    assert cli.main(["show", "--seq-len", "32"] + args) == 0
+    assert "note: bounds dropped" in capsys.readouterr().out
+    assert "bounds" not in yaml.safe_load((tmp_path / "work" / "config.yaml").read_text())
 
 
 def format_pieces(doc, seq_len, lengths, bos=130725, eos=130822):

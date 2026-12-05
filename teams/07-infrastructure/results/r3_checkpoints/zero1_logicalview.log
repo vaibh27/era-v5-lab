@@ -1,0 +1,46 @@
+# CPU only (a laptop CPU), gloo. No setup: the test clones era-v5-review-team-07 @ 7681526, applies ckpt/review_fixes.patch
+# (the full Team 7 review diff) and starts its own moto S3 server (moto 5.2.6). The NCCL test needs 2 CUDA GPUs: needs GPU run.
+
+## torch 2.9.1
+$ python -m pytest -v ckpt/test_zero1_view.py
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[folder-1-0] PASSED [  5%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[folder-4-0] PASSED [ 11%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[folder-4-1] PASSED [ 16%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-1-0] PASSED [ 22%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-4-0] PASSED [ 27%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-4-1] PASSED [ 33%]
+ckpt/test_zero1_view.py::test_zero1_state_is_sharded_and_every_share_saved[folder] PASSED [ 38%]
+ckpt/test_zero1_view.py::test_zero1_state_is_sharded_and_every_share_saved[s3] PASSED [ 44%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-2-3] PASSED [ 50%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-3-2] PASSED [ 55%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-2-4] PASSED [ 61%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-4-2] PASSED [ 66%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-2-3] SKIPPED [ 72%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-3-2] SKIPPED [ 77%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-2-4] SKIPPED [ 83%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-4-2] SKIPPED [ 88%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[folder] SKIPPED [ 94%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[s3] SKIPPED [100%]
+================== 12 passed, 6 skipped in 102.88s (0:01:42) ===================
+
+## torch 2.14.1
+$ python -m pytest -v ckpt/test_zero1_view.py
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[folder-1-0] PASSED [  5%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[folder-4-0] PASSED [ 11%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[folder-4-1] PASSED [ 16%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-1-0] PASSED [ 22%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-4-0] PASSED [ 27%]
+ckpt/test_zero1_view.py::test_zero1_kill_and_resume_is_bit_equal[s3-4-1] PASSED [ 33%]
+ckpt/test_zero1_view.py::test_zero1_state_is_sharded_and_every_share_saved[folder] PASSED [ 38%]
+ckpt/test_zero1_view.py::test_zero1_state_is_sharded_and_every_share_saved[s3] PASSED [ 44%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-2-3] PASSED [ 50%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-3-2] PASSED [ 55%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-2-4] PASSED [ 61%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[folder-4-2] PASSED [ 66%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-2-3] SKIPPED [ 72%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-3-2] SKIPPED [ 77%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-2-4] SKIPPED [ 83%]
+ckpt/test_zero1_view.py::test_zero1_reshard_to_another_world_size[s3-4-2] SKIPPED [ 88%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[folder] SKIPPED [ 94%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[s3] SKIPPED [100%]
+================== 12 passed, 6 skipped in 110.59s (0:01:50) ===================

@@ -1,0 +1,173 @@
+# T04 task 3 run log, 2026-12-05T04:09:40Z
+# python 3.13.5 | numpy 2.5.4 | tokenizers 0.23.3
+# code: era-v5-lab 07ac25a5 (this PR's first commit, clean tree)
+# from the lab root:
+$ python -B teams/04-ke2/raw_bytes/partial_ids.py --json teams/04-ke2/raw_bytes/results/partial_ids_p1536.json
+# exit code: 0
+# --- stdout and stderr ---
+{
+ "what": "p1536 ids whose exact bytes are only part of a character (not valid UTF-8 alone), and their use in training text",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "raw_table": {
+  "file": "raw_table_P32.npz",
+  "file_sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+  "kind": "raw",
+  "pos_dim": 32,
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "table_sha256": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+  "n_truncated": 0
+ },
+ "decode_table": {
+  "file": "decode_table_P32.npz",
+  "file_sha256": "b61e511f2cf680f4886bb3ada02ab2adab0ccd610ba529d48081a64797428aa5",
+  "kind": "decode",
+  "pos_dim": 32,
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "table_sha256": "2c92cb80b52c48ee37c0c5be07303d450872871bd68971a3e43eb1c52c89fa58",
+  "n_truncated": 0
+ },
+ "counts": {
+  "file": "p1536_counts.json",
+  "file_sha256": "b922fb0cbf34fd2c52bcabc6ac3671c4b4049185906453781d6f22bab753a0a4",
+  "tokens": 144239593,
+  "sources": 15
+ },
+ "vocab": 131072,
+ "special_ids": 356,
+ "partial_ids": 1135,
+ "by_kind": {
+  "lone_lead": 51,
+  "lone_cont": 64,
+  "lone_never": 13,
+  "fragment": 493,
+  "cut_tail": 420,
+  "cut_head": 92,
+  "cut_both": 2
+ },
+ "by_points_at": {
+  "3-byte(CJK remnant)": 386,
+  "3-byte(Hangul remnant)": 164,
+  "continuation-only": 116,
+  "Oriya": 85,
+  "Telugu": 55,
+  "2-byte(Latin-ext/Greek/Cyrillic)": 48,
+  "3-byte(E2: punctuation/math symbols)": 36,
+  "Gujarati": 34,
+  "Bengali": 31,
+  "4-byte(emoji/supp)": 27,
+  "Malayalam": 25,
+  "Devanagari": 24,
+  "Tamil": 18,
+  "Gurmukhi": 18,
+  "3-byte(E0: Sinhala/Thai/Tibetan remnant)": 15,
+  "Kannada": 14,
+  "3-byte(E1: Georgian/Cherokee/ext)": 13,
+  "3-byte(EF: fullwidth/specials)": 12,
+  "3-byte(E3: Kana/CJK punct)": 11,
+  "3-byte(E0: Brahmic, block unknown)": 2,
+  "3-byte(EE: private use)": 1
+ },
+ "whole_chars_script_of_cut_ids": {
+  "Code/Structure": 228,
+  "Oriya": 79,
+  "Telugu": 51,
+  "Gujarati": 31,
+  "Bengali": 27,
+  "Malayalam": 21,
+  "Devanagari": 20,
+  "Other": 16,
+  "Tamil": 15,
+  "Gurmukhi": 14,
+  "Kannada": 11,
+  "Latin": 1
+ },
+ "decode_table_effect": {
+  "partial_ids_with_ufffd": 1135,
+  "partial_ids_colliding": 864,
+  "unique_rows": 130215
+ },
+ "raw_table_unique_rows": 131072,
+ "train_text": {
+  "partial_tokens": 722581,
+  "all_tokens": 144239593,
+  "partial_share": 0.0050095884560628235,
+  "partial_ids_never_used": 210,
+  "per_source": {
+   "corpus60/Hi.txt": {
+    "tokens": 2386877,
+    "partial_tokens": 4261,
+    "partial_share": 0.0017851778704977258
+   },
+   "corpus_s0/Hi.txt": {
+    "tokens": 49179029,
+    "partial_tokens": 79049,
+    "partial_share": 0.001607372117900091
+   },
+   "corpus60/Bn.txt": {
+    "tokens": 2371868,
+    "partial_tokens": 8870,
+    "partial_share": 0.0037396684807080327
+   },
+   "corpus60/Ta.txt": {
+    "tokens": 5844504,
+    "partial_tokens": 15921,
+    "partial_share": 0.0027240977164187073
+   },
+   "corpus60/Te.txt": {
+    "tokens": 6897411,
+    "partial_tokens": 73854,
+    "partial_share": 0.010707495899548395
+   },
+   "corpus60/Kn.txt": {
+    "tokens": 6476409,
+    "partial_tokens": 17944,
+    "partial_share": 0.002770671216101392
+   },
+   "corpus60/Ml.txt": {
+    "tokens": 5890997,
+    "partial_tokens": 22881,
+    "partial_share": 0.003884062409130407
+   },
+   "corpus60/Mr.txt": {
+    "tokens": 2183288,
+    "partial_tokens": 4789,
+    "partial_share": 0.0021934806585297037
+   },
+   "corpus_s0/Mr.txt": {
+    "tokens": 14605870,
+    "partial_tokens": 31059,
+    "partial_share": 0.0021264738081333053
+   },
+   "corpus_s0/Gu.txt": {
+    "tokens": 16856359,
+    "partial_tokens": 123531,
+    "partial_share": 0.00732845094246035
+   },
+   "corpus60/Pa.txt": {
+    "tokens": 2577454,
+    "partial_tokens": 10886,
+    "partial_share": 0.004223547733538601
+   },
+   "corpus_s0/Or.txt": {
+    "tokens": 15298421,
+    "partial_tokens": 318014,
+    "partial_share": 0.020787374069519984
+   },
+   "corpus60/As.txt": {
+    "tokens": 2408382,
+    "partial_tokens": 6972,
+    "partial_share": 0.00289488959807871
+   },
+   "usage/En.txt": {
+    "tokens": 6499222,
+    "partial_tokens": 1795,
+    "partial_share": 0.00027618690360169264
+   },
+   "usage/Code.txt": {
+    "tokens": 4763502,
+    "partial_tokens": 2755,
+    "partial_share": 0.0005783560078278544
+   }
+  }
+ }
+}

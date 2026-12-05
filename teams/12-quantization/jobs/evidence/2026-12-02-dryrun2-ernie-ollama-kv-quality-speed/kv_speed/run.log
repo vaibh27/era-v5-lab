@@ -1,0 +1,16 @@
+bf16 f16              pp512 tg0 d0: 54634.7 ± 5441.2 tok/s
+bf16 f16              pp0 tg128 d0: 715.1 ± 36.3 tok/s
+bf16 f16              pp512 tg0 d1024: 50606.7 ± 2027.2 tok/s
+bf16 f16              pp0 tg128 d1024: 697.1 ± 24.4 tok/s
+bf16 q8_0             pp512 tg0 d0: 52892.9 ± 9104.4 tok/s
+bf16 q8_0             pp0 tg128 d0: 647.5 ± 5.1 tok/s
+bf16 q8_0             pp512 tg0 d1024: 49125.1 ± 2264.9 tok/s
+bf16 q8_0             pp0 tg128 d1024: 562.5 ± 143.9 tok/s
+bf16 q4_0             pp512 tg0 d0: 57200.5 ± 1338.5 tok/s
+bf16 q4_0             pp0 tg128 d0: 642.2 ± 44.8 tok/s
+bf16 q4_0             pp512 tg0 d1024: 48439.5 ± 3343.3 tok/s
+bf16 q4_0             pp0 tg128 d1024: 546.8 ± 143.2 tok/s
+bf16 q8_0/q4_0        pp512 tg0 d0: 7673.1 ± 63.4 tok/s
+bf16 q8_0/q4_0        pp0 tg128 d0: 164.4 ± 0.1 tok/s
+bf16 q8_0/q4_0        pp512 tg0 d1024: 2893.7 ± 45.8 tok/s
+bf16 q8_0/q4_0        pp0 tg128 d1024: 156.8 ± 6.8 tok/s

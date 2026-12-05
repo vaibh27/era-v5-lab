@@ -22,7 +22,7 @@ it. The design at the end is a proposal for Team 1 and TSAI.
   - **Owned memory** leaves those pages out. `dedup/scale/footprint.py` reads it as the physical footprint on macOS
     (`proc_pid_rusage`), which is what these runs used, and as `RssAnon` on Linux (`/proc/<pid>/status`). A test
     checks the difference: reading a memory-mapped file raises RSS but not owned memory.
-- **Hardware:** a MacBook Air (10 cores, 16 GiB), CPU only. The Linux rerun (below) used an AMD Ryzen 7 6800H (8 cores,
+- **Hardware:** a laptop (10 cores, 16 GiB), CPU only. The Linux rerun (below) used an x86 CPU (8 cores,
   16 threads, 14.4 GiB).
 
 ## Results

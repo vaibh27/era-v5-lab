@@ -1,0 +1,65 @@
+{
+ "ok": true,
+ "steps": 6,
+ "failed_steps": [],
+ "kept_weights": {
+  "sft_full": {
+   "run_dir": "/tmp/dr2/keep_t7/g10-dr2-full",
+   "step": 243,
+   "manifest_path": "g10-dr2-full/main/step_00000243-e1/MANIFEST.json",
+   "manifest_sha256": "605fb2127a31851d2cfcea5a7501e9e607d6e01325e3cf5b11e1631351aaf15b",
+   "state_digest": "867f33074f0ba8429ced47ce1de02151cff78e0fa67a6117d53f70c4a22a143d",
+   "frozen_keys": [
+    "embedding.rows",
+    "embedding.lengths",
+    "codec.G",
+    "codec.Phi"
+   ],
+   "model_config_file": "G10_MODEL_CONFIG.json",
+   "bias_gamma": 0.001,
+   "head_mode": "kas_v2"
+  },
+  "sft_lora": {
+   "run_dir": "/tmp/dr2/keep_t7/g10-dr2-lora",
+   "step": 243,
+   "manifest_path": "g10-dr2-lora/main/step_00000243-e1/MANIFEST.json",
+   "manifest_sha256": "b15b5c969ddefddbfaf82dd9c1e33aa4c4eed24a5292887e02e8605081aaefe6",
+   "state_digest": "5beaba620ffd1287c4d96127db80a9460c2408fbffc3723d961ae8ff3bd7aa6e",
+   "frozen_keys": [
+    "embedding.rows",
+    "embedding.lengths",
+    "codec.G",
+    "codec.Phi"
+   ],
+   "model_config_file": "G10_MODEL_CONFIG.json",
+   "bias_gamma": 0.001,
+   "head_mode": "kas_v2"
+  },
+  "sft_dt": {
+   "run_dir": "/tmp/dr2/keep_t7/g10-dr2-dt",
+   "step": 243,
+   "manifest_path": "g10-dr2-dt/main/step_00000243-e1/MANIFEST.json",
+   "manifest_sha256": "34027acda752ac329fcf82975c90bf0c9f953766716d5b7a76f1f906fa90d842",
+   "state_digest": "d1f830245e4b6496efd15b1f204f3b4eea2eb01a4f2d8edc2ae6c452f8557561",
+   "frozen_keys": [
+    "embedding.rows",
+    "embedding.lengths",
+    "codec.G",
+    "codec.Phi"
+   ],
+   "model_config_file": "G10_MODEL_CONFIG.json",
+   "bias_gamma": 0.001,
+   "head_mode": "kas_v2"
+  }
+ },
+ "kept_canary_state": {
+  "sft_dt": {
+   "dir": "/tmp/dr2/keep_canary/dt",
+   "sha256": {
+    "model.safetensors": "321bb2378fca1e257764e311707e66f814e0b8fbff35f959fbde6522e0ff1f45",
+    "dt_keep_masks.bin": "dda24b6e66603efbf8341094022fd62a10ea50f3ac587b0733e9840cc2000c55",
+    "dt_keep_masks.bin.json": "70246f66209f78904770d38cd46cb4ab2adf35d030680082df617dd5b4fe86d2"
+   }
+  }
+ }
+}

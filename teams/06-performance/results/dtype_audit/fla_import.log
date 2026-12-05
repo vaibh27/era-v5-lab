@@ -1,0 +1,7 @@
+$ PYTHONPATH=. python -c import torch, triton, transformers; print(torch.__version__, triton.__version__, transformers.__version__); from fla.ops.gated_delta_rule import chunk_gated_delta_rule; print('fla ok', chunk_gated_delta_rule)
+/usr/local/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+2.14.1+cu130 3.8.0 5.25.1
+fla ok <function chunk_gated_delta_rule at 0x2b492cddede0>

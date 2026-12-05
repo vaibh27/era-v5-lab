@@ -1,6 +1,6 @@
 # ERA V5 Lab: plan for the combined repository
 
-**Date:** 28 Nov 2026
+**Date:** 3 Dec 2026
 **Owner of this file:** Release
 
 The combined repository holds the final code of every stage, from the data to the quantized files. One README runs each stage on a small sample. A list says what each team contributed. This file is the plan. It names the code of each stage on main today, and what each team still sends.
@@ -20,7 +20,7 @@ The combined repository holds the final code of every stage, from the data to th
 | Clean, remove duplicates and write shards | Data A | `teams/01-data-a/pipeline/run_pipeline.py`, `teams/01-data-a/shards/shard_writer.py` | Shards with a shard-v1 manifest. Check: `teams/01-data-a/shards/verify_shards.py` | [waiting for Data A] |
 | Indian-language rules, share and romanised cap | Data B | `teams/01-data-a/spec_v1_1/clean.py` (Data B rules), `teams/02-data-b/mix/share_split.py`, `teams/02-data-b/romanised/token_share.py` | The share file for each language | [waiting for Data B] |
 | Benchmark check of the training text | Evaluation | `teams/09-evaluation/decontam/build_fingerprints.py`, `teams/09-evaluation/decontam/decontam_check.py` | The fingerprint set and the list of matches | `python teams/09-evaluation/decontam/decontam_check.py docs.jsonl --id-field id --text-field text`, then `canary_scan.py` with the same arguments. Run by Release on 28 Nov 2026, see below |
-| Tokenizer | Tokenizer | `teams/03-tokenizer/release/` | The frozen tokenizer files. Checks: `verify_release.py`, `teams/03-tokenizer/harness/roundtrip_shards.py`, and `teams/03-tokenizer/harness/determinism_shards.py`, which shows that the shards are the same on every run ([#874](https://github.com/theschoolofai/era-v5-lab/pull/874)) | `cd teams/03-tokenizer && sha256sum -c release/SHA256SUMS && python release/verify_release.py release/tokenizer.json`. Run by Release on 28 Nov 2026, see below. Tokenizer confirmed the command ([comment on #879](https://github.com/theschoolofai/era-v5-lab/pull/879#issuecomment-7237393184)). It needs `tokenizer.json` in `release/` first, from the link in the README. On macOS, use `shasum -a 256 -c` |
+| Tokenizer | Tokenizer | `teams/03-tokenizer/release/` | The frozen tokenizer files. Checks: `verify_release.py`, `teams/03-tokenizer/harness/roundtrip_shards.py`, and `teams/03-tokenizer/harness/determinism_shards.py`, which shows that the shards are the same on every run ([#874](https://github.com/theschoolofai/era-v5-lab/pull/874)) | `cd teams/03-tokenizer && sha256sum -c release/SHA256SUMS && python release/verify_release.py release/tokenizer.json`. Run by Release on 28 Nov 2026, see below. Tokenizer confirmed the command ([comment on #879](https://github.com/theschoolofai/era-v5-lab/pull/879#issuecomment-7237393184)). `tokenizer.json` is on main since 3 Dec 2026 ([#1292](https://github.com/theschoolofai/era-v5-lab/pull/1292)). On macOS, use `shasum -a 256 -c` |
 | Output head | KE2 | `teams/04-ke2/src/ke2/` | The head and its model code, with the configuration hash (issue [#856](https://github.com/theschoolofai/era-v5-lab/issues/856)) | [waiting for KE2] |
 | Model and training | Architecture | `teams/05-architecture/harness/train_week2.py`, `teams/05-architecture/configs/config_v1.yaml` | A checkpoint and its run record, as in [#869](https://github.com/theschoolofai/era-v5-lab/pull/869) | [waiting for Architecture] |
 | Loader | Performance | `teams/06-performance/dataio/loader.py` | Batches that pass `teams/07-infrastructure/ckpt/loader_contract.py` | [waiting for Performance] |
@@ -40,7 +40,9 @@ The README of the combined repository has one part for each stage above, in the 
 - the check that its output passes, and the expected result;
 - where its output goes next.
 
-The small sample is a public slice of the lab's data, small enough to run on one machine: [text: waiting for Data A, which slice]
+The small sample is a public slice of the lab's data, small enough to run on one machine. Data A's slice is
+`sample-1pct` ([#1226](https://github.com/theschoolofai/era-v5-lab/pull/1226), merged on 2 Dec 2026). TSAI publishes it as one
+download of 80 shards from 36 packs. Stage 1 of the README gives its check. [text: waiting for TSAI, the public link]
 
 ## The stages that Release ran on main
 
@@ -50,7 +52,7 @@ Release ran these commands on 28 Nov 2026, on main at `317b31f3`, on the CPU of 
 - A copy of main with the line endings of the repository. On Windows, Git can change the line endings of a checkout. Then the hash check of the tokenizer files fails on `verify_release.py`, although the tokenizer is right. The README of the combined repository says to check out with `core.autocrlf` set to false.
 - Run Evaluation's tools with plain `python`, not `python -I`. They import files from their own folder, and `-I` leaves that folder off the import path (a Team 11 member's run, comment on [#879](https://github.com/theschoolofai/era-v5-lab/pull/879)).
 - Data A's pipeline starts each of its steps with `python -I`. That Python does not see packages in the user folder, so every package must be installed in the environment itself. Release did not run the Data A stage for this reason, and it waits for Data A's command on the small sample.
-- The tokenizer is the public download in `teams/03-tokenizer/release/README.md`. Its sha256 is `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`, the frozen p1536.
+- The tokenizer was the public download in `teams/03-tokenizer/release/README.md`. Its sha256 is `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`, the frozen p1536. The same file is on main since 3 Dec 2026 ([#1292](https://github.com/theschoolofai/era-v5-lab/pull/1292)), so no download is needed now.
 
 | Stage | What ran | Result | Wall time |
 |---|---|---|---|
@@ -64,7 +66,7 @@ What these runs do not show: the GPU path, more than one process, the full size 
 
 ### The same five commands on a Mac
 
-A Team 11 member ran the five commands of [#879](https://github.com/theschoolofai/era-v5-lab/pull/879) again on 1 Dec 2026, on main at `7e24a34e`. The machine was a Mac with an Apple M1 chip, on its CPU, with no GPU. The setup:
+A Team 11 member ran the five commands of [#879](https://github.com/theschoolofai/era-v5-lab/pull/879) again on 1 Dec 2026, on main at `7e24a34e`. The machine was a Mac, on its CPU, with no GPU. The setup:
 
 - macOS 27.2.1, and Python 3.12.12 with the packages pinned in `teams/04-ke2/src/requirements.txt`, plus pyyaml. That gives torch 2.14.1 for CPU.
 - macOS has no `sha256sum`. The hash check used `shasum -a 256 -c release/SHA256SUMS`, as the README of the tokenizer release says.

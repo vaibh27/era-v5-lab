@@ -1,6 +1,6 @@
 # Task 2: bits per byte on the validation shards, per pack and lane
 
-Team 9, Lab 5. Owner: `Sagar063`, with `raghavTayal` (design 4, metric_v1, [#971](https://github.com/theschoolofai/era-v5-lab/pull/971)).
+Team 9, Lab 5 (design 4, metric_v1, [#971](https://github.com/theschoolofai/era-v5-lab/pull/971)).
 Status: ready for review. Review round 1 (30 Nov: group rows with PASS/FAIL, NFC count, lane check on every shard,
 corpus-v1 validation shards checked and scored) and the short-run proof (1 Dec) are done: on a trained checkpoint the
 scorer gives the trainer's numbers exactly (Verdict PASS).
@@ -9,8 +9,11 @@ scorer gives the trainer's numbers exactly (Verdict PASS).
 
 metric_v1 (#971), as the Team 9 lead set it for task 2 in G9 on 28 Nov:
 
-- **Bits** = the sum of −log2 p over every text token. BOS starts each document, the EOS is not scored, no context
-  crosses documents, and long documents use Team 5's token windows of `block_size` tokens (`bpb@tokwin`).
+- **Bits** = the sum of −log2 p over the scored tokens; no context crosses documents, and long documents use Team 5's
+  token windows of `block_size` tokens (`bpb@tokwin`). Document start and end, `--rule`: **production** (the default,
+  TSAI 3 Dec): one EOS starts each document and the final EOS is scored with 0 bytes; **lab** (as first written, and
+  the trainer's held-out log): BOS starts each document and the EOS is not scored. The reference check uses the lab
+  rule. On `heldout_v1` at step 1,221 the production rule reads +0.0263 higher (`results/2026-12-04_rules_step1221/`).
 - **Bytes** = the UTF-8 bytes of the text as stored, before the tokenizer's normalizer. In Team 1's B4 shards that is
   `n_raw_bytes`, not `n_bytes`.
 - **Pack score** = pooled bits ÷ pooled bytes. **Lane score** = pooled over the lane's packs (main), with the
@@ -30,7 +33,7 @@ path that gave dry run 2's `val/bpb` 2.0561. `val_bpb.py` only feeds it text or 
 | `check_test_pack.py` | Checks shard files: manifest and file hashes, `.bin` header, index, `docs.parquet` columns, EOS, and (with the tokenizer) that decoded tokens give `n_bytes` |
 | `get_corpus_v1.py` | Downloads one split of corpus-v1 from TSAI's link table (default: the 33 validation shards) and checks every file against the sha256 in its manifest. Resumes; exit code 0 only when all match |
 | `nfc_effect.py` | For the documents that are not NFC: the stored bytes, the bytes after NFC, the difference per pack and lane, and which characters NFC changes |
-| `tests/test_val_bpb.py` | 11 tests, no download or GPU needed: text and shard paths give identical bits, shard mode divides by `n_raw_bytes`, a wrong `n_bytes` is refused, lane arithmetic, input discovery, the NFC count, the lane check on every shard (a wrong or missing lane stops the run), the split filter, the reference PASS/FAIL limits, and outputs that hold no local folder names |
+| `tests/test_val_bpb.py` | 17 tests, no download or GPU needed: text and shard paths give identical bits (under both rules), shard mode divides by `n_raw_bytes`, a wrong `n_bytes` is refused, lane arithmetic, input discovery, the NFC count, the lane check on every shard (a wrong or missing lane stops the run), the split filter, the reference PASS/FAIL limits, outputs that hold no local folder names, and the two rules (production: EOS start, one EOS target per document with 0 bytes, also when it opens its own window; lab: BOS start, no EOS; the reference check refuses the production rule) |
 | `results/`, `logs/` | The runs below |
 
 ## How to run
@@ -42,6 +45,8 @@ From the repo root:
 
 ```bash
 S=teams/09-evaluation/val_bpb
+# --rule production is the default (TSAI, 3 Dec). Every result in results/ before 2026-12-04 (and #1296's T2) used
+# the lab rule: add --rule lab to reproduce one. The reference check (--reference-metrics) always uses the lab rule.
 # held-out parts of the 38 sample packs: check, score, and measure the NFC effect
 python $S/verify_heldout.py heldout_v0 --manifest teams/01-data-a/jobs/2026-11-02-tokenizer-sample-v0-clean/tokenizer_sample_v0_manifest.json
 python $S/val_bpb.py --packs heldout_v0 --model-config manifest.json --tokenizer tokenizer.json \
@@ -123,7 +128,7 @@ held-out eval and by `val_bpb.py` from the saved checkpoint, on the trainer's de
 
 - **Training:** `train_week2.py` on main `7e24a34e` with the short-run config (`g9_shortrun.yaml`, `ee47b7e7…`:
   `kas_v2_smoke` with a 120-minute limit) and its training text (`synthetic_train.jsonl`, 64 lines, `f216bad1…`), both
-  shared by the lead (`rahulni`) and not committed. `--device cpu --seed 1234 --smoke --smoke-steps 40
+  shared by the Team 9 lead and not committed. `--device cpu --seed 1234 --smoke --smoke-steps 40
   --smoke-seq-len 2048`, run id `g9-shortrun-scorer-proof-03`, 19.1 min on a Windows 11 PC (torch 2.13.0, Python
   3.14.4). The trainer's `manifest.json`, `metrics.jsonl` and `summary.json` are in
   `results/2026-11-30_shortrun_reference/trainer/`; the 75.6 MB `checkpoint.pt` is not committed.
@@ -155,7 +160,7 @@ on this PR).
 
 | Hardware | Scored tokens/s | 38 sample packs (12.5M tokens) | corpus-v1 validation (37.4M tokens) | `heldout_v1` (549,042 tokens) |
 |---|---:|---:|---:|---:|
-| RTX 4060 Ti 16 GB, bf16 autocast | 11,765–12,175 | 17.7 min (measured) | 51.2 min (measured) | 45 s (measured) |
+| 16 GB GPU, bf16 autocast | 11,765–12,175 | 17.7 min (measured) | 51.2 min (measured) | 45 s (measured) |
 | CPU, float32 (Windows PC) | 612 | about 5.7 h (from the rate) | about 17 h (from the rate) | about 15 min (from the rate) |
 
 Model: dry run 2's T2 (8 layers, width 512, 16 experts + 1 shared, top-2, KAS v2 head), `block_size` 2048.

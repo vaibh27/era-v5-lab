@@ -1,0 +1,229 @@
+{
+  "suite": "minibench_v1",
+  "profile": "quick",
+  "direction": "candidate_minus_baseline",
+  "settings": {
+    "baseline": {
+      "device": "gpu",
+      "hardware": "1 GPU, 22 GB",
+      "format": "vllm_bf16",
+      "dtype": "bfloat16"
+    },
+    "candidate": {
+      "device": "gpu",
+      "hardware": "1 GPU, 22 GB",
+      "format": "vllm_W8A16",
+      "dtype": "bfloat16"
+    }
+  },
+  "device_change": false,
+  "tasks": {
+    "arc_challenge_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 0.0004290420762081519,
+      "gold_bpb_ci95": [
+        -0.0009140998013449282,
+        0.0015583817643913438
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "arc_easy_cloze": {
+      "items": 32,
+      "gold_bpb_delta": -8.420820930725872e-05,
+      "gold_bpb_ci95": [
+        -0.0008059137714240796,
+        0.0006905074111304544
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "arith_v1_add2": {
+      "items": 20,
+      "gold_bpb_delta": -0.00024427790337095654,
+      "gold_bpb_ci95": [
+        -0.004080480477206503,
+        0.004191701526660115
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "arith_v1_add2_deva": {
+      "items": 20,
+      "gold_bpb_delta": 0.0009220268543865508,
+      "gold_bpb_ci95": [
+        -0.0011147623641458366,
+        0.002971398309608525
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "arith_v1_add3": {
+      "items": 20,
+      "gold_bpb_delta": -0.0052349873871195916,
+      "gold_bpb_ci95": [
+        -0.013395320256114137,
+        0.0005196610954080867
+      ],
+      "accuracy_delta_points": 5.0,
+      "accuracy_ci95_points": [
+        0.0,
+        15.0
+      ]
+    },
+    "arith_v1_mul2x1": {
+      "items": 20,
+      "gold_bpb_delta": 0.0031774224703531055,
+      "gold_bpb_ci95": [
+        -0.00024243835348514828,
+        0.0069441903591599815
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "arith_v1_sub2": {
+      "items": 20,
+      "gold_bpb_delta": 0.012816135482455764,
+      "gold_bpb_ci95": [
+        -0.004004943938928145,
+        0.04129111022351462
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "hellaswag_cloze": {
+      "items": 32,
+      "gold_bpb_delta": 2.873785230878177e-05,
+      "gold_bpb_ci95": [
+        -0.0007553352720630336,
+        0.0010360163065211614
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "humaneval_gold": {
+      "items": 16,
+      "gold_bpb_delta": 0.0003406419298107459,
+      "gold_bpb_ci95": [
+        -0.00010581479044484143,
+        0.0007907023620125186
+      ]
+    },
+    "mbpp_gold": {
+      "items": 16,
+      "gold_bpb_delta": -9.242004374085377e-05,
+      "gold_bpb_ci95": [
+        -0.0006929350484101034,
+        0.0005883865121193305
+      ]
+    },
+    "milu_Bengali_cloze": {
+      "items": 20,
+      "gold_bpb_delta": 0.000795065890178767,
+      "gold_bpb_ci95": [
+        -0.0002528343175073003,
+        0.0016503375920379252
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "milu_Hindi_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.00014752587897035694,
+      "gold_bpb_ci95": [
+        -0.001312949987769898,
+        0.0012550647152389251
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "milu_Tamil_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.0006705045620113026,
+      "gold_bpb_ci95": [
+        -0.0012493655549840532,
+        -0.00020284188352333698
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "milu_Telugu_cloze": {
+      "items": 20,
+      "gold_bpb_delta": -0.0003849922875138991,
+      "gold_bpb_ci95": [
+        -0.0007820318501186949,
+        9.476778623306316e-05
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    },
+    "mmlu_cloze": {
+      "items": 57,
+      "gold_bpb_delta": -3.847629318087212e-06,
+      "gold_bpb_ci95": [
+        -0.0006377140820824704,
+        0.0006692412095106479
+      ],
+      "accuracy_delta_points": 0.0,
+      "accuracy_ci95_points": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "heldout_bpb_delta": {
+    "val/bpb": 0.0002823983974193922,
+    "val/groups/code_bpb": -0.0013666105037248855,
+    "val/groups/english_bpb": 0.000822369036123316,
+    "val/groups/indic_mean_bpb": 0.0003939611074978977,
+    "val/slices/as/bpb": 0.0005992897701236899,
+    "val/slices/bn/bpb": 0.0006093529317139357,
+    "val/slices/code/bpb": -0.0013666105037248855,
+    "val/slices/en/bpb": 0.000822369036123316,
+    "val/slices/gu/bpb": 0.0006383461652368361,
+    "val/slices/hi/bpb": -1.7916537741413663e-05,
+    "val/slices/kn/bpb": 0.0005017894199439432,
+    "val/slices/math/bpb": 0.000404113299220743,
+    "val/slices/ml/bpb": 0.0004775086106834081,
+    "val/slices/mr/bpb": 2.193917227844011e-05,
+    "val/slices/or/bpb": 0.0007052386751094097,
+    "val/slices/pa/bpb": 0.0006344976280314718,
+    "val/slices/sci/bpb": -0.000604519361232736,
+    "val/slices/ta/bpb": 0.00014861351047557037,
+    "val/slices/te/bpb": 1.4912836620695202e-05,
+    "val/three_group_bpb": -5.009345336803861e-05
+  }
+}

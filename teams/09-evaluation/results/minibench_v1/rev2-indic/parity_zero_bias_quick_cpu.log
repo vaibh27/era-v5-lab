@@ -1,0 +1,17 @@
+# Native and GGUF parity on the 8 IndicGenBench tasks (design check 5's zero-bias seeded model), quick, laptop CPU.
+# Native: the seeded dry run 2 shape with head.unigram set to zero (safetensors 5d802edc...), fp32. GGUF: its bf16 export
+# (8a771e78..., llama.cpp b11669 converter), llama-cpp-python 0.3.36, n_gpu_layers 0. Same suite, items_sha256 940bdee6...
+$ minibench_lab.py --weights-safetensors <parity>/model.safetensors --weights-sha256 5d802edc... --step 0 --device cpu --profile quick --model-config teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93...a64b --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <eval-hub-cache> --cache <eval-hub-cache-2> --out native-quick-cpu.json
+$ minibench_gguf.py --gguf <parity>/model-bf16.gguf --gguf-sha256 8a771e78... --format bf16 --n-gpu-layers 0 --profile quick --model-config teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93...a64b --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <eval-hub-cache> --cache <eval-hub-cache-2> --out gguf-bf16-quick-cpu.json
+items_sha256 940bdee6758a8769fb7aaa1104d33ffcc61306f65ee16d82a9917d6a1ccb0d3f (both)
+pooled held-out bpb: native 2.33429, GGUF 2.33436
+task                     native gold bpb  GGUF gold bpb   diff  greedy match native / GGUF
+igb_crosssum_bn_gen               1.9057         1.9055 -0.00028
+igb_crosssum_hi_gen               1.9301         1.9301 +0.00002
+igb_crosssum_ta_gen               1.5177         1.5176 -0.00010
+igb_crosssum_te_gen               1.8443         1.8441 -0.00013
+igb_xquad_bn_gen                  2.2506         2.2516 +0.00101  0/8 / 0/8
+igb_xquad_hi_gen                  2.3797         2.3800 +0.00026  0/8 / 0/8
+igb_xquad_ta_gen                  2.3448         2.3437 -0.00109  0/8 / 0/8
+igb_xquad_te_gen                  2.2049         2.2048 -0.00011  0/8 / 0/8
+all 29 tasks: largest |gold bpb diff| 0.00324; 2 of 417 choice outcomes differ; 0 of 32 greedy-match flags differ (every flag is a miss on this untrained model)

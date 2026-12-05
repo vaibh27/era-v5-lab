@@ -1,0 +1,107 @@
+# dry run 2 step 1,221: run log, built 2026-12-03 14:06 UTC by build_log.py
+# Placeholders: <run-checkout> = a worktree at the run's commit a685a439 with main's teams/09-evaluation,
+# 10-post-training/rl-loop, 12-quantization and 08-monitoring/clickhouse on top; <work> = the work folder
+# (downloads, outputs); <hf> = the offline Hugging Face cache; python = Python 3.12.10, torch 2.14.1.
+
+## 07-get-shards
+$ python teams/09-evaluation/val_bpb/get_corpus_v1.py --tsv <work>/corpus_v1_links.tsv --out <work>/corpus_v1_validation
+exit 0, wall 335.3 s
+33 validation shards, 167 files to <work>/corpus_v1_validation
+[25/134] code-java-validation-000000.quality_report.json: ok
+[50/134] ind-gu-fw2-validation-000000.bin: ok
+[75/134] ind-kn-sangraha-s-validation-000000.docs.parquet: ok
+[100/134] ind-sa-fw2-validation-000000.idx.npy: ok
+[125/134] ind-te-sangraha-v-validation-000000.quality_report.json: ok
+[134/134] shards_summary.json: ok
+downloaded 151.5 MB; 134 files checked; manifests: 33
+ALL 33 VALIDATION SHARDS MATCH THEIR MANIFESTS
+
+## 08-t2
+$ python teams/09-evaluation/val_bpb/val_bpb.py --shards <work>/corpus_v1_validation --repo . --model-config <work>/run/dryrun2-1234/manifest.json --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --checkpoint <work>/run/dryrun2-1234/checkpoint.pt --weights-sha256 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 --device cuda --out <work>/out/t2
+PYTHONPATH=<torch-2.14.1+cu126>
+exit 0, wall 4446.5 s
+[ 1/33] cadj-commits              3255 docs   803,041 tokens   3,059,752 bytes  bpb 3.4807  (76.9 s)
+[ 2/33] cadj-notebooks             674 docs 1,639,225 tokens   5,991,860 bytes  bpb 3.1248  (197.7 s)
+[ 3/33] cadj-stackexchange        1635 docs 1,215,996 tokens   4,709,851 bytes  bpb 2.5526  (140.5 s)
+[ 4/33] code-cpp                  2411 docs 6,018,902 tokens  21,084,242 bytes  bpb 3.6258  (727.1 s)
+[ 5/33] code-go                   3244 docs 2,997,022 tokens  10,093,527 bytes  bpb 3.9440  (355.0 s)
+[ 6/33] code-java                 3376 docs 3,214,106 tokens  13,725,277 bytes  bpb 3.1521  (381.4 s)
+[ 7/33] code-js-ts                4644 docs 3,419,812 tokens  12,798,195 bytes  bpb 3.3007  (403.9 s)
+[ 8/33] code-python               2792 docs 3,435,937 tokens  13,172,528 bytes  bpb 3.1062  (410.7 s)
+[ 9/33] code-rust                 2381 docs 3,404,183 tokens  12,961,740 bytes  bpb 3.2688  (407.4 s)
+[10/33] en-fineweb-edu            2893 docs 2,895,105 tokens  13,571,971 bytes  bpb 1.6629  (341.5 s)
+[11/33] ind-bn-fw2                 432 docs   277,990 tokens   2,420,406 bytes  bpb 2.1514  (32.2 s)
+[12/33] ind-bn-sangraha-v          397 docs   348,334 tokens   2,824,415 bytes  bpb 2.2725  (41.0 s)
+[13/33] ind-gu-fw2                 953 docs   695,813 tokens   5,516,316 bytes  bpb 2.0565  (81.1 s)
+[14/33] ind-hi-fw2                 520 docs   358,566 tokens   3,089,787 bytes  bpb 1.8940  (41.6 s)
+[15/33] ind-hi-indiccorp          4341 docs   347,583 tokens   3,017,738 bytes  bpb 1.8346  (38.4 s)
+[16/33] ind-hi-sangraha-s          323 docs   258,663 tokens   2,087,392 bytes  bpb 1.9495  (30.6 s)
+[17/33] ind-hi-sangraha-v          475 docs   281,895 tokens   2,404,372 bytes  bpb 1.9129  (32.5 s)
+[18/33] ind-kn-fw2                 325 docs   209,573 tokens   1,934,780 bytes  bpb 1.8310  (24.3 s)
+[19/33] ind-kn-sangraha-s          212 docs   179,039 tokens   1,572,753 bytes  bpb 1.8857  (20.8 s)
+[20/33] ind-kn-sangraha-v          350 docs   183,649 tokens   1,711,550 bytes  bpb 1.8223  (21.2 s)
+[21/33] ind-ml-fw2                 740 docs   572,768 tokens   5,798,733 bytes  bpb 1.7491  (66.9 s)
+[22/33] ind-mr-fw2                 379 docs   408,746 tokens   3,729,173 bytes  bpb 1.8994  (48.2 s)
+[23/33] ind-mr-sangraha-v          508 docs   307,718 tokens   2,877,559 bytes  bpb 1.8450  (35.1 s)
+[24/33] ind-or-fw2                1312 docs   622,482 tokens   5,489,819 bytes  bpb 1.8386  (71.5 s)
+[25/33] ind-sa-fw2                 224 docs 1,060,697 tokens   6,537,582 bytes  bpb 2.4686  (128.1 s)
+[26/33] ind-ta-fw2                 232 docs   184,738 tokens   1,912,921 bytes  bpb 1.7937  (21.8 s)
+[27/33] ind-ta-sangraha-s          144 docs   156,206 tokens   1,485,592 bytes  bpb 1.8953  (18.6 s)
+[28/33] ind-ta-sangraha-v          259 docs   196,025 tokens   1,966,785 bytes  bpb 1.8241  (23.1 s)
+[29/33] ind-te-fw2                 230 docs   232,085 tokens   2,055,353 bytes  bpb 1.9158  (27.5 s)
+[30/33] ind-te-sangraha-s          172 docs   171,355 tokens   1,423,445 bytes  bpb 1.9829  (20.4 s)
+[31/33] ind-te-sangraha-v          332 docs   216,792 tokens   1,828,134 bytes  bpb 1.9806  (25.2 s)
+[32/33] math-megamath              559 docs   565,240 tokens   2,253,836 bytes  bpb 2.2075  (67.0 s)
+[33/33] sci-finepdfs               234 docs   517,828 tokens   2,238,426 bytes  bpb 2.0319  (62.6 s)
+# val_bpb: shards
+- tokenizer sha256 `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`, byte table sha256 `e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0`
+- model config `manifest.json` (sha256 `b9a9baa4b648add6…`), weights: `8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47`
+- device cuda, bf16 autocast (as train_week2.py), segmentation `bpb@tokwin (2048-token windows)`, max docs per pack: all
+- bytes: docs.parquet n_raw_bytes (the text as stored); tokens: the shards' own; lane checked on every shard; NFC: not checked here (shards hold tokens, not text)
+- wall time 4438.8 s, 8,425 scored tokens/s
+| pack | lane | docs | UTF-8 bytes | scored tokens | bits | bpb |
+|---|---|---:|---:|---:|---:|---:|
+| cadj-commits | code-adjacent | 3,255 | 3,059,752 | 803,041 | 10,650,033.2 | 3.4807 |
+| cadj-notebooks | code-adjacent | 674 | 5,991,860 | 1,639,225 | 18,723,312.4 | 3.1248 |
+| cadj-stackexchange | code-adjacent | 1,635 | 4,709,851 | 1,215,996 | 12,022,172.0 | 2.5526 |
+| code-cpp | code | 2,411 | 21,084,242 | 6,018,902 | 76,446,470.0 | 3.6258 |
+| code-go | code | 3,244 | 10,093,527 | 2,997,022 | 39,808,644.2 | 3.9440 |
+| code-java | code | 3,376 | 13,725,277 | 3,214,106 | 43,262,844.2 | 3.1521 |
+| code-js-ts | code | 4,644 | 12,798,195 | 3,419,812 | 42,242,597.4 | 3.3007 |
+| code-python | code | 2,792 | 13,172,528 | 3,435,937 | 40,916,983.1 | 3.1062 |
+| code-rust | code | 2,381 | 12,961,740 | 3,404,183 | 42,369,928.1 | 3.2688 |
+| en-fineweb-edu | english | 2,893 | 13,571,971 | 2,895,105 | 22,568,195.0 | 1.6629 |
+| ind-bn-fw2 | indic | 432 | 2,420,406 | 277,990 | 5,207,317.4 | 2.1514 |
+| ind-bn-sangraha-v | indic | 397 | 2,824,415 | 348,334 | 6,418,464.4 | 2.2725 |
+| ind-gu-fw2 | indic | 953 | 5,516,316 | 695,813 | 11,344,085.3 | 2.0565 |
+| ind-hi-fw2 | indic | 520 | 3,089,787 | 358,566 | 5,852,043.5 | 1.8940 |
+| ind-hi-indiccorp | indic | 4,341 | 3,017,738 | 347,583 | 5,536,289.3 | 1.8346 |
+| ind-hi-sangraha-s | indic | 323 | 2,087,392 | 258,663 | 4,069,335.7 | 1.9495 |
+| ind-hi-sangraha-v | indic | 475 | 2,404,372 | 281,895 | 4,599,269.1 | 1.9129 |
+| ind-kn-fw2 | indic | 325 | 1,934,780 | 209,573 | 3,542,536.4 | 1.8310 |
+| ind-kn-sangraha-s | indic | 212 | 1,572,753 | 179,039 | 2,965,677.4 | 1.8857 |
+| ind-kn-sangraha-v | indic | 350 | 1,711,550 | 183,649 | 3,118,957.3 | 1.8223 |
+| ind-ml-fw2 | indic | 740 | 5,798,733 | 572,768 | 10,142,304.6 | 1.7491 |
+| ind-mr-fw2 | indic | 379 | 3,729,173 | 408,746 | 7,083,078.0 | 1.8994 |
+| ind-mr-sangraha-v | indic | 508 | 2,877,559 | 307,718 | 5,309,145.1 | 1.8450 |
+| ind-or-fw2 | indic | 1,312 | 5,489,819 | 622,482 | 10,093,326.3 | 1.8386 |
+| ind-sa-fw2 | indic | 224 | 6,537,582 | 1,060,697 | 16,138,806.6 | 2.4686 |
+| ind-ta-fw2 | indic | 232 | 1,912,921 | 184,738 | 3,431,147.4 | 1.7937 |
+| ind-ta-sangraha-s | indic | 144 | 1,485,592 | 156,206 | 2,815,687.0 | 1.8953 |
+| ind-ta-sangraha-v | indic | 259 | 1,966,785 | 196,025 | 3,587,527.7 | 1.8241 |
+| ind-te-fw2 | indic | 230 | 2,055,353 | 232,085 | 3,937,740.1 | 1.9158 |
+| ind-te-sangraha-s | indic | 172 | 1,423,445 | 171,355 | 2,822,576.3 | 1.9829 |
+| ind-te-sangraha-v | indic | 332 | 1,828,134 | 216,792 | 3,620,792.3 | 1.9806 |
+| math-megamath | math | 559 | 2,253,836 | 565,240 | 4,975,320.6 | 2.2075 |
+| sci-finepdfs | science | 234 | 2,238,426 | 517,828 | 4,548,301.0 | 2.0319 |
+| lane | packs | docs | UTF-8 bytes | scored tokens | bits | bpb pooled (main) | pack mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| code | 6 | 18,848 | 83,835,509 | 22,489,962 | 285,047,466.9 | 3.4001 | 3.3996 |
+| code-adjacent | 3 | 5,564 | 13,761,463 | 3,658,262 | 41,395,517.5 | 3.0081 | 3.0527 |
+| english | 1 | 2,893 | 13,571,971 | 2,895,105 | 22,568,195.0 | 1.6629 | 1.6629 |
+| indic | 21 | 12,860 | 61,684,605 | 7,270,717 | 121,636,107.1 | 1.9719 | 1.9430 |
+| math | 1 | 559 | 2,253,836 | 565,240 | 4,975,320.6 | 2.2075 | 2.2075 |
+| science | 1 | 234 | 2,238,426 | 517,828 | 4,548,301.0 | 2.0319 | 2.0319 |
+| ALL | 33 | 40,958 | 177,345,810 | 37,397,114 | 480,170,908.2 | 2.7075 | 2.3109 |
+wrote <work>/out/t2/val_bpb.json and <work>/out/t2/val_bpb.md
+

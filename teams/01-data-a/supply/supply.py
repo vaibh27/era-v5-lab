@@ -36,7 +36,7 @@ W1 = {"english": 0.335, "code": 0.292, "code-adjacent": 0.100, "math": 0.148, "s
 # U unique tokens read k times are worth U * (1 + R* * (1 - exp(-(k - 1) / R*))) fresh tokens, fitted R* = 15.4.
 R_STAR = 15.4
 # Translation estimate (order of magnitude, not measured): IndicTrans2 en-indic 1B (~1.1B parameters), about
-# 2 x parameters FLOPs per token for source plus target (taken as equal in count), H100 dense bf16 989 TFLOPS,
+# 2 x parameters FLOPs per token for source plus target (taken as equal in count), reference GPU dense bf16 989 TFLOPS,
 # utilisation 10-30% for batched generation.
 MT_PARAMS, GPU_FLOPS, MFU = 1.1e9, 989e12, (0.30, 0.10)
 
@@ -115,7 +115,7 @@ def lang_gaps(supply, split, new, reads):
 
 
 def mt_hours(gap_b):
-    """H100 GPU-hours (at 30% and 10% utilisation) to translate gap_b billion tokens with IndicTrans2 1B."""
+    """reference GPU-hours (at 30% and 10% utilisation) to translate gap_b billion tokens with IndicTrans2 1B."""
     flops = 2 * MT_PARAMS * 2 * gap_b * 1e9
     return flops, [flops / (GPU_FLOPS * m) / 3600 for m in MFU]
 
@@ -261,7 +261,7 @@ def fix_tables(rows, new_rows, indic_gap):
         flops, hrs = mt_hours(gap)
         out.append(f"- At {reads} reads: the per-language gaps left after every new Indic source add up to {gap:,.1f}B tokens. "
                    f"Translating that much English with IndicTrans2 en-indic 1B is about {flops:.1e} FLOPs: "
-                   f"{hrs[0]:,.0f} to {hrs[1]:,.0f} H100 GPU-hours at 30% to 10% utilisation.")
+                   f"{hrs[0]:,.0f} to {hrs[1]:,.0f} reference GPU-hours (989 TFLOPS dense bf16) at 30% to 10% utilisation.")
     out += [f"- Method: 2 x {MT_PARAMS / 1e9:.1f}B parameters x (source + target tokens, taken as equal). English source text is not short "
             "(English real can fill 73% of 20T at 4 reads).",
             "- The per-language sum is used, not the 8% total, because each language must be filled in its own language.",

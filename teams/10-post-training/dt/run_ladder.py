@@ -124,7 +124,7 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     slice_dir = Path(cfg["slice_dir"]).resolve()
     # expandable segments: on the T4 measurement reserved memory ran up to 2.4x the allocated peak (fragmentation), and the
-    # 8B full arm is predicted within a few GB of the H200 capacity
+    # 8B full arm is predicted within a few GB of a 141 GB GPU's capacity
     env = {**os.environ, "G10_SURROGATE_PROFILE": cfg["profile"], "PYTHONUNBUFFERED": "1",
            "PYTORCH_CUDA_ALLOC_CONF": os.environ.get("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")}
     py = sys.executable

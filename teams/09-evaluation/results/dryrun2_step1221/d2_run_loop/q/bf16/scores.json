@@ -1,0 +1,102 @@
+{
+ "model": "loop",
+ "revision": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+ "checkpoint": "<work>/out/loop/weights/model.safetensors",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "gguf": {
+  "arch": "ernie4_5-moe",
+  "n_ctx_train": 2048,
+  "pre": "granite-embed-multi-97m",
+  "n_vocab": 131072,
+  "eos_id": 130822
+ },
+ "export_target": "ernie4_5_moe",
+ "export_a1": {
+  "test": "A1",
+  "prompts": 16,
+  "tokens_per_prompt": 64,
+  "max_abs_logit_diff": 3.0517578125e-05,
+  "tolerance": 0.001,
+  "same_top1": 1024,
+  "positions": 1024,
+  "passed": true,
+  "head_bias_effect": {
+   "note": "G5 model with its unigram bias against the export without it, same random prompts and random ids: not a trained model",
+   "same_top1": 1,
+   "positions": 1024,
+   "max_abs_logit_diff": 10.689830780029297,
+   "mean_kl_nats": 2.957747131586075
+  }
+ },
+ "export_a1_zero_router_bias": null,
+ "export_router_bias": {
+  "present": true,
+  "max_abs": 0.3309992849826813,
+  "layer": "blocks.7.moe.router_bias",
+  "bias_gamma": 0.001,
+  "active": true,
+  "action": "kept: mlp.moe_statics.e_score_correction_bias, selection only, as in G5"
+ },
+ "export_head_bias": {
+  "max_abs": 10.689827919006348,
+  "std": 2.523286819458008,
+  "mean": -0.17481398582458496,
+  "min": -4.670656204223633,
+  "max": 10.689827919006348,
+  "action": "dropped with --drop-head-bias",
+  "warning": "the export has no unigram output bias: logits differ from the checkpoint by head.unigram (see verify.head_bias_effect)",
+  "effect": {
+   "note": "G5 model with its unigram bias against the export without it, same random prompts and random ids: not a trained model",
+   "same_top1": 1,
+   "positions": 1024,
+   "max_abs_logit_diff": 10.689830780029297,
+   "mean_kl_nats": 2.957747131586075
+  }
+ },
+ "gguf_a3": {
+  "test": "A3",
+  "prompts": 16,
+  "skipped": 2,
+  "tokens_per_prompt": 48,
+  "same_top1": 16,
+  "max_abs_logprob_diff": 0.04621171951293945,
+  "tolerance": 0.05,
+  "passed": true
+ },
+ "tokenizer_roundtrip": null,
+ "runtime": "llama.cpp b11669 (620d2225c)",
+ "machine": "<cpu>, Windows 11, <gpu>",
+ "eval_set": "own-eval-20 (G12: 10 multiple-choice + 10 arithmetic items written for the flow test, not a benchmark)",
+ "n_items": 20,
+ "prompt_mode": "completion",
+ "context": 2048,
+ "formats": [
+  {
+   "date": "2026-12-03",
+   "model": "loop",
+   "revision": "10e2f017defc",
+   "format": "bf16",
+   "bpw": 16.0,
+   "size_gb": 0.61,
+   "router_type": "F32",
+   "output_type": "BF16",
+   "eval_set": "own-eval-20 (G12: 10 multiple-choice + 10 arithmetic items written for the flow test, not a benchmark)",
+   "n_items": 20,
+   "score": 0.0,
+   "score_by_kind": {
+    "mcq": 0.0,
+    "numeric": 0.0
+   },
+   "quant_time_s": 0.0,
+   "eval_time_s": 40.0,
+   "gen_tok_s": 134.1,
+   "machine": "<cpu>, Windows 11, <gpu>",
+   "runtime": "llama.cpp b11669 (620d2225c)",
+   "notes": "prompt=completion; export=ernie4_5_moe; tokenizer=e6b93a93a605",
+   "file": "<work>/work/loop-10e2f017-ernie-bf16.gguf",
+   "sha256": "d45b83e88248666913c1af9f4951f25c38d10c8221d139d25f9daedfc8256e71",
+   "size_bytes": 606018464,
+   "prompts_over_context": 0
+  }
+ ]
+}

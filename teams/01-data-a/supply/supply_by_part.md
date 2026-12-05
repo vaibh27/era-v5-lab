@@ -3,7 +3,7 @@
 | Input | File | sha256 |
 |---|---|---|
 | dataset list | `dataset_list.csv` | `f07e101da34152c17e6c548ffd8e43b04d4d7bf051b2d1d8f439b269811023d5` |
-| new sources | `new_sources_preliminary.csv` | `a12535dfa861fa4b2ec69d34d921d140330483e9013fa129a964cfdb1365c6b1` |
+| new sources | `new_sources_preliminary.csv` | `effbcf6f8442b2ac10efd1eaca41d6a3e938e442299b1851ce6c9b5451f6863f` |
 | Indic split | `indic_share_v2.csv` | `1e1ecc1637a75a8191dc8a1817af0b8f717c0a5db8b59d3b188e0bf3477fa504` |
 | TSAI pack table | `pack_table.json` | `586828dd4d8b88ae8fcc8affa086ce10f2d8423a1a9e5188889170b265f00e3d` |
 | staged packs | `staged_packs_33.json` | `dac5478676b45ad736c9230415ccdd62e02428eb22e45ab71b3e211e4f7f159f` |
@@ -119,8 +119,8 @@ W1 is the mix D6's 16 proxy runs prefer; D6 says it is not a production mix. Lan
 
 ## Fix 1b for Indic: translation (estimate, not measured)
 
-- At 4 reads: the per-language gaps left after every new Indic source add up to 196.3B tokens. Translating that much English with IndicTrans2 en-indic 1B is about 8.6e+20 FLOPs: 809 to 2,426 H100 GPU-hours at 30% to 10% utilisation.
-- At 3 reads: the per-language gaps left after every new Indic source add up to 297.5B tokens. Translating that much English with IndicTrans2 en-indic 1B is about 1.3e+21 FLOPs: 1,225 to 3,676 H100 GPU-hours at 30% to 10% utilisation.
+- At 4 reads: the per-language gaps left after every new Indic source add up to 196.3B tokens. Translating that much English with IndicTrans2 en-indic 1B is about 8.6e+20 FLOPs: 809 to 2,426 reference GPU-hours (989 TFLOPS dense bf16) at 30% to 10% utilisation.
+- At 3 reads: the per-language gaps left after every new Indic source add up to 297.5B tokens. Translating that much English with IndicTrans2 en-indic 1B is about 1.3e+21 FLOPs: 1,225 to 3,676 reference GPU-hours (989 TFLOPS dense bf16) at 30% to 10% utilisation.
 - Method: 2 x 1.1B parameters x (source + target tokens, taken as equal). English source text is not short (English real can fill 73% of 20T at 4 reads).
 - The per-language sum is used, not the 8% total, because each language must be filled in its own language.
 - Translated text counts inside the 8% (TSAI); how much of a language's share may be translated is not decided (Data B's proposal: at most 9% of it). Under such a cap translation cannot close the gap.

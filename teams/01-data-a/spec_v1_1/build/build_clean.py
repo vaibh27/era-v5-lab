@@ -4,6 +4,7 @@ scope table at the top that says which packs each rule applies to.
   python -I build_clean.py [--sheet ../../spec_v1_1/sheets/specv1_1.md] [--out ../clean.py]
 
 The default sheet is the spec v1.1 sheet; spec v1 (../sheets/specv1.md) is frozen, and builds from it with --sheet.
+The build stamps CLEANER_VERSION (a constant below) into clean.py; the pin that decides what runs is clean.py's sha256.
 
 DA- and DB- rule IDs are accepted. DEFERRED cards use non-executable `python deferred` fences and are inventoried
 in DEFERRED_RULES, not emitted as active rules. Indic _PACKS guards are intersected with SPEC_PACKS as well.
@@ -37,6 +38,7 @@ SHARED_F1 = "f1_rule.py"  # the shared F1 (TSAI ruling of 31 Oct), in SCOPE unde
 SHARED_F1_FAMILIES = ("code", "math", "sci", "indic")  # code with tree-sitter, math and sci with the prose path (TSAI, 1 Nov), indic with the Indic path. English keeps DA-F1-005
 SHARED_F1_ONLY = ("cadj-commits",)  # code-adjacent packs: no medicine of their own; the shared F1 masks e-mail addresses only (24 Nov 2026). cadj-notebooks, cadj-stackexchange: deferred, see f1_rule.py
 SHARED_F1_ONLY_FAMILY = "code-adjacent"  # their family: an empty pipeline in _PIPELINES, so every _FAMILY value is a _PIPELINES key
+CLEANER_VERSION = "1.2"  # spec v1.2 = combined sheet v1.1 + TSAI 3 Dec ruling (shared F1, option B). Bump when a cleaner change is adopted; what runs is still decided by the sha256 pin
 MUST_KEEP = {"DA-F1-005": "english"}  # the instructor's F1 rule: on every pack of its family, never left out
 # TSAI rulings that defer a rule while the sheet is frozen: the card stays as it is, and the build inventories the rule in
 # DEFERRED_RULES instead of emitting it. Move each one to its card's STATUS and DEFER_REASON when the sheet is unfrozen.
@@ -178,6 +180,7 @@ def build(sheet, dest):
            f"Families: {', '.join(f'{f} ({len(p)} packs, {len(families[f])} rules)' for f, p in family_packs.items())}.\n"
            '"""\n'
            "import re\nfrom functools import cache\n\n"
+           f'CLEANER_VERSION = "{CLEANER_VERSION}"  # the cleaner version; the pin that decides what runs is its sha256 in pipeline/clean.json\n\n'
            "# The packs each rule applies to: SPEC_PACKS in the sheet (and a math rule's own ORIGIN packs). Each rule reads its entry.\n"
            "SCOPE = {\n"]
     out += [scope_line(r["id"], r["packs"], f'{r["family"]} {r["code"]}, medicine {r["n"]}') for r in rs]

@@ -80,6 +80,8 @@ python teams/05-architecture/lab5/packed_rows/piece_check.py --shard ... --byte-
 python teams/05-architecture/lab5/packed_rows/piece_check.py --shard ... --byte-table ... --tokenizer <p1536 tokenizer.json> --docs 0 1 2 --against-reader
 ```
 
+**Shard header.** Slots 0-2 must be magic 20261025, version 2 and the manifest's `token_count`; slots 11-255 must be zero. Slots 3-10 may be all zeros (shards written before Data A's R5: corpus-v1, sample-1pct) or the tokenizer sha256 as 32 raw bytes, equal to the manifest's `tokenizer_sha256` (R5 shards). Tests: `tests/test_piece_check_header.py`. `tests/test_piece_check_r5_writer.py` writes the shard with Data A's own R5 code (#1349: Team 6's `write_shard()`, then Team 1's `stamp_tokenizer_sha()`) and checks that piece_check and Team 1's `verify_shards.header_sha()` read the same sha256, and that the documents and pieces come back. **On a real R5 shard (4 Dec):** Data A's en-fineweb-edu validation shard 000000 of the 1% p1536 run (7 documents, 4,385 tokens; zip shared on #1352), written with R5 and before R5. `piece_check.py` unchanged: the R5 shard reads (slots 0-2 `[20261025, 2, 4385]`, slots 3-10 = the manifest's and Team 4's byte table's p1536 tokenizer sha256 `e6b93a93…`, slots 11-255 zero); `--check` of the pre-R5 shard against the R5 pieces: documents 0 to 6 match, and the two pieces files are byte-identical. Copies of the R5 shard with another sha256 in slots 3-10, or a non-zero slot 11 or 255, are refused (exit 1, the slot named).
+
 ## 3. Approach and experiments
 
 | # | Question | How it was answered | Answer |

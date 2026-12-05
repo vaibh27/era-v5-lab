@@ -3,13 +3,29 @@
 **Status:** Gate 3 p1536-s0 is the current frozen tokenizer (16 Nov); its exact file hash passed
 the loader gate and both P = 32 and P = 64 were measured. C3-s0 remains a historical result.
 Both P values are supported by the historical V1 codec; P = 32 is the path dry run 1 trains (#475).
-The selected KAS V2 codec fixes L_max = 32 and D = 2048, as described below.
+The lab's KAS V2 codec (#717) fixes L_max = 32 and D = 2048, as described below. The production default is
+`onehot8192` (D = 8,192); see the note below.
 The capstone output head is the KE2/KAS head (TSAI, 21 Nov, final); see [Output side](#output-side).
 For export and serving (Team 12), see [Export: fold into a normal embedding table](#export-fold-into-a-normal-embedding-table-for-g12).
 
 ## Implemented KAS V2 integration (24 Nov 2026, G5 #717)
 
 The G5 implementation now follows the public [#765 contract](fixtures/kas_v2/README.md).
+
+> **Production V5 code (TSAI's `era-v5-review-team-04`, 3 Dec), checked by [docs_vs_code/README.md](docs_vs_code/README.md):**
+> - **Codec:** the default is `onehot8192`: `G` = I(256), `Phi` = I(32), so D = 256 × 32 = **8,192**, and the input
+>   projection and `W_out` are (d_model, 8192) with init std 8192^-1/2. The 2,048 codec below (Hadamard `G`, DFT `Phi`)
+>   stays in production as `lab2048` for parity, and the #765 fixture still passes against it (input to 3e-17,
+>   fp32 head logits to 1e-7 of the row's largest logit, inside the fixture's 1e-5). The fixture files are needed
+>   only for `lab2048`; the default codec has no fixture dependency.
+> - **Vocabulary dropout:** **one mask per optimizer step**. The trainer calls `head.begin_step(generator)` once per
+>   step (or `with head.step(generator):`); every microbatch and every loss chunk reuses that mask, and a training
+>   forward without an open step raises. This replaces the lab rule of a new mask per forward (one per microbatch);
+>   the 27 Nov fused-CE bug was a mask drawn per loss chunk inside one forward, which the per-step mask also rules out.
+> - **Head and loss:** head maths in fp32 whatever the parameter dtype; `G`, `Phi` and the 1/sqrt(L) scales stay
+>   float64. Loss `head_ce.fused_kas_ce`: softcap 15 by default, targets equal to -100 are skipped.
+> The 2,048-wide shapes in this section are the lab path and `lab2048`; with `onehot8192` read 8,192 for 2,048 and
+> (256, 32) for (64, 32).
 Select `model.head_mode: kas_v2`; `dryrun2.yaml` and `kas_v2_smoke.yaml` select it. Existing arms
 without this setting retain V1.
 
@@ -30,8 +46,8 @@ and artifact validation preserves `VocabHoleError` for missing IDs. Special-toke
 PAD is excluded from scored targets.
 
 The output adds `head.beta[L_v] * <M_pos[v], S>`, the centered add-one `head.unigram[v]`, and the
-rank-64 term `(h @ head.tok_c.T) @ head.tok_u[v]`. A fresh inverted 5% row mask applies only to
-`tok_u` on each training head forward, including each accumulation microbatch; evaluation disables it.
+rank-64 term `(h @ head.tok_c.T) @ head.tok_u[v]`. An inverted 5% row mask applies only to `tok_u`,
+one mask per optimizer step (`head.begin_step()`), shared by every accumulation microbatch; evaluation disables it.
 See [trainer_adapter.md](trainer_adapter.md) for prior provenance, the explicit optional EOS policy
 and parameter initialization.
 

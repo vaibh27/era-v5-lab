@@ -54,7 +54,9 @@ python <your>/quantize_eval.py --eval runs/eval_mini_v0_items.json
    With Docker (tested on macOS so far): `python code_eval_docker.py --model <key>` runs it in a throwaway Linux container.
    It first builds an image with evalplus and the benchmark tests; that is the only step with network access.
    The samples are then executed with `--network none`, with the samples folder mounted read-only.
-   The record `code_eval_docker.json` holds the image digest, the `pip freeze` of the container and the dataset hash.
+   The container runs as your own user id, not root (as uid 10001 when you are root or on Windows), with `--cap-drop ALL`,
+   `--security-opt no-new-privileges` and `--pids-limit 512`. The benchmark tests and expected outputs are read-only for that user.
+   The record `code_eval_docker.json` holds the image digest, the `pip freeze` of the container, the dataset hash and these limits.
    If results from an earlier run are in the folder it stops; `--replace` moves them to `.bak` and executes again.
    Without Docker on Windows, use [`code_eval_colab.ipynb`](code_eval_colab.ipynb) on a CPU runtime.
 6. **Results:** `python compare.py` rebuilds both results files from `runs/`.
@@ -83,7 +85,7 @@ Both harnesses agree: on PR #21's 200 GSM8K items for Qwen2.5-1.5B they score 61
 | `fetch_weights.py` | parallel, resumable, sha256-checked download of a pinned revision |
 | `run_lm_eval.py` | one lm-eval run; records versions, GPU clock and power state |
 | `run_codegen.py` | evalplus code generation with four fixes (the three tool bugs below, and Apple GPU selection); CUDA or Apple GPU |
-| `code_eval_docker.py` | executes code samples in a local Linux container without network |
+| `code_eval_docker.py` | executes code samples in a local Linux container: no network, not root, no capabilities, process limit |
 | `tests/test_code_eval_docker.py` | tests for the container command and the record; none of them starts Docker |
 | `code_eval_colab.ipynb` | executes code samples on Linux (Colab) |
 | `codegen_2023_protocol.py` | code generation with the EvalPlus protocol of Dec 2023, for the #334 / #335 check |

@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+collecting ... collected 10 items
+
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_the_cell_prompt_reaches_the_asked_length_and_is_a_chat_template_prefix PASSED [ 10%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_both_paths_run_with_the_kv_cache_switched_and_restored PASSED [ 20%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_the_trace_attributes_time_to_the_model_parts_and_lists_the_top_ops PASSED [ 30%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_decode_only_removes_the_prefill_that_both_runs_share PASSED [ 40%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_device_busy_counts_each_kernel_once_not_the_op_that_launched_it PASSED [ 50%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_the_bound_follows_the_busy_share_of_the_cell_wall PASSED [ 60%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_hooks_are_removed_after_a_trace PASSED [ 70%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_part_names_follow_the_g5_module_names PASSED [ 80%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_a_prompt_that_does_not_fit_is_refused PASSED [ 90%]
+teams/10-post-training/rl-loop/test_profile_g5_cell.py::test_the_report_has_no_hardware_name_and_no_prompt_text PASSED [100%]
+
+============================== 10 passed in 1.90s ==============================

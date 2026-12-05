@@ -105,5 +105,5 @@ python sft/check_pack_rows.py --pack <private>/full/<set>/<set>.part*.jsonl.gz -
 python sft/sft_v1_admit.py ...   # per set, as in sft_v1_close.md section 6
 ```
 
-Measured on an Apple M1 Pro (8 cores, shared): the mask check took 2.5 s on Dolly, 1.5 s on dolly-t and 221 s on the
+Measured on a laptop CPU (8 cores, shared): the mask check took 2.5 s on Dolly, 1.5 s on dolly-t and 221 s on the
 10 Proofs parts; the manifest script runs in under a second.

@@ -16,6 +16,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--input", type=Path, required=True)
 ap.add_argument("--manifest", type=Path, required=True)
 ap.add_argument("--tokenizer", type=Path, required=True)
+ap.add_argument("--vocab-size", type=int, required=True)
+ap.add_argument("--eos-id", type=int, required=True)
+ap.add_argument("--tokenizer-sha256", required=True)
+ap.add_argument("--special-start", type=int)
 ap.add_argument("--out", type=Path, required=True)
 ap.add_argument("--pack", action="append", default=[])
 ap.add_argument("--tokens", type=int)
@@ -54,7 +58,8 @@ for f in sorted(a.input.glob("*/*/*.parquet")):
         counts["truncated"] += cut
 manifest = json.loads(a.manifest.read_text(encoding="utf-8"))
 (a.out / "args.json").write_text(json.dumps({"tokens": a.tokens, "packs": a.pack, "any_tokenizer": a.any_tokenizer, "dataset_version": a.dataset_version, "workers": a.workers,
-                                             "pack_table": str(a.pack_table)}), encoding="utf-8")
+                                             "pack_table": str(a.pack_table), "vocab_size": a.vocab_size, "eos_id": a.eos_id,
+                                             "tokenizer_sha256": a.tokenizer_sha256, "special_start": a.special_start}), encoding="utf-8")
 (a.out / "shards_summary.json").write_text(json.dumps({
     "run_id": "another-run" if os.environ.get("FAKE_SHARDS_BAD_RUN") else manifest["run_id"],
     "cleaning_pipeline_sha256": hashlib.sha256(record.read_bytes()).hexdigest(), "parts": parts, "counts": counts}), encoding="utf-8")

@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 PUBLIC_JSON = HERE / "public_v1.json"
 
@@ -228,3 +230,69 @@ def test_rule_checks_catch_violations():
     assert not HARDWARE_OR_COST.search("The dashboard does not show the cost of the run or the machines that it runs on.")
     assert not HARDWARE_OR_COST.search("SELECT step, run_id, value FROM metrics_rollup_${bucket} WHERE run_id IN ($run)")
     assert ROLLUP_TABLE.match("metrics_rollup_${bucket}") and not ROLLUP_TABLE.match("gpu_telemetry_1s")
+
+
+MOE_PANEL = "Mixture-of-Experts Load Balance"
+
+
+def test_moe_panel_reads_logged_metric_or_raw_expert_load():
+    sql = next(p for p in _load()["panels"] if p["title"] == MOE_PANEL)["targets"][0]["rawSql"]
+    assert "name = 'expert_load_imbalance'" in sql          # runs logged through metrics_writer.py
+    assert "name LIKE 'expert_load.%.%'" in sql             # runs that log only the raw expert_load (dry run 2)
+    assert "max(value) / avg(value)" in sql and "max(ratio)" in sql   # busiest / average, least balanced layer
+
+
+def _ch_moe(sql: str, data: bytes | None = None) -> str:
+    import urllib.parse
+    import urllib.request
+    url = "http://127.0.0.1:8123/?" + urllib.parse.urlencode({"query": sql})
+    with urllib.request.urlopen(urllib.request.Request(url, data=data or b"", method="POST"), timeout=10) as r:
+        return r.read().decode("utf-8")
+
+
+def _ch_moe_up() -> bool:
+    try:
+        return _ch_moe("SELECT 1").strip() == "1"
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(not _ch_moe_up(), reason="ClickHouse server is not reachable on 127.0.0.1:8123")
+def test_moe_panel_sql_on_clickhouse():
+    import sys
+    import uuid
+    sys.path.insert(0, str(HERE.parent / "clickhouse"))
+    from load_jsonl import ensure_schema
+    ensure_schema()
+    raw, logged = f"test-moe-raw-{uuid.uuid4().hex[:6]}", f"test-moe-log-{uuid.uuid4().hex[:6]}"
+    rows = []
+    t = "2026-12-02 00:00:00.000"
+    for step, layers in ((50, [[8, 0, 0, 0], [1, 1, 1, 1]]), (100, [[2, 2, 2, 2], [4, 2, 1, 1]])):
+        for layer, loads in enumerate(layers):
+            for expert, v in enumerate(loads):
+                rows.append({"run_id": raw, "step": step, "time": t, "name": f"expert_load.{layer}.{expert}", "value": float(v)})
+    for step, v in ((50, 1.5), (100, 1.25)):  # a run logged through metrics_writer.py: its own metric, plus raw rows
+        rows.append({"run_id": logged, "step": step, "time": t, "name": "expert_load_imbalance", "value": v})
+        rows += [{"run_id": logged, "step": step, "time": t, "name": f"expert_load.0.{e}", "value": 9.0 if e == 0 else 1.0}
+                 for e in range(4)]
+    try:
+        _ch_moe("INSERT INTO metrics_raw FORMAT JSONEachRow", "\n".join(map(json.dumps, rows)).encode())
+        sql = next(p for p in _load()["panels"] if p["title"] == MOE_PANEL)["targets"][0]["rawSql"]
+        out = _ch_moe(sql.replace("$run", f"'{raw}', '{logged}'") + " FORMAT JSONEachRow")
+        got = sorted((r["run_id"], int(r["step"]), round(float(r["value"]), 4)) for r in map(json.loads, out.strip().splitlines()))
+        assert got == sorted([
+            (raw, 50, 4.0),      # layer 0: busiest 8 / average 2 (layer 1 is even: 1.0); worst layer wins
+            (raw, 100, 2.0),     # layer 1: 4 / 2
+            (logged, 50, 1.5),   # the logged metric, not the raw ratio (9 / 3 = 3.0), and not both
+            (logged, 100, 1.25),
+        ])
+    finally:
+        _ch_moe(f"ALTER TABLE metrics_raw DELETE WHERE run_id IN ('{raw}', '{logged}') SETTINGS mutations_sync = 2")
+
+
+
+def test_public_dashboard_pins_its_run():
+    """A public view cannot change variables, so it shows the saved default; without one it shows the first run
+    alphabetically (dry run 1 on the host, 2 Dec)."""
+    run = next(v for v in _load()["templating"]["list"] if v["name"] == "run")
+    assert run["current"]["value"] == ["dryrun2-1234"]

@@ -1,0 +1,10 @@
+$ /usr/bin/time -p python3 -m pytest teams/01-data-a/shards/tests/test_run_shards.py teams/01-data-a/shards/tests/test_streaming_provenance.py teams/01-data-a/shards/tests/test_shard_blocks.py -q -p no:cacheprovider -rxXs -W ignore::DeprecationWarning
+..................................................s.....s............... [ 52%]
+.................................................................        [100%]
+=========================== short test summary info ============================
+SKIPPED [1] teams/01-data-a/shards/tests/test_run_shards.py:620: VmHWM is read from /proc (Linux)
+SKIPPED [1] teams/01-data-a/shards/tests/test_run_shards.py:732: PR_SET_PDEATHSIG is Linux only
+135 passed, 2 skipped in 251.49s (0:04:11)
+real 252.25
+user 232.74
+sys 54.69

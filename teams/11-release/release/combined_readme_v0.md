@@ -1,6 +1,6 @@
 # ERA V5 Lab: README of the combined repository (draft v0)
 
-**Date:** 1 Dec 2026
+**Date:** 3 Dec 2026
 **Owner of this file:** Release
 
 This is the draft of the README for the combined repository. The combined repository holds the final code of every
@@ -45,11 +45,16 @@ with `python -I`. For Data A's stage, add `pip install -r teams/01-data-a/spec_v
 Every command below runs in this environment. Two stages need it in particular. KE2's check in stage 5 ran with torch
 2.14.1, and Architecture's tiny smoke test in stage 6 needs the `kronecker-embeddings` package.
 
-Get the frozen tokenizer p1536 from the link in `teams/03-tokenizer/release/README.md`. Put it at
-`teams/03-tokenizer/release/tokenizer.json`. Its sha256 is
+The frozen tokenizer p1536 is `teams/03-tokenizer/release/tokenizer.json`
+([#1292](https://github.com/theschoolofai/era-v5-lab/pull/1292)). Its sha256 is
 `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`.
 
-The small sample: [text: waiting for Data A, which public slice of the data]
+The small sample is `sample-1pct`, Data A's slice of TSAI's tokenizer sample v0
+([#1226](https://github.com/theschoolofai/era-v5-lab/pull/1226), merged on 2 Dec 2026). It is tokenised with p1536 and
+checked for leaks. Its commands and hashes are in `teams/01-data-a/jobs/2026-12-02-sample-1pct-p1536/README.md`. The
+shards are not in the repository. TSAI publishes them as one download, `sample-1pct-p1536-v1.zip`: 12,920,044 bytes,
+sha256 `59fa869f4faade1ada4f6e119d62fb08cf53bc6a871e8f6127ec69385666b928`. Stage 1 says what it holds. [text: waiting
+for TSAI, the public link]
 
 ## 1. Clean, remove duplicates and write shards (Data A)
 
@@ -59,20 +64,58 @@ checks the text against Evaluation's benchmark fingerprints before tokenisation.
 The commands below are from Data A's README, `teams/01-data-a/pipeline/local_trial/README.md`. The first line checks
 the config and prints the command of each step, and writes nothing.
 
-This is the only stage that Release has not run, so it has no **Run by Release** line. The local trial reads six
-parts of TSAI's tokenizer sample v0, which is not in the repository. Release waits for Data A's command on the public small
-sample, and then runs it.
+Release has not run the pipeline. The local trial reads six parts of TSAI's tokenizer sample v0, which is not in the
+repository. Release ran the check of the download below.
 
 ```
 python -I teams/01-data-a/pipeline/run_pipeline.py --config teams/01-data-a/pipeline/local_trial/configs/1-full.json --plan
 python -I teams/01-data-a/pipeline/run_pipeline.py --config teams/01-data-a/pipeline/local_trial/configs/1-full.json
 ```
 
-The local trial needs the sample folder of tokenizer sample v0. [text: waiting for Data A, the command on the public
-small sample]
+The local trial needs the sample folder of tokenizer sample v0. Its output on the small sample is `sample-1pct`
+([#1226](https://github.com/theschoolofai/era-v5-lab/pull/1226)). The public download holds 80 shards from 36 packs, tokenised with p1536:
 
-**Check:**
-`python -I teams/01-data-a/shards/verify_shards.py --out <shards dir> --manifest <run>/pipeline_manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json`
+| Split | Shards | Documents | Tokens |
+|---|---:|---:|---:|
+| train | 44 | 11,086 | 10,216,600 |
+| validation | 36 | 114 | 105,752 |
+
+#1226 wrote 86 shards. The download leaves out the 6 shards of the two Nemotron-CC packs, `en-nemotroncc` and
+`en-nemotroncc-synth`, because NVIDIA-gated data stays TSAI-only. Each shard comes as its `.bin`, `.idx.npy` and
+`.json`, with `shards_manifest.json` and `SHA256SUMS`.
+
+**Check:** in the unzipped download,
+
+```
+sha256sum -c SHA256SUMS
+```
+
+All 240 files print `OK`. On macOS, the command is `shasum -a 256 -c SHA256SUMS`.
+
+`verify_shards.py` also needs the run's `pipeline_manifest.json` and `cleaning_pipeline.json`, and each shard's
+`.docs.parquet`, quality report and dump. The download has none of them, so it is checked with `SHA256SUMS`. Data A ran
+the checker of main `2c58c890` on the run folder that the 80 shards come from
+([#1378](https://github.com/theschoolofai/era-v5-lab/pull/1378)):
+
+```
+python -I teams/01-data-a/shards/verify_shards.py --out <run>/shards --manifest <run>/pipeline_manifest.json \
+  --tokenizer teams/03-tokenizer/release/tokenizer.json --vocab-size 131072 --eos-id 130822 \
+  --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --allow-no-header-sha
+```
+
+```
+verify_shards: 0 problem(s) in out/pipeline/sample-1pct-p1536/shards
+```
+
+It checks all 86 shards in 1.94 s on one laptop. The download's `SHA256SUMS` passes on that folder too, 240 of 240, so
+the 80 public shards are the same files.
+
+`--allow-no-header-sha` is needed because `sample-1pct` was written on 2 Dec, before R5 ([#1349](https://github.com/theschoolofai/era-v5-lab/pull/1349)) put the
+tokenizer's sha256 in header slots 3 to 10. Without it the checker names each of the 86 shards. Shards written after #1349
+are checked without the flag.
+
+**Run by Release:** on 4 Dec 2026, `sha256sum -c SHA256SUMS` in the unzipped download. All 240 files are `OK`, in under
+1 s. The zip has the sha256 above, and it holds 44 train and 36 validation shards from 36 packs.
 
 **Output goes to:** the loader (stage 7).
 

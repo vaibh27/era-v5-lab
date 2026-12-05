@@ -105,9 +105,15 @@ python teams/10-post-training/sft/decontam_run.py --set <set-id> --input <files.
 python teams/10-post-training/sft/decontam_report.py --records <outside-git>/v3 --out <report.md> --fingerprint-version v3
 ```
 
-The runner reads `fingerprints/v3` next to the tools folder and refuses `--fingerprints` and any other `--expect-sha`. `decontam_pipeline.py` has no such option and still checks against v2.
+The runner reads `fingerprints/v3` next to the tools folder and refuses `--fingerprints` and any other `--expect-sha`. `decontam_pipeline.py` takes the same `--fingerprint-version` (default v2) and `--gate`; the v3.2 rerun needs `--fingerprint-version v32 --gate coverage`.
 
 For several sets at once, `decontam_pipeline.py` converts and checks each downloaded part as it arrives. It writes `progress.log` and `status.txt` in its work folder so a person can watch the run.
+
+Options of `decontam_pipeline.py` for the v3.2 rerun:
+- `--revisions-json sft/results/sft_v1_hf_pins.json` pins every Hub read (file list and downloads) to the recorded commit.
+- With `--gate coverage` every part also keeps the rows of its below-gate documents before the part's input is deleted, and the merge joins them per set into `<set>.below_gate.jsonl` (ids, coverage and benchmark names) and `<set>.below_gate_docs.jsonl`. The second file holds document text: it stays outside Git, like the clean files.
+- `sft-indic-aya-collection` runs as one unit per subset file (8 units).
+- `G10_HUB_SIZES_JSON` (a file `{dataset: {path: bytes}}`) replaces the Hub file listing on a machine that has the files but no Hub access. Together with `G10_LOCAL_ROOT` and `--wait-ready` such a machine runs on files copied from another one.
 
 ## Rules
 

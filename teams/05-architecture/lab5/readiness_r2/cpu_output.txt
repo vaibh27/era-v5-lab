@@ -1,0 +1,218 @@
+python -B teams/05-architecture/lab5/readiness_r2/check_step0.py --out teams/05-architecture/lab5/readiness_r2/cpu_report.json --atol 1e-6 --rtol 1e-6 --device cpu --autocast none --seeds 1234 1235 --heads dense kas_v2 --sample-zip "$env:R2_SAMPLE_ZIP" --tokenizer "$env:R2_TOKENIZER" --byte-table "$env:R2_BYTE_TABLE"
+
+1234 dense dense_all_expert_reference: parent=3.3743527730 grown=3.3743526459 abs=1.27e-07 rel=3.77e-08 within=True
+1234 dense partitioned_sparse: parent=3.3743527730 grown=3.3867827098 abs=0.0124 rel=0.00368 within=False
+1234 dense full_shared_additive: parent=3.3743527730 grown=3.3867345174 abs=0.0124 rel=0.00367 within=False
+1234 dense selected_shared_additive: parent=3.3743527730 grown=3.3646119436 abs=0.00974 rel=0.00289 within=False
+1234 dense expert_clones_top1_noise0.0: parent=3.5362740835 grown=3.5362740835 abs=0 rel=0 within=True
+1234 dense expert_clones_top1_noise0.001: parent=3.5362740835 grown=3.5362440745 abs=3e-05 rel=8.49e-06 within=False
+1234 dense expert_clones_top1_noise0.05: parent=3.5362740835 grown=3.5329368591 abs=0.00334 rel=0.000944 within=False
+1234 dense expert_clones_top2_noise0.0: parent=3.5278848012 grown=3.5362740835 abs=0.00839 rel=0.00238 within=False
+1234 dense depth_terminal: parent=3.5362740835 grown=3.5374221802 abs=0.00115 rel=0.000325 within=False
+1234 dense depth_interior: parent=3.5362740835 grown=3.5336455027 abs=0.00263 rel=0.000743 within=False
+1234 dense native_upcycle: parent=3.3743527730 grown=3.3905498505 abs=0.0162 rel=0.0048 within=False
+1234 dense native_experts: parent=3.2560319265 grown=3.2560319265 abs=0 rel=0 within=True
+1235 dense dense_all_expert_reference: parent=3.5929556529 grown=3.5929556529 abs=0 rel=0 within=True
+1235 dense partitioned_sparse: parent=3.5929556529 grown=3.5899004618 abs=0.00306 rel=0.00085 within=False
+1235 dense full_shared_additive: parent=3.5929556529 grown=3.6017330170 abs=0.00878 rel=0.00244 within=False
+1235 dense selected_shared_additive: parent=3.5929556529 grown=3.5889783223 abs=0.00398 rel=0.00111 within=False
+1235 dense expert_clones_top1_noise0.0: parent=3.5522370656 grown=3.5522370656 abs=0 rel=0 within=True
+1235 dense expert_clones_top1_noise0.001: parent=3.5522370656 grown=3.5522333781 abs=3.69e-06 rel=1.04e-06 within=False
+1235 dense expert_clones_top1_noise0.05: parent=3.5522370656 grown=3.5508488973 abs=0.00139 rel=0.000391 within=False
+1235 dense expert_clones_top2_noise0.0: parent=3.5580024719 grown=3.5522370656 abs=0.00577 rel=0.00162 within=False
+1235 dense depth_terminal: parent=3.5522370656 grown=3.5392539978 abs=0.013 rel=0.00365 within=False
+1235 dense depth_interior: parent=3.5522370656 grown=3.5356704712 abs=0.0166 rel=0.00466 within=False
+1235 dense native_upcycle: parent=3.5929556529 grown=3.5836884816 abs=0.00927 rel=0.00258 within=False
+1235 dense native_experts: parent=3.4238587697 grown=3.4238587697 abs=0 rel=0 within=True
+1234 kas_v2 dense_all_expert_reference: parent=3.5988109589 grown=3.5988109589 abs=0 rel=0 within=True
+1234 kas_v2 partitioned_sparse: parent=3.5988109589 grown=3.6063076019 abs=0.0075 rel=0.00208 within=False
+1234 kas_v2 full_shared_additive: parent=3.5988109589 grown=3.5993897756 abs=0.000579 rel=0.000161 within=False
+1234 kas_v2 selected_shared_additive: parent=3.5988109589 grown=3.6130992889 abs=0.0143 rel=0.00397 within=False
+1234 kas_v2 expert_clones_top1_noise0.0: parent=3.6162298838 grown=3.6162298838 abs=0 rel=0 within=True
+1234 kas_v2 expert_clones_top1_noise0.001: parent=3.6162298838 grown=3.6162345886 abs=4.7e-06 rel=1.3e-06 within=False
+1234 kas_v2 expert_clones_top1_noise0.05: parent=3.6162298838 grown=3.6168595632 abs=0.00063 rel=0.000174 within=False
+1234 kas_v2 expert_clones_top2_noise0.0: parent=3.6262666066 grown=3.6162298838 abs=0.01 rel=0.00277 within=False
+1234 kas_v2 depth_terminal: parent=3.6162298838 grown=3.6315127055 abs=0.0153 rel=0.00423 within=False
+1234 kas_v2 depth_interior: parent=3.6162298838 grown=3.6701670329 abs=0.0539 rel=0.0149 within=False
+1234 kas_v2 native_upcycle: parent=3.5988109589 grown=3.5996603648 abs=0.000849 rel=0.000236 within=False
+1234 kas_v2 native_experts: parent=3.5371180216 grown=3.5371180216 abs=0 rel=0 within=True
+1235 kas_v2 dense_all_expert_reference: parent=3.6224175771 grown=3.6224178314 abs=2.54e-07 rel=7.02e-08 within=True
+1235 kas_v2 partitioned_sparse: parent=3.6224175771 grown=3.6332314809 abs=0.0108 rel=0.00299 within=False
+1235 kas_v2 full_shared_additive: parent=3.6224175771 grown=3.6261295319 abs=0.00371 rel=0.00102 within=False
+1235 kas_v2 selected_shared_additive: parent=3.6224175771 grown=3.6510467529 abs=0.0286 rel=0.0079 within=False
+1235 kas_v2 expert_clones_top1_noise0.0: parent=3.6058054606 grown=3.6058054606 abs=0 rel=0 within=True
+1235 kas_v2 expert_clones_top1_noise0.001: parent=3.6058054606 grown=3.6057998657 abs=5.59e-06 rel=1.55e-06 within=False
+1235 kas_v2 expert_clones_top1_noise0.05: parent=3.6058054606 grown=3.6017293294 abs=0.00408 rel=0.00113 within=False
+1235 kas_v2 expert_clones_top2_noise0.0: parent=3.6106229146 grown=3.6058054606 abs=0.00482 rel=0.00133 within=False
+1235 kas_v2 depth_terminal: parent=3.6058054606 grown=3.6136052450 abs=0.0078 rel=0.00216 within=False
+1235 kas_v2 depth_interior: parent=3.6058054606 grown=3.6201958974 abs=0.0144 rel=0.00399 within=False
+1235 kas_v2 native_upcycle: parent=3.6224175771 grown=3.6541286469 abs=0.0317 rel=0.00875 within=False
+1235 kas_v2 native_experts: parent=3.5769261678 grown=3.5769261678 abs=0 rel=0 within=True
+sample 1234 native_upcycle: parent=11.0230617523 grown=11.0370116234 abs=0.0139 rel=0.00127 within=False
+sample 1234 native_experts: parent=11.1114783287 grown=11.1114783287 abs=0 rel=0 within=True
+sample 1235 native_upcycle: parent=10.9980354309 grown=10.9895811081 abs=0.00845 rel=0.000769 within=False
+sample 1235 native_experts: parent=11.0376868248 grown=11.0376868248 abs=0 rel=0 within=True
+CPU mechanics proof PASS. Non-preserving conversions remain diagnostic failures; TSAI tolerance pending.
+
+
+=== GPU FP32 rehearsal (separate run) ===
+
+CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B teams/05-architecture/lab5/readiness_r2/check_step0.py --out gpu_report.json --atol 1e-6 --rtol 1e-6 --device cuda --autocast none --seeds 1234 1235 --heads dense kas_v2 --sample-zip "$R2_SAMPLE_ZIP" --tokenizer "$R2_TOKENIZER" --byte-table "$R2_BYTE_TABLE"
+
+1234 dense dense_all_expert_reference: parent=3.3743174235 grown=3.3743174235 abs=0 rel=0 within=True
+1234 dense partitioned_sparse: parent=3.3743174235 grown=3.3867298126 abs=0.0124 rel=0.00368 within=False
+1234 dense full_shared_additive: parent=3.3743174235 grown=3.3866526286 abs=0.0123 rel=0.00366 within=False
+1234 dense selected_shared_additive: parent=3.3743174235 grown=3.3645890554 abs=0.00973 rel=0.00288 within=False
+1234 dense expert_clones_top1_noise0.0: parent=3.5369768778 grown=3.5369768778 abs=0 rel=0 within=True
+1234 dense expert_clones_top1_noise0.001: parent=3.5369768778 grown=3.5369466146 abs=3.03e-05 rel=8.56e-06 within=False
+1234 dense expert_clones_top1_noise0.05: parent=3.5369768778 grown=3.5336438497 abs=0.00333 rel=0.000942 within=False
+1234 dense expert_clones_top2_noise0.0: parent=3.5285514832 grown=3.5369768778 abs=0.00843 rel=0.00239 within=False
+1234 dense depth_terminal: parent=3.5369768778 grown=3.5380747477 abs=0.0011 rel=0.00031 within=False
+1234 dense depth_interior: parent=3.5369768778 grown=3.5342432658 abs=0.00273 rel=0.000773 within=False
+1234 dense native_upcycle: parent=3.3743174235 grown=3.3905769348 abs=0.0163 rel=0.00482 within=False
+1234 dense native_experts: parent=3.2568847656 grown=3.2568847656 abs=0 rel=0 within=True
+1235 dense dense_all_expert_reference: parent=3.5929189046 grown=3.5929187775 abs=1.27e-07 rel=3.54e-08 within=True
+1235 dense partitioned_sparse: parent=3.5929189046 grown=3.5897720337 abs=0.00315 rel=0.000876 within=False
+1235 dense full_shared_additive: parent=3.5929189046 grown=3.6016305288 abs=0.00871 rel=0.00242 within=False
+1235 dense selected_shared_additive: parent=3.5929189046 grown=3.5889013926 abs=0.00402 rel=0.00112 within=False
+1235 dense expert_clones_top1_noise0.0: parent=3.5526793162 grown=3.5526793162 abs=0 rel=0 within=True
+1235 dense expert_clones_top1_noise0.001: parent=3.5526793162 grown=3.5526753743 abs=3.94e-06 rel=1.11e-06 within=False
+1235 dense expert_clones_top1_noise0.05: parent=3.5526793162 grown=3.5512911479 abs=0.00139 rel=0.000391 within=False
+1235 dense expert_clones_top2_noise0.0: parent=3.5584379832 grown=3.5526793162 abs=0.00576 rel=0.00162 within=False
+1235 dense depth_terminal: parent=3.5526793162 grown=3.5397141774 abs=0.013 rel=0.00365 within=False
+1235 dense depth_interior: parent=3.5526793162 grown=3.5361406962 abs=0.0165 rel=0.00466 within=False
+1235 dense native_upcycle: parent=3.5929189046 grown=3.5836224874 abs=0.0093 rel=0.00259 within=False
+1235 dense native_experts: parent=3.4240318298 grown=3.4240318298 abs=0 rel=0 within=True
+1234 kas_v2 dense_all_expert_reference: parent=3.5988772074 grown=3.5988772074 abs=0 rel=0 within=True
+1234 kas_v2 partitioned_sparse: parent=3.5988772074 grown=3.6055778503 abs=0.0067 rel=0.00186 within=False
+1234 kas_v2 full_shared_additive: parent=3.5988772074 grown=3.5998747508 abs=0.000998 rel=0.000277 within=False
+1234 kas_v2 selected_shared_additive: parent=3.5988772074 grown=3.6134248098 abs=0.0145 rel=0.00404 within=False
+1234 kas_v2 expert_clones_top1_noise0.0: parent=3.6179299672 grown=3.6179299672 abs=0 rel=0 within=True
+1234 kas_v2 expert_clones_top1_noise0.001: parent=3.6179299672 grown=3.6179321289 abs=2.16e-06 rel=5.97e-07 within=False
+1234 kas_v2 expert_clones_top1_noise0.05: parent=3.6179299672 grown=3.6172128042 abs=0.000717 rel=0.000198 within=False
+1234 kas_v2 expert_clones_top2_noise0.0: parent=3.6266579946 grown=3.6179299672 abs=0.00873 rel=0.00241 within=False
+1234 kas_v2 depth_terminal: parent=3.6179299672 grown=3.6330684662 abs=0.0151 rel=0.00418 within=False
+1234 kas_v2 depth_interior: parent=3.6179299672 grown=3.6708218892 abs=0.0529 rel=0.0146 within=False
+1234 kas_v2 native_upcycle: parent=3.5988772074 grown=3.6002531687 abs=0.00138 rel=0.000382 within=False
+1234 kas_v2 native_experts: parent=3.5349235535 grown=3.5349235535 abs=0 rel=0 within=True
+1235 kas_v2 dense_all_expert_reference: parent=3.6231629690 grown=3.6231628418 abs=1.27e-07 rel=3.51e-08 within=True
+1235 kas_v2 partitioned_sparse: parent=3.6231629690 grown=3.6308850606 abs=0.00772 rel=0.00213 within=False
+1235 kas_v2 full_shared_additive: parent=3.6231629690 grown=3.6238796234 abs=0.000717 rel=0.000198 within=False
+1235 kas_v2 selected_shared_additive: parent=3.6231629690 grown=3.6519538879 abs=0.0288 rel=0.00795 within=False
+1235 kas_v2 expert_clones_top1_noise0.0: parent=3.6064573924 grown=3.6064573924 abs=0 rel=0 within=True
+1235 kas_v2 expert_clones_top1_noise0.001: parent=3.6064573924 grown=3.6064540863 abs=3.31e-06 rel=9.17e-07 within=False
+1235 kas_v2 expert_clones_top1_noise0.05: parent=3.6064573924 grown=3.6063626607 abs=9.47e-05 rel=2.63e-05 within=False
+1235 kas_v2 expert_clones_top2_noise0.0: parent=3.6111008962 grown=3.6064573924 abs=0.00464 rel=0.00129 within=False
+1235 kas_v2 depth_terminal: parent=3.6064573924 grown=3.6140338898 abs=0.00758 rel=0.0021 within=False
+1235 kas_v2 depth_interior: parent=3.6064573924 grown=3.6210687002 abs=0.0146 rel=0.00405 within=False
+1235 kas_v2 native_upcycle: parent=3.6231629690 grown=3.6543949127 abs=0.0312 rel=0.00862 within=False
+1235 kas_v2 native_experts: parent=3.5726397196 grown=3.5726397196 abs=0 rel=0 within=True
+sample 1234 native_upcycle: parent=11.0234069824 grown=11.0377087593 abs=0.0143 rel=0.0013 within=False
+sample 1234 native_experts: parent=11.0539531708 grown=11.0539531708 abs=0 rel=0 within=True
+sample 1235 native_upcycle: parent=10.9749011993 grown=10.9642038345 abs=0.0107 rel=0.000975 within=False
+sample 1235 native_experts: parent=11.0772705078 grown=11.0772705078 abs=0 rel=0 within=True
+CPU mechanics proof PASS. Non-preserving conversions remain diagnostic failures; TSAI tolerance pending.
+
+
+=== Current recovery gate: CPU synthetic fixture ===
+python -B teams/05-architecture/lab5/readiness_r2/check_step0.py --recovery --epsilon 0 0.1 --recovery-steps 200 --device cpu --out recovery_cpu_fixture.json
+
+{"seed": 1234, "epsilon": 0.0, "transition": "production_partitioned_upcycle", "step0_change": 0.0, "recovered_at": 0, "recovery_pass": true}
+{"seed": 1234, "epsilon": 0.0, "transition": "copied_depth_2_to_3", "step0_change": 0.008201217651367276, "recovered_at": 1, "recovery_pass": true}
+{"seed": 1234, "epsilon": 0.1, "transition": "production_partitioned_upcycle", "step0_change": -9.384155273428618e-05, "recovered_at": 0, "recovery_pass": true}
+{"seed": 1234, "epsilon": 0.1, "transition": "copied_depth_2_to_3", "step0_change": 0.00711326599121076, "recovered_at": 1, "recovery_pass": true}
+{"seed": 1235, "epsilon": 0.0, "transition": "production_partitioned_upcycle", "step0_change": 0.0, "recovered_at": 0, "recovery_pass": true}
+{"seed": 1235, "epsilon": 0.0, "transition": "copied_depth_2_to_3", "step0_change": 0.0035261789957679035, "recovered_at": null, "recovery_pass": false}
+{"seed": 1235, "epsilon": 0.1, "transition": "production_partitioned_upcycle", "step0_change": 0.00032056172688799123, "recovered_at": null, "recovery_pass": false}
+{"seed": 1235, "epsilon": 0.1, "transition": "copied_depth_2_to_3", "status": "BLOCKED: preceding upcycle did not recover"}
+FAIL: recovery or epsilon-zero parity gate; evidence retained
+
+
+=== Current recovery gate: GPU published sample ===
+CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B teams/05-architecture/lab5/readiness_r2/check_step0.py --recovery --epsilon 0 0.1 --recovery-steps 200 --device cuda --out recovery_gpu_final.json --sample-zip "$R2_SAMPLE_ZIP" --tokenizer "$R2_TOKENIZER" --byte-table "$R2_BYTE_TABLE"
+
+{"seed": 1234, "epsilon": 0.0, "transition": "production_partitioned_upcycle", "step0_change": 0.0, "recovered_at": 0, "recovery_pass": true}
+{"seed": 1234, "epsilon": 0.0, "transition": "copied_depth_2_to_3", "step0_change": -0.0003933906555175781, "recovered_at": 0, "recovery_pass": true}
+{"seed": 1234, "epsilon": 0.1, "transition": "production_partitioned_upcycle", "step0_change": 0.0005359649658203125, "recovered_at": null, "recovery_pass": false}
+{"seed": 1234, "epsilon": 0.1, "transition": "copied_depth_2_to_3", "status": "BLOCKED: preceding upcycle did not recover"}
+{"seed": 1235, "epsilon": 0.0, "transition": "production_partitioned_upcycle", "step0_change": 0.0, "recovered_at": 0, "recovery_pass": true}
+{"seed": 1235, "epsilon": 0.0, "transition": "copied_depth_2_to_3", "step0_change": 0.025437355041503906, "recovered_at": null, "recovery_pass": false}
+{"seed": 1235, "epsilon": 0.1, "transition": "production_partitioned_upcycle", "step0_change": 0.002826690673828125, "recovered_at": null, "recovery_pass": false}
+{"seed": 1235, "epsilon": 0.1, "transition": "copied_depth_2_to_3", "status": "BLOCKED: preceding upcycle did not recover"}
+FAIL: recovery or epsilon-zero parity gate; evidence retained
+
+
+=== One predeclared matched follow-up ===
+CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B teams/05-architecture/lab5/readiness_r2/check_step0.py --followup --device cuda --out matched_followup.json --sample-zip "$R2_SAMPLE_ZIP" --tokenizer "$R2_TOKENIZER" --byte-table "$R2_BYTE_TABLE"
+
+{"seed": 1234, "stage": "parent", "updates": 256, "baseline": 11.713438987731934}
+{"seed": 1234, "arm": "dense_control", "step": 50, "val_loss": 14.074499130249023}
+{"seed": 1234, "arm": "dense_control", "step": 100, "val_loss": 13.591704845428467}
+{"seed": 1234, "arm": "dense_control", "step": 150, "val_loss": 15.071836471557617}
+{"seed": 1234, "arm": "dense_control", "step": 200, "val_loss": 16.61805009841919}
+{"seed": 1234, "arm": "dense_control", "recovered_at": 0, "final_loss": 16.61805009841919, "recovery_pass": true}
+{"seed": 1234, "arm": "epsilon_0.1", "step": 50, "val_loss": 14.055927753448486}
+{"seed": 1234, "arm": "epsilon_0.1", "step": 100, "val_loss": 13.629725933074951}
+{"seed": 1234, "arm": "epsilon_0.1", "step": 150, "val_loss": 13.310515403747559}
+{"seed": 1234, "arm": "epsilon_0.1", "step": 200, "val_loss": 15.015432357788086}
+{"seed": 1234, "arm": "epsilon_0.1", "recovered_at": 2, "final_loss": 15.015432357788086, "recovery_pass": true}
+{"seed": 1235, "stage": "parent", "updates": 256, "baseline": 10.859862327575684}
+{"seed": 1235, "arm": "dense_control", "step": 50, "val_loss": 10.101784706115723}
+{"seed": 1235, "arm": "dense_control", "step": 100, "val_loss": 10.706445217132568}
+{"seed": 1235, "arm": "dense_control", "step": 150, "val_loss": 10.29950761795044}
+{"seed": 1235, "arm": "dense_control", "step": 200, "val_loss": 9.987549781799316}
+{"seed": 1235, "arm": "dense_control", "recovered_at": 0, "final_loss": 9.987549781799316, "recovery_pass": true}
+{"seed": 1235, "arm": "epsilon_0.1", "step": 50, "val_loss": 10.088191509246826}
+{"seed": 1235, "arm": "epsilon_0.1", "step": 100, "val_loss": 10.703274726867676}
+{"seed": 1235, "arm": "epsilon_0.1", "step": 150, "val_loss": 10.317173957824707}
+{"seed": 1235, "arm": "epsilon_0.1", "step": 200, "val_loss": 9.957120895385742}
+{"seed": 1235, "arm": "epsilon_0.1", "recovered_at": 2, "final_loss": 9.957120895385742, "recovery_pass": true}
+Matched follow-up PASS for measured configurations
+
+
+=== Controlled one-factor experiments: zero-slack provisional diagnostic ===
+CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B teams/05-architecture/lab5/readiness_r2/check_step0.py --controlled --device cuda --out controlled_final.json --sample-zip "$R2_SAMPLE_ZIP" --tokenizer "$R2_TOKENIZER" --byte-table "$R2_BYTE_TABLE"
+
+{"seed": 1234, "arm": "baseline", "step": 50, "parent_loss": 11.023406982421875, "val_loss": 34.96407127380371}
+{"seed": 1234, "arm": "baseline", "step": 100, "parent_loss": 11.023406982421875, "val_loss": 31.102725982666016}
+{"seed": 1234, "arm": "baseline", "step": 150, "parent_loss": 11.023406982421875, "val_loss": 30.85072898864746}
+{"seed": 1234, "arm": "baseline", "step": 200, "parent_loss": 11.023406982421875, "val_loss": 24.02189350128174}
+{"seed": 1234, "arm": "baseline", "parent_loss": 11.023406982421875, "step0_change": 0.0005359649658203125, "first_crossing": null, "endpoint_delta": 12.998486518859863, "end_within_zero_slack": false}
+{"seed": 1234, "arm": "parent_only", "step": 50, "parent_loss": 20.23140239715576, "val_loss": 21.20176649093628}
+{"seed": 1234, "arm": "parent_only", "step": 100, "parent_loss": 20.23140239715576, "val_loss": 25.25929355621338}
+{"seed": 1234, "arm": "parent_only", "step": 150, "parent_loss": 20.23140239715576, "val_loss": 27.389801025390625}
+{"seed": 1234, "arm": "parent_only", "step": 200, "parent_loss": 20.23140239715576, "val_loss": 48.070173263549805}
+{"seed": 1234, "arm": "parent_only", "parent_loss": 20.23140239715576, "step0_change": 0.011435508728027344, "first_crossing": 17, "endpoint_delta": 27.838770866394043, "end_within_zero_slack": false}
+{"seed": 1234, "arm": "data_only", "step": 50, "parent_loss": 11.023406982421875, "val_loss": 12.054956436157227}
+{"seed": 1234, "arm": "data_only", "step": 100, "parent_loss": 11.023406982421875, "val_loss": 13.27438735961914}
+{"seed": 1234, "arm": "data_only", "step": 150, "parent_loss": 11.023406982421875, "val_loss": 13.53885555267334}
+{"seed": 1234, "arm": "data_only", "step": 200, "parent_loss": 11.023406982421875, "val_loss": 11.809505462646484}
+{"seed": 1234, "arm": "data_only", "parent_loss": 11.023406982421875, "step0_change": 0.0005359649658203125, "first_crossing": 4, "endpoint_delta": 0.7860984802246094, "end_within_zero_slack": false}
+{"seed": 1234, "arm": "schedule_only", "step": 50, "parent_loss": 11.023406982421875, "val_loss": 23.77093505859375}
+{"seed": 1234, "arm": "schedule_only", "step": 100, "parent_loss": 11.023406982421875, "val_loss": 32.68167686462402}
+{"seed": 1234, "arm": "schedule_only", "step": 150, "parent_loss": 11.023406982421875, "val_loss": 31.819150924682617}
+{"seed": 1234, "arm": "schedule_only", "step": 200, "parent_loss": 11.023406982421875, "val_loss": 26.57563018798828}
+{"seed": 1234, "arm": "schedule_only", "parent_loss": 11.023406982421875, "step0_change": 0.0005359649658203125, "first_crossing": null, "endpoint_delta": 15.552223205566406, "end_within_zero_slack": false}
+{"seed": 1235, "arm": "baseline", "step": 50, "parent_loss": 10.97490119934082, "val_loss": 23.637409210205078}
+{"seed": 1235, "arm": "baseline", "step": 100, "parent_loss": 10.97490119934082, "val_loss": 39.86498737335205}
+{"seed": 1235, "arm": "baseline", "step": 150, "parent_loss": 10.97490119934082, "val_loss": 20.27168083190918}
+{"seed": 1235, "arm": "baseline", "step": 200, "parent_loss": 10.97490119934082, "val_loss": 19.584468841552734}
+{"seed": 1235, "arm": "baseline", "parent_loss": 10.97490119934082, "step0_change": 0.002826690673828125, "first_crossing": null, "endpoint_delta": 8.609567642211914, "end_within_zero_slack": false}
+{"seed": 1235, "arm": "parent_only", "step": 50, "parent_loss": 38.077510833740234, "val_loss": 24.112735748291016}
+{"seed": 1235, "arm": "parent_only", "step": 100, "parent_loss": 38.077510833740234, "val_loss": 28.84152603149414}
+{"seed": 1235, "arm": "parent_only", "step": 150, "parent_loss": 38.077510833740234, "val_loss": 26.246562004089355}
+{"seed": 1235, "arm": "parent_only", "step": 200, "parent_loss": 38.077510833740234, "val_loss": 30.934682846069336}
+{"seed": 1235, "arm": "parent_only", "parent_loss": 38.077510833740234, "step0_change": -0.35587310791015625, "first_crossing": 0, "endpoint_delta": -7.142827987670898, "end_within_zero_slack": true}
+{"seed": 1235, "arm": "data_only", "step": 50, "parent_loss": 10.97490119934082, "val_loss": 11.621857643127441}
+{"seed": 1235, "arm": "data_only", "step": 100, "parent_loss": 10.97490119934082, "val_loss": 10.712440967559814}
+{"seed": 1235, "arm": "data_only", "step": 150, "parent_loss": 10.97490119934082, "val_loss": 10.92707109451294}
+{"seed": 1235, "arm": "data_only", "step": 200, "parent_loss": 10.97490119934082, "val_loss": 11.267008304595947}
+{"seed": 1235, "arm": "data_only", "parent_loss": 10.97490119934082, "step0_change": 0.002826690673828125, "first_crossing": 62, "endpoint_delta": 0.29210710525512695, "end_within_zero_slack": false}
+{"seed": 1235, "arm": "schedule_only", "step": 50, "parent_loss": 10.97490119934082, "val_loss": 31.07827854156494}
+{"seed": 1235, "arm": "schedule_only", "step": 100, "parent_loss": 10.97490119934082, "val_loss": 21.7398042678833}
+{"seed": 1235, "arm": "schedule_only", "step": 150, "parent_loss": 10.97490119934082, "val_loss": 20.75702667236328}
+{"seed": 1235, "arm": "schedule_only", "step": 200, "parent_loss": 10.97490119934082, "val_loss": 18.156498908996582}
+{"seed": 1235, "arm": "schedule_only", "parent_loss": 10.97490119934082, "step0_change": 0.002826690673828125, "first_crossing": null, "endpoint_delta": 7.181597709655762, "end_within_zero_slack": false}
+Controlled rehearsal COMPLETE; thresholds are provisional, see all positive and negative outcomes
+
+Runtime control audit: {"1234": "PASS: exact historical replay; shared source/converted states; matched RNG and data order; schedule/data isolation; full 200 updates", "1235": "PASS: exact historical replay; shared source/converted states; matched RNG and data order; schedule/data isolation; full 200 updates"}

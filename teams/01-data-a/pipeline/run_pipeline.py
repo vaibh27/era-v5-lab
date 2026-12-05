@@ -37,7 +37,7 @@ A run stage names a "settings" file (settings only, no paths) and the runner wor
 gets a copy of its settings with the path keys filled in (clean: input_root from "input", output_root, and the input set's
 description from the stage: manifest, manifest_sha256, expected_parts, sample; overlap/H3: inputs, out; dedup: results, inputs,
 out), written to <run>/cfg/<stage>.json and passed with --config. The clean stage's manifest defaults to sample_manifest.json in
-its input folder, and its sha256 must equal manifest_sha256; its parts must match expected_parts and add up to its total_docs (clean_manifest.py: --plan checks it, and the job again when it starts). "script" replaces the default script (for clean: pipeline/clean_job.py, which loads the cleaner its settings file names and pins), and may be a list (the script, then the arguments that go before --config: a script run through a wrapper; the manifest then records the sha256 of both); clean also takes "resume": true, to continue an interrupted clean job in its folder (the job verifies the parts it finished; logs/clean.log is appended to); clean also takes "workers": N, how many parts the clean job cleans at once (it replaces workers in the settings file, pipeline/clean.json; only for a clean stage run from settings); "settings_sha256" pins the settings file
+its input folder, and its sha256 must equal manifest_sha256; its parts must match expected_parts and add up to its total_docs (clean_manifest.py: --plan checks it, and the job again when it starts). "script" replaces the default script (for clean: pipeline/clean_job.py, which loads the cleaner its settings file names and pins), and may be a list (the script, then the arguments that go before --config: a script run through a wrapper; the manifest then records the sha256 of both); clean also takes "resume": true, to continue an interrupted clean job in its folder (the job verifies the parts it finished; logs/clean.log is appended to); clean also takes "workers": N, how many parts the clean job cleans at once (it replaces workers in the settings file, pipeline/clean.json; only for a clean stage run from settings), and "text_hash": true or false (the clean job's text_hash and key_words columns; it replaces text_hash in the settings file, which leaves it off; only for a clean stage run from settings), and "required_columns": a list of column names every input part must have besides doc_id, text, pack_id and lang_label, e.g. ["url", "source"] for corpus-v2 (the clean job stops before it writes anything when a part lacks one; it replaces required_columns in the settings file, which names none; only for a clean stage run from settings); "settings_sha256" pins the settings file
 (checked, and the manifest records the file's sha256 either way). Escape hatch: "command" (the script and its arguments, run
 with this Python from the repository root) with "output" (where that script writes) skips all of this.
 --plan checks the config and prints each stage's folder and command, without running or writing anything. It is the only
@@ -73,7 +73,10 @@ that is not a stage, and "inventory" or "intermediates" inside a stage's setting
 two is therefore not silently ignored.
 apply, f2, survivor_loss and ledger always run. f2 takes "script" (default teams/01-data-a/spec_v1/run_f2.py) and "workers"
 (default 1; each run_f2.py process loads G9's full set, about 1.1 GB of memory, so N workers need about N × 1.1 GB plus the
-documents in flight). shards takes "tokenizer" (required: G3's frozen tokenizer.json, p1536), "dataset_version" (required: the
+documents in flight). shards takes "tokenizer" (required: G3's frozen tokenizer.json, p1536), "vocab_size", "eos_id" and
+"tokenizer_sha256" (all three required: the tokenizer's vocabulary size, its EOS id and its sha256, which go to every writer and to
+the check of the shards; nothing about the tokenizer is wired into the shard scripts), "special_start" (optional: the first id
+of a block of reserved ids, up to the end of the vocabulary, that may not occur in a document), "dataset_version" (required: the
 corpus release written into every shard manifest, e.g. "corpus-v1" for the first training shards or "sample"; with
 "any_tokenizer" it is "test" and may be left out), and optionally "script" (default
 teams/01-data-a/shards/run_shards.py), "out" (default <run>/shards), "tokens", "packs" (only these packs), "pack_table", "workers" (packs written at the same time, default 1: each pack's parts stay in
@@ -505,6 +508,17 @@ class Run:
                 raise Stop(f"config: stages.clean.workers is {clean['workers']!r}, expected a whole number >= 1")
             if clean.get("mode", "adopt") != "run" or clean.get("command"):
                 raise Stop("config: stages.clean.workers sets the clean job's workers, so clean must run from a settings file (not adopted, not a command)")
+        if isinstance(clean, dict) and "text_hash" in clean:
+            if not isinstance(clean["text_hash"], bool):
+                raise Stop(f"config: stages.clean.text_hash is {clean['text_hash']!r}, expected true or false")
+            if clean.get("mode", "adopt") != "run" or clean.get("command"):
+                raise Stop("config: stages.clean.text_hash sets the clean job's text_hash, so clean must run from a settings file (not adopted, not a command)")
+        if isinstance(clean, dict) and "required_columns" in clean:
+            required = clean["required_columns"]
+            if not (isinstance(required, list) and len(set(required)) == len(required) and all(isinstance(c, str) and c for c in required)):
+                raise Stop(f"config: stages.clean.required_columns is {required!r}, expected a list of different column names")
+            if clean.get("mode", "adopt") != "run" or clean.get("command"):
+                raise Stop("config: stages.clean.required_columns sets the clean job's required_columns, so clean must run from a settings file (not adopted, not a command)")
         for stage in active:
             spec = self.stages.get(stage)
             if not isinstance(spec, dict):
@@ -724,6 +738,18 @@ class Run:
         if not path(LEAK_CHECK).is_file():
             raise Stop(f"config: {LEAK_CHECK} not found")
 
+    def shard_spec(self, spec):
+        """verify_shards.ShardSpec of the shard stage's vocab_size, eos_id, tokenizer_sha256 and special_start, or a Stop saying which is wrong."""
+        sys.path.insert(0, str(HERE.parent / "shards"))
+        import verify_shards
+        for key in ("vocab_size", "eos_id", "tokenizer_sha256"):
+            if spec.get(key) is None:
+                raise Stop(f"config: stages.shards.{key} is missing: the shard scripts hold no tokenizer values, so the config gives them")
+        try:
+            return verify_shards.make_spec(spec["vocab_size"], spec["eos_id"], spec["tokenizer_sha256"], spec.get("special_start"))
+        except ValueError as e:
+            raise Stop(f"config: stages.shards: {e}")
+
     def validate_shards(self, upto):
         spec = self.stages.get("shards")
         if STAGES.index(upto) < STAGES.index("shards"):
@@ -732,6 +758,7 @@ class Run:
             raise Stop("config: stages.shards is not configured (it needs at least a tokenizer); the run stops after the ledger without it")
         if not spec.get("tokenizer") or not path(spec["tokenizer"]).is_file():
             raise Stop(f"config: stages.shards.tokenizer {spec.get('tokenizer')!r} is missing or not a file")
+        self.shard_spec(spec)
         script = spec.get("script", DEFAULT_SHARDS)
         if not path(script).is_file():
             raise Stop(f"config: shards script {script} not found")
@@ -787,7 +814,7 @@ class Run:
                 if built["config"]:
                     lines.append(f"     generated config {self.shown(built['config'])}: " + ", ".join(
                         f"{k} = {v}" for k, v in stage_args.generated_values(stage, {s: self.output(s) for s in EXTERNAL if s != "h3" or s in self.stages}, REPO, self.stages[stage]).items()
-                        if k in stage_args.PATH_KEYS or k in ("resume", "workers")))
+                        if k in stage_args.PATH_KEYS or k in ("resume", "workers", "text_hash", "required_columns")))
                 if stage == "dedup" and "h3" in self.stages:
                     lines.append(f"     H3 matches it removes (stages.h3.remove): {json.dumps(self.h3_remove())}")
             elif stage == "f2":
@@ -798,7 +825,9 @@ class Run:
             elif stage == "shards":
                 spec = self.stages["shards"]
                 lines.append(f"{n:02d} {stage:13} run    {out}   {spec.get('script', DEFAULT_SHARDS)}, tokenizer {spec['tokenizer']}, "
-                             f"dataset_version {'test' if spec.get('any_tokenizer') else spec.get('dataset_version')}"
+                             f"dataset_version {'test' if spec.get('any_tokenizer') else spec.get('dataset_version')}, "
+                             f"vocab_size {spec['vocab_size']}, eos_id {spec['eos_id']}"
+                             + (f", special_start {spec['special_start']}" if spec.get("special_start") is not None else "")
                              + (f", split {spec['split']}" if spec.get("split") else "")
                              + "".join(f", {k} {spec[k]}" for k in ("validation_fraction", "validation_seed") if spec.get(k) is not None))
             elif stage == "leak":
@@ -1204,7 +1233,9 @@ class Run:
             record_path, record = provenance.write_record(self.manifest_path, REPO)
         except provenance.Stop as e:
             raise Stop(f"shards: {e}")
-        args = ["--input", self.output("f2"), "--manifest", self.manifest_path, "--tokenizer", path(spec["tokenizer"]), "--out", out]
+        shard_spec = self.shard_spec(spec)
+        args = ["--input", self.output("f2"), "--manifest", self.manifest_path, "--tokenizer", path(spec["tokenizer"]), "--out", out,
+                *verify_shards.spec_argv(shard_spec)]
         if spec.get("tokens"):
             args += ["--tokens", spec["tokens"]]
         if spec.get("workers"):
@@ -1250,7 +1281,7 @@ class Run:
         # Not the summary's word: the shards as they are on disk (files, sha256, format, counts, pack table, first and last document)
         table = path(spec["pack_table"]) if spec.get("pack_table") else verify_shards.pack_table.TABLE
         try:
-            problems, known = verify_shards.verify(out, self.manifest_path, path(spec["tokenizer"]), table, s)
+            problems, known = verify_shards.verify(out, self.manifest_path, path(spec["tokenizer"]), table, s, spec=shard_spec)
         except Exception as e:  # an unreadable tokenizer, manifest or pack table: not a traceback
             raise Stop(f"shards: the shards could not be verified: {type(e).__name__}: {e}")
         for name, h in known.items():  # the stage digest then reuses them: each shard file is read once
@@ -1258,7 +1289,7 @@ class Run:
         self.check("shards: the shard files on disk verify (files, sha256, format, counts, pack table, first and last document)",
                    not problems, f"{len(problems)} problem(s), the first {min(3, len(problems))}: {'; '.join(problems[:3])}")
         return {"mode": "run", "command": [script, "--input", "<run>/final", "--manifest", "<run>/pipeline_manifest.json", "--out", "<out>",
-                                           *split, *(["--no-verify"] if skip_own else [])],
+                                           *verify_shards.spec_argv(shard_spec), *split, *(["--no-verify"] if skip_own else [])],
                 "code_sha256": sha256(path(script)), "output": spec.get("out") or "shards", "cleaning_pipeline_sha256": record_sha,
                 "counts": {**counts, "parts": len(s["parts"])}}
 

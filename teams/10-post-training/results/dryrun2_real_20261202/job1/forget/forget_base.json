@@ -1,0 +1,45 @@
+{
+ "schema": "g10-bench-eval/1",
+ "device": "cuda",
+ "torch": "2.7.1+cu128",
+ "compute_dtype": "bfloat16",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "model_spec_sha256": "de8191c7d5c9e9f050f98d8ed2a4e391a298f97178a6866f0ec2b9193553f4c8",
+ "base_adapter_status": "READY",
+ "base_adapter_origin": "g5_delivery",
+ "model_revisions": [
+  "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47"
+ ],
+ "forgetting": {
+  "heldout_sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb",
+  "heldout_sources_sha256": "95585a25bdccb077130432d49b6427c5ff5f756d5b43b9c7033803326f65e0d6",
+  "documents": 1059,
+  "tokens": 549042,
+  "windows": 1125,
+  "window": 2048,
+  "bpb_all": 2.0560856886383703,
+  "groups": {
+   "val/groups/english_bpb": 1.7686874953862337,
+   "val/groups/code_bpb": 3.4073936813004595,
+   "val/groups/indic_mean_bpb": 1.9573073264687977,
+   "val/three_group_bpb": 2.377796167718497
+  },
+  "slices": {
+   "as": 2.2326191671404576,
+   "bn": 2.15789622758021,
+   "code": 3.4073936813004595,
+   "en": 1.7686874953862337,
+   "gu": 2.064696989194405,
+   "hi": 1.8981688819756137,
+   "kn": 1.8779842355163299,
+   "math": 2.4824553488179686,
+   "ml": 1.714172934782079,
+   "mr": 1.8623693902519738,
+   "or": 1.7945624442351333,
+   "pa": 2.25526410469065,
+   "sci": 1.6108068694507722,
+   "ta": 1.783414519128318,
+   "te": 1.8892316966616052
+  }
+ }
+}

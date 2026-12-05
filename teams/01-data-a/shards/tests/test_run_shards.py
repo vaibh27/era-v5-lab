@@ -15,7 +15,7 @@ import pyarrow.parquet as pq
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from synthetic_run import make_run, sha  # noqa: E402  (also puts shards/ and pipeline/ on the path)
+from synthetic_run import baseline_spec_argv, make_run, sha  # noqa: E402  (also puts shards/ and pipeline/ on the path)
 import run_shards as rs  # noqa: E402  (imports shard_writer, which puts G6's folder on the path)
 from dataio.tokenizer import BrahmicTokenizer  # noqa: E402
 
@@ -66,7 +66,7 @@ def go(run, tmp_path, table, *extra, out="shards", in_process=False):
     """in_process: the tests that break shard_writer from inside (monkeypatch) need it in this process, not in a child."""
     out = tmp_path / out
     code = rs.main(["--input", str(run / "final"), "--manifest", str(run / "pipeline_manifest.json"), "--tokenizer", str(BASE),
-                    "--any-tokenizer", "--pack-table", str(table), "--out", str(out), *extra, *(["--in-process"] if in_process else [])])
+                    *baseline_spec_argv(BASE), "--any-tokenizer", "--pack-table", str(table), "--out", str(out), *extra, *(["--in-process"] if in_process else [])])
     return code, out, json.loads((out / "shards_summary.json").read_text(encoding="utf-8"))
 
 
@@ -394,7 +394,7 @@ def test_the_dataset_version_is_checked_before_any_part_is_read(run, tmp_path, t
     """run_shards.py passes --dataset-version to every shard_writer.py, and refuses a missing or wrong one at once (every
     part would fail on it): nothing is written."""
     base = ["--input", str(run / "final"), "--manifest", str(run / "pipeline_manifest.json"), "--tokenizer", str(BASE),
-            "--pack-table", str(table)]
+            *baseline_spec_argv(BASE), "--pack-table", str(table)]
     for i, (extra, message) in enumerate((((), "--dataset-version is required"),
                                           (("--dataset-version", "test"), "--dataset-version is required"),
                                           (("--any-tokenizer", "--dataset-version", "corpus-v1"), "--any-tokenizer shards are"))):
@@ -406,16 +406,27 @@ def test_the_dataset_version_is_checked_before_any_part_is_read(run, tmp_path, t
 
 # --- A04: parts with no document to write; A03: a run stopped part-way, run again -------------------------------------
 def test_an_emptied_part_and_a_part_left_out_whole_get_their_own_status_and_no_shard(tmp_path, monkeypatch, table):
-    mail = "someone.name" + "@" + "gmail.com"  # built at run time: pr-guard scans added lines for addresses
+    """A part dedup or F2 emptied has no doc (empty); a part whose every doc the writer leaves out has none to write
+    (all_left_out; here empty texts: an address no longer counts, the cleaner's business)."""
     parts = {("train", "pk-a/part-00000.parquet"): rows("pk-a", "a0_"),
-             ("train", "pk-b/part-00000.parquet"): [{"doc_id": f"b0_{k}", "text": f"write to {mail}\n", "url": "", "lang_label": "en",
-                                                     "pack_id": "pk-b"} for k in range(2)]}
+             ("train", "pk-b/part-00000.parquet"): [{"doc_id": f"b0_{k}", "text": "", "url": "", "lang_label": "en", "pack_id": "pk-b"}
+                                                    for k in range(2)]}
     run = make_run(tmp_path / "pipeline", monkeypatch, parts, f2_drop=["a0_0", "a0_1", "a0_2"])
     code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--pack", "pk-b")
     a, b = s["parts"]["train/pk-a/part-00000.parquet"], s["parts"]["train/pk-b/part-00000.parquet"]
     assert code == 0 and a["status"] == "empty" and a["rows_in_part"] == 0 and a["shards"] == []
-    assert b["status"] == "all_left_out" and b["left_out_docs"]["secret"] == ["b0_0", "b0_1"] and b["shards"] == []
+    assert b["status"] == "all_left_out" and b["left_out_docs"]["empty"] == ["b0_0", "b0_1"] and b["shards"] == []
     assert s["counts"]["empty"] == s["counts"]["all_left_out"] == 1 and s["counts"]["shards"] == 0 and not list(out.glob("*.bin"))
+
+
+def test_a_part_whose_texts_hold_addresses_is_written_whole(tmp_path, monkeypatch, table):
+    mail = "someone.name" + "@" + "gmail.com"  # built at run time: pr-guard scans added lines for addresses
+    parts = {("train", "pk-b/part-00000.parquet"): [{"doc_id": f"b0_{k}", "text": f"write to {mail}\n", "url": "", "lang_label": "en",
+                                                     "pack_id": "pk-b"} for k in range(2)]}
+    run = make_run(tmp_path / "pipeline", monkeypatch, parts)
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-b")
+    e = s["parts"]["train/pk-b/part-00000.parquet"]
+    assert code == 0 and e["status"] == "written" and e["docs"] == 2 and e["left_out"]["secret"] == 0 and sum(e["left_out"].values()) == 0
 
 
 def stop_at(monkeypatch, where, n):
@@ -483,6 +494,57 @@ def test_a_rerun_with_other_settings_is_refused(run, tmp_path, table):
     go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40")
     with pytest.raises(SystemExit, match="was made with"):
         go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "80")
+
+
+@pytest.mark.parametrize("drop", ["--vocab-size", "--eos-id", "--tokenizer-sha256"])
+def test_the_spec_arguments_are_required(run, tmp_path, table, drop, capsys):
+    args = baseline_spec_argv(BASE)
+    k = args.index(drop)
+    del args[k:k + 2]
+    with pytest.raises(SystemExit) as e:
+        rs.main(["--input", str(run / "final"), "--manifest", str(run / "pipeline_manifest.json"), "--tokenizer", str(BASE), *args,
+                 "--any-tokenizer", "--pack-table", str(table), "--out", str(tmp_path / "o")])
+    assert e.value.code == 2 and drop in capsys.readouterr().err and not (tmp_path / "o").exists()
+
+
+def test_the_spec_goes_to_every_writer_the_checker_and_the_settings(run, tmp_path, table):
+    """Another EOS id (a reserved id of the baseline) and no --special-start: each manifest carries it, verify_shards.verify() was
+    given it (verified is true), and the summary records it, so a rerun with another one is refused."""
+    spec = [x for x in baseline_spec_argv(BASE)[:-2]]  # without --special-start
+    spec[spec.index("--eos-id") + 1] = "130823"
+    out = tmp_path / "shards"
+    args = ["--input", str(run / "final"), "--manifest", str(run / "pipeline_manifest.json"), "--tokenizer", str(BASE), "--any-tokenizer",
+            "--pack-table", str(table), "--out", str(out), "--pack", "pk-a"]
+    assert rs.main([*args, *spec]) == 0
+    s = json.loads((out / "shards_summary.json").read_text(encoding="utf-8"))
+    assert s["verified"] is True and s["settings"]["eos_id"] == 130823 and s["settings"]["vocab_size"] == 131072
+    assert s["settings"]["special_start"] is None
+    for sid in (x["shard_id"] for e in s["parts"].values() for x in e.get("shards", [])):
+        assert json.loads((out / f"{sid}.json").read_text(encoding="utf-8"))["eos_token_id"] == 130823
+    with pytest.raises(SystemExit, match="was made with"):
+        rs.main([*args, *baseline_spec_argv(BASE)])  # EOS 130822 and a special start: another spec, the same --out
+
+
+def test_a_summary_from_before_the_spec_was_recorded_is_accepted(run, tmp_path, table):
+    _, out, s = go(run, tmp_path, table, "--pack", "pk-a")
+    for key in ("vocab_size", "eos_id", "special_start"):
+        del s["settings"][key]
+    (out / "shards_summary.json").write_text(json.dumps(s), encoding="utf-8")
+    code, _, again = go(run, tmp_path, table, "--pack", "pk-a")
+    assert code == 0 and again["verified"] is True and again["settings"]["eos_id"] == 130822
+
+
+def test_an_out_folder_written_before_r5_is_refused(run, tmp_path, table):
+    """R5: shards written before it have no tokenizer sha256 in the .bin header, so a rerun into their --out (to resume or add a
+    pack) is refused before anything is written, instead of failing them at verification."""
+    _, out, s = go(run, tmp_path, table, "--pack", "pk-a")
+    assert s["settings"]["header_sha256_slots"] == [3, 10]
+    del s["settings"]["header_sha256_slots"]
+    (out / "shards_summary.json").write_text(json.dumps(s), encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    with pytest.raises(SystemExit, match="written before R5"):
+        go(run, tmp_path, table, "--pack", "pk-b")
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before
 
 
 def test_every_written_part_records_its_time_and_memory(run, tmp_path, table):
@@ -684,3 +746,37 @@ def test_a_writer_dies_with_a_killed_run_and_writes_nothing_after(tmp_path):
     time.sleep(12)                                        # longer than the writer's part
     assert not marker.exists()
 
+
+
+def test_first_shard_numbers_a_packs_shards_from_the_given_number(run, tmp_path, table):
+    """TSAI, 4 Dec: a streaming part gets a block of shard numbers from the queue (first_shard = part index * 64)."""
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--first-shard", "32")
+    a0, a1 = (s["parts"][f"train/pk-a/part-0000{k}.parquet"] for k in (0, 1))
+    ids = [x["shard_id"] for e in (a0, a1) for x in e["shards"]]
+    assert code == 0 and len(a0["shards"]) > 1 and ids == [f"pk-a-train-{k:06d}" for k in range(32, 32 + len(ids))]
+
+
+def test_max_shards_refuses_a_part_that_needs_a_bigger_block(run, tmp_path, table):
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--max-shards", "1")
+    e = s["parts"]["train/pk-a/part-00000.parquet"]
+    assert code == 1 and e["status"] == "failed" and "--max-shards 1" in e["reason"]
+    assert not list(out.glob("pk-a-train-*.json"))  # nothing of the refused part is left as a finished shard
+
+
+def test_max_shards_equal_to_the_need_passes(run, tmp_path, table):
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--first-shard", "64", "--max-shards", "64")
+    assert code == 0
+
+
+def test_bad_first_shard_and_max_shards_are_refused(run, tmp_path, table):
+    for flags in (["--first-shard", "-1"], ["--max-shards", "-3"], ["--first-shard", "999990", "--max-shards", "64"]):
+        with pytest.raises(SystemExit) as e:
+            go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", *flags)
+        assert e.value.code == 2, flags
+
+
+def test_first_shard_is_one_of_the_settings_of_an_out_folder(run, tmp_path, table):
+    go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40")
+    with pytest.raises(SystemExit) as e:
+        go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--first-shard", "64")
+    assert "was made with" in str(e.value) and "use a new --out" in str(e.value)

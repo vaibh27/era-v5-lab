@@ -1,0 +1,57 @@
+{
+ "ok": true,
+ "checks": {
+  "tokenizer_sha256": {
+   "given": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+   "run_manifest": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+   "match": true
+  },
+  "table_content_sha256": {
+   "given": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+   "run_manifest": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+   "match": true
+  },
+  "table_file_sha256": {
+   "given": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+   "run_manifest": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+   "match": true
+  }
+ },
+ "not_recorded": [],
+ "block_size": 2048,
+ "head_mode": "kas_v2",
+ "bias_gamma": 0.001,
+ "sha256": {
+  "rl_tasks": "91ee99512f0411aea2de4ca5eaf10b87b2d8f785ca73747bf8deb45dd6ea9be0",
+  "train_pool": "cd1aa76ef1216f6fc6fdcf63fc0b69c98fa6a5d58a510f28be9050fecbedcce1",
+  "heldout_pool": "935857bb0246172aa0439445dd54ef9bbbe282ad2b5ea87ddd100429c9e31ae5",
+  "easy_ids": "452178c10e7325bc1cea62b0ad567a68dc32f6596f273b97dc8a36728f985c6f",
+  "free_ids": "c97568952d2374be473e747184ea2b23098601797c936aad35363d8e0539aa2e"
+ },
+ "pinned_match": true,
+ "dt_canary": {
+  "start_weights_sha256": "321bb2378fca1e257764e311707e66f814e0b8fbff35f959fbde6522e0ff1f45",
+  "sha256": "dda24b6e66603efbf8341094022fd62a10ea50f3ac587b0733e9840cc2000c55",
+  "metadata_sha256": "70246f66209f78904770d38cd46cb4ab2adf35d030680082df617dd5b4fe86d2"
+ },
+ "start_weights_sha256": "321bb2378fca1e257764e311707e66f814e0b8fbff35f959fbde6522e0ff1f45",
+ "g5_sources": {
+  "train_week2.py": {
+   "run_manifest": "b3d4b5e31fe0751c3de776f81677fa98069e107de5ba53442677eb8c23b53c13",
+   "g5_root": "b3d4b5e31fe0751c3de776f81677fa98069e107de5ba53442677eb8c23b53c13"
+  },
+  "model.py": {
+   "run_manifest": "c1b9bc9e0ee1ca0d71a5fd2937e2adf8ff7d9993ba49290b5f3eaf3317a19edb",
+   "g5_root": "c1b9bc9e0ee1ca0d71a5fd2937e2adf8ff7d9993ba49290b5f3eaf3317a19edb"
+  },
+  "config.py": {
+   "run_manifest": "7faf47fab49696d8668279f9a0fd89d8c0de8b481d78f86462ec901876bd620f",
+   "g5_root": "7faf47fab49696d8668279f9a0fd89d8c0de8b481d78f86462ec901876bd620f"
+  },
+  "artifacts.py": {
+   "run_manifest": "5ac5554e0330d7b86aa4ee2e6a59da37f4772979100aba3b0287bf5af0bc9698",
+   "g5_root": "5ac5554e0330d7b86aa4ee2e6a59da37f4772979100aba3b0287bf5af0bc9698"
+  }
+ },
+ "seconds": 1.3
+}

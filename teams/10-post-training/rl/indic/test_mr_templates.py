@@ -58,7 +58,7 @@ def test_the_plural_of_mulga_is_mulge_and_every_key_is_the_listed_plural():
     assert {re.search(r"'(\S+)'", it["prompt"]).group(1) for it in got} == set(plural)
     for it in got:
         assert it["accepted"] == [plural[re.search(r"'(\S+)'", it["prompt"]).group(1)]]
-    assert next(it for it in got if "'मुलगा'" in it["prompt"])["wrong"] == ["मुले"]
+    assert next(it for it in got if "'मुलगा'" in it["prompt"])["wrong"] == ["मुलगाँ"]
 
 
 def test_the_bare_place_name_is_accepted_as_well_as_the_inflected_one():

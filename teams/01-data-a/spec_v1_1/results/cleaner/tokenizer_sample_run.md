@@ -3,7 +3,7 @@
 `spec_v1_1/clean.py` (sha256 `6a57276c0e83…`) run end to end on all 86 parts of TSAI's pinned tokenizer sample v0, 17 Nov 2026. It was run on this sample only, not on the full packs.
 - **The sample:** 86 parts (48 train, 38 heldout), 1,444,766 docs. Every part was checked against the manifest (`teams/01-data-a/jobs/2026-11-02-tokenizer-sample-v0-clean/tokenizer_sample_v0_manifest.json`) by sha256 before the run.
 - **The runner:** `spec_v1/run_tokenizer_sample.py`, run through `use_clean.py`, with `jobs/tokenizer_sample_v0_clean.json`, which pins this `clean.py`.
-- **Hardware:** Apple M4 (arm64), one process, Python 3.12.10.
+- **Hardware:** ARM CPU (arm64), one process, Python 3.12.10.
 
 From the directory the output goes under (the runner writes only beneath `./out/`):
 

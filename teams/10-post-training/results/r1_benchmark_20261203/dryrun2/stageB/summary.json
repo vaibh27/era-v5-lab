@@ -1,0 +1,952 @@
+{
+ "artifact": "g10-effort-eval-output",
+ "do_not_train": true,
+ "manifest_sha256": "7eebc0857cb81309972e3b723231191cbf63435a553d7c64c50e4ea2883568c9",
+ "stage": "B",
+ "cells_ran": [
+  [
+   "general-00",
+   "16k"
+  ],
+  [
+   "general-00",
+   "1k"
+  ],
+  [
+   "general-00",
+   "4k"
+  ],
+  [
+   "general-00",
+   "64k"
+  ],
+  [
+   "general-01",
+   "16k"
+  ],
+  [
+   "general-01",
+   "1k"
+  ],
+  [
+   "general-01",
+   "4k"
+  ],
+  [
+   "general-01",
+   "64k"
+  ],
+  [
+   "general-02",
+   "16k"
+  ],
+  [
+   "general-02",
+   "1k"
+  ],
+  [
+   "general-02",
+   "4k"
+  ],
+  [
+   "general-02",
+   "64k"
+  ],
+  [
+   "general-03",
+   "16k"
+  ],
+  [
+   "general-03",
+   "1k"
+  ],
+  [
+   "general-03",
+   "4k"
+  ],
+  [
+   "general-03",
+   "64k"
+  ],
+  [
+   "general-04",
+   "16k"
+  ],
+  [
+   "general-04",
+   "1k"
+  ],
+  [
+   "general-04",
+   "4k"
+  ],
+  [
+   "general-04",
+   "64k"
+  ],
+  [
+   "general-05",
+   "16k"
+  ],
+  [
+   "general-05",
+   "1k"
+  ],
+  [
+   "general-05",
+   "4k"
+  ],
+  [
+   "general-05",
+   "64k"
+  ],
+  [
+   "general-06",
+   "16k"
+  ],
+  [
+   "general-06",
+   "1k"
+  ],
+  [
+   "general-06",
+   "4k"
+  ],
+  [
+   "general-06",
+   "64k"
+  ],
+  [
+   "general-07",
+   "16k"
+  ],
+  [
+   "general-07",
+   "1k"
+  ],
+  [
+   "general-07",
+   "4k"
+  ],
+  [
+   "general-07",
+   "64k"
+  ],
+  [
+   "general-08",
+   "16k"
+  ],
+  [
+   "general-08",
+   "1k"
+  ],
+  [
+   "general-08",
+   "4k"
+  ],
+  [
+   "general-08",
+   "64k"
+  ],
+  [
+   "general-09",
+   "16k"
+  ],
+  [
+   "general-09",
+   "1k"
+  ],
+  [
+   "general-09",
+   "4k"
+  ],
+  [
+   "general-09",
+   "64k"
+  ],
+  [
+   "indic-00",
+   "16k"
+  ],
+  [
+   "indic-00",
+   "1k"
+  ],
+  [
+   "indic-00",
+   "4k"
+  ],
+  [
+   "indic-00",
+   "64k"
+  ],
+  [
+   "indic-01",
+   "16k"
+  ],
+  [
+   "indic-01",
+   "1k"
+  ],
+  [
+   "indic-01",
+   "4k"
+  ],
+  [
+   "indic-01",
+   "64k"
+  ],
+  [
+   "indic-02",
+   "16k"
+  ],
+  [
+   "indic-02",
+   "1k"
+  ],
+  [
+   "indic-02",
+   "4k"
+  ],
+  [
+   "indic-02",
+   "64k"
+  ],
+  [
+   "indic-03",
+   "16k"
+  ],
+  [
+   "indic-03",
+   "1k"
+  ],
+  [
+   "indic-03",
+   "4k"
+  ],
+  [
+   "indic-03",
+   "64k"
+  ],
+  [
+   "indic-04",
+   "16k"
+  ],
+  [
+   "indic-04",
+   "1k"
+  ],
+  [
+   "indic-04",
+   "4k"
+  ],
+  [
+   "indic-04",
+   "64k"
+  ],
+  [
+   "indic-05",
+   "16k"
+  ],
+  [
+   "indic-05",
+   "1k"
+  ],
+  [
+   "indic-05",
+   "4k"
+  ],
+  [
+   "indic-05",
+   "64k"
+  ],
+  [
+   "indic-06",
+   "16k"
+  ],
+  [
+   "indic-06",
+   "1k"
+  ],
+  [
+   "indic-06",
+   "4k"
+  ],
+  [
+   "indic-06",
+   "64k"
+  ],
+  [
+   "indic-07",
+   "16k"
+  ],
+  [
+   "indic-07",
+   "1k"
+  ],
+  [
+   "indic-07",
+   "4k"
+  ],
+  [
+   "indic-07",
+   "64k"
+  ],
+  [
+   "indic-08",
+   "16k"
+  ],
+  [
+   "indic-08",
+   "1k"
+  ],
+  [
+   "indic-08",
+   "4k"
+  ],
+  [
+   "indic-08",
+   "64k"
+  ],
+  [
+   "indic-09",
+   "16k"
+  ],
+  [
+   "indic-09",
+   "1k"
+  ],
+  [
+   "indic-09",
+   "4k"
+  ],
+  [
+   "indic-09",
+   "64k"
+  ],
+  [
+   "indic-10",
+   "16k"
+  ],
+  [
+   "indic-10",
+   "1k"
+  ],
+  [
+   "indic-10",
+   "4k"
+  ],
+  [
+   "indic-10",
+   "64k"
+  ],
+  [
+   "indic-11",
+   "16k"
+  ],
+  [
+   "indic-11",
+   "1k"
+  ],
+  [
+   "indic-11",
+   "4k"
+  ],
+  [
+   "indic-11",
+   "64k"
+  ],
+  [
+   "indic-12",
+   "16k"
+  ],
+  [
+   "indic-12",
+   "1k"
+  ],
+  [
+   "indic-12",
+   "4k"
+  ],
+  [
+   "indic-12",
+   "64k"
+  ],
+  [
+   "indic-13",
+   "16k"
+  ],
+  [
+   "indic-13",
+   "1k"
+  ],
+  [
+   "indic-13",
+   "4k"
+  ],
+  [
+   "indic-13",
+   "64k"
+  ],
+  [
+   "indic-14",
+   "16k"
+  ],
+  [
+   "indic-14",
+   "1k"
+  ],
+  [
+   "indic-14",
+   "4k"
+  ],
+  [
+   "indic-14",
+   "64k"
+  ],
+  [
+   "tool_agentic-00",
+   "16k"
+  ],
+  [
+   "tool_agentic-00",
+   "1k"
+  ],
+  [
+   "tool_agentic-00",
+   "4k"
+  ],
+  [
+   "tool_agentic-00",
+   "64k"
+  ],
+  [
+   "tool_agentic-01",
+   "16k"
+  ],
+  [
+   "tool_agentic-01",
+   "1k"
+  ],
+  [
+   "tool_agentic-01",
+   "4k"
+  ],
+  [
+   "tool_agentic-01",
+   "64k"
+  ],
+  [
+   "tool_agentic-02",
+   "16k"
+  ],
+  [
+   "tool_agentic-02",
+   "1k"
+  ],
+  [
+   "tool_agentic-02",
+   "4k"
+  ],
+  [
+   "tool_agentic-02",
+   "64k"
+  ],
+  [
+   "tool_agentic-03",
+   "16k"
+  ],
+  [
+   "tool_agentic-03",
+   "1k"
+  ],
+  [
+   "tool_agentic-03",
+   "4k"
+  ],
+  [
+   "tool_agentic-03",
+   "64k"
+  ],
+  [
+   "tool_agentic-04",
+   "16k"
+  ],
+  [
+   "tool_agentic-04",
+   "1k"
+  ],
+  [
+   "tool_agentic-04",
+   "4k"
+  ],
+  [
+   "tool_agentic-04",
+   "64k"
+  ],
+  [
+   "tool_agentic-05",
+   "16k"
+  ],
+  [
+   "tool_agentic-05",
+   "1k"
+  ],
+  [
+   "tool_agentic-05",
+   "4k"
+  ],
+  [
+   "tool_agentic-05",
+   "64k"
+  ],
+  [
+   "tool_agentic-06",
+   "16k"
+  ],
+  [
+   "tool_agentic-06",
+   "1k"
+  ],
+  [
+   "tool_agentic-06",
+   "4k"
+  ],
+  [
+   "tool_agentic-06",
+   "64k"
+  ],
+  [
+   "tool_agentic-07",
+   "16k"
+  ],
+  [
+   "tool_agentic-07",
+   "1k"
+  ],
+  [
+   "tool_agentic-07",
+   "4k"
+  ],
+  [
+   "tool_agentic-07",
+   "64k"
+  ],
+  [
+   "tool_agentic-08",
+   "16k"
+  ],
+  [
+   "tool_agentic-08",
+   "1k"
+  ],
+  [
+   "tool_agentic-08",
+   "4k"
+  ],
+  [
+   "tool_agentic-08",
+   "64k"
+  ],
+  [
+   "tool_agentic-09",
+   "16k"
+  ],
+  [
+   "tool_agentic-09",
+   "1k"
+  ],
+  [
+   "tool_agentic-09",
+   "4k"
+  ],
+  [
+   "tool_agentic-09",
+   "64k"
+  ],
+  [
+   "tool_agentic-10",
+   "16k"
+  ],
+  [
+   "tool_agentic-10",
+   "1k"
+  ],
+  [
+   "tool_agentic-10",
+   "4k"
+  ],
+  [
+   "tool_agentic-10",
+   "64k"
+  ],
+  [
+   "tool_agentic-11",
+   "16k"
+  ],
+  [
+   "tool_agentic-11",
+   "1k"
+  ],
+  [
+   "tool_agentic-11",
+   "4k"
+  ],
+  [
+   "tool_agentic-11",
+   "64k"
+  ],
+  [
+   "tool_agentic-12",
+   "16k"
+  ],
+  [
+   "tool_agentic-12",
+   "1k"
+  ],
+  [
+   "tool_agentic-12",
+   "4k"
+  ],
+  [
+   "tool_agentic-12",
+   "64k"
+  ],
+  [
+   "tool_agentic-13",
+   "16k"
+  ],
+  [
+   "tool_agentic-13",
+   "1k"
+  ],
+  [
+   "tool_agentic-13",
+   "4k"
+  ],
+  [
+   "tool_agentic-13",
+   "64k"
+  ],
+  [
+   "tool_agentic-14",
+   "16k"
+  ],
+  [
+   "tool_agentic-14",
+   "1k"
+  ],
+  [
+   "tool_agentic-14",
+   "4k"
+  ],
+  [
+   "tool_agentic-14",
+   "64k"
+  ],
+  [
+   "tool_agentic-15",
+   "16k"
+  ],
+  [
+   "tool_agentic-15",
+   "1k"
+  ],
+  [
+   "tool_agentic-15",
+   "4k"
+  ],
+  [
+   "tool_agentic-15",
+   "64k"
+  ],
+  [
+   "tool_agentic-16",
+   "16k"
+  ],
+  [
+   "tool_agentic-16",
+   "1k"
+  ],
+  [
+   "tool_agentic-16",
+   "4k"
+  ],
+  [
+   "tool_agentic-16",
+   "64k"
+  ],
+  [
+   "tool_agentic-17",
+   "16k"
+  ],
+  [
+   "tool_agentic-17",
+   "1k"
+  ],
+  [
+   "tool_agentic-17",
+   "4k"
+  ],
+  [
+   "tool_agentic-17",
+   "64k"
+  ],
+  [
+   "tool_agentic-18",
+   "16k"
+  ],
+  [
+   "tool_agentic-18",
+   "1k"
+  ],
+  [
+   "tool_agentic-18",
+   "4k"
+  ],
+  [
+   "tool_agentic-18",
+   "64k"
+  ],
+  [
+   "tool_agentic-19",
+   "16k"
+  ],
+  [
+   "tool_agentic-19",
+   "1k"
+  ],
+  [
+   "tool_agentic-19",
+   "4k"
+  ],
+  [
+   "tool_agentic-19",
+   "64k"
+  ]
+ ],
+ "cells_unsupported": [],
+ "per_label": {
+  "1k": {
+   "cells": 45,
+   "ran": 45,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0
+   },
+   "functional_success_censored_in_denominator": 45,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 1024.0,
+   "generated_tokens_median": 1024,
+   "trace_tokens_median_parsed_only": 0,
+   "wall_s_total": 1356.5
+  },
+  "4k": {
+   "cells": 45,
+   "ran": 45,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0
+   },
+   "functional_success_censored_in_denominator": 45,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 1024.0,
+   "generated_tokens_median": 1024,
+   "trace_tokens_median_parsed_only": 0,
+   "wall_s_total": 1356.34
+  },
+  "16k": {
+   "cells": 45,
+   "ran": 45,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0
+   },
+   "functional_success_censored_in_denominator": 45,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 1024.0,
+   "generated_tokens_median": 1024,
+   "trace_tokens_median_parsed_only": 0,
+   "wall_s_total": 1342.4
+  },
+  "64k": {
+   "cells": 45,
+   "ran": 45,
+   "unsupported": 0,
+   "functional_success": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0
+   },
+   "functional_success_censored_in_denominator": 45,
+   "no_checker": 0,
+   "parse_ok": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "parse_malformed": 0,
+   "empty": 0,
+   "censored_at_cap": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0
+   },
+   "tool_call_valid": {
+    "k": 0,
+    "n": 0,
+    "rate": null
+   },
+   "generated_tokens_mean": 1024.0,
+   "generated_tokens_median": 1024,
+   "trace_tokens_median_parsed_only": 0,
+   "wall_s_total": 1351.1
+  }
+ },
+ "matched_vs_1k": {
+  "4k_vs_1k": {
+   "success_changes": {
+    "gained": 0,
+    "lost": 0,
+    "same": 45
+   },
+   "pairs": 45,
+   "generated_tokens_delta_median": 0
+  },
+  "16k_vs_1k": {
+   "success_changes": {
+    "gained": 0,
+    "lost": 0,
+    "same": 45
+   },
+   "pairs": 45,
+   "generated_tokens_delta_median": 0
+  },
+  "64k_vs_1k": {
+   "success_changes": {
+    "gained": 0,
+    "lost": 0,
+    "same": 45
+   },
+   "pairs": 45,
+   "generated_tokens_delta_median": 0
+  }
+ },
+ "unavailable_slots": 0,
+ "unavailable_by_category": {},
+ "interpretation": "A plain-text effort label is not budget enforcement. Stage A/B use one common cap, so they test the effect of the label text at a fixed cap, not four-tier compliance.",
+ "slots_run": [
+  "general-00",
+  "general-01",
+  "general-02",
+  "general-03",
+  "general-04",
+  "general-05",
+  "general-06",
+  "general-07",
+  "general-08",
+  "general-09",
+  "indic-00",
+  "indic-01",
+  "indic-02",
+  "indic-03",
+  "indic-04",
+  "indic-05",
+  "indic-06",
+  "indic-07",
+  "indic-08",
+  "indic-09",
+  "indic-10",
+  "indic-11",
+  "indic-12",
+  "indic-13",
+  "indic-14",
+  "tool_agentic-00",
+  "tool_agentic-01",
+  "tool_agentic-02",
+  "tool_agentic-03",
+  "tool_agentic-04",
+  "tool_agentic-05",
+  "tool_agentic-06",
+  "tool_agentic-07",
+  "tool_agentic-08",
+  "tool_agentic-09",
+  "tool_agentic-10",
+  "tool_agentic-11",
+  "tool_agentic-12",
+  "tool_agentic-13",
+  "tool_agentic-14",
+  "tool_agentic-15",
+  "tool_agentic-16",
+  "tool_agentic-17",
+  "tool_agentic-18",
+  "tool_agentic-19"
+ ],
+ "backend": "team5",
+ "template": "g10",
+ "model_id": "g5:85b4f529c9f0d0ea8deb0d326622769eff8e3612",
+ "context": 2048,
+ "temperature": 0.0,
+ "fixture_smoke": false,
+ "instructions": {
+  "answer_key": "00708ac0df9321cdc5b7e345075d317e043bd1f37be9499caec5c0a0fb7d3e41",
+  "api_call": "728cb5c0fe45316407dc34ec9b2b43dd92a9517857c9c5248a08c5a3622562fd"
+ }
+}

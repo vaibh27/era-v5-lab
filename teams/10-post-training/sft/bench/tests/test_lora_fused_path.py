@@ -62,9 +62,10 @@ class OldLoRALinear(nn.Module):
 # --- Team 5 LanguageModel (G5's model.py of this checkout, post-#521) ---------------------------------------------
 
 def tiny_g5(attn_gate=False):
-    spec_ = importlib.util.spec_from_file_location("g5_model_for_lora_test", TEAMS / "05-architecture" / "harness" / "week2" / "model.py")
-    g5 = importlib.util.module_from_spec(spec_)
-    spec_.loader.exec_module(g5)
+    harness = str(TEAMS / "05-architecture" / "harness")
+    if harness not in sys.path:
+        sys.path.insert(0, harness)
+    g5 = importlib.import_module("week2.model")   # as a package: model.py has relative imports (arch_arms, #1196)
     import numpy as np  # noqa: PLC0415
     rows = np.zeros((64, 4), dtype=np.uint8)
     rows[:, 0] = np.arange(64)

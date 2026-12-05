@@ -1,0 +1,13 @@
+Main 7f466213, with teams/01-data-a/pipeline/f2_part.py at sha256
+3b9fc6bea233e0954900616ca049aef423fd8b29fcdec31c9f8d1c69e566fd2a and teams/01-data-a/pipeline/tests/test_f2_part.py.
+Run from the repository root.
+
+$ python3 -B -m pytest -p no:cacheprovider teams/01-data-a/pipeline/tests/test_f2_part.py -q
+............................................                             [100%]
+44 passed in 35.35s
+
+$ python3 -B -m pytest -p no:cacheprovider teams/01-data-a/pipeline/tests -q
+948 passed, 2 skipped, 7 warnings in 352.06s (0:05:52)
+
+The 7 warnings are multiprocessing's fork DeprecationWarning, all from test_clean_job.py on main; none comes from
+test_f2_part.py.

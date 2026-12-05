@@ -1,0 +1,12 @@
+Combined pytest progress before intentionally stopping the redundant tail
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+.
+
+Collection order and results represented by these progress markers
+1–42: test_global_dedup.py, 42 passed
+43–101: test_streaming_provenance.py, 59 passed
+102–143: test_verify_shards.py, 42 passed
+144–145: first two test_run_shards.py cases passed (counted in the separate suite)
+
+Stopped with SIGINT after positions 1–143 completed because both later suites had finished independently. Pytest exited 1 during interrupted teardown. The progress above is the raw output before its traceback.

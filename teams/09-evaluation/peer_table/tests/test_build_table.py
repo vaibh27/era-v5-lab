@@ -79,6 +79,9 @@ def test_public_table(tmp_path):
     assert "| gemma-2-2b | bfloat16 |" in text and "| Qwen2.5-0.5B | bfloat16 |" in text
     t5 = text.split("## 5.")[1]
     assert "held (#909)" in next(line for line in t5.splitlines() if line.startswith("| Qwen2.5-0.5B"))
+    for model in ("Llama-3.2-3B", "Qwen2.5-1.5B", "gemma-2-2b"):
+        assert f"| {model} | bfloat16 | Laptop GPU |" in t5
+    assert "| Qwen2.5-1.5B | bfloat16 | Apple M2 Pro |" in t5
 
 
 def test_internal_table_shows_our_hellaswag(tmp_path):

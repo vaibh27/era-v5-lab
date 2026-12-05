@@ -51,11 +51,12 @@ def compare(baseline, candidate, allow_device_change=False):
         bpb_sample = nats[sample].sum(axis=1) / size[sample].sum(axis=1) / math.log(2)
         out[task] = {"items": len(left), "gold_bpb_delta": float(bpb),
                      "gold_bpb_ci95": np.quantile(bpb_sample, [0.025, 0.975]).tolist()}
-        if "correct" in left[0]:
-            scores = np.array([int(b["correct"]) - int(a["correct"]) for a, b in zip(left, right)])
-            score_sample = 100 * scores[sample].mean(axis=1)
-            out[task].update(accuracy_delta_points=float(100 * scores.mean()),
-                             accuracy_ci95_points=np.quantile(score_sample, [0.025, 0.975]).tolist())
+        for field, key in (("correct", "accuracy"), ("greedy_match", "exact_match")):
+            if field in left[0]:
+                scores = np.array([int(b[field]) - int(a[field]) for a, b in zip(left, right)])
+                score_sample = 100 * scores[sample].mean(axis=1)
+                out[task].update({f"{key}_delta_points": float(100 * scores.mean()),
+                                  f"{key}_ci95_points": np.quantile(score_sample, [0.025, 0.975]).tolist()})
     heldout = {key: candidate["heldout"][key] - val for key, val in baseline["heldout"].items()
                if key == "val/bpb" or key.endswith("/bpb") or key.endswith("_bpb")}
     return {"suite": baseline["suite"], "profile": baseline["profile"], "direction": "candidate_minus_baseline",

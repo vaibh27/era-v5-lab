@@ -54,11 +54,14 @@ def test_spike_score_before_its_window_fills_is_not_evaluated():
     assert feed([(s, {"loss_ntp": 3.0}) for s in range(150)])["spike_score"]["status"] == "evaluated"
 
 
-def test_moe_list_of_lists_is_not_readable():
+def test_moe_list_of_lists_is_read_per_layer():
+    """The trainer's own format (a list of per-layer lists) is read, one entry per layer (TSAI review, defect 11)."""
     rows = [(s, {"expert_load": [[0.5, 0.5], [0.9, 0.1]]}) for s in range(0, 500, 50)]
     info = feed(rows, moe_patience=1)["moe_routing"]
-    assert info["status"] == "not_evaluated" and info["rows_with_input"] == 10 and info["rows_evaluated"] == 0
-    assert "never readable per layer" in info["reason"]
+    assert info["status"] == "evaluated" and info["rows_with_input"] == 10 and info["rows_evaluated"] == 10
+    sparse = feed(rows, moe_patience=2)["moe_routing"]          # every 50 steps, default gap 1: cannot reach 2
+    assert sparse["status"] == "not_evaluated" and "set --moe-gap" in sparse["reason"]
+    assert feed(rows, moe_patience=2, moe_gap_steps=50)["moe_routing"]["status"] == "evaluated"
 
 
 def test_moe_sparse_logging_cannot_reach_its_patience():
@@ -115,8 +118,9 @@ def test_cli_coverage_file_and_unchanged_stdout(tmp_path):
 
 
 def test_dryrun2_raw_log_moe_routing_could_not_evaluate(tmp_path):
-    """The replay TSAI asked for: dry run 2's raw log, as #869 recorded it. moe_routing must read 'could not evaluate'
-    (expert_load is a list of per-layer lists), not 'ok'; docs/events_expert_load_w5.md section 4."""
+    """The replay TSAI asked for: dry run 2's raw log, as #869 recorded it, with the default settings. moe_routing reads
+    'could not evaluate', not 'ok': expert_load is readable now, but logged every 50 steps it never gives the default
+    1,000 consecutive snapshots; docs/events_expert_load_w5.md section 4."""
     if not DRYRUN2.exists():
         pytest.skip("dry run 2 record not in this checkout")
     cov_file = tmp_path / "cov.jsonl"
@@ -124,9 +128,33 @@ def test_dryrun2_raw_log_moe_routing_could_not_evaluate(tmp_path):
     assert out.returncode == 0
     cov = {r["rule"]: r for r in map(json.loads, cov_file.read_text(encoding="utf-8").splitlines())}
     moe = cov["moe_routing"]
-    assert moe["status"] == "not_evaluated" and moe["rows_with_input"] == 24 and moe["rows_evaluated"] == 0
-    assert "never readable per layer" in moe["reason"]
+    assert moe["status"] == "not_evaluated" and moe["rows_with_input"] == 24 and moe["rows_evaluated"] == 24
+    assert moe["longest_consecutive"] == 1 and "needs 1000 in a row" in moe["reason"] and "--moe-gap" in moe["reason"]
     assert cov["indic_share"]["status"] == "not_evaluated"  # the raw log has no composition
     assert [cov[r]["status"] for r in ("non_finite", "spike_score", "throughput_drop")] == ["evaluated"] * 3
     fired = {json.loads(x)["rule"] for x in out.stdout.splitlines()}
     assert fired == {"spike_score", "throughput_drop"}
+
+
+
+def test_dryrun2_raw_log_moe_routing_fires_with_the_logging_gap(tmp_path):
+    """With --moe-gap 50 (dry run 2 logs expert_load every 50 steps) and --moe-patience 3, the rule evaluates the raw
+    log and fires at step 150 in every layer: three snapshots in a row over the MaxVio limit (50, 100, 150). Worth a
+    look by Team 05; 24 snapshots are not proof of a sustained fault."""
+    if not DRYRUN2.exists():
+        pytest.skip("dry run 2 record not in this checkout")
+    cov_file = tmp_path / "cov.jsonl"
+    out = _cli("--jsonl", str(DRYRUN2), "--moe-patience", "3", "--moe-gap", "50", "--coverage", str(cov_file))
+    assert out.returncode == 0
+    moe = [json.loads(x) for x in out.stdout.splitlines() if '"moe_routing"' in x]
+    assert {a["step"] for a in moe[:8]} == {150} and len({a["layer"] for a in moe[:8]}) == 8
+    cov = {r["rule"]: r for r in map(json.loads, cov_file.read_text(encoding="utf-8").splitlines())}
+    assert cov["moe_routing"]["status"] == "evaluated" and cov["moe_routing"]["longest_consecutive"] == 24
+
+
+def test_moe_gap_option_needs_jsonl_and_a_positive_value(tmp_path):
+    no_jsonl = _cli("--moe-gap", "50")
+    assert no_jsonl.returncode != 0 and "--moe-gap" in no_jsonl.stderr
+    f = tmp_path / "m.jsonl"
+    f.write_text('{"step": 1, "loss_ntp": 3.0}\n', encoding="utf-8")
+    assert _cli("--jsonl", str(f), "--moe-gap", "0").returncode != 0

@@ -8,7 +8,7 @@ process and loads the result into Team 8's ``eval_mini`` table. Nobody has to st
     # CPU test on Team 7's tiny store (no ClickHouse needed: --no-load only parses the rows)
     python teams/07-infrastructure/jobs/restore_test/restore_test.py
     python teams/09-evaluation/harness_lab/eval_watcher.py \\
-        --run-dir teams/07-infrastructure/jobs/restore_test/out/ckpt_store/restore-b --once --no-load
+        --run-dir teams/07-infrastructure/jobs/restore_test/out/ckpt_store/b --once --no-load
 
     # dry run 1, on the eval slot (never on a training node): Tier A on every commit, polled every 60 s, until the
     # run's final checkpoint is scored. Arguments after -- go to run_lab_ckpt.py and its scorer unchanged.

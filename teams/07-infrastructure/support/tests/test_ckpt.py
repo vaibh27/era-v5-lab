@@ -630,8 +630,8 @@ def test_t27_async_save_owns_its_copy(env, monkeypatch):
     # torch 2.5.1's async_save (the Docker image) without its copy, and slow: newer torch copies when it stages,
     # so this stand-in makes the test fail without own_cpu_copies on every torch version.
     pool = ThreadPoolExecutor(1)
-    monkeypatch.setattr(dcp, "async_save", lambda state, checkpoint_id=None, process_group=None: pool.submit(
-        lambda: (time.sleep(1.0), dcp.save(state, checkpoint_id=checkpoint_id))[1]))
+    monkeypatch.setattr(dcp, "async_save", lambda state, storage_writer=None, process_group=None: pool.submit(
+        lambda: (time.sleep(1.0), dcp.save(state, storage_writer=storage_writer))[1]))
     ck = Checkpointer("as", env.local, env.remote, seed=SEED)
     model, optim, loader, probe = tiny_state()
     train_steps(model, optim, loader, 2)
@@ -1134,18 +1134,18 @@ def test_t40_wait_decides_on_the_newest_commit_and_warns_on_earlier_failures(env
     """wait() is True when the NEWEST save committed (Suresh, review of #1160: a finished run whose early upload
     failed must not exit 75). An earlier failed upload is not hidden: earlier_failed + a checkpoint.earlier_failed
     event (#1160). A failed newest save is False. Each reported once, then cleared."""
-    from ckpt import store as store_mod
     monkeypatch.setenv("V5_ASYNC_SAVE", "0")
     monkeypatch.setenv("V5_EVENTS_DIR", env.events)
-    real = store_mod.LocalStore.put_json
+    ck = Checkpointer("wf", env.local, env.remote, seed=SEED)
+    store_cls = type(ck.store)      # LocalStore, or S3Store under V5_TEST_REMOTE=s3://...
+    real = store_cls.put_json
     fail = {2, 8}
 
     def fail_some(self, key, obj):
         if key.endswith("/MANIFEST.json") and obj.get("step") in fail:
             raise OSError("upload failed (test)")
         return real(self, key, obj)
-    monkeypatch.setattr(store_mod.LocalStore, "put_json", fail_some)
-    ck = Checkpointer("wf", env.local, env.remote, seed=SEED)
+    monkeypatch.setattr(store_cls, "put_json", fail_some)
     model, optim, loader, probe = tiny_state()
     assert ck.wait() is True and not ck.earlier_failed                       # no save yet
     train_steps(model, optim, loader, 2)
@@ -1190,3 +1190,42 @@ def test_t42_no_usable_checkpoint_names_the_last_cause(env, monkeypatch):
     env.store("nu").corrupt_for_test(f"{ck.commits()[-1]['path']}/__0_0.distcp")
     with pytest.raises(CheckpointError, match=r"every committed checkpoint failed its checks \(1 tried\); last: step 2: IntegrityError"):
         Checkpointer("nu", env.local + "_2", env.remote, seed=SEED).restore(*tiny_state())
+
+
+@parametrize("async_save", ["0", "1"])
+def test_t43_parallel_save_same_state_and_restores(env, monkeypatch, async_save):
+    """Parallel save (T07 R3): V5_SAVE_THREADS=4 writes, uploads and verifies a rank's state as several files at
+    once. The saved state must be the same as a serial save (same digest), and it must restore with every check."""
+    monkeypatch.setenv("V5_ASYNC_SAVE", async_save)
+    model, optim, loader, probe = tiny_state()
+    train_steps(model, optim, loader, 2)
+    man = {}
+    for threads in ("1", "4"):          # the same state, saved serially and in parallel
+        monkeypatch.setenv("V5_SAVE_THREADS", threads)
+        ck = Checkpointer(f"ps{threads}", env.local, env.remote, seed=SEED)
+        assert ck.save(2, model, optim, loader, probe) and ck.wait()
+        path = ck.commits()[-1]["path"]
+        man[threads] = env.store(f"ps{threads}").get_json(f"{path}/MANIFEST.json")
+    data = {t: sorted(n for n in m["files"] if n.endswith(".distcp")) for t, m in man.items()}
+    assert data["1"] == ["__0_0.distcp"] and len(data["4"]) > 1
+    assert man["1"]["state_digest"] == man["4"]["state_digest"]
+    m2, o2, l2, p2 = tiny_state()
+    info = Checkpointer("ps4", env.local + "_2", env.remote, seed=SEED).restore(m2, o2, l2, p2)
+    assert info["step"] == 2
+
+
+def test_t44_probe_loss_is_fp32():
+    """TSAI 4 Dec: the probe loss is computed in fp32 even when the model runs in bf16."""
+    import torch.nn.functional as F
+    from trainer.tiny import VOCAB, probe_batch
+    m = TinyLM(SEED).to(torch.bfloat16)
+    x = probe_batch(SEED)
+    with torch.no_grad():
+        logits, _ = m(x[:, :-1])
+        fp32 = F.cross_entropy(logits.float().reshape(-1, VOCAB), x[:, 1:].reshape(-1))
+        bf16 = F.cross_entropy(logits.reshape(-1, VOCAB), x[:, 1:].reshape(-1))
+    got = make_probe_fn(SEED)(m)
+    assert fp32.dtype == torch.float32 and bf16.dtype == torch.bfloat16
+    assert got == fp32.item()
+    assert torch.tensor(got).to(torch.bfloat16).item() != got       # more digits than bf16 can hold
+    assert m.training                                                # the probe restored train mode

@@ -1,0 +1,35 @@
+Selected console lines of the run (chain_gpu.py, 3 Dec 2026). Machine line, local paths (replaced by <inputs>, <work>, <out>, <texts>, <llama.cpp>), install and clone progress and the per-25-item progress lines are omitted.
+$ python teams/12-quantization/scripts/chain_gpu.py (command in README.md) -> stage 1: quantize_eval.py
+$ quantize_eval.py --checkpoint <inputs>/model.safetensors --tokenizer <inputs>/tokenizer.json --formats bf16,Q8_0,Q6_K,Q5_K_M,Q4_K_M,Q3_K_M,Q2_K --work <work> --runs-csv <out>/runs.csv --scores-out <out>/scores.json --ngl 99 --ctx 4096 --fold-head-bias --fold-texts <texts> --fold-tokens 8000 --fold-device cpu --llama-bin <llama.cpp>/build/bin --drop-router-bias
+[17:41:10] llama.cpp b11669 (620d2225c) | hardware line omitted (hardware type: 1 GPU, 15 GB)
+[17:41:18] $ export_hf.py --checkpoint <inputs>/model.safetensors --out <work>/hf/g12-dryrun2-inputs-10e2f017 --tokenizer <inputs>/tokenizer.json --bos <|begin_of_text|> --eos <|endoftext|> --verify 64 --drop-router-bias --target granite_moe_shared --fold-head-bias --fold-texts <texts> --fold-tokens 8000 --fold-device cpu
+WARNING: routing differs from the checkpoint: blocks.7.moe.router_bias has max |router_bias| 0.331 (bias_gamma 0.001), which GraniteMoeShared cannot represent. Read A1 and A3 with that in mind.
+A1: max logit difference 12 (limit 0.001), same top-1 on 3554/4096 positions: FAIL
+A1 with router_bias zeroed: max logit difference 4.58e-05 (limit 0.001), same top-1 on 4096/4096 positions: PASS
+head bias folded: h.v mean 0.99904 std 0.03096; on 53,566 held-out ids the extra nats per token against G5 with its bias are 0.00399 (bias dropped: 4.0728), top-1 0.9763 (dropped 0.0081)
+exported 299,966,976 parameters (bf16) to <work>/hf/g12-dryrun2-inputs-10e2f017
+[17:54:47] $ convert_hf_to_gguf.py (pre-tokenizer granite-embed-multi-97m) <work>/hf/g12-dryrun2-inputs-10e2f017 --outtype bf16 --outfile <work>/g12-dryrun2-inputs-10e2f017-bf16.gguf
+A3: same top-1 on 16/16 prompts, max log-probability difference 0.0363 (limit 0.05): PASS
+[17:55:32] context 2048 (the model's trained length), not --ctx 4096
+[17:55:34] stand-in eval written: <work>/eval_standin_v0.json (200 items)
+[17:55:34] eval: standin-v0 (mmlu100+gsm8k100, seed 0), 200 items
+[17:55:44] bf16: sha256 11f46281b5e30b9d3d8ff6c6ba5a259d938cc040321a4eb0b1caf58aa9f2e2c2 -> manifest_2026-12-03.json
+[17:58:36] bf16: score 0.055 {"mcq": 0.09, "numeric": 0.02} | 0.61 GB, 16.0 bpw | quant 0.0s, eval 169.8s, 311.7 tok/s
+[17:58:49] Q8_0: sha256 6bdb944c9672d14e6619b2d53b551f8c89884d5b19c680948e71ca9f7d360669 -> manifest_2026-12-03.json
+[18:00:19] Q8_0: score 0.06 {"mcq": 0.09, "numeric": 0.03} | 0.32 GB, 8.58 bpw | quant 1.7s, eval 88.1s, 593.6 tok/s
+[18:00:35] Q6_K: sha256 7a504a1d17c5484081eebce58b44f511fb0eab705ca3b417070d45e933b55fae -> manifest_2026-12-03.json
+[18:02:02] Q6_K: score 0.07 {"mcq": 0.09, "numeric": 0.05} | 0.27 GB, 7.09 bpw | quant 5.5s, eval 85.0s, 621.0 tok/s
+[18:02:21] Q5_K_M: sha256 b929fe1ef5651e1f388e5c05798391b965fe268709261e298d6dd1c13ca83c04 -> manifest_2026-12-03.json
+[18:03:47] Q5_K_M: score 0.065 {"mcq": 0.11, "numeric": 0.02} | 0.24 GB, 6.37 bpw | quant 9.9s, eval 83.6s, 632.7 tok/s
+[18:04:08] Q4_K_M: sha256 f0853634e45950ab662254b23f3009d404c562aa7679ac37b39690ead79f4383 -> manifest_2026-12-03.json
+[18:05:33] Q4_K_M: score 0.065 {"mcq": 0.1, "numeric": 0.03} | 0.22 GB, 5.69 bpw | quant 11.8s, eval 82.0s, 634.3 tok/s
+[18:05:47] Q3_K_M: sha256 9c4d234b2657f79112d5ed22ade9d3d10d80d2b08d413a4ea00b39e368358c0b -> manifest_2026-12-03.json
+[18:07:13] Q3_K_M: score 0.07 {"mcq": 0.1, "numeric": 0.04} | 0.19 GB, 4.89 bpw | quant 5.0s, eval 83.8s, 627.7 tok/s
+[18:07:31] Q2_K: sha256 6830f08f4b42cee52768a3c711c4977aaf104be3e5bdf747a431118fcddc713e -> manifest_2026-12-03.json
+[18:08:56] Q2_K: score 0.055 {"mcq": 0.1, "numeric": 0.01} | 0.16 GB, 4.22 bpw | quant 8.5s, eval 82.7s, 634.4 tok/s
+[18:08:56] scores: <out>/scores.json
+$ measure_gguf_gap.py --checkpoint <inputs>/model.safetensors --tokenizer <inputs>/tokenizer.json --texts <texts> --tokens 8000 --device cuda --out <out>/gap.json --gguf bf16=<work>/...-bf16.gguf --gguf Q8_0=<work>/...-Q8_0.gguf --gguf Q6_K=... --gguf Q5_K_M=... --gguf Q4_K_M=... --gguf Q3_K_M=... --gguf Q2_K=...
+(per-language lines: see gap.json)
+pooled {"tokens": 53566, "bytes": 454013, "native_bpb": 1.9507, "bf16": {"bpb": 1.9505, "gap_to_native": -0.0002, "gap_to_baseline": 0.0, "top1_vs_native": 0.9684, "mean_kl_nats": 0.00786}, "Q8_0": {"bpb": 1.9505, "gap_to_native": -0.0002, "gap_to_baseline": -0.0, "top1_vs_native": 0.9652, "mean_kl_nats": 0.00793}, "Q6_K": {"bpb": 1.9491, "gap_to_native": -0.0016, "gap_to_baseline": -0.0014, "top1_vs_native": 0.9633, "mean_kl_nats": 0.00817}, "Q5_K_M": {"bpb": 1.9487, "gap_to_native": -0.002, "gap_to_baseline": -0.0018, "top1_vs_native": 0.9539, "mean_kl_nats": 0.0096}, "Q4_K_M": {"bpb": 1.9522, "gap_to_native": 0.0014, "gap_to_baseline": 0.0016, "top1_vs_native": 0.953, "mean_kl_nats": 0.0124}, "Q3_K_M": {"bpb": 1.9448, "gap_to_native": -0.006, "gap_to_baseline": -0.0057, "top1_vs_native": 0.9445, "mean_kl_nats": 0.01711}, "Q2_K": {"bpb": 1.9395, "gap_to_native": -0.0112, "gap_to_baseline": -0.011, "top1_vs_native": 0.9055, "mean_kl_nats": 0.04442}}
+$ minibench_gguf.py --gguf <work>/...-bf16.gguf --gguf-sha256 11f46281b5e30b9d3d8ff6c6ba5a259d938cc040321a4eb0b1caf58aa9f2e2c2 --format bf16 --out <out>/mini/bf16/minibench.continuous.json --n-gpu-layers 0 --profile quick --model-config <inputs>/manifest.json --tokenizer <inputs>/tokenizer.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --byte-table <main>/teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <hf hub cache> --cache <minibench cache>
+(the same command for Q8_0, Q6_K, Q5_K_M and Q4_K_M, each with its own --gguf, --gguf-sha256 and --format; the five files are in mini/)

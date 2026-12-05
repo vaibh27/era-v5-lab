@@ -1,0 +1,21 @@
+{
+ "note": "The run's files with one change: the cuBLAS kernel names begin with the GPU architecture family, which is a hardware name; that prefix is replaced by <arch>_ (hardware type only). Nothing else is edited; original_sha256 is the hash of each file as the run wrote it.",
+ "files": {
+  "prof_cell.json": {
+   "original_sha256": "34749591c90a190d8a2a399f74e218978bbe7688e313937198e911f515efa45a",
+   "arch_prefix_replacements": 4
+  },
+  "prof_cell.md": {
+   "original_sha256": "fac696f50c695e8b2643836f253368d09f677f02b5f839c61a0dbafed5dfbe0f",
+   "arch_prefix_replacements": 4
+  },
+  "prof_deep.json": {
+   "original_sha256": "06514ee1925598171879952fed6fe1d5a6a3f972b4a60febfa5ccab482d72c49",
+   "arch_prefix_replacements": 4
+  },
+  "prof_deep.md": {
+   "original_sha256": "bf2f5ea2a2c90896f6c1fb74ac68d4a3c7bb949f47d16cc54dd37cd12e68d50c",
+   "arch_prefix_replacements": 4
+  }
+ }
+}

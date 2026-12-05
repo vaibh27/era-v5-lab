@@ -67,7 +67,7 @@ What broke
 4. Throughput on this machine: d128 SFT/pre-training ~2,300 tok/s on MPS with micro-batch 8; T1/T2 shapes swap on
    16 GB unified memory (T2-like at T=512: 58 tok/s), so the largest useful laptop stand-in is d128.
 
-Also produced: `capstone/kaggle_t4.py` (2x T4: T2 dims at the dry-run-1 token budget in fp32 + T1, then two SFT arms
+Also produced: `capstone/kaggle_notebook.py` (two 16 GB Kaggle GPUs: T2 dims at the dry-run-1 token budget in fp32 + T1, then two SFT arms
 with RL screens), `make_kaggle_bundle.sh`, job-request drafts in `jobs_draft/`. The whole Kaggle pipeline ran as a
 CPU dry run at tiny size (`logs/kaggle_dry4.log`); the Hugging Face streaming step did not run here (it downloads).
 
@@ -242,7 +242,7 @@ What this implies for the order of work: see the dated section in WORKING_PLAN.m
 
 | Not tested | Why | Cheapest test |
 |---|---|---|
-| Anything at dry-run-1 width, context 2,048, bf16 on GPU | no GPU, 16 GB RAM | `capstone/kaggle_t4.py` on Kaggle 2x T4 (free), or the TSAI probe job |
+| Anything at dry-run-1 width, context 2,048, bf16 on GPU | no GPU, 16 GB RAM | `capstone/kaggle_notebook.py` on two free 16 GB Kaggle GPUs, or the TSAI probe job |
 | Batch-shape numerics on CUDA kernels (R2's main effect on OLMoE) | CPU/MPS kernels differ | day-one probe `mismatch` step on the real checkpoint |
 | Hub streaming in the Kaggle script | would download data here | first cell on Kaggle |
 | vLLM sampling of the G5 model | needs G12's export on a trained checkpoint | G12 ask (DEFECTS item 7) |

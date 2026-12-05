@@ -1,0 +1,66 @@
+{
+ "code_sha256": "be8f94e81c1fe46a235f0b396aad449ec8f17095b2948a8cd2c8919f3a470547",
+ "counts": {
+  "by_status": {
+   "to name": 3
+  },
+  "drop_list_rows": 100,
+  "parts": 3,
+  "unreadable_json": 0
+ },
+ "drop_list_sha256": "b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69",
+ "global_dedup_limits": {
+  "mixed_code_text_pairs_unresolved": 0,
+  "same_as_single_machine_path": true,
+  "text_reread": {
+   "documents": 0,
+   "parts": 0
+  }
+ },
+ "global_dedup_summary_sha256": "f9f21027c0a0c3dc8343e4fb24cd15481cb405229c13a3c0be067502484b41bc",
+ "ok": true,
+ "parts": [
+  {
+   "cleaned_part_sha256": "2896692776fa3af7522070cef6fe14f43a95a9c8b3118f9dcddb6ae463b31f97",
+   "deferred": [
+    "apply",
+    "dedup",
+    "overlap"
+   ],
+   "drop_list_rows": 0,
+   "manifest": "en-fineweb-edu--train--part-00000/parts/train/en-fineweb-edu/part-00000.parquet.json",
+   "part": "train/en-fineweb-edu/part-00000.parquet",
+   "raw_sha256": "a47f663c8f9dd1aad878b2ea1c1199ba14084aaeb4d886710afc1af1706e3c7f",
+   "status": "to name"
+  },
+  {
+   "cleaned_part_sha256": "2896692776fa3af7522070cef6fe14f43a95a9c8b3118f9dcddb6ae463b31f97",
+   "deferred": [
+    "apply",
+    "dedup",
+    "overlap"
+   ],
+   "drop_list_rows": 100,
+   "manifest": "en-fineweb-edu--train--part-00001/parts/train/en-fineweb-edu/part-00001.parquet.json",
+   "part": "train/en-fineweb-edu/part-00001.parquet",
+   "raw_sha256": "a47f663c8f9dd1aad878b2ea1c1199ba14084aaeb4d886710afc1af1706e3c7f",
+   "status": "to name"
+  },
+  {
+   "cleaned_part_sha256": "5d78ebaab306d0d7af1f38d77ab009de889047e17fe645951a33f986307d7c3d",
+   "deferred": [
+    "apply",
+    "dedup",
+    "overlap"
+   ],
+   "drop_list_rows": 0,
+   "manifest": "ind-hi-fw2--train--part-00000/parts/train/ind-hi-fw2/part-00000.parquet.json",
+   "part": "train/ind-hi-fw2/part-00000.parquet",
+   "raw_sha256": "7340acbdd344e8e06ddf8b81e211e77a3af8ce8f9877de2f93259a48764dbb3b",
+   "status": "to name"
+  }
+ ],
+ "problems": [],
+ "stamped": false,
+ "tool": "reconcile_drop_list.py"
+}

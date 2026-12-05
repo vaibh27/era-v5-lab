@@ -1,0 +1,250 @@
+{
+  "tool": "run_pipeline.py",
+  "run_id": "corpus-v1-stream-v13-clean",
+  "config": {
+    "run_id": "corpus-v1-stream-v13-clean",
+    "out": "out/pipeline",
+    "intermediates": "keep",
+    "stages": {
+      "clean": {
+        "mode": "run",
+        "settings": "teams/01-data-a/pipeline/clean.json",
+        "input": "out/corpus-v1-stream-v13-raw",
+        "manifest": "out/corpus-v1-stream-v13-inputs/input_manifest.json",
+        "manifest_sha256": "7298ba021c8be7279d505a7aa892c6a5d6c4c2e4b5c60492496d26fe2b6dfd84",
+        "expected_parts": {
+          "train": 38,
+          "heldout": 38
+        }
+      },
+      "overlap": {
+        "mode": "run",
+        "script": "teams/01-data-a/dedup/minhash_overlap.py",
+        "settings": "teams/01-data-a/dedup/minhash_overlap.json"
+      },
+      "h3": {
+        "mode": "run",
+        "settings": "teams/01-data-a/jobs/2026-11-19-first-training/h3.json",
+        "remove": {
+          "hi-en": true
+        }
+      },
+      "dedup": {
+        "mode": "run",
+        "settings": "teams/01-data-a/dedup/dedup.json"
+      },
+      "f2": {
+        "pool": true,
+        "workers": 1
+      },
+      "ledger": {
+        "raw": "out/corpus-v1-stream-v13-raw"
+      },
+      "shards": {
+        "tokenizer": "/work/courses/Capstone-erav5/0-Data/week-3/tokenizer.json",
+        "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+        "vocab_size": 131072,
+        "eos_id": 130822,
+        "special_start": 130725,
+        "dataset_version": "corpus-v1",
+        "split": "all",
+        "validation_fraction": 1.0,
+        "validation_seed": 20261101,
+        "pack_table": "out/corpus-v1-stream-v13-inputs/pack_metadata.json"
+      },
+      "reconcile": {}
+    },
+    "to": "clean"
+  },
+  "code_sha256": "f14edf8aaaa0fc6bf125cd7059173a0f80e21dd131a1243dbaad242bbe6f56fe",
+  "git_commit": "eafb94424bc874e22f8bf6ca924f5756e8e624e8",
+  "python": "3.12.15",
+  "pyarrow": "23.0.1",
+  "stages": [
+    {
+      "stage": "clean",
+      "mode": "run",
+      "command": [
+        "teams/01-data-a/pipeline/clean_job.py",
+        "--config",
+        "/work/courses/Capstone-erav5/0-Data/era-v5-lab/out/pipeline/corpus-v1-stream-v13-clean/cfg/clean.json"
+      ],
+      "code_sha256": "5c8600c75bd96c8f74694c8e868510a73fba517e521e4753bc64156d3d21d9a1",
+      "output": "out/pipeline/corpus-v1-stream-v13-clean/clean",
+      "counts": {
+        "rows": 7313,
+        "by_split": {
+          "train": 3647,
+          "heldout": 3666
+        },
+        "by_part": {
+          "train/cadj-commits/part-00000.parquet": 100,
+          "train/cadj-notebooks/part-00000.parquet": 100,
+          "train/cadj-stackexchange/part-00000.parquet": 100,
+          "train/code-cpp/part-00000.parquet": 100,
+          "train/code-go/part-00000.parquet": 90,
+          "train/code-java/part-00000.parquet": 98,
+          "train/code-js-ts/part-00000.parquet": 93,
+          "train/code-python/part-00000.parquet": 96,
+          "train/code-rust/part-00000.parquet": 98,
+          "train/en-dclm/part-00000.parquet": 98,
+          "train/en-fineweb-edu/part-00000.parquet": 100,
+          "train/en-nemotroncc/part-00000.parquet": 99,
+          "train/en-nemotroncc-synth/part-00000.parquet": 100,
+          "train/ind-bn-fw2/part-00000.parquet": 97,
+          "train/ind-bn-sangraha-v/part-00000.parquet": 99,
+          "train/ind-gu-fw2/part-00000.parquet": 99,
+          "train/ind-hi-fw2/part-00000.parquet": 88,
+          "train/ind-hi-hplt/part-00000.parquet": 68,
+          "train/ind-hi-indiccorp/part-00000.parquet": 99,
+          "train/ind-hi-sangraha-s/part-00000.parquet": 90,
+          "train/ind-hi-sangraha-v/part-00000.parquet": 100,
+          "train/ind-kn-fw2/part-00000.parquet": 100,
+          "train/ind-kn-sangraha-s/part-00000.parquet": 100,
+          "train/ind-kn-sangraha-v/part-00000.parquet": 96,
+          "train/ind-ml-fw2/part-00000.parquet": 100,
+          "train/ind-mr-fw2/part-00000.parquet": 96,
+          "train/ind-mr-sangraha-v/part-00000.parquet": 92,
+          "train/ind-or-fw2/part-00000.parquet": 100,
+          "train/ind-sa-fw2/part-00000.parquet": 91,
+          "train/ind-ta-fw2/part-00000.parquet": 100,
+          "train/ind-ta-sangraha-s/part-00000.parquet": 100,
+          "train/ind-ta-sangraha-v/part-00000.parquet": 100,
+          "train/ind-te-fw2/part-00000.parquet": 96,
+          "train/ind-te-sangraha-s/part-00000.parquet": 91,
+          "train/ind-te-sangraha-v/part-00000.parquet": 100,
+          "train/math-finemath/part-00000.parquet": 93,
+          "train/math-megamath/part-00000.parquet": 92,
+          "train/sci-finepdfs/part-00000.parquet": 88,
+          "heldout/cadj-commits/part-00000.parquet": 100,
+          "heldout/cadj-notebooks/part-00000.parquet": 100,
+          "heldout/cadj-stackexchange/part-00000.parquet": 100,
+          "heldout/code-cpp/part-00000.parquet": 97,
+          "heldout/code-go/part-00000.parquet": 91,
+          "heldout/code-java/part-00000.parquet": 99,
+          "heldout/code-js-ts/part-00000.parquet": 90,
+          "heldout/code-python/part-00000.parquet": 97,
+          "heldout/code-rust/part-00000.parquet": 93,
+          "heldout/en-dclm/part-00000.parquet": 97,
+          "heldout/en-fineweb-edu/part-00000.parquet": 100,
+          "heldout/en-nemotroncc/part-00000.parquet": 98,
+          "heldout/en-nemotroncc-synth/part-00000.parquet": 100,
+          "heldout/ind-bn-fw2/part-00000.parquet": 85,
+          "heldout/ind-bn-sangraha-v/part-00000.parquet": 99,
+          "heldout/ind-gu-fw2/part-00000.parquet": 95,
+          "heldout/ind-hi-fw2/part-00000.parquet": 93,
+          "heldout/ind-hi-hplt/part-00000.parquet": 97,
+          "heldout/ind-hi-indiccorp/part-00000.parquet": 97,
+          "heldout/ind-hi-sangraha-s/part-00000.parquet": 86,
+          "heldout/ind-hi-sangraha-v/part-00000.parquet": 99,
+          "heldout/ind-kn-fw2/part-00000.parquet": 99,
+          "heldout/ind-kn-sangraha-s/part-00000.parquet": 100,
+          "heldout/ind-kn-sangraha-v/part-00000.parquet": 97,
+          "heldout/ind-ml-fw2/part-00000.parquet": 100,
+          "heldout/ind-mr-fw2/part-00000.parquet": 96,
+          "heldout/ind-mr-sangraha-v/part-00000.parquet": 98,
+          "heldout/ind-or-fw2/part-00000.parquet": 100,
+          "heldout/ind-sa-fw2/part-00000.parquet": 96,
+          "heldout/ind-ta-fw2/part-00000.parquet": 100,
+          "heldout/ind-ta-sangraha-s/part-00000.parquet": 100,
+          "heldout/ind-ta-sangraha-v/part-00000.parquet": 100,
+          "heldout/ind-te-fw2/part-00000.parquet": 97,
+          "heldout/ind-te-sangraha-s/part-00000.parquet": 88,
+          "heldout/ind-te-sangraha-v/part-00000.parquet": 100,
+          "heldout/math-finemath/part-00000.parquet": 90,
+          "heldout/math-megamath/part-00000.parquet": 92,
+          "heldout/sci-finepdfs/part-00000.parquet": 100
+        }
+      },
+      "tools_sha256": {
+        "teams/01-data-a/spec_v1_3/clean.py": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+        "teams/01-data-a/pipeline/clean_manifest.py": "1ac9cd0aea3f4e9b5318278a805be8965147530871c03e3a7d94a1fa675c9e41"
+      },
+      "job_summary_checked": true,
+      "settings": "teams/01-data-a/pipeline/clean.json",
+      "settings_sha256": "c290037e650831ccb6bc8b4b046a90c4d1afcdf1cca29169f43f209a6f15bbed",
+      "config": "cfg/clean.json",
+      "config_sha256": "fe9534f145f5ea4584459fa3dbfce8ec08c68dec2dae966666b4607a32d0b32d",
+      "digest": "3c7cdf569af13fd1c74f924edf8fdd0c54f817b1cb052d3e09068d5ce6ba1ed8",
+      "files": 765,
+      "checks": [
+        {
+          "check": "clean: the job reported no errors",
+          "ok": true,
+          "detail": "job_summary.json: 0 error(s)"
+        },
+        {
+          "check": "clean: the job cleaned the parts the run expects, each with a report",
+          "ok": true,
+          "detail": "job_summary.json: completed_parts 76, expected_parts 76, 76 part report(s) for 76 part(s); the run expects 76"
+        },
+        {
+          "check": "clean: the job read this run's input manifest",
+          "ok": true,
+          "detail": "job_summary.json manifest_sha256 7298ba021c8b\u2026, stages.clean.manifest_sha256 7298ba021c8b\u2026"
+        },
+        {
+          "check": "clean: input rows = output rows + dropped, and the output rows are those on disk",
+          "ok": true,
+          "detail": "job_summary.json input_rows 7600, output_rows 7313, dropped 287; its part reports add up to 7313; the Parquet footers to 7313"
+        },
+        {
+          "check": "clean: the parts on disk are the parts the job reports, with their rows",
+          "ok": true,
+          "detail": "0 reported but not on disk (e.g. []), 0 on disk but not reported (e.g. []), 0 with other rows (e.g. [])"
+        },
+        {
+          "check": "clean: each part's sha256 is the one the job recorded",
+          "ok": true,
+          "detail": "0 of 76 part(s) differ from job_summary.json, e.g. []"
+        }
+      ],
+      "seconds": 14.3
+    }
+  ],
+  "checks": [
+    {
+      "check": "clean: the job reported no errors",
+      "ok": true,
+      "detail": "job_summary.json: 0 error(s)",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: the job cleaned the parts the run expects, each with a report",
+      "ok": true,
+      "detail": "job_summary.json: completed_parts 76, expected_parts 76, 76 part report(s) for 76 part(s); the run expects 76",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: the job read this run's input manifest",
+      "ok": true,
+      "detail": "job_summary.json manifest_sha256 7298ba021c8b\u2026, stages.clean.manifest_sha256 7298ba021c8b\u2026",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: input rows = output rows + dropped, and the output rows are those on disk",
+      "ok": true,
+      "detail": "job_summary.json input_rows 7600, output_rows 7313, dropped 287; its part reports add up to 7313; the Parquet footers to 7313",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: the parts on disk are the parts the job reports, with their rows",
+      "ok": true,
+      "detail": "0 reported but not on disk (e.g. []), 0 on disk but not reported (e.g. []), 0 with other rows (e.g. [])",
+      "stage": "clean"
+    },
+    {
+      "check": "clean: each part's sha256 is the one the job recorded",
+      "ok": true,
+      "detail": "0 of 76 part(s) differ from job_summary.json, e.g. []",
+      "stage": "clean"
+    }
+  ],
+  "totals": {
+    "cleaned": 7313
+  },
+  "intermediates": {
+    "mode": "keep"
+  },
+  "inventory": null
+}

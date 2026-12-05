@@ -1,10 +1,10 @@
 # F2 at full scale (B7), v1
 
-Sourav Dhar · GitHub: sourav-dhar · Team 1 (Data A)
+Team 1 (Data A)
 
 Brief task 7 ("Run F2 (benchmark decontamination) at full scale"), with the rules for every team: "Measure the rate
 before you scale" and "Run the benchmark overlap check at the same pass as tokenizing". This note gives the measured
-rates, where the time goes, what a full-scale run needs (workers, RAM, time), the command, and what Aneesha's pass
+rates, where the time goes, what a full-scale run needs (workers, RAM, time), the command, and what the D2 pass
 design (D2, `passes_design_v1.md` in #898) can take from it. F2 here is `spec_v1/run_f2.py` / `pipeline/f2_pool.py`
 with G9's fingerprint set v2 (`set_sha256 2826a3b8…`), unchanged.
 
@@ -15,10 +15,10 @@ Logs: [`jobs/logs/2026-11-28-b7-f2-rates-mac/`](../jobs/logs/2026-11-28-b7-f2-ra
 
 Input: all 86 parts of the 38 sample packs (tokenizer sample v0, raw parts: 1,444,766 documents, 6.0 GB of text,
 1,262,827,283 p1536 tokens). Machines:
-- **Mac:** Apple M6 (2 Super + 4 Performance + 6 Efficiency cores), 32 GB, macOS (spawn start method: each worker
+- **Mac:** ARM CPU (2 Super + 4 Performance + 6 Efficiency cores), 32 GB, macOS (spawn start method: each worker
   loads its own copy of the set).
 - **32-vCPU host:** the 19 Nov rehearsal's machine (Runpod, 32 vCPU, 251 GB RAM, Linux, fork;
-  patilvijay23/era-v5-lab#62), on the cleaned and deduplicated parts.
+  Data A fork PR #62), on the cleaned and deduplicated parts.
 
 **One worker, alone** (`f2_pool.py --workers 1`, one part each):
 
@@ -96,7 +96,7 @@ regular expressions are C built-ins called from it once per run or word.
 | one Linux box like the 32-vCPU host, 30 workers, every worker busy to the end (30 × 105k; best case, not measured) | about 3.1 M tokens/s | about 9 h | about 3.7 days |
 | the same box, parts split so that none holds more than a quarter of one worker's share (expected case; below) | about 2.5 M tokens/s or more | about 11 h at most | about 4.6 days at most |
 | the same box with parts as in the rehearsal (train pool, measured) | about 1.65 M tokens/s | about 17 h | about 7.0 days |
-| Sourav's Mac, 8 workers | 1.38 M tokens/s (measured) | about 20 h | about 8.4 days |
+| ARM CPU host, 8 workers | 1.38 M tokens/s (measured) | about 20 h | about 8.4 days |
 | N boxes like the 32-vCPU host, parts spread over them | N × 3.1 M tokens/s | 9 h ÷ N | 3.7 days ÷ N |
 
 The first and last rows are best cases: they assume each worker keeps the 32-vCPU host's measured 105k tokens/s while every
@@ -166,7 +166,7 @@ it tokenizes, so no final parts are written** ("Proposal; for F2's owners"). Fro
   decontam/fpset.py`), so this note only measures it.
 - **Check each document once:** F2 runs after dedup, so repeats of a source in the mix are not checked again.
 
-## 6. For D2 (Aneesha's pass diagram)
+## 6. For the D2 pass diagram
 
 - F2's per-part rates and RAM above, per lane and per worker count; the set loads in about 2 s when the files are in
   the page cache (about 20 s cold, run_f2.py's note).

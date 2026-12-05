@@ -40,7 +40,7 @@ The draft of the model card is `model_card_v0.md`. Each section there has the te
 | Tokenizer | How the model splits text into pieces | Tokenizer | empty | OK @rjvim |
 | KE2 | Whether the model uses KE2, in general terms, with no design details. This includes the KE2 output head, which replaced the dense untied head on 21 Nov 2026 | KE2 | in progress | OK @swatibansal |
 | Architecture | The shape of the model, in general terms | Architecture | empty | OK @shivman |
-| Training | How the lab trained the model | Performance, Architecture | empty | Performance OK @raj-harit-v2; Architecture OK @shivman |
+| Training | How the lab trained the model | Performance, Architecture | in progress | Performance OK @raj-harit-v2; Architecture OK @shivman |
 | Training infrastructure | How the run saves, restores and restarts after a crash | Infrastructure | approved | OK @sureshmantha ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7241313628)) |
 | Compute | The hardware and the training time, once TSAI approves the numbers | Infrastructure | empty | OK @sureshmantha ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7241313628)) |
 | Monitoring | How the lab watched the training run and kept a record of it | Monitoring | in progress | OK @sandeepkunkunuru |
@@ -49,7 +49,7 @@ The draft of the model card is `model_card_v0.md`. Each section there has the te
 | Quantized versions | The smaller versions of the model, and what they lose | Quantization | in progress | OK @SreekanthZipsy |
 | Serving | How to run the model and chat with it in the lab's chat format, and how the smaller formats were checked against the full model | Quantization | in progress | OK @SreekanthZipsy |
 | Evaluation | The benchmarks, the scores that TSAI approves, and what the scores do not show, such as the size of the question sets | Evaluation | in progress | OK @rahulni |
-| Safety evaluation | A summary of the safety and refusal tests, and their results once TSAI approves them | Evaluation | empty | OK @rahulni ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)) |
+| Safety evaluation | A summary of the safety and refusal tests, and their results once TSAI approves them | Evaluation | in progress | OK @rahulni ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)) |
 | Limitations and risks | What the model gets wrong, and the known risks. The limits of the scores go in Evaluation | Evaluation, Release | in progress | Evaluation OK @rahulni; Release OK @pyru |
 | What this card does not claim | The claims that the card does not make about the model as a whole, so that readers do not read too much into it. The limits of the scores go in Evaluation, and the errors of the model in Limitations and risks | Evaluation, Release | in progress | Evaluation OK @rahulni; Release OK @pyru |
 | Licence and attribution | The licence of the model, which TSAI decides, and credit for each data source | Post-training, Data A, Data B | in progress | Post-training OK @saitej123; Data A OK @patilvijay23; Data B OK @shankarpandala |
@@ -86,6 +86,8 @@ The draft of the model card is `model_card_v0.md`. Each section there has the te
   ([comment on #1135](https://github.com/theschoolofai/era-v5-lab/pull/1135#issuecomment-7302269260)). Its status is approved.
 - 1 Dec 2026: the Data B lead gave the OK on the line on machine-translated text in Training data
   ([comment on #1024](https://github.com/theschoolofai/era-v5-lab/pull/1024#issuecomment-7310528050)).
+- 4 Dec 2026: Release drafted Training from TSAI's run record of dry run 2 ([#869](https://github.com/theschoolofai/era-v5-lab/pull/869)),
+  at TSAI's request. It stays in progress until the Performance and Architecture leads give the OK.
 
 ## Rules for every section
 

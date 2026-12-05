@@ -2,7 +2,7 @@
 
 > **Finding: dry run 2 had no Indic text at all.** Its record (#869) says it trained on *"one English web shard of 25M
 > tokens, not the sample-v0 mix"*, so its native Indic share was 0% in every batch. Dry run 2 is not a test of the 8%
-> Indic rule, and the `indic_share` alarm pages on its replay at step 100, the first step with a full window
+> Indic rule, and the `indic_share` alarm pages on its replay at step 50, the first step with a full window
 > ([`alarms/replay_dryrun2_indic_share.log`](../alarms/replay_dryrun2_indic_share.log)). A run meant to follow the mix
 > would have paged there.
 
@@ -68,50 +68,52 @@ these names; the ClickHouse loader stores the dicts as `lane_share_tokens.<lane>
 
 ## 3. The alarm: `indic_share` (`alarms/alarms.py` rule 8)
 
-**Rule.** Page once when the mean `indic_share` of the last **100** logged batches leaves **8% ± 3 points** (5% to 11%),
+**Rule.** Page once when the mean `indic_share` of the last **50** logged batches leaves **8% ± 1 point** (7% to 9%),
 and re-arm when the mean is back inside. Rows without `indic_share` are ignored, so a run that does not log composition
 never fires it. Its rolling window and latch are saved in `AlarmMonitor.state_dict()`, so a restored run continues it.
 
 ```bash
-python -I teams/08-monitoring/alarms/alarms.py --jsonl metrics.jsonl                    # defaults: 0.08, 0.03, 100
-python -I teams/08-monitoring/alarms/alarms.py --jsonl metrics.jsonl --indic-target 0.08 --indic-tolerance 0.02 --indic-window 50
+python -I teams/08-monitoring/alarms/alarms.py --jsonl metrics.jsonl                    # defaults: 0.08, 0.01, 50
+python -I teams/08-monitoring/alarms/alarms.py --jsonl metrics.jsonl --indic-tolerance 0.03 --indic-window 100   # fallback
 ```
 
 **Why a rolling mean.** A batch is made of whole documents (or pieces). At 16,384 positions per step (dry run 2:
-8 x 2,048), 8% is about 1,311 tokens, so one document moves a single batch's share by several points.
+8 x 2,048), 8% is about 1,311 tokens, so one document can move a single batch's share by several points unless the
+loader corrects for it.
+
+**The defaults are set for Team 06's loader.** Team 06's `dataio.mixture.MixtureLoader` holds native Indic as an
+always-on share in every batch. Its proofs (`teams/06-performance/jobs/2026-11-29-loader-proofs.md`) measured the worst
+batch **0.057 points** off 8% on real shards with equal weights (0.070 with skewed weights; mean error 0.00001 points) and
+**0.156 points** on synthetic shards (`docs/g6_w5_review_evidence/proofs.json`); Team 06's own limit is 0.25 points.
 
 **Measured false-alarm rate** ([`alarms/indic_share_false_alarm.py`](../alarms/indic_share_false_alarm.py), full table in
 [`indic_share_false_alarm.log`](../alarms/indic_share_false_alarm.log)). The real `AlarmMonitor` over 200,000 clean
-synthetic batches per mode, and 15 fault trials per cell. Indic document lengths: lognormal, with each language's mean
-from Team 02's native tokens / Team 01's rehearsal document counts (Hindi 244 tokens, Sanskrit 2,465, the others 590 to
-727); languages drawn by Team 02's split of the 8%. Two ways a loader might build batches, both averaging 8%:
-`packed` (it holds 8% in every batch, Team 02's rule; per-batch spread 2.7 points) and `sampled` (each piece is Indic
-with a fixed probability; spread 7.2 points).
+synthetic batches per mode, and 15 fault trials per cell. Three ways a loader can build batches, each averaging 8%:
+`team6` (Team 06's loader, modelled conservatively as every batch within ±0.16 points, the worst in its proofs),
+`packed` (a loader that holds 8% per batch with whole documents only, no correction: per-batch spread 2.7 points) and
+`sampled` (each piece Indic with a fixed probability: spread 7.2 points). Indic document lengths come from Team 02's
+native tokens / Team 01's rehearsal document counts.
 
-| Window, tolerance | False pages per 100k batches, packed / sampled | Batches to page: Indic lost / halved (4%) / doubled (16%), packed |
+| Window, tolerance | False pages per 100k batches: team6 / packed / sampled | Batches to page with Team 06's loader: Indic lost / halved (4%) / drifted to 6% / doubled (16%) |
 |---|---:|---|
-| 50, ±1 point (#925's first proposal) | **220 / 3,743** | 7 / 13 / 8 |
-| 50, ±2 points | 0 / 836 | 14 / 26 / 14 |
-| 100, ±1.5 points | 0 / 469.5 | 19 / 39 / 20 |
-| **100, ±3 points (default)** | **0 / 0** | **35 / 76 / 38** (sampled: 37 / 87 / 35) |
-| 200, ±2 points | 0 / 1.5 | 51 / 100 / 53 |
+| **50, ±1 point (default)** | **0** / 220 / 3,743 | **7 / 13 / 25 / 7** |
+| 100, ±1 point | 0 / 4.5 / 1,591 | 13 / 25 / 51 / 13 |
+| 50, ±3 points | 0 / 0 / 73 | 19 / 38 / **never** / 19 |
+| 100, ±3 points (fallback) | 0 / 0 / 0 | 38 / 76 / **never** / 38 |
 
-**Why the default changed from 50 / ±1 point.** Measured, #925's first proposal pages about once every 450 batches even
-when the loader holds 8% per batch, and about every 27 batches when it samples. That cannot be a `page`. **100 batches,
-±3 points** is the only setting in the table with no false page in either mode: 0 in 400,000 clean batches, so the
-false-page rate is below 1.5 per 100,000 batches with 95% confidence (the rule of three, 3 / 200,000 per mode). It still
-pages within about 36 batches when the Indic lane is lost and about 80 when it is halved: 1 to 3 minutes at dry run 2's
-about 2 s per step.
+**Why 50 batches, ±1 point.** With Team 06's loader it has **no false page in 200,000 clean batches** (below 1.5 per
+100,000 with 95% confidence, the rule of three), which is what makes `page` affordable, and it pages a lost Indic lane
+within 7 batches and a drift to 6% within 25. A wider band would miss that drift: at ±3 points, Indic at 6% or 10% stays
+inside 5% to 11% and never pages. At dry run 2's about 2 s per step, 7 batches is about 15 seconds.
 
-**What it does not catch.** A drift that stays inside 5% to 11%, such as Indic at 6% or 10%. If Team 05 confirms that the
-loader holds 8% per batch, tighten to **50 batches, ±2 points** (`--indic-window 50 --indic-tolerance 0.02`): 0 false
-pages in the packed mode, a lost lane in 14 batches, and a 6% drift on the band's edge. Do not use it with a sampling
-loader (836 false pages per 100k batches).
+**When to use the fallback.** The defaults hold only while the main run uses Team 06's loader (Team 05 to confirm). A
+loader that does not hold the share per batch (`packed` or `sampled` above) pages falsely at 50 / ±1 point: 220 and
+3,743 times per 100,000 batches. For such a loader use **100 batches, ±3 points** (`--indic-window 100
+--indic-tolerance 0.03`): 0 false pages in either mode, at the cost of missing drifts inside 5% to 11%.
 
 **Severity `page`.** A true page means the mix is wrong and every step on it wastes compute; it is not fixed by waiting.
-The measured false-page rate above is what makes `page` affordable. Recompute the table with the script if the batch
-size or the document lengths change a lot (`BATCH_TOKENS`, `INDIC` in the script), or once a run logs real per-batch
-shares: replace the synthetic shares with that run's `indic_share` column.
+The measured false-page rate above is what makes `page` affordable. Recompute the table with the script once a run logs
+real per-batch shares (replace the synthetic shares with that run's `indic_share` column, or Team 06's composition log).
 
 ## 4. Dry run 2: replay
 
@@ -123,11 +125,11 @@ Replay ([`alarms/replay_dryrun2_indic_share.log`](../alarms/replay_dryrun2_indic
 
 | Step | Rule | Severity | Detail |
 |---:|---|---|---|
-| 100 | `indic_share` | page | native Indic share 0.00% over the last 100 batches is outside 8% +/- 3 points |
+| 50 | `indic_share` | page | native Indic share 0.00% over the last 50 batches is outside 8% +/- 1 points |
 | 226 | `throughput_drop` | warn | tokens_per_second 38.8% below baseline for 100 steps (also fires without composition) |
 | 1184 | `spike_score` | page | gradient_norm 8.1 sigma above the trailing mean (also fires without composition) |
 
-`indic_share` fires **once**, at step 100, and stays latched: the share never returns to the band.
+`indic_share` fires **once**, at step 50, and stays latched: the share never returns to the band.
 
 Data position at the last step (1,221): 20,004,864 tokens and 39,818,093 bytes seen, 0.80 of the 25M-token shard
 (`data_epoch`). Training bits per byte at that step: 1.667 (`train/ce_loss × train/scored_tokens / (train/utf8_bytes × ln 2)`).
@@ -136,7 +138,7 @@ Data position at the last step (1,221): 20,004,864 tokens and 39,818,093 bytes s
 
 | Panel | Shows | Dry run 2 (checked on ClickHouse) |
 |---|---|---|
-| 35 Native Indic share per batch | per-batch `indic_share` and its 100-batch mean, the alarm's band 5% to 11% in green | 1,221 points, 0% throughout |
+| 35 Native Indic share per batch | per-batch `indic_share` and its 50-batch mean, the alarm's band 7% to 9% in green | 1,221 points, 0% throughout |
 | 36 Lane shares per batch, by tokens | one line per lane | english 100% |
 | 37 Data position next to the loss | training bits per byte (left) and `data_tokens_seen` (right) | 16,384 → 20,004,864 tokens; bits per byte 3.17 → 1.667 |
 

@@ -1,7 +1,8 @@
 """Unit tests for the frozen tokenizer integration (Task 12 for Member A - Amit T).
 
 Verifies that render.py and the ChatML v0 format pass all tests on Team 3's
-frozen tokenizer (BrahmicTokenizer-131K v0.1).
+frozen tokenizer: p1536 (`teams/03-tokenizer/release/tokenizer.json`, #1292) when present, else
+the older C3 or v0.1 builds.
 """
 
 from __future__ import annotations
@@ -41,9 +42,21 @@ def frozen_tokenizer(frozen_tokenizer_path):
 def test_frozen_tokenizer_sha256(frozen_tokenizer_path):
     sha = hashlib.sha256(frozen_tokenizer_path.read_bytes()).hexdigest()
     assert sha in (
+        verify_frozen_tokenizer.EXPECTED_P1536_SHA256,
         verify_frozen_tokenizer.EXPECTED_FROZEN_C3_SHA256,
         verify_frozen_tokenizer.EXPECTED_V0_1_SHA256,
     )
+
+
+def test_the_frozen_p1536_tokenizer_is_used_when_it_is_in_the_checkout(frozen_tokenizer_path):
+    """#1345 (T03 R3): with p1536 on main, the round trip must run on p1536, not on a C3 or v0.1 fallback."""
+    release = TEAM.parents[1] / "teams" / "03-tokenizer" / "release" / "tokenizer.json"
+    if not release.is_file():
+        pytest.skip("no teams/03-tokenizer/release/tokenizer.json in this checkout")
+    if hashlib.sha256(release.read_bytes()).hexdigest() != verify_frozen_tokenizer.EXPECTED_P1536_SHA256:
+        pytest.skip("release/tokenizer.json is not p1536 in this checkout")
+    assert frozen_tokenizer_path == release
+    assert hashlib.sha256(frozen_tokenizer_path.read_bytes()).hexdigest() == verify_frozen_tokenizer.EXPECTED_P1536_SHA256
 
 
 def test_c3_normalizer_indic_orthography_zwj_zwnj():

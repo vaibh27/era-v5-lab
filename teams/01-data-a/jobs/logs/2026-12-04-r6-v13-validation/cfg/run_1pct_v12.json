@@ -1,0 +1,32 @@
+{
+  "_comment": "1% baseline: #97's run_baseline.json (#1049's 2026-12-02-f1-1pct-rerun) with run_id and the clean settings changed. The clean settings are pipeline/clean.json at 640dc179 (cleaner v1.2 d2fc1ee5). Same slice and stages, no H3. Since #1300 the shards stage needs vocab_size, eos_id and tokenizer_sha256, so it uses G3's release tokenizer with those values; any_tokenizer keeps the shards marked test.",
+  "run_id": "r6-1pct-v12",
+  "out": "out/pipeline",
+  "intermediates": "keep",
+  "stages": {
+    "clean": {
+      "mode": "run",
+      "settings": "teams/01-data-a/pipeline/clean.json",
+      "workers": 4,
+      "input": "inputs/sample_1pct",
+      "manifest_sha256": "0b1a3e4305e5eaef10d2254835ad325dd92f5cffdc5d1ba3b26cf06117722bb1",
+      "expected_parts": {"train": 48, "heldout": 38}
+    },
+    "overlap": {
+      "mode": "run",
+      "script": "teams/01-data-a/dedup/minhash_overlap.py",
+      "settings": "teams/01-data-a/dedup/minhash_overlap.json"
+    },
+    "dedup": {"mode": "run", "settings": "teams/01-data-a/dedup/dedup.json"},
+    "f2": {"pool": true, "workers": 4},
+    "ledger": {"raw": "inputs/sample_1pct"},
+    "shards": {
+      "tokenizer": "teams/03-tokenizer/release/tokenizer.json",
+      "vocab_size": 131072,
+      "eos_id": 130822,
+      "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+      "any_tokenizer": true
+    },
+    "reconcile": {}
+  }
+}

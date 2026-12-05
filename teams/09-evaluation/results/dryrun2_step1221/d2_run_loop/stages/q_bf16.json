@@ -1,0 +1,10 @@
+{
+ "files": [
+  "q/bf16/scores.json"
+ ],
+ "command": "python <run-checkout>/teams/12-quantization/scripts/quantize_eval.py --checkpoint <work>/out/loop/weights/model.safetensors --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --eval <run-checkout>/teams/12-quantization/prompts/eval_own_20.json --formats bf16 --work <work>/work --runs-csv <work>/out/loop/runs.csv --scores-out <work>/out/loop/q/bf16/scores.json --verify 16 --name loop --spec <work>/out/loop/weights/manifest.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --drop-head-bias --target ernie4_5_moe --llama-bin <llama.cpp-b11669-bin> --no-record",
+ "stage": "q_bf16",
+ "version": 1,
+ "key": "f41f90052f4176f2",
+ "seconds": 121.7
+}

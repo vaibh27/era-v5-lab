@@ -1,0 +1,62 @@
+{
+  "run_id": "corpus-v1-stream-v13-clean",
+  "settings": {
+    "tokens": 67108864,
+    "dataset_version": "corpus-v1",
+    "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+    "split": "train",
+    "provenance": "streaming",
+    "validation_fraction": 1.0,
+    "validation_seed": 20261101,
+    "vocab_size": 131072,
+    "eos_id": 130822,
+    "special_start": 130725,
+    "header_sha256_slots": [
+      3,
+      10
+    ]
+  },
+  "cleaning_pipeline_sha256": "487789af132f269ba791b81c833c4da6e2e0ef10b308155b2df0a421f12c5f6c",
+  "parts": {
+    "train/code-go/part-00000.parquet": {
+      "pack_id": "code-go",
+      "status": "written",
+      "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+      "shards": [
+        {
+          "shard_id": "code-go-train-000000",
+          "docs": 90,
+          "tokens": 81638,
+          "first_row": 0,
+          "rows_read": 90
+        }
+      ],
+      "docs": 90,
+      "tokens": 81638,
+      "rows_read": 90,
+      "rows_in_part": 90,
+      "truncated": false,
+      "left_out": {
+        "secret": 0,
+        "empty": 0,
+        "special": 0,
+        "roundtrip": 0,
+        "oversize": 0
+      },
+      "seconds": 2.5,
+      "peak_rss_mb": 687.2
+    }
+  },
+  "counts": {
+    "written": 1,
+    "empty": 0,
+    "all_left_out": 0,
+    "failed": 0,
+    "skipped": 0,
+    "not_sharded": 0,
+    "truncated": 0,
+    "shards": 1
+  },
+  "verified": true,
+  "problems": []
+}

@@ -107,10 +107,10 @@ independent leakage-check evidence and final mixture definition.
 
 ## Cleaner, privacy and quality limitations
 
-The approved [spec-v1.1 cleaner](spec_v1_1/README_clean.md) is pinned in
-[pipeline/clean.json](pipeline/clean.json) to SHA256:
+The approved [spec v1.2 cleaner](spec_v1_1/README_clean.md) (#948's cleaner plus the shared-F1 e-mail change of #1154,
+adopted by TSAI on 3 Dec 2026) is pinned in [pipeline/clean.json](pipeline/clean.json) to SHA256:
 
-`b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10`.
+`d2fc1ee5182a92e124e340a35e6dac136f46a35211a3090a0a558c35be11e6b0`.
 
 It contains 245 scoped rules plus shared F1. #948 deferred the math NFKC-folding
 rule `DA-A5-002` and corrected `DA-B4-001` to preserve LaTeX bracket groups.

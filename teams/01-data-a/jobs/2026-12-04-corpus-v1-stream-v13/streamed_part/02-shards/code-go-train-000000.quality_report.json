@@ -1,0 +1,67 @@
+{
+  "shard_id": "code-go-train-000000",
+  "first_row": 0,
+  "rows_read": 90,
+  "docs_in_shard": 90,
+  "left_out": {
+    "secret": 0,
+    "empty": 0,
+    "special": 0,
+    "roundtrip": 0,
+    "oversize": 0
+  },
+  "left_out_docs": {
+    "secret": [],
+    "empty": [],
+    "special": [],
+    "roundtrip": [],
+    "oversize": []
+  },
+  "tokens_per_char": {
+    "min": 0.24,
+    "median": 0.295,
+    "p99": 0.459,
+    "max": 0.463
+  },
+  "most_tokens_per_char": [
+    {
+      "doc_id": "2b608bb907314fbf",
+      "n_tokens": 365,
+      "n_chars": 789
+    },
+    {
+      "doc_id": "672e5f1802cf5ad3",
+      "n_tokens": 131,
+      "n_chars": 286
+    },
+    {
+      "doc_id": "00681ab180d94af1",
+      "n_tokens": 446,
+      "n_chars": 1012
+    },
+    {
+      "doc_id": "9e85017a6ece3b8f",
+      "n_tokens": 336,
+      "n_chars": 777
+    },
+    {
+      "doc_id": "319ff7c3c34de472",
+      "n_tokens": 2119,
+      "n_chars": 5644
+    }
+  ],
+  "upstream": {
+    "input_part": "train/code-go/part-00000.parquet",
+    "raw_input_sha256": "74110f684931d309e3487736cad9923d172b00dcb727e93b27e028aa0254bea9",
+    "final_sha256": "fa88eb35c9c1a44853f41c9d37ae1ce070b15ea89491679901c087f27dd2e38e",
+    "run_id": "corpus-v1-stream-v13-clean",
+    "counts": {
+      "cleaned": 90,
+      "removed_by_dedup": null,
+      "dropped_by_f2": 0,
+      "final": 90
+    },
+    "removed_by_dedup": null,
+    "dropped_by_f2": []
+  }
+}

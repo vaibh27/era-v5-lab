@@ -266,7 +266,8 @@ def main(argv=None) -> int:
               "| Model | dtype | Device | " + " | ".join(SHORT[t] for t in TIER_A + TIER_B) + " |",
               "|---|---|---|" + "---:|" * len(TIER_A + TIER_B)]
     for (name, dtype, hw), got in sorted(earlier.items()):
-        lines.append(f"| {name} | {dtype} | {hw} | " + " | ".join(cell(got.get(t), held, t) for t in TIER_A + TIER_B)
+        device = "Laptop GPU" if hw == "NVIDIA GeForce RTX 3070 Laptop GPU" else hw
+        lines.append(f"| {name} | {dtype} | {device} | " + " | ".join(cell(got.get(t), held, t) for t in TIER_A + TIER_B)
                      + " |")
 
     lines += ["", "## Inputs", ""] + [f"- `{p.name}`: sha256 `{hashlib.sha256(p.read_bytes()).hexdigest()[:16]}`"

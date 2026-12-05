@@ -35,18 +35,18 @@ Backward (per chunk of chunk_n tokens)
 Main head + MTP heads: kas_head_ce_multi(head, [(h, y, w), ...]) stacks every head's tokens into one pass. The cell
 table (Q and one S^T GEMM) is built once for all heads, and each token's gradient scale is its head's w / count.
 
-Measured on Modal (A100-SXM4-80GB), N 8,192, fwd + bwd, median of 20, softcap 15, as a ratio to dense_cached in the
+Measured on one cloud GPU, N 8,192, fwd + bwd, median of 20, softcap 15, as a ratio to dense_cached in the
 same run on the same GPU; the numbers, the GPU and the logs are in results/kas_head/v10.md:
     32.9 ms (0.415x) at d 768,  39.2 ms (0.199x) at d 4096,  peak 0.95 GiB at d 4096
     main + 3 MTP heads (one table build): 128.4 ms (0.403x) at d 768, 150.0 ms (0.188x) at d 4096
 Loss within 1.9e-6 / 4.4e-5 of the fp32 gather reference, gradients within 5.7e-3 relative (the bench's seeded head;
-Team 4's referee, against float64 at init scale: 6.2e-3 to 7.9e-3, results/kas_head/cuda_checklist_a100_v10.log).
+Team 4's referee, against float64 at init scale: 6.2e-3 to 7.9e-3, results/kas_head/cuda_checklist_*_v10.log).
 
 Precision: S^T, hc, u in bf16, every dot accumulated in fp32. On the bf16 path these are also stored in bf16: g (the
 [V, chunk] buffer), dS^T, dhc and du; the autograd GEMMs for dh, dQ and dtok_c then run in bf16 with fp32 accumulation.
 Only dunigram and dw (hence dbeta) stay fp32 end to end. So every gradient's error sits near bf16's (gate 3e-2); lse,
 the target logit and the loss are fp32. cell_dtype=torch.float32 is the IEEE fp32 reference path used by the tests
-(fp32 tables, IEEE dots, 64-token tiles: 128 do not fit Blackwell sm_120's shared memory in fp32).
+(fp32 tables, IEEE dots, 64-token tiles: 128 do not fit a GPU with 99 KiB of shared memory in fp32).
 cell_dtype=torch.float64 runs every kernel in float64 (tables, dots, accumulators), for torch.autograd.gradcheck on
 small shapes; it is not a speed path.
 
@@ -482,8 +482,8 @@ class _KASCE(torch.autograd.Function):
 # ------------------------------------------------------------------------------ API
 
 def _fit(cfg):
-    """The IEEE fp32 reference path (tests) with 128-token tiles needs 128 KiB of shared memory, over Blackwell sm_120's
-    99 KiB: it runs 64-token tiles. The fp64 path (gradcheck) multiplies in registers: 16 tokens x 32 rows x 16
+    """The IEEE fp32 reference path (tests) with 128-token tiles needs 128 KiB of shared memory, over the 99 KiB
+    some GPUs have: it runs 64-token tiles. The fp64 path (gradcheck) multiplies in registers: 16 tokens x 32 rows x 16
     cells per tile at most. The bf16 speed path is unchanged."""
     if cfg.cell_dtype == torch.float32 and cfg.block_n > 64:
         return dataclasses.replace(cfg, block_n=64)

@@ -13,7 +13,7 @@ Team 1 (Data A), Lab 5 design task D1 and build task B1. All token counts are p1
 | English real | 3,664 (dclm) | 73% | 55% | Yes | - | - |
 | English synthetic | 1,900 (paper count) | 38% | 29% | Yes | - | - |
 | science | 1,206.9 | 24% | 18% | Yes | - | - |
-| **Indic (fixed 8%)** | **144.1** | **2.9%** | **2.2%** | **Short: 255.9B short at 4 reads, 389.3B at 3** | another source: +99B that may overlap; then translation (809 to 2,426 H100 GPU-hours at 4 reads) | up to 4.9% / 3.6%; translation for the rest |
+| **Indic (fixed 8%)** | **144.1** | **2.9%** | **2.2%** | **Short: 255.9B short at 4 reads, 389.3B at 3** | another source: +99B that may overlap; then translation (809 to 2,426 reference GPU-hours (989 TFLOPS dense bf16) at 4 reads) | up to 4.9% / 3.6%; translation for the rest |
 
 - **How to read it.** "Most of 20T" = unique tokens x reads / 20T. A part given more than this breaks the repeat rule.
 - **Verdict rule.** Short = under 5% of 20T; Yes = 20% or more. Indic is judged against its fixed 8%.
@@ -151,7 +151,7 @@ Value of a token read k times, from the data-constrained scaling fit (arXiv 2305
 
 ### Fix 1b for Indic: translation (estimate, not measured)
 
-| Reads | Per-language gap left after every new Indic source | FLOPs | H100 GPU-hours (30% to 10% utilisation) |
+| Reads | Per-language gap left after every new Indic source | FLOPs | reference GPU-hours (989 TFLOPS dense bf16) (30% to 10% utilisation) |
 |---:|---:|---:|---:|
 | 4 | 196.3B | 8.6e20 | 809 to 2,426 |
 | 3 | 297.5B | 1.3e21 | 1,225 to 3,676 |

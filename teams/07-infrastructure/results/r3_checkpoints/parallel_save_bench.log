@@ -1,0 +1,11 @@
+# CPU: a laptop CPU, local SSD; moto S3 server on the same host. V5_ASYNC_SAVE=0 so the local write is inside stall_s.
+$ python ckpt/bench_parallel_save.py --mb 1024 --threads 1 8 1 8                                  # folder store, 3.0 GiB state
+{"threads": 1, "store": "local", "state_gib": 3.0, "stall_s": 5.5737, "write_s": 0.0, "upload_s": 2.7382, "verify_s": 1.551, "commit_latency_s": 4.2925}
+{"threads": 8, "store": "local", "state_gib": 3.0, "stall_s": 3.5706, "write_s": 0.0, "upload_s": 1.4695, "verify_s": 0.2253, "commit_latency_s": 1.6972}
+{"threads": 1, "store": "local", "state_gib": 3.0, "stall_s": 4.7109, "write_s": 0.0, "upload_s": 2.0686, "verify_s": 1.5417, "commit_latency_s": 3.6126}
+{"threads": 8, "store": "local", "state_gib": 3.0, "stall_s": 3.1378, "write_s": 0.0, "upload_s": 0.6708, "verify_s": 0.231, "commit_latency_s": 0.9041}
+$ python ckpt/bench_parallel_save.py --mb 256 --threads 1 8 1 8 --remote s3://v5-ckpt/bench2     # moto S3, 0.75 GiB state
+{"threads": 1, "store": "s3", "state_gib": 0.75, "stall_s": 1.055, "write_s": 0.0, "upload_s": 2.0763, "verify_s": 0.5303, "commit_latency_s": 2.6434}
+{"threads": 8, "store": "s3", "state_gib": 0.75, "stall_s": 0.9796, "write_s": 0.0, "upload_s": 0.9992, "verify_s": 0.142, "commit_latency_s": 1.1776}
+{"threads": 1, "store": "s3", "state_gib": 0.75, "stall_s": 1.1519, "write_s": 0.0, "upload_s": 2.0144, "verify_s": 0.5277, "commit_latency_s": 2.5711}
+{"threads": 8, "store": "s3", "state_gib": 0.75, "stall_s": 0.8364, "write_s": 0.0, "upload_s": 0.9893, "verify_s": 0.1423, "commit_latency_s": 1.1694}

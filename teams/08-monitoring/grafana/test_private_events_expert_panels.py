@@ -41,10 +41,12 @@ def test_panels_and_layer_variable():
     assert not layer["multi"] and "expert_load.%.%" in layer["query"]
 
 
-def test_panel_32_counts_commits_as_well_as_events():
+def test_panel_32_counts_checkpoints_from_commits_but_not_restarts():
     sql = _panels()[32]["targets"][0]["rawSql"]
-    assert sql.count("countIf(event IN ('events.loaded', 'commits.loaded')) = 0") == 4
-    assert "countIf(event = 'events.loaded') = 0" not in sql
+    assert sql.count("countIf(event IN ('events.loaded', 'commits.loaded')) = 0") == 2   # checkpoints, failed checkpoints
+    assert ("multiIf(countIf(event = 'events.loaded') > 0, countIf(kind = 'restart'), countIf(event = 'commits.loaded') > 0 "
+            "AND countIf(kind = 'restart') > 0, countIf(kind = 'restart'), NULL) AS restarts") in sql
+    assert "if(countIf(event = 'events.loaded') = 0, NULL, countIf(kind = 'restart_failed')) AS failed_restores" in sql
 
 
 def test_even_share_line_is_dashed():
@@ -119,8 +121,10 @@ def test_panel_sql_on_clickhouse():
         assert state["moe_routing"]["state"] == "could not evaluate"
         assert state["moe_routing"]["reason"] == "test: never readable"
         old = {r["rule"]: r["state"] for r in _rows(_sql(ALARM_STATE), f"{run}-old")}
-        assert set(old.values()) == {"not recorded"} and len(old) == 8
-        assert len(state) == 8
+        assert set(old.values()) == {"not recorded"} and len(old) == 13
+        assert len(state) == 13 and state["eval_lag"]["state"] == "not recorded"  # no eval_lag data loaded
+        assert {state[r]["state"] for r in ("no_new_step", "node_lost", "data_part_failed", "worker_no_event")} == {
+            "not recorded"}  # R1, r1_rules.py
 
         ev = _rows(_sql(EVENTS), run)
         assert [(int(r["step"]), r["kind"]) for r in ev] == [(50, "alarm"), (100, "checkpoint"), (120, "alarm"), (180, "alarm")]
@@ -148,7 +152,7 @@ DRYRUN2 = HERE.parents[1] / "05-architecture/results/dryrun2-1234/metrics.jsonl"
 @pytest.mark.skipif(not _ch_up(), reason="ClickHouse server is not reachable on 127.0.0.1:8123")
 def test_dryrun2_raw_log_shows_moe_routing_could_not_evaluate(tmp_path):
     """The replay TSAI asked for, end to end: dry run 2's raw log through alarms.py --coverage and load_run_events.py,
-    then panel 39's own SQL. moe_routing must read 'could not evaluate', not 'ok'."""
+    then panel 39's own SQL. With the default settings moe_routing must read 'could not evaluate', not 'ok'."""
     import subprocess
     if not DRYRUN2.exists():
         pytest.skip("dry run 2 record not in this checkout")
@@ -162,10 +166,48 @@ def test_dryrun2_raw_log_shows_moe_routing_could_not_evaluate(tmp_path):
     try:
         state = {r["rule"]: r for r in _rows(_sql(ALARM_STATE), run)}
         assert state["moe_routing"]["state"] == "could not evaluate"
-        assert "never readable per layer" in state["moe_routing"]["reason"]
+        assert "needs 1000 in a row" in state["moe_routing"]["reason"]  # readable, but 50-step logging never gives 1,000
         assert state["indic_share"]["state"] == "could not evaluate"
         assert state["spike_score"]["state"] == "fired" and state["throughput_drop"]["state"] == "fired"
         assert state["non_finite"]["state"] == "ok"
         assert {state[r]["state"] for r in ("ema_z", "static_bound", "val_regression")} == {"off"}
     finally:
         _ch(f"ALTER TABLE run_events DELETE WHERE run_id = '{run}' SETTINGS mutations_sync = 2")
+
+
+
+@pytest.mark.skipif(not _ch_up(), reason="ClickHouse server is not reachable on 127.0.0.1:8123")
+def test_panel_32_restarts_blank_from_dryrun2_commits_alone():
+    """TSAI review: dry run 2's commits.jsonl alone shows 9 checkpoints; restarts stay blank, not 0."""
+    import subprocess
+    commits = HERE.parents[1] / "05-architecture/results/dryrun2-1234/commits.jsonl"
+    if not commits.exists():
+        pytest.skip("dry run 2 record not in this checkout")
+    run = f"test-commits-{uuid.uuid4().hex[:8]}"
+    subprocess.run([sys.executable, "-I", str(HERE.parent / "clickhouse" / "load_run_events.py"), "--run-id", run,
+                    "--commits", str(commits)], check=True, capture_output=True)
+    try:
+        row, = _rows(_sql(32), run)
+        assert row["restarts"] is None and row["failed_restores"] is None
+        assert int(row["checkpoints"]) == 9 and int(row["failed_checkpoints"]) == 0
+    finally:
+        _ch(f"ALTER TABLE run_events DELETE WHERE run_id = '{run}' SETTINGS mutations_sync = 2")
+
+
+def test_panel_6_reads_both_gpu_memory_names():
+    sql = _panels()[6]["targets"][0]["rawSql"]
+    assert "name IN ('gpu_alloc_gib', 'gpu_alloc_gb')" in sql   # metrics_writer.py name / the trainer's own name
+
+
+def test_private_step_time_panel():
+    p = _panels()[47]
+    assert p["title"] == "Step time (ms, perf/step_ms)" and p["type"] == "trend"
+    assert "name IN ('perf/step_ms', 'step_time_ms')" in p["targets"][0]["rawSql"]
+    assert p["fieldConfig"]["defaults"]["unit"] == "ms"
+
+
+def test_every_chart_shows_current_min_max_mean():
+    for p in _dash()["panels"]:
+        if p["type"] in ("trend", "timeseries"):
+            calcs = p.get("options", {}).get("legend", {}).get("calcs") or []
+            assert {"lastNotNull", "min", "max", "mean"} <= set(calcs), (p["id"], p["title"])

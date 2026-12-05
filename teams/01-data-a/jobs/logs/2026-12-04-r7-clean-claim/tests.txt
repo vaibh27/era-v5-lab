@@ -1,0 +1,5 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider teams/01-data-a/pipeline/tests/test_clean_job.py teams/01-data-a/pipeline/tests/test_clean_manifest.py
+160 passed, 10 warnings in 17.54s
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider teams/01-data-a/shards/tests/test_streaming_provenance.py teams/01-data-a/shards/tests/test_shard_provenance.py
+84 passed in 54.84s

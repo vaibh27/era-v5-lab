@@ -157,21 +157,19 @@ def crash_loop(run_url: str) -> tuple:
 def start_mode(remote_root: str, run_id: str, tries: int = 3, wait_s: float = 10.0) -> str:
     """Return fresh, resume or claimed_only for the next Team 05 trainer attempt.
 
-    This check fails closed. A missing local store root is not created, and S3 uses list operations because
-    S3Store.exists() deliberately maps every ClientError to False. The latter is useful for optional probes but
-    unsafe here: AccessDenied must hold the job, never look like a fresh run. The restore path is not fail-closed
-    yet: Checkpointer.candidates() and commits() still use exists(), so on S3 a transient error can read as "no
-    checkpoints". That gap is left out of this check on purpose and is tracked in docs/runbook.md section 14
-    ("S3 restore reads"); it matters only if the main-run store is S3.
+    This check fails closed. A missing local store root is not created, and S3 uses list operations: AccessDenied
+    must hold the job, never look like a fresh run. Since 3 Dec the store reads fail closed too (S3Store.exists()
+    raises StoreReadError for any error but NoSuchKey / 404), so the restore path (Checkpointer.candidates() and
+    commits()) no longer reads a transient error as "no checkpoints" (docs/runbook.md section 14, D6).
 
     `latest.json` can be only a fencing claim: the first attempt writes it before its first commit. What counts
     as something to resume is decided by ckpt/candidates.py, the same rule Checkpointer.candidates() restores with,
-    so this check and the restore cannot drift apart. A claim with no candidate is claimed_only; train_week2.py
-    currently refuses both fresh and resume in that state, so mainrun.sbatch holds it (exit 78). Before it holds,
-    it asks claim_owner_ended() whether the job that made the claim has ended, so the hold says so. The routing to
-    --checkpoint-at-start waits for Team 05's trainer to claim before it reads (draft #826). A commit history
-    without a latest.json is an inconsistent store: restore would find nothing to resume, so this raises and the
-    job is held instead of guessing."""
+    so this check and the restore cannot drift apart. A claim with no candidate is claimed_only. Since #826
+    (merged 2 Dec) train_week2.py can start over such a claim with --checkpoint-at-start: it reads candidates(),
+    claims, reads candidates() again, and exits 78 ("use --resume-committed") if a commit exists. mainrun.sbatch
+    asks claim_owner_ended() first and passes that flag only when the job that made the claim has ended; any other
+    answer holds the job (78). A commit history without a latest.json is an inconsistent store: restore would find
+    nothing to resume, so this raises and the job is held instead of guessing."""
     root = remote_root.rstrip("/") or "/"
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id):
         raise ValueError("run ID must begin with a letter or digit and contain only letters, digits, dots, "

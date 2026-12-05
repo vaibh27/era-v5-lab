@@ -163,5 +163,53 @@ class OfflineTagTests(unittest.TestCase):
                 q.subprocess.run = real_run
 
 
+class FoldFlagTests(unittest.TestCase):
+    """--fold-head-bias reaches export_hf.py with its texts, and a resumed run never reuses an export made the other way."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        (self.dir / 'run').mkdir(); (self.dir / 'run' / 'model.safetensors').write_bytes(b'w')
+        self.real_run, self.cmds = q.run, []
+        q.run = self.fake_export
+
+    def tearDown(self):
+        q.run = self.real_run
+        self.tmp.cleanup()
+
+    def args(self, **kw):
+        return SimpleNamespace(**dict(dict(checkpoint=str(self.dir / 'run' / 'model.safetensors'), tokenizer='tok.json', bos='b', eos='e',
+                                           verify=16, spec=None, drop_router_bias=True, drop_head_bias=False, target=q.GRANITE), **kw))
+
+    def fake_export(self, cmd, **kw):
+        self.cmds.append([str(c) for c in cmd])
+        out = Path(cmd[cmd.index('--out') + 1]); out.mkdir(parents=True)
+        report = {'target': q.GRANITE}
+        if '--fold-head-bias' in cmd:
+            report['fold_head_bias'] = {'v_file': 'head_fold_v.safetensors'}
+        (out / 'export_report.json').write_text(json.dumps(report), encoding='utf-8')
+
+    def test_fold_flags_reach_export_hf(self):
+        _, report = q.prepare_checkpoint(self.args(fold_head_bias=True, fold_texts='texts', fold_tokens=1234), 'py', self.dir / 'work', 'n')
+        cmd = self.cmds[0]
+        self.assertIn('--fold-head-bias', cmd)
+        self.assertEqual(cmd[cmd.index('--fold-texts') + 1], 'texts'); self.assertEqual(cmd[cmd.index('--fold-tokens') + 1], '1234')
+        self.assertIn('fold_head_bias', report)
+
+    def test_without_the_option_no_fold_flag_is_passed(self):
+        q.prepare_checkpoint(self.args(), 'py', self.dir / 'work', 'n')
+        self.assertFalse([c for c in self.cmds[0] if c.startswith('--fold')])
+
+    def test_a_resumed_run_refuses_an_export_made_the_other_way(self):
+        q.prepare_checkpoint(self.args(), 'py', self.dir / 'work', 'same')
+        with self.assertRaises(SystemExit) as e:
+            q.prepare_checkpoint(self.args(fold_head_bias=True, fold_texts='texts', fold_tokens=1), 'py', self.dir / 'work', 'same')
+        self.assertIn('without the folded head bias', str(e.exception))
+        q.prepare_checkpoint(self.args(fold_head_bias=True, fold_texts='texts', fold_tokens=1), 'py', self.dir / 'work', 'other')
+        with self.assertRaises(SystemExit) as e:
+            q.prepare_checkpoint(self.args(), 'py', self.dir / 'work', 'other')
+        self.assertIn('with the folded head bias', str(e.exception))
+        self.assertEqual(len(self.cmds), 2)   # nothing was exported again after the refusals
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

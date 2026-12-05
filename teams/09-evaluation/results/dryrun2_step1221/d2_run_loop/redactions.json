@@ -1,0 +1,135 @@
+{
+ "note": "Copies of run_loop.py's output with local paths, host, GPU and CPU names replaced by placeholders (TSAI, G9 3 Dec) and the internal-only HellaSwag scores left out (#909). Hashes recorded inside the files (stage keys, file sha256) are of the originals.",
+ "files": {
+  "gap.md": {
+   "original_sha256": "f497b6c73bfd41c3b5b9cfea1e671218508f9acacc39046817eb74d64ba1b2cc",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "gap.json": {
+   "original_sha256": "1f8298ee20b5f38d2e5d805113391546ceef1ba2a85d9fc979554b865616598d",
+   "hellaswag_keys_left_out": 8,
+   "changed": true
+  },
+  "loop_log.jsonl": {
+   "original_sha256": "4976f423c1158790fc3b49d58a2e528b5a4f9f4a70a0f70887d124f327a81123",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "score_full.continuous.json": {
+   "original_sha256": "fe04ab1c34e0d8844509acc819cc2b03357c2c789f6984fb1fd032e8f2124716",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "stages/mini_bf16.json": {
+   "original_sha256": "9161c4781ba805823a967d30af32abf46ae8a0c027caf66d104f2322ee9489e3",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/mini_Q4_K_M.json": {
+   "original_sha256": "1f3abff2001607e6216f42909f27f2cccbf73920de488b2c67ce87a37199f0ea",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/mini_Q6_K.json": {
+   "original_sha256": "6710477d788ffa862bd1bb0b51fc5a1d5fb59fa67de416659d59ca12120a9349",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/mini_Q8_0.json": {
+   "original_sha256": "32457e96781ef5ed4928b20fef1db4183dd70325bbb09e0f4bef1102092d3124",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/q_bf16.json": {
+   "original_sha256": "1870c2e18448b277acd98cad8ed24199bcf6e0c35c865f81ced668b93551f269",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/q_Q4_K_M.json": {
+   "original_sha256": "b8788597aabe60031d62441ffb9b7fc448e509c8f3c7b5d535a658dc79ac5340",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/q_Q6_K.json": {
+   "original_sha256": "a52d06f76c68593c0a97a6aa97eb405588faf4b573e73f1f434beb45f9e1dee4",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/q_Q8_0.json": {
+   "original_sha256": "32ddf4484527f66f3569a8fe0eccc15555fb8fd609287f5cf4516c193a376e5b",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/score_full.json": {
+   "original_sha256": "d822439254cb56d5b611c9a2894810059e7db87d7070052ad8e7716d773ab8c3",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "stages/strip.json": {
+   "original_sha256": "e19341887ff0af3baabe0cd9a0ff3814fd0a3890808ce0dad4e2d80fcd30b567",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "q/bf16/scores.json": {
+   "original_sha256": "4df108b6c3f6ffcf27940c202abe149ae9ff6b8312ca694a16443911fddb65ec",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "q/Q4_K_M/scores.json": {
+   "original_sha256": "1b385cfa97b84d3ffad4ece7bdfccf4fc896cf957bc76342ee62fad867d599d8",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "q/Q6_K/scores.json": {
+   "original_sha256": "704030ad5df0765f5a5f1b5f88bd62055b52fe889f41ef2ae60c2eb394acc901",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "q/Q8_0/scores.json": {
+   "original_sha256": "fc013f669563a245d44209ec6ba3d5181a4e24126320150c4a862abc98f1b937",
+   "hellaswag_keys_left_out": 0,
+   "changed": true
+  },
+  "mini/bf16/minibench.continuous.json": {
+   "original_sha256": "e344270f6e7e94ffd41b3c1e9b812d9981e7a102416289943a9f19bd3b92dd79",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/Q4_K_M/minibench.continuous.json": {
+   "original_sha256": "5006843aa226e268b017609a0f6286e568d96ed3d03aa1a00f045aa604d0d4b2",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/Q6_K/minibench.continuous.json": {
+   "original_sha256": "c5337e324c187d23d7ce07b79f2dfa1304cbdc8c701e6dd282523375704c9ad5",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/Q8_0/minibench.continuous.json": {
+   "original_sha256": "2159854834d5c575f5275f04ff6ce60a6eb4cf1a16ecc2ddd141b8fdb68e8fcb",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/bf16/metrics.jsonl": {
+   "original_sha256": "99226b75778192c84e932dd1de2a81fc75ec16e9c6824358ce6c3468252dc4db",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/Q4_K_M/metrics.jsonl": {
+   "original_sha256": "e54197e7b79c20f3965fc651b2452cc08bc5c6c27bdf8f361ed0e74019c85aa7",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/Q6_K/metrics.jsonl": {
+   "original_sha256": "9731e5db663a77ac703670f404ed3a08d38ee2bc89f2bd9adbcfcee6abac9dd5",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  },
+  "mini/Q8_0/metrics.jsonl": {
+   "original_sha256": "2996a9b14dbbcca445d29da5c968c241ee7bc385094b8555277172c9f88c5e59",
+   "hellaswag_keys_left_out": 2,
+   "changed": true
+  }
+ }
+}

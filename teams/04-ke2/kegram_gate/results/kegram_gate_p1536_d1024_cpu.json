@@ -1,0 +1,336 @@
+{
+ "source": {
+  "pass": true,
+  "source": "pinned copy (v5_pin)",
+  "kegram_sha256": "259c8be85966ed1f03b31a7cd7c00c327a54287e733f094ad547f2f438a4500c",
+  "pin_commit": "f4af28c",
+  "matches_pin": true,
+  "table": "raw_table_P32.npz",
+  "sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+  "V": 131072,
+  "P": 32
+ },
+ "config": {
+  "pass": true,
+  "d_model": 1024,
+  "n_layer": 16,
+  "kegram_n": 3,
+  "kegram_layers": [
+   1
+  ],
+  "kegram_join": "pre_spread",
+  "hash_slots": 0,
+  "L": 32,
+  "batch": 2,
+  "seq": 256,
+  "seed": 0,
+  "table": "raw_table_P32.npz",
+  "vocab": 300,
+  "speed_steps": 5,
+  "D": 8192,
+  "has_hash_params": false,
+  "scale": 0.17677669529663687,
+  "parameters": {
+   "G": [
+    3,
+    256,
+    256
+   ],
+   "Phi": [
+    3,
+    32,
+    32
+   ],
+   "W": [
+    8192,
+    1024
+   ],
+   "s": [
+    1024
+   ],
+   "Wk.weight": [
+    1024,
+    1024
+   ]
+  }
+ },
+ "shapes": {
+  "pass": true,
+  "tables.cell": [
+   131072,
+   32
+  ],
+  "tables.w": [
+   131072,
+   32
+  ],
+  "cells": [
+   24576,
+   1024
+  ],
+  "memory": [
+   2,
+   256,
+   1024
+  ],
+  "increment": [
+   2,
+   256,
+   1024
+  ],
+  "block_input": [
+   2,
+   256,
+   1024
+  ]
+ },
+ "dtype_fp32": {
+  "pass": true,
+  "tables.cell": "torch.int64",
+  "tables.w": "torch.float32",
+  "cells": "torch.float32",
+  "memory": "torch.float32",
+  "increment": "torch.float32",
+  "params": [
+   "torch.float32"
+  ]
+ },
+ "grads_fp32": {
+  "pass": true,
+  "params": {
+   "G": {
+    "dtype": "torch.float32",
+    "grad": "torch.float32",
+    "finite": true,
+    "nonzero": true
+   },
+   "Phi": {
+    "dtype": "torch.float32",
+    "grad": "torch.float32",
+    "finite": true,
+    "nonzero": true
+   },
+   "W": {
+    "dtype": "torch.float32",
+    "grad": "torch.float32",
+    "finite": true,
+    "nonzero": true
+   },
+   "s": {
+    "dtype": "torch.float32",
+    "grad": "torch.float32",
+    "finite": true,
+    "nonzero": true
+   },
+   "Wk.weight": {
+    "dtype": "torch.float32",
+    "grad": "torch.float32",
+    "finite": true,
+    "nonzero": true
+   }
+  },
+  "h_grad": "torch.float32"
+ },
+ "parity_memory": {
+  "pass": true,
+  "rel_err": 3.4424044587988675e-07,
+  "loop_vs_vectorised_abs": 2.0816681711721685e-17,
+  "positions_checked_by_loops": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    255
+   ],
+   [
+    0,
+    128
+   ],
+   [
+    0,
+    129
+   ]
+  ],
+  "tol": 0.0001
+ },
+ "parity_gate": {
+  "pass": true,
+  "rel_err": 4.337163603610055e-07,
+  "rn_eps": 1.1920928955078125e-07,
+  "tol": 0.0001
+ },
+ "parity_grads": {
+  "pass": true,
+  "rel_err": {
+   "G": 4.530133518158829e-06,
+   "Phi": 1.4245598333096637e-05,
+   "W": 4.622027971629037e-07,
+   "s": 2.6022473721931347e-07,
+   "Wk.weight": 9.523945019633009e-07,
+   "hidden": 1.2419696419028554e-07
+  },
+  "tol": 0.0001
+ },
+ "doc_reset": {
+  "pass": true,
+  "packed_equals_separate_bitwise": true,
+  "max_abs": 0.0,
+  "without_doc_ids_differs": true,
+  "first_token_of_doc_B_reads_only_itself": true
+ },
+ "placement": {
+  "pass": true,
+  "blocks_changed": [
+   1
+  ],
+  "kegram_layers": [
+   1
+  ],
+  "join": "pre_spread"
+ },
+ "determinism": {
+  "pass": true,
+  "memory_bitwise": true,
+  "increment_bitwise": true
+ },
+ "dtype_bf16_model": {
+  "pass": true,
+  "params": [
+   "torch.bfloat16"
+  ],
+  "tables.w": "torch.float32",
+  "cells": "torch.float32",
+  "memory": "torch.float32",
+  "increment": "torch.bfloat16",
+  "memory_rel_err_vs_fp32": 0.0020345063624287855,
+  "increment_rel_err_vs_fp32": 0.006335845936498594
+ },
+ "grads_bf16_model": {
+  "pass": true,
+  "params": {
+   "G": {
+    "dtype": "torch.bfloat16",
+    "grad": "torch.bfloat16",
+    "finite": true,
+    "nonzero": true
+   },
+   "Phi": {
+    "dtype": "torch.bfloat16",
+    "grad": "torch.bfloat16",
+    "finite": true,
+    "nonzero": true
+   },
+   "W": {
+    "dtype": "torch.bfloat16",
+    "grad": "torch.bfloat16",
+    "finite": true,
+    "nonzero": true
+   },
+   "s": {
+    "dtype": "torch.bfloat16",
+    "grad": "torch.bfloat16",
+    "finite": true,
+    "nonzero": true
+   },
+   "Wk.weight": {
+    "dtype": "torch.bfloat16",
+    "grad": "torch.bfloat16",
+    "finite": true,
+    "nonzero": true
+   }
+  },
+  "h_grad": "torch.bfloat16"
+ },
+ "dtype_autocast": {
+  "pass": true,
+  "memory": "torch.float32",
+  "increment_for_fp32_hidden": "torch.float32",
+  "increment_for_bf16_hidden": "torch.bfloat16",
+  "memory_rel_err_vs_no_autocast": 0.0
+ },
+ "edges": {
+  "pass": true,
+  "T=1": {
+   "shape": [
+    2,
+    1,
+    1024
+   ],
+   "finite": true,
+   "rel_err": 1.211119487478896e-07
+  },
+  "T<n": {
+   "shape": [
+    2,
+    2,
+    1024
+   ],
+   "finite": true,
+   "rel_err": 1.3630298454654655e-07
+  },
+  "B=1": {
+   "shape": [
+    1,
+    256,
+    1024
+   ],
+   "finite": true,
+   "rel_err": 3.564194126158771e-07
+  },
+  "largest_id": {
+   "shape": [
+    1,
+    3,
+    1024
+   ],
+   "finite": true,
+   "rel_err": 1.7752433143374104e-07
+  },
+  "T=0": {
+   "raises": "RuntimeError: cannot reshape tensor of 0 elements into shape [0, -1] becau"
+  },
+  "note": "T=0 is informational"
+ },
+ "speed_cpu": {
+  "pass": null,
+  "hardware": "cpu, 6 threads",
+  "torch": "2.14.1",
+  "tokens_per_step": 512,
+  "ms_per_step_median": 101.12662500068836,
+  "ms_per_step_all": [
+   101.63737500079151,
+   101.12662500068836,
+   101.88150000067253,
+   100.59945799912384,
+   100.89133300061803
+  ],
+  "cells_build_ms_forward_only": 37.485291799748666,
+  "scope": "KE-gram memory + gate, forward and backward, fp32; not a full model step"
+ },
+ "overall": {
+  "pass": true,
+  "gated": [
+   "source",
+   "config",
+   "shapes",
+   "dtype_fp32",
+   "dtype_bf16_model",
+   "dtype_autocast",
+   "grads_fp32",
+   "grads_bf16_model",
+   "parity_memory",
+   "parity_gate",
+   "parity_grads",
+   "doc_reset",
+   "placement",
+   "determinism",
+   "edges"
+  ]
+ }
+}

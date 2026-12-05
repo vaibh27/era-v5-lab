@@ -1,0 +1,62 @@
+{
+ "cleaner_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+ "documents": 19000,
+ "gold_ids_known": 4768,
+ "changed": {
+  "A": {
+   "sci-finepdfs": 1
+  },
+  "B": {
+   "sci-finepdfs": 1
+  }
+ },
+ "gold_changed": {
+  "A": {},
+  "B": {}
+ },
+ "gold_changed_ids": {
+  "A": [],
+  "B": []
+ },
+ "timing": {
+  "v13": {
+   "seconds": [
+    40.244,
+    34.51,
+    33.711,
+    30.887,
+    30.623
+   ],
+   "best": 30.623,
+   "median": 33.711,
+   "best_over_v13": 1.0,
+   "median_over_v13": 1.0
+  },
+  "A": {
+   "seconds": [
+    33.362,
+    40.432,
+    30.83,
+    31.294,
+    30.503
+   ],
+   "best": 30.503,
+   "median": 31.294,
+   "best_over_v13": 0.996,
+   "median_over_v13": 0.928
+  },
+  "B": {
+   "seconds": [
+    42.579,
+    34.875,
+    32.549,
+    30.552,
+    30.525
+   ],
+   "best": 30.525,
+   "median": 32.549,
+   "best_over_v13": 0.997,
+   "median_over_v13": 0.966
+  }
+ }
+}

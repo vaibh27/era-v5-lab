@@ -1,0 +1,64 @@
+{
+  "seed": 20261130,
+  "resamples_mean": 10000,
+  "resamples_per_seed": 5000,
+  "plan_constants": {
+    "pred_objective": [
+      -0.0208,
+      -0.027,
+      -0.0147
+    ],
+    "widened_objective": [
+      -0.033,
+      -0.009
+    ],
+    "aup_code_adjacent": -0.0419,
+    "wide_expected": {
+      "en": [
+        0.0266,
+        0.0451
+      ],
+      "sci": [
+        0.0224,
+        0.0465
+      ]
+    },
+    "pred_lanes": {
+      "en": 0.036,
+      "code": -0.0611,
+      "math": -0.0401,
+      "sci": 0.0345,
+      "code-adjacent": -0.0733,
+      "indic_mean": 0.0012
+    },
+    "sswap_pred": {
+      "h1 sci": -0.005,
+      "h2 science": -0.008,
+      "h1 code": 0.049
+    },
+    "t_flag": 3.0
+  },
+  "H1_docs_sha256": "7098a7905168ac2c55b7f41e4dd124405c032f63923c3c3d66c9b7e61404f0c0",
+  "H2_docs_sha256": "a1f710b67554d1e3b2ab28d0925df9e2faa30db42193c302c139c3e315f3881f",
+  "W1": {
+    "outcome": "confirmed",
+    "conditions": {
+      "refuted": false,
+      "confirmed": true,
+      "larger gain than predicted": false,
+      "smaller gain than predicted": false,
+      "inconclusive": true
+    },
+    "flags": [
+      "h1 indic: abs(t) >= 3",
+      "h1 indic_mean: abs(t) >= 3",
+      "h1 mr: abs(t) >= 3",
+      "h1 pa: Indic regression (rule)",
+      "h2 english: unexpected regression",
+      "h2 science: unexpected regression"
+    ]
+  },
+  "Sswap": {
+    "outcome": "science tokens help"
+  }
+}

@@ -1,0 +1,15 @@
+$ git log --oneline -1
+64e4cfd3 Merge remote-tracking branch 'origin/main' into t01-r7-no-f2
+
+$ python -I teams/01-data-a/pipeline/clean_job.py --config out/r7-nof2/cfg/clean.json --input-root <sample v0 subset raw> --out out/r7-nof2/work/00-clean --only train/code-go/part-00000.parquet
+{"actions": {"drop": 24, "fix": 154, "keep": 122}, "completed_parts": 1, "errors": 0, "event": "complete", "input_rows": 300, "output_rows": 276, "peak_rss_mib": 132.652, "wall_seconds": 5.016}
+exit 0, wall 5.8 s
+
+$ python -I teams/01-data-a/shards/run_shards.py --input out/r7-nof2/work/00-clean --manifest out/r7-nof2/pipeline_manifest.json --no-f2 --tokenizer <G6 baseline tokenizer.json> --vocab-size 131072 --eos-id 130822 --tokenizer-sha256 01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff --special-start 130725 --any-tokenizer --out out/r7-nof2/work/02-shards
+written  train/code-go/part-00000.parquet: 1 shard(s), 276 docs, 246491 tokens, 6.4 s, 385.3 MiB peak
+{"written": 1, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 1}
+exit 0, wall 12.2 s
+
+$ python -I teams/01-data-a/shards/verify_shards.py --out out/r7-nof2/work/02-shards --final out/r7-nof2/work/00-clean --tokenizer <G6 baseline tokenizer.json> --vocab-size 131072 --eos-id 130822 --tokenizer-sha256 01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff --special-start 130725
+verify_shards: 0 problem(s) in out\r7-nof2\work\02-shards
+exit 0, wall 2.1 s

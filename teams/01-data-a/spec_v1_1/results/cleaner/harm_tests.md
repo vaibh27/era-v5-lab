@@ -10,7 +10,7 @@ This replaces the previous current harm summary and its canonical evidence in
 `harm_2026_11_23/`; the directory name is retained for existing links.
 
 Tested all 38 original 500-document pack Parquets from
-`/mnt/c/Users/heman/Documents/vijay/erav5-lab-other-files/packs`, with Data A gold
+`<PACKS_ROOT>`, with Data A gold
 in `teams/01-data-a/gold` and Data B gold in `teams/02-data-b/gold`. Each applicable
 rule was tested alone, then the full `clean()` pipeline, using Data A's
 `harmtest/harm_test.py` APIs. Indic and code-adjacent gold also used Data B's

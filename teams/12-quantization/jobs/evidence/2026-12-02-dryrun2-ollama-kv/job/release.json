@@ -1,0 +1,158 @@
+{
+ "name": "era-v5-dryrun2",
+ "repo": "theschoolofai/era-v5-dryrun2",
+ "built": "2026-12-02",
+ "files": [
+  {
+   "format": "BF16",
+   "file": "era-v5-dryrun2-BF16.gguf",
+   "bytes": 606019584,
+   "sha256": "e672f701811fdd442237dcaed28f15c312e4f7d47063e7975fc1684c24d720c7"
+  },
+  {
+   "format": "Q8_0",
+   "file": "era-v5-dryrun2-Q8_0.gguf",
+   "bytes": 324870144,
+   "sha256": "5be3e1a51d9ddf159e3344aa4f2c168539a5b06929b85e8ebbd001e1d24127bb"
+  }
+ ],
+ "release": false,
+ "ship_check": {
+  "checked": false,
+  "skipped": true,
+  "reason": "dry run 2 (dryrun2-1234, step 1,221): not a release; no per-item benchmark scores"
+ },
+ "hf_export": "./work/hf_export",
+ "context_length": 2048,
+ "card": null,
+ "export_report": {
+  "target": "granite_moe_shared",
+  "checkpoint": "./inputs/dryrun2-1234/model.safetensors",
+  "checkpoint_sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+  "spec": {
+   "vocab_size": 131072,
+   "n_embd": 512,
+   "n_layer": 8,
+   "n_head": 8,
+   "n_kv_head": 2,
+   "rope_theta": 10000.0,
+   "norm_eps": 1e-05,
+   "block_size": 2048,
+   "mtp": false,
+   "moe": {
+    "num_experts": 16,
+    "num_shared": 1,
+    "top_k": 2,
+    "ffn_hidden": 768,
+    "bias": false,
+    "bias_gamma": 0.001
+   },
+   "head_mode": "kas_v2",
+   "ke_max_pos": 32
+  },
+  "dtype": "bf16",
+  "parameters": 299966976,
+  "dropped": [
+   "blocks.0.moe.router_bias",
+   "blocks.1.moe.router_bias",
+   "blocks.2.moe.router_bias",
+   "blocks.3.moe.router_bias",
+   "blocks.4.moe.router_bias",
+   "blocks.5.moe.router_bias",
+   "blocks.6.moe.router_bias",
+   "blocks.7.moe.router_bias",
+   "codec.G",
+   "codec.Phi",
+   "embedding.lengths",
+   "embedding.projection.weight",
+   "embedding.rows",
+   "head.W_out",
+   "head.beta",
+   "head.tok_c",
+   "head.tok_u",
+   "head.unigram"
+  ],
+  "token_ids": {
+   "bos": 130725,
+   "eos": 130822,
+   "pad": 130726
+  },
+  "router_bias": {
+   "present": true,
+   "max_abs": 0.3309992849826813,
+   "layer": "blocks.7.moe.router_bias",
+   "bias_gamma": 0.001,
+   "active": true,
+   "action": "dropped with --drop-router-bias",
+   "warning": "routing differs from the checkpoint: blocks.7.moe.router_bias has max |router_bias| 0.331 (bias_gamma 0.001), which GraniteMoeShared cannot represent. Read A1 and A3 with that in mind."
+  },
+  "kas_v2": {
+   "folded": "input codec x projection -> embed_tokens [V, d]; head -> lm_head.weight [V, d] in id order",
+   "head_bias": {
+    "max_abs": 10.689827919006348,
+    "std": 2.523286819458008,
+    "mean": -0.17481392621994019,
+    "min": -4.670656204223633,
+    "max": 10.689827919006348,
+    "action": "dropped with --drop-head-bias",
+    "warning": "the export has no unigram output bias: logits differ from the checkpoint by head.unigram (see verify.head_bias_effect)",
+    "effect": {
+     "note": "G5 model with its unigram bias against the export without it, same random prompts and random ids: not a trained model",
+     "same_top1": 1,
+     "positions": 1024,
+     "max_abs_logit_diff": 11.274903297424316,
+     "mean_kl_nats": 2.9689076840877533
+    }
+   }
+  },
+  "verify": {
+   "test": "A1",
+   "prompts": 16,
+   "tokens_per_prompt": 64,
+   "max_abs_logit_diff": 6.3421630859375,
+   "tolerance": 0.001,
+   "same_top1": 869,
+   "positions": 1024,
+   "passed": false,
+   "head_bias_effect": {
+    "note": "G5 model with its unigram bias against the export without it, same random prompts and random ids: not a trained model",
+    "same_top1": 1,
+    "positions": 1024,
+    "max_abs_logit_diff": 11.274903297424316,
+    "mean_kl_nats": 2.9689076840877533
+   }
+  },
+  "verify_zero_router_bias": {
+   "test": "A1",
+   "prompts": 16,
+   "tokens_per_prompt": 64,
+   "max_abs_logit_diff": 5.7220458984375e-05,
+   "tolerance": 0.001,
+   "same_top1": 1024,
+   "positions": 1024,
+   "passed": true
+  },
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+ },
+ "tokenizer": {
+  "sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "pre_tokenizer": "granite-embed-multi-97m",
+  "normalizer_in_gguf": "NFC only (tokenizer.ggml.normalizer.nfc)",
+  "gguf_vocab_remap": {
+   "scripts": [
+    "gurmukhi"
+   ],
+   "gguf_tokenizer_sha256": "11c63c4505136cd0ca84e2b60c963878692920e0377f141683270d51fe50ef4e",
+   "renamed": 192,
+   "merges_dropped": 2,
+   "merges_rebuilt": 10,
+   "unbuildable_ids": [],
+   "merges": 130458,
+   "pairs": 6,
+   "retired_ids": [
+    69440,
+    100388
+   ]
+  }
+ }
+}

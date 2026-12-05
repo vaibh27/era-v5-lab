@@ -1,0 +1,282 @@
+diff --git a/v5/ckpt/ckpt.py b/v5/ckpt/ckpt.py
+index 6e22803..a14e6ac 100644
+--- a/v5/ckpt/ckpt.py
++++ b/v5/ckpt/ckpt.py
+@@ -38,6 +38,7 @@ import struct
+ import subprocess
+ import sys
+ import threading
++from concurrent.futures import ThreadPoolExecutor
+ import time
+ import warnings
+ from functools import lru_cache
+@@ -238,6 +239,24 @@ def tensor_items(sd) -> list:
+     return sorted((k, v) for k, v in flatten(sd).items() if isinstance(v, torch.Tensor))
+ 
+ 
++def load_optim_state(model, optim, osd, strict):
++    """set_optimizer_state_dict that also works when some trainable parameters have no state in `osd` (ZeRO-1:
++    owned by another rank; or recorded as never updated). torch 2.9.1 indexes the state of every trainable
++    parameter (KeyError); later versions skip a missing one. Those parameters are hidden (requires_grad off)
++    for the call only, so both versions load the same thing."""
++    state = osd.get("state") or {}
++    from torch.distributed.checkpoint.state_dict import _get_fqns   # DDP/compile wrappers: "module.x" -> "x", the state's keys
++    hidden = [] if strict else [p for n, p in model.named_parameters()
++                                if p.requires_grad and not (_get_fqns(model, n) & state.keys())]
++    for p in hidden:
++        p.requires_grad_(False)
++    try:
++        set_optimizer_state_dict(model, optim, osd, options=StateDictOptions(strict=strict))
++    finally:
++        for p in hidden:
++            p.requires_grad_(True)
++
++
+ def own_cpu_copies(obj):
+     """The same state with every plain CPU tensor cloned (anything else, e.g. a GPU tensor, is left as is).
+ 
+@@ -606,11 +625,15 @@ class Checkpointer:
+         self.verify_mode = verify_mode or os.environ.get("V5_VERIFY_MODE", "full")
+         # async (default where torch has it): the stall is only the GPU -> host copy (ADR 0001 §2)
+         self.async_save = hasattr(dcp, "async_save") and os.environ.get("V5_ASYNC_SAVE", "1") == "1"
++        # parallel save: threads per rank for the local DCP write, the upload and rank 0's verify (1 = serial)
++        self.save_threads = max(1, int(os.environ.get("V5_SAVE_THREADS", "8")))
+         self._group = None
+         self._thread = None
+         self._ok = True
+         self.last_rank_bytes = 0
+         self.last_commit_step = None
++        self._saved_step = None        # step of the newest save handed to the upload thread
++        self.earlier_failed = False     # set by wait(): an upload before the newest one failed (a warning)
+         self.last_commit_time = None
+         self.epoch = None        # this attempt's claim on latest.json (fencing); set by claim()
+         self._ptr_ver = None     # version of latest.json this attempt last wrote (S3 ETag)
+@@ -725,10 +748,12 @@ class Checkpointer:
+         # the files from a background thread on its own gloo group (so it never shares NCCL with training).
+         # It does not copy tensors that are already on the CPU, so we do (own_cpu_copies, test T27).
+         fut = None
++        # thread_count > 1 splits this rank's state into that many __<rank>_<i>.distcp files written at once
++        writer = dcp.FileSystemWriter(local_dir, thread_count=self.save_threads)
+         if self.async_save:
+-            fut = dcp.async_save(own_cpu_copies(state), checkpoint_id=local_dir, process_group=self._save_group())
++            fut = dcp.async_save(own_cpu_copies(state), storage_writer=writer, process_group=self._save_group())
+         else:
+-            dcp.save(state, checkpoint_id=local_dir)
++            dcp.save(state, storage_writer=writer)
+         extra = {"step": step, "tokens": tokens, "world_size": world(), "rank": rank(),
+                  "rng": rng_capture(), "loader": ld}
+         with open(os.path.join(local_dir, f"extra_rank{rank()}.json"), "w") as f:
+@@ -755,7 +780,6 @@ class Checkpointer:
+                 "async_save": fut is not None,
+             }
+         stall = t.s()
+-        self._ok = True
+         self._thread = threading.Thread(target=self._upload_and_commit,
+                                         args=(step, local_dir, meta, stall, waited, fut, reason), daemon=True)
+         self._thread.start()
+@@ -785,6 +809,7 @@ class Checkpointer:
+         return sorted(names)
+ 
+     def _upload_and_commit(self, step, local_dir, meta, stall, waited, fut=None, reason="interval"):
++        self._saved_step = step
+         t_start = time.time()
+         rel = self.step_rel(self.branch, step)
+         st = self.store
+@@ -794,14 +819,16 @@ class Checkpointer:
+                 fut.result()  # the async DCP write to this node's disk has finished (raises if it failed)
+             write_s = tw.s()
+             tu = Timer()
+-            sums, nbytes = {}, 0
+             delay = drill_value("upload_delay_s")
+-            for name in self._own_files(local_dir):
++
++            def put(name):
+                 if delay:
+                     time.sleep(delay)  # drill only: a slow upload, so a kill lands mid-save
+-                sha, n = st.put_file(os.path.join(local_dir, name), f"{rel}/{name}")
+-                sums[name] = {"sha256": sha, "bytes": n}
+-                nbytes += n
++                return st.put_file(os.path.join(local_dir, name), f"{rel}/{name}")
++            names = self._own_files(local_dir)
++            with ThreadPoolExecutor(self.save_threads) as pool:      # any failed upload raises here
++                sums = {n: {"sha256": sha, "bytes": b} for n, (sha, b) in zip(names, pool.map(put, names))}
++            nbytes = sum(s["bytes"] for s in sums.values())
+             self.last_rank_bytes = nbytes
+             upload_s = tu.s()
+             st.put_json(f"{rel}/sums_rank{rank()}.json", sums)
+@@ -816,7 +843,9 @@ class Checkpointer:
+                 files.update(st.get_json(key))
+             tv = Timer()
+             vm = "head" if reason == "sigterm" else self.verify_mode    # CRITIQUE3-infra P0.4 (H3): no full re-read inside the SIGTERM grace (restore verifies every byte)
+-            bad = [n for n, s in files.items() if st.sha256(f"{rel}/{n}", vm) != s["sha256"]]
++            with ThreadPoolExecutor(self.save_threads) as pool:
++                got = list(pool.map(lambda n: st.sha256(f"{rel}/{n}", vm), files))
++            bad = [n for n, g in zip(files, got) if g != files[n]["sha256"]]
+             if bad:
+                 raise IntegrityError(f"checksum mismatch after upload: {bad}")
+             verify_s = tv.s()
+@@ -862,7 +891,18 @@ class Checkpointer:
+             if self._thread.is_alive():
+                 emit("save.wait_timeout", timeout_s=timeout)
+                 return all_true(False)
+-        return all_true(self._ok)
++        # True when the NEWEST save committed: rank 0's last_commit_step equals the step of the newest save (sent from
++        # rank 0, so every rank decides the same); a finished run whose early upload failed must not exit 75 (lab
++        # #1160, #1187). An earlier failed upload is a warning: earlier_failed + checkpoint.earlier_failed, then cleared.
++        any_failed = not all_true(self._ok)
++        newest = broadcast_obj(None if self._saved_step is None else self.last_commit_step == self._saved_step)
++        ok = True if newest is None else bool(newest)
++        self.earlier_failed = any_failed and ok
++        if self.earlier_failed and rank() == 0:
++            emit("checkpoint.earlier_failed", newest_step=self._saved_step, last_commit_step=self.last_commit_step,
++                 detail="an upload before the newest save failed; the newest save is committed")
++        self._ok = True
++        return ok
+ 
+     def _local_retention(self):
+         dirs = []
+@@ -897,6 +937,7 @@ class Checkpointer:
+             if from_step is not None:
+                 raise CheckpointError(f"no committed checkpoint at step {from_step}")
+             return None
++        last = None
+         for c in cands:
+             try:
+                 info = self._restore_one(c, model, optim, loader, probe_fn, skip, allow_env_change)
+@@ -912,12 +953,14 @@ class Checkpointer:
+                 return info
+             except (IntegrityError, RestoreCheckError, ReshardError) as e:      # CRITIQUE3-infra P0.3: a checkpoint that cannot be resharded to this world falls back
+                                                                               # to an older one (event restore.failed) instead of crash-looping the launch
++                last = f"step {c['step']}: {type(e).__name__}: {str(e)[:500]}"
+                 if rank() == 0:
+                     emit("restore.failed", step=c["step"], cause=type(e).__name__, detail=str(e)[:800],
+                          fallback=from_step is None)
+                 if from_step is not None:
+                     raise
+-        raise CheckpointError("no usable checkpoint: every committed checkpoint failed its checks")
++        raise CheckpointError(f"no usable checkpoint: every committed checkpoint failed its checks ({len(cands)} "
++                              f"tried); last: {last}")
+ 
+     def _restore_one(self, c, model, optim, loader, probe_fn, skip, allow_env_change) -> dict:
+         t = Timer()
+@@ -979,6 +1022,10 @@ class Checkpointer:
+         for n in absent:
+             (target["optim"].get("state") or {}).pop(n, None)
+         want = man["keys"]
++        # Listed as never updated, yet the checkpoint holds its state: the manifest contradicts the tensors and cannot
++        # be trusted. Without this, the slots added back below would load that state and the restore would pass.
++        contradicted = sorted({k[len("optim.state."):].rsplit(".", 1)[0] for k in want if k.startswith("optim.state.")}
++                              & absent)
+         _add_saved_optim_slots(target, want, set(union_key_spec(target)))
+         have = union_key_spec(target)
+         missing = sorted(set(want) - set(have))
+@@ -988,6 +1035,9 @@ class Checkpointer:
+         # not depend on what a fresh optimizer creates (Team 05's Muon idle guard creates nothing, so a lost buf would
+         # be missing on both sides and pass the key comparison).
+         stateless = sorted(set(absent_optim_state_global(target)) - absent) if "optim_state_absent" in man else []
++        if contradicted:
++            raise StrictLoadError(f"strict load failed: parameters recorded as never updated but the checkpoint holds "
++                                  f"their state={contradicted}")
+         if missing or unexpected or changed or stateless:
+             raise StrictLoadError(f"strict load failed: missing in model={missing} "
+                                   f"not in checkpoint={unexpected} shape/dtype differs={changed}"
+@@ -1001,7 +1051,14 @@ class Checkpointer:
+         # without state; the key check above has already matched every other name, shape and dtype exactly.
+         set_model_state_dict(model, lt["model"], options=StateDictOptions(strict=True))
+         zero_view = self.view is not None and getattr(self.view, "zero", False)   # X38: ZeRO-1 state lives on its owner; the UNION key check above proved completeness
+-        set_optimizer_state_dict(model, optim, lt["optim"], options=StateDictOptions(strict=not absent and not zero_view))
++        try:
++            load_optim_state(model, optim, lt["optim"], strict=not absent and not zero_view)
++        except KeyError as e:
++            # load_optim_state covers the known case (torch 2.9.1). Any other KeyError from torch becomes
++            # StrictLoadError (lab #1160): without this a trainer that catches only our errors exits 1, and the
++            # supervisor retries it as a crash.
++            raise StrictLoadError(f"strict load failed: torch {torch.__version__} cannot load optimizer state "
++                                  f"(KeyError {e})") from e
+         resharded = man["world_size"] != world()
+         if resharded and not man.get("loader_global", False):
+             raise ReshardError(f"step {c['step']} was saved at world size {man['world_size']} by a data loader "
+diff --git a/v5/ckpt/store.py b/v5/ckpt/store.py
+index 5ed801b..c23142b 100644
+--- a/v5/ckpt/store.py
++++ b/v5/ckpt/store.py
+@@ -25,6 +25,10 @@ S3 specifics handled here:
+   read, else it raises Conflict. S3 does this itself (If-Match / If-None-Match on PutObject); the folder
+   version uses a lock file and compares the file's sha256. commits.jsonl is appended the same way, so two
+   writers can never lose each other's line.
++- reads fail closed: only "no such object" (NoSuchKey, or 404 on a HEAD) means missing. Any other error
++  (AccessDenied, throttling after the retries, a network error) raises StoreReadError, never "missing", so a
++  restart cannot read a store it failed to reach as "no checkpoints" and start fresh, a checksum read that
++  failed is not taken for a damaged file, and retention cannot drop the protection of latest.json.
+ """
+ import base64
+ import contextlib
+@@ -39,6 +43,29 @@ class Conflict(Exception):
+     """A conditional write lost: the object changed since we read it (another writer got there first)."""
+ 
+ 
++class StoreReadError(Exception):
++    """The store answered a read with an error that is not "no such object". The object may well exist, so
++    the caller must not act as if it were missing. Restore lets it end the attempt (a crash: the supervisor
++    restarts it, and holds the job with 78 after 3 crashes in 30 min)."""
++
++
++# The error codes that mean "this key does not exist". A HEAD has no body, so S3 gives only the status, "404".
++# NoSuchBucket is not here: a missing bucket is a wrong store, not an empty one.
++_MISSING = ("NoSuchKey", "404", "NotFound")
++
++
++def _s3_read_error(e, key: str):
++    """None if the ClientError e means the key is missing; else the StoreReadError to raise."""
++    code = str(e.response.get("Error", {}).get("Code", ""))
++    if code in _MISSING:
++        return None
++    hint = ""
++    if code in ("403", "AccessDenied"):
++        hint = (" S3 answers 403 instead of 404 for a missing key when the role lacks s3:ListBucket on the"
++                " bucket; grant it, or the run cannot tell 'no checkpoint yet' from 'no access'.")
++    return StoreReadError(f"{key}: the store answered {code or 'an error'} ({e}); not treated as missing.{hint}")
++
++
+ def _sha_file(path: str) -> tuple:
+     h = hashlib.sha256()
+     n = 0
+@@ -229,15 +256,21 @@ class S3Store:
+             for chunk in iter(lambda: body.read(1 << 20), b""):
+                 h.update(chunk)
+             return h.hexdigest()
+-        except ClientError:
+-            return None
++        except ClientError as e:
++            err = _s3_read_error(e, key)
++            if err:
++                raise err from e
++            return None      # missing: the caller compares with the manifest and reports a damaged checkpoint
+ 
+     def exists(self, key: str) -> bool:
+         from botocore.exceptions import ClientError
+         try:
+             self.s3.head_object(Bucket=self.bucket, Key=self._k(key))
+             return True
+-        except ClientError:
++        except ClientError as e:
++            err = _s3_read_error(e, key)
++            if err:
++                raise err from e
+             return False
+ 
+     def get_json(self, key: str):
+@@ -249,9 +282,10 @@ class S3Store:
+         try:
+             r = self.s3.get_object(Bucket=self.bucket, Key=self._k(key))
+         except ClientError as e:
+-            if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
+-                return None, None
+-            raise
++            err = _s3_read_error(e, key)
++            if err:
++                raise err from e
++            return None, None
+         return r["Body"].read(), r["ETag"]
+ 
+     def _put_if(self, key: str, body: bytes, ver) -> str:

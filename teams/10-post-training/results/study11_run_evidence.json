@@ -1,0 +1,132 @@
+{
+  "fixed_weight_runs": {
+    "q15_stage_a_20261202": {
+      "scheme_BF16": {
+        "decode_and_quant_seconds": 73.46387022,
+        "learner_and_score_seconds": 42.72890749999999,
+        "pass_rate_mean": 0.1927083283662796,
+        "strict_pass3_rate": 0.19270833333333334,
+        "peak_allocated_bytes": 36467745792,
+        "peak_reserved_bytes": 37010538496
+      },
+      "scheme_W4-All": {
+        "decode_and_quant_seconds": 96.73954090399991,
+        "learner_and_score_seconds": 51.33183537600007,
+        "pass_rate_mean": 0.2083333283662796,
+        "strict_pass3_rate": 0.20833333333333334,
+        "peak_allocated_bytes": 36251579392,
+        "peak_reserved_bytes": 37199282176
+      },
+      "scheme_W4-NoGate-NoShared": {
+        "decode_and_quant_seconds": 96.49199826099994,
+        "learner_and_score_seconds": 54.62589035899998,
+        "pass_rate_mean": 0.2604166567325592,
+        "strict_pass3_rate": 0.2604166666666667,
+        "peak_allocated_bytes": 36805593088,
+        "peak_reserved_bytes": 37408997376
+      },
+      "scheme_W4-NoGate": {
+        "decode_and_quant_seconds": 96.17369266800006,
+        "learner_and_score_seconds": 49.804149433999896,
+        "pass_rate_mean": 0.2708333432674408,
+        "strict_pass3_rate": 0.2708333333333333,
+        "peak_allocated_bytes": 36805593088,
+        "peak_reserved_bytes": 37408997376
+      },
+      "scheme_W4-RoutedOnly": {
+        "decode_and_quant_seconds": 95.86733634500001,
+        "learner_and_score_seconds": 49.95666229599988,
+        "pass_rate_mean": 0.2864583432674408,
+        "strict_pass3_rate": 0.2864583333333333,
+        "peak_allocated_bytes": 36440748032,
+        "peak_reserved_bytes": 37408997376
+      },
+      "scheme_W8-All": {
+        "decode_and_quant_seconds": 99.038409242,
+        "learner_and_score_seconds": 52.83160619100002,
+        "pass_rate_mean": 0.2291666716337204,
+        "strict_pass3_rate": 0.22395833333333334,
+        "peak_allocated_bytes": 36616424448,
+        "peak_reserved_bytes": 37199282176
+      },
+      "scheme_W8-NoGate-NoShared": {
+        "decode_and_quant_seconds": 95.458738692,
+        "learner_and_score_seconds": 44.406665902999976,
+        "pass_rate_mean": 0.2239583283662796,
+        "strict_pass3_rate": 0.22395833333333334,
+        "peak_allocated_bytes": 36616424448,
+        "peak_reserved_bytes": 37199282176
+      },
+      "scheme_W8-NoGate": {
+        "decode_and_quant_seconds": 96.91175262000002,
+        "learner_and_score_seconds": 44.18265817500003,
+        "pass_rate_mean": 0.21875,
+        "strict_pass3_rate": 0.21875,
+        "peak_allocated_bytes": 36616424448,
+        "peak_reserved_bytes": 37199282176
+      }
+    },
+    "q3_30b_stage_a_20261202": {
+      "scheme_BF16": {
+        "decode_and_quant_seconds": 143.869876863,
+        "learner_and_score_seconds": 40.49939477799998,
+        "pass_rate_mean": 0.6822916865348816,
+        "strict_pass3_rate": 0.640625,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W4-All": {
+        "decode_and_quant_seconds": 194.96110400500004,
+        "learner_and_score_seconds": 32.03603787700001,
+        "pass_rate_mean": 0.5729166865348816,
+        "strict_pass3_rate": 0.53125,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W4-NoGate-NoShared": {
+        "pass_rate_mean": 0.625,
+        "strict_pass3_rate": 0.5885416666666666,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W4-NoGate": {
+        "decode_and_quant_seconds": 185.58791457099994,
+        "learner_and_score_seconds": 37.23068357400007,
+        "pass_rate_mean": 0.625,
+        "strict_pass3_rate": 0.5885416666666666,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W4-RoutedOnly": {
+        "decode_and_quant_seconds": 190.71990129799997,
+        "learner_and_score_seconds": 36.93094638499997,
+        "pass_rate_mean": 0.6458333134651184,
+        "strict_pass3_rate": 0.6041666666666666,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W8-All": {
+        "decode_and_quant_seconds": 193.85930840899996,
+        "learner_and_score_seconds": 39.74472412200004,
+        "pass_rate_mean": 0.6979166865348816,
+        "strict_pass3_rate": 0.65625,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W8-NoGate-NoShared": {
+        "pass_rate_mean": 0.6979166865348816,
+        "strict_pass3_rate": 0.65625,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      },
+      "scheme_W8-NoGate": {
+        "decode_and_quant_seconds": 190.19910645600004,
+        "learner_and_score_seconds": 35.07463679900002,
+        "pass_rate_mean": 0.6979166865348816,
+        "strict_pass3_rate": 0.65625,
+        "peak_allocated_bytes": 71689628672,
+        "peak_reserved_bytes": 72181874688
+      }
+    }
+  }
+}

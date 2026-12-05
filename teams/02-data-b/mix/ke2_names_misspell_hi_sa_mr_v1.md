@@ -16,12 +16,13 @@ Data B, Lab 5. Reply to KE2's (Team 4) design task 00 request: R4 (names with In
 
 | file | rows | sha256 |
 |---|---:|---|
-| `ke2_names_hi_sa_mr_v1.csv` | 14,324 | `b47754d5ca56497eff23d7a806cfe6b76d9b1cb8b854774ccd3d48d4f49785eb` |
+| `ke2_names_hi_sa_mr_v1.csv` | 14,324 | `5169b6393d790e24713a0fe48616856f3e2ba0bfe3cb69573de3305fb542d45d` |
 | `ke2_misspell_hi_sa_mr_v1.csv` | 489 | `3101c27249021fbae32fa2d6ed58ac79629de4c39ae6b410ab510d5b3f40e11b` |
 | `ke2_names_hi_sa_mr_v1_dropped.tsv` | 1,977 | `13d2a8e988fe7c3b481387754a79ef5a9975142f6ceab8f6d17a32638f5d1bd4` |
 | `ke2_wd_place_p31.tsv` | 3,094 | `78285f19ffc22d5d046d3daedb74188304ea0dea7ccd5212c1777246bb33ba58` |
+| `ke2_hi_sa_mr_wd_label.tsv` | 14,238 | `0d5016cecdd267e07ebb61c70864f5fd7264f11dfa45a7fda8446dbbaff4ac94` |
 
-Scripts: `ke2_validate.py` (checks), `ke2_hi_sa_mr_fix.py` (the review cleanup), `ke2_misspell.py` (R6 candidate generator).
+Scripts: `ke2_validate.py` (checks), `ke2_hi_sa_mr_fix.py` (the review cleanup), `ke2_misspell.py` (R6 candidate generator), `ke2_hi_sa_mr_joiners.py` (puts back the ZWNJ/ZWJ, #1225; tests in `test_ke2_hi_sa_mr_joiners.py`).
 
 ## Validate
 
@@ -37,6 +38,7 @@ The two CSVs are **model-prepared and hand-edited**. They were drafted in a Goog
 
 - `ke2_misspell.py`: the R6 candidate generator (needs `out/word_freq_<lang>.csv` from #923's `word_cost.py`). Command used: `python ke2_misspell.py --out out --n 700 --langs hi,sa,mr` (ratio 20, min-wrong 3, min-right 200 are the defaults), then Rajiv's pattern rulings below were applied by hand.
 - `ke2_hi_sa_mr_fix.py`: the cleanup made after the #1013 reviews. Input is the names CSV of commit 4cb4c8c1 and `ke2_wd_place_p31.tsv`. Command: `python3 ke2_hi_sa_mr_fix.py OLD.csv ke2_wd_place_p31.tsv ke2_names_hi_sa_mr_v1.csv ke2_names_hi_sa_mr_v1_dropped.tsv` (about 20 s).
+- `ke2_hi_sa_mr_joiners.py`: puts back the ZWNJ/ZWJ (step 8 below). `fetch` reads the labels from Wikidata into `ke2_hi_sa_mr_wd_label.tsv` (needs the network, about 10 minutes); `restore` runs offline from that file: `python3 ke2_hi_sa_mr_joiners.py restore ke2_names_hi_sa_mr_v1.csv ke2_hi_sa_mr_wd_label.tsv ke2_names_hi_sa_mr_v1.csv`. Tests (no network): `python3 test_ke2_hi_sa_mr_joiners.py`.
 - `ke2_validate.py`: the checks above.
 
 ## R4 names: `ke2_names_hi_sa_mr_v1.csv`
@@ -45,7 +47,7 @@ Same layout as the Telugu file, plus four columns.
 
 | Column | Meaning |
 |---|---|
-| name_deva | the name in Devanagari, NFC |
+| name_deva | the name in Devanagari, NFC; ZWNJ (U+200C) and ZWJ (U+200D) as in the item's own Wikidata label (#1225) |
 | name_latin | the same name in Latin script |
 | lang | `hi`, `sa` or `mr` |
 | kind | `person` or `place` |
@@ -66,7 +68,7 @@ Same layout as the Telugu file, plus four columns.
 How it was built (Wikidata Query Service, 29 Nov 2026; Wikidata changes, so a rerun can differ a little):
 
 1. People: Indian citizens (P27 = Q668) with an English label and a Hindi label (hi), or with a Marathi Wikipedia article (mr); for sa, people with a Sanskrit Wikipedia article. Each query had `LIMIT 6000` and no `ORDER BY`, and the hi people query returned exactly 6,000 rows, so hi people are an arbitrary subset of the far more than 6,000 Indian people with a Hindi label, not the best-known ones (see "Coverage and known biases"). Places: hi in the Hindi-belt states (UP, Bihar, MP, Rajasthan, Haryana, Uttarakhand, Jharkhand, Chhattisgarh, HP, Delhi); mr in Maharashtra; sa places with a Sanskrit Wikipedia article and coordinates in India.
-2. Cleaning: strip a trailing "(...)", NFC, Devanagari label only Devanagari letters/marks/space/./-, Latin label only Latin letters/space/.'-; dedupe. Constituency labels cut to the place name; place rows dropped when the English has a generic word the Devanagari does not spell (district, temple, river, university, ...); sa places ending in a Sanskrit geographic word dropped.
+2. Cleaning: strip a trailing "(...)", NFC, Devanagari label only Devanagari letters/marks/space/./- (and ZWNJ/ZWJ since step 8), Latin label only Latin letters/space/.'-; dedupe. The query service drops ZWNJ and ZWJ from labels, so the names had none until step 8. Constituency labels cut to the place name; place rows dropped when the English has a generic word the Devanagari does not spell (district, temple, river, university, ...); sa places ending in a Sanskrit geographic word dropped.
 3. Checked sample: 30 people + 30 places per language at random. Wrong pairs were corrected using the Wikidata description, or dropped (hi 7, sa 9, mr 2 dropped).
 4. Dropped: pairs whose Latin and Devanagari lengths differ a lot (ratio outside 0.6 to 2.6) and were not checked: hi 163, sa 111, mr 145.
 5. Place rows whose Latin still has an English word the Devanagari only translates (Sanctuary, Wildlife, Reservoir, Island, Institute, Taluka, ...) are dropped: hi 3, sa 2, mr 28 (same rule as the Telugu file).
@@ -96,6 +98,18 @@ How it was built (Wikidata Query Service, 29 Nov 2026; Wikidata changes, so a re
 | not_word_aligned | 487 | 306 | 621 | 1414 |
 | duplicate | 1 | 0 | 1 | 2 |
 | **total** | 774 | 430 | 761 | **1977** |
+
+8. **Joiners restored (4 Dec 2026, #1225), `ke2_hi_sa_mr_joiners.py`.** The query service of step 1 drops ZWNJ (U+200C) and ZWJ (U+200D), so no name had them. The label of every kept (Q-id, lang) pair was read again with the Wikidata API (wbgetentities, 4 Dec 2026) and saved as `ke2_hi_sa_mr_wd_label.tsv` (14,238 pairs, all with a label). Each label was cleaned as in step 2. Where the cleaned label equals `name_deva` once its joiners are taken out, `name_deva` now has the label's joiners; for a constituency label cut to the place name, only the joiners inside the kept words. Nothing else changed: every new `name_deva` equals the old one without its joiners, and the other columns are the same. Row counts are unchanged.
+
+| lang | rows restored | rows with a ZWJ | rows with a ZWNJ | label differs in other ways (left as is) |
+|---|---:|---:|---:|---:|
+| hi | 14 | 14 | 0 | 27 |
+| sa | 5 | 4 | 2 | 2 |
+| mr | 7 | 5 | 2 | 10 |
+
+   - The 39 rows in the last column are reader fixes from steps 3 and 7 (typos, stray spaces, other names), a few Wikidata edits made since 29 Nov, and 2 mr labels that end in a left-to-right mark (U+200E). None of these 39 labels has a joiner, so no row is still missing one.
+   - Most restored joiners follow a virama: a half form (ZWJ) or a visible virama (ZWNJ). The mr अ + ZWJ + ॅ rows are the usual way to write ॲ. In 5 rows the label has a joiner with no virama before it, and it is kept as Wikidata has it: names CSV line 296 (2 of 3), 8392 (a ZWNJ before the first letter), 8538, 8580 and 8701. A reader may want these dropped.
+   - The validator allows ZWNJ and ZWJ in `name_deva` (written as escapes in the code). Its length-ratio check does not count them. Its crime-word check removes them before matching.
 
 Limits: Sanskrit labels often carry case endings or Sanskritised forms of modern names; Latin spellings follow Wikidata's English labels (often the official spelling, not a transliteration). Outside the checked samples, rows are rule-filtered only.
 

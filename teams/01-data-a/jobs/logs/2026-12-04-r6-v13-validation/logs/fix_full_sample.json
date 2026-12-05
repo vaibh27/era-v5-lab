@@ -1,0 +1,1927 @@
+{
+ "cleaner_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+ "patterns": {
+  "replica": "(?<![\\w.+%-])([A-Za-z0-9._%+ﬀ-ﬆ-]+)@([A-Za-z0-9ﬀ-ﬆ-]+(?:\\.[A-Za-z0-9ﬀ-ﬆ-]+)*\\.(?:[A-Za-zﬀ-ﬆ]{2,}|[ﬀ-ﬆ]))(?![\\w-]|\\.[\\w-])",
+  "A": "(?<![A-Za-z0-9_.+%ﬀ-ﬆ-])([A-Za-z0-9._%+ﬀ-ﬆ-]+)@([A-Za-z0-9ﬀ-ﬆ-]+(?:\\.[A-Za-z0-9ﬀ-ﬆ-]+)*\\.(?:[A-Za-zﬀ-ﬆ]{2,}|[ﬀ-ﬆ]))(?![A-Za-z_ﬀ-ﬆ]|\\.[A-Za-z0-9_ﬀ-ﬆ-])",
+  "B": "(?<![A-Za-z0-9_.+%ﬀ-ﬆ-])([A-Za-z0-9._%+ﬀ-ﬆ-]+)@([A-Za-z0-9ﬀ-ﬆ-]+(?:\\.[A-Za-z0-9ﬀ-ﬆ-]+)*\\.(?:(?i:com|org|net|edu|gov|mil|int|info|biz|name|pro|io|co|ai|me|tv|in|uk|us|ca|au|nz|de|fr|es|it|nl|be|ch|at|se|no|dk|fi|pl|ru|ua|cn|jp|kr|tw|hk|sg|my|id|ph|th|vn|br|mx|ar|cl|za|ng|ke|eu|ac)(?![A-Za-z_ﬀ-ﬆ]|\\.[A-Za-z0-9_ﬀ-ﬆ-])|(?:[A-Za-zﬀ-ﬆ]{2,}|[ﬀ-ﬆ])(?![\\w-]|\\.[\\w-])))"
+ },
+ "seconds": 281.1,
+ "totals": {
+  "docs_with_at": 204764,
+  "replica_mismatch": 0,
+  "A": {
+   "differ": 40,
+   "left_docs": 58,
+   "action_changes": 0,
+   "other": 0,
+   "unaligned": 1,
+   "idempotence_failures": 0,
+   "spans_email": 129,
+   "spans_same": 108
+  },
+  "B": {
+   "differ": 27,
+   "left_docs": 74,
+   "action_changes": 0,
+   "other": 0,
+   "unaligned": 0,
+   "idempotence_failures": 0,
+   "spans_email": 109,
+   "spans_same": 16
+  }
+ },
+ "packs": {
+  "cadj-commits": {
+   "A": {
+    "differ": 5,
+    "left_docs": 4,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 4,
+    "left_docs": 5,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "cadj-notebooks": {
+   "A": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "cadj-stackexchange": {
+   "A": {
+    "differ": 2,
+    "left_docs": 14,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 1,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 14,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "code-cpp": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "code-go": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "code-java": {
+   "A": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "code-js-ts": {
+   "A": {
+    "differ": 1,
+    "left_docs": 25,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 26,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "code-python": {
+   "A": {
+    "differ": 1,
+    "left_docs": 6,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 7,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "code-rust": {
+   "A": {
+    "differ": 0,
+    "left_docs": 2,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 2,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "en-dclm": {
+   "A": {
+    "differ": 0,
+    "left_docs": 2,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 2,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "en-fineweb-edu": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "en-nemotroncc": {
+   "A": {
+    "differ": 5,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 4,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "en-nemotroncc-synth": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-bn-fw2": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-bn-sangraha-v": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-gu-fw2": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-hi-fw2": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-hi-hplt": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-hi-indiccorp": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-hi-sangraha-s": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-hi-sangraha-v": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-kn-fw2": {
+   "A": {
+    "differ": 2,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 2,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-kn-sangraha-s": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-kn-sangraha-v": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-ml-fw2": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-mr-fw2": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-mr-sangraha-v": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-or-fw2": {
+   "A": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 1,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-sa-fw2": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-ta-fw2": {
+   "A": {
+    "differ": 4,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 4,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-ta-sangraha-s": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-ta-sangraha-v": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-te-fw2": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-te-sangraha-s": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "ind-te-sangraha-v": {
+   "A": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "math-finemath": {
+   "A": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 1,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "math-megamath": {
+   "A": {
+    "differ": 13,
+    "left_docs": 0,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 6,
+    "left_docs": 10,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  },
+  "sci-finepdfs": {
+   "A": {
+    "differ": 0,
+    "left_docs": 2,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   },
+   "B": {
+    "differ": 0,
+    "left_docs": 2,
+    "action_changes": 0,
+    "other": 0,
+    "unaligned": 0,
+    "idempotence_failures": 0
+   }
+  }
+ },
+ "lists": {
+  "train/code-rust/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-fineweb-edu/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-go/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-nemotroncc-synth/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-dclm/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-nemotroncc/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-cpp/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/math-megamath/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-js-ts/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-python/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/cadj-stackexchange/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [
+     "6a025b0e9323b49a"
+    ],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-ml-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/cadj-notebooks/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-or-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-gu-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/cadj-commits/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-go/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/math-finemath/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-python/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-rust/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-cpp/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-sa-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-nemotroncc-synth/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/sci-finepdfs/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-fineweb-edu/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-dclm/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-hi-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-js-ts/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-hi-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-hi-indiccorp/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-hi-hplt/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-mr-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-hi-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-mr-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-bn-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-te-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-ta-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-bn-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/en-nemotroncc/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-te-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-kn-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-ta-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-ta-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/code-rust/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-kn-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-kn-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/code-cpp/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/code-go/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/en-nemotroncc/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/en-fineweb-edu/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/code-js-ts/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/ind-te-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/en-nemotroncc-synth/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/cadj-commits/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/en-dclm/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/cadj-notebooks/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/cadj-stackexchange/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-gu-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-or-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-ml-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/code-python/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/math-finemath/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-bn-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-hi-indiccorp/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-bn-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-hi-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-hi-hplt/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-sa-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/math-megamath/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-mr-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-hi-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-ta-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-hi-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-mr-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-kn-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-kn-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-ta-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-kn-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-te-sangraha-v/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-ta-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-te-sangraha-s/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/ind-te-fw2/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/sci-finepdfs/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "heldout/code-java/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-java/part-00001.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  },
+  "train/code-java/part-00000.parquet": {
+   "A": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   },
+   "B": {
+    "action_changes": [],
+    "other": [],
+    "unaligned": [],
+    "idempotence_failures": []
+   }
+  }
+ }
+}

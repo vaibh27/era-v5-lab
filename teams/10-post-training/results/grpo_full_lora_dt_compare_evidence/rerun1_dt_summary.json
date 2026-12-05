@@ -1,0 +1,229 @@
+{
+ "algo": "objective_v1",
+ "steps": 40,
+ "k": 8,
+ "prompts_per_step": 64,
+ "max_new": 1024,
+ "sampler": "vllm",
+ "trainable_params": 104595456,
+ "fp32_master_params": 0,
+ "tis_clip": null,
+ "router_params_frozen": [],
+ "router_checksum_before": "dense model: no router",
+ "router_checksum_after": "dense model: no router",
+ "router_unchanged": true,
+ "router_bias_checksum": null,
+ "router_bias_unchanged": true,
+ "router_bias_check": {
+  "before": null,
+  "after": null,
+  "expected": false,
+  "buffers": 0,
+  "pass": true,
+  "rule": "the bias stays as delivered; update_router_bias() is never called"
+ },
+ "heldout_reward_start": 0.0234375,
+ "heldout_reward_end": 0.03515625,
+ "heldout_curve": [
+  [
+   0,
+   0.0234375
+  ],
+  [
+   10,
+   0.025390625
+  ],
+  [
+   20,
+   0.03125
+  ],
+  [
+   30,
+   0.037109375
+  ],
+  [
+   40,
+   0.03515625
+  ]
+ ],
+ "heldout_change": {
+  "problems": 256,
+  "start": 0.0234,
+  "end": 0.0352,
+  "diff": 0.0117,
+  "ci_low": -0.0078,
+  "ci_high": 0.0312,
+  "ci_excludes_zero": false,
+  "resamples": 10000
+ },
+ "groups_used_total": 1515,
+ "trainable_weight_change": {
+  "share_changed": 0.09038,
+  "relative_l2": 0.00553
+ },
+ "step1_s": 81.803,
+ "mean_step_s_after_step1": 94.914,
+ "mean_times_s_after_step1": {
+  "rollout": 33.335,
+  "reward": 9.397,
+  "old_logprobs": 14.447,
+  "train": 37.725,
+  "sync": 0.01
+ },
+ "mean_rollout_tokens_per_s": 10735.8,
+ "routing_curve": [
+  {
+   "step": 0,
+   "truncated": 0.2695,
+   "mean_tokens": 636.8,
+   "kl_to_start": 0.0
+  },
+  {
+   "step": 10,
+   "truncated": 0.2227,
+   "mean_tokens": 658.1,
+   "kl_to_start": 0.001787
+  },
+  {
+   "step": 20,
+   "truncated": 0.2539,
+   "mean_tokens": 672.9,
+   "kl_to_start": 0.002115
+  },
+  {
+   "step": 30,
+   "truncated": 0.2363,
+   "mean_tokens": 670.3,
+   "kl_to_start": 0.002469
+  },
+  {
+   "step": 40,
+   "truncated": 0.2422,
+   "mean_tokens": 663.1,
+   "kl_to_start": 0.00272
+  }
+ ],
+ "vllm_sync_path": "collective_rpc",
+ "vllm_sync_check": {
+  "baseline_k3": 0.0007764769252389669,
+  "deleted_layer": "model.layers.0.mlp.gate_proj",
+  "deleted_unsynced_k3": 7.373027324676514,
+  "deleted_synced_k3": 0.0038461685180664062,
+  "restored_k3": 0.0013422927004285157,
+  "ok": true,
+  "sync_path": "collective_rpc"
+ },
+ "gpu_name": "24 GB cloud GPU",
+ "seconds": 4278.2,
+ "seconds_per_step": 106.96,
+ "peak_gpu_memory_gb": 10.33,
+ "end_peak_torch_gb": 10.33,
+ "end_gpu_used_gb": 11.8,
+ "end_gpu_total_gb": 22.08,
+ "versions": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.19.0",
+  "vllm": "0.32.0"
+ },
+ "mean_mismatch_k3": 0.00068,
+ "router_trainable": false,
+ "objective": {
+  "name": "objective_v1",
+  "contract": "rl/objective_v1.md (lead, commit ff19ce2)",
+  "tr_epsilon": 0.2,
+  "reference_kl": "none (not in the contract)",
+  "steps_with_optimizer_update": 40,
+  "group_kinds_total": {
+   "all_one": 1,
+   "all_zero": 1044,
+   "tied_other": 0,
+   "singleton": 0,
+   "mixed": 1515
+  }
+ },
+ "quant_mask_audit": {
+  "steps": 40,
+  "steps_warned": 0,
+  "max_outside_band_frac": 0.003203
+ },
+ "saved_trainable_weights": null,
+ "optimizer": {
+  "kind": "adamw",
+  "adamw_lr": 0.0003,
+  "muon_lr": null,
+  "muon_params": 0,
+  "adamw_params": 104595456,
+  "dt_gate_optim": "adamw",
+  "optim_steps": 40,
+  "optim_seconds": 1.3304,
+  "train_seconds": 4278.2071,
+  "optim_step_share": 0.0003
+ },
+ "update_mode_resolution": {
+  "requested": "auto",
+  "resolved": "train",
+  "train_mode_randomness": [],
+  "reason": "no train-mode randomness: historical train mode"
+ },
+ "deletion_tuning": {
+  "targets": "gate",
+  "masked_layers": 24,
+  "alpha_steps": 40,
+  "alpha": [
+   1000.0,
+   10000.0
+  ],
+  "lambda": 1e-05,
+  "calib_prompts": 64,
+  "wanda_prior": {
+   "eta": 0.00048828125,
+   "prior_strength": 3.0,
+   "prior_deleted": 50983,
+   "targeted": 104595456,
+   "layers_without_scores": 0,
+   "unseen_layer_names": [],
+   "unseen_policy": "official"
+  },
+  "deletion_at_init": {
+   "deleted": 192130,
+   "targeted": 104595456,
+   "model_weights": 494032768,
+   "deleted_frac_of_targeted": 0.0018368866808133614,
+   "deleted_frac_of_all_weights": 0.00038890132890942165,
+   "per_layer_min": 0.0018053556743421052,
+   "per_layer_max": 0.0018739628612546994
+  },
+  "band_at_init": {
+   "live_share": 0.09112611928380522,
+   "band_share": 0.0103440248876586,
+   "soft_hard_gap": 0.0006816431151133714
+  },
+  "official": {
+   "repo": "agentic-learning-ai-lab/deleting-weights",
+   "commit": "94f0340ebb574f95bb41d844165253a6785e215e",
+   "licence": "MIT"
+  },
+  "deletion_final": {
+   "deleted": 195195,
+   "targeted": 104595456,
+   "model_weights": 494032768,
+   "deleted_frac_of_targeted": 0.0018661900570518092,
+   "deleted_frac_of_all_weights": 0.0003951053708243094,
+   "per_layer_min": 0.001811780427631579,
+   "per_layer_max": 0.0018941549430216166
+  },
+  "alpha_final": 10000.0,
+  "optimizer_steps": 40
+ },
+ "status": "COMPLETE",
+ "state": {
+  "step": 40,
+  "file": "state.step000040.pt",
+  "bytes": 1255203183,
+  "identity_sha256": "90674533b9e7dd10ff80e45d5335574babbeafe20027a6950e77b6e5e0bd2756",
+  "saved_unix": 1796152687.1185434,
+  "write_s": 3.85
+ },
+ "resumed_from_step": null,
+ "seconds_all_invocations": 4278.2
+}

@@ -1,0 +1,2562 @@
+{
+ "a": "r6-1pct-v12",
+ "b": "r6-1pct-v13-9a273554",
+ "folders": {
+  "clean": {
+   "identical": 132,
+   "different": {
+    "clean/audit/train/cadj-commits/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/cadj-stackexchange/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/code-go/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/code-java/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/code-js-ts/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/code-js-ts/part-00001.parquet.json": [
+     "chars_after"
+    ],
+    "clean/audit/train/code-python/part-00000.parquet.json": [
+     "chars_after"
+    ],
+    "clean/audit/train/en-dclm/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/en-fineweb-edu/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/en-fineweb-edu/part-00001.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/en-nemotroncc-synth/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/en-nemotroncc-synth/part-00001.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/en-nemotroncc/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/en-nemotroncc/part-00001.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/ind-bn-fw2/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/ind-ml-fw2/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/ind-ta-fw2/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/ind-te-fw2/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/math-finemath/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/audit/train/sci-finepdfs/part-00000.parquet.json": [
+     "action",
+     "chars_after",
+     "chars_before",
+     "doc_id",
+     "key"
+    ],
+    "clean/cleaned_manifest.json": [
+     "output_sha256",
+     "status"
+    ],
+    "clean/job_state.json": [
+     "clean_sha256",
+     "ended",
+     "runner_sha256",
+     "started"
+    ],
+    "clean/job_summary.json": [
+     "DA-E3-005",
+     "DA-F1-007",
+     "clean_path",
+     "clean_sha256",
+     "config_sha256",
+     "drop",
+     "eligible_by_pack",
+     "ended",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "peak_rss_mib",
+     "runner_sha256",
+     "seconds",
+     "started",
+     "status",
+     "unsupported_parts",
+     "wall_seconds"
+    ],
+    "clean/reports/heldout/cadj-commits/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/cadj-notebooks/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/heldout/cadj-stackexchange/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "status"
+    ],
+    "clean/reports/heldout/code-cpp/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/code-go/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/code-java/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/code-js-ts/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/code-python/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/code-rust/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/en-dclm/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/en-fineweb-edu/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/en-nemotroncc-synth/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/en-nemotroncc/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-bn-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached"
+    ],
+    "clean/reports/heldout/ind-bn-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-gu-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached"
+    ],
+    "clean/reports/heldout/ind-hi-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-hi-hplt/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached"
+    ],
+    "clean/reports/heldout/ind-hi-indiccorp/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-hi-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-hi-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-kn-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-kn-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-kn-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-ml-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/heldout/ind-mr-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-mr-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-or-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/heldout/ind-sa-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-ta-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/heldout/ind-ta-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/heldout/ind-ta-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached"
+    ],
+    "clean/reports/heldout/ind-te-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-te-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/ind-te-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached"
+    ],
+    "clean/reports/heldout/math-finemath/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/math-megamath/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/heldout/sci-finepdfs/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached"
+    ],
+    "clean/reports/train/cadj-commits/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/cadj-notebooks/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/train/cadj-stackexchange/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/train/code-cpp/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/code-cpp/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/code-go/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/code-go/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/code-java/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/code-java/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/code-js-ts/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/code-js-ts/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/code-python/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/code-python/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/code-rust/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/code-rust/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/en-dclm/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/en-dclm/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/en-fineweb-edu/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/en-fineweb-edu/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/en-nemotroncc-synth/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/en-nemotroncc-synth/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/en-nemotroncc/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/en-nemotroncc/part-00001.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/ind-bn-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/ind-bn-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-gu-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-hi-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-hi-hplt/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-hi-indiccorp/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-hi-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-hi-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-kn-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-kn-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-kn-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-ml-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/train/ind-mr-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-mr-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-or-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/train/ind-sa-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-ta-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/train/ind-ta-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds",
+     "status"
+    ],
+    "clean/reports/train/ind-ta-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-te-fw2/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/ind-te-sangraha-s/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/ind-te-sangraha-v/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/math-finemath/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/reports/train/math-megamath/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "seconds"
+    ],
+    "clean/reports/train/sci-finepdfs/part-00000.parquet.json": [
+     "drop",
+     "eligible_by_pack",
+     "error",
+     "fix",
+     "invocations",
+     "keep",
+     "not_reached",
+     "output_sha256",
+     "seconds"
+    ],
+    "clean/rule_counts.csv": null,
+    "clean/rule_examples.csv": null,
+    "clean/train/cadj-commits/part-00000.parquet": null,
+    "clean/train/cadj-stackexchange/part-00000.parquet": null,
+    "clean/train/code-go/part-00000.parquet": null,
+    "clean/train/code-java/part-00000.parquet": null,
+    "clean/train/code-js-ts/part-00000.parquet": null,
+    "clean/train/code-js-ts/part-00001.parquet": null,
+    "clean/train/code-python/part-00000.parquet": null,
+    "clean/train/en-dclm/part-00000.parquet": null,
+    "clean/train/en-fineweb-edu/part-00000.parquet": null,
+    "clean/train/en-fineweb-edu/part-00001.parquet": null,
+    "clean/train/en-nemotroncc-synth/part-00000.parquet": null,
+    "clean/train/en-nemotroncc-synth/part-00001.parquet": null,
+    "clean/train/en-nemotroncc/part-00000.parquet": null,
+    "clean/train/en-nemotroncc/part-00001.parquet": null,
+    "clean/train/ind-bn-fw2/part-00000.parquet": null,
+    "clean/train/ind-ml-fw2/part-00000.parquet": null,
+    "clean/train/ind-ta-fw2/part-00000.parquet": null,
+    "clean/train/ind-te-fw2/part-00000.parquet": null,
+    "clean/train/math-finemath/part-00000.parquet": null,
+    "clean/train/sci-finepdfs/part-00000.parquet": null
+   },
+   "only_in_a": [],
+   "only_in_b": [],
+   "differing_fields_all_files": [
+    "(binary bytes)",
+    "DA-E3-005",
+    "DA-F1-007",
+    "action",
+    "chars_after",
+    "chars_before",
+    "clean_path",
+    "clean_sha256",
+    "config_sha256",
+    "doc_id",
+    "drop",
+    "eligible_by_pack",
+    "ended",
+    "error",
+    "fix",
+    "invocations",
+    "keep",
+    "key",
+    "not_reached",
+    "output_sha256",
+    "peak_rss_mib",
+    "runner_sha256",
+    "seconds",
+    "started",
+    "status",
+    "unsupported_parts",
+    "wall_seconds"
+   ]
+  },
+  "deduped": {
+   "identical": 66,
+   "different": {
+    "deduped/apply_dedup_summary.json": [
+     "cleaned",
+     "input_sha256",
+     "output_sha256",
+     "path"
+    ],
+    "deduped/train/cadj-commits/part-00000.parquet": null,
+    "deduped/train/cadj-stackexchange/part-00000.parquet": null,
+    "deduped/train/code-go/part-00000.parquet": null,
+    "deduped/train/code-java/part-00000.parquet": null,
+    "deduped/train/code-js-ts/part-00000.parquet": null,
+    "deduped/train/code-js-ts/part-00001.parquet": null,
+    "deduped/train/code-python/part-00000.parquet": null,
+    "deduped/train/en-dclm/part-00000.parquet": null,
+    "deduped/train/en-fineweb-edu/part-00000.parquet": null,
+    "deduped/train/en-fineweb-edu/part-00001.parquet": null,
+    "deduped/train/en-nemotroncc-synth/part-00000.parquet": null,
+    "deduped/train/en-nemotroncc-synth/part-00001.parquet": null,
+    "deduped/train/en-nemotroncc/part-00000.parquet": null,
+    "deduped/train/en-nemotroncc/part-00001.parquet": null,
+    "deduped/train/ind-bn-fw2/part-00000.parquet": null,
+    "deduped/train/ind-ml-fw2/part-00000.parquet": null,
+    "deduped/train/ind-ta-fw2/part-00000.parquet": null,
+    "deduped/train/ind-te-fw2/part-00000.parquet": null,
+    "deduped/train/math-finemath/part-00000.parquet": null,
+    "deduped/train/sci-finepdfs/part-00000.parquet": null
+   },
+   "only_in_a": [],
+   "only_in_b": [],
+   "differing_fields_all_files": [
+    "(binary bytes)",
+    "cleaned",
+    "input_sha256",
+    "output_sha256",
+    "path"
+   ]
+  },
+  "final": {
+   "identical": 66,
+   "different": {
+    "final/heldout/cadj-commits/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/cadj-notebooks/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/cadj-stackexchange/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/code-cpp/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/code-go/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/code-java/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/code-js-ts/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/code-python/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/code-rust/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/en-dclm/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/en-fineweb-edu/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/en-nemotroncc-synth/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/en-nemotroncc/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/f2_summary.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/ind-bn-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-bn-sangraha-v/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-gu-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-hi-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-hi-hplt/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-hi-indiccorp/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-hi-sangraha-s/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-hi-sangraha-v/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-kn-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-kn-sangraha-s/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-kn-sangraha-v/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-ml-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-mr-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-mr-sangraha-v/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-or-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-sa-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-ta-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-ta-sangraha-s/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-ta-sangraha-v/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-te-fw2/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-te-sangraha-s/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/ind-te-sangraha-v/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/math-finemath/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/heldout/math-megamath/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/heldout/sci-finepdfs/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/train/cadj-commits/part-00000.parquet": null,
+    "final/train/cadj-commits/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/cadj-notebooks/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/cadj-stackexchange/part-00000.parquet": null,
+    "final/train/cadj-stackexchange/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/code-cpp/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/code-cpp/part-00001.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/code-go/part-00000.parquet": null,
+    "final/train/code-go/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/code-go/part-00001.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/code-java/part-00000.parquet": null,
+    "final/train/code-java/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/code-java/part-00001.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/code-js-ts/part-00000.parquet": null,
+    "final/train/code-js-ts/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/code-js-ts/part-00001.parquet": null,
+    "final/train/code-js-ts/part-00001.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/code-python/part-00000.parquet": null,
+    "final/train/code-python/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/code-python/part-00001.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/code-rust/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/code-rust/part-00001.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/en-dclm/part-00000.parquet": null,
+    "final/train/en-dclm/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/en-dclm/part-00001.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/en-fineweb-edu/part-00000.parquet": null,
+    "final/train/en-fineweb-edu/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/en-fineweb-edu/part-00001.parquet": null,
+    "final/train/en-fineweb-edu/part-00001.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/en-nemotroncc-synth/part-00000.parquet": null,
+    "final/train/en-nemotroncc-synth/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/en-nemotroncc-synth/part-00001.parquet": null,
+    "final/train/en-nemotroncc-synth/part-00001.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/en-nemotroncc/part-00000.parquet": null,
+    "final/train/en-nemotroncc/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/en-nemotroncc/part-00001.parquet": null,
+    "final/train/en-nemotroncc/part-00001.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/f2_summary.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/ind-bn-fw2/part-00000.parquet": null,
+    "final/train/ind-bn-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/ind-bn-sangraha-v/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-gu-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-hi-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-hi-hplt/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-hi-indiccorp/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-hi-sangraha-s/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/train/ind-hi-sangraha-v/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-kn-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-kn-sangraha-s/part-00000.parquet.f2.json": [
+     "input"
+    ],
+    "final/train/ind-kn-sangraha-v/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-ml-fw2/part-00000.parquet": null,
+    "final/train/ind-ml-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/ind-mr-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-mr-sangraha-v/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-or-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-sa-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-ta-fw2/part-00000.parquet": null,
+    "final/train/ind-ta-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/ind-ta-sangraha-s/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-ta-sangraha-v/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-te-fw2/part-00000.parquet": null,
+    "final/train/ind-te-fw2/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/ind-te-sangraha-s/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/ind-te-sangraha-v/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/math-finemath/part-00000.parquet": null,
+    "final/train/math-finemath/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ],
+    "final/train/math-megamath/part-00000.parquet.f2.json": [
+     "input",
+     "seconds"
+    ],
+    "final/train/sci-finepdfs/part-00000.parquet": null,
+    "final/train/sci-finepdfs/part-00000.parquet.f2.json": [
+     "input",
+     "input_sha256",
+     "output_sha256",
+     "seconds"
+    ]
+   },
+   "only_in_a": [],
+   "only_in_b": [],
+   "differing_fields_all_files": [
+    "(binary bytes)",
+    "input",
+    "input_sha256",
+    "output_sha256",
+    "seconds"
+   ]
+  },
+  "shards": {
+   "identical": 84,
+   "different": {
+    "shards/cadj-commits-train-000000.bin": null,
+    "shards/cadj-commits-train-000000.docs.parquet": null,
+    "shards/cadj-commits-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cadj-commits-train-000000.bin`",
+     "`cadj-commits-train-000000.docs.parquet`",
+     "`cadj-commits-train-000000.idx.npy`",
+     "`cadj-commits-train-000000.quality_report.json`",
+     "`cleaning_pipeline.json`"
+    ],
+    "shards/cadj-commits-train-000000.idx.npy": null,
+    "shards/cadj-notebooks-train-000000.dump.md": [
+     "`cadj-notebooks-train-000000.quality_report.json`",
+     "`cleaning_pipeline.json`"
+    ],
+    "shards/cadj-stackexchange-train-000000.bin": null,
+    "shards/cadj-stackexchange-train-000000.docs.parquet": null,
+    "shards/cadj-stackexchange-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cadj-stackexchange-train-000000.bin`",
+     "`cadj-stackexchange-train-000000.docs.parquet`",
+     "`cadj-stackexchange-train-000000.idx.npy`",
+     "`cadj-stackexchange-train-000000.quality_report.json`",
+     "`cleaning_pipeline.json`"
+    ],
+    "shards/cadj-stackexchange-train-000000.idx.npy": null,
+    "shards/code-cpp-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-cpp-train-000000.quality_report.json`"
+    ],
+    "shards/code-cpp-train-000001.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-cpp-train-000001.quality_report.json`"
+    ],
+    "shards/code-go-train-000000.bin": null,
+    "shards/code-go-train-000000.docs.parquet": null,
+    "shards/code-go-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`code-go-train-000000.bin`",
+     "`code-go-train-000000.docs.parquet`",
+     "`code-go-train-000000.idx.npy`",
+     "`code-go-train-000000.quality_report.json`"
+    ],
+    "shards/code-go-train-000000.idx.npy": null,
+    "shards/code-go-train-000001.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-go-train-000001.quality_report.json`"
+    ],
+    "shards/code-java-train-000000.bin": null,
+    "shards/code-java-train-000000.docs.parquet": null,
+    "shards/code-java-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`code-java-train-000000.bin`",
+     "`code-java-train-000000.docs.parquet`",
+     "`code-java-train-000000.idx.npy`",
+     "`code-java-train-000000.quality_report.json`"
+    ],
+    "shards/code-java-train-000000.idx.npy": null,
+    "shards/code-java-train-000001.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-java-train-000001.quality_report.json`"
+    ],
+    "shards/code-js-ts-train-000000.bin": null,
+    "shards/code-js-ts-train-000000.docs.parquet": null,
+    "shards/code-js-ts-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`code-js-ts-train-000000.bin`",
+     "`code-js-ts-train-000000.docs.parquet`",
+     "`code-js-ts-train-000000.idx.npy`",
+     "`code-js-ts-train-000000.quality_report.json`"
+    ],
+    "shards/code-js-ts-train-000000.idx.npy": null,
+    "shards/code-js-ts-train-000001.bin": null,
+    "shards/code-js-ts-train-000001.docs.parquet": null,
+    "shards/code-js-ts-train-000001.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`code-js-ts-train-000001.bin`",
+     "`code-js-ts-train-000001.docs.parquet`",
+     "`code-js-ts-train-000001.idx.npy`",
+     "`code-js-ts-train-000001.quality_report.json`"
+    ],
+    "shards/code-js-ts-train-000001.idx.npy": null,
+    "shards/code-python-train-000000.bin": null,
+    "shards/code-python-train-000000.docs.parquet": null,
+    "shards/code-python-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`code-python-train-000000.bin`",
+     "`code-python-train-000000.docs.parquet`",
+     "`code-python-train-000000.idx.npy`",
+     "`code-python-train-000000.quality_report.json`"
+    ],
+    "shards/code-python-train-000000.idx.npy": null,
+    "shards/code-python-train-000001.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-python-train-000001.quality_report.json`"
+    ],
+    "shards/code-rust-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-rust-train-000000.quality_report.json`"
+    ],
+    "shards/code-rust-train-000001.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`code-rust-train-000001.quality_report.json`"
+    ],
+    "shards/en-dclm-train-000000.bin": null,
+    "shards/en-dclm-train-000000.docs.parquet": null,
+    "shards/en-dclm-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`en-dclm-train-000000.bin`",
+     "`en-dclm-train-000000.docs.parquet`",
+     "`en-dclm-train-000000.idx.npy`",
+     "`en-dclm-train-000000.quality_report.json`"
+    ],
+    "shards/en-dclm-train-000000.idx.npy": null,
+    "shards/en-dclm-train-000001.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`en-dclm-train-000001.quality_report.json`"
+    ],
+    "shards/en-fineweb-edu-train-000000.bin": null,
+    "shards/en-fineweb-edu-train-000000.docs.parquet": null,
+    "shards/en-fineweb-edu-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`en-fineweb-edu-train-000000.bin`",
+     "`en-fineweb-edu-train-000000.docs.parquet`",
+     "`en-fineweb-edu-train-000000.idx.npy`",
+     "`en-fineweb-edu-train-000000.quality_report.json`"
+    ],
+    "shards/en-fineweb-edu-train-000000.idx.npy": null,
+    "shards/en-fineweb-edu-train-000001.bin": null,
+    "shards/en-fineweb-edu-train-000001.docs.parquet": null,
+    "shards/en-fineweb-edu-train-000001.dump.md": [
+     "(a line that is not a table row)",
+     "`757ff5c79511fd9a`",
+     "`cleaning_pipeline.json`",
+     "`en-fineweb-edu-train-000001.bin`",
+     "`en-fineweb-edu-train-000001.docs.parquet`",
+     "`en-fineweb-edu-train-000001.idx.npy`",
+     "`en-fineweb-edu-train-000001.quality_report.json`"
+    ],
+    "shards/en-fineweb-edu-train-000001.idx.npy": null,
+    "shards/en-nemotroncc-synth-train-000000.bin": null,
+    "shards/en-nemotroncc-synth-train-000000.docs.parquet": null,
+    "shards/en-nemotroncc-synth-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`en-nemotroncc-synth-train-000000.bin`",
+     "`en-nemotroncc-synth-train-000000.docs.parquet`",
+     "`en-nemotroncc-synth-train-000000.idx.npy`",
+     "`en-nemotroncc-synth-train-000000.quality_report.json`"
+    ],
+    "shards/en-nemotroncc-synth-train-000000.idx.npy": null,
+    "shards/en-nemotroncc-synth-train-000001.bin": null,
+    "shards/en-nemotroncc-synth-train-000001.docs.parquet": null,
+    "shards/en-nemotroncc-synth-train-000001.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`en-nemotroncc-synth-train-000001.bin`",
+     "`en-nemotroncc-synth-train-000001.docs.parquet`",
+     "`en-nemotroncc-synth-train-000001.idx.npy`",
+     "`en-nemotroncc-synth-train-000001.quality_report.json`"
+    ],
+    "shards/en-nemotroncc-synth-train-000001.idx.npy": null,
+    "shards/en-nemotroncc-train-000000.bin": null,
+    "shards/en-nemotroncc-train-000000.docs.parquet": null,
+    "shards/en-nemotroncc-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`en-nemotroncc-train-000000.bin`",
+     "`en-nemotroncc-train-000000.docs.parquet`",
+     "`en-nemotroncc-train-000000.idx.npy`",
+     "`en-nemotroncc-train-000000.quality_report.json`"
+    ],
+    "shards/en-nemotroncc-train-000000.idx.npy": null,
+    "shards/en-nemotroncc-train-000001.bin": null,
+    "shards/en-nemotroncc-train-000001.docs.parquet": null,
+    "shards/en-nemotroncc-train-000001.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`en-nemotroncc-train-000001.bin`",
+     "`en-nemotroncc-train-000001.docs.parquet`",
+     "`en-nemotroncc-train-000001.idx.npy`",
+     "`en-nemotroncc-train-000001.quality_report.json`"
+    ],
+    "shards/en-nemotroncc-train-000001.idx.npy": null,
+    "shards/ind-bn-fw2-train-000000.bin": null,
+    "shards/ind-bn-fw2-train-000000.docs.parquet": null,
+    "shards/ind-bn-fw2-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`ind-bn-fw2-train-000000.bin`",
+     "`ind-bn-fw2-train-000000.docs.parquet`",
+     "`ind-bn-fw2-train-000000.idx.npy`",
+     "`ind-bn-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-bn-fw2-train-000000.idx.npy": null,
+    "shards/ind-bn-sangraha-v-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-bn-sangraha-v-train-000000.quality_report.json`"
+    ],
+    "shards/ind-gu-fw2-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-gu-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-hi-fw2-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-hi-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-hi-hplt-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-hi-hplt-train-000000.quality_report.json`"
+    ],
+    "shards/ind-hi-indiccorp-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-hi-indiccorp-train-000000.quality_report.json`"
+    ],
+    "shards/ind-hi-sangraha-s-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-hi-sangraha-s-train-000000.quality_report.json`"
+    ],
+    "shards/ind-hi-sangraha-v-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-hi-sangraha-v-train-000000.quality_report.json`"
+    ],
+    "shards/ind-kn-fw2-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-kn-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-kn-sangraha-s-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-kn-sangraha-s-train-000000.quality_report.json`"
+    ],
+    "shards/ind-kn-sangraha-v-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-kn-sangraha-v-train-000000.quality_report.json`"
+    ],
+    "shards/ind-ml-fw2-train-000000.bin": null,
+    "shards/ind-ml-fw2-train-000000.docs.parquet": null,
+    "shards/ind-ml-fw2-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`ind-ml-fw2-train-000000.bin`",
+     "`ind-ml-fw2-train-000000.docs.parquet`",
+     "`ind-ml-fw2-train-000000.idx.npy`",
+     "`ind-ml-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-ml-fw2-train-000000.idx.npy": null,
+    "shards/ind-mr-fw2-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-mr-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-mr-sangraha-v-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-mr-sangraha-v-train-000000.quality_report.json`"
+    ],
+    "shards/ind-or-fw2-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-or-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-sa-fw2-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-sa-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-ta-fw2-train-000000.bin": null,
+    "shards/ind-ta-fw2-train-000000.docs.parquet": null,
+    "shards/ind-ta-fw2-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`ind-ta-fw2-train-000000.bin`",
+     "`ind-ta-fw2-train-000000.docs.parquet`",
+     "`ind-ta-fw2-train-000000.idx.npy`",
+     "`ind-ta-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-ta-fw2-train-000000.idx.npy": null,
+    "shards/ind-ta-sangraha-s-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-ta-sangraha-s-train-000000.quality_report.json`"
+    ],
+    "shards/ind-ta-sangraha-v-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-ta-sangraha-v-train-000000.quality_report.json`"
+    ],
+    "shards/ind-te-fw2-train-000000.bin": null,
+    "shards/ind-te-fw2-train-000000.docs.parquet": null,
+    "shards/ind-te-fw2-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`ind-te-fw2-train-000000.bin`",
+     "`ind-te-fw2-train-000000.docs.parquet`",
+     "`ind-te-fw2-train-000000.idx.npy`",
+     "`ind-te-fw2-train-000000.quality_report.json`"
+    ],
+    "shards/ind-te-fw2-train-000000.idx.npy": null,
+    "shards/ind-te-sangraha-s-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-te-sangraha-s-train-000000.quality_report.json`"
+    ],
+    "shards/ind-te-sangraha-v-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`ind-te-sangraha-v-train-000000.quality_report.json`"
+    ],
+    "shards/math-finemath-train-000000.bin": null,
+    "shards/math-finemath-train-000000.docs.parquet": null,
+    "shards/math-finemath-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`cleaning_pipeline.json`",
+     "`math-finemath-train-000000.bin`",
+     "`math-finemath-train-000000.docs.parquet`",
+     "`math-finemath-train-000000.idx.npy`",
+     "`math-finemath-train-000000.quality_report.json`"
+    ],
+    "shards/math-finemath-train-000000.idx.npy": null,
+    "shards/math-megamath-train-000000.dump.md": [
+     "`cleaning_pipeline.json`",
+     "`math-megamath-train-000000.quality_report.json`"
+    ],
+    "shards/sci-finepdfs-train-000000.bin": null,
+    "shards/sci-finepdfs-train-000000.docs.parquet": null,
+    "shards/sci-finepdfs-train-000000.dump.md": [
+     "(a line that is not a table row)",
+     "`5124cf8764a12794`",
+     "`cleaning_pipeline.json`",
+     "`sci-finepdfs-train-000000.bin`",
+     "`sci-finepdfs-train-000000.docs.parquet`",
+     "`sci-finepdfs-train-000000.idx.npy`",
+     "`sci-finepdfs-train-000000.quality_report.json`"
+    ],
+    "shards/sci-finepdfs-train-000000.idx.npy": null
+   },
+   "only_in_a": [],
+   "only_in_b": [],
+   "manifests_identical_apart_from_run_fields": 28,
+   "manifests_different": {
+    "shards/cadj-commits-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/cadj-commits-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/cadj-notebooks-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/cadj-stackexchange-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/cadj-stackexchange-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "median",
+     "p99",
+     "run_id",
+     "secret"
+    ],
+    "shards/cleaning_pipeline.json": [
+     "clean_py_sha256",
+     "docs_sha256"
+    ],
+    "shards/code-cpp-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/code-cpp-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/code-go-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/code-go-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/code-go-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/code-java-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/code-java-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/code-java-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/code-js-ts-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/code-js-ts-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/code-js-ts-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/code-js-ts-train-000001.quality_report.json": [
+     "final_sha256",
+     "n_chars",
+     "n_tokens",
+     "run_id"
+    ],
+    "shards/code-python-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/code-python-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/code-python-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/code-rust-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/code-rust-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/en-dclm-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-dclm-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/en-dclm-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/en-fineweb-edu-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-fineweb-edu-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/en-fineweb-edu-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-fineweb-edu-train-000001.quality_report.json": [
+     "final_sha256",
+     "median",
+     "run_id"
+    ],
+    "shards/en-nemotroncc-synth-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-nemotroncc-synth-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/en-nemotroncc-synth-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-nemotroncc-synth-train-000001.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/en-nemotroncc-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-nemotroncc-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "run_id",
+     "secret"
+    ],
+    "shards/en-nemotroncc-train-000001.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/en-nemotroncc-train-000001.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "median",
+     "p99",
+     "run_id",
+     "secret"
+    ],
+    "shards/ind-bn-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/ind-bn-fw2-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/ind-bn-sangraha-v-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-gu-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-hi-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-hi-hplt-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-hi-indiccorp-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-hi-sangraha-s-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-hi-sangraha-v-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-kn-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-kn-sangraha-s-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-kn-sangraha-v-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-ml-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/ind-ml-fw2-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/ind-mr-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-mr-sangraha-v-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-or-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-sa-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-ta-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/ind-ta-fw2-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/ind-ta-sangraha-s-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-ta-sangraha-v-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-te-fw2-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/ind-te-fw2-train-000000.quality_report.json": [
+     "final_sha256",
+     "run_id"
+    ],
+    "shards/ind-te-sangraha-s-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/ind-te-sangraha-v-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/math-finemath-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "doc_count",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/math-finemath-train-000000.quality_report.json": [
+     "docs_in_shard",
+     "final_sha256",
+     "median",
+     "run_id",
+     "secret"
+    ],
+    "shards/math-megamath-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "quality_report_sha256"
+    ],
+    "shards/sci-finepdfs-train-000000.json": [
+     "cleaning_pipeline_sha256",
+     "created_by",
+     "index_sha256",
+     "payload_bytes",
+     "payload_sha256",
+     "quality_report_sha256",
+     "sample_metadata_sha256",
+     "token_count"
+    ],
+    "shards/sci-finepdfs-train-000000.quality_report.json": [
+     "final_sha256",
+     "max",
+     "median",
+     "n_chars",
+     "n_tokens",
+     "p99",
+     "run_id"
+    ],
+    "shards/shards_summary.json": [
+     "cleaning_pipeline_sha256",
+     "docs",
+     "peak_rss_mb",
+     "run_id",
+     "seconds",
+     "secret",
+     "tokens"
+    ]
+   },
+   "differing_fields_all_files": [
+    "(a line that is not a table row)",
+    "(binary bytes)",
+    "`5124cf8764a12794`",
+    "`757ff5c79511fd9a`",
+    "`cadj-commits-train-000000.bin`",
+    "`cadj-commits-train-000000.docs.parquet`",
+    "`cadj-commits-train-000000.idx.npy`",
+    "`cadj-commits-train-000000.quality_report.json`",
+    "`cadj-notebooks-train-000000.quality_report.json`",
+    "`cadj-stackexchange-train-000000.bin`",
+    "`cadj-stackexchange-train-000000.docs.parquet`",
+    "`cadj-stackexchange-train-000000.idx.npy`",
+    "`cadj-stackexchange-train-000000.quality_report.json`",
+    "`cleaning_pipeline.json`",
+    "`code-cpp-train-000000.quality_report.json`",
+    "`code-cpp-train-000001.quality_report.json`",
+    "`code-go-train-000000.bin`",
+    "`code-go-train-000000.docs.parquet`",
+    "`code-go-train-000000.idx.npy`",
+    "`code-go-train-000000.quality_report.json`",
+    "`code-go-train-000001.quality_report.json`",
+    "`code-java-train-000000.bin`",
+    "`code-java-train-000000.docs.parquet`",
+    "`code-java-train-000000.idx.npy`",
+    "`code-java-train-000000.quality_report.json`",
+    "`code-java-train-000001.quality_report.json`",
+    "`code-js-ts-train-000000.bin`",
+    "`code-js-ts-train-000000.docs.parquet`",
+    "`code-js-ts-train-000000.idx.npy`",
+    "`code-js-ts-train-000000.quality_report.json`",
+    "`code-js-ts-train-000001.bin`",
+    "`code-js-ts-train-000001.docs.parquet`",
+    "`code-js-ts-train-000001.idx.npy`",
+    "`code-js-ts-train-000001.quality_report.json`",
+    "`code-python-train-000000.bin`",
+    "`code-python-train-000000.docs.parquet`",
+    "`code-python-train-000000.idx.npy`",
+    "`code-python-train-000000.quality_report.json`",
+    "`code-python-train-000001.quality_report.json`",
+    "`code-rust-train-000000.quality_report.json`",
+    "`code-rust-train-000001.quality_report.json`",
+    "`en-dclm-train-000000.bin`",
+    "`en-dclm-train-000000.docs.parquet`",
+    "`en-dclm-train-000000.idx.npy`",
+    "`en-dclm-train-000000.quality_report.json`",
+    "`en-dclm-train-000001.quality_report.json`",
+    "`en-fineweb-edu-train-000000.bin`",
+    "`en-fineweb-edu-train-000000.docs.parquet`",
+    "`en-fineweb-edu-train-000000.idx.npy`",
+    "`en-fineweb-edu-train-000000.quality_report.json`",
+    "`en-fineweb-edu-train-000001.bin`",
+    "`en-fineweb-edu-train-000001.docs.parquet`",
+    "`en-fineweb-edu-train-000001.idx.npy`",
+    "`en-fineweb-edu-train-000001.quality_report.json`",
+    "`en-nemotroncc-synth-train-000000.bin`",
+    "`en-nemotroncc-synth-train-000000.docs.parquet`",
+    "`en-nemotroncc-synth-train-000000.idx.npy`",
+    "`en-nemotroncc-synth-train-000000.quality_report.json`",
+    "`en-nemotroncc-synth-train-000001.bin`",
+    "`en-nemotroncc-synth-train-000001.docs.parquet`",
+    "`en-nemotroncc-synth-train-000001.idx.npy`",
+    "`en-nemotroncc-synth-train-000001.quality_report.json`",
+    "`en-nemotroncc-train-000000.bin`",
+    "`en-nemotroncc-train-000000.docs.parquet`",
+    "`en-nemotroncc-train-000000.idx.npy`",
+    "`en-nemotroncc-train-000000.quality_report.json`",
+    "`en-nemotroncc-train-000001.bin`",
+    "`en-nemotroncc-train-000001.docs.parquet`",
+    "`en-nemotroncc-train-000001.idx.npy`",
+    "`en-nemotroncc-train-000001.quality_report.json`",
+    "`ind-bn-fw2-train-000000.bin`",
+    "`ind-bn-fw2-train-000000.docs.parquet`",
+    "`ind-bn-fw2-train-000000.idx.npy`",
+    "`ind-bn-fw2-train-000000.quality_report.json`",
+    "`ind-bn-sangraha-v-train-000000.quality_report.json`",
+    "`ind-gu-fw2-train-000000.quality_report.json`",
+    "`ind-hi-fw2-train-000000.quality_report.json`",
+    "`ind-hi-hplt-train-000000.quality_report.json`",
+    "`ind-hi-indiccorp-train-000000.quality_report.json`",
+    "`ind-hi-sangraha-s-train-000000.quality_report.json`",
+    "`ind-hi-sangraha-v-train-000000.quality_report.json`",
+    "`ind-kn-fw2-train-000000.quality_report.json`",
+    "`ind-kn-sangraha-s-train-000000.quality_report.json`",
+    "`ind-kn-sangraha-v-train-000000.quality_report.json`",
+    "`ind-ml-fw2-train-000000.bin`",
+    "`ind-ml-fw2-train-000000.docs.parquet`",
+    "`ind-ml-fw2-train-000000.idx.npy`",
+    "`ind-ml-fw2-train-000000.quality_report.json`",
+    "`ind-mr-fw2-train-000000.quality_report.json`",
+    "`ind-mr-sangraha-v-train-000000.quality_report.json`",
+    "`ind-or-fw2-train-000000.quality_report.json`",
+    "`ind-sa-fw2-train-000000.quality_report.json`",
+    "`ind-ta-fw2-train-000000.bin`",
+    "`ind-ta-fw2-train-000000.docs.parquet`",
+    "`ind-ta-fw2-train-000000.idx.npy`",
+    "`ind-ta-fw2-train-000000.quality_report.json`",
+    "`ind-ta-sangraha-s-train-000000.quality_report.json`",
+    "`ind-ta-sangraha-v-train-000000.quality_report.json`",
+    "`ind-te-fw2-train-000000.bin`",
+    "`ind-te-fw2-train-000000.docs.parquet`",
+    "`ind-te-fw2-train-000000.idx.npy`",
+    "`ind-te-fw2-train-000000.quality_report.json`",
+    "`ind-te-sangraha-s-train-000000.quality_report.json`",
+    "`ind-te-sangraha-v-train-000000.quality_report.json`",
+    "`math-finemath-train-000000.bin`",
+    "`math-finemath-train-000000.docs.parquet`",
+    "`math-finemath-train-000000.idx.npy`",
+    "`math-finemath-train-000000.quality_report.json`",
+    "`math-megamath-train-000000.quality_report.json`",
+    "`sci-finepdfs-train-000000.bin`",
+    "`sci-finepdfs-train-000000.docs.parquet`",
+    "`sci-finepdfs-train-000000.idx.npy`",
+    "`sci-finepdfs-train-000000.quality_report.json`",
+    "clean_py_sha256",
+    "cleaning_pipeline_sha256",
+    "created_by",
+    "doc_count",
+    "docs",
+    "docs_in_shard",
+    "docs_sha256",
+    "final_sha256",
+    "index_sha256",
+    "max",
+    "median",
+    "n_chars",
+    "n_tokens",
+    "p99",
+    "payload_bytes",
+    "payload_sha256",
+    "peak_rss_mb",
+    "quality_report_sha256",
+    "run_id",
+    "sample_metadata_sha256",
+    "seconds",
+    "secret",
+    "token_count",
+    "tokens"
+   ]
+  }
+ },
+ "a_run": {
+  "git_commit": "640dc179fb1930015ec8860c17bc8f2049f0b999",
+  "checks": 54,
+  "checks_ok": 54,
+  "stage_seconds": {
+   "clean": 8.5,
+   "overlap": 18.9,
+   "dedup": 1.4,
+   "apply": 0.1,
+   "f2": 40.4,
+   "survivor_loss": 0.3,
+   "ledger": 1.0,
+   "shards": 127.9,
+   "reconcile": 0.6
+  },
+  "totals": {
+   "raw": 14450,
+   "dropped_by_clean": 344,
+   "cleaned": 14106,
+   "removed_by_dedup": 0,
+   "dropped_by_f2": 14,
+   "final": 14092,
+   "shards_written": 48
+  }
+ },
+ "b_run": {
+  "git_commit": "9a273554f41924d30cb8ea2bce27e80001c4689c",
+  "checks": 54,
+  "checks_ok": 54,
+  "stage_seconds": {
+   "clean": 9.4,
+   "overlap": 14.3,
+   "dedup": 1.1,
+   "apply": 0.1,
+   "f2": 30.3,
+   "survivor_loss": 0.3,
+   "ledger": 0.7,
+   "shards": 146.6,
+   "reconcile": 0.6
+  },
+  "totals": {
+   "raw": 14450,
+   "dropped_by_clean": 344,
+   "cleaned": 14106,
+   "removed_by_dedup": 0,
+   "dropped_by_f2": 14,
+   "final": 14092,
+   "shards_written": 48
+  }
+ }
+}

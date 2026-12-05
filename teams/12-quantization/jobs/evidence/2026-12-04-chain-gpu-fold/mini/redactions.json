@@ -1,0 +1,30 @@
+{
+ "note": "Copies of minibench_gguf.py's output with the CPU architecture replaced by its hardware type and the internal-only HellaSwag results left out (#909), as Team 9 did for its own committed files. Hashes recorded inside the files (gguf_sha256, items_sha256) are of the originals.",
+ "files": {
+  "mini/bf16/minibench.continuous.json": {
+   "original_sha256": "710fd49e9446d44f78ba4e4b815b7cc62d149893319e45c80e2098672a25f932",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "mini/Q8_0/minibench.continuous.json": {
+   "original_sha256": "5cde9ca2fa3a71b15f077dfaa56a12079b3a2437a1c63aef76722a9ce1733a30",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "mini/Q6_K/minibench.continuous.json": {
+   "original_sha256": "5ef111a03ced6d2c308c7dd70fd0b7ce07b36b0a56a9f3f21abde1d2f6c78d8d",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "mini/Q5_K_M/minibench.continuous.json": {
+   "original_sha256": "84e6169250b8be3846aa6f9692f2aa9f6261913475a47ec0731ca8a79438091f",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "mini/Q4_K_M/minibench.continuous.json": {
+   "original_sha256": "cb5f32da4621774ab0e6490dd6cd2b42abfa4afec5bec3d629f2302f9ec2df63",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  }
+ }
+}

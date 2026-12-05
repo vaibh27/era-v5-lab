@@ -39,6 +39,7 @@ records the time to alert. Add one row per rule you test, plus a short "How to r
 | @nikshrimali | `static_bound` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor B: expert 0 of 8 collapses over steps 200-249, `dead_experts_count` hi 0.5 | 200 | n/a (jsonl: 250) | n/a (jsonl: 50) | n/a | 0.565 | PASS |
 | @nikshrimali | `static_bound` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor B: `gpu_memory_used` 60 to 80 GiB over steps 300-499, OOM at 499, hi 76 GiB | 300 | n/a (jsonl: 460) | n/a (jsonl: 160) | n/a | 0.581 | PASS |
 | @nikshrimali | `static_bound` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor B: `gpu_memory_used` jumps to 80 GiB at step 205, process dies at 206, hi 76 GiB | 205 | never | never | n/a | n/a | MISS (finding) |
+| @nikshrimali | `static_bound` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor B: `gpu_memory_used` jumps to 80 GiB at step 205, process dies at 206, hi 76 GiB, `MetricsWriter(flush_bounds=...)` on the same line | 205 | n/a (jsonl: 205) | n/a (jsonl: 0) | n/a | 0.317 | PASS |
 | @nikshrimali | `static_bound` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor B: speed and MFU fall 30% over steps 300-449, `model_flops_utilization` lo 0.30 | 300 | n/a (jsonl: 410) | n/a (jsonl: 110) | n/a | 0.631 | PASS |
 | @nikshrimali | `throughput_drop` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor A: speed and MFU fall 30% over steps 300-449, default `tps_patience=100` | 300 | n/a (jsonl: 480) | n/a (jsonl: 180) | n/a | 0.370 | PASS |
 | @nikshrimali | `throughput_drop` (warn) | mock `metrics.jsonl` via `MetricsWriter`, monitor A: speed and MFU fall 30% over steps 300-599, default `tps_patience=100` | 300 | never | never | n/a | n/a | MISS (finding) |
@@ -318,10 +319,15 @@ in-harness columns are "n/a". The expert tests pass at 8, 16 and 64 experts with
 
 **Faults.** Expert 0 drops to 0.0 at step 200. Expert 0 collapses from a fair share to 0.0 over steps 200-249. GPU
 memory climbs from 60 to 80 GiB over steps 300-499, and the process dies of OOM. GPU memory jumps to 80 GiB at step 205,
-and the process dies at 206. Speed and MFU fall 30% over 150 steps, and over 300 steps.
+and the process dies at 206, once with the default 10-step flush and once with `MetricsWriter(flush_bounds=...)` on
+the 76 GiB line. Speed and MFU fall 30% over 150 steps, and over 300 steps.
 
-**Results.** Every fault fires its rule on monitor B except the sudden OOM. A clean 1,300-step stream fires nothing
-on either monitor.
+**Results.** Every fault fires its rule on monitor B except the sudden OOM with the default flush. With
+`flush_bounds`, the sudden OOM fires at step 205. A clean 1,300-step stream fires nothing on either monitor.
+
+**Milliseconds.** The `jsonl_flush_to_alert_ms` values come from one run on a laptop CPU (Apple Silicon) and depend on
+the machine: @tanmays369's run of the same printer gave 4.1 to 11.0 ms. The step columns are seeded and match on any
+machine; check those, not the milliseconds.
 
 **Findings.** Details are in [`alarms/core_nikshrimali.md`](../alarms/core_nikshrimali.md).
 1. Dry run 1 wrote none of `expert_load`, `dead_experts_count`, `expert_load_imbalance`, `gpu_memory_used` or
@@ -329,14 +335,17 @@ on either monitor.
 2. `alarms.py --jsonl` has no `bounds`, so it never alarms on memory or MFU, and a dead expert waits 999 steps.
 3. The writer marks a collapsing expert dead at step 245. `moe_routing` waits for the exact zero at 249, plus its
    patience. `expert_load_imbalance` stays below 1.35 with one of 8 experts dead.
-4. A sudden OOM leaves no row: rows 201-205 die in the writer's buffer, and nothing fires. A slow climb fires 39 steps
-   before the OOM. The file has no rank field, so it shows only the writing process's memory.
+4. A sudden OOM leaves no row, whatever the bound: rows 201-205 die in the writer's buffer, and nothing fires. With
+   `flush_every = 10` the newest row on disk can be 9 steps old, so a lower bound does not help. The fix is to flush
+   when a row crosses a bound, as the writer does for a non-finite value: `MetricsWriter(flush_bounds=...)` on the
+   76 GiB line writes row 205 at once, and monitor B fires at 205. The file has no rank field, so it shows only the
+   writing process's memory.
 5. A 30% slowdown spread over 300 steps never fires `throughput_drop`: the trailing mean follows the decline down.
 6. `static_bound` on a noisy MFU near 0.30 fires 3 to 7 times as the noise crosses and re-crosses the line.
 
 **How to reproduce.**
 
 ```bash
-python -m pytest teams/08-monitoring/alarms/test_alert_injection_nikshrimali.py -q   # 17 tests
-python teams/08-monitoring/alarms/test_alert_injection_nikshrimali.py                 # prints the ten table rows
+python -m pytest teams/08-monitoring/alarms/test_alert_injection_nikshrimali.py -q   # 19 tests
+python teams/08-monitoring/alarms/test_alert_injection_nikshrimali.py                 # prints the eleven table rows
 ```

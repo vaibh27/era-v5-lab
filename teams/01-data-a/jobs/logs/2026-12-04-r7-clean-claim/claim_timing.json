@@ -1,0 +1,44 @@
+{
+ "part": "train/en-dclm/part-00000.parquet",
+ "rows": 462,
+ "bytes": 1572723,
+ "config_sha256": "0c883ba97e200baf8c8e39b4385fe29445d4b7cf532f30e9292736d38d0cf794",
+ "A": {
+  "wall_s": 2.87,
+  "job_wall_seconds": 2.455,
+  "scope": "partial (--only)",
+  "config_sha256_ok": true,
+  "part": "train/en-dclm/part-00000.parquet",
+  "input_rows": 462,
+  "output_rows": 452,
+  "output_sha256": "e3b74cb5bc79",
+  "minhash_files": 6
+ },
+ "B": {
+  "wall_s": 2.61,
+  "job_wall_seconds": 2.332,
+  "scope": "streaming (claim)",
+  "config_sha256_ok": true,
+  "part": "train/en-dclm/part-00000.parquet",
+  "input_rows": 462,
+  "output_rows": 452,
+  "output_sha256": "e3b74cb5bc79",
+  "minhash_files": 6
+ },
+ "C": {
+  "wall_s": 2.58,
+  "job_wall_seconds": 2.292,
+  "scope": "streaming (claim)",
+  "config_sha256_ok": true,
+  "part": "train/en-dclm/part-99999.parquet",
+  "input_rows": 462,
+  "output_rows": 452,
+  "output_sha256": "e3b74cb5bc79",
+  "minhash_files": 6
+ },
+ "same_cleaned_bytes": true,
+ "config_unchanged": true
+}
+real 8.18
+user 6.90
+sys 0.88

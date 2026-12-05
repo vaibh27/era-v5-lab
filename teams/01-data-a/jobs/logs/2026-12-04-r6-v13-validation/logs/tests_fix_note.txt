@@ -1,0 +1,7 @@
+# The tests suggested on #1342 (scripts/test_note_snippet.py), on main's cleaner v1.3 and on v1.3 with the suggested card
+$ VARIANT=v13 python3 -B -m pytest teams/01-data-a/jobs/logs/2026-12-04-r6-v13-validation/scripts/test_note_snippet.py -q --tb=no -rN -p no:cacheprovider
+FFFFFFF..........                                                        [100%]
+7 failed, 10 passed in 0.96s
+$ VARIANT=B python3 -B -m pytest teams/01-data-a/jobs/logs/2026-12-04-r6-v13-validation/scripts/test_note_snippet.py -q --tb=no -rN -p no:cacheprovider
+.................                                                        [100%]
+17 passed in 0.40s

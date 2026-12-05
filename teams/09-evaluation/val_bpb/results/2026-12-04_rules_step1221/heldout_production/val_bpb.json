@@ -1,0 +1,221 @@
+{
+ "mode": "reference",
+ "header": {
+  "command": "teams/09-evaluation/val_bpb/val_bpb.py --jsonl teams/05-architecture/heldout_v1/data/heldout_v1.jsonl --sources teams/05-architecture/heldout_v1/data/heldout_v1_sources.jsonl --rule production --repo . --model-config manifest.json --tokenizer tokenizer_p1536.json --checkpoint checkpoint.pt --weights-sha256 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 --device cpu --out heldout_production",
+  "metric": "metric_v1: summed -log2 p / UTF-8 bytes as stored, no cross-doc context; production rule: one leading EOS, final EOS scored (0 bytes)",
+  "rule": "production",
+  "segmentation": "bpb@tokwin (2048-token windows)",
+  "tokenizer": "tokenizer_p1536.json",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "byte_table": "teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz",
+  "byte_table_sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+  "model_config": "manifest.json",
+  "model_config_sha256": "b9a9baa4b648add6bfdb1b294e52004abd2dd5f3fae8bd3247b66df9cd964124",
+  "pack_table_sha256": null,
+  "input": "teams/05-architecture/heldout_v1/data/heldout_v1.jsonl",
+  "sources": "teams/05-architecture/heldout_v1/data/heldout_v1_sources.jsonl",
+  "weights": {
+   "random_init": false,
+   "checkpoint": "checkpoint.pt",
+   "weights_sha256": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "weights_sha256_checked": true
+  },
+  "device": "cpu",
+  "precision": "float32",
+  "max_docs_per_pack": null,
+  "torch": "2.15.0",
+  "python": "3.14.5",
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "seconds": 787.153628125001,
+  "tokens_per_second": 698.8483319454932
+ },
+ "result": {
+  "all": {
+   "docs": 1059,
+   "utf8_bytes": 3775551,
+   "normalized_bytes": 3762753,
+   "scored_tokens": 550101,
+   "nll_nats": 5449407.559818113,
+   "bits": 7861833.26233242,
+   "bpb": 2.082300904512327,
+   "seconds": 785.76,
+   "non_nfc_docs": 0,
+   "non_nfc_bytes": 0
+  },
+  "slices": {
+   "as": {
+    "bpb": 2.2516612732367904,
+    "nll_nats": 395224.33228190243,
+    "utf8_bytes": 253230,
+    "scored_tokens": 30249
+   },
+   "bn": {
+    "bpb": 2.183325188399622,
+    "nll_nats": 401105.4714842886,
+    "utf8_bytes": 265042,
+    "scored_tokens": 30338
+   },
+   "code": {
+    "bpb": 3.43885251413662,
+    "nll_nats": 596532.2424360476,
+    "utf8_bytes": 250262,
+    "scored_tokens": 64783
+   },
+   "en": {
+    "bpb": 1.7940021954329524,
+    "nll_nats": 307216.0046531939,
+    "utf8_bytes": 247056,
+    "scored_tokens": 53011
+   },
+   "gu": {
+    "bpb": 2.0934490232052525,
+    "nll_nats": 363965.6544261277,
+    "utf8_bytes": 250826,
+    "scored_tokens": 31419
+   },
+   "hi": {
+    "bpb": 1.9357975413233355,
+    "nll_nats": 342336.91522476077,
+    "utf8_bytes": 255134,
+    "scored_tokens": 29444
+   },
+   "kn": {
+    "bpb": 1.9053384303492655,
+    "nll_nats": 330776.18235437945,
+    "utf8_bytes": 250459,
+    "scored_tokens": 28281
+   },
+   "math": {
+    "bpb": 2.4913659368113072,
+    "nll_nats": 448038.13877496065,
+    "utf8_bytes": 259449,
+    "scored_tokens": 71499
+   },
+   "ml": {
+    "bpb": 1.7415168101265226,
+    "nll_nats": 303010.7224704772,
+    "utf8_bytes": 251018,
+    "scored_tokens": 24419
+   },
+   "mr": {
+    "bpb": 1.8968760303269543,
+    "nll_nats": 329392.5307518989,
+    "utf8_bytes": 250524,
+    "scored_tokens": 26950
+   },
+   "or": {
+    "bpb": 1.8327646992244866,
+    "nll_nats": 286369.3570398018,
+    "utf8_bytes": 225421,
+    "scored_tokens": 24757
+   },
+   "pa": {
+    "bpb": 2.2834224434890307,
+    "nll_nats": 403103.71350836754,
+    "utf8_bytes": 254686,
+    "scored_tokens": 32356
+   },
+   "sci": {
+    "bpb": 1.6452886612549578,
+    "nll_nats": 285916.50249872706,
+    "utf8_bytes": 250710,
+    "scored_tokens": 49781
+   },
+   "ta": {
+    "bpb": 1.8034973449111398,
+    "nll_nats": 320704.108101137,
+    "utf8_bytes": 256545,
+    "scored_tokens": 24390
+   },
+   "te": {
+    "bpb": 1.8979476081817057,
+    "nll_nats": 335715.6838120427,
+    "utf8_bytes": 255189,
+    "scored_tokens": 28424
+   }
+  },
+  "nfc_by_slice": {
+   "en": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 140
+   },
+   "hi": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 34
+   },
+   "bn": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 27
+   },
+   "ta": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 37
+   },
+   "te": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 21
+   },
+   "kn": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 38
+   },
+   "ml": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 30
+   },
+   "mr": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 38
+   },
+   "gu": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 31
+   },
+   "pa": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 27
+   },
+   "or": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 53
+   },
+   "as": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 20
+   },
+   "math": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 55
+   },
+   "sci": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 170
+   },
+   "code": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 338
+   }
+  },
+  "groups": {
+   "val/groups/english_bpb": 1.7940021954329524,
+   "val/groups/code_bpb": 3.43885251413662,
+   "val/groups/indic_mean_bpb": 1.9841451266158279,
+   "val/three_group_bpb": 2.4056666120618
+  }
+ }
+}

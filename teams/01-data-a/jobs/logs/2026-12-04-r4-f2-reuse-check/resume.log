@@ -1,0 +1,14 @@
+# 1. Run again into the folder of run 2: every part is reused
+$ python3 -I -B teams/01-data-a/pipeline/f2_part.py --inputs <diagnosis packs> --out <run 2>
+exit=0
+parts reused: 38; parts done again: 0
+"rows": 19000, "kept": 18970, "dropped_by_f2": 30, "errors": 0
+parts different from run 1: 0
+
+# 2. Change one byte in the middle of en-dclm.parquet's output, then run again: only that part is done again
+en-dclm.parquet now differs from run 1's
+exit=0
+parts reused: 37; parts done again: 1
+en-dclm.parquet: the earlier output is not reused (the output's sha256 is not the report's): done again
+"rows": 19000, "kept": 18970, "dropped_by_f2": 30, "errors": 0
+parts different from run 1: 0

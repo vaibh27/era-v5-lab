@@ -96,4 +96,4 @@ def test_a_correct_solution_still_scores_one_and_the_guard_costs_little():
     t0 = time.time()
     out = v.reward(TASK, good)
     assert out["reward"] == 1, out
-    assert time.time() - t0 < 10  # measured ~1 s on an M1 Pro; the old runner took ~0.8 s
+    assert time.time() - t0 < 10  # measured ~1 s on a laptop CPU; the old runner took ~0.8 s

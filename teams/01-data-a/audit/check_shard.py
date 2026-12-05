@@ -6,13 +6,13 @@ whole shard folder, including the part-to-shards map of a run with rollover.
 
 Options: --expect-tokenizer p1536, --expect-dataset-version corpus-v1, --specials-from <tokenizer.json>,
 --summary <shards_summary.json> (default: the one in <folder>), --subset (the folder holds only some of the run's
-shards), --json <out.json>, --verbose.
+shards), --allow-no-header-sha (shards written before R5), --json <out.json>, --verbose.
 
 <folder> holds <shard_id>.json and whichever of the shard's files you have. In single-shard mode, an omitted file
 (for example a sample bundle without payloads) is reported NOT CHECKED. Folder mode requires all files that each
 present manifest names: a missing file is FAIL, including with --subset (which permits missing whole shards).
-With the .bin it also checks the header, the size, every id below the vocab, an EOS at the end of every document and no
-other special id.
+With the .bin it also checks the header (magic, version, token count, the manifest's tokenizer_sha256 in slots 3-10 (R5),
+zeros after), the size, every id below the vocab, an EOS at the end of every document and no other special id.
 
 Folder mode also checks the map run_shards.py writes to shards_summary.json (one part gives one shard or several):
 every shard the summary lists is in the folder and every shard in the folder is listed; a pack's shards are numbered
@@ -66,13 +66,14 @@ def special_ids_from(tokenizer_json):
 
 
 def run_checks(folder, shard_id, template=TEMPLATE, clean_pys=CLEAN_PYS, expect_tokenizer=None, special_ids=(),
-               expect_dataset_version=None, require_files=False):
+               expect_dataset_version=None, require_files=False, allow_no_header_sha=False):
     """Return a list of {check, status, expected, observed}.
 
     expect_tokenizer: a tokenizer sha256 the shard must name (default: either frozen tokenizer).
     special_ids: extra special ids (below 130,725) that must not occur inside a document, from special_ids_from().
     expect_dataset_version: the manifest's dataset_version must be this (e.g. corpus-v1); default: only reported.
     require_files: folder audits require every manifest-listed file; single-shard partial bundles may omit them.
+    allow_no_header_sha: a .bin whose header slots 3-10 are zero (written before R5) is NOT CHECKED there instead of FAIL.
     """
     folder = Path(folder)
     rows = []
@@ -209,7 +210,14 @@ def run_checks(folder, shard_id, template=TEMPLATE, clean_pys=CLEAN_PYS, expect_
         check(".bin header magic", int(head[0]) == MAGIC, MAGIC, int(head[0]))
         check(".bin header version", int(head[1]) == VERSION, VERSION, int(head[1]))
         check(".bin header token count", int(head[2]) == tc, tc, int(head[2]))
-        check(".bin header rest is zeros", not head[3:].any(), "zeros", "zeros" if not head[3:].any() else "non-zero")
+        # R5: slots 3-10 hold the tokenizer's sha256 (32 bytes, the manifest's tokenizer_sha256); a shard written before R5 has zeros
+        in_header = head[3:11].tobytes().hex() if head[3:11].any() else None
+        if in_header is None:
+            check(".bin header slots 3-10 = tokenizer_sha256", None if allow_no_header_sha else False, short(tok),
+                  "zeros (a shard written before R5)")
+        else:
+            check(".bin header slots 3-10 = tokenizer_sha256", in_header == tok, short(tok), short(in_header))
+        check(".bin header slots 11-255 are zeros", not head[11:].any(), "zeros", "zeros" if not head[11:].any() else "non-zero")
         toks = np.memmap(bp, dtype="<u4", mode="r", offset=HEADER_BYTES)
         check("tokens after the header = token_count", len(toks) == tc, tc, len(toks))
         # One pass in fixed-size chunks, so memory stays flat whatever the shard size: a lookup table over the
@@ -413,10 +421,13 @@ def main(argv=None):
     ap.add_argument("--summary", type=Path, help=f"run_shards.py's summary (default: <folder>/{SUMMARY}, if there)")
     ap.add_argument("--subset", action="store_true", help="the folder holds only some of the run's shards")
     ap.add_argument("--verbose", action="store_true", help="print every check, not only the ones that did not pass")
+    ap.add_argument("--allow-no-header-sha", action="store_true",
+                    help="shards written before R5 (no tokenizer sha256 in header slots 3-10): NOT CHECKED there, not FAIL")
     a = ap.parse_args(argv)
     expect = {v: k for k, v in FROZEN_TOKENIZERS.items()}.get(a.expect_tokenizer)
     specials = special_ids_from(a.specials_from) if a.specials_from else ()
-    kw = dict(expect_tokenizer=expect, special_ids=specials, expect_dataset_version=a.expect_dataset_version)
+    kw = dict(expect_tokenizer=expect, special_ids=specials, expect_dataset_version=a.expect_dataset_version,
+              allow_no_header_sha=a.allow_no_header_sha)
 
     if a.shard_id:  # one shard, as before: every check printed
         rows = run_checks(a.folder, a.shard_id, **kw)

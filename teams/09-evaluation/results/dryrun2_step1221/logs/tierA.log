@@ -1,0 +1,27 @@
+checkpoint: lab:dryrun2-1234 step 1221 (Team 5 run folder, checkpoint.pt)
+model_revision (summary.json final_model_sha256): 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47
+run manifest check ok: config.model; artifacts bos_id, pad_id, pos_dim, table_content_sha256, table_file_sha256, tokenizer_sha256, vocab_size; Team 5 __init__.py, artifacts.py, kas_terms.py, kas_v2.py, model.py, raw_vocab.py, unigram.py
+load ok: checkpoint.pt state['model'] (strict), weights hash equals summary.json final_model_sha256
+  scoring mmlu (limit 10)
+  scoring milu_Hindi, milu_Telugu, milu_Tamil, milu_Bengali (5-shot, spec items)
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Hindi from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Telugu from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Tamil from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of milu_Bengali from None to 5
+lm-eval (arm, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.4 s, task index 0.1 s, scoring 624.1 s
+GUARD pooled freeze-set accuracy 25.26 on 970 items, complete True, below the 22.2 floor False
+5 record(s)
+  ok  record count: 5 (expected 5)
+  ok  records missing a required field: 0 (expected 0)
+  ok  values outside 0-100: 0 (expected 0)
+  ok  stderr neither null nor a number >= 0: 0 (expected 0)
+  ok  duplicate keys: 0 (expected 0)
+  ok  records with an empty model_revision: 0 (expected 0)
+  ok  records with neither a seed nor greedy decoding: 0 (expected 0)
+RESULT mmlu acc/none = 26.14 (n=570) -> <work>/tierA.json
+RESULT milu_Hindi acc/none = 23.0 (n=100) -> <work>/tierA.json
+RESULT milu_Telugu acc/none = 21.0 (n=100) -> <work>/tierA.json
+RESULT milu_Tamil acc/none = 25.0 (n=100) -> <work>/tierA.json
+RESULT milu_Bengali acc/none = 27.0 (n=100) -> <work>/tierA.json
+wrote <work>/tierA.json (5,998 bytes, sha256 0c62e1c6c9e5a74f)
+TIME export 1.1 s, score 624.2 s, total 626.9 s (lm_eval_lab:team5, cpu)

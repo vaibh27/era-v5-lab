@@ -1,0 +1,32 @@
+{
+  "_comment": "1% candidate: run_1pct_v12.json with run_id changed, run from a checkout of #1342's head 9a273554, whose pipeline/clean.json pins cleaner v1.3 5136c82d with unsupported_policy refuse.",
+  "run_id": "r6-1pct-v13-9a273554",
+  "out": "out/pipeline",
+  "intermediates": "keep",
+  "stages": {
+    "clean": {
+      "mode": "run",
+      "settings": "teams/01-data-a/pipeline/clean.json",
+      "workers": 4,
+      "input": "inputs/sample_1pct",
+      "manifest_sha256": "0b1a3e4305e5eaef10d2254835ad325dd92f5cffdc5d1ba3b26cf06117722bb1",
+      "expected_parts": {"train": 48, "heldout": 38}
+    },
+    "overlap": {
+      "mode": "run",
+      "script": "teams/01-data-a/dedup/minhash_overlap.py",
+      "settings": "teams/01-data-a/dedup/minhash_overlap.json"
+    },
+    "dedup": {"mode": "run", "settings": "teams/01-data-a/dedup/dedup.json"},
+    "f2": {"pool": true, "workers": 4},
+    "ledger": {"raw": "inputs/sample_1pct"},
+    "shards": {
+      "tokenizer": "teams/03-tokenizer/release/tokenizer.json",
+      "vocab_size": 131072,
+      "eos_id": 130822,
+      "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+      "any_tokenizer": true
+    },
+    "reconcile": {}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "_comment": "Settings of the clean stage (stages.clean.settings): which cleaner the pipeline runs and how. Paths and the input set come from the run config.",
+  "clean": "teams/01-data-a/spec_v1_3/clean.py",
+  "clean_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+  "batch_size": 128,
+  "workers": 4,
+  "_workers": "parts cleaned at once, one process each (default 1 when the key is missing); the output is the same for any number. About 250 MB of memory per worker (measured on 38 real parts).",
+  "audit_samples": 5,
+  "unsupported_policy": "refuse",
+  "minhash": true,
+  "_minhash": "R2: the clean job writes each part's MinHash signature files (dedup/part_signature.py), the only input of dedup/global_dedup.py's drop list. The streaming shards stage (R7) refuses a config without it and keeps the files next to the shards, so they are uploaded before the worker deletes its folder.",
+  "_unsupported_policy": "refuse: the job stops before it writes anything when a part's pack is not in the cleaner's table (cleaner v1.3 also raises on it); the older value passthrough_with_explicit_status is still accepted",
+  "input_root": "out/corpus-v1-stream-v13-raw",
+  "manifest": "out/corpus-v1-stream-v13-inputs/input_manifest.json",
+  "manifest_sha256": "7298ba021c8be7279d505a7aa892c6a5d6c4c2e4b5c60492496d26fe2b6dfd84",
+  "expected_parts": {
+    "train": 38,
+    "heldout": 38
+  },
+  "output_root": "out/pipeline/corpus-v1-stream-v13-clean/clean"
+}

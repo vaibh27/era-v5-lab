@@ -78,8 +78,7 @@ Shards are read in sorted order and results gathered in that order, so the outpu
 
 **Run time.** One core keys about 1.7 million tokens a second (decode 0.17 s and H1 key 0.43 s per million tokens,
 reading the `.bin` almost nothing; RAYON_NUM_THREADS=1). On full-size shards (17 sample-v0 train shards, 362 M tokens,
-the largest 66.9 M, against 38 validation shards; evidence README), on a laptop with 8 cores and 16 threads (AMD Ryzen
-7 6800H):
+the largest 66.9 M, against 38 validation shards; evidence README), on a laptop with 8 cores and 16 threads (x86 CPU):
 
 | Workers | 1 | 2 | 4 | 16 |
 |---|---:|---:|---:|---:|

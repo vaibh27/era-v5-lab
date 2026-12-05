@@ -1,0 +1,207 @@
+{
+ "baseline": "folded_bf16",
+ "window": 512,
+ "tokens_per_language": 8000,
+ "calib_frac": 0.3,
+ "ggufs": {
+  "folded_bf16": {
+   "file": "dryrun2-fold-10e2f017-bf16.gguf",
+   "sha256": "7cea4b14da319400a7689a947979addd17a0cb7824f96b986e96717c36c703b6"
+  },
+  "dropped_bf16": {
+   "file": "era-v5-dryrun2-BF16.gguf",
+   "sha256": "e672f701811fdd442237dcaed28f15c312e4f7d47063e7975fc1684c24d720c7"
+  }
+ },
+ "pooled": {
+  "tokens": 53566,
+  "bytes": 454013,
+  "native_bpb": 1.9507,
+  "folded_bf16": {
+   "bpb": 1.9505,
+   "gap_to_native": -0.0002,
+   "gap_to_baseline": 0.0,
+   "top1_vs_native": 0.9684,
+   "mean_kl_nats": 0.00784
+  },
+  "dropped_bf16": {
+   "bpb": 2.6443,
+   "gap_to_native": 0.6936,
+   "gap_to_baseline": 0.6938,
+   "top1_vs_native": 0.0082,
+   "mean_kl_nats": 3.64739
+  }
+ },
+ "languages": {
+  "bn": {
+   "tokens": 5273,
+   "bytes": 46554,
+   "native_bpb": 2.1553,
+   "folded_bf16": {
+    "bpb": 2.1512,
+    "gap_to_native": -0.0041,
+    "top1_vs_native": 0.9991,
+    "mean_kl_nats": 0.00369
+   },
+   "dropped_bf16": {
+    "bpb": 2.6589,
+    "gap_to_native": 0.5037,
+    "top1_vs_native": 0.0,
+    "mean_kl_nats": 3.31369
+   }
+  },
+  "en": {
+   "tokens": 5512,
+   "bytes": 26941,
+   "native_bpb": 1.6795,
+   "folded_bf16": {
+    "bpb": 1.6881,
+    "gap_to_native": 0.0086,
+    "top1_vs_native": 0.8973,
+    "mean_kl_nats": 0.03874
+   },
+   "dropped_bf16": {
+    "bpb": 2.5177,
+    "gap_to_native": 0.8382,
+    "top1_vs_native": 0.0769,
+    "mean_kl_nats": 2.93722
+   }
+  },
+  "gu": {
+   "tokens": 4679,
+   "bytes": 36610,
+   "native_bpb": 2.0877,
+   "folded_bf16": {
+    "bpb": 2.0852,
+    "gap_to_native": -0.0024,
+    "top1_vs_native": 0.9731,
+    "mean_kl_nats": 0.0034
+   },
+   "dropped_bf16": {
+    "bpb": 3.0068,
+    "gap_to_native": 0.9191,
+    "top1_vs_native": 0.0,
+    "mean_kl_nats": 3.77891
+   }
+  },
+  "hi": {
+   "tokens": 5407,
+   "bytes": 47950,
+   "native_bpb": 1.9079,
+   "folded_bf16": {
+    "bpb": 1.9116,
+    "gap_to_native": 0.0036,
+    "top1_vs_native": 0.9993,
+    "mean_kl_nats": 0.00396
+   },
+   "dropped_bf16": {
+    "bpb": 2.8403,
+    "gap_to_native": 0.9324,
+    "top1_vs_native": 0.0,
+    "mean_kl_nats": 3.62126
+   }
+  },
+  "kn": {
+   "tokens": 5558,
+   "bytes": 50053,
+   "native_bpb": 1.8955,
+   "folded_bf16": {
+    "bpb": 1.8932,
+    "gap_to_native": -0.0023,
+    "top1_vs_native": 0.9843,
+    "mean_kl_nats": 0.00278
+   },
+   "dropped_bf16": {
+    "bpb": 2.5282,
+    "gap_to_native": 0.6327,
+    "top1_vs_native": 0.0002,
+    "mean_kl_nats": 3.80037
+   }
+  },
+  "ml": {
+   "tokens": 5376,
+   "bytes": 47880,
+   "native_bpb": 1.9306,
+   "folded_bf16": {
+    "bpb": 1.9285,
+    "gap_to_native": -0.002,
+    "top1_vs_native": 0.9654,
+    "mean_kl_nats": 0.00394
+   },
+   "dropped_bf16": {
+    "bpb": 2.5502,
+    "gap_to_native": 0.6197,
+    "top1_vs_native": 0.0002,
+    "mean_kl_nats": 3.98687
+   }
+  },
+  "mr": {
+   "tokens": 5459,
+   "bytes": 51660,
+   "native_bpb": 1.8401,
+   "folded_bf16": {
+    "bpb": 1.8399,
+    "gap_to_native": -0.0002,
+    "top1_vs_native": 0.996,
+    "mean_kl_nats": 0.0034
+   },
+   "dropped_bf16": {
+    "bpb": 2.6199,
+    "gap_to_native": 0.7798,
+    "top1_vs_native": 0.0,
+    "mean_kl_nats": 3.59009
+   }
+  },
+  "pa": {
+   "tokens": 5497,
+   "bytes": 41591,
+   "native_bpb": 2.3074,
+   "folded_bf16": {
+    "bpb": 2.3059,
+    "gap_to_native": -0.0015,
+    "top1_vs_native": 0.9858,
+    "mean_kl_nats": 0.00584
+   },
+   "dropped_bf16": {
+    "bpb": 2.9598,
+    "gap_to_native": 0.6524,
+    "top1_vs_native": 0.0016,
+    "mean_kl_nats": 3.70626
+   }
+  },
+  "ta": {
+   "tokens": 5320,
+   "bytes": 58456,
+   "native_bpb": 1.7387,
+   "folded_bf16": {
+    "bpb": 1.7392,
+    "gap_to_native": 0.0005,
+    "top1_vs_native": 0.9359,
+    "mean_kl_nats": 0.0052
+   },
+   "dropped_bf16": {
+    "bpb": 2.244,
+    "gap_to_native": 0.5053,
+    "top1_vs_native": 0.0004,
+    "mean_kl_nats": 4.07077
+   }
+  },
+  "te": {
+   "tokens": 5485,
+   "bytes": 46318,
+   "native_bpb": 1.9903,
+   "folded_bf16": {
+    "bpb": 1.991,
+    "gap_to_native": 0.0007,
+    "top1_vs_native": 0.949,
+    "mean_kl_nats": 0.00637
+   },
+   "dropped_bf16": {
+    "bpb": 2.686,
+    "gap_to_native": 0.6957,
+    "top1_vs_native": 0.0004,
+    "mean_kl_nats": 3.6951
+   }
+  }
+ }
+}

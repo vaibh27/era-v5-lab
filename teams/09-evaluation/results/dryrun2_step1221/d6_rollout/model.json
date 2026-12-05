@@ -1,0 +1,37 @@
+{
+ "artifacts": {
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+ },
+ "config": {
+  "model": {
+   "activation": "swiglu",
+   "attn_impl": "eager",
+   "block_size": 2048,
+   "ce_impl": "torch",
+   "embedding": "ke1",
+   "head_mode": "kas_v2",
+   "ke_max_pos": 32,
+   "moe": {
+    "bias": false,
+    "bias_gamma": 0.001,
+    "dispatch": "loop",
+    "ffn_hidden": 768,
+    "num_experts": 16,
+    "num_shared": 1,
+    "top_k": 2
+   },
+   "mtp": false,
+   "mtp_weight": 0.0,
+   "n_embd": 512,
+   "n_head": 8,
+   "n_kv_head": 2,
+   "n_layer": 8,
+   "norm_eps": 1e-05,
+   "position": "rope",
+   "reversible": false,
+   "rope_theta": 10000.0,
+   "rotary_fraction": 1.0,
+   "vocab_size": 131072
+  }
+ }
+}

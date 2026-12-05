@@ -1,0 +1,10 @@
+# 1 Dec 2026, 23:26 IST, laptop CPU, Python 3.12, tokenizers 0.23.3
+# python teams/09-evaluation/harness_lab/heldout_lengths.py --tokenizer ./inputs/tokenizer.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b
+held-out   teams/05-architecture/heldout_v1/data/heldout_v1.jsonl  sha256 21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb
+tokenizer  tokenizer.json  sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b
+documents  1059
+longest    11641 tokens
+>=   2048    43  (as 3, bn 4, en 2, gu 5, hi 3, kn 3, math 10, ml 2, mr 3, or 1, pa 3, ta 2, te 2)
+>=   4096    15  (as 2, bn 2, hi 2, math 5, pa 2, te 2)
+>=   8192     2  (pa 1, te 1)
+>=  16384     0

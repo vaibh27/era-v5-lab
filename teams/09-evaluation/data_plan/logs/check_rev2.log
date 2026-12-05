@@ -1,0 +1,7 @@
+$ python teams/09-evaluation/data_plan/eval_data_plan.py check --minibench-yaml <#1413 checkout, head fc3c8211>/teams/09-evaluation/harness_lab/minibench_v1.yaml
+pretrain_checks: manifest corpus/private/eval/pretrain_checks/<release>/manifest.json; 2 packs (pc-heldout-v1, pc-heldout-v1-quick); referenced shard sets: corpus_v1_validation
+mini_benchmarks: manifest corpus/private/eval/mini_benchmarks/<release>/manifest.json; 11 packs (mb-arc, mb-hellaswag, mb-mmlu, mb-milu, mb-humaneval, mb-mbpp, mb-arithmetic, mb-mmlu-pro-science, mb-indicgenbench-xquad, mb-indicgenbench-crosssum, mb-latex)
+post_training: manifest corpus/private/eval/post_training/<release>/manifest.json; 7 packs (pt-mmlu, pt-arc-challenge, pt-hellaswag, pt-milu, pt-mmlu-pro, pt-belebele, pt-instr-v1)
+rl_prompts: manifest corpus/private/eval/rl_prompts/<release>/manifest.json; 2 packs (rl-math-v1, rl-rollout-check)
+23 sources in 4 lanes: all checks pass
+exit code 0

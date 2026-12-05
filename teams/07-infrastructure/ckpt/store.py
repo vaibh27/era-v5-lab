@@ -25,6 +25,10 @@ S3 specifics handled here:
   read, else it raises Conflict. S3 does this itself (If-Match / If-None-Match on PutObject); the folder
   version uses a lock file and compares the file's sha256. commits.jsonl is appended the same way, so two
   writers can never lose each other's line.
+- reads fail closed: only "no such object" (NoSuchKey, or 404 on a HEAD) means missing. Any other error
+  (AccessDenied, throttling after the retries, a network error) raises StoreReadError, never "missing", so a
+  restart cannot read a store it failed to reach as "no checkpoints" and start fresh, a checksum read that
+  failed is not taken for a damaged file, and retention cannot drop the protection of latest.json.
 """
 import base64
 import contextlib
@@ -37,6 +41,29 @@ import time
 
 class Conflict(Exception):
     """A conditional write lost: the object changed since we read it (another writer got there first)."""
+
+
+class StoreReadError(Exception):
+    """The store answered a read with an error that is not "no such object". The object may well exist, so
+    the caller must not act as if it were missing. Restore lets it end the attempt (a crash: the supervisor
+    restarts it, and holds the job with 78 after 3 crashes in 30 min)."""
+
+
+# The error codes that mean "this key does not exist". A HEAD has no body, so S3 gives only the status, "404".
+# NoSuchBucket is not here: a missing bucket is a wrong store, not an empty one.
+_MISSING = ("NoSuchKey", "404", "NotFound")
+
+
+def _s3_read_error(e, key: str):
+    """None if the ClientError e means the key is missing; else the StoreReadError to raise."""
+    code = str(e.response.get("Error", {}).get("Code", ""))
+    if code in _MISSING:
+        return None
+    hint = ""
+    if code in ("403", "AccessDenied"):
+        hint = (" S3 answers 403 instead of 404 for a missing key when the role lacks s3:ListBucket on the"
+                " bucket; grant it, or the run cannot tell 'no checkpoint yet' from 'no access'.")
+    return StoreReadError(f"{key}: the store answered {code or 'an error'} ({e}); not treated as missing.{hint}")
 
 
 def _sha_file(path: str) -> tuple:
@@ -229,15 +256,21 @@ class S3Store:
             for chunk in iter(lambda: body.read(1 << 20), b""):
                 h.update(chunk)
             return h.hexdigest()
-        except ClientError:
-            return None
+        except ClientError as e:
+            err = _s3_read_error(e, key)
+            if err:
+                raise err from e
+            return None      # missing: the caller compares with the manifest and reports a damaged checkpoint
 
     def exists(self, key: str) -> bool:
         from botocore.exceptions import ClientError
         try:
             self.s3.head_object(Bucket=self.bucket, Key=self._k(key))
             return True
-        except ClientError:
+        except ClientError as e:
+            err = _s3_read_error(e, key)
+            if err:
+                raise err from e
             return False
 
     def get_json(self, key: str):
@@ -249,9 +282,10 @@ class S3Store:
         try:
             r = self.s3.get_object(Bucket=self.bucket, Key=self._k(key))
         except ClientError as e:
-            if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
-                return None, None
-            raise
+            err = _s3_read_error(e, key)
+            if err:
+                raise err from e
+            return None, None
         return r["Body"].read(), r["ETag"]
 
     def _put_if(self, key: str, body: bytes, ver) -> str:

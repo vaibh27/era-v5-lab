@@ -1,0 +1,4 @@
+start 2026-12-04T19:57:50Z profile=quick device=cpu commit=1195604d (plus working-tree changes)
+$ minibench_lab.py --init-only --device cpu --profile quick --model-config teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93...a64b --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <eval-hub-cache> --cache <eval-hub-cache-2> --out quick-cpu-r2.json
+quick cpu: 192.1 s, 7703 held-out tokens, 513 items
+exit 0 end 2026-12-04T20:01:04Z

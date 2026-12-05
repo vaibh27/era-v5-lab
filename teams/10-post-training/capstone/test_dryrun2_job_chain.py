@@ -22,8 +22,7 @@ HERE = Path(__file__).resolve().parent
 JOBS = HERE.parent / "jobs"
 sys.path.insert(0, str(HERE))
 
-STUB = r'''#!__PY__
-import json, os, sys
+STUB = r'''import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 if args[0] == "-":  # the chain's own inline arm check
@@ -57,7 +56,10 @@ elif name == "forget_bpb_kept.py":
 
 def _chain(tmp_path, extra, arms="full lora dt", **env):
     stub = tmp_path / "python"
-    stub.write_text(STUB.replace("__PY__", sys.executable))
+    script = stub.with_suffix(".py")
+    script.write_text(STUB)
+    # A shebang cannot reliably address a virtualenv path containing spaces.
+    stub.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(script))} "$@"\n')
     stub.chmod(0o755)
     (tmp_path / "t5").mkdir()
     for n in ("manifest.json", "checkpoint.pt"):
@@ -67,7 +69,9 @@ def _chain(tmp_path, extra, arms="full lora dt", **env):
             "CALLS": str(tmp_path / "calls"), "ARMS_DONE": arms, **env}
     r = subprocess.run(["bash", str(HERE / "dryrun2_job_chain.sh"), "--", *extra, "--out", "out/"], cwd=tmp_path,
                        env=full, capture_output=True, text=True)
-    calls = [json.loads(x) for x in (tmp_path / "calls").read_text().splitlines()]
+    call_log = tmp_path / "calls"
+    assert call_log.is_file(), r.stdout + r.stderr
+    calls = [json.loads(x) for x in call_log.read_text().splitlines()]
     return r, [c for c in calls if c[0] == "forget_bpb_kept.py"]
 
 

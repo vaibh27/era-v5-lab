@@ -393,6 +393,8 @@ def state_identity(cfg: dict, trainable_named, *, init_state_sha256: str | None 
     t = cfg["train"]
     keys = ("algo", "k", "max_new", "temperature", "lr", "prompts_per_step", "ppo_epochs", "trainable", "tr_epsilon",
             "micro_rows", "weight_decay", "fp32_master", "sampler", "clip_eps", "kl_coef", "grad_clip", "screen")
+    if "heldout_max_new" in t:
+        keys += ("heldout_max_new",)
     if t.get("autocast") is not None:  # preserve identities of runs saved before this option existed
         keys += ("autocast",)
     if t.get("head_checkpoint"):  # changes rounding only, but say so in the identity; absent = off (older states)
@@ -1485,6 +1487,7 @@ def train(cfg: dict) -> dict:
         print(json.dumps({k_: v for k_, v in rec_.items() if k_ != "scores"}), flush=True)
     probe: dict = {}
     eval_k = int(t.get("eval_k", 4))
+    heldout_max_new = int(t.get("heldout_max_new", max_new))
     extra_max_new = int(t["extra_eval_max_new"]) if t.get("extra_eval_max_new") else None
     extra_evals: dict = {}
 
@@ -1499,18 +1502,19 @@ def train(cfg: dict) -> dict:
     def log_heldout(step):
         c0_ = time.time()
         pop_reasons(task)  # start this evaluation's reason counts from zero
-        scores, rolls = evaluate(eval_sampler, task, task.heldout, eval_k, max_new, temperature, gen, reward_workers)
+        scores, rolls = evaluate(eval_sampler, task, task.heldout, eval_k, heldout_max_new, temperature, gen, reward_workers)
         r = sum(scores) / len(scores)
         heldout_curve.append((step, r))
         heldout_scores[step] = scores
-        extra = dict(length_stats(rolls, max_new, policy.eos_id))
+        extra = dict(length_stats(rolls, heldout_max_new, policy.eos_id))
         append_jsonl(evals_path, {"name": "heldout", "step": step, "k": eval_k, "problems": len(scores), "pass": r,
                                   "prompt_order_sha256": prompt_order_sha256(task, task.heldout),
                                   "scores": scores, **extra, "reasons": pop_reasons(task),
+                                  **({"max_new": heldout_max_new} if "heldout_max_new" in t else {}),
                                   "seconds": round(time.time() - c0_, 1)})
         if quant_guard:  # the same held-out prompts sampled by the quantized copy of the same weights
             q0_ = time.time()
-            q_scores, _ = evaluate(sampler, task, task.heldout, eval_k, max_new, temperature, gens["gen_quant"],
+            q_scores, _ = evaluate(sampler, task, task.heldout, eval_k, heldout_max_new, temperature, gens["gen_quant"],
                                    reward_workers)
             extra["heldout_reward_quant"] = sum(q_scores) / len(q_scores)
             append_jsonl(evals_path, {"name": "heldout_quant", "step": step, "k": eval_k, "problems": len(q_scores),

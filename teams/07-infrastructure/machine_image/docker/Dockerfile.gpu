@@ -1,0 +1,32 @@
+# v5prod training image (the lead 30 Nov). PREPARE ONLY: NOT BUILT, NOT PUSHED, NO AWS CALL. Based on the 28 Nov X13 recipe ($V5_NOTES/Exp/v5-growth/launch).
+# Pins = the v5prod gate venv on jobhost (requirements-gpu.txt: torch 2.14.1+cu130, triton 3.8.0, flash-linear-attention / fla-core 0.6.0, liger-kernel 0.8.5, pyarrow 26.0.1).
+# No hostnames, account ids, registry names or keys in this file, its args or its layers. Host: NVIDIA driver >= 580 (CUDA 13.0 runtime) + nvidia-container-toolkit.
+# CHECK AT BUILD: the base tag below (CUDA 13.0 + cuDNN, Ubuntu 24.04) must exist; pin its digest after the first pull.
+FROM nvidia/cuda:13.0.1-cudnn-devel-ubuntu24.04
+
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cu130
+# TORCH_CUDA_ARCH_LIST is informational for any source build; the Triton cache is per GPU arch (H100/H200 sm_90, B200/B300 sm_100), so it is warmed on the target node type.
+ENV DEBIAN_FRONTEND=noninteractive PIP_NO_CACHE_DIR=1 PYTHONUNBUFFERED=1 \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+    TRITON_CACHE_DIR=/opt/cache/triton TORCHINDUCTOR_CACHE_DIR=/opt/cache/inductor \
+    PATH=/opt/venv/bin:$PATH V5_CORPUS_V1=/data/corpus-v1/shards \
+    V5_ROOT=/opt/v5prod V5_BENCH=/opt/v5_bench
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3.12 python3.12-dev python3.12-venv git ninja-build build-essential curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+ARG S5CMD_VERSION=2.2.2
+RUN curl -fsSL https://github.com/peak/s5cmd/releases/download/v${S5CMD_VERSION}/s5cmd_${S5CMD_VERSION}_Linux-64bit.tar.gz | tar -xz -C /usr/local/bin s5cmd
+RUN python3.12 -m venv /opt/venv
+COPY requirements-gpu.txt /tmp/requirements-gpu.txt
+RUN pip install -U pip wheel \
+ && pip install -r /tmp/requirements-gpu.txt --extra-index-url ${TORCH_INDEX} \
+ && pip install pytest==9.2.0
+
+# No home paths (TSAI 4 Dec): the gates find the tree through $V5_ROOT and the venv through $V5_BENCH/.venv-fresh/bin/python
+COPY v5prod/ ${V5_ROOT}/
+RUN mkdir -p ${V5_BENCH} && ln -s /opt/venv ${V5_BENCH}/.venv-fresh \
+ && mkdir -p /opt/cache/triton /opt/cache/inductor /data /ckpt /workspace/run
+WORKDIR ${V5_ROOT}
+# multi-GPU NCCL test, run by prepare-ami.sh with torchrun
+COPY nccl_test.py /opt/nccl_test.py

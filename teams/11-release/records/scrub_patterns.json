@@ -1,0 +1,15 @@
+{
+ "about": "Patterns of the scrub list of the public repository. public_repo.py --scrub reads this file. It stays in the lab repository and never goes in.",
+ "machine": [
+  "\\bpop-os\\b",
+  "\\b(?:gpu|node|compute|worker)(?:-node)?-\\d{1,3}\\b",
+  "\\b[\\w-]+\\.cluster\\.internal\\b",
+  "\\b(?:Linux|Darwin|Windows)-\\d+\\.\\d+[\\w.+-]*",
+  "\"(?:host|hostname|host_name|node_name|nodename|machine_name)\"\\s*:\\s*\"(?!\\.\\.\\.|<|redacted)[^\"]{2,}\""
+ ],
+ "skip_paths": [
+  "teams/09-evaluation/fingerprints/"
+ ],
+ "names": [],
+ "not_names": ["theschoolofai", "The School of AI", "web-flow", "github-actions", "Claude", "Copilot", "admin", "ubuntu", "root"]
+}

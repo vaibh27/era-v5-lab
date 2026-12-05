@@ -1,0 +1,15 @@
+{
+ "model_config": "model.json",
+ "scheme": "fp32",
+ "scores": {
+  "rollout": "rollout.score.json"
+ },
+ "scores_cover_the_whole_scheme": true,
+ "step": 1221,
+ "weights": {
+  "rollout": {
+   "file": "rollout.safetensors",
+   "sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9"
+  }
+ }
+}

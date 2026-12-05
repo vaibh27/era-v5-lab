@@ -1,10 +1,14 @@
 # Kannada (kn) RL templates, draft. Wording by RaviNaik. Eligibility stays eval until a Team 2 Kannada reader agrees.
 # Shapes follow the Hindi and Marathi templates hi_f1_change, hi_f6_minutes, hi_f4_compare_choice, mr_f4_deva_add, mr_f5_passage_who.
 # Check: python teams/10-post-training/rl/indic/generate.py --templates <this file> --check
+# Team 2 Kannada read: theschoolofai/era-v5-lab#1306 (keshavamurali, 3 Dec): OK on kn_f1_change, kn_f6_minutes,
+# kn_f4_compare_choice and kn_f4_add (team2_reviewer set; still eval); fix on kn_f5_passage_who (joined case forms, see
+# teams/02-data-b/post_training/kn_rl_review_v1.md), so it has no team2_reviewer until the fix is read again.
+# The reader's joined forms are now applied to kn_f5_passage_who; the reader's second read of its 5 items is open.
 
 - id: kn_f1_change
   author: RaviNaik
-  team2_reviewer: ""
+  team2_reviewer: "keshavamurali"
   eligibility: eval
   language: kn
   script: Knda
@@ -13,7 +17,7 @@
   prompt: |
     ರವಿ {x} ಪೆನ್ಸಿಲ್‌ಗಳನ್ನು ಒಂದಕ್ಕೆ {p} ರೂಪಾಯಿಯಂತೆ ಖರೀದಿಸಿದನು.
     ಅವನು {note} ರೂಪಾಯಿಯ ನೋಟನ್ನು ಕೊಟ್ಟು ಹಣ ಪಾವತಿಸಿದನು. ಅವನಿಗೆ ಎಷ್ಟು ಚಿಲ್ಲರೆ ಹಣ ಹಿಂತಿರುಗಿ ಸಿಗುತ್ತದೆ?
-    ಅಂತಿಮ ಉತ್ತರವನ್ನು <answer>ಸಂಖ್ಯೆ</answer> ಎಂಬ ರೂಪದಲ್ಲಿ ನೀಡಿ; ಇಲ್ಲಿ 'ಸಂಖ್ಯೆ'ಯನ್ನು ಅಂಕೆಯಲ್ಲಿ ಬರೆಯದೆ, ಪದದಲ್ಲಿ ಬರೆಯಿರಿ.
+    ಅಂತಿಮ ಉತ್ತರವನ್ನು <answer>ಸಂಖ್ಯೆ</answer> ಎಂಬ ರೂಪದಲ್ಲಿ ನೀಡಿ.
   params:
     x: {int: [2, 9]}
     p: {int: [5, 45]}
@@ -26,7 +30,7 @@
 
 - id: kn_f6_minutes
   author: RaviNaik
-  team2_reviewer: ""
+  team2_reviewer: "keshavamurali"
   eligibility: eval
   language: kn
   script: Knda
@@ -34,7 +38,7 @@
   difficulty: easy
   prompt: |
     ಒಂದು ಚಲನಚಿತ್ರವು {h} ಗಂಟೆ {m} ನಿಮಿಷಗಳ ಕಾಲ ಪ್ರದರ್ಶನಗೊಂಡಿತು. ನಿಮಿಷಗಳಲ್ಲಿ ಅದರ ಅವಧಿ ಎಷ್ಟು?
-    ಅಂತಿಮ ಉತ್ತರವನ್ನು <answer>ಸಂಖ್ಯೆ</answer> ಎಂಬ ರೂಪದಲ್ಲಿ ನೀಡಿ; ಇಲ್ಲಿ 'ಸಂಖ್ಯೆ'ಯನ್ನು ಅಂಕೆಯಲ್ಲಿ ಬರೆಯದೆ, ಪದದಲ್ಲಿ ಬರೆಯಿರಿ.
+    ಅಂತಿಮ ಉತ್ತರವನ್ನು <answer>ಸಂಖ್ಯೆ</answer> ಎಂಬ ರೂಪದಲ್ಲಿ ನೀಡಿ.
   params:
     h: {int: [1, 6]}
     m: {int: [5, 55]}
@@ -43,7 +47,7 @@
 
 - id: kn_f4_compare_choice
   author: RaviNaik
-  team2_reviewer: ""
+  team2_reviewer: "keshavamurali"
   eligibility: eval
   language: kn
   script: Knda
@@ -67,7 +71,7 @@
 
 - id: kn_f4_add
   author: RaviNaik
-  team2_reviewer: ""
+  team2_reviewer: "keshavamurali"
   eligibility: eval
   language: kn
   script: Knda
@@ -75,7 +79,7 @@
   difficulty: easy
   prompt: |
     ಈ ಸಂಕಲನವನ್ನು ಮಾಡಿ: {da} + {db}
-    ಅಂತಿಮ ಉತ್ತರವನ್ನು <answer>ಸಂಖ್ಯೆಗೆ ಬದಲಾದ ಪದ</answer> ಒಳಗೆ ನೀಡಿ
+    ಅಂತಿಮ ಉತ್ತರವನ್ನು <answer>ಸಂಖ್ಯೆ</answer> ಒಳಗೆ ನೀಡಿ
   params:
     a: {int: [120, 899]}
     b: {int: [110, 899]}
@@ -95,14 +99,14 @@
   difficulty: easy
   answer_in_prompt: true
   prompt: |
-    {p1} ಬೆಳಿಗ್ಗೆ ಮಾರುಕಟ್ಟೆಗೆ ಹೋಗಿ {item1} ಅನ್ನು ಖರೀದಿಸಿದಳು. {p2} ಮಧ್ಯಾಹ್ನ ಗ್ರಂಥಾಲಯಕ್ಕೆ ಹೋಗಿ {item2} ಅನ್ನು ಓದಿದನು. {p3} ಸಂಜೆ ದೇವಸ್ಥಾನಕ್ಕೆ ಹೋಗಿ ದೀಪವನ್ನು ಹಚ್ಚಿದಳು.
-    ಈ ಭಾಗದ ಪ್ರಕಾರ, {item2} ಅನ್ನು ಓದಿದವರು ಯಾರು?
+    {p1} ಬೆಳಿಗ್ಗೆ ಮಾರುಕಟ್ಟೆಗೆ ಹೋಗಿ {item1} ಖರೀದಿಸಿದಳು. {p2} ಮಧ್ಯಾಹ್ನ ಗ್ರಂಥಾಲಯಕ್ಕೆ ಹೋಗಿ {item2} ಓದಿದನು. {p3} ಸಂಜೆ ದೇವಸ್ಥಾನಕ್ಕೆ ಹೋಗಿ ದೀಪವನ್ನು ಹಚ್ಚಿದಳು.
+    ಈ ಭಾಗದ ಪ್ರಕಾರ, {item2} ಓದಿದವರು ಯಾರು?
     <answer>ಹೆಸರು</answer> ಟ್ಯಾಗ್‌ಗಳ ಒಳಗೆ ಕೇವಲ ಹೆಸರನ್ನು ಮಾತ್ರ ನೀಡಿ.
   params:
     p1: {pick: [ಕಾವ್ಯ, ಹರ್ಷಿತಾ, ತನ್ಮಯಿ, ಚಂದನಾ]}
     p2: {pick: [ಪವನ್, ದೀಪಕ್, ಮಯೂರ್, ಕೌಶಿಕ್]}
     p3: {pick: [ಸಿಂಚನಾ, ದೀಪಿಕಾ, ಶ್ರೇಯಾ, ನಿತ್ಯಾ]}
-    item1: {pick: [ಬಟ್ಟೆಗಳು, ತರಕಾರಿಗಳು, ಹಾಲು, ಹಣ್ಣುಗಳು]}
-    item2: {pick: [ಪುಸ್ತಕ, ದಿನಪತ್ರಿಕೆ, ಲೇಖನ, ಕಾದಂಬರಿ]}
+    item1: {pick: [ಬಟ್ಟೆಗಳನ್ನು, ತರಕಾರಿಗಳನ್ನು, ಹಾಲನ್ನು, ಹಣ್ಣುಗಳನ್ನು]}
+    item2: {pick: [ಪುಸ್ತಕವನ್ನು, ದಿನಪತ್ರಿಕೆಯನ್ನು, ಲೇಖನವನ್ನು, ಕಾದಂಬರಿಯನ್ನು]}
   answer: p2
   wrong: [p1, p3]

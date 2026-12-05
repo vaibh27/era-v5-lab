@@ -8,6 +8,8 @@ Families: code (6 packs, 24 rules), english (4 packs, 23 rules), math (2 packs, 
 import re
 from functools import cache
 
+CLEANER_VERSION = "1.2"  # the cleaner version; the pin that decides what runs is its sha256 in pipeline/clean.json
+
 # The packs each rule applies to: SPEC_PACKS in the sheet (and a math rule's own ORIGIN packs). Each rule reads its entry.
 SCOPE = {
     "DA-A1-001": frozenset({"code-cpp", "code-go", "code-java", "code-js-ts", "code-python", "code-rust"}),  # code A1, medicine 1
@@ -13512,10 +13514,11 @@ def _f1_hits(line, previous):
 
 # ---------------------------------------------------------------- prose path (math, science)
 # A value is private when a private label sits on it ("Home:", "Cell:", "Daytime Phone"), when it is in a person's contact
-# card (each field on its own line, two personal fields or more), or in a | Name | Telephone | table. It is kept when the
-# block or the heading above names an organisation or public office, for toll-free numbers, role mailboxes and example
-# domains. A page made mostly of "SURNAME, Forenames, age, address" entries is dropped. Mailing-list "name at host" only
-# when alone on a line or inside <...>.
+# card (each field on its own line, two personal fields or more), or in a | Name | Telephone | table. A phone or address
+# is kept when the block or the heading above names an organisation or public office, and for toll-free numbers. An
+# e-mail address is kept only for a role mailbox or an example domain: "University" or "Department" next to an address
+# names where a person works, not an organisation's mailbox. A page made mostly of "SURNAME, Forenames, age, address"
+# entries is dropped. Mailing-list "name at host" only when alone on a line or inside <...>.
 _F1P_PHONE_PH, _F1P_EMAIL_PH, _F1P_ADDRESS_PH = "<PHONE>", "<EMAIL>", "<ADDRESS>"
 _F1P_PLACEHOLDER = re.compile(r"<(?:PHONE|EMAIL|ADDRESS)>")
 
@@ -13537,17 +13540,10 @@ _F1P_SAFE_DOMAIN = re.compile(r"(?:^|\.)(?:example\.(?:com|org|net)|test\.com|lo
                          r"(?:users\.)?noreply\.github\.com)$", re.I)
 
 
-_F1P_EMAIL_ORG = re.compile(
-    r"(?i)\b(?:contact\s+us|enquir(?:y|ies)|inquir(?:y|ies)|customer|for\s+more\s+information|discount|offers?|"
-    r"office\s+hours?|department|faculty|professor|lecturer|instructor|university|college|school|company|"
-    r"inc|ltd|llc|corporation|agency|office|council|board|commission|clinic|hospital)\b")
-
-
 def _F1P_email_is_private(text, start, end, local, domain):
-    if _F1P_SAFE_DOMAIN.search(domain) or _F1P_ROLE_LOCAL.match(local):
-        return False
-    near = text[max(0, start - 160):start] + " " + text[end:end + 40]      # may cross one blank line ("Contact us")
-    return not _F1P_EMAIL_ORG.search(_F1P_EMAILISH.sub(" ", near))
+    """Every address but a role mailbox or an example domain. Words near it are not read (text, start, end stay for the
+    callers): a named author's address next to "University" was kept, and the shard writer then dropped the document."""
+    return not (_F1P_SAFE_DOMAIN.search(domain) or _F1P_ROLE_LOCAL.match(local))
 
 
 def _F1P_email(m):

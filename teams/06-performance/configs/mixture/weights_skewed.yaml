@@ -1,7 +1,7 @@
 # Lane weights, test set 2 (PLACEHOLDER, for the share test only): a skewed split of the rest of each batch.
 # Inside a lane, packs share by token count. Relative paths are relative to this file.
 lanes: {code: 0.60, code-adjacent: 0.05, english: 0.20, math: 0.10, science: 0.05}
-always_on:                           # held at this share of EVERY batch's real tokens (exact per batch)
+always_on:                           # held at this share of EVERY batch's real tokens (within bounds.always_on)
   - name: indic
     select: {lane: indic}               # or {language: es} or {packs: [..]} (manifest fields)
     share: 0.08                        # native Indic (TSAI, 16 Nov)

@@ -1,11 +1,12 @@
 # Peer table v1: our checkpoint and open models of similar active size, on Team 9's reported tasks
 
-Built by `peer_table/build_table.py` from 7 record file(s) in `results/runs`, `published_scores.json` and `eval_mini_v1.json`. Scores in %, primary metric of each task (acc; ARC-C and HellaSwag acc_norm). Chance is 25% on every Tier A/B task.
+Built by `peer_table/build_table.py` from 9 record file(s) in `results/runs`, `published_scores.json` and `eval_mini_v1.json`. Scores in %, primary metric of each task (acc; ARC-C and HellaSwag acc_norm). Chance is 25% on every Tier A/B task.
 
 ## 1. Tier A and Tier B of eval_lab_v1 (same items, prompts, shots, seeds and scoring)
 
 | Model | Format | MMLU | MILU hi | MILU te | MILU ta | MILU bn | **Tier A pooled** | ARC-C | HellaSwag | MMLU-Pro | Belebele hi | Belebele te | Belebele ta |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ours: dryrun2-1234 step 1,221 | fp32 | 26.1 | 23.0 | 21.0 | 25.0 | 27.0 | **25.3** ±1.4 | 21.8 | held (#909) | 10.3 | 17.0 | 22.0 | 20.0 |
 | Qwen3-30B-A3B-Base | Q6_K | 81.4 | 60.0 | 56.0 | 63.0 | 53.0 | **71.8** ±1.4 | 58.2 | held (#909) | 56.0 | 77.0 | 69.0 | 77.0 |
 | SmolLM3-3B-Base | bf16 | 63.0 | 36.0 | 31.0 | 29.0 | 22.0 | **49.2** ±1.6 | 50.6 | held (#909) | 31.0 | 55.0 | 32.0 | 33.0 |
 | sarvam-1 | bf16 | 50.9 | 25.0 | 39.0 | 25.0 | 33.0 | **42.5** ±1.6 | 48.6 | held (#909) | 15.7 | 49.0 | 50.0 | 61.0 |
@@ -15,7 +16,7 @@ Built by `peer_table/build_table.py` from 7 record file(s) in `results/runs`, `p
 
 Items per task: MMLU 570, MILU hi 100, MILU te 100, MILU ta 100, MILU bn 100, ARC-C 500, MMLU-Pro 300, Belebele hi 100, Belebele te 100, Belebele ta 100. Standard error at 50% accuracy: 5.0 points on 100 items, 1.6 on the 970 pooled Tier A items. Tier B tasks are diagnostics, not cleared for contamination (eval_lab_v1.yaml).
 
-Backends: Q4_K_M = llama-cpp-python 0.3.36 (in-process, logits_all); Q6_K = llama-cpp-python 0.3.36 (in-process, logits_all); bf16 = llama-cpp-python 0.3.36 (in-process, logits_all); fp32 = hf.
+Backends: Q4_K_M = llama-cpp-python 0.3.36 (in-process, logits_all); Q6_K = llama-cpp-python 0.3.36 (in-process, logits_all); bf16 = llama-cpp-python 0.3.36 (in-process, logits_all); fp32 = hf; fp32 = lab.
 
 HellaSwag: TSAI on #909 (wikiHow DMCA): internal scoring is allowed and TSAI decides what appears in public tables, so its numbers are held here and sent to the Team 9 lead only.
 
@@ -23,6 +24,7 @@ HellaSwag: TSAI on #909 (wikiHow DMCA): internal scoring is allowed and TSAI dec
 
 | Model | Format | MMLU | MILU hi | MILU te | MILU ta | MILU bn | **Tier A pooled** | ARC-C | HellaSwag | MMLU-Pro | Belebele hi | Belebele te | Belebele ta |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ours: dryrun2-1234 step 1,221 | fp32 | – | – | – | – | – | – | – | held (#909) | – | – | – | – |
 | Qwen3-30B-A3B-Base | Q6_K | 78.2–84.6 | 51.0–69.0 | 46.0–65.0 | 54.0–72.0 | 43.0–63.0 | 69.0–74.6 | 53.6–62.4 | held (#909) | 50.3–61.7 | 68.0–85.0 | 60.0–78.0 | 68.0–85.0 |
 | SmolLM3-3B-Base | bf16 | 58.9–66.8 | 27.0–45.0 | 22.0–40.0 | 20.0–38.0 | 14.0–31.0 | 46.3–52.1 | 46.2–55.0 | held (#909) | 25.7–36.0 | 45.0–64.0 | 24.0–41.0 | 24.0–42.0 |
 | sarvam-1 | bf16 | 46.8–54.9 | 17.0–34.0 | 29.0–48.0 | 16.0–34.0 | 24.0–42.0 | 39.4–45.6 | 44.2–53.0 | held (#909) | 11.7–19.7 | 39.0–59.0 | 40.0–59.0 | 51.0–71.0 |
@@ -33,6 +35,8 @@ HellaSwag: TSAI on #909 (wikiHow DMCA): internal scoring is allowed and TSAI dec
 
 | Record file | Model | Revision | Format | Backend | Hardware | Load (s) | Scoring time per task call (s) | Requests truncated |
 |---|---|---|---|---|---|---:|---|---|
+| `dryrun2-1234.fp32.tier-a.lab.json` | lab:dryrun2-1234 | `8d1600b278a3` | fp32 | lab | arm | – |  | – |
+| `dryrun2-1234.fp32.tier-b.lab.json` | lab:dryrun2-1234 | `8d1600b278a3` | fp32 | lab | arm | – |  | – |
 | `qwen3-30b-a3b-base.Q6_K.check.json` | Qwen/Qwen3-30B-A3B-Base | `1b75feb79f60` | Q6_K | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 175.7 | MMLU 5346.9 | 0 |
 | `qwen3-30b-a3b-base.Q6_K.lab.json` | Qwen/Qwen3-30B-A3B-Base | `1b75feb79f60` | Q6_K | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 74.8 | ARC-C 189.4, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 1411.3, MMLU 211.3 | 0 |
 | `sarvam-1.bf16-gguf.lab.json` | sarvamai/sarvam-1 | `e9607337286d` | bf16 | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 15.5 | ARC-C 193.0, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 562.5, MMLU 278.4 | 0 |
@@ -135,15 +139,17 @@ Canary scan (`canary_scan.py --lab-only`, `smollm3_llamacpp_bf16.log`): docs 248
 
 | Model | dtype | Device | MMLU | MILU hi | MILU te | MILU ta | MILU bn | ARC-C | HellaSwag | MMLU-Pro | Belebele hi | Belebele te | Belebele ta |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Llama-3.2-3B | bfloat16 | NVIDIA GeForce RTX 3070 Laptop GPU | – | 36.0 | 32.0 | 29.0 | 41.0 | – | held (#909) | 22.0 | 49.0 | 32.0 | 42.0 |
+| Llama-3.2-3B | bfloat16 | Laptop GPU | – | 36.0 | 32.0 | 29.0 | 41.0 | – | held (#909) | 22.0 | 49.0 | 32.0 | 42.0 |
 | Qwen2.5-0.5B | bfloat16 | Apple M2 Pro | 49.5 | – | – | – | – | 32.8 | held (#909) | – | – | – | – |
 | Qwen2.5-1.5B | bfloat16 | Apple M2 Pro | 63.9 | – | – | – | – | 44.0 | held (#909) | – | – | – | – |
-| Qwen2.5-1.5B | bfloat16 | NVIDIA GeForce RTX 3070 Laptop GPU | – | 37.0 | 33.0 | 31.0 | 26.0 | – | held (#909) | 27.7 | 36.0 | 30.0 | 35.0 |
+| Qwen2.5-1.5B | bfloat16 | Laptop GPU | – | 37.0 | 33.0 | 31.0 | 26.0 | – | held (#909) | 27.7 | 36.0 | 30.0 | 35.0 |
 | SmolLM2-1.7B | bfloat16 | Apple M2 Pro | 53.7 | – | – | – | – | 45.2 | held (#909) | – | – | – | – |
-| gemma-2-2b | bfloat16 | NVIDIA GeForce RTX 3070 Laptop GPU | – | 31.0 | 28.0 | 30.0 | 34.0 | – | held (#909) | 23.3 | 45.0 | 35.0 | 42.0 |
+| gemma-2-2b | bfloat16 | Laptop GPU | – | 31.0 | 28.0 | 30.0 | 34.0 | – | held (#909) | 23.3 | 45.0 | 35.0 | 42.0 |
 
 ## Inputs
 
+- `dryrun2-1234.fp32.tier-a.lab.json`: sha256 `ff34fc314d81510d`
+- `dryrun2-1234.fp32.tier-b.lab.json`: sha256 `d6c04adefa32ce83`
 - `qwen3-30b-a3b-base.Q6_K.check.json`: sha256 `6b59ad40e2a0bb1e`
 - `qwen3-30b-a3b-base.Q6_K.lab.json`: sha256 `e8504907f41a8fc0`
 - `sarvam-1.bf16-gguf.lab.json`: sha256 `73de2bfe46e89126`

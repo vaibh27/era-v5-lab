@@ -32,7 +32,7 @@ The diseases, codes and rule IDs come from `../../sheets/NEW_DISEASES.md`. The r
 - **Reports** (IDs and counts only): one `<pack>_harm.json` per pack in this folder, for the 2 math packs, sci-finepdfs and the 4 English packs.
   - **Code sha256:** `538501e9…` for `medicine_math.md`; `82b62928…` for `medicine_sci.md` (13 Nov, sections 1–12 after the gold-doc fixes; it was `3efa627d…` with sections 1–6); `8fb54cd5…` for `medicine_english.md`.
   - **Older English reports:** `en-dclm`, `en-fineweb-edu` and `en-nemotroncc` are from the run with the withdrawn `DA-D6-002` still in the sheet (code `22853296…`). That rule was off on those three packs, so the results for the two remaining rules are the same.
-  - **Commit:** the math rules and reports are from `14d4549` on `g1-spec-v1-1` (patilvijay23/era-v5-lab). The science update of 13 Nov (sections 7–12 and the new `sci-finepdfs_harm.json`) is not committed yet.
+  - **Commit:** the math rules and reports are from `14d4549` on `g1-spec-v1-1` (Data A fork). The science update of 13 Nov (sections 7–12 and the new `sci-finepdfs_harm.json`) is not committed yet.
 - **What else was checked:**
   - each rule's unit tests (`tests/test_medicine_english.py`, `tests/test_medicine_math.py`, `tests/test_medicine_sci.py`), listed per medicine under "Unit tests for each medicine" below;
   - how many of the readers' docs each rule catches on the cleaned sample (`scripts/reading_recall.py`).
@@ -58,7 +58,7 @@ The harm column gives the gold docs changed plus dropped, over the gold docs, fo
 
 ### Science: 200 docs read, so a disease needs 2
 
-Aditeya read 100 docs (mittalutkarsh/era-v5-lab#3) and Utkarsh read 100 (mittalutkarsh/era-v5-lab#5). Utkarsh's reading was added on 13 Nov, and rows 15–20 come from it.
+The first science reader read 100 docs (reading audit fork PR #3) and the second science reader read 100 (reading audit fork PR #5). The second science reader's reading was added on 13 Nov, and rows 15–20 come from it.
 
 | # | new disease (reading code) | docs, rate | rule | action | medicine | harm test (alone) | reading docs treated |
 |---|---|---|---|---|---|---|---|
@@ -78,27 +78,27 @@ Aditeya read 100 docs (mittalutkarsh/era-v5-lab#3) and Utkarsh read 100 (mittalu
 ### English: 200 docs read, so a disease needs 2
 
 Four readers read 50 docs each:
-- narasimhatejav, en-fineweb-edu (mittalutkarsh/era-v5-lab#7)
-- kunal, en-nemotroncc-synth (mittalutkarsh/era-v5-lab#8)
-- aneesha, en-nemotroncc (mittalutkarsh/era-v5-lab#9)
-- Smita, en-dclm (patilvijay23/era-v5-lab#36)
+- the second code reader, en-fineweb-edu (reading audit fork PR #7)
+- the synthetic English reader, en-nemotroncc-synth (reading audit fork PR #8)
+- the en-nemotroncc reader, en-nemotroncc (reading audit fork PR #9)
+- en-dclm reading (Data A fork PR #36)
 
 Each English rule also keeps every doc of en-dclm and en-fineweb-edu, which aren't in its `ORIGIN` (both 0, PASS).
 
 | # | new disease (reading code) | docs, rate | rule | action | medicine | harm test (alone) | reading docs treated |
 |---|---|---|---|---|---|---|---|
 | 21 | Words run together (NEW-missing-spaces) | 2, 1.0% | `DA-A8-003` | fix | Puts the space back after a full stop between a lowercase word and a capitalised one (`choose.Compose` → `choose. Compose`). It leaves URLs, abbreviations and code alone. | en-nemotroncc 1/129 PASS (a gold contradiction) · en-nemotroncc-synth 0/326 (not in ORIGIN) | 1 / 2 |
-| 21b | Words run together with no full stop (NEW-missing-spaces; HariniJasti, patilvijay23/era-v5-lab#41) | 56 of 500 Week 1 diagnosis docs (HariniJasti's labels) | `DA-A8-004` | fix | Puts a space between a lowercase word of 3+ letters and a capitalised word glued to it (`fileEdit` → `file Edit`). It leaves code lines, multi-hump camelCase, 1–2 letter prefixes (`iPhone`) and a short list of names (`youTube`) alone. | en-nemotroncc 1/129 PASS (a gold contradiction, `fd16036899796ca4`) | not measured on the reading sample; 29 of the 500 diagnosis docs, 66 glued pairs (15 Nov) |
-| 22 | Facts the rewrite got wrong (NEW-factual-error), new code D7 | 4, 2.0% | `DA-D7-001` | drop | Quarantines the 6 confirmed docs by doc_id: kunal's 4, and 2 wrong answers from appended Q&A. Nothing in the text marks a wrong fact, so it finds no other cases. | en-nemotroncc-synth 0/326 PASS (trivial: no listed doc is gold) · en-nemotroncc 0/129 (not in ORIGIN) | 4 / 4, and the 2 wrong answers |
+| 21b | Words run together with no full stop (NEW-missing-spaces; the diagnosis author, Data A fork PR #41) | 56 of 500 Week 1 diagnosis docs (the diagnosis author's labels) | `DA-A8-004` | fix | Puts a space between a lowercase word of 3+ letters and a capitalised word glued to it (`fileEdit` → `file Edit`). It leaves code lines, multi-hump camelCase, 1–2 letter prefixes (`iPhone`) and a short list of names (`youTube`) alone. | en-nemotroncc 1/129 PASS (a gold contradiction, `fd16036899796ca4`) | not measured on the reading sample; 29 of the 500 diagnosis docs, 66 glued pairs (15 Nov) |
+| 22 | Facts the rewrite got wrong (NEW-factual-error), new code D7 | 4, 2.0% | `DA-D7-001` | drop | Quarantines the 6 confirmed docs by doc_id: the synthetic English reader's 4, and 2 wrong answers from appended Q&A. Nothing in the text marks a wrong fact, so it finds no other cases. | en-nemotroncc-synth 0/326 PASS (trivial: no listed doc is gold) · en-nemotroncc 0/129 (not in ORIGIN) | 4 / 4, and the 2 wrong answers |
 | 23 | Machine-written text: an appended question and answer (NEW-appended-qa) | 3, 1.5% | `DA-D6-002`, **withdrawn** | — | It removed trailing `Question: … Answer: …` lines, and caught all 3 reading docs. | en-nemotroncc-synth **32/326 FAIL** in its first run | 3 / 3 |
 
-**Why `DA-D6-002` was withdrawn** (aneeshads, 13 Nov):
+**Why `DA-D6-002` was withdrawn** (the Data A rules author, 13 Nov):
 - **The 32 gold docs:** each ends in ordinary, correct Q&A (1 to 4 pairs). Appended Q&A is part of this synthetic pack, and the gold readers marked it clean.
-- **No narrower rule:** nothing in the text separates kunal's docs. A score for how much of the answer appears in the passage gives 0.67, 1.00 and 1.00 for his 3, and 0.50 to 1.00 for the gold docs.
-- **kunal's 3 docs:** his 2 wrong answers are facts the rewrite got wrong, so they went to `DA-D7-001`; the third answer is correct.
+- **No narrower rule:** nothing in the text separates the synthetic English reader's docs. A score for how much of the answer appears in the passage gives 0.67, 1.00 and 1.00 for his 3, and 0.50 to 1.00 for the gold docs.
+- **The synthetic English reader's 3 docs:** his 2 wrong answers are facts the rewrite got wrong, so they went to `DA-D7-001`; the third answer is correct.
 - **Open:** whether appended Q&A is a disease is for the team to rule.
 
-**Of the 23 Data A medicines in force, 22 pass their harm test on their own.** (The 23rd is `DA-A8-004`, added on 14 Nov from HariniJasti's #41: 1/129 PASS.) `DA-C7-004` fails: it changes 3 of 202 gold docs, against a limit of 2, and all 3 have the disease itself (gold contradictions, below). With them left out, it passes at 0/199. A 23rd, `DA-D6-002`, was withdrawn after failing at 32/326. Data B's `DB-C6-001`, the 23rd medicine in `specv1_1.md`, also fails alone: 2/80 on ind-te-sangraha-v, both gold contradictions, so 0/78 without them (see "Other families and diseases").
+**Of the 23 Data A medicines in force, 22 pass their harm test on their own.** (The 23rd is `DA-A8-004`, added on 14 Nov from the diagnosis author's #41: 1/129 PASS.) `DA-C7-004` fails: it changes 3 of 202 gold docs, against a limit of 2, and all 3 have the disease itself (gold contradictions, below). With them left out, it passes at 0/199. A 23rd, `DA-D6-002`, was withdrawn after failing at 32/326. Data B's `DB-C6-001`, the 23rd medicine in `specv1_1.md`, also fails alone: 2/80 on ind-te-sangraha-v, both gold contradictions, so 0/78 without them (see "Other families and diseases").
 
 ## All the rules of a sheet together (ALL IN ORDER)
 
@@ -136,10 +136,10 @@ Each gold doc touched has the very disease its rule targets. The gold set was bu
 | `eb6ad9726f2d7ddd` | `DA-C7-004`, empty image links (fix) | `![Diagram](image)` after "according to the following diagram:". |
 | `056cc9bc44c927e2` | `DA-A8-003`, words run together (fix) | `tantrum.To the sociopath`: a missing space after a full stop, in en-nemotroncc. This one is within the limit. |
 | `fd16036899796ca4` | `DA-A8-004`, words run together with no full stop (fix) | `saidSanaz`: a quote glued to the speaker's name (withheld here), in en-nemotroncc. Alone it is within the limit; with `056cc9bc44c927e2` it takes en-nemotroncc in order to 2/129. |
-| `85644a4840025b6f` | `DB-C6-001`, runs of dots (fix), ind-te-sangraha-v | A bare `..` after మాట్లాడుతూ ("speaking"), before a quote. oddjoker91 labelled a bare `..` as C6 in other docs of the pack. |
+| `85644a4840025b6f` | `DB-C6-001`, runs of dots (fix), ind-te-sangraha-v | A bare `..` after మాట్లాడుతూ ("speaking"), before a quote. The first Telugu reader labelled a bare `..` as C6 in other docs of the pack. |
 | `01418489e7410bdf` | `DB-C6-001`, runs of dots (fix), ind-te-sangraha-v | A bare `..` after మరణిస్తే ("if they die"), at the end of a clause. |
 
-**Handling** (proposed by aneeshads on 13 Nov; **Vijay agreed**): they are marked as gold contradictions, as spec v1 did for `eee25e81417bc1b7` in sci.
+**Handling** (proposed by the rules author on 13 Nov; **the Data A lead agreed**): they are marked as gold contradictions, as spec v1 did for `eee25e81417bc1b7` in sci.
 - They are left out of the count for these rules only.
 - They are flagged for a reader to check again at the next gold refresh.
 
@@ -152,7 +152,7 @@ TSAI made spec v1 and spec v1.1 one spec. `sheets/specv1_1.md` holds both, in ru
   - **Pass:** the 6 code packs, en-dclm, en-fineweb-edu, en-nemotroncc-synth and math-megamath.
   - **Fail:** en-nemotroncc 2/129, math-finemath 2/86, sci-finepdfs 5/202 and ind-te-sangraha-v 2/80, each only on its gold contradictions (and `DA-C7-005`'s one false positive on sci-finepdfs).
   - **Without the gold contradictions:** every pack passes (en-nemotroncc 0/127, finemath 0/84, sci-finepdfs 1/198, ind-te-sangraha-v 0/78).
-- **Speed, whole `clean()`** (Apple M4, one core, best of 3; spec v1 as on TSAI main): unchanged on code, English and Indic, except en-nemotroncc (714 → 556 docs/s). Math goes from 167 and 417 to 122 and 227 docs/s, and sci-finepdfs from 125 to 70 docs/s: the v1.1 rules' own time, after both speed passes below. 0 errors.
+- **Speed, whole `clean()`** (ARM CPU, one core, best of 3; spec v1 as on TSAI main): unchanged on code, English and Indic, except en-nemotroncc (714 → 556 docs/s). Math goes from 167 and 417 to 122 and 227 docs/s, and sci-finepdfs from 125 to 70 docs/s: the v1.1 rules' own time, after both speed passes below. 0 errors.
 
 ## Speed (TSAI rule of 14 Nov)
 
@@ -196,7 +196,7 @@ The "after" column is the run of `scripts/time_rules.py` quoted in the PR (14 No
 
 Two other ideas were measured and dropped, because they were slower: a whole-text pre-check for `DA-A8-001` (0.21 → 0.27 s) and one for `DA-A7-003` (0.34 → 0.48 s).
 
-**`DA-A8-004`, 15 Nov (HariniJasti's two suggestions on patilvijay23/era-v5-lab#41).** A quick check, `[a-z]{3}[A-Z][a-z]`, on the doc and then on each line, takes the rule from 0.123 s to **0.085 s** per 500 en-nemotroncc docs (4,079 → 5,908 docs/s; Apple M4, one core, best of 5), with identical output on all 500 docs. Her narrower code test, added with it, splits 66 glued pairs in 29 docs, not 55 in 28, and loses none. The harm tests of the 4 English packs are unchanged (only the code fingerprints in `<pack>_harm.json` are new), and so is the combined sheet's on en-nemotroncc (the same 2 gold contradictions).
+**`DA-A8-004`, 15 Nov (the diagnosis author's two suggestions on Data A fork PR #41).** A quick check, `[a-z]{3}[A-Z][a-z]`, on the doc and then on each line, takes the rule from 0.123 s to **0.085 s** per 500 en-nemotroncc docs (4,079 → 5,908 docs/s; ARM CPU, one core, best of 5), with identical output on all 500 docs. Her narrower code test, added with it, splits 66 glued pairs in 29 docs, not 55 in 28, and loses none. The harm tests of the 4 English packs are unchanged (only the code fingerprints in `<pack>_harm.json` are new), and so is the combined sheet's on en-nemotroncc (the same 2 gold contradictions).
 
 | pack (500 docs) | v1.1 rules in order (`time_rules.py`): after pass 1 → after pass 2 |
 |---|---|
@@ -278,7 +278,7 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
 
 | # | rule | test class (tests) | must change or drop | must stay | other checks |
 |---|---|---|---|---|---|
-| 21b | `DA-A8-004` no full stop (HariniJasti's 3, 4 for the review changes of 14 Nov, and 3 for those of 15 Nov) | `A8NoFullStop` (10) | `fileEdit` → `file Edit`; `saidSanaz` → `said Sanaz`; a prose line with `$`, `<` or a mid-line `;`; `thank youFor` → `thank you For`; a prose line with `return`, `function`, a bare `=` or a URL; a later line after a plain one | `iPhone`, `eBay`, `macOS`, `pdfFiller`, `youTube`, `getMockBuilder`, a code line (` = `, `==`, `=>`, `// `, `$this`, a tag, braces, `()`), a line ending in `;`, a fence, `creamthe` (lowercase glue, not caught) | twice |
+| 21b | `DA-A8-004` no full stop (the diagnosis author's 3, 4 for the review changes of 14 Nov, and 3 for those of 15 Nov) | `A8NoFullStop` (10) | `fileEdit` → `file Edit`; `saidSanaz` → `said Sanaz`; a prose line with `$`, `<` or a mid-line `;`; `thank youFor` → `thank you For`; a prose line with `return`, `function`, a bare `=` or a URL; a later line after a plain one | `iPhone`, `eBay`, `macOS`, `pdfFiller`, `youTube`, `getMockBuilder`, a code line (` = `, `==`, `=>`, `// `, `$this`, a tag, braces, `()`), a line ending in `;`, a fence, `creamthe` (lowercase glue, not caught) | twice |
 | 21 | `DA-A8-003` no space after a full stop | `A8` (3) | `choose.Compose` → `choose. Compose`; `there.Then,` → `there. Then,` | `www.Google.com`, `e.g.The`, `Mr.Smith`, `Node.Js`, `awhile`, a code line, a code fence, an email address, a line with a URL | twice |
 | 22 | `DA-D7-001` facts the rewrite got wrong | `D7` (3) | the 6 confirmed doc IDs (dropped) | `ffaad5c6d3dde332`, the appended-Q&A doc whose answer is correct; any other doc | |
 
@@ -290,7 +290,7 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
 
 ## Other families and diseases
 
-- **C1 boilerplate in en-nemotroncc (spec v1's `DA-C1-006`, 14 Nov).** HariniJasti's Week 1 labels list C1 lines that `clean()` left in. Her doc_ids were run through `DA-C1-006` and spec v1's whole English `clean()`:
+- **C1 boilerplate in en-nemotroncc (spec v1's `DA-C1-006`, 14 Nov).** the diagnosis author's Week 1 labels list C1 lines that `clean()` left in. Her doc_ids were run through `DA-C1-006` and spec v1's whole English `clean()`:
 
   | label | doc | today | change |
   |---|---|---|---|
@@ -305,7 +305,7 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
   | `Link copied`, glued to the end of a headline | `21bd8896d208bfd6` | kept | out of reach: a whole-line rule can't cut it from a content line |
   | `Advertisement – Continue Reading Below …`, the start of a content line | `82b8dbe973dc9e52` | kept | out of reach, for the same reason |
 
-  - **Not in this PR.** `DA-C1-006` is a spec v1 rule, and on Vijay's ruling of 14 Nov this PR holds only spec v1.1. The six labels go into the `clean.py` PR, with the spec v1 speed fixes. The patch is ready: it adds them to `DA-C1-006`'s `WIDGET` list in `spec_v1/sheets/medicine_english.md` and `specv1.md`, still as whole-line matches.
+  - **Not in this PR.** `DA-C1-006` is a spec v1 rule, and under the Data A lead's ruling of 14 Nov this PR holds only spec v1.1. The six labels go into the `clean.py` PR, with the spec v1 speed fixes. The patch is ready: it adds them to `DA-C1-006`'s `WIDGET` list in `spec_v1/sheets/medicine_english.md` and `specv1.md`, still as whole-line matches.
   - **Tested on 14 Nov:**
     - **Old vs new:** they differ on exactly the 6 docs above, and on no other doc of the 4 English packs (2,000 docs).
     - **Gold:** no gold doc changes (0 of 675).
@@ -315,7 +315,7 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
 - **Indic family (Data B):** C6, inconsistent punctuation and formatting (`DB-C6-001`, ind-te-sangraha-v, 161 of 500 docs).
   - **Medicine:** Data B's, Medicine 1 in #177. It turns runs of dots into `...`.
   - **Harm test:** Data B's, with `teams/02-data-b/tools/harm_test_indic.py`. On the old 18-doc gold (9 Nov): 1/18 changed, PASS, and the joiner and normal-form audits passed. The 80-doc run below replaces it.
-  - **Run on ind-te-sangraha-v's 80-doc gold (aneeshads, 13 Nov):** the same tool and `--rule all`, on oddjoker91's `medicine.md`. Report: `indic_sangraha-v_harm.md` in this folder.
+  - **Run on ind-te-sangraha-v's 80-doc gold (the Data A rules author, 13 Nov):** the same tool and `--rule all`, on the first Telugu reader's `medicine.md`. Report: `indic_sangraha-v_harm.md` in this folder.
 
     | rule | changed | dropped | limit | joiners, normal form | result |
     |---|---|---|---|---|---|
@@ -324,11 +324,11 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
     | C2 | 0/80 | 0 | 1 | ok | PASS |
     | all in order | 2/80 | 0 | 1 | ok | **FAIL**; 0/78 PASS with them left out |
 
-    - **The 2 docs:** each has a bare `..`, which the rule turns into `...`. Both readers (oddjoker91 and sreekanthzipsy) marked the docs clean. But oddjoker91 labelled a bare `..` as C6 in other docs: 23 C6 labels point at a 2-character span. So the docs hold the disease as the pack's reader defined it. They are gold contradictions (see "Gold contradictions" above).
+    - **The 2 docs:** each has a bare `..`, which the rule turns into `...`. Both Telugu readers marked the docs clean. But the first Telugu reader labelled a bare `..` as C6 in other docs: 23 C6 labels point at a 2-character span. So the docs hold the disease as the pack's reader defined it. They are gold contradictions (see "Gold contradictions" above).
     - **The pack file:** `ind-te-sangraha-v.parquet`, 500 docs, the pack that was read and labelled. The Week-1 copy in `Cap1-packs` holds none of the 80 gold docs. Its sha256, `d3d928606d1fd0a7a81fcbce10db3e3d8f4b7df74486bc51c9a9d30299812817`, is the `pack_sha256` in `../../../results/spec_v1/cleaner/specv1_ind-te-sangraha-v_harm.json` (theschoolofai/era-v5-lab#244). So it is the same file as the spec v1 harm run on this pack.
     - **What the rule reaches there:** it changes 241 of the 500 docs, including 144 of the 161 C6-labelled ones.
     - **A narrower version was tried and not taken.** It left a bare `..` alone and passed on all five packs (0/80, 0/24, 0/22, 0/24). But it fixed only 102 of the 161 labelled docs, so Data B's function was kept unchanged.
-  - **Run on the sangraha-s packs (aneeshads, 13 Nov):** `teams/02-data-b/tools/harm_test_indic.py --rule all` on oddjoker91's `medicine.md`. Report: `indic_sangraha-s_harm.md` in this folder.
+  - **Run on the sangraha-s packs (the Data A rules author, 13 Nov):** `teams/02-data-b/tools/harm_test_indic.py --rule all` on the first Telugu reader's `medicine.md`. Report: `indic_sangraha-s_harm.md` in this folder.
 
     | pack | gold docs (limit) | C6 | C1 | C2 | all in order | joiners, normal form |
     |---|---|---|---|---|---|---|
@@ -339,7 +339,7 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
 
     The rules have no pack check, so they ran on every gold doc and changed none. That is no harm on these packs. The disease was found on ind-te-sangraha-v, which this run doesn't cover.
 
-    **The pack files** are the 500-doc samples published on the `sangraha-s-packs` branch of shankarpandala/era-v5-lab (commit `a836972`, 13 Nov). The packs come from the week-1 packs, from Sangraha's synthetic (translated) split, by AI4Bharat ([ai4bharat/sangraha](https://huggingface.co/datasets/ai4bharat/sangraha), CC-BY-4.0). The copies used match the sha256 values in that branch's `NOTICE.txt` (`shasum -a 256 -c`, all OK):
+    **The pack files** are the 500-doc samples published on the `sangraha-s-packs` branch of the Data B fork (commit `a836972`, 13 Nov). The packs come from the week-1 packs, from Sangraha's synthetic (translated) split, by AI4Bharat ([ai4bharat/sangraha](https://huggingface.co/datasets/ai4bharat/sangraha), CC-BY-4.0). The copies used match the sha256 values in that branch's `NOTICE.txt` (`shasum -a 256 -c`, all OK):
 
     | pack file | sha256 |
     |---|---|
@@ -353,9 +353,9 @@ The numbers in the `#` column match the disease tables above. "Twice" means a te
     - single dots, `…`, an existing `...`, dots across a line break and `3.67` stay;
     - joiners (ZWJ, ZWNJ) are untouched;
     - it is off on other packs, and a second run changes nothing.
-- **Code:** no new disease above 1% was found, so no medicine or harm test is needed. 200 docs were read, by Revant and narasimhatejav (mittalutkarsh/era-v5-lab#6), and every code row is a spec v1 miss.
+- **Code:** no new disease above 1% was found, so no medicine or harm test is needed. 200 docs were read, by the first code reader and the second code reader (reading audit fork PR #6), and every code row is a spec v1 miss.
 - **Not new** (already in `DISEASES.md`), so outside v1.1:
   - B1, C5, ligatures (A5), table of contents (C1), many questions on one page (C4), wrong PDF glyphs (A6), and personal names with ages (F1);
   - English two documents joined (C4, 4 docs). Spec v1 has no English C4 rule.
 - **Below the bar in English:** 23 codes with 1 doc each; see `../../sheets/decisions_english.md`.
-- **Below the bar:** 11 science diseases found in 1 of 200 docs each (0.5%), so they need no medicine. 6 are Aditeya's (A9 accent split, C7 all-figure doc, C7 figure labels, C8 split superscripts, C9 spun text, D6 picture captions) and 5 are Utkarsh's. See `NEW_DISEASES.md`.
+- **Below the bar:** 11 science diseases found in 1 of 200 docs each (0.5%), so they need no medicine. 6 are the first science reader's (A9 accent split, C7 all-figure doc, C7 figure labels, C8 split superscripts, C9 spun text, D6 picture captions) and 5 are the second science reader's. See `NEW_DISEASES.md`.

@@ -11,10 +11,14 @@ val/bpb 2.0561. This script only feeds it text and adds the totals per pack and 
   --jsonl FILE --sources F heldout_v1 and its sources file: one score per slice; with --reference-metrics, each
                            slice is compared with a run's metrics.jsonl (task 2's reference check)
 
-metric_v1: bits = summed -log2 p of every text token; bytes = UTF-8 bytes of the text as stored, before the tokenizer's
-normalizer; BOS starts each document, EOS is not scored, no context crosses documents; long documents use Team 5's
-token windows of block_size tokens (bpb@tokwin). A pack is pooled bits / pooled bytes. A lane is pooled bits / pooled
-bytes over its packs (main), with the unweighted mean of its pack scores beside it.
+metric_v1: bits = summed -log2 p of the scored tokens; bytes = UTF-8 bytes of the text as stored, before the
+tokenizer's normalizer; no context crosses documents; long documents use Team 5's token windows of block_size tokens
+(bpb@tokwin). A pack is pooled bits / pooled bytes. A lane is pooled bits / pooled bytes over its packs (main), with the
+unweighted mean of its pack scores beside it. Two rules for the start and the end of a document (--rule):
+  production (default; TSAI, G9 3 Dec): ONE leading EOS as context, and the final EOS is a scored target with 0 bytes,
+             as in the packed training stream (v5/eval/metric_v1.py defaults);
+  lab        (#971 as first written; Team 5's trainer held-out log): BOS as context, the final EOS not scored.
+The reference check (--reference-metrics) compares with a trainer's held-out log, so it uses the lab rule.
 
 Checks built in (review of #1051): the reference comparison gives PASS/FAIL per row (ALL within ±0.001, the
 three-group mean and each group within ±0.002, scored tokens and bytes equal); the text modes count the documents
@@ -50,6 +54,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+import inspect
 import json
 import math
 import os
@@ -65,6 +70,8 @@ LN2 = math.log(2)
 P1536_SHA256 = "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
 BYTE_TABLE = "teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz"
 PACK_TABLE = "teams/01-data-a/shards/pack_table.json"
+P1536_EOS = 130822  # <|endoftext|>: ends every corpus-v1 document
+RULES = {"production": "one leading EOS, final EOS scored (0 bytes)", "lab": "BOS start, final EOS not scored"}
 LIMIT_ALL, LIMIT_GROUP = 0.001, 0.002  # reference check: pooled and per group (agreed with Team 5, G5 00:26)
 GROUPS = (("three-group mean", "val/three_group_bpb"), ("english", "val/groups/english_bpb"),
           ("code", "val/groups/code_bpb"), ("indic mean", "val/groups/indic_mean_bpb"))
@@ -175,8 +182,35 @@ def autocast_for(device: str):
     return nullcontext, "float32"
 
 
-def score_jsonl(t5: Team5, model, art, path: Path, seq_len: int, device: str, amp, sources: Path | None = None):
-    ds = t5.DocumentWindows(path, art, seq_len, sources_path=sources)
+class StartToken:
+    """The artifacts with another start token: Team 5's DocumentWindows puts artifacts.bos_id before each document's
+    first window; under the production rule that context is the EOS. Everything else is the artifacts' own."""
+
+    def __init__(self, artifacts, start: int):
+        self._artifacts, self.bos_id = artifacts, int(start)
+
+    def __getattr__(self, name):
+        if name == "_artifacts":  # not set yet (copy, pickle): no recursion
+            raise AttributeError(name)
+        return getattr(self._artifacts, name)
+
+
+def text_windows(t5: Team5, art, path: Path, seq_len: int, sources: Path | None, rule: str, eos: int = P1536_EOS):
+    """Team 5's DocumentWindows for text. production: EOS as the start token, and eos_id appends the final EOS as a
+    scored target with byte length 0 (Team 5's packed-rows option, #890). lab: Team 5's held-out layout unchanged."""
+    if rule == "lab":
+        return t5.DocumentWindows(path, art, seq_len, sources_path=sources)
+    tokenizer = getattr(art, "tokenizer", None)
+    if tokenizer is not None and tokenizer.token_to_id("<|endoftext|>") != eos:
+        sys.exit(f"the loaded tokenizer's <|endoftext|> is not {eos}: the production rule needs this tokenizer's EOS id")
+    if "eos_id" not in inspect.signature(t5.DocumentWindows.__init__).parameters:
+        sys.exit("this Team 5 DocumentWindows has no eos_id option: use --rule lab, or a lab checkout with #890")
+    return t5.DocumentWindows(path, StartToken(art, eos), seq_len, sources_path=sources, eos_id=eos)
+
+
+def score_jsonl(t5: Team5, model, art, path: Path, seq_len: int, device: str, amp, sources: Path | None = None,
+                rule: str = "production"):
+    ds = text_windows(t5, art, path, seq_len, sources, rule)
     t0 = time.perf_counter()
     result = t5.evaluate(model, ds, 1, device, amp, max_batch_tokens=t5.EVAL_BATCH_TOKENS)
     return result, time.perf_counter() - t0, ds.document_count
@@ -239,12 +273,14 @@ def find_shards(folder: Path, split: str | None = "validation") -> dict[str, lis
 class ShardWindows:
     """The shard's own tokens in Team 5's DocumentWindows layout, so Team 5's evaluate() scores them unchanged.
 
-    Per doc: the tokens between its index offsets, without the final EOS; BOS starts the first window and later
+    Per doc: the tokens between its index offsets. production rule: all of them, the final EOS a scored target with
+    byte length 0, and the EOS as the start token; lab rule: without the final EOS, BOS as the start token. Later
     windows take the previous token as context (DocumentWindows' rule). Bytes: n_raw_bytes (metric_v1's
     denominator, the text as stored); the byte table must give n_bytes (the normalized text the tokens decode to).
     """
 
-    def __init__(self, manifests: list[Path], artifacts, seq_len: int, limit: int | None = None):
+    def __init__(self, manifests: list[Path], artifacts, seq_len: int, limit: int | None = None,
+                 rule: str = "production"):
         import numpy as np
         import pyarrow.parquet as pq
 
@@ -281,15 +317,20 @@ class ShardWindows:
                 doc = toks[idx[i]:idx[i + 1]]
                 if len(doc) != docs["n_tokens"][i] or len(doc) < 2 or int(doc[-1]) != eos:
                     raise ValueError(f"{mpath.name}: doc {docs['doc_id'][i]} does not end with EOS {eos}")
-                ids = [int(t) for t in doc[:-1]]  # metric_v1: the EOS is not scored
-                size = sum(int(artifacts.lengths[t]) for t in ids)
+                text_ids = [int(t) for t in doc[:-1]]
+                ids = text_ids + [int(eos)] if rule == "production" else text_ids  # lab: the EOS is not scored
+                size = sum(int(artifacts.lengths[t]) for t in text_ids)
                 if size != docs["n_bytes"][i]:
                     raise ValueError(f"{mpath.name}: doc {docs['doc_id'][i]}: tokens are {size} bytes, n_bytes says "
                                      f"{docs['n_bytes'][i]}")
+                first = int(eos) if rule == "production" else artifacts.bos_id
                 for start in range(0, len(ids), seq_len):
                     target = ids[start:start + seq_len]
-                    previous = artifacts.bos_id if start == 0 else ids[start - 1]
-                    self.windows.append(([previous] + target[:-1], target, [int(artifacts.lengths[t]) for t in target]))
+                    previous = first if start == 0 else ids[start - 1]
+                    lengths = [int(artifacts.lengths[t]) for t in target]
+                    if rule == "production" and start + len(target) == len(ids):
+                        lengths[-1] = 0  # the final EOS is scored and stands for no text
+                    self.windows.append(([previous] + target[:-1], target, lengths))
                     self.window_slices.append(None)
                 self.raw_bytes += int(docs["n_raw_bytes"][i])
                 self.encoded_bytes += size
@@ -351,7 +392,7 @@ def run_packs(t5, model, art, a, seq_len, amp) -> dict:
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 for d in docs:
                     f.write(json.dumps(d, ensure_ascii=False) + "\n")
-            result, seconds, n = score_jsonl(t5, model, art, path, seq_len, a.device, amp)
+            result, seconds, n = score_jsonl(t5, model, art, path, seq_len, a.device, amp, rule=a.rule)
             bad_docs, bad_bytes = non_nfc(d["text"] for d in docs)
             row = {"pack": pack, "lane": lane_of[pack], **row_from(result, n, seconds),
                    "non_nfc_docs": bad_docs, "non_nfc_bytes": bad_bytes,
@@ -401,7 +442,7 @@ def run_shards(t5, model, art, a, seq_len, amp) -> dict:
     packs = []
     for i, pack in enumerate(sorted(shards), 1):
         lane = check_lanes(pack, shards[pack], lane_of.get(pack))
-        ds = ShardWindows(shards[pack], art, seq_len, a.max_docs_per_pack)
+        ds = ShardWindows(shards[pack], art, seq_len, a.max_docs_per_pack, rule=a.rule)
         t0 = time.perf_counter()
         result = t5.evaluate(model, ds, 1, a.device, amp, max_batch_tokens=t5.EVAL_BATCH_TOKENS)
         seconds = time.perf_counter() - t0
@@ -415,7 +456,7 @@ def run_shards(t5, model, art, a, seq_len, amp) -> dict:
 
 
 def run_reference(t5, model, art, a, seq_len, amp) -> dict:
-    result, seconds, n = score_jsonl(t5, model, art, a.jsonl, seq_len, a.device, amp, sources=a.sources)
+    result, seconds, n = score_jsonl(t5, model, art, a.jsonl, seq_len, a.device, amp, sources=a.sources, rule=a.rule)
     slices = {}
     for key, value in result.items():
         if key.startswith("val/slices/"):
@@ -491,6 +532,7 @@ def markdown(doc: dict) -> str:
     lines += [f"- tokenizer sha256 `{h['tokenizer_sha256']}`, byte table sha256 `{h['byte_table_sha256']}`",
               f"- model config `{h['model_config']}` (sha256 `{h['model_config_sha256'][:16]}…`), "
               f"weights: `{h['weights'].get('weights_sha256', 'random init')}`",
+              f"- rule: {h.get('rule', 'lab')} ({h.get('metric', '')})",
               f"- device {h['device']}, {h['precision']}, segmentation `{h['segmentation']}`, "
               f"max docs per pack: {h['max_docs_per_pack'] or 'all'}",
               *([f"- bytes: docs.parquet n_raw_bytes (the text as stored); tokens: the shards' own; "
@@ -554,6 +596,8 @@ def parse(argv=None):
     ap.add_argument("--sources", type=Path, help="heldout_v1_sources.jsonl (reference mode)")
     ap.add_argument("--reference-metrics", type=Path, help="a run's metrics.jsonl to compare with (reference mode)")
     ap.add_argument("--reference-step", type=int, default=1221)
+    ap.add_argument("--rule", choices=sorted(RULES), help="document start and end: production (default; one leading EOS, "
+                    "final EOS scored) or lab (BOS start, final EOS not scored; the default with --reference-metrics)")
     ap.add_argument("--limit-all", type=float, default=LIMIT_ALL, help="reference check: |bpb difference| for ALL")
     ap.add_argument("--limit-group", type=float, default=LIMIT_GROUP, help="reference check: per group")
     ap.add_argument("--split", default="validation", help="--shards: the manifests' split to score (default validation)")
@@ -573,6 +617,10 @@ def parse(argv=None):
     a = ap.parse_args(argv)
     if a.jsonl and not a.sources:
         ap.error("--jsonl needs --sources")
+    if a.rule is None:
+        a.rule = "lab" if a.reference_metrics else "production"
+    if a.reference_metrics and a.rule != "lab":
+        ap.error("--reference-metrics compares with a trainer's held-out log, which uses the lab rule: drop --rule or use --rule lab")
     a.repo = find_repo(a.repo)
     a.byte_table = a.byte_table or a.repo / BYTE_TABLE
     a.pack_table = a.pack_table or a.repo / PACK_TABLE
@@ -598,7 +646,9 @@ def main(argv=None) -> int:
         "mode": "packs" if a.packs else "shards" if a.shards else "reference",
         "header": {
             "command": shown_command(sys.argv if argv is None else ["val_bpb.py", *argv], a.repo),
-            "metric": "metric_v1 (#971): summed -log2 p / UTF-8 bytes as stored; BOS start, no EOS, no cross-doc context",
+            "metric": f"metric_v1 (#971): summed -log2 p / UTF-8 bytes as stored, no cross-doc context; {a.rule} rule: "
+                      f"{RULES[a.rule]}",
+            "rule": a.rule,
             "segmentation": f"bpb@tokwin ({seq_len}-token windows)",
             "tokenizer": shown(a.tokenizer, a.repo), "tokenizer_sha256": art.tokenizer_sha,
             "byte_table": shown(a.byte_table, a.repo), "byte_table_sha256": sha256_file(a.byte_table),

@@ -199,7 +199,7 @@ def test_a_manifest_that_is_not_the_one_the_export_read_is_refused_and_cleaned_u
 
 @parametrize("saved,verdict,words", [
     ({"cpu": "40b0002760000000"}, "compared", ()),
-    ({"cuda:NVIDIA H200": "3fe0000000000000"}, "skipped", ("device class and precision differ", "cuda:NVIDIA H200 (bf16 autocast)",
+    ({"cuda:GPU-141GB": "3fe0000000000000"}, "skipped", ("device class and precision differ", "cuda:GPU-141GB (bf16 autocast)",
                                                            "cpu (fp32)")),
     ({}, "skipped", ("saved no probe-loss bits",)),
 ])

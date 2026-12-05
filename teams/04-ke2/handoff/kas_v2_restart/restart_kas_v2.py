@@ -172,6 +172,8 @@ Result: {'PASS' if passed else 'FAIL'}
   final checkpoint           step {restored['a']['step']} (run A {restored['a']['from_path']}, run B {restored['b']['from_path']})
   MANIFEST state_digest      run A {digests.get('a')}
                              run B {digests.get('b')}  {'equal' if digests_equal else 'DIFFERENT'}
+  MANIFEST code_sha256       run A {restored['a'].get('code_sha256', 'n/a')}
+                             run B {restored['b'].get('code_sha256', 'n/a')}  (inputs listed under Provenance)
   tensors bit-equal          {n_equal} of {n_total} (torch.equal on every model parameter, buffer and optimizer state tensor)
   KAS v2 head tensors        {sum(1 for r in kas if r['equal'])} of {len(kas)} bit-equal (table below)
   optimizer scalars          {'equal' if scalars_equal else 'DIFFERENT'} (lr, base_lr, betas, momentum, weight decay, group membership)
@@ -246,7 +248,8 @@ def load_final_states(a, out: Path) -> dict:
         tensors = {k: v for k, v in flatten(state).items() if isinstance(v, torch.Tensor)}
         manifest = json.loads((out / "ckpt" / arm / info["from_path"] / MANIFEST).read_text())
         result[arm] = {"tensors": tensors, "scalars": scalar_state(state), "digest": manifest["state_digest"],
-                       "info": {"step": info["step"], "from_path": info["from_path"]}}
+                       "info": {"step": info["step"], "from_path": info["from_path"],
+                                "code_sha256": manifest["env"]["code_sha256"]}}
     return result
 
 
@@ -284,8 +287,12 @@ def provenance(a) -> tuple:
             "numpy": numpy.__version__, "OS": platform.platform(),
             "optimizer": f"{a.optim} (Muon on 2D, AdamW on 1D, by shape)" if a.optim == "muon" else a.optim,
             "steps": f"{a.steps}, checkpoint every {a.save_every}, SIGKILL once past step {a.kill_at}"}
+    # the files whose content the Checkpointer's code_sha256 covers for this model (kas_v2_model.CODE_PATHS plus
+    # Team 7's own), so the report shows that the KAS config and its inherit chain are in the fingerprint
+    prov["code_sha256 inputs"] = ("ckpt.py, Team 7's CODE_PATHS, restart_test.py and the factory's code_paths: "
+                                  + ", ".join(str(Path(p).relative_to(REPO)) for p in kas_v2_model.CODE_PATHS))
     files = {}
-    for p in (kas_v2_model.CONFIG, kas_v2_model.TOKENIZER, kas_v2_model.BYTE_TABLE, HERE / "kas_v2_model.py",
+    for p in (*kas_v2_model.config_chain(), kas_v2_model.TOKENIZER, kas_v2_model.BYTE_TABLE, HERE / "kas_v2_model.py",
               HERE / "restart_kas_v2.py", RESTART_TEST, kas_v2_model.HARNESS / "train_week2.py",
               kas_v2_model.HARNESS / "week2" / "kas_v2.py", kas_v2_model.HARNESS / "week2" / "optim.py",
               TEAM7 / "ckpt" / "ckpt.py"):

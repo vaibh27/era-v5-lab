@@ -15,7 +15,7 @@ produced the recorded hashes; `pins_v1.json` holds their sha256 and this driver 
 With the evaluation-firewall lists (`--rl-heldout-ids`, `--sft-heldout-match-ids`; private, pinned by sha256 under
 `firewall` in `pins_v1.json`) step 3 also writes the RL training pool and the RL held-out part (lead, 16 Nov 2026); the
 close pool file is unchanged. Without them those two outputs are reported missing.
-CPU only; network is never used. Measured: about 90 s on an Apple M1 Pro. Outputs hold dataset text: keep them out of Git.
+CPU only; network is never used. Measured: about 90 s on an 8-core laptop CPU. Outputs hold dataset text: keep them out of Git.
 """
 from __future__ import annotations
 

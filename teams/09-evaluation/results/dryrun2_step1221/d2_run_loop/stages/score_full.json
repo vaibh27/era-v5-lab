@@ -1,0 +1,11 @@
+{
+ "files": [
+  "score_full.continuous.json"
+ ],
+ "command": "python <run-checkout>/teams/09-evaluation/harness_lab/minibench_lab.py --weights-safetensors <work>/out/loop/weights/model.safetensors --weights-sha256 10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9 --step 1221 --device cpu --out <work>/out/loop/score_full.continuous.json --profile quick --model-config <work>/run/dryrun2-1234/manifest.json --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --byte-table <main-checkout>/teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <hf>/hub --cache <main-checkout>/teams/09-evaluation/harness_lab/out/minibench-cache",
+ "weights_sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+ "stage": "score_full",
+ "version": 1,
+ "key": "bbe64ff70f248bdd",
+ "seconds": 133.9
+}

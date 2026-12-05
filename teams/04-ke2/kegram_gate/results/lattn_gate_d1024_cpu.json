@@ -1,0 +1,140 @@
+{
+ "source": {
+  "pass": true,
+  "source": "pinned copy (v5_pin)",
+  "lattn_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+  "matches_pin": true
+ },
+ "config": {
+  "pass": true,
+  "d_model": 1024,
+  "n_layer": 16,
+  "n_heads": 1,
+  "block": -1,
+  "batch": 2,
+  "seq": 256,
+  "seed": 0,
+  "speed_steps": 5,
+  "k_deltas": 15,
+  "alpha": 0.17677669529663687,
+  "n_parameters": 0
+ },
+ "shapes": {
+  "pass": true,
+  "out": [
+   2,
+   256,
+   1024
+  ],
+  "mix": [
+   2,
+   256,
+   1024
+  ]
+ },
+ "identity": {
+  "pass": true,
+  "no_deltas_returns_y": true
+ },
+ "one_delta": {
+  "pass": true,
+  "mix_equals_delta0_bitwise": true
+ },
+ "parity_h1": {
+  "pass": true,
+  "n_heads": 1,
+  "per_slice_norm": false,
+  "rel_err": {
+   "out": 6.802755251848425e-08,
+   "mix": 4.1721262543688176e-07,
+   "grad_x": 5.293386665997184e-07,
+   "grad_y": 0.0,
+   "grad_deltas_max": 5.884413678982994e-07
+  },
+  "tol": 0.0001
+ },
+ "parity_hH_full_norm": {
+  "pass": true,
+  "n_heads": 4,
+  "per_slice_norm": false,
+  "rel_err": {
+   "out": 1.1398248810731893e-07,
+   "mix": 5.802724087291223e-07,
+   "grad_x": 3.0320453787419635e-07,
+   "grad_y": 0.0,
+   "grad_deltas_max": 4.232073410845157e-07
+  },
+  "tol": 0.0001
+ },
+ "parity_hH_slice_norm": {
+  "pass": true,
+  "n_heads": 4,
+  "per_slice_norm": true,
+  "rel_err": {
+   "out": 8.658491438077416e-08,
+   "mix": 4.3796612972385534e-07,
+   "grad_x": 3.9579801925969363e-07,
+   "grad_y": 0.0,
+   "grad_deltas_max": 4.4149137354267783e-07
+  },
+  "tol": 0.0001
+ },
+ "head_independence": {
+  "pass": true,
+  "n_heads": 4,
+  "per_slice_norm_head0_unchanged_bitwise": true,
+  "full_width_norm_head0_changes": true
+ },
+ "dtypes": {
+  "pass": true,
+  "fp32_in": "torch.float32",
+  "bf16_in": "torch.bfloat16",
+  "bf16_mix": "torch.bfloat16",
+  "bf16_out_rel_err_vs_float64": 0.004929823007422312,
+  "note": "softmax logits are fp32 in both; the weights are cast to the delta dtype before the weighted sum"
+ },
+ "grads": {
+  "pass": true,
+  "x": true,
+  "y": true,
+  "deltas_all": true,
+  "n_deltas": 15
+ },
+ "determinism": {
+  "pass": true,
+  "bitwise": true
+ },
+ "eps_seam": {
+  "pass": null,
+  "lattn_RN_EPS_is_norms_RN_EPS": false,
+  "own_list_changes_output": true,
+  "norms_list_changes_output": false,
+  "note": "lattn.py keeps its own RN_EPS; set_rn_eps() in norms.py does not reach it unless model.py wires it (review PR #5)"
+ },
+ "speed_cpu": {
+  "pass": null,
+  "hardware": "cpu, 6 threads",
+  "torch": "2.14.1",
+  "tokens": 512,
+  "k_deltas": 15,
+  "ms_per_block_call_median": 34.52770799776772,
+  "scope": "one block's layer attention over k deltas, forward and backward; a model step sums this over blocks 1..L-1"
+ },
+ "overall": {
+  "pass": true,
+  "gated": [
+   "source",
+   "config",
+   "shapes",
+   "identity",
+   "one_delta",
+   "parity_h1",
+   "parity_hH_full_norm",
+   "parity_hH_slice_norm",
+   "head_independence",
+   "dtypes",
+   "grads",
+   "determinism"
+  ]
+ }
+}

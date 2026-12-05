@@ -137,6 +137,8 @@ class GQA(nn.Module):
                 raise ValueError("Invalid gate initialization")
 
     def rotary(self, x, pos_ids=None):
+        if self.rotary_dim == 0:
+            return x  # position-free: attention sees order only through the causal mask
         # One window per document; position offset zero for each independent window.
         # Packed rows pass pos_ids [B, T], which restart at 0 for each window in the row.
         inv = self.theta ** (

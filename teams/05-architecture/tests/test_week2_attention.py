@@ -92,6 +92,68 @@ class AttentionTests(unittest.TestCase):
         self.assertEqual(list(a.state_dict()), list(b.state_dict()))
         self.assertTrue(torch.equal(a(self.x), b(self.x)))
 
+    def test_position_free_switch_is_identity_and_validates(self):
+        c, _, _ = fixture()
+        c["model"]["rotary_fraction"] = 0
+        self.assertFalse(validate(c))
+        a = GQA(c["model"])
+        x = torch.randn(2, 4, 8, 4)
+        self.assertTrue(torch.equal(a.rotary(x), x))
+
+    def test_position_free_attention_ignores_rope_offset_but_not_order(self):
+        c, _, _ = fixture()
+        c["model"]["rotary_fraction"] = 0
+        torch.manual_seed(1234)
+        a = GQA(c["model"])
+        x = torch.randn(1, 6, c["model"]["n_embd"])
+        # Causal prefix is unchanged when later tokens change.
+        y1 = a(x)
+        x2 = x.clone()
+        x2[:, 4:] = torch.randn_like(x2[:, 4:])
+        self.assertTrue(torch.allclose(y1[:, :4], a(x2)[:, :4]))
+        # One layer sees the visible prefix as a set, so reordering it changes nothing there ...
+        perm = x.clone()
+        perm[:, [0, 1]] = x[:, [1, 0]]
+        self.assertTrue(torch.allclose(y1[:, 5], a(perm)[:, 5], atol=1e-6))
+
+    def test_position_free_stack_is_still_order_aware(self):
+        # ... but the causal mask gives stacked layers an order signal, with no positions at all.
+        c, rows, lengths = fixture()
+        c["model"]["rotary_fraction"] = 0
+        torch.manual_seed(1234)
+        model = LanguageModel(c["model"], rows, lengths).eval()
+        ids = torch.arange(8).reshape(1, 8) % 31
+        swapped = ids.clone()
+        swapped[:, [0, 1]] = ids[:, [1, 0]]
+        valid = torch.ones_like(ids, dtype=torch.bool)
+        with torch.no_grad():
+            a, b = model(ids, valid)[:, -1], model(swapped, valid)[:, -1]
+        self.assertFalse(torch.allclose(a, b, atol=1e-6))
+
+    def test_qk_norm_default_off_adds_nothing_and_on_adds_four_params_per_layer_pair(self):
+        torch.manual_seed(1234)
+        a = GQA(self.m)
+        m = copy.deepcopy(self.m)
+        m["qk_norm"] = False
+        torch.manual_seed(1234)
+        b = GQA(m)
+        self.assertEqual(list(a.state_dict()), list(b.state_dict()))
+        self.assertTrue(torch.equal(a(self.x), b(self.x)))
+        m["qk_norm"] = True
+        torch.manual_seed(1234)
+        c = GQA(m)
+        extra = set(c.state_dict()) - set(a.state_dict())
+        self.assertEqual(extra, {"q_norm.weight", "k_norm.weight"})
+        self.assertEqual(c.q_norm.weight.shape[0], c.d)
+        self.assertFalse(torch.equal(a(self.x), c(self.x)))
+
+    def test_qk_norm_must_be_boolean(self):
+        c, _, _ = fixture()
+        c["model"]["qk_norm"] = "yes"
+        self.assertTrue(validate(c))
+        c["model"]["qk_norm"] = True
+        self.assertFalse(validate(c))
+
     def test_local_full_window_exact_global(self):
         a = GQA(self.m)
         m = copy.deepcopy(self.m)
@@ -273,6 +335,7 @@ class AttentionConfigTests(unittest.TestCase):
             dict(attn_sink=True),
             dict(attn_window=3),
             dict(rotary_fraction=0.3),
+            dict(rotary_fraction=-0.5),
             dict(attn_gate=True),
             dict(attn_gate=False, attn_gate_init="zero"),
         ]

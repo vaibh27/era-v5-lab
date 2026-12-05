@@ -1,0 +1,96 @@
+{
+  "clean_py_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+  "deferred_rules_with_a5": [
+    "DA-A5-002",
+    "DB-A5-002",
+    "DB-A5-004",
+    "DB-A5-005",
+    "DB-A5-008"
+  ],
+  "normalize_rules": {
+    "DA-A5-001": [
+      "NFC"
+    ],
+    "DB-A5-006": [
+      "NFC"
+    ],
+    "DB-A5-009": [
+      "NFC"
+    ]
+  },
+  "pack_table_sha256": "586828dd4d8b88ae8fcc8affa086ce10f2d8423a1a9e5188889170b265f00e3d",
+  "packs": 38,
+  "packs_all_probes_nfc_after_a5": [
+    "en-dclm",
+    "en-fineweb-edu",
+    "en-nemotroncc",
+    "en-nemotroncc-synth",
+    "ind-mr-fw2",
+    "ind-mr-sangraha-v"
+  ],
+  "packs_all_probes_nfc_after_clean": [
+    "ind-mr-fw2",
+    "ind-mr-sangraha-v"
+  ],
+  "packs_any_probe_dropped": [
+    "en-dclm",
+    "en-fineweb-edu",
+    "en-nemotroncc",
+    "en-nemotroncc-synth",
+    "ind-bn-sangraha-v",
+    "ind-gu-fw2",
+    "math-finemath",
+    "math-megamath",
+    "sci-finepdfs"
+  ],
+  "packs_some_probe_kept_not_nfc": [
+    "cadj-commits",
+    "cadj-notebooks",
+    "cadj-stackexchange",
+    "code-cpp",
+    "code-go",
+    "code-java",
+    "code-js-ts",
+    "code-python",
+    "code-rust",
+    "ind-bn-fw2",
+    "ind-bn-sangraha-v",
+    "ind-gu-fw2",
+    "ind-hi-fw2",
+    "ind-hi-hplt",
+    "ind-hi-indiccorp",
+    "ind-hi-sangraha-s",
+    "ind-hi-sangraha-v",
+    "ind-kn-fw2",
+    "ind-kn-sangraha-s",
+    "ind-kn-sangraha-v",
+    "ind-ml-fw2",
+    "ind-or-fw2",
+    "ind-sa-fw2",
+    "ind-ta-fw2",
+    "ind-ta-sangraha-s",
+    "ind-ta-sangraha-v",
+    "ind-te-fw2",
+    "ind-te-sangraha-s",
+    "ind-te-sangraha-v",
+    "math-finemath",
+    "math-megamath"
+  ],
+  "packs_with_an_nfc_rule": [
+    "en-dclm",
+    "en-fineweb-edu",
+    "en-nemotroncc",
+    "en-nemotroncc-synth",
+    "ind-mr-fw2",
+    "ind-mr-sangraha-v"
+  ],
+  "packs_with_no_rule_in_scope": [
+    "cadj-notebooks",
+    "cadj-stackexchange",
+    "ind-ml-fw2",
+    "ind-or-fw2",
+    "ind-ta-fw2",
+    "ind-ta-sangraha-s"
+  ],
+  "probes": 9
+}

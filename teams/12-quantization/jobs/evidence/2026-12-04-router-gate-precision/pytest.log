@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+collecting ... collected 6 items
+
+teams/12-quantization/router_precision/test_router_precision.py::test_f32_is_the_identity_and_bf16_f16_are_the_casts PASSED [ 16%]
+teams/12-quantization/router_precision/test_router_precision.py::test_storage_error_grows_as_the_format_gets_coarser PASSED [ 33%]
+teams/12-quantization/router_precision/test_router_precision.py::test_routing_follows_g5s_rule_the_bias_selects_but_the_gates_are_unbiased PASSED [ 50%]
+teams/12-quantization/router_precision/test_router_precision.py::test_the_same_router_agrees_with_itself_and_a_coarser_one_agrees_less PASSED [ 66%]
+teams/12-quantization/router_precision/test_router_precision.py::test_a_bf16_bias_changes_which_experts_are_chosen_when_biases_differ_by_less_than_its_step PASSED [ 83%]
+teams/12-quantization/router_precision/test_router_precision.py::test_the_type_table_and_the_f32_check_on_a_tiny_gguf PASSED [100%]
+
+============================== 6 passed in 1.19s ===============================

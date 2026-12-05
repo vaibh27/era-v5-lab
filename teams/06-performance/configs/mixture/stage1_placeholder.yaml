@@ -15,7 +15,8 @@ shards:
 stages:                              # one stage; seq_len from config (V4: 4096 x 32; 8k planned)
   - {from_batch: 0, seq_len: 4096, rows: 32}
 
-total_batches: null                  # set for a real run: init refuses it if the caps allow fewer batches
+total_batches: null                  # set for a real run: start-up warns from an estimate (no replay) if a cap may
+                                     # stop it sooner; exact check before a long run: python -m dataio.mixture ... caps
 
 weights:
   file: weights_equal.yaml           # PLACEHOLDER until the 5 Dec decisions; weights_skewed.yaml is the second test set
@@ -34,6 +35,7 @@ runtime:                             # speed and memory only: batches are the sa
   resume_check_batches: 2            # next batches whose layout the state carries; a resume that would differ fails
   index_cache_dir: null              # a folder shared by the ranks of a node (null: no cache): verified-shard marks,
                                      # doc tables and epoch orders built once and memory-mapped
+  prefetch: 0                        # 1: build the next batch in a thread while the step trains (optional key)
 
 sources_file: ../../../01-data-a/jobs/2026-11-19-first-training/approved_inputs.json   # Team 1: packs[].source
                                      # a pack in neither this file nor its manifest is its own source (noted in the log)
@@ -43,3 +45,10 @@ caps:                                # per source, counted on its most-read pack
   max_dataset_epochs: 4              # pre-training and mid-training together
   prior_epochs: {}                   # source -> epochs read by earlier phases (mid-training: source_epochs from the
                                      # last line of pre-training's composition log)
+
+bounds:                              # per batch, points off the target share of its real tokens; no effect on batches.
+                                     # Set for 32 x 4096 (smaller batches swing more; the CLI drops them on --seq-len
+                                     # / --rows). The indic lane is the always-on entry: bounded once, in always_on.
+  on_violation: warn                 # warn (rank 0) | error: a hard stop, next() raises ShareOutOfBounds at that batch
+  lanes: {code: 8, code-adjacent: 8, english: 8, math: 8, science: 8}   # worst seen: 5.3 (sample-v0)
+  always_on: {indic: 0.25}           # worst seen: 0.07 points (sample-v0, skewed weights)

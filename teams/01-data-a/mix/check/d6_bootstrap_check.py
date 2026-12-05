@@ -16,6 +16,10 @@ What it computes:
      re-optimise on document resamples (a) documents only, (b) documents and seeds. The D6 note uses a
      parametric bootstrap of the fit, so this is a different method on the same question.
 
+Dependency: --reference reads d6_mix_v1.md from PR #1046 (still open when this was written), at its head fe602aeb
+(sourav-dhar/era-v5-lab); W1's weights and predicted change are parsed from it. Without --reference the check still runs,
+but compares nothing.
+
 Usage (from the repo root):
     python teams/01-data-a/mix/check/d6_bootstrap_check.py --runs <dir with arm folders> --out <dir> \
         [--reference <d6_mix_v1.md>] [--resamples 10000] [--fit-resamples 2000] [--seed 20261130]
@@ -291,6 +295,16 @@ def parse_reference(md_text):
                 # alpha, (beta, se) x5, seed SD, resid SD, F, p
                 ref[key][name] = {"alpha": nums[0], "beta": nums[1:11:2], "se": nums[2:11:2],
                                   "F": nums[13], "p": nums[14]}
+    # W1's weights: the W1 row of the mixes table in section 3 ("| mix | what it moves | english | code | ...").
+    sec3 = md_text[md_text.index("## 3. The mixes"):]
+    header = next(ln for ln in sec3.splitlines() if ln.startswith("| mix |"))
+    cols = [c.strip() for c in header.strip("|").split("|")]
+    w1row = next(ln for ln in sec3.splitlines() if ln.startswith("| W1 |"))
+    cells = [c.strip() for c in w1row.strip("|").split("|")]
+    ref["w1_weights"] = {l: float(cells[cols.index(l)]) for l in FIT_LANES}
+    # W1's predicted change vs B0: the objective row of the table in section 6.
+    m = re.search(r"\| \*\*objective \(mean of 5 lanes\)\*\* \| \*\*([+-]?\d+\.\d+)\*\* \|", md_text)
+    ref["w1_gain"] = float(m.group(1))
     return ref
 
 
@@ -414,7 +428,7 @@ FIT_NAME = {("h1", "en"): "H1 english (en)", ("h1", "code"): "H1 code", ("h1", "
 def compare(ref, pt, deltas, fit_rows, best, keys, seeds):
     """Compare with the D6 note. Tolerances: values printed to 4 dp -> 0.00006; bootstrap bounds 0.0006
     (two different random draws of 10,000 resamples), fit F 0.02."""
-    out, n_ok, n_all, diffs = ["## Comparison with d6_mix_v1.md", ""], 0, 0, []
+    out, n_ok, n_all, n_flags, diffs = ["## Comparison with d6_mix_v1.md", ""], 0, 0, 0, []
 
     def chk(what, mine, theirs, tol):
         nonlocal n_ok, n_all
@@ -436,8 +450,8 @@ def compare(ref, pt, deltas, fit_rows, best, keys, seeds):
                 chk(f"{h.upper()} {t} {arm} delta", row.delta, d, 6e-5)
                 chk(f"{h.upper()} {t} {arm} CI low", row.lo, lo, 6e-4)
                 chk(f"{h.upper()} {t} {arm} CI high", row.hi, hi, 6e-4)
-                n_all_flag = row.flag == fl
-                if not n_all_flag:
+                n_flags += 1
+                if row.flag != fl:
                     diffs.append(f"| {h.upper()} {t} {arm} flag | {row.flag or '-'} | {fl or '-'} | differs |")
     for fr in fit_rows:
         r = ref["fit"][FIT_NAME[(fr["set"], fr["target"])]]
@@ -447,13 +461,14 @@ def compare(ref, pt, deltas, fit_rows, best, keys, seeds):
             chk(f"fit {nm} beta {l}", fr[f"beta_{l}"], b, 6e-5)
             chk(f"fit {nm} SE {l}", fr[f"se_{l}"], s, 6e-5)
         chk(f"fit {nm} F", fr["F"], r["F"], 0.02)
+    # W1's weights and predicted change are read from the note (section 3 mixes table, section 6 objective row).
     w = best["point"]["weights"]
-    for l, v in zip(FIT_LANES, (0.335, 0.292, 0.100, 0.148, 0.045)):
-        chk(f"best mix {l}", w[l], v, 6e-4)
-    chk("predicted objective change of W1 vs B0", best["point"]["gain_W1"], -0.0208, 6e-5)
+    for l in FIT_LANES:
+        chk(f"best mix {l}", w[l], ref["w1_weights"][l], 6e-4)
+    chk("predicted objective change of W1 vs B0", best["point"]["gain_W1"], ref["w1_gain"], 6e-5)
     flags_diff = sum(1 for d in diffs if d.endswith("differs |"))
     out.append(f"Numbers compared: {n_all}; within tolerance: {n_ok}; outside: {n_all - n_ok}; "
-               f"decision-rule flags that differ: {flags_diff}.")
+               f"decision-rule flags compared: {n_flags}; flags that differ: {flags_diff}.")
     out.append("")
     if diffs:
         out += ["| quantity | mine | D6 note | difference |", "|---|---:|---:|---:|", *diffs, ""]

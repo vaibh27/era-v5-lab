@@ -22,9 +22,15 @@ bpb(S) = sum over scored tokens in S of  -log2 p(token | context)   /   sum over
   once. Never average per-batch, per-window or per-document bpb.
 - **Denominator:** the UTF-8 byte count of each text exactly as stored in the evaluation file, before the tokenizer's
   normalizer. It is fixed per text and does not depend on the tokenizer (section 3).
-- **Scored tokens (Team 5's rule today):** a document's first window starts with BOS as input; every text token is
-  scored; EOS is never scored (it has no bytes); no context crosses documents. Later windows of a long document start
-  with one preceding token as context (section 2).
+- **Scored tokens, production rule (TSAI, G9 3 Dec 2026; the default from now on):** each document starts with ONE
+  EOS as input, as in the packed training stream, where the previous document's EOS is the start token; every text
+  token is scored, and so is the document's final EOS, which adds bits and no bytes; no context crosses documents.
+  Later windows of a long document start with one preceding token as context (section 2). Code:
+  `v5/eval/metric_v1.py` defaults (review repo, PR #1) and `val_bpb.py --rule production` (the default).
+- **Scored tokens, lab rule (this file as first written; Team 5's trainer held-out log):** BOS as the first input, the
+  final EOS not scored. Kept for the scorer-against-trainer check (Gate A, #1171), which compares with the trainer's
+  `val/bpb`: `val_bpb.py --rule lab`, the default with `--reference-metrics`. The two rules differ by
+  +0.0263 bpb pooled on `heldout_v1` at dry run 2 step 1,221 (production 2.082301, lab 2.056005; Indic mean +0.0269), so label which rule a number uses (`val_bpb.py` records it in its output header); numbers in `val_bpb/results/2026-12-04_rules_step1221/`.
 - **Aggregation:** a slice or pack score is pooled bits / pooled bytes. A lane score is pooled bits / pooled bytes over
   its packs (main), with the unweighted mean of its pack scores beside it. Team 5's group numbers are unweighted means
   (`indic_mean_bpb`, `three_group_bpb`), so label which one a number is.
@@ -33,7 +39,7 @@ bpb(S) = sum over scored tokens in S of  -log2 p(token | context)   /   sum over
   (section 2).
   Without the counts, two scores cannot be pooled or checked.
 
-**Worked example, dry run 2 at step 1,221 (#869):**
+**Worked example, dry run 2 at step 1,221 (#869), lab rule (the trainer's own numbers):**
 
 | Score | Arithmetic | Result |
 |---|---|---:|
@@ -68,7 +74,7 @@ with longer documents and shorter windows, and it favours the tokenizer with mor
    `cuts_sha256` (a hash of the id and offsets rows only, so the same cuts keep the same name). `--write-segmentation`
    writes it. [`segmentation_heldout_v1.jsonl`](results/metric_v1/segmentation_heldout_v1.jsonl) is the one for p1536
    and C3: `cuts_sha256` `6ab99203995b65d47aa51d96134e0991614611da9daa1f3be7c1c5ccd00b3386`.
-4. Score each piece on its own with BOS as input, like a document, so every tokenizer sees the same pieces and the
+4. Score each piece on its own with the document's start token as input (EOS under the production rule, BOS under the lab rule), like a document, so every tokenizer sees the same pieces and the
    same contexts. A new tokenizer is first checked with `--check-segmentation`: a piece over the **window** fails (exit
    1), and then the file must be rebuilt and every score in the comparison redone, which needs the old checkpoints. A
    piece over the budget but within the window is a warning: it fits, using part of the margin. Nothing re-windows

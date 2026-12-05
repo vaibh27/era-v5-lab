@@ -12,11 +12,15 @@ split of the 8%. Other documents: lognormal, mean 700 tokens. Two ways of buildi
 
 - `packed`:  the loader holds 8% in every batch (Team 02's rule): it adds Indic pieces while that brings the batch's
              Indic tokens closer to 8% of the batch, and corrects the long-run mean to 8%.
+- `team6`:   Team 06's `dataio.mixture.MixtureLoader`, which holds the always-on Indic share in every batch: its proofs
+             measured a worst batch 0.057 points off 8% on real shards (0.070 with skewed weights) and 0.156 points on
+             synthetic shards (`teams/06-performance/jobs/2026-11-29-loader-proofs.md`, `docs/g6_w5_review_evidence/
+             proofs.json`). Modelled conservatively: each batch uniform within +/- 0.16 points of the target.
 - `sampled`: the loader does not hold it per batch; each piece is Indic with the probability that gives 8% of tokens
              on average.
 
 For each (window, tolerance): pages per 100,000 batches on a clean stream (false alarms, the rule re-arms after each
-excursion), and the batches from a fault to its page for: Indic lost (0%), Indic halved (4%), Indic doubled (16%).
+excursion), and the batches from a fault to its page for: Indic lost (0%), halved (4%), drifted to 6%, doubled (16%).
 
     python -I teams/08-monitoring/alarms/indic_share_false_alarm.py               # the full table (about 20 seconds)
     python -I teams/08-monitoring/alarms/indic_share_false_alarm.py --batches 20000 --windows 50 --tolerances 0.01
@@ -39,7 +43,8 @@ OTHER_MEAN = 700
 # language: (mean native document tokens, share of the 8% in points). Means: Team 02 native tokens / rehearsal documents.
 INDIC = {"hi": (244, 1.97), "bn": (727, 1.01), "te": (707, 0.77), "kn": (590, 0.75), "ta": (662, 0.51),
          "mr": (615, 0.98), "gu": (708, 1.05), "sa": (2465, 0.95)}
-FAULTS = {"lost (0%)": 0.0, "halved (4%)": 0.04, "doubled (16%)": 0.16}
+TEAM6_WORST_POINTS = 0.16  # worst per-batch error in Team 06's proofs (0.156 points, synthetic shards), rounded up
+FAULTS = {"lost (0%)": 0.0, "halved (4%)": 0.04, "drift (6%)": 0.06, "doubled (16%)": 0.16}
 
 
 class Batches:
@@ -71,6 +76,10 @@ class Batches:
             self.offset = target - sum(self.share(target) for _ in range(n)) / n
 
     def share(self, target: float) -> float:
+        if self.mode == "team6":
+            if target <= 0:
+                return 0.0
+            return max(0.0, target + self.rng.uniform(-TEAM6_WORST_POINTS, TEAM6_WORST_POINTS) / 100)
         if self.mode == "packed":
             want, got = (target + self.offset) * BATCH_TOKENS, 0
             if target <= 0:
@@ -133,15 +142,15 @@ def main(argv=None) -> int:
 
     print(f"# indic_share synthetic replay: {a.batches:,} clean batches per mode, seed {a.seed}, target 8%, "
           f"batch {BATCH_TOKENS:,} tokens")
-    for mode in ("packed", "sampled"):
+    for mode in ("team6", "packed", "sampled"):
         gen = Batches(mode, a.seed)
         gen.calibrate(TARGET)
         shares = [gen.share(TARGET) for _ in range(a.batches)]
         mean = sum(shares) / len(shares)
         sd = math.sqrt(sum((s - mean) ** 2 for s in shares) / len(shares))
         print(f"\n## {mode}: mean {mean * 100:.2f}%, per-batch sd {sd * 100:.2f} points")
-        print("| window | tolerance | false pages per 100k batches | lost (0%) | halved (4%) | doubled (16%) |")
-        print("|---:|---:|---:|---:|---:|---:|")
+        print("| window | tolerance | false pages per 100k batches | " + " | ".join(FAULTS) + " |")
+        print("|---:|---:|---:|" + "---:|" * len(FAULTS))
         for w in a.windows:
             for tol in a.tolerances:
                 rate = false_pages(shares, w, tol) * 100_000 / len(shares)

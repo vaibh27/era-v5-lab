@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform <omitted> -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_block_quantizers_match_gguf_py[q8_0-Q8_0] PASSED [  4%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_block_quantizers_match_gguf_py[q4_0-Q4_0] PASSED [  9%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_quantization_error_is_ordered_and_zero_blocks_survive PASSED [ 13%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_input_dimension_must_be_a_multiple_of_the_block PASSED [ 18%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_packed_layer_applies_the_quantized_weight_and_the_hard_mask[q8_0] PASSED [ 22%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_packed_layer_applies_the_quantized_weight_and_the_hard_mask[q4_0] PASSED [ 27%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_packed_storage_matches_the_llama_cpp_block_sizes PASSED [ 31%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_bake_and_regulariser_work_on_packed_layers PASSED [ 36%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_memory_accounting_on_a_toy_model PASSED [ 40%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_paired_bootstrap PASSED [ 45%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_every_arm_runs_end_to_end PASSED [ 50%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_dt_arm_is_deterministic PASSED [ 54%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_dt_then_arm_names_are_rejected_by_run_arm PASSED [ 59%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_the_prior_marks_weights_on_quantized_arms_at_the_real_eta PASSED [ 63%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_zeroed_weights_do_not_set_the_threshold PASSED [ 68%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_quantized_arms_refuse_a_half_precision_dtype PASSED [ 72%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_memory_accounting_counts_dt_state_only_for_dt_arms PASSED [ 77%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_g10_note_takes_every_number_from_the_results PASSED [ 81%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_coverage_lists_none_and_all_zero_parameters PASSED [ 86%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_packed_path_gradients_match_the_plain_path[q8_0] PASSED [ 90%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_packed_path_gradients_match_the_plain_path[q4_0] PASSED [ 95%]
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_g10_note_has_a_gradient_coverage_section_when_the_check_ran PASSED [100%]
+
+=============================== warnings summary ===============================
+teams/12-quantization/dt_quant/test_dt_on_quantized.py::test_bake_and_regulariser_work_on_packed_layers
+  <repo>/teams/12-quantization/dt_quant/test_dt_on_quantized.py:76: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at <torch build path>
+    assert float(dq.dtmask.regulariser(net)) > 0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 22 passed, 1 warning in 18.67s ========================

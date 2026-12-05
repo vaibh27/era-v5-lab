@@ -1,0 +1,276 @@
+{
+ "python": "3.12.15",
+ "machine": "x86_64",
+ "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+ "baseline_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+ "candidate_sha256": "4da3c91d95c46289c600722535871700003c75fa3516ed518dd5ca934e3b5a29",
+ "rounds": 12,
+ "documents": 19000,
+ "identical_results": 18992,
+ "results": {
+  "clean:all": {
+   "baseline": {
+    "best": 23.637,
+    "median": 24.062,
+    "runs": [
+     24.051,
+     23.637,
+     23.942,
+     24.316,
+     23.831,
+     23.719,
+     24.073,
+     23.864,
+     24.396,
+     24.166,
+     24.452,
+     26.052
+    ],
+    "docs_per_s_best": 804,
+    "errors": 0
+   },
+   "candidate": {
+    "best": 24.002,
+    "median": 24.283,
+    "runs": [
+     24.223,
+     24.187,
+     24.002,
+     24.004,
+     24.456,
+     24.41,
+     24.314,
+     24.252,
+     24.204,
+     24.503,
+     24.742,
+     24.431
+    ],
+    "docs_per_s_best": 792,
+    "errors": 0
+   },
+   "documents": 19000,
+   "candidate_over_baseline_best": 1.015
+  },
+  "clean:math_sci_prose_path": {
+   "baseline": {
+    "best": 7.26,
+    "median": 7.426,
+    "runs": [
+     7.813,
+     7.478,
+     7.268,
+     7.26,
+     7.55,
+     7.451,
+     7.585,
+     7.401,
+     7.38,
+     7.389,
+     7.686,
+     7.287
+    ],
+    "docs_per_s_best": 207,
+    "errors": 0
+   },
+   "candidate": {
+    "best": 7.307,
+    "median": 7.497,
+    "runs": [
+     7.472,
+     7.38,
+     7.307,
+     7.576,
+     8.043,
+     8.093,
+     7.705,
+     7.47,
+     7.521,
+     7.412,
+     7.433,
+     7.537
+    ],
+    "docs_per_s_best": 205,
+    "errors": 0
+   },
+   "documents": 1500,
+   "candidate_over_baseline_best": 1.007
+  },
+  "clean:math-finemath": {
+   "baseline": {
+    "best": 1.41,
+    "median": 1.433,
+    "runs": [
+     1.431,
+     1.442,
+     1.431,
+     1.445,
+     1.447,
+     1.421,
+     1.428,
+     1.41,
+     1.43,
+     1.462,
+     1.435,
+     1.443
+    ],
+    "docs_per_s_best": 355,
+    "errors": 0
+   },
+   "candidate": {
+    "best": 1.422,
+    "median": 1.442,
+    "runs": [
+     1.429,
+     1.443,
+     1.422,
+     1.428,
+     1.426,
+     1.427,
+     1.441,
+     1.459,
+     1.45,
+     1.47,
+     1.458,
+     1.472
+    ],
+    "docs_per_s_best": 352,
+    "errors": 0
+   },
+   "documents": 500,
+   "candidate_over_baseline_best": 1.009
+  },
+  "clean:math-megamath": {
+   "baseline": {
+    "best": 1.022,
+    "median": 1.036,
+    "runs": [
+     1.064,
+     1.035,
+     1.029,
+     1.033,
+     1.042,
+     1.037,
+     1.03,
+     1.056,
+     1.044,
+     1.022,
+     1.023,
+     1.042
+    ],
+    "docs_per_s_best": 489,
+    "errors": 0
+   },
+   "candidate": {
+    "best": 1.023,
+    "median": 1.033,
+    "runs": [
+     1.029,
+     1.033,
+     1.059,
+     1.047,
+     1.028,
+     1.047,
+     1.033,
+     1.055,
+     1.023,
+     1.026,
+     1.035,
+     1.03
+    ],
+    "docs_per_s_best": 489,
+    "errors": 0
+   },
+   "documents": 500,
+   "candidate_over_baseline_best": 1.001
+  },
+  "clean:sci-finepdfs": {
+   "baseline": {
+    "best": 4.695,
+    "median": 4.851,
+    "runs": [
+     4.824,
+     4.763,
+     4.888,
+     4.842,
+     4.788,
+     4.976,
+     4.861,
+     4.861,
+     4.885,
+     4.695,
+     4.746,
+     5.099
+    ],
+    "docs_per_s_best": 107,
+    "errors": 0
+   },
+   "candidate": {
+    "best": 4.684,
+    "median": 4.805,
+    "runs": [
+     4.77,
+     4.765,
+     4.834,
+     4.801,
+     4.795,
+     4.979,
+     4.737,
+     4.828,
+     4.875,
+     4.809,
+     4.684,
+     4.851
+    ],
+    "docs_per_s_best": 107,
+    "errors": 0
+   },
+   "documents": 500,
+   "candidate_over_baseline_best": 0.998
+  },
+  "shared_f1_f1:math_sci_prose_path": {
+   "baseline": {
+    "best": 2.544,
+    "median": 2.616,
+    "runs": [
+     2.732,
+     2.734,
+     2.625,
+     2.643,
+     2.695,
+     2.555,
+     2.554,
+     2.549,
+     2.607,
+     2.564,
+     2.544,
+     2.633
+    ],
+    "docs_per_s_best": 590,
+    "errors": 0
+   },
+   "candidate": {
+    "best": 2.483,
+    "median": 2.552,
+    "runs": [
+     2.68,
+     2.713,
+     2.588,
+     2.614,
+     2.572,
+     2.553,
+     2.521,
+     2.483,
+     2.543,
+     2.529,
+     2.552,
+     2.528
+    ],
+    "docs_per_s_best": 604,
+    "errors": 0
+   },
+   "documents": 1500,
+   "candidate_over_baseline_best": 0.976
+  }
+ }
+}

@@ -99,3 +99,24 @@ jobs:
             if (old) await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: old.id, body });
             else await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number, body });
             if (uniq.length) core.setFailed(`${uniq.length} problem(s) found.`);
+
+      # Reads blobs with git cat-file. The script is the base commit's copy, so the
+      # pull request's own files are not executed. Forks are fetched without a secret.
+      # Advisory until TSAI says this check is required. Editing this workflow is
+      # blocked for students by the path rule above, so a finding does not fail the job.
+      - name: PR hygiene
+        if: always()
+        continue-on-error: true
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -eu
+          git init --quiet /tmp/pr-hygiene-repo
+          git -C /tmp/pr-hygiene-repo fetch --no-tags "https://github.com/${{ github.repository }}.git" "$BASE_SHA"
+          git -C /tmp/pr-hygiene-repo checkout --quiet --detach FETCH_HEAD
+          git -C /tmp/pr-hygiene-repo fetch --no-tags "https://github.com/${HEAD_REPO}.git" "$HEAD_SHA"
+          python3 /tmp/pr-hygiene-repo/tools/pr_hygiene_check.py --repo /tmp/pr-hygiene-repo --base "$BASE_SHA" --head "$HEAD_SHA"

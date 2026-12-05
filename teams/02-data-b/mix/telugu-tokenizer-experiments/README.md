@@ -49,3 +49,7 @@ Scored held-out tokens: frozen p1536 474,959 and Hybrid128 472,895 over 2,695 se
 - Vemana's 33.6M parameters and 75.8M training targets are below the brief's floors of 49M parameters and 100M targets.
 - Scored held-out tokens: Hybrid128 472,918 and Vemana 350,228 (25.9% fewer) over 2,711 shared segments. These counts and the sha256 `98df9f8eed96320394089a1ae1f4a277660898753c6f53638e79bcbe8e21dbb5` come from rebuilding the shared `eval.json` locally with notebook 05's own code from the experiment 1 file. Run `count_eval_tokens.py` on the notebook 05 output to confirm against the Kaggle copy.
 - The Vemana tokenizer is Apache-2.0 on its model card at revision `ee3b5196f60a0a17da65b97db575f9a48ae97f13`. The card lists FineWeb-2 as training data, so its vocabulary may have seen this test split.
+
+## 3. Refreshing 32 Telugu entries
+
+[Continuation experiment and results](exp3/README.md). The refresh saved tokens on later politics articles and increased BPB on both seeds.

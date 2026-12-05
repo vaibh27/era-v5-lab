@@ -60,6 +60,9 @@ vocabulary is being wired in #717. Team 4 helps with each:
    `Linear(2048, d_model)`. The lab's input path (`trainer_adapter.md`) still describes the raw P = 32 table at
    D = 8,192 that dry run 1 trained; Team 5's integration PR (#717) changes it and updates `trainer_adapter.md` and
    `output_shape.md`.
+   *Update 3 Dec:* the production code (`era-v5-review-team-04`) defaults to `onehot8192` (`G` = I(256),
+   `Phi` = I(32), D = 8,192), keeps this 2,048 codec as `lab2048` for parity, and uses one mask per optimizer step
+   (`begin_step`); see [docs_vs_code/README.md](docs_vs_code/README.md).
 2. **Weight tying: settled, untied (TSAI, #702).** On the pinned commit only arms `a3_kronf_kas_tied` and
    `a5_kas_tied_unigram` tie the head to the input projection (`model.py`, `tied_weight=`). The chosen arm
    `a10_kas_tokdrop` is untied: its head has its own output projection, and `runs/final/long_k64d05.json` records a

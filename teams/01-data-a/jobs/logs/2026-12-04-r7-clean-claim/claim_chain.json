@@ -1,0 +1,60 @@
+{
+ "f2": {
+  "exit": 0,
+  "wall_s": 10.79,
+  "last": "{\"set_sha256\": \"6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c\", \"run_f2_py_sha256\": \"3b9fc6bea233e0954900616ca049aef423fd8b29fcdec31c9f8d1c69e566fd2a\", \"files\": 1, \"rows\": 452, \"kep"
+ },
+ "shards": {
+  "exit": 0,
+  "wall_s": 5.86,
+  "last": "{\"written\": 1, \"empty\": 0, \"all_left_out\": 0, \"failed\": 0, \"skipped\": 0, \"not_sharded\": 0, \"truncated\": 0, \"shards\": 1}"
+ },
+ "verify": {
+  "exit": 0,
+  "wall_s": 1.01,
+  "last": "verify_shards: 0 problem(s) in out/r7-claim-timing/C-shards"
+ },
+ "summary": {
+  "provenance": "streaming",
+  "verified": true,
+  "counts": {
+   "written": 1,
+   "empty": 0,
+   "all_left_out": 0,
+   "failed": 0,
+   "skipped": 0,
+   "not_sharded": 0,
+   "truncated": 0,
+   "shards": 1
+  }
+ },
+ "part_manifest": {
+  "mode": "streaming",
+  "clean_scope": "streaming (claim)",
+  "claim": {
+   "bytes": 1572723,
+   "part": "train/en-dclm/part-99999.parquet",
+   "rows": 462,
+   "schema": "part-claim-v1",
+   "sha256": "dbd32b8dcedd968499c6fb228cc16125f145e2df5f93fa289f1096710e858eb9"
+  },
+  "config_sha256_is_cfg": true,
+  "raw_sha256_is_claim": true,
+  "signature_files": [
+   ".code.npy",
+   ".csig.npy",
+   ".docs.npz",
+   ".json",
+   ".numd.npy",
+   ".sig.npy",
+   ".wsh.npy"
+  ],
+  "drop_list": {
+   "sha256": "",
+   "status": "deferred to the global drop list"
+  }
+ }
+}
+real 17.77
+user 16.61
+sys 1.96

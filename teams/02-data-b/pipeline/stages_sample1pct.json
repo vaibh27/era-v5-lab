@@ -1,0 +1,8 @@
+{
+  "_note": "Rehearsal on sample-1pct: one stage per part (one shard), check_shard_v1.py, whose output is the checked shard plus its report. Only the report is uploaded (`upload`, T02 R9); the shard files in the output are copies of the downloaded ones, which stream_v1 refuses to upload, so they are on the `skip` list. Any other output file fails its part.",
+  "upload": ["*.check.json"],
+  "skip": ["*.bin", "*.idx.npy", "*.json"],
+  "stages": [
+    {"name": "check", "cmd": ["{python}", "-I", "{here}/check_shard_v1.py", "--in", "{in}", "--out", "{out}"]}
+  ]
+}

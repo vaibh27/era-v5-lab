@@ -1,0 +1,24 @@
+warning: --idle-shutdown 0 s is not longer than --claim-ttl 240 s: if another worker dies, the parts it held stay claimed for up to the ttl, and this worker may stop before they can be taken over. (A longer idle shutdown is needed but not enough: if the last holder dies late in this worker's idle window, its parts are listed in the summary as claimed by another worker, and a worker must be run again.)
+done train--en-fineweb-edu--part-00000: 17 files uploaded and verified
+done train--ind-hi-fw2--part-00000: 17 files uploaded and verified
+done train--en-fineweb-edu--part-00001: 17 files uploaded and verified
+idle for 0.0 s: stopping
+done 3, failed 0, skipped (already done) 0, claimed by another worker 0; 17.0 s
+       17.19 real        15.05 user         2.49 sys
+           411549696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              356445  page reclaims
+                 515  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 227  voluntary context switches
+                9548  involuntary context switches
+          1113726353  instructions retired
+           429671558  cycles elapsed
+            20791848  peak memory footprint

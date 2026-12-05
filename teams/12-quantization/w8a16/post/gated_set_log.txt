@@ -1,0 +1,17 @@
+# Gated set used by the W8A16 run (staging log)
+
+Gated set: ai4bharat/MILU at revision 846d7016558b (Hindi, Telugu, Tamil, Bengali test files).
+Access: the Hugging Face read token (HF_TOKEN) of an account that accepted the ai4bharat/MILU terms on huggingface.co.
+The token was only used for this staging step (read from a private file, never printed, deleted afterwards);
+the two evaluation runs then used the staged cache with HF_HUB_OFFLINE=1.
+
+Command:
+  python teams/12-quantization/scripts/stage_minibench_cache.py --yaml teams/09-evaluation/harness_lab/minibench_v1.yaml --cache <work>/hf/hub
+
+Output (download progress bars removed):
+arc: allenai/ai2_arc at 210d026faf99 -> 2 parquet file(s)
+hellaswag: Rowan/hellaswag at 218ec52e09a7 -> 1 parquet file(s)
+mmlu: cais/mmlu at c30699e8356d -> 58 parquet file(s)
+milu: ai4bharat/MILU at 846d7016558b -> 4 parquet file(s)
+humaneval: openai/openai_humaneval at 7dce6050a7d6 -> 1 parquet file(s)
+mbpp: google-research-datasets/mbpp at 4bb6404fdc6c -> 1 parquet file(s)

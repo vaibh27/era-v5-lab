@@ -1,0 +1,2161 @@
+{
+  "schema": "t05-expert-growth/2",
+  "legacy_lab_preflight": {
+    "mapping": {
+      "source_experts": 96,
+      "target_experts": 384,
+      "children_per_parent": 4,
+      "layers": [
+        0
+      ],
+      "mapped_expert_matrices": 1152,
+      "mapping": "child % source_experts; existing lab behavior, production confirmation pending"
+    },
+    "unchanged_state_copies": 12,
+    "expanded_expert_state_resets": 1152,
+    "router_state_resets": 1,
+    "source_optimizer_unchanged": true,
+    "production_carry_verified": false,
+    "status": "IN PROGRESS: legacy backend resets expert/router state; confirmed parent-copy carry requires C16",
+    "source_optimizer_sha256": "4d96a022ee7420b4638a7da652b116d7f0dbc09ebc100e3b8c8b4df712a6b0dc",
+    "target_optimizer_sha256": "956a88f09a5dc7c07967f7d0d6c5f4b89ba0715751d3eb000be01deec5b2c599",
+    "torch": "2.14.1+cpu",
+    "seed": 1234,
+    "dtype": "float32",
+    "device": "cpu",
+    "source_spec": {
+      "n_embd": 8,
+      "n_layer": 1,
+      "n_head": 4,
+      "n_kv_head": 2,
+      "norm_eps": 1e-05,
+      "rope_theta": 10000.0,
+      "block_size": 4,
+      "attn_pattern": [
+        "G"
+      ],
+      "attn_impl": "eager",
+      "mtp": false,
+      "head_mode": "dense",
+      "vocab_size": 31,
+      "kas_tok_dropout": 0.05,
+      "kas_prior": {
+        "path": "<counts-input>",
+        "sha256": "8a7ddbd65f763501c4bc9746fce19c7759ceaf5a7b1570e20118c2e387213c50",
+        "tokenizer_sha256": "0cf271911f9402e0678f2a62ef4be74252f16f6f53e6ce667a3c5c3a69094df4"
+      },
+      "moe": {
+        "num_experts": 96,
+        "top_k": 2,
+        "num_shared": 1,
+        "ffn_hidden": 4,
+        "bias": false,
+        "bias_gamma": 0.001
+      }
+    },
+    "grown_spec": {
+      "n_embd": 8,
+      "n_layer": 1,
+      "n_head": 4,
+      "n_kv_head": 2,
+      "norm_eps": 1e-05,
+      "rope_theta": 10000.0,
+      "block_size": 4,
+      "attn_pattern": [
+        "G"
+      ],
+      "attn_impl": "eager",
+      "mtp": false,
+      "head_mode": "dense",
+      "vocab_size": 31,
+      "kas_tok_dropout": 0.05,
+      "kas_prior": {
+        "path": "<counts-input>",
+        "sha256": "8a7ddbd65f763501c4bc9746fce19c7759ceaf5a7b1570e20118c2e387213c50",
+        "tokenizer_sha256": "0cf271911f9402e0678f2a62ef4be74252f16f6f53e6ce667a3c5c3a69094df4"
+      },
+      "moe": {
+        "num_experts": 384,
+        "top_k": 2,
+        "num_shared": 1,
+        "ffn_hidden": 4,
+        "bias": false,
+        "bias_gamma": 0.001
+      }
+    },
+    "parent_loss": 3.5343123844691684,
+    "grown_loss": 3.543299538748605,
+    "step0_change": 0.008987154279436638,
+    "absolute_step0_change": 0.008987154279436638,
+    "relative_step0_change": 0.0025428296375071134,
+    "scored_tokens": 14,
+    "scope": "synthetic-gradient CPU state/mapping preflight; not a trained proxy or recovery run",
+    "perturbation_rms": 0.0,
+    "expansion_rule": "TSAI confirms parent expert/router/momentum copies; C16 production function pending"
+  },
+  "matched_trained_proxy": [
+    {
+      "carry": {
+        "interface_contract_verified": true,
+        "nonempty_experts": 384,
+        "copied_expert_muon_states": 1152,
+        "copied_router_rows": 384,
+        "independent_per_expert_momentum": true,
+        "scope": "copy-parent interface gate only; production function and proxy recovery are separate"
+      },
+      "parent_loss": 3.223683993021647,
+      "grown_step0_loss": 3.22042449315389,
+      "step0_change": -0.0032594998677568654,
+      "absolute_step0_change": 0.0032594998677568654,
+      "relative_step0_change": 0.0010111102312797251,
+      "recovery": {
+        "loss_trace": {
+          "parent_loss": 3.223683993021647,
+          "step0_loss": 3.22042449315389,
+          "step0_change": -0.0032594998677568654,
+          "recovery_threshold": 3.228683993021647,
+          "max_steps": 200,
+          "recovered_at_step": 0,
+          "recovery_pass": true,
+          "complete": true,
+          "observations": [
+            {
+              "step": 0,
+              "loss": 3.22042449315389
+            },
+            {
+              "step": 1,
+              "loss": 3.2069074312845864
+            },
+            {
+              "step": 2,
+              "loss": 3.1866326332092285
+            },
+            {
+              "step": 3,
+              "loss": 3.1718122164408364
+            },
+            {
+              "step": 4,
+              "loss": 3.1537683804829917
+            },
+            {
+              "step": 5,
+              "loss": 3.138485590616862
+            },
+            {
+              "step": 6,
+              "loss": 3.1157169342041016
+            },
+            {
+              "step": 7,
+              "loss": 3.0893433888753257
+            },
+            {
+              "step": 8,
+              "loss": 3.0701748530069985
+            },
+            {
+              "step": 9,
+              "loss": 3.0514116287231445
+            },
+            {
+              "step": 10,
+              "loss": 3.023554007212321
+            },
+            {
+              "step": 11,
+              "loss": 2.9953505198160806
+            },
+            {
+              "step": 12,
+              "loss": 2.971524397532145
+            },
+            {
+              "step": 13,
+              "loss": 2.942930062611898
+            },
+            {
+              "step": 14,
+              "loss": 2.921312173207601
+            },
+            {
+              "step": 15,
+              "loss": 2.9008878072102866
+            },
+            {
+              "step": 16,
+              "loss": 2.8804613749186196
+            },
+            {
+              "step": 17,
+              "loss": 2.8599325815836587
+            },
+            {
+              "step": 18,
+              "loss": 2.825530529022217
+            },
+            {
+              "step": 19,
+              "loss": 2.800398508707682
+            },
+            {
+              "step": 20,
+              "loss": 2.768427848815918
+            },
+            {
+              "step": 21,
+              "loss": 2.734598954518636
+            },
+            {
+              "step": 22,
+              "loss": 2.7032479445139566
+            },
+            {
+              "step": 23,
+              "loss": 2.6736563046773276
+            },
+            {
+              "step": 24,
+              "loss": 2.645249684651693
+            },
+            {
+              "step": 25,
+              "loss": 2.615533431371053
+            },
+            {
+              "step": 26,
+              "loss": 2.596951643625895
+            },
+            {
+              "step": 27,
+              "loss": 2.572744448979696
+            },
+            {
+              "step": 28,
+              "loss": 2.5528597831726074
+            },
+            {
+              "step": 29,
+              "loss": 2.5325507322947183
+            },
+            {
+              "step": 30,
+              "loss": 2.5208064715067544
+            },
+            {
+              "step": 31,
+              "loss": 2.5086024602254233
+            },
+            {
+              "step": 32,
+              "loss": 2.498053868611654
+            },
+            {
+              "step": 33,
+              "loss": 2.4955636660257974
+            },
+            {
+              "step": 34,
+              "loss": 2.486250956853231
+            },
+            {
+              "step": 35,
+              "loss": 2.4719128608703613
+            },
+            {
+              "step": 36,
+              "loss": 2.4567511876424155
+            },
+            {
+              "step": 37,
+              "loss": 2.441222826639811
+            },
+            {
+              "step": 38,
+              "loss": 2.424130121866862
+            },
+            {
+              "step": 39,
+              "loss": 2.4161365826924643
+            },
+            {
+              "step": 40,
+              "loss": 2.4052133560180664
+            },
+            {
+              "step": 41,
+              "loss": 2.3967572848002114
+            },
+            {
+              "step": 42,
+              "loss": 2.3862091700236
+            },
+            {
+              "step": 43,
+              "loss": 2.382225275039673
+            },
+            {
+              "step": 44,
+              "loss": 2.370936870574951
+            },
+            {
+              "step": 45,
+              "loss": 2.356316884358724
+            },
+            {
+              "step": 46,
+              "loss": 2.340492566426595
+            },
+            {
+              "step": 47,
+              "loss": 2.3275437355041504
+            },
+            {
+              "step": 48,
+              "loss": 2.311391989390055
+            },
+            {
+              "step": 49,
+              "loss": 2.2935771147410073
+            },
+            {
+              "step": 50,
+              "loss": 2.277684132258097
+            },
+            {
+              "step": 51,
+              "loss": 2.252889315287272
+            },
+            {
+              "step": 52,
+              "loss": 2.236438830693563
+            },
+            {
+              "step": 53,
+              "loss": 2.2167000770568848
+            },
+            {
+              "step": 54,
+              "loss": 2.1925743420918784
+            },
+            {
+              "step": 55,
+              "loss": 2.177034775416056
+            },
+            {
+              "step": 56,
+              "loss": 2.15924064318339
+            },
+            {
+              "step": 57,
+              "loss": 2.1340787410736084
+            },
+            {
+              "step": 58,
+              "loss": 2.1708763440450034
+            },
+            {
+              "step": 59,
+              "loss": 2.1502517064412436
+            },
+            {
+              "step": 60,
+              "loss": 2.131018797556559
+            },
+            {
+              "step": 61,
+              "loss": 2.1133424441019693
+            },
+            {
+              "step": 62,
+              "loss": 2.095508893330892
+            },
+            {
+              "step": 63,
+              "loss": 2.0806845823923745
+            },
+            {
+              "step": 64,
+              "loss": 2.0607922077178955
+            },
+            {
+              "step": 65,
+              "loss": 2.0412638982137046
+            },
+            {
+              "step": 66,
+              "loss": 2.025524298350016
+            },
+            {
+              "step": 67,
+              "loss": 2.0106486479441323
+            },
+            {
+              "step": 68,
+              "loss": 1.9966081778208415
+            },
+            {
+              "step": 69,
+              "loss": 1.9795810381571453
+            },
+            {
+              "step": 70,
+              "loss": 1.9625391165415447
+            },
+            {
+              "step": 71,
+              "loss": 1.952184518178304
+            },
+            {
+              "step": 72,
+              "loss": 1.9384737014770508
+            },
+            {
+              "step": 73,
+              "loss": 1.926684061686198
+            },
+            {
+              "step": 74,
+              "loss": 1.9158082008361816
+            },
+            {
+              "step": 75,
+              "loss": 1.9078192710876465
+            },
+            {
+              "step": 76,
+              "loss": 1.8945317268371582
+            },
+            {
+              "step": 77,
+              "loss": 1.8805931409200032
+            },
+            {
+              "step": 78,
+              "loss": 1.8688732782999675
+            },
+            {
+              "step": 79,
+              "loss": 1.8831262588500977
+            },
+            {
+              "step": 80,
+              "loss": 1.8779136339823406
+            },
+            {
+              "step": 81,
+              "loss": 1.8610870838165283
+            },
+            {
+              "step": 82,
+              "loss": 1.8544832070668538
+            },
+            {
+              "step": 83,
+              "loss": 1.8488682905832927
+            },
+            {
+              "step": 84,
+              "loss": 1.8429230054219563
+            },
+            {
+              "step": 85,
+              "loss": 1.8407808144887288
+            },
+            {
+              "step": 86,
+              "loss": 1.8369593620300293
+            },
+            {
+              "step": 87,
+              "loss": 1.8247793515523274
+            },
+            {
+              "step": 88,
+              "loss": 1.8170444170633953
+            },
+            {
+              "step": 89,
+              "loss": 1.8069644769032795
+            },
+            {
+              "step": 90,
+              "loss": 1.789657751719157
+            },
+            {
+              "step": 91,
+              "loss": 1.8012243111928303
+            },
+            {
+              "step": 92,
+              "loss": 1.7928300698598225
+            },
+            {
+              "step": 93,
+              "loss": 1.7740083535512288
+            },
+            {
+              "step": 94,
+              "loss": 1.7617433071136475
+            },
+            {
+              "step": 95,
+              "loss": 1.7501033147176106
+            },
+            {
+              "step": 96,
+              "loss": 1.7128286759058635
+            },
+            {
+              "step": 97,
+              "loss": 1.6664132277170818
+            },
+            {
+              "step": 98,
+              "loss": 1.6408236026763916
+            },
+            {
+              "step": 99,
+              "loss": 1.6247673829396565
+            },
+            {
+              "step": 100,
+              "loss": 1.6003156503041585
+            },
+            {
+              "step": 101,
+              "loss": 1.5859331289927165
+            },
+            {
+              "step": 102,
+              "loss": 1.5700132846832275
+            },
+            {
+              "step": 103,
+              "loss": 1.5600754022598267
+            },
+            {
+              "step": 104,
+              "loss": 1.5477685928344727
+            },
+            {
+              "step": 105,
+              "loss": 1.5254222551981609
+            },
+            {
+              "step": 106,
+              "loss": 1.5113693078358967
+            },
+            {
+              "step": 107,
+              "loss": 1.497829556465149
+            },
+            {
+              "step": 108,
+              "loss": 1.4861420790354412
+            },
+            {
+              "step": 109,
+              "loss": 1.4732178846995037
+            },
+            {
+              "step": 110,
+              "loss": 1.50324281056722
+            },
+            {
+              "step": 111,
+              "loss": 1.5029349327087402
+            },
+            {
+              "step": 112,
+              "loss": 1.4926373958587646
+            },
+            {
+              "step": 113,
+              "loss": 1.4817289511362712
+            },
+            {
+              "step": 114,
+              "loss": 1.545108715693156
+            },
+            {
+              "step": 115,
+              "loss": 1.5394789377848308
+            },
+            {
+              "step": 116,
+              "loss": 1.5366052389144897
+            },
+            {
+              "step": 117,
+              "loss": 1.5323543548583984
+            },
+            {
+              "step": 118,
+              "loss": 1.522325913111369
+            },
+            {
+              "step": 119,
+              "loss": 1.5138904253641765
+            },
+            {
+              "step": 120,
+              "loss": 1.5071038405100505
+            },
+            {
+              "step": 121,
+              "loss": 1.4977335532506306
+            },
+            {
+              "step": 122,
+              "loss": 1.4987446467081706
+            },
+            {
+              "step": 123,
+              "loss": 1.4923241933186848
+            },
+            {
+              "step": 124,
+              "loss": 1.49115788936615
+            },
+            {
+              "step": 125,
+              "loss": 1.489166021347046
+            },
+            {
+              "step": 126,
+              "loss": 1.4946887890497844
+            },
+            {
+              "step": 127,
+              "loss": 1.50482177734375
+            },
+            {
+              "step": 128,
+              "loss": 1.5256954034169514
+            },
+            {
+              "step": 129,
+              "loss": 1.543623924255371
+            },
+            {
+              "step": 130,
+              "loss": 1.5664087931315105
+            },
+            {
+              "step": 131,
+              "loss": 1.5823663870493572
+            },
+            {
+              "step": 132,
+              "loss": 1.5317280292510986
+            },
+            {
+              "step": 133,
+              "loss": 1.5399448871612549
+            },
+            {
+              "step": 134,
+              "loss": 1.5340148607889812
+            },
+            {
+              "step": 135,
+              "loss": 1.5350796381632488
+            },
+            {
+              "step": 136,
+              "loss": 1.537485678990682
+            },
+            {
+              "step": 137,
+              "loss": 1.5037237008412678
+            },
+            {
+              "step": 138,
+              "loss": 1.4409950574239094
+            },
+            {
+              "step": 139,
+              "loss": 1.360302209854126
+            },
+            {
+              "step": 140,
+              "loss": 1.3199241558710735
+            },
+            {
+              "step": 141,
+              "loss": 1.2704110940297444
+            },
+            {
+              "step": 142,
+              "loss": 1.2255252202351887
+            },
+            {
+              "step": 143,
+              "loss": 1.1958218415578206
+            },
+            {
+              "step": 144,
+              "loss": 1.1733572880427043
+            },
+            {
+              "step": 145,
+              "loss": 1.1489718755086262
+            },
+            {
+              "step": 146,
+              "loss": 1.1285086472829182
+            },
+            {
+              "step": 147,
+              "loss": 1.1067949533462524
+            },
+            {
+              "step": 148,
+              "loss": 1.0916558106740315
+            },
+            {
+              "step": 149,
+              "loss": 1.0770212014516194
+            },
+            {
+              "step": 150,
+              "loss": 1.0675015449523926
+            },
+            {
+              "step": 151,
+              "loss": 1.0580195585886638
+            },
+            {
+              "step": 152,
+              "loss": 1.0455607970555623
+            },
+            {
+              "step": 153,
+              "loss": 1.0406891107559204
+            },
+            {
+              "step": 154,
+              "loss": 1.0333842039108276
+            },
+            {
+              "step": 155,
+              "loss": 1.0297648509343464
+            },
+            {
+              "step": 156,
+              "loss": 1.0090608994166057
+            },
+            {
+              "step": 157,
+              "loss": 1.0022833347320557
+            },
+            {
+              "step": 158,
+              "loss": 0.9854989449183146
+            },
+            {
+              "step": 159,
+              "loss": 0.9750975767771403
+            },
+            {
+              "step": 160,
+              "loss": 0.9680094718933105
+            },
+            {
+              "step": 161,
+              "loss": 0.9672048886617025
+            },
+            {
+              "step": 162,
+              "loss": 0.9504789113998413
+            },
+            {
+              "step": 163,
+              "loss": 0.9570855696996053
+            },
+            {
+              "step": 164,
+              "loss": 0.9632954200108846
+            },
+            {
+              "step": 165,
+              "loss": 0.9615578254063925
+            },
+            {
+              "step": 166,
+              "loss": 0.9603923956553141
+            },
+            {
+              "step": 167,
+              "loss": 0.9530898729960123
+            },
+            {
+              "step": 168,
+              "loss": 0.9500230948130289
+            },
+            {
+              "step": 169,
+              "loss": 0.9471088647842407
+            },
+            {
+              "step": 170,
+              "loss": 0.9339758157730103
+            },
+            {
+              "step": 171,
+              "loss": 0.9261846542358398
+            },
+            {
+              "step": 172,
+              "loss": 0.9240849018096924
+            },
+            {
+              "step": 173,
+              "loss": 0.916117529074351
+            },
+            {
+              "step": 174,
+              "loss": 0.9086296955744425
+            },
+            {
+              "step": 175,
+              "loss": 0.8795518080393473
+            },
+            {
+              "step": 176,
+              "loss": 0.8549068371454874
+            },
+            {
+              "step": 177,
+              "loss": 0.8443731069564819
+            },
+            {
+              "step": 178,
+              "loss": 0.8282655874888102
+            },
+            {
+              "step": 179,
+              "loss": 0.8211824893951416
+            },
+            {
+              "step": 180,
+              "loss": 0.8149694999059042
+            },
+            {
+              "step": 181,
+              "loss": 0.8062329490979513
+            },
+            {
+              "step": 182,
+              "loss": 0.7962709665298462
+            },
+            {
+              "step": 183,
+              "loss": 0.7860150734583536
+            },
+            {
+              "step": 184,
+              "loss": 0.7836363315582275
+            },
+            {
+              "step": 185,
+              "loss": 0.7816255887349447
+            },
+            {
+              "step": 186,
+              "loss": 0.7788381576538086
+            },
+            {
+              "step": 187,
+              "loss": 0.7712976137797037
+            },
+            {
+              "step": 188,
+              "loss": 0.7650262912114462
+            },
+            {
+              "step": 189,
+              "loss": 0.7653510371843973
+            },
+            {
+              "step": 190,
+              "loss": 0.7691057920455933
+            },
+            {
+              "step": 191,
+              "loss": 0.7781608899434408
+            },
+            {
+              "step": 192,
+              "loss": 0.7778002023696899
+            },
+            {
+              "step": 193,
+              "loss": 0.7699113686879476
+            },
+            {
+              "step": 194,
+              "loss": 0.7644244035085043
+            },
+            {
+              "step": 195,
+              "loss": 0.765129288037618
+            },
+            {
+              "step": 196,
+              "loss": 0.7638612786928812
+            },
+            {
+              "step": 197,
+              "loss": 0.7663693030675253
+            },
+            {
+              "step": 198,
+              "loss": 0.7691764434178671
+            },
+            {
+              "step": 199,
+              "loss": 0.7757068475087484
+            },
+            {
+              "step": 200,
+              "loss": 0.7834315299987793
+            }
+          ]
+        },
+        "first_return_step": 0,
+        "loss_at_200": 0.7834315299987793,
+        "endpoint_change": -2.4402524630228677,
+        "end_within_threshold": true,
+        "full_200_trace": true,
+        "endpoint_present": true,
+        "sampling": "every update 0..200",
+        "tolerance_supplied": true,
+        "criterion": "first_return",
+        "gate_pass": true,
+        "scope": "trace-only calculation; production carry/proxy acceptance is separate",
+        "threshold_status": "caller supplied"
+      },
+      "completed_updates": 200,
+      "optimizer_rebuilt": false,
+      "expert_state_after_training": {
+        "all_expert_states_present": true,
+        "nonempty_experts": 384,
+        "nonempty_muon_states": 1152,
+        "independent_per_expert_momentum": true
+      },
+      "recovery_start_loss": 3.22042449315389,
+      "perturbation": {
+        "record": {
+          "eps": 0.0,
+          "seed": 1237,
+          "rule": "row[c] += eps * rms(row[parent[c]]) * N(0,1), children only; optimizer state untouched",
+          "rows_perturbed": 0,
+          "layers": {
+            "blocks.0.moe": {
+              "rows": 0,
+              "noise_rms": 0.0,
+              "parent_row_rms": null
+            }
+          },
+          "optimizer_untouched": true,
+          "original_rows_untouched": true,
+          "expert_weights_untouched": true
+        },
+        "loss_exact_copy": 3.22042449315389,
+        "loss_after": 3.22042449315389,
+        "change_vs_exact": 0.0,
+        "within_supplied_tolerance": null
+      },
+      "scope": "small trained production-layout proxy using existing lab gate dimensions; not production-scale acceptance",
+      "tsai_gate": {
+        "step0_increase_limit": 0.001,
+        "step0_signed_change": -0.0032594998677568654,
+        "step0_absolute_change": 0.0032594998677568654,
+        "step0_pass": true,
+        "recovery_atol": 0.005,
+        "recovery_rtol": 0.0,
+        "criterion": "first_return",
+        "recovery_pass": true,
+        "pass_all": true,
+        "interpretation": "TSAI signed increase: grown minus parent; a decrease passes"
+      },
+      "routing": {
+        "before": {
+          "fraction_topk_within_one_parent": 1.0,
+          "groups_with_distinct_routing_among_copies": 0,
+          "groups_routed": 9
+        },
+        "after_200": {
+          "fraction_topk_within_one_parent": 1.0,
+          "groups_with_distinct_routing_among_copies": 0,
+          "groups_routed": 9
+        }
+      },
+      "exact_copy_routing_diagnostic": {
+        "parent_top1_loss": 3.22042449315389,
+        "grown_exact_copy_loss": 3.22042449315389,
+        "absolute_difference": 0.0,
+        "explanation": "top-k selected-logit softmax, no capacity/drop; four tied copies occupy both top-2 slots, matching parent forced to top-1 on this slice"
+      },
+      "data_pin": {
+        "generator": "teams/04-ke2/expert_growth/toy_moe.py:make_batches",
+        "process": "80% next token (7*x+3)%vocab, otherwise seeded uniform",
+        "train_seed": 1235,
+        "eval_seed": 1236,
+        "train_batches": 256,
+        "eval_batches": 2,
+        "train_sha256": "0a28c9acfe533b9df8b8c84bcc6dc8f6e0939df24a36bb07498a12901ea6e6f4",
+        "eval_sha256": "adb9a1cba88ffe33056e2e781c9ad05ffe9cdaa31227429113d73cc8d8eb76c1",
+        "parent_slice": "train batches 0..29",
+        "continuation_slice": "train batches 0..199",
+        "scope": "synthetic learnable token process; not sample-1pct or language-quality evidence"
+      },
+      "config_source": "EXPERT_96_384.md existing gate dimensions; C16 layout adapter",
+      "device": "cuda",
+      "torch": "2.5.1",
+      "cuda_build": "12.1",
+      "dtype": "float32",
+      "seed": 1234,
+      "model_config": {
+        "vocab": 31,
+        "d_model": 8,
+        "hidden": 4,
+        "n_blocks": 1,
+        "n_experts": 96,
+        "top_k": 2,
+        "seq": 4,
+        "batch": 2
+      },
+      "target_experts": 384,
+      "parent_updates": 30,
+      "optimizer_config": {
+        "muon_lr": 0.02,
+        "adamw_lr": 0.001,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "muon_wd": 0.0,
+        "ns_dtype": "fp32"
+      },
+      "source": {
+        "source": "pinned copy (v5_pin)",
+        "pin_commit": "a1591b6",
+        "files": {
+          "v5/optim/groups.py": {
+            "sha256": "daf2330f854c089c384c170f5bec588c5977610762e40f749ab57d512a75f2c2",
+            "matches_pin": true
+          },
+          "v5/optim/optim.py": {
+            "sha256": "391ec66c144522c33844900cd9ee97809b6739c53555407809fb0749e71c993b",
+            "matches_pin": true
+          },
+          "v5/optim/ns_fast.py": {
+            "sha256": "f6059bffce792197f43667d1e9c2f41cefac08aa27dab1df9147fc903125f904",
+            "matches_pin": true
+          }
+        },
+        "matches_pin": true
+      },
+      "parent_model_optimizer_unchanged": true,
+      "perturbation_settings": {
+        "eps": 0.0,
+        "atol": null,
+        "rtol": null,
+        "production_approved": false,
+        "first_growth_eps": 0.01,
+        "first_growth_eps_status": "TSAI provisional; revisit at production-scale proxy"
+      },
+      "proxy_acceptance": true
+    },
+    {
+      "carry": {
+        "interface_contract_verified": true,
+        "nonempty_experts": 384,
+        "copied_expert_muon_states": 1152,
+        "copied_router_rows": 384,
+        "independent_per_expert_momentum": true,
+        "scope": "copy-parent interface gate only; production function and proxy recovery are separate"
+      },
+      "parent_loss": 3.223683993021647,
+      "grown_step0_loss": 3.22042449315389,
+      "step0_change": -0.0032594998677568654,
+      "absolute_step0_change": 0.0032594998677568654,
+      "relative_step0_change": 0.0010111102312797251,
+      "recovery": {
+        "loss_trace": {
+          "parent_loss": 3.223683993021647,
+          "step0_loss": 3.22042449315389,
+          "step0_change": -0.0032594998677568654,
+          "recovery_threshold": 3.228683993021647,
+          "max_steps": 200,
+          "recovered_at_step": 0,
+          "recovery_pass": true,
+          "complete": true,
+          "observations": [
+            {
+              "step": 0,
+              "loss": 3.22042449315389
+            },
+            {
+              "step": 1,
+              "loss": 3.2069074312845864
+            },
+            {
+              "step": 2,
+              "loss": 3.1866327921549478
+            },
+            {
+              "step": 3,
+              "loss": 3.1718122164408364
+            },
+            {
+              "step": 4,
+              "loss": 3.154954274495443
+            },
+            {
+              "step": 5,
+              "loss": 3.139704863230387
+            },
+            {
+              "step": 6,
+              "loss": 3.1194159189860025
+            },
+            {
+              "step": 7,
+              "loss": 3.0938262939453125
+            },
+            {
+              "step": 8,
+              "loss": 3.0748117764790854
+            },
+            {
+              "step": 9,
+              "loss": 3.0563316345214844
+            },
+            {
+              "step": 10,
+              "loss": 3.0287958780924478
+            },
+            {
+              "step": 11,
+              "loss": 3.0029940605163574
+            },
+            {
+              "step": 12,
+              "loss": 2.9793001810709634
+            },
+            {
+              "step": 13,
+              "loss": 2.95185915629069
+            },
+            {
+              "step": 14,
+              "loss": 2.9305529594421387
+            },
+            {
+              "step": 15,
+              "loss": 2.910221894582113
+            },
+            {
+              "step": 16,
+              "loss": 2.88661781946818
+            },
+            {
+              "step": 17,
+              "loss": 2.8660755157470703
+            },
+            {
+              "step": 18,
+              "loss": 2.832267999649048
+            },
+            {
+              "step": 19,
+              "loss": 2.8068721294403076
+            },
+            {
+              "step": 20,
+              "loss": 2.7761406898498535
+            },
+            {
+              "step": 21,
+              "loss": 2.742940584818522
+            },
+            {
+              "step": 22,
+              "loss": 2.7212863763173423
+            },
+            {
+              "step": 23,
+              "loss": 2.692037502924601
+            },
+            {
+              "step": 24,
+              "loss": 2.664424419403076
+            },
+            {
+              "step": 25,
+              "loss": 2.6363279819488525
+            },
+            {
+              "step": 26,
+              "loss": 2.6152493158976235
+            },
+            {
+              "step": 27,
+              "loss": 2.5899054209391275
+            },
+            {
+              "step": 28,
+              "loss": 2.5714271068573
+            },
+            {
+              "step": 29,
+              "loss": 2.5491085052490234
+            },
+            {
+              "step": 30,
+              "loss": 2.534675121307373
+            },
+            {
+              "step": 31,
+              "loss": 2.518929958343506
+            },
+            {
+              "step": 32,
+              "loss": 2.5061323642730713
+            },
+            {
+              "step": 33,
+              "loss": 2.502446174621582
+            },
+            {
+              "step": 34,
+              "loss": 2.4902686278025308
+            },
+            {
+              "step": 35,
+              "loss": 2.474270979563395
+            },
+            {
+              "step": 36,
+              "loss": 2.458070913950602
+            },
+            {
+              "step": 37,
+              "loss": 2.4405599435170493
+            },
+            {
+              "step": 38,
+              "loss": 2.4210545221964517
+            },
+            {
+              "step": 39,
+              "loss": 2.4112218221028647
+            },
+            {
+              "step": 40,
+              "loss": 2.3994038899739585
+            },
+            {
+              "step": 41,
+              "loss": 2.3889328638712564
+            },
+            {
+              "step": 42,
+              "loss": 2.3762025833129883
+            },
+            {
+              "step": 43,
+              "loss": 2.371681292851766
+            },
+            {
+              "step": 44,
+              "loss": 2.3626198768615723
+            },
+            {
+              "step": 45,
+              "loss": 2.346403439839681
+            },
+            {
+              "step": 46,
+              "loss": 2.330014228820801
+            },
+            {
+              "step": 47,
+              "loss": 2.313805182774862
+            },
+            {
+              "step": 48,
+              "loss": 2.2987706661224365
+            },
+            {
+              "step": 49,
+              "loss": 2.2794628938039145
+            },
+            {
+              "step": 50,
+              "loss": 2.2582159837086997
+            },
+            {
+              "step": 51,
+              "loss": 2.229832331339518
+            },
+            {
+              "step": 52,
+              "loss": 2.2063989639282227
+            },
+            {
+              "step": 53,
+              "loss": 2.185145298639933
+            },
+            {
+              "step": 54,
+              "loss": 2.155240217844645
+            },
+            {
+              "step": 55,
+              "loss": 2.133333683013916
+            },
+            {
+              "step": 56,
+              "loss": 2.1088088353474936
+            },
+            {
+              "step": 57,
+              "loss": 2.074258804321289
+            },
+            {
+              "step": 58,
+              "loss": 2.0387662251790366
+            },
+            {
+              "step": 59,
+              "loss": 1.9911489486694336
+            },
+            {
+              "step": 60,
+              "loss": 1.9571351210276287
+            },
+            {
+              "step": 61,
+              "loss": 1.9516250292460124
+            },
+            {
+              "step": 62,
+              "loss": 1.9262053966522217
+            },
+            {
+              "step": 63,
+              "loss": 1.896938641866048
+            },
+            {
+              "step": 64,
+              "loss": 1.856182336807251
+            },
+            {
+              "step": 65,
+              "loss": 1.8278112808863323
+            },
+            {
+              "step": 66,
+              "loss": 1.7926574150721233
+            },
+            {
+              "step": 67,
+              "loss": 1.7631967862447102
+            },
+            {
+              "step": 68,
+              "loss": 1.7409839630126953
+            },
+            {
+              "step": 69,
+              "loss": 1.725459059079488
+            },
+            {
+              "step": 70,
+              "loss": 1.6916361649831135
+            },
+            {
+              "step": 71,
+              "loss": 1.639180342356364
+            },
+            {
+              "step": 72,
+              "loss": 1.6044037342071533
+            },
+            {
+              "step": 73,
+              "loss": 1.572122573852539
+            },
+            {
+              "step": 74,
+              "loss": 1.5511698722839355
+            },
+            {
+              "step": 75,
+              "loss": 1.529815912246704
+            },
+            {
+              "step": 76,
+              "loss": 1.4976189136505127
+            },
+            {
+              "step": 77,
+              "loss": 1.4731129010518391
+            },
+            {
+              "step": 78,
+              "loss": 1.4569847981135051
+            },
+            {
+              "step": 79,
+              "loss": 1.4338229099909465
+            },
+            {
+              "step": 80,
+              "loss": 1.41946542263031
+            },
+            {
+              "step": 81,
+              "loss": 1.3912401000658672
+            },
+            {
+              "step": 82,
+              "loss": 1.3745662569999695
+            },
+            {
+              "step": 83,
+              "loss": 1.3619855244954426
+            },
+            {
+              "step": 84,
+              "loss": 1.3512373367945354
+            },
+            {
+              "step": 85,
+              "loss": 1.3432180484135945
+            },
+            {
+              "step": 86,
+              "loss": 1.346098820368449
+            },
+            {
+              "step": 87,
+              "loss": 1.3312532901763916
+            },
+            {
+              "step": 88,
+              "loss": 1.3186215162277222
+            },
+            {
+              "step": 89,
+              "loss": 1.3140114744504292
+            },
+            {
+              "step": 90,
+              "loss": 1.2941885987917583
+            },
+            {
+              "step": 91,
+              "loss": 1.2800583640734355
+            },
+            {
+              "step": 92,
+              "loss": 1.2639198700586955
+            },
+            {
+              "step": 93,
+              "loss": 1.237127701441447
+            },
+            {
+              "step": 94,
+              "loss": 1.2159893711407979
+            },
+            {
+              "step": 95,
+              "loss": 1.2064132293065388
+            },
+            {
+              "step": 96,
+              "loss": 1.2054580251375835
+            },
+            {
+              "step": 97,
+              "loss": 1.2044664025306702
+            },
+            {
+              "step": 98,
+              "loss": 1.1971046328544617
+            },
+            {
+              "step": 99,
+              "loss": 1.2009676694869995
+            },
+            {
+              "step": 100,
+              "loss": 1.1923250555992126
+            },
+            {
+              "step": 101,
+              "loss": 1.1996139883995056
+            },
+            {
+              "step": 102,
+              "loss": 1.2061803738276164
+            },
+            {
+              "step": 103,
+              "loss": 1.2207191586494446
+            },
+            {
+              "step": 104,
+              "loss": 1.2331959009170532
+            },
+            {
+              "step": 105,
+              "loss": 1.223848859469096
+            },
+            {
+              "step": 106,
+              "loss": 1.2208742300669353
+            },
+            {
+              "step": 107,
+              "loss": 1.2207310994466145
+            },
+            {
+              "step": 108,
+              "loss": 1.2130715449651082
+            },
+            {
+              "step": 109,
+              "loss": 1.2062361240386963
+            },
+            {
+              "step": 110,
+              "loss": 1.2095234394073486
+            },
+            {
+              "step": 111,
+              "loss": 1.2247850100199382
+            },
+            {
+              "step": 112,
+              "loss": 1.2219343582789104
+            },
+            {
+              "step": 113,
+              "loss": 1.2294247150421143
+            },
+            {
+              "step": 114,
+              "loss": 1.2351834376653035
+            },
+            {
+              "step": 115,
+              "loss": 1.2803540229797363
+            },
+            {
+              "step": 116,
+              "loss": 1.293621818224589
+            },
+            {
+              "step": 117,
+              "loss": 1.2947837114334106
+            },
+            {
+              "step": 118,
+              "loss": 1.2924716869990032
+            },
+            {
+              "step": 119,
+              "loss": 1.3134877681732178
+            },
+            {
+              "step": 120,
+              "loss": 1.3127652009328206
+            },
+            {
+              "step": 121,
+              "loss": 1.2440863053003948
+            },
+            {
+              "step": 122,
+              "loss": 1.2261065642038982
+            },
+            {
+              "step": 123,
+              "loss": 1.1975647608439128
+            },
+            {
+              "step": 124,
+              "loss": 1.2415643533070881
+            },
+            {
+              "step": 125,
+              "loss": 1.2234440644582112
+            },
+            {
+              "step": 126,
+              "loss": 1.2137080828348796
+            },
+            {
+              "step": 127,
+              "loss": 1.205877383550008
+            },
+            {
+              "step": 128,
+              "loss": 1.2124019463857014
+            },
+            {
+              "step": 129,
+              "loss": 1.4789148171742756
+            },
+            {
+              "step": 130,
+              "loss": 1.5011900266011555
+            },
+            {
+              "step": 131,
+              "loss": 1.5253899097442627
+            },
+            {
+              "step": 132,
+              "loss": 1.5038700898488362
+            },
+            {
+              "step": 133,
+              "loss": 1.5149888197580974
+            },
+            {
+              "step": 134,
+              "loss": 1.5085123777389526
+            },
+            {
+              "step": 135,
+              "loss": 1.5116915305455525
+            },
+            {
+              "step": 136,
+              "loss": 1.5160165627797444
+            },
+            {
+              "step": 137,
+              "loss": 1.5002099672953289
+            },
+            {
+              "step": 138,
+              "loss": 1.446978211402893
+            },
+            {
+              "step": 139,
+              "loss": 1.4105127652486165
+            },
+            {
+              "step": 140,
+              "loss": 1.3879371881484985
+            },
+            {
+              "step": 141,
+              "loss": 1.340725262959798
+            },
+            {
+              "step": 142,
+              "loss": 1.29236896832784
+            },
+            {
+              "step": 143,
+              "loss": 1.262462059656779
+            },
+            {
+              "step": 144,
+              "loss": 1.2777887185414631
+            },
+            {
+              "step": 145,
+              "loss": 1.2491714557011921
+            },
+            {
+              "step": 146,
+              "loss": 1.223320484161377
+            },
+            {
+              "step": 147,
+              "loss": 1.2007431586583455
+            },
+            {
+              "step": 148,
+              "loss": 1.181942303975423
+            },
+            {
+              "step": 149,
+              "loss": 1.1590108076731365
+            },
+            {
+              "step": 150,
+              "loss": 1.1365886926651
+            },
+            {
+              "step": 151,
+              "loss": 1.121864954630534
+            },
+            {
+              "step": 152,
+              "loss": 1.0992122491200764
+            },
+            {
+              "step": 153,
+              "loss": 1.087451418240865
+            },
+            {
+              "step": 154,
+              "loss": 1.0740021467208862
+            },
+            {
+              "step": 155,
+              "loss": 1.0649735927581787
+            },
+            {
+              "step": 156,
+              "loss": 1.0354254245758057
+            },
+            {
+              "step": 157,
+              "loss": 1.0185277462005615
+            },
+            {
+              "step": 158,
+              "loss": 0.9973089694976807
+            },
+            {
+              "step": 159,
+              "loss": 0.985856811205546
+            },
+            {
+              "step": 160,
+              "loss": 0.9734344085057577
+            },
+            {
+              "step": 161,
+              "loss": 0.9687218268712362
+            },
+            {
+              "step": 162,
+              "loss": 0.9496437708536783
+            },
+            {
+              "step": 163,
+              "loss": 0.9419428904851278
+            },
+            {
+              "step": 164,
+              "loss": 0.9484483003616333
+            },
+            {
+              "step": 165,
+              "loss": 0.9416523774464926
+            },
+            {
+              "step": 166,
+              "loss": 0.927056074142456
+            },
+            {
+              "step": 167,
+              "loss": 0.9250341256459554
+            },
+            {
+              "step": 168,
+              "loss": 0.9123632907867432
+            },
+            {
+              "step": 169,
+              "loss": 0.909280796845754
+            },
+            {
+              "step": 170,
+              "loss": 0.8978175719579061
+            },
+            {
+              "step": 171,
+              "loss": 0.8878661195437113
+            },
+            {
+              "step": 172,
+              "loss": 0.8920331199963888
+            },
+            {
+              "step": 173,
+              "loss": 0.8842594027519226
+            },
+            {
+              "step": 174,
+              "loss": 0.8775530656178793
+            },
+            {
+              "step": 175,
+              "loss": 0.8744292855262756
+            },
+            {
+              "step": 176,
+              "loss": 0.8608208497365316
+            },
+            {
+              "step": 177,
+              "loss": 0.8596728642781576
+            },
+            {
+              "step": 178,
+              "loss": 0.8503148953119913
+            },
+            {
+              "step": 179,
+              "loss": 0.8508282899856567
+            },
+            {
+              "step": 180,
+              "loss": 0.8534349997838339
+            },
+            {
+              "step": 181,
+              "loss": 0.8563084403673807
+            },
+            {
+              "step": 182,
+              "loss": 0.8527210553487142
+            },
+            {
+              "step": 183,
+              "loss": 0.8620156447092692
+            },
+            {
+              "step": 184,
+              "loss": 0.8503011266390482
+            },
+            {
+              "step": 185,
+              "loss": 0.8457678159077963
+            },
+            {
+              "step": 186,
+              "loss": 0.8466368118921915
+            },
+            {
+              "step": 187,
+              "loss": 0.8329602281252543
+            },
+            {
+              "step": 188,
+              "loss": 0.8276096979777018
+            },
+            {
+              "step": 189,
+              "loss": 0.8257995843887329
+            },
+            {
+              "step": 190,
+              "loss": 0.8669654130935669
+            },
+            {
+              "step": 191,
+              "loss": 0.870665709177653
+            },
+            {
+              "step": 192,
+              "loss": 0.8607174952824911
+            },
+            {
+              "step": 193,
+              "loss": 0.843677818775177
+            },
+            {
+              "step": 194,
+              "loss": 0.8336977163950602
+            },
+            {
+              "step": 195,
+              "loss": 0.7914603551228842
+            },
+            {
+              "step": 196,
+              "loss": 0.7876734137535095
+            },
+            {
+              "step": 197,
+              "loss": 0.7855088114738464
+            },
+            {
+              "step": 198,
+              "loss": 0.7842482328414917
+            },
+            {
+              "step": 199,
+              "loss": 0.7888051072756449
+            },
+            {
+              "step": 200,
+              "loss": 0.7972426811854044
+            }
+          ]
+        },
+        "first_return_step": 0,
+        "loss_at_200": 0.7972426811854044,
+        "endpoint_change": -2.4264413118362427,
+        "end_within_threshold": true,
+        "full_200_trace": true,
+        "endpoint_present": true,
+        "sampling": "every update 0..200",
+        "tolerance_supplied": true,
+        "criterion": "first_return",
+        "gate_pass": true,
+        "scope": "trace-only calculation; production carry/proxy acceptance is separate",
+        "threshold_status": "caller supplied"
+      },
+      "completed_updates": 200,
+      "optimizer_rebuilt": false,
+      "expert_state_after_training": {
+        "all_expert_states_present": true,
+        "nonempty_experts": 384,
+        "nonempty_muon_states": 1152,
+        "independent_per_expert_momentum": true
+      },
+      "recovery_start_loss": 3.22042449315389,
+      "perturbation": {
+        "record": {
+          "eps": 0.01,
+          "seed": 1237,
+          "rule": "row[c] += eps * rms(row[parent[c]]) * N(0,1), children only; optimizer state untouched",
+          "rows_perturbed": 288,
+          "layers": {
+            "blocks.0.moe": {
+              "rows": 288,
+              "noise_rms": 0.0001762598694767803,
+              "parent_row_rms": 0.016732612624764442
+            }
+          },
+          "optimizer_untouched": true,
+          "original_rows_untouched": true,
+          "expert_weights_untouched": true
+        },
+        "loss_exact_copy": 3.22042449315389,
+        "loss_after": 3.22042449315389,
+        "change_vs_exact": 0.0,
+        "within_supplied_tolerance": null
+      },
+      "scope": "small trained production-layout proxy using existing lab gate dimensions; not production-scale acceptance",
+      "tsai_gate": {
+        "step0_increase_limit": 0.01,
+        "step0_signed_change": -0.0032594998677568654,
+        "step0_absolute_change": 0.0032594998677568654,
+        "step0_pass": true,
+        "recovery_atol": 0.005,
+        "recovery_rtol": 0.0,
+        "criterion": "first_return",
+        "recovery_pass": true,
+        "pass_all": true,
+        "interpretation": "TSAI signed increase: grown minus parent; a decrease passes"
+      },
+      "routing": {
+        "before": {
+          "fraction_topk_within_one_parent": 1.0,
+          "groups_with_distinct_routing_among_copies": 0,
+          "groups_routed": 9
+        },
+        "after_200": {
+          "fraction_topk_within_one_parent": 0.1875,
+          "groups_with_distinct_routing_among_copies": 2,
+          "groups_routed": 12
+        }
+      },
+      "exact_copy_routing_diagnostic": {
+        "parent_top1_loss": 3.22042449315389,
+        "grown_exact_copy_loss": 3.22042449315389,
+        "absolute_difference": 0.0,
+        "explanation": "top-k selected-logit softmax, no capacity/drop; four tied copies occupy both top-2 slots, matching parent forced to top-1 on this slice"
+      },
+      "data_pin": {
+        "generator": "teams/04-ke2/expert_growth/toy_moe.py:make_batches",
+        "process": "80% next token (7*x+3)%vocab, otherwise seeded uniform",
+        "train_seed": 1235,
+        "eval_seed": 1236,
+        "train_batches": 256,
+        "eval_batches": 2,
+        "train_sha256": "0a28c9acfe533b9df8b8c84bcc6dc8f6e0939df24a36bb07498a12901ea6e6f4",
+        "eval_sha256": "adb9a1cba88ffe33056e2e781c9ad05ffe9cdaa31227429113d73cc8d8eb76c1",
+        "parent_slice": "train batches 0..29",
+        "continuation_slice": "train batches 0..199",
+        "scope": "synthetic learnable token process; not sample-1pct or language-quality evidence"
+      },
+      "config_source": "EXPERT_96_384.md existing gate dimensions; C16 layout adapter",
+      "device": "cuda",
+      "torch": "2.5.1",
+      "cuda_build": "12.1",
+      "dtype": "float32",
+      "seed": 1234,
+      "model_config": {
+        "vocab": 31,
+        "d_model": 8,
+        "hidden": 4,
+        "n_blocks": 1,
+        "n_experts": 96,
+        "top_k": 2,
+        "seq": 4,
+        "batch": 2
+      },
+      "target_experts": 384,
+      "parent_updates": 30,
+      "optimizer_config": {
+        "muon_lr": 0.02,
+        "adamw_lr": 0.001,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "muon_wd": 0.0,
+        "ns_dtype": "fp32"
+      },
+      "source": {
+        "source": "pinned copy (v5_pin)",
+        "pin_commit": "a1591b6",
+        "files": {
+          "v5/optim/groups.py": {
+            "sha256": "daf2330f854c089c384c170f5bec588c5977610762e40f749ab57d512a75f2c2",
+            "matches_pin": true
+          },
+          "v5/optim/optim.py": {
+            "sha256": "391ec66c144522c33844900cd9ee97809b6739c53555407809fb0749e71c993b",
+            "matches_pin": true
+          },
+          "v5/optim/ns_fast.py": {
+            "sha256": "f6059bffce792197f43667d1e9c2f41cefac08aa27dab1df9147fc903125f904",
+            "matches_pin": true
+          }
+        },
+        "matches_pin": true
+      },
+      "parent_model_optimizer_unchanged": true,
+      "perturbation_settings": {
+        "eps": 0.01,
+        "atol": null,
+        "rtol": null,
+        "production_approved": false,
+        "first_growth_eps": 0.01,
+        "first_growth_eps_status": "TSAI provisional; revisit at production-scale proxy"
+      },
+      "proxy_acceptance": true
+    }
+  ],
+  "earlier_larger_layout_rehearsal": [
+    {
+      "model_config": {
+        "vocab": 64,
+        "d_model": 16,
+        "hidden": 8,
+        "n_blocks": 2,
+        "n_experts": 96,
+        "top_k": 2,
+        "seq": 8,
+        "batch": 4
+      },
+      "seed": 1234,
+      "dtype": "float32",
+      "parent_loss": 3.306640488760812,
+      "grown_step0_loss": 3.0531722477504184,
+      "step0_change": -0.25346824101039367,
+      "tsai_gate": {
+        "step0_absolute_limit": 0.001,
+        "step0_signed_change": -0.25346824101039367,
+        "step0_absolute_change": 0.25346824101039367,
+        "step0_pass": false,
+        "recovery_atol": 0.005,
+        "recovery_rtol": 0.0,
+        "criterion": "first_return",
+        "recovery_pass": true,
+        "pass_all": false,
+        "interpretation": "absolute step-zero change; a decrease is not silently exempted"
+      },
+      "routing": {
+        "before": {
+          "fraction_topk_within_one_parent": 1.0,
+          "groups_with_distinct_routing_among_copies": 0,
+          "groups_routed": 39
+        },
+        "after_200": {
+          "fraction_topk_within_one_parent": 1.0,
+          "groups_with_distinct_routing_among_copies": 0,
+          "groups_routed": 37
+        }
+      },
+      "historical_verdict_status": "Archived absolute-change interpretation, superseded by TSAI signed-increase ruling"
+    },
+    {
+      "model_config": {
+        "vocab": 64,
+        "d_model": 16,
+        "hidden": 8,
+        "n_blocks": 2,
+        "n_experts": 96,
+        "top_k": 2,
+        "seq": 8,
+        "batch": 4
+      },
+      "seed": 1234,
+      "dtype": "float32",
+      "parent_loss": 3.306640488760812,
+      "grown_step0_loss": 3.0531722477504184,
+      "step0_change": -0.25346824101039367,
+      "tsai_gate": {
+        "step0_absolute_limit": 0.01,
+        "step0_signed_change": -0.25346824101039367,
+        "step0_absolute_change": 0.25346824101039367,
+        "step0_pass": false,
+        "recovery_atol": 0.005,
+        "recovery_rtol": 0.0,
+        "criterion": "first_return",
+        "recovery_pass": true,
+        "pass_all": false,
+        "interpretation": "absolute step-zero change; a decrease is not silently exempted"
+      },
+      "routing": {
+        "before": {
+          "fraction_topk_within_one_parent": 1.0,
+          "groups_with_distinct_routing_among_copies": 0,
+          "groups_routed": 39
+        },
+        "after_200": {
+          "fraction_topk_within_one_parent": 0.4765625,
+          "groups_with_distinct_routing_among_copies": 14,
+          "groups_routed": 40
+        }
+      },
+      "historical_verdict_status": "Archived absolute-change interpretation, superseded by TSAI signed-increase ruling"
+    }
+  ],
+  "status": "PARTIAL: both small-proxy arms pass confirmed signed-increase/carry/recovery gates; attention, shared expert and production scale not covered",
+  "scope": "Pinned small production-layout proxy and generated learnable data; not production-scale or natural-language quality proof",
+  "cpu_tests": {
+    "command": "python -B -m pytest teams/05-architecture/tests/test_expert_growth_closure.py teams/05-architecture/tests/test_growth_step0_loss.py teams/04-ke2/tests/test_expert_growth.py teams/04-ke2/tests/test_perturb.py -q -p no:cacheprovider --disable-warnings",
+    "output": "82 passed, 2 warnings in 57.00s",
+    "torch": "2.14.1+cpu"
+  },
+  "ruling": {
+    "step0": "signed increase; a decrease passes",
+    "eps0_limit": 0.001,
+    "eps001_limit": 0.01,
+    "recovery_atol": 0.005,
+    "recovery_rtol": 0.0,
+    "first_growth_eps": 0.01,
+    "first_growth_eps_status": "TSAI provisional; revisit production-scale proxy",
+    "proxy_scope": "TSAI accepts width 8 for this gate",
+    "recovery_scope": "indicative; 12 evaluation targets",
+    "historical_absolute_verdicts": "superseded; not current acceptance criteria"
+  }
+}

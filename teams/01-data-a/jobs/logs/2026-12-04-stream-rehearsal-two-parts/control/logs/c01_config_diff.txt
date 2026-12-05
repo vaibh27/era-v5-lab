@@ -1,0 +1,12 @@
+2,4c2,4
+<   "_comment": "R2's global dedup for the streamed run corpus-v1-stream-v13 (cleaner v1.3, run of record of #1382). Copy into the run of record as cfg/global_dedup.json. Sync the run's store (s3://.../corpus-v1-stream-v13) to out/corpus-v1-stream-v13-store, with the stream's queue.jsonl next to it, then: python -I teams/01-data-a/dedup/global_dedup.py --config <run>/cfg/global_dedup.json",
+<   "store": "out/corpus-v1-stream-v13-store",
+<   "queue": "out/corpus-v1-stream-v13-store/queue.jsonl",
+---
+>   "_comment": "Known-duplicate control of the two-part stream rehearsal: the committed jobs/2026-12-04-corpus-v1-stream-v13-global-dedup/global_dedup.json with only store, queue and out changed, so the control has its own store and outputs.",
+>   "store": "out/corpus-v1-stream-v13-control-store",
+>   "queue": "out/corpus-v1-stream-v13-control-store/queue.jsonl",
+6c6
+<   "out": "out/pipeline/corpus-v1-stream-v13-global-dedup",
+---
+>   "out": "out/pipeline/corpus-v1-stream-v13-control-global-dedup",

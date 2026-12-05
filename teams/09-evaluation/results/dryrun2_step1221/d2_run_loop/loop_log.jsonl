@@ -1,0 +1,22 @@
+{"ts": "2026-12-03T19:37:12", "event": "loop", "guards": "RELAXED: --drop-head-bias (the GGUF is not the checkpoint as trained; every gap is against the bf16 GGUF of the same export)", "formats": "bf16,Q8_0,Q6_K,Q4_K_M"}
+{"ts": "2026-12-03T19:37:13", "stage": "strip", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:37:13", "stage": "strip", "event": "done", "seconds": 0.6}
+{"ts": "2026-12-03T19:37:13", "stage": "score_full", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:39:27", "stage": "score_full", "event": "done", "seconds": 133.9}
+{"ts": "2026-12-03T19:39:27", "stage": "q_bf16", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:41:29", "stage": "q_bf16", "event": "done", "seconds": 121.7}
+{"ts": "2026-12-03T19:41:29", "stage": "mini_bf16", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:43:38", "stage": "mini_bf16", "event": "done", "seconds": 128.9}
+{"ts": "2026-12-03T19:43:38", "stage": "q_Q8_0", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:44:17", "stage": "q_Q8_0", "event": "done", "seconds": 39.4}
+{"ts": "2026-12-03T19:44:17", "stage": "mini_Q8_0", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:46:00", "stage": "mini_Q8_0", "event": "done", "seconds": 102.8}
+{"ts": "2026-12-03T19:46:00", "stage": "q_Q6_K", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:46:39", "stage": "q_Q6_K", "event": "done", "seconds": 38.5}
+{"ts": "2026-12-03T19:46:39", "stage": "mini_Q6_K", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:48:23", "stage": "mini_Q6_K", "event": "done", "seconds": 103.9}
+{"ts": "2026-12-03T19:48:23", "stage": "q_Q4_K_M", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:49:01", "stage": "q_Q4_K_M", "event": "done", "seconds": 38.8}
+{"ts": "2026-12-03T19:49:01", "stage": "mini_Q4_K_M", "event": "start", "reason": "no marker"}
+{"ts": "2026-12-03T19:50:42", "stage": "mini_Q4_K_M", "event": "done", "seconds": 100.8}
+{"ts": "2026-12-03T19:50:42", "stage": "report", "event": "done"}

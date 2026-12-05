@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build the PRIVATE Kaggle dataset folder for capstone/kaggle_t4.py. Usage:
+# Build the PRIVATE Kaggle dataset folder for capstone/kaggle_notebook.py. Usage:
 #   capstone/make_kaggle_bundle.sh <lab checkout at the pinned commit> <this G10 checkout root> <heldout dir> <sft dir> <out dir>
 # heldout dir: heldout_v1_bal60k.jsonl + _sources.jsonl; sft dir: dolly_train.jsonl / dolly_eval.jsonl (optional).
 # Copies only what the script imports; writes BUNDLE_MANIFEST.json with the lab commit and a sha256 per file.

@@ -309,6 +309,102 @@ class KasExportTests(unittest.TestCase):
 
 
 
+class FoldHeadBiasTests(unittest.TestCase):
+    """--fold-head-bias: the KAS head bias kept in a head that has none, as W + b v^T with v fitted on calibration ids."""
+    @classmethod
+    def setUpClass(cls):
+        cls.m = spec(vocab_size=131072, head_mode='kas_v2', moe=dict(bias_gamma=0.0))
+        cls.model = random_model(cls.m)
+        g = torch.Generator().manual_seed(1)
+        ids = lambda n: torch.randint(0, 131072, (n,), generator=g).tolist()
+        cls.ids = ([ids(600), ids(600)], [ids(400), ids(400)])
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.dir = Path(self.tmp.name)
+        run = self.dir / 'run'; run.mkdir()
+        torch.save({'model': self.model.state_dict(), 'step': 3}, run / 'checkpoint.pt')
+        (run / 'manifest.json').write_text(json.dumps({'config': {'model': self.m}}), encoding='utf-8')
+        self.run = run
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def export(self, **kw):
+        return quiet_export(self.run, self.dir / 'hf', dtype='fp32', n_verify=2, tol=1e-4, fold_head_bias=True, fold_ids=self.ids,
+                            fold_window=64, **kw)
+
+    def test_constant_direction_is_found_when_one_exists(self):
+        g = torch.Generator().manual_seed(0)
+        u = torch.randn(16, generator=g)
+        H = 0.1 * torch.randn(500, 16, generator=g) + u                  # every row is the same vector u plus a little noise
+        v, fit = export_hf.fit_constant_direction([H])
+        self.assertLess(fit['std'], 0.1); self.assertAlmostEqual(fit['mean'], 1.0, delta=0.02)
+        self.assertGreater(float(torch.nn.functional.cosine_similarity(v, u, dim=0)), 0.95)   # v is close to u / |u|^2 (the noise and the ridge term move it a little)
+        # and with no constant direction (zero-mean rows) the fit says so instead of pretending
+        _, bad = export_hf.fit_constant_direction([torch.randn(500, 16, generator=g)])
+        self.assertLess(bad['mean'], 0.5)       # h.v cannot reach 1: the mean of h.v, not its spread, shows that the fit failed
+
+    def test_fold_is_written_as_a_rank_one_update_and_no_bias_tensor(self):
+        r = self.export()
+        from safetensors.torch import load_file
+        t = load_file(str(self.dir / 'hf' / 'model.safetensors'))
+        self.assertNotIn('lm_head.bias', t)
+        v = load_file(str(self.dir / 'hf' / 'head_fold_v.safetensors'))['v']
+        W, b = export_hf.fold_kas_head(torch.load(self.run / 'checkpoint.pt')['model'])
+        self.assertTrue(torch.allclose(t['lm_head.weight'], W + b[:, None] * v[None, :], atol=1e-5))
+        self.assertFalse(torch.allclose(t['lm_head.weight'], W))
+        hb = r['kas_v2']['head_bias']
+        self.assertIn('folded into lm_head.weight', hb['action']); self.assertIn('fold', hb)
+        self.assertEqual(r['fold_head_bias']['v_file'], 'head_fold_v.safetensors'); self.assertEqual(len(r['fold_head_bias']['v_sha256']), 64)
+
+    def test_a_cuda_request_without_cuda_falls_back_to_the_cpu_and_says_so(self):
+        r = self.export(fold_device='cuda')
+        self.assertEqual(r['kas_v2']['head_bias']['fold']['device'], 'cuda' if torch.cuda.is_available() else 'cpu')
+
+    def test_the_fitted_direction_loads_from_safetensors_and_from_json_alike(self):
+        import check_gguf_logits as cg
+        self.export()
+        from safetensors.torch import load_file
+        v = load_file(str(self.dir / 'hf' / 'head_fold_v.safetensors'))['v']
+        j = self.dir / 'v.json'; j.write_text(json.dumps({'v': v.tolist()}), encoding='utf-8')
+        self.assertTrue(torch.equal(cg.load_fold_v(self.dir / 'hf' / 'head_fold_v.safetensors'), v.float()))
+        self.assertTrue(torch.allclose(cg.load_fold_v(j), v.float(), atol=0, rtol=0))
+
+    def test_the_fold_device_is_an_argument_and_v_comes_back_on_the_cpu(self):
+        r = self.export(fold_device='cpu')
+        from safetensors.torch import load_file
+        self.assertEqual(load_file(str(self.dir / 'hf' / 'head_fold_v.safetensors'))['v'].device.type, 'cpu')
+        self.assertIn('fold', r['kas_v2']['head_bias'])
+
+    def test_a1_still_tests_the_unfolded_wiring_and_passes(self):
+        self.assertTrue(self.export()['verify']['passed'])
+
+    def test_the_fold_is_closer_to_g5_than_dropping_the_bias(self):
+        fr = self.export()['kas_v2']['head_bias']['fold']
+        self.assertLess(fr['folded']['mean_kl_nats'], fr['dropped']['mean_kl_nats'])
+        self.assertGreater(fr['folded']['top1_agreement'], fr['dropped']['top1_agreement'])
+        self.assertEqual(fr['held_out_tokens'], 798)
+
+    def test_fold_needs_texts_a_tokenizer_and_a_bias(self):
+        with self.assertRaises(SystemExit) as c:
+            quiet_export(self.run, self.dir / 'hf', dtype='fp32', fold_head_bias=True)
+        self.assertIn('--fold-texts', str(c.exception))
+        with self.assertRaises(SystemExit) as c:
+            quiet_export(self.run, self.dir / 'hf', dtype='fp32', fold_head_bias=True, fold_texts=self.dir)
+        self.assertIn('--tokenizer', str(c.exception))
+
+    def test_fold_texts_are_split_per_language_into_fit_and_score(self):
+        import tokenizers
+        from tokenizers import Tokenizer, models, pre_tokenizers
+        tok = Tokenizer(models.WordLevel({'a': 0, 'b': 1, '[UNK]': 2}, unk_token='[UNK]')); tok.pre_tokenizer = pre_tokenizers.Whitespace()
+        tj = self.dir / 'tok.json'; tok.save(str(tj))
+        texts = self.dir / 'texts'; texts.mkdir()
+        (texts / 'xx.txt').write_text('\n'.join('a b a b' for _ in range(10)), encoding='utf-8')   # 4 ids per document
+        (texts / 'empty.txt').write_text('', encoding='utf-8')
+        calib, held = export_hf.split_fold_texts(texts, tj, tokens=20, calib_frac=0.3)
+        self.assertEqual(len(calib), 1); self.assertEqual(len(calib[0]), 8); self.assertEqual(len(held[0]), 12)   # 20 ids: 2 documents fit, 3 score
+
+
 class ErnieTargetTests(unittest.TestCase):
     """--target ernie4_5_moe: Ernie4_5_MoeForCausalLM routes as G5 does (selection-only bias), so the router_bias is kept."""
     def setUp(self):

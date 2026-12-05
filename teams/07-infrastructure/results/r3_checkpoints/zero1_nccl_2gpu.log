@@ -1,0 +1,15 @@
+Hardware: 2 GPUs of a free-tier class. torch 2.11.0+cu130, CUDA 13.0, NCCL 2.28.9, Python 3.13.16.
+Code: commit 22893606 (teams/07-infrastructure identical to this branch's 7e369df7).
+$ pip install "moto[server]" boto3 safetensors pyyaml
+$ cd teams/07-infrastructure
+$ python -m pytest -v -rs -p no:cacheprovider ckpt/test_zero1_view.py -k nccl
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: <repo>/teams/07-infrastructure
+plugins: anyio-4.15.1, langsmith-0.14.12, platformdirs-4.13.5, typeguard-4.6.0
+collecting ... collected 18 items / 16 deselected / 2 selected
+
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[folder] PASSED [ 50%]
+ckpt/test_zero1_view.py::test_zero1_nccl_kill_and_resume_is_bit_equal[s3] PASSED [100%]
+
+====================== 2 passed, 16 deselected in 53.59s =======================

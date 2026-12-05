@@ -28,6 +28,17 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def baseline_spec_argv(tokenizer):
+    """The spec arguments (--vocab-size, --eos-id, --tokenizer-sha256, --special-start) for G6's baseline tokenizer: the tests' own
+    input, since the writer, run_shards.py and verify_shards.py hold no tokenizer value. 130822 is a reserved id of the baseline."""
+    return ["--vocab-size", "131072", "--eos-id", "130822", "--tokenizer-sha256", sha(tokenizer), "--special-start", "130725"]
+
+
+def baseline_spec_config(tokenizer):
+    """The same values as baseline_spec_argv, as a run config's stages.shards keys."""
+    return {"vocab_size": 131072, "eos_id": 130822, "tokenizer_sha256": sha(tokenizer), "special_start": 130725}
+
+
 def raw_sha(split, part):
     """The made-up sha256 of the raw sample part a cleaned part came from."""
     return hashlib.sha256(f"raw {split}/{part}".encode()).hexdigest()
@@ -53,6 +64,10 @@ def make_run(folder, monkeypatch, parts, removed=(), f2_drop=(), shards=None, re
     shards: a stages.shards config; the run then goes through the real shard stage (which writes cleaning_pipeline.json),
     otherwise this writes it as the stage does. reconcile: also run the reconcile stage (needs shards). leak: a stages.leak
     config, e.g. {} (needs reconcile and shards with split all)."""
+    if shards and shards.get("tokenizer") and not {"vocab_size", "eos_id", "tokenizer_sha256"} <= set(shards):
+        # The shard stage needs the tokenizer's values in its config. A test that builds the config from a frozen job generator
+        # (jobs/, which does not write them) gets the baseline tokenizer's, as the other tests give theirs.
+        shards = {**baseline_spec_config(rp.path(shards["tokenizer"])), **shards}
     for k in ("FAKE_F2_ERROR", "FAKE_F2_BAD_SHA", "FAKE_F2_CRASH"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("FAKE_F2_DROP", ",".join(f2_drop))

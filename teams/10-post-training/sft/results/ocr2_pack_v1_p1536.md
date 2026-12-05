@@ -142,7 +142,7 @@ difference (row outcome `passed_row_checks` for every row, 0 rejected); those by
 
 ## Build record and run gate
 
-Where: shards 0-3 ran on an Apple M1 Pro Mac (8 cores, 16 GB); shards 4-69 ran on a Civo CPU instance (16 vCPU, 32 GB). The Civo pass took 2 h 34 m 50 s, initially at 18 workers and then 12 after OOM recovery. All 66 Civo shards completed with recount mismatch 0. Thirty-second samples recorded peak load 19.01 and peak disk use 64.23 GiB. The Civo instance was deleted after all records were copied and hash-verified.
+Where: shards 0-3 ran on a laptop (8 cores, 16 GB); shards 4-69 ran on a Civo CPU instance (16 vCPU, 32 GB). The Civo pass took 2 h 34 m 50 s, initially at 18 workers and then 12 after OOM recovery. All 66 Civo shards completed with recount mismatch 0. Thirty-second samples recorded peak load 19.01 and peak disk use 64.23 GiB. The Civo instance was deleted after all records were copied and hash-verified.
 
 `run_shards.py` invokes the pinned `run_ocr2.py` pipeline once per shard. Packs for shards 4-69 were discarded after verification; hashes, counts, private row statistics and ID lists remain. This PR is build evidence and a reproducible storage request, not delivery of those training files. See `../../jobs/evidence/2026-11-16-p1536-rebuild/validation.md`.
 

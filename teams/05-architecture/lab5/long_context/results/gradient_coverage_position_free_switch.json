@@ -1,0 +1,36 @@
+{
+ "command": "grad_coverage.scan (#953) on the tiny fixture, one forward and backward, seed 1234, batch 2, length 8",
+ "arms": {
+  "baseline": {
+   "overrides": [],
+   "trainable": 47,
+   "uncovered": 0,
+   "uncovered_names": []
+  },
+  "rotary_fraction=0": {
+   "overrides": [
+    "model.rotary_fraction=0"
+   ],
+   "trainable": 47,
+   "uncovered": 0,
+   "uncovered_names": []
+  },
+  "qk_norm": {
+   "overrides": [
+    "model.qk_norm=true"
+   ],
+   "trainable": 51,
+   "uncovered": 0,
+   "uncovered_names": []
+  },
+  "rotary_fraction=0 + qk_norm": {
+   "overrides": [
+    "model.rotary_fraction=0",
+    "model.qk_norm=true"
+   ],
+   "trainable": 51,
+   "uncovered": 0,
+   "uncovered_names": []
+  }
+ }
+}

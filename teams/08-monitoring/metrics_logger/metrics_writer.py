@@ -474,7 +474,10 @@ def step_with_update_weight_ratio(optimizer, step, every_n_steps=FLUSH_EVERY):
 
 
 class MetricsWriter:
-    def __init__(self, path, flush_every=FLUSH_EVERY, *, run_id=None):
+    def __init__(self, path, flush_every=FLUSH_EVERY, *, run_id=None, flush_bounds=None):
+        """flush_bounds: {metric: (lo, hi)}, either end None. A row with a stored value below lo or above hi is
+        flushed at once, as a non-finite row is, so a crash on the next step cannot take it with the buffer.
+        Use the same lines as the alarm's `bounds`. Default None: flush every `flush_every` steps only."""
         if flush_every < 1:
             raise ValueError("flush_every must be >= 1")
         self.path = path
@@ -482,6 +485,10 @@ class MetricsWriter:
             raise ValueError("run_id must be a nonempty string")
         self.flush_every = flush_every
         self.run_id = run_id
+        self.flush_bounds = dict(flush_bounds or {})
+        for name, (lo, hi) in self.flush_bounds.items():
+            if lo is None and hi is None:
+                raise ValueError(f"flush_bounds[{name!r}] needs lo or hi")
         self._buffer = []
         self._warned = set()
         directory = os.path.dirname(os.path.abspath(path))
@@ -557,8 +564,18 @@ class MetricsWriter:
             row[name], bad = _clean(value)
             nonfinite = nonfinite or bad
         self._buffer.append(json.dumps(row, allow_nan=False))
-        if nonfinite or step % self.flush_every == 0:
+        if nonfinite or self._crosses_bound(row) or step % self.flush_every == 0:
             self.flush()
+
+    def _crosses_bound(self, row):
+        """True if a stored number in `row` is outside its `flush_bounds` line."""
+        for name, (lo, hi) in self.flush_bounds.items():
+            value = row.get(name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                continue
+            if (lo is not None and value < lo) or (hi is not None and value > hi):
+                return True
+        return False
 
     def flush(self):
         """Write buffered rows to disk."""

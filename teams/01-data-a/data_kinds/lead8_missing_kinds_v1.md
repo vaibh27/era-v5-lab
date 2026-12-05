@@ -1,6 +1,6 @@
 # Lead addition 8: missing kinds of data, v1
 
-Sourav Dhar · GitHub: sourav-dhar · Team 1 (Data A)
+Team 1 (Data A)
 
 The brief's lead addition 8: "Long documents (for long context), reasoning traces, tool-call and function-call data,
 code with execution results. Say which exist, their licences and sizes." The team doc adds a question: "Need a Data
@@ -133,7 +133,7 @@ python -I teams/01-data-a/tools/doc_lengths.py <38 packs root> <p1536 tokenizer.
 python -I teams/01-data-a/tools/kind_markers.py <38 packs root>
 ```
 
-Both outputs are in `jobs/logs/2026-11-28-d8-doc-lengths/`. Run on Sourav's Mac (Apple M6, 12 cores, 32 GB), one
+Both outputs are in `jobs/logs/2026-11-28-d8-doc-lengths/`. Run on a CPU host (ARM, 12 cores, 32 GB), one
 Python process each: `doc_lengths.py` read and tokenized the 1,444,766 documents in 286.4 s (the `seconds` in its JSON, after
 the tokenizer loads; `encode_batch` uses the tokenizers library's threads, all cores by default),
 and `kind_markers.py` took 38.4 s (a rerun on 29 Nov with `/usr/bin/time`, same output:

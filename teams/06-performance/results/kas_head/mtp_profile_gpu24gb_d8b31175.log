@@ -1,0 +1,393 @@
+{"gpu": "NVIDIA L4", "torch": "2.15.0+cu132", "cuda": "13.2", "triton": "3.9.0", "python": "3.12.16", "git_sha": "d8b311754c8ab0f60bda666403065836f6f5762d", "git_dirty": false, "time": "2026-12-03 10:17:12 +0000"}
+d=768 reference (softcap 15.0) loss 11.980647
+d=768 reference (softcap 15.0, main + 3 MTP heads) loss 47.916992
+d=768 reference (softcap None) loss 11.981500
+d=768 reference (softcap None, main + 3 MTP heads) loss 47.920410
+==== profile dense_cached d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                            aten::copy_         0.11%     506.266us         0.84%       3.904ms      70.990us      81.367ms        17.62%      81.367ms       1.479ms            55  
+                                             aten::exp_         0.03%     125.815us         0.05%     249.234us      15.577us      71.941ms        15.58%      71.941ms       4.496ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      71.941ms        15.58%      71.941ms       4.496ms            16  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      70.930ms        15.36%      70.930ms       4.433ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      47.116ms        10.20%      47.116ms       1.963ms            24  
+                                               aten::mm         0.17%     773.349us         0.22%       1.047ms      65.417us      43.588ms         9.44%      43.588ms       2.724ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      41.744ms         9.04%      41.744ms     869.663us            48  
+                                             aten::add_         0.06%     262.847us         0.12%     562.928us      17.591us      41.718ms         9.03%      41.718ms       1.304ms            32  
+                                              aten::sub         0.04%     206.338us         0.07%     316.364us      19.773us      35.737ms         7.74%      35.737ms       2.234ms            16  
+                                              aten::sum         0.10%     462.134us         0.16%     741.393us      29.656us      35.673ms         7.72%      35.674ms       1.427ms            25  
+                                             aten::mul_         0.02%      89.821us         0.03%     151.915us      18.989us      35.365ms         7.66%      35.365ms       4.421ms             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      35.365ms         7.66%      35.365ms       4.421ms             8  
+                                             aten::div_         0.02%      89.517us         0.03%     150.408us      18.801us      35.325ms         7.65%      35.325ms       4.416ms             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      35.325ms         7.65%      35.325ms       4.416ms             8  
+                                             aten::sub_         0.04%     198.597us         0.07%     308.738us      19.296us      35.219ms         7.63%      35.219ms       2.201ms            16  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 467.370ms
+Self CUDA time total: 461.890ms
+
+{"arm": "dense_cached", "d": 768, "run": 1, "softcap": null, "ce_diff": 4.1e-05, "dh_rel": 0.017587, "det": true, "loss": 11.981541, "grad_cov": true, "grad_cov_missing": [], "fwd_ms": 455.17363, "bwd_ms": 3.555328, "ms": 458.742783, "peak_GiB": 2.402954, "extra_GiB": 1.511987}
+==== profile fold_cached d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                            aten::copy_         0.13%     649.799us         0.69%       3.506ms      52.333us      78.771ms        15.56%      78.771ms       1.176ms            67  
+                                             aten::exp_         0.03%     136.785us         0.05%     252.219us      15.764us      71.849ms        14.19%      71.849ms       4.491ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      71.849ms        14.19%      71.849ms       4.491ms            16  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      70.893ms        14.00%      70.893ms       4.431ms            16  
+                                               aten::mm         0.17%     842.556us         0.24%       1.196ms      66.470us      47.700ms         9.42%      47.700ms       2.650ms            18  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      47.059ms         9.29%      47.059ms       1.961ms            24  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      41.646ms         8.22%      41.646ms     867.620us            48  
+                                             aten::add_         0.06%     283.748us         0.10%     511.449us      15.983us      41.619ms         8.22%      41.619ms       1.301ms            32  
+                                              aten::sub         0.04%     206.118us         0.07%     336.790us      21.049us      35.793ms         7.07%      35.793ms       2.237ms            16  
+                                              aten::sum         0.10%     501.166us         0.16%     833.656us      33.346us      35.664ms         7.04%      35.666ms       1.427ms            25  
+                                             aten::mul_         0.02%      88.963us         0.03%     161.894us      20.237us      35.402ms         6.99%      35.402ms       4.425ms             8  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      35.402ms         6.99%      35.402ms       4.425ms             8  
+                                             aten::div_         0.02%     111.086us         0.04%     196.450us      21.828us      35.339ms         6.98%      35.339ms       3.927ms             9  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      35.327ms         6.98%      35.327ms       4.416ms             8  
+                                             aten::sub_         0.03%     147.868us         0.05%     276.631us      17.289us      35.128ms         6.94%      35.128ms       2.195ms            16  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 509.075ms
+Self CUDA time total: 506.386ms
+
+{"arm": "fold_cached", "d": 768, "run": 1, "softcap": null, "ce_diff": 4.1e-05, "dh_rel": 0.017587, "det": true, "loss": 11.981541, "grad_cov": true, "grad_cov_missing": [], "grad_rel": 0.005766, "fwd_ms": 469.803818, "bwd_ms": 38.157761, "ms": 508.514832, "peak_GiB": 2.408908, "extra_GiB": 2.268918}
+==== profile kas_v10 d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         _KASCEBackward         2.19%       2.015ms         3.78%       3.466ms       3.466ms      61.210ms        67.13%      71.053ms      71.053ms             1  
+                                            _cell_items         0.00%       0.000us         0.00%       0.000us       0.000us      30.474ms        33.42%      30.474ms       3.809ms             8  
+                                           _grad_kernel         0.00%       0.000us         0.00%       0.000us       0.000us      29.669ms        32.54%      29.669ms       3.709ms             8  
+                                               aten::mm         0.65%     599.753us         0.98%     895.092us      63.935us      14.176ms        15.55%      14.176ms       1.013ms            14  
+                                                 _KASCE         0.64%     583.446us         2.17%       1.989ms       1.989ms      11.800ms        12.94%      12.130ms      12.130ms             1  
+                                        _fwd_kernel_cap         0.00%       0.000us         0.00%       0.000us       0.000us      11.800ms        12.94%      11.800ms      11.800ms             1  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us       9.616ms        10.54%       9.616ms       1.202ms             8  
+                                            aten::copy_         0.35%     323.197us         0.77%     706.036us      20.172us       2.106ms         2.31%       2.106ms      60.177us            35  
+         ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_tn         0.00%       0.000us         0.00%       0.000us       0.000us       1.492ms         1.64%       1.492ms       1.492ms             1  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       1.437ms         1.58%       1.437ms       1.437ms             1  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       1.436ms         1.58%       1.436ms       1.436ms             1  
+                                           _cell_reduce         0.00%       0.000us         0.00%       0.000us       0.000us       1.068ms         1.17%       1.068ms     133.472us             8  
+                         Memcpy DtoD (Device -> Device)         0.00%       0.000us         0.00%       0.000us       0.000us     746.816us         0.82%     746.816us      82.980us             9  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     543.873us         0.60%     543.873us     108.775us             5  
+                                 aten::_index_put_impl_         0.15%     138.091us         0.66%     602.953us     200.984us     533.732us         0.59%     577.475us     192.492us             3  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 91.800ms
+Self CUDA time total: 91.188ms
+
+{"arm": "kas_v10", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 2e-06, "dh_rel": 0.007625, "det": true, "loss": 11.980645, "grad_cov": true, "grad_cov_missing": [], "grad_rel": 0.00558, "fwd_ms": 16.152032, "bwd_ms": 77.243855, "ms": 93.453251, "peak_GiB": 0.719264, "extra_GiB": 0.553401}
+==== profile fold_mtp3_shared d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                            aten::copy_         0.13%       2.553ms         4.36%      86.707ms     388.820us     311.614ms        16.27%     311.614ms       1.397ms           223  
+                                             aten::exp_         0.03%     540.021us         0.05%     985.038us      15.391us     288.116ms        15.04%     288.116ms       4.502ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     288.116ms        15.04%     288.116ms       4.502ms            64  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     283.576ms        14.80%     283.576ms       4.431ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     188.425ms         9.84%     188.425ms       1.963ms            96  
+                                               aten::mm         0.18%       3.632ms         3.75%      74.695ms       1.132ms     184.562ms         9.63%     184.562ms       2.796ms            66  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     182.903ms         9.55%     182.903ms     909.965us           201  
+                                             aten::add_         0.07%       1.398ms         1.16%      23.163ms     172.857us     182.775ms         9.54%     182.775ms       1.364ms           134  
+                                              aten::sub         0.05%     903.303us         1.22%      24.344ms     380.373us     142.991ms         7.46%     142.991ms       2.234ms            64  
+                                              aten::sum         0.11%       2.218ms         0.18%       3.485ms      34.852us     142.704ms         7.45%     142.711ms       1.427ms           100  
+                                             aten::mul_         0.02%     363.181us         0.03%     618.067us      19.315us     141.769ms         7.40%     141.769ms       4.430ms            32  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     141.769ms         7.40%     141.769ms       4.430ms            32  
+                                             aten::div_         0.02%     418.832us         0.04%     721.944us      21.877us     141.575ms         7.39%     141.575ms       4.290ms            33  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     141.562ms         7.39%     141.562ms       4.424ms            32  
+                                             aten::sub_         0.04%     713.688us         0.82%      16.391ms     256.112us     140.706ms         7.35%     140.706ms       2.199ms            64  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.991s
+Self CUDA time total: 1.916s
+
+{"arm": "fold_mtp3_shared", "d": 768, "run": 1, "softcap": null, "ce_diff": 0.0, "dh_rel": 0.017587, "det": true, "loss": 47.92041, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [4.100799560546875e-05, 7.62939453125e-06, 2.288818359375e-05, 2.002716064453125e-05], "grad_rel": 0.006426, "fold_builds": 1, "fwd_ms": 1844.716492, "bwd_ms": 65.00621, "ms": 1910.079285, "peak_GiB": 3.701675, "extra_GiB": 3.394896}
+==== profile fold_mtp3_perhead d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                            aten::copy_         0.12%       2.378ms         0.30%       6.210ms      24.841us     313.594ms        15.36%     313.594ms       1.254ms           250  
+                                             aten::exp_         0.02%     504.568us         0.04%     900.116us      14.064us     288.083ms        14.11%     288.083ms       4.501ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     288.083ms        14.11%     288.083ms       4.501ms            64  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     283.797ms        13.90%     283.797ms       4.434ms            64  
+                                               aten::mm         0.16%       3.179ms         0.22%       4.422ms      61.415us     194.880ms         9.54%     194.880ms       2.707ms            72  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     188.238ms         9.22%     188.238ms       1.961ms            96  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     168.038ms         8.23%     168.038ms     800.181us           210  
+                                             aten::add_         0.06%       1.163ms         0.10%       2.060ms      14.406us     167.913ms         8.22%     167.913ms       1.174ms           143  
+                                              aten::sub         0.04%     898.954us         0.07%       1.371ms      21.420us     142.911ms         7.00%     142.911ms       2.233ms            64  
+                                              aten::sum         0.10%       1.944ms         0.15%       3.047ms      30.469us     142.714ms         6.99%     142.721ms       1.427ms           100  
+                                             aten::mul_         0.02%     372.001us         0.03%     628.827us      19.651us     141.742ms         6.94%     141.742ms       4.429ms            32  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     141.742ms         6.94%     141.742ms       4.429ms            32  
+                                             aten::div_         0.02%     422.275us         0.03%     689.137us      19.143us     141.570ms         6.93%     141.570ms       3.933ms            36  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     141.522ms         6.93%     141.522ms       4.423ms            32  
+                                             aten::sub_         0.03%     588.213us         0.05%       1.059ms      16.553us     141.006ms         6.90%     141.006ms       2.203ms            64  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 2.045s
+Self CUDA time total: 2.042s
+
+{"arm": "fold_mtp3_perhead", "d": 768, "run": 1, "softcap": null, "ce_diff": 0.0, "dh_rel": 0.017587, "det": true, "loss": 47.92041, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [4.100799560546875e-05, 7.62939453125e-06, 2.288818359375e-05, 2.002716064453125e-05], "grad_rel": 0.006426, "fold_builds": 4, "fwd_ms": 1894.847534, "bwd_ms": 152.803329, "ms": 2047.407166, "peak_GiB": 3.833567, "extra_GiB": 3.526895}
+==== profile dense_mtp3 d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                            aten::copy_         0.13%       2.389ms         4.38%      82.584ms     391.394us     313.917ms        16.78%     313.917ms       1.488ms           211  
+                                             aten::exp_         0.03%     522.662us         0.05%     947.779us      14.809us     288.270ms        15.41%     288.270ms       4.504ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     288.270ms        15.41%     288.270ms       4.504ms            64  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     283.524ms        15.15%     283.524ms       4.430ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     188.249ms        10.06%     188.249ms       1.961ms            96  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     183.114ms         9.79%     183.114ms     911.015us           201  
+                                             aten::add_         0.07%       1.366ms         1.22%      23.096ms     172.356us     182.986ms         9.78%     182.986ms       1.366ms           134  
+                                               aten::mm         0.20%       3.728ms         3.57%      67.357ms       1.052ms     180.151ms         9.63%     180.151ms       2.815ms            64  
+                                              aten::sum         0.12%       2.257ms         0.19%       3.520ms      35.203us     142.834ms         7.63%     142.842ms       1.428ms           100  
+                                              aten::sub         0.05%     964.701us         1.11%      20.853ms     325.822us     142.803ms         7.63%     142.803ms       2.231ms            64  
+                                             aten::mul_         0.02%     378.970us         0.03%     630.256us      19.696us     141.858ms         7.58%     141.858ms       4.433ms            32  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     141.858ms         7.58%     141.858ms       4.433ms            32  
+                                             aten::div_         0.02%     410.501us         0.04%     660.349us      20.636us     141.569ms         7.57%     141.569ms       4.424ms            32  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     141.569ms         7.57%     141.569ms       4.424ms            32  
+                                             aten::sub_         0.04%     723.618us         0.87%      16.337ms     255.259us     140.843ms         7.53%     140.843ms       2.201ms            64  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.887s
+Self CUDA time total: 1.871s
+
+{"arm": "dense_mtp3", "d": 768, "run": 1, "softcap": null, "ce_diff": 0.0, "dh_rel": 0.017587, "det": true, "loss": 47.92041, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [4.100799560546875e-05, 7.62939453125e-06, 2.288818359375e-05, 2.002716064453125e-05], "fwd_ms": 1836.185852, "bwd_ms": 30.191456, "ms": 1866.408447, "peak_GiB": 3.658428, "extra_GiB": 2.638561}
+==== profile kas_v10_mtp3_shared d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         _KASCEBackward         1.88%       7.062ms         2.99%      11.195ms      11.195ms     261.386ms        69.71%     300.058ms     300.058ms             1  
+                                           _grad_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     133.226ms        35.53%     133.226ms       4.163ms            32  
+                                            _cell_items         0.00%       0.000us         0.00%       0.000us       0.000us     123.802ms        33.02%     123.802ms       3.869ms            32  
+                                               aten::mm         0.48%       1.804ms         0.66%       2.465ms      64.862us      57.607ms        15.36%      57.607ms       1.516ms            38  
+                                                 _KASCE         0.20%     753.415us         0.60%       2.246ms       2.246ms      49.116ms        13.10%      50.049ms      50.049ms             1  
+                                        _fwd_kernel_cap         0.00%       0.000us         0.00%       0.000us       0.000us      49.116ms        13.10%      49.116ms      49.116ms             1  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      38.340ms        10.23%      38.340ms       1.198ms            32  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us       6.489ms         1.73%       6.489ms       6.489ms             1  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us       6.298ms         1.68%       6.298ms       6.298ms             1  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       5.708ms         1.52%       5.708ms       5.708ms             1  
+                                           _cell_reduce         0.00%       0.000us         0.00%       0.000us       0.000us       4.358ms         1.16%       4.358ms     136.199us            32  
+                                            aten::copy_         0.13%     491.285us         0.26%     975.466us      20.755us       3.233ms         0.86%       3.233ms      68.796us            47  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.068ms         0.28%       1.068ms     213.638us             5  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     930.304us         0.25%     930.304us     132.901us             7  
+                                              aten::cat         0.06%     222.090us         0.42%       1.573ms     393.127us     823.103us         0.22%     823.103us     205.776us             4  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 374.815ms
+Self CUDA time total: 374.952ms
+
+{"arm": "kas_v10_mtp3_shared", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 0.0, "dh_rel": 0.006399, "det": true, "loss": 47.916992, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [1.9073486328125e-06, 6.67572021484375e-06, 2.574920654296875e-05, 3.24249267578125e-05], "grad_rel": 0.004193, "fold_builds": 1, "fwd_ms": 64.510498, "bwd_ms": 314.870819, "ms": 379.619354, "peak_GiB": 1.581195, "extra_GiB": 1.274415}
+==== profile kas_v10_mtp3_perhead d=768
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         _KASCEBackward         2.28%       8.718ms         3.91%      14.956ms       3.739ms     260.919ms        68.03%     300.372ms      75.093ms             4  
+                                           _grad_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     132.498ms        34.55%     132.498ms       4.141ms            32  
+                                            _cell_items         0.00%       0.000us         0.00%       0.000us       0.000us     124.090ms        32.35%     124.090ms       3.878ms            32  
+                                               aten::mm         0.73%       2.798ms         0.99%       3.801ms      67.876us      57.806ms        15.07%      57.806ms       1.032ms            56  
+                                                 _KASCE         0.71%       2.710ms         2.26%       8.628ms       2.157ms      49.166ms        12.82%      50.514ms      12.629ms             4  
+                                        _fwd_kernel_cap         0.00%       0.000us         0.00%       0.000us       0.000us      49.166ms        12.82%      49.166ms      12.291ms             4  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      38.492ms        10.04%      38.492ms       1.203ms            32  
+                                            aten::copy_         0.32%       1.228ms         0.67%       2.551ms      20.907us       6.819ms         1.78%       6.819ms      55.893us           122  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.168ms         1.61%       6.168ms       1.542ms             4  
+         ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_tn         0.00%       0.000us         0.00%       0.000us       0.000us       6.167ms         1.61%       6.167ms       1.542ms             4  
+ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us       6.164ms         1.61%       6.164ms       1.541ms             4  
+                                           _cell_reduce         0.00%       0.000us         0.00%       0.000us       0.000us       4.332ms         1.13%       4.332ms     135.368us            32  
+                                 aten::_index_put_impl_         0.17%     637.006us         0.65%       2.475ms     206.251us       2.215ms         0.58%       2.400ms     200.014us            12  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       2.184ms         0.57%       2.184ms     109.211us            20  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       2.093ms         0.55%       2.093ms     261.565us             8  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 382.131ms
+Self CUDA time total: 383.528ms
+
+{"arm": "kas_v10_mtp3_perhead", "d": 768, "run": 1, "softcap": 15.0, "ce_diff": 0.0, "dh_rel": 0.007625, "det": true, "loss": 47.916992, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [1.9073486328125e-06, 6.67572021484375e-06, 2.574920654296875e-05, 3.24249267578125e-05], "grad_rel": 0.004568, "fold_builds": 4, "fwd_ms": 63.602512, "bwd_ms": 322.025299, "ms": 385.248962, "peak_GiB": 1.288539, "extra_GiB": 0.981867}
+d=4096 reference (softcap 15.0) loss 12.662182
+d=4096 reference (softcap 15.0, main + 3 MTP heads) loss 50.652077
+d=4096 reference (softcap None) loss 12.685891
+d=4096 reference (softcap None, main + 3 MTP heads) loss 50.746803
+==== profile dense_cached d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.13%       1.434ms         0.16%       1.860ms     116.272us     285.675ms        25.29%     285.675ms      17.855ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     222.958ms        19.74%     222.958ms       4.645ms            48  
+                                             aten::add_         0.03%     353.043us         0.06%     629.638us      19.676us     222.924ms        19.74%     222.924ms       6.966ms            32  
+                                            aten::copy_         0.07%     776.458us         0.27%       3.054ms      55.535us     197.286ms        17.47%     197.286ms       3.587ms            55  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us     163.631ms        14.49%     163.631ms      20.454ms             8  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     135.060ms        11.96%     135.060ms       5.628ms            24  
+                                            aten::addmm         0.05%     586.297us         0.06%     716.798us      89.600us     126.949ms        11.24%     126.949ms      15.869ms             8  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     126.949ms        11.24%     126.949ms      15.869ms             8  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     122.033ms        10.80%     122.033ms      15.254ms             8  
+                                             aten::exp_         0.01%     168.934us         0.03%     338.009us      21.126us      72.343ms         6.41%      72.343ms       4.521ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      72.343ms         6.41%      72.343ms       4.521ms            16  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      70.991ms         6.29%      70.991ms       4.437ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      42.460ms         3.76%      42.460ms       3.860ms            11  
+                                              aten::sum         0.06%     722.327us         0.10%       1.133ms      45.327us      35.752ms         3.17%      35.753ms       1.430ms            25  
+                                              aten::sub         0.03%     323.683us         0.05%     573.837us      35.865us      35.745ms         3.16%      35.745ms       2.234ms            16  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.131s
+Self CUDA time total: 1.129s
+
+{"arm": "dense_cached", "d": 4096, "run": 1, "softcap": null, "ce_diff": 6e-06, "dh_rel": 0.014173, "det": true, "loss": 12.685885, "grad_cov": true, "grad_cov_missing": [], "fwd_ms": 1093.86615, "bwd_ms": 19.397168, "ms": 1113.268127, "peak_GiB": 9.209229, "extra_GiB": 4.812768}
+==== profile fold_cached d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.10%       1.334ms         0.13%       1.681ms      93.416us     296.738ms        22.53%     296.738ms      16.485ms            18  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     223.358ms        16.96%     223.358ms       4.653ms            48  
+                                             aten::add_         0.02%     281.877us         0.04%     482.515us      15.079us     223.325ms        16.96%     223.325ms       6.979ms            32  
+                                            aten::copy_         0.06%     806.592us         0.23%       2.993ms      44.674us     182.368ms        13.85%     182.368ms       2.722ms            67  
+                                            aten::addmm         0.05%     720.839us         0.07%     882.565us      98.063us     168.027ms        12.76%     168.027ms      18.670ms             9  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us     158.943ms        12.07%     158.943ms      19.868ms             8  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     135.058ms        10.25%     135.058ms       5.627ms            24  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     131.449ms         9.98%     131.449ms      16.431ms             8  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     119.135ms         9.05%     119.135ms      14.892ms             8  
+                    aten::_embedding_bag_dense_backward         0.01%     186.452us         0.03%     453.795us     453.795us      90.852ms         6.90%      91.389ms      91.389ms             1  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us      83.266ms         6.32%      83.266ms      83.266ms             1  
+                                             aten::exp_         0.01%     149.455us         0.02%     250.501us      15.656us      72.142ms         5.48%      72.142ms       4.509ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      72.142ms         5.48%      72.142ms       4.509ms            16  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      70.978ms         5.39%      70.978ms       4.436ms            16  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      42.142ms         3.20%      42.142ms       3.831ms            11  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.319s
+Self CUDA time total: 1.317s
+
+{"arm": "fold_cached", "d": 4096, "run": 1, "softcap": null, "ce_diff": 6e-06, "dh_rel": 0.014173, "det": true, "loss": 12.685885, "grad_cov": true, "grad_cov_missing": [], "grad_rel": 0.004292, "fwd_ms": 1162.06543, "bwd_ms": 156.94101, "ms": 1319.800598, "peak_GiB": 9.290074, "extra_GiB": 8.89459}
+==== profile kas_v10 d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         _KASCEBackward         1.84%       2.344ms         3.26%       4.163ms       4.163ms      65.278ms        51.25%      75.142ms      75.142ms             1  
+                                               aten::mm         0.69%     884.784us         0.91%       1.156ms      82.550us      34.635ms        27.19%      34.635ms       2.474ms            14  
+                                           _grad_kernel         0.00%       0.000us         0.00%       0.000us       0.000us      33.067ms        25.96%      33.067ms       4.133ms             8  
+                                            _cell_items         0.00%       0.000us         0.00%       0.000us       0.000us      31.124ms        24.43%      31.124ms       3.891ms             8  
+                                                 _KASCE         0.59%     750.596us         1.89%       2.406ms       2.406ms      13.764ms        10.81%      14.117ms      14.117ms             1  
+                                        _fwd_kernel_cap         0.00%       0.000us         0.00%       0.000us       0.000us      13.764ms        10.81%      13.764ms      13.764ms             1  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us       9.628ms         7.56%       9.628ms       1.204ms             8  
+                                            aten::copy_         0.31%     392.442us         0.69%     882.698us      25.220us       8.948ms         7.03%       8.948ms     255.662us            35  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us       8.182ms         6.42%       8.182ms       4.091ms             2  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us       8.137ms         6.39%       8.137ms       8.137ms             1  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us       7.996ms         6.28%       7.996ms       7.996ms             1  
+                         Memcpy DtoD (Device -> Device)         0.00%       0.000us         0.00%       0.000us       0.000us       2.954ms         2.32%       2.954ms     328.170us             9  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       2.796ms         2.20%       2.796ms       1.398ms             2  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.996ms         1.57%       1.996ms     399.103us             5  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.845ms         1.45%       1.845ms     263.524us             7  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 127.513ms
+Self CUDA time total: 127.376ms
+
+{"arm": "kas_v10", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 4.5e-05, "dh_rel": 0.009919, "det": true, "loss": 12.662137, "grad_cov": true, "grad_cov_missing": [], "grad_rel": 0.005707, "fwd_ms": 31.321696, "bwd_ms": 98.641827, "ms": 130.094414, "peak_GiB": 0.948915, "extra_GiB": 0.527505}
+==== profile fold_mtp3_shared d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.11%       5.385ms         7.86%     385.468ms       5.840ms        1.159s        24.41%        1.159s      17.565ms            66  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     975.557ms        20.54%     975.557ms       4.854ms           201  
+                                             aten::add_         0.03%       1.405ms         0.52%      25.298ms     188.788us     975.414ms        20.53%     975.414ms       7.279ms           134  
+                                            aten::copy_         0.05%       2.621ms         4.99%     244.893ms       1.098ms     715.687ms        15.07%     715.687ms       3.209ms           223  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us     658.189ms        13.86%     658.189ms      20.568ms            32  
+                                            aten::addmm         0.03%       1.692ms         0.04%       2.128ms      64.497us     558.830ms        11.76%     558.830ms      16.934ms            33  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     540.318ms        11.37%     540.318ms       5.628ms            96  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     522.402ms        11.00%     522.402ms      16.325ms            32  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     482.412ms        10.16%     482.412ms      15.075ms            32  
+                                             aten::exp_         0.01%     578.448us         0.32%      15.725ms     245.706us     288.758ms         6.08%     288.758ms       4.512ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     288.758ms         6.08%     288.758ms       4.512ms            64  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     283.539ms         5.97%     283.539ms       4.430ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     169.411ms         3.57%     169.411ms       3.850ms            44  
+                                              aten::sub         0.02%     916.566us         0.51%      24.893ms     388.946us     142.971ms         3.01%     142.971ms       2.234ms            64  
+                                              aten::sum         0.04%       2.195ms         0.07%       3.534ms      35.337us     142.775ms         3.01%     142.783ms       1.428ms           100  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.903s
+Self CUDA time total: 4.750s
+
+{"arm": "fold_mtp3_shared", "d": 4096, "run": 1, "softcap": null, "ce_diff": 8e-06, "dh_rel": 0.014173, "det": true, "loss": 50.746811, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [5.7220458984375e-06, 8.392333984375e-05, 1.9073486328125e-05, 5.054473876953125e-05], "grad_rel": 0.004411, "fold_builds": 1, "fwd_ms": 4435.983398, "bwd_ms": 300.813599, "ms": 4736.639893, "peak_GiB": 16.068116, "extra_GiB": 14.896523}
+==== profile fold_mtp3_perhead d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.11%       5.659ms         0.14%       7.328ms     101.774us        1.202s        22.66%        1.202s      16.701ms            72  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     894.946ms        16.86%     894.946ms       4.262ms           210  
+                                             aten::add_         0.03%       1.347ms         0.04%       2.322ms      16.235us     894.800ms        16.86%     894.800ms       6.257ms           143  
+                                            aten::copy_         0.05%       2.764ms         0.14%       7.550ms      30.202us     725.020ms        13.66%     725.020ms       2.900ms           250  
+                                            aten::addmm         0.07%       3.477ms         0.08%       4.216ms     117.119us     670.420ms        12.63%     670.420ms      18.623ms            36  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us     643.245ms        12.12%     643.245ms      20.101ms            32  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     540.425ms        10.18%     540.425ms       5.629ms            96  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     524.481ms         9.88%     524.481ms      16.390ms            32  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     484.741ms         9.13%     484.741ms      15.148ms            32  
+                    aten::_embedding_bag_dense_backward         0.01%     597.011us         0.03%       1.572ms     392.977us     369.481ms         6.96%     371.649ms      92.912ms             4  
+void at::native::(anonymous namespace)::compute_grad...         0.00%       0.000us         0.00%       0.000us       0.000us     339.087ms         6.39%     339.087ms      84.772ms             4  
+                                             aten::exp_         0.01%     628.378us         0.02%       1.098ms      17.155us     288.848ms         5.44%     288.848ms       4.513ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     288.848ms         5.44%     288.848ms       4.513ms            64  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     283.648ms         5.34%     283.648ms       4.432ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     169.554ms         3.19%     169.554ms       3.853ms            44  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 5.312s
+Self CUDA time total: 5.307s
+
+{"arm": "fold_mtp3_perhead", "d": 4096, "run": 1, "softcap": null, "ce_diff": 8e-06, "dh_rel": 0.014173, "det": true, "loss": 50.746811, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [5.7220458984375e-06, 8.392333984375e-05, 1.9073486328125e-05, 5.054473876953125e-05], "grad_rel": 0.004411, "fold_builds": 4, "fwd_ms": 4677.118408, "bwd_ms": 635.765503, "ms": 5310.260986, "peak_GiB": 16.505366, "extra_GiB": 15.333773}
+==== profile dense_mtp3 d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                               aten::mm         0.14%       6.169ms         7.66%     349.253ms       5.457ms        1.136s        25.02%        1.136s      17.750ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     974.934ms        21.47%     974.934ms       4.850ms           201  
+                                             aten::add_         0.04%       1.628ms         0.52%      23.637ms     176.399us     974.791ms        21.47%     974.791ms       7.275ms           134  
+                                            aten::copy_         0.07%       3.117ms         4.08%     185.800ms     880.571us     729.907ms        16.07%     729.907ms       3.459ms           211  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us     649.546ms        14.30%     649.546ms      20.298ms            32  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     540.288ms        11.90%     540.288ms       5.628ms            96  
+                                            aten::addmm         0.04%       1.890ms         0.05%       2.339ms      73.098us     515.758ms        11.36%     515.758ms      16.117ms            32  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us     515.758ms        11.36%     515.758ms      16.117ms            32  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us     486.382ms        10.71%     486.382ms      15.199ms            32  
+                                             aten::exp_         0.01%     576.215us         0.02%       1.021ms      15.954us     288.241ms         6.35%     288.241ms       4.504ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     288.241ms         6.35%     288.241ms       4.504ms            64  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     283.132ms         6.24%     283.132ms       4.424ms            64  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     169.026ms         3.72%     169.026ms       3.841ms            44  
+                                              aten::sum         0.05%       2.494ms         0.09%       3.973ms      39.728us     142.769ms         3.14%     142.777ms       1.428ms           100  
+                                              aten::sub         0.02%       1.109ms         0.54%      24.675ms     385.546us     142.354ms         3.13%     142.354ms       2.224ms            64  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.557s
+Self CUDA time total: 4.541s
+
+{"arm": "dense_mtp3", "d": 4096, "run": 1, "softcap": null, "ce_diff": 8e-06, "dh_rel": 0.014173, "det": true, "loss": 50.746811, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [5.7220458984375e-06, 8.392333984375e-05, 1.9073486328125e-05, 5.054473876953125e-05], "fwd_ms": 4368.855225, "bwd_ms": 161.062965, "ms": 4529.859863, "peak_GiB": 15.922839, "extra_GiB": 10.814234}
+==== profile kas_v10_mtp3_shared d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         _KASCEBackward         1.49%       7.367ms         2.38%      11.757ms      11.757ms     261.292ms        52.91%     299.978ms     299.978ms             1  
+                                               aten::mm         0.39%       1.918ms         0.81%       4.003ms     105.334us     147.962ms        29.96%     147.962ms       3.894ms            38  
+                                           _grad_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     132.993ms        26.93%     132.993ms       4.156ms            32  
+                                            _cell_items         0.00%       0.000us         0.00%       0.000us       0.000us     123.975ms        25.10%     123.975ms       3.874ms            32  
+                                                 _KASCE         0.15%     730.493us         0.45%       2.232ms       2.232ms      58.755ms        11.90%      59.685ms      59.685ms             1  
+                                        _fwd_kernel_cap         0.00%       0.000us         0.00%       0.000us       0.000us      58.755ms        11.90%      58.755ms      58.755ms             1  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us      38.696ms         7.84%      38.696ms      38.696ms             1  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      38.352ms         7.77%      38.352ms       1.199ms            32  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      34.408ms         6.97%      34.408ms      34.408ms             1  
+ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_...         0.00%       0.000us         0.00%       0.000us       0.000us      32.985ms         6.68%      32.985ms      32.985ms             1  
+                                            aten::copy_         0.09%     464.600us         0.20%     965.960us      20.552us      14.257ms         2.89%      14.257ms     303.350us            47  
+                                              aten::cat         0.04%     184.242us         0.40%       1.996ms     499.036us       4.687ms         0.95%       4.687ms       1.172ms             4  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us       4.682ms         0.95%       4.682ms       1.561ms             3  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       4.562ms         0.92%       4.562ms     912.342us             5  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       4.420ms         0.90%       4.420ms     631.494us             7  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 494.179ms
+Self CUDA time total: 493.828ms
+
+{"arm": "kas_v10_mtp3_shared", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 1.5e-05, "dh_rel": 0.008391, "det": true, "loss": 50.652092, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [4.482269287109375e-05, 5.435943603515625e-05, 2.574920654296875e-05, 2.09808349609375e-05], "grad_rel": 0.004776, "fold_builds": 1, "fwd_ms": 112.975155, "bwd_ms": 384.214706, "ms": 496.614349, "peak_GiB": 2.267824, "extra_GiB": 1.096231}
+==== profile kas_v10_mtp3_perhead d=4096
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         _KASCEBackward         1.53%       7.965ms         2.64%      13.741ms       3.435ms     276.161ms        52.88%     315.708ms      78.927ms             4  
+                                           _grad_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     145.662ms        27.89%     145.662ms       4.552ms            32  
+                                               aten::mm         0.51%       2.676ms         0.71%       3.680ms      65.717us     142.063ms        27.20%     142.063ms       2.537ms            56  
+                                            _cell_items         0.00%       0.000us         0.00%       0.000us       0.000us     126.093ms        24.14%     126.093ms       3.940ms            32  
+                                                 _KASCE         0.45%       2.353ms         1.53%       7.981ms       1.995ms      52.768ms        10.10%      54.161ms      13.540ms             4  
+                                        _fwd_kernel_cap         0.00%       0.000us         0.00%       0.000us       0.000us      52.768ms        10.10%      52.768ms      13.192ms             4  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      38.575ms         7.39%      38.575ms       1.205ms            32  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us      34.234ms         6.55%      34.234ms       4.279ms             8  
+ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_3...         0.00%       0.000us         0.00%       0.000us       0.000us      33.391ms         6.39%      33.391ms       8.348ms             4  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      33.101ms         6.34%      33.101ms       8.275ms             4  
+                                            aten::copy_         0.22%       1.172ms         0.45%       2.347ms      19.238us      30.047ms         5.75%      30.047ms     246.283us           122  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      10.959ms         2.10%      10.959ms       1.370ms             8  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       7.900ms         1.51%       7.900ms     395.004us            20  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       7.367ms         1.41%       7.367ms     263.108us            28  
+                         Memcpy DtoD (Device -> Device)         0.00%       0.000us         0.00%       0.000us       0.000us       6.270ms         1.20%       6.270ms     348.357us            18  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 521.469ms
+Self CUDA time total: 522.278ms
+
+{"arm": "kas_v10_mtp3_perhead", "d": 4096, "run": 1, "softcap": 15.0, "ce_diff": 1.5e-05, "dh_rel": 0.009919, "det": true, "loss": 50.652092, "grad_cov": true, "grad_cov_missing": [], "head_ce_diff": [4.482269287109375e-05, 5.435943603515625e-05, 2.574920654296875e-05, 2.09808349609375e-05], "grad_rel": 0.005113, "fold_builds": 4, "fwd_ms": 112.938766, "bwd_ms": 407.133041, "ms": 520.621094, "peak_GiB": 2.128756, "extra_GiB": 0.957162}

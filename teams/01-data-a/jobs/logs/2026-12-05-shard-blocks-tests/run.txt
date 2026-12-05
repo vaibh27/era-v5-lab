@@ -1,0 +1,18 @@
+$ /usr/bin/time -p python3 -m pytest teams/01-data-a/shards/tests/test_shard_blocks.py -q -p no:cacheprovider --durations=0 -rxX -W ignore::DeprecationWarning
+................                                                         [100%]
+============================== slowest durations ===============================
+1.42s setup    teams/01-data-a/shards/tests/test_shard_blocks.py::test_each_part_fills_its_block_exactly_and_one_more_shard_is_refused
+0.36s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_a_run_stopped_inside_a_block_is_run_again_from_the_block[payload]
+0.34s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_a_run_stopped_inside_a_block_is_run_again_from_the_block[publish]
+0.21s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_each_part_fills_its_block_exactly_and_one_more_shard_is_refused
+0.15s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_two_workers_with_the_queues_blocks_reconcile_without_renaming
+0.09s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_the_last_block_of_six_digit_numbers_is_written_and_verified
+0.07s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_a_rerun_with_another_max_shards_is_refused
+0.05s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_a_refused_part_leaves_no_shard_of_its_own
+0.05s call     teams/01-data-a/shards/tests/test_shard_blocks.py::test_the_queue_fills_the_parts_own_block_into_the_stage_command
+
+(39 durations < 0.005s hidden.  Use -vv to show these durations.)
+16 passed in 4.85s
+real 5.63
+user 3.99
+sys 1.33

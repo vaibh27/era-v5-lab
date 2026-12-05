@@ -409,6 +409,101 @@ def verify(state: dict, spec: dict, config, new_state: dict, n_prompts: int, tol
     return out
 
 
+def split_fold_texts(texts_dir: Path, tokenizer_json: Path, tokens: int = 20000, calib_frac: float = 0.3, with_bytes: bool = False):
+    """<lang>.txt files (one document per line) -> (calibration ids, held-out ids), one id list per language: documents are
+    read up to `tokens` ids; the first `calib_frac` of them fit the head fold, the rest only scores it. Text is only read.
+    with_bytes: also return the UTF-8 bytes of the held-out documents per language (for bits per byte)."""
+    from tokenizers import Tokenizer
+    tok = Tokenizer.from_file(str(tokenizer_json))
+    calib, held, nbytes = [], [], []
+    for path in sorted(Path(texts_dir).glob('*.txt')):
+        c, h, n, nb = [], [], 0, 0
+        for d in path.read_text(encoding='utf-8').split('\n'):
+            if not d.strip():
+                continue
+            ids = tok.encode(d, add_special_tokens=False).ids
+            if n + len(ids) > tokens:
+                break
+            if n < calib_frac * tokens:
+                c.extend(ids)
+            else:
+                h.extend(ids); nb += len(d.encode('utf-8'))
+            n += len(ids)
+        if c and h:
+            calib.append(c); held.append(h); nbytes.append(nb)
+    if not calib:
+        sys.exit(f'--fold-texts {texts_dir}: no <lang>.txt file with text for both fitting and scoring the fold')
+    return (calib, held, nbytes) if with_bytes else (calib, held)
+
+
+def fit_constant_direction(rows, ridge: float = 1e-4):
+    """v minimising ||H v - 1||^2 + ridge * mean(diag(H^T H)) * ||v||^2 (float64); returns v and how constant H v is."""
+    import torch
+    H = torch.cat(rows).double()
+    G = H.T @ H
+    v = torch.linalg.solve(G + ridge * G.diagonal().mean() * torch.eye(G.shape[0], dtype=G.dtype), H.T @ torch.ones(len(H), dtype=H.dtype))
+    hv = H @ v
+    return v.float(), dict(rows=len(H), mean=round(hv.mean().item(), 5), std=round(hv.std().item(), 5),
+                           p01=round(hv.quantile(0.01).item(), 4), p99=round(hv.quantile(0.99).item(), 4))
+
+
+def fit_head_fold(state: dict, spec: dict, calib: list, held: list, window: int = 512, ridge: float = 1e-4, device: str = 'cpu') -> tuple:
+    """Keep the KAS head's output bias in a head that has none. logits = W h + b; fit v with h . v ~ 1 over the final normalized
+    hidden states h of G5's model on the calibration ids, then lm_head' = W + b v^T gives W' h = W h + b (h . v). Exact if h has a
+    constant direction. Returns (v [d], report): the fit, and on the held-out ids the cost of the head bias dropped and of the fold,
+    both against G5 with its bias (nats per token, top-1 agreement, KL), computed on G5's own fp32 forward pass."""
+    import torch
+    import torch.nn.functional as F
+    if device == 'cuda' and not torch.cuda.is_available():   # quantize_eval.py's conversion venv has a CPU-only torch
+        print('WARNING: --fold-device cuda but this torch has no CUDA: the fold is fitted on the CPU', flush=True)
+        device = 'cpu'
+    sys.path.insert(0, str(HARNESS))
+    from week2.model import LanguageModel
+    ref = LanguageModel(dict(spec, mtp='mtp_head.weight' in state), state['embedding.rows'].numpy(),
+                        state['embedding.lengths'].numpy()).float().eval()
+    load_reference(ref, state)
+    ref = ref.to(device)
+    b = state['head.unigram'].float().to(device)
+    grabbed = []
+    hook = ref.norm.register_forward_hook(lambda mod, inp, out: grabbed.append(out.detach().reshape(-1, out.shape[-1])))
+
+    def chunks(ids):
+        for i in range(0, len(ids) - 1, window):
+            c = ids[i:i + window + 1]
+            if len(c) > 1:
+                yield torch.tensor(c[:-1], device=device)[None], torch.tensor(c[1:], device=device)
+
+    with torch.no_grad():
+        for ids in calib:
+            for x, _ in chunks(ids):
+                ref(x, torch.ones_like(x, dtype=torch.bool))
+        v, fit = fit_constant_direction(grabbed)
+        grabbed.clear()
+        acc = {k: dict(nll=0.0, same=0, kl=0.0) for k in ('dropped', 'folded')}
+        nll_full, n = 0.0, 0
+        for ids in held:
+            for x, y in chunks(ids):
+                full = ref(x, torch.ones_like(x, dtype=torch.bool))[0].float()
+                h = grabbed.pop()
+                lp = {'full': F.log_softmax(full, -1), 'dropped': F.log_softmax(full - b, -1),
+                      'folded': F.log_softmax(full - b + (h @ v)[:, None] * b, -1)}
+                nll_full += -lp['full'].gather(1, y[:, None]).sum().item()
+                for k in acc:
+                    acc[k]['nll'] += -lp[k].gather(1, y[:, None]).sum().item()
+                    acc[k]['same'] += (lp[k].argmax(-1) == lp['full'].argmax(-1)).sum().item()
+                    acc[k]['kl'] += (lp['full'].exp() * (lp['full'] - lp[k])).sum().item()
+                n += len(y)
+    hook.remove()
+    v = v.cpu()
+    rep = dict(method='lm_head weight W + b v^T, v fitted so that h . v is about 1 on the calibration ids (approximate)',
+               calibration_tokens=sum(len(i) for i in calib), held_out_tokens=n, window=window, ridge=ridge, fit=fit, device=device,
+               nats_per_token_full=round(nll_full / n, 5))
+    for k in acc:
+        rep[k] = dict(extra_nats_per_token=round((acc[k]['nll'] - nll_full) / n, 5), top1_agreement=round(acc[k]['same'] / n, 4),
+                      mean_kl_nats=round(acc[k]['kl'] / n, 5))
+    return v, rep
+
+
 def token_id(tokenizer_json: Path, token: str):
     """The id of an added (special) token, or None."""
     tok = json.loads(Path(tokenizer_json).read_text(encoding='utf-8'))
@@ -418,12 +513,19 @@ def token_id(tokenizer_json: Path, token: str):
 def export(checkpoint: Path, out: Path, spec_path: Path | None = None, tokenizer: Path | None = None,
            bos: str = '<|begin_of_text|>', eos: str = '<|endoftext|>', pad: str = '<|pad|>', dtype: str = 'bf16',
            n_verify: int = 0, tol: float = 1e-3, drop_router_bias: bool = False, drop_head_bias: bool = False,
-           target: str = GRANITE) -> dict:
+           target: str = GRANITE, fold_head_bias: bool = False, fold_texts: Path | None = None, fold_ids: tuple | None = None,
+           fold_tokens: int = 20000, fold_window: int = 512, fold_calib_frac: float = 0.3, fold_device: str = 'cpu') -> dict:
     import torch
     from safetensors.torch import save_file
     if target not in TARGETS:
         sys.exit(f'unknown --target {target!r}: one of {", ".join(TARGETS)}')
     ernie = target == ERNIE
+    if fold_head_bias:   # the bias is not written; it is folded into lm_head.weight after A1 (which tests the unfolded wiring)
+        if not (fold_texts or fold_ids):
+            sys.exit('--fold-head-bias needs --fold-texts <dir of <lang>.txt files> to fit the fold')
+        if fold_texts and not tokenizer:
+            sys.exit('--fold-texts needs --tokenizer to turn the text into ids')
+        drop_head_bias = True
     if ernie and drop_router_bias:
         sys.exit('--drop-router-bias is for --target granite_moe_shared: Ernie4_5_MoeForCausalLM has a selection bias, so the '
                  'router_bias is exported as it is')
@@ -440,6 +542,8 @@ def export(checkpoint: Path, out: Path, spec_path: Path | None = None, tokenizer
     if is_kas(state):
         u = state['head.unigram'].float()
         kas_bias = dict(max_abs=float(u.abs().max()), std=float(u.std()), mean=float(u.mean()), min=float(u.min()), max=float(u.max()))
+        if fold_head_bias and kas_bias['max_abs'] == 0:
+            sys.exit('--fold-head-bias: the head bias is all zero, there is nothing to fold')
         if kas_bias['max_abs'] > 0 and not drop_head_bias and not ernie:
             sys.exit(f'refusing: the KAS V2 head has an output bias (head.unigram, one value per token, largest absolute value '
                      f'{kas_bias["max_abs"]:.3g}, std {kas_bias["std"]:.3g}), and GraniteMoeShared (Hugging Face and llama.cpp) has no lm_head bias. '
@@ -502,7 +606,7 @@ def export(checkpoint: Path, out: Path, spec_path: Path | None = None, tokenizer
                                             '(see verify.head_bias_effect)'} if kas_bias['max_abs'] > 0 else {}))
         report['kas_v2'] = dict(folded='input codec x projection -> embed_tokens [V, d]; head -> lm_head.weight [V, d] in id order',
                                 head_bias=head_bias)
-        if 'warning' in head_bias: print('WARNING:', head_bias['warning'], flush=True)
+        if 'warning' in head_bias and not fold_head_bias: print('WARNING:', head_bias['warning'], flush=True)
     if n_verify:
         report['verify'] = verify(state, spec, config, new_state, n_verify, tol, target=target)
         if kas_bias is not None and 'head_bias_effect' in report['verify']:
@@ -521,9 +625,25 @@ def export(checkpoint: Path, out: Path, spec_path: Path | None = None, tokenizer
                   f'{w["same_top1"]}/{w["positions"]} positions: {"PASS" if w["passed"] else "FAIL"}', flush=True)
             if not w['passed']:
                 sys.exit(1)
+    fold_v = None
+    if fold_head_bias:
+        if not is_kas(state):
+            sys.exit('--fold-head-bias is for a KAS V2 checkpoint (head.unigram)')
+        calib, held = fold_ids if fold_ids else split_fold_texts(fold_texts, tokenizer, fold_tokens, fold_calib_frac)
+        fold_v, fr = fit_head_fold(state, spec, calib, held, fold_window, device=fold_device)
+        new_state['lm_head.weight'] = new_state['lm_head.weight'].float() + state['head.unigram'].float()[:, None] * fold_v[None, :]
+        report['kas_v2']['head_bias'] = dict(kas_bias, action='folded into lm_head.weight: W + b v^T (approximate; no bias tensor is written)',
+                                             fold=fr, note='A1 compares the unfolded export with G5 minus the bias; the fold is scored on held-out ids')
+        report['fold_head_bias'] = dict(v_file='head_fold_v.safetensors', v_sha256=None)
+        print(f'head bias folded: h.v mean {fr["fit"]["mean"]} std {fr["fit"]["std"]}; on {fr["held_out_tokens"]:,} held-out ids the extra '
+              f'nats per token against G5 with its bias are {fr["folded"]["extra_nats_per_token"]} (bias dropped: '
+              f'{fr["dropped"]["extra_nats_per_token"]}), top-1 {fr["folded"]["top1_agreement"]} (dropped {fr["dropped"]["top1_agreement"]})', flush=True)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     config.save_pretrained(out)
+    if fold_v is not None:
+        save_file({'v': fold_v.contiguous()}, str(out / 'head_fold_v.safetensors'), metadata={'format': 'pt'})
+        report['fold_head_bias']['v_sha256'] = file_sha256(out / 'head_fold_v.safetensors')
     (out / 'generation_config.json').write_text(json.dumps(
         {k: v for k, v in dict(bos_token_id=ids['bos'], eos_token_id=ids['eos'], pad_token_id=ids['pad']).items()
          if v is not None}, indent=2) + '\n', encoding='utf-8')
@@ -563,9 +683,16 @@ def main():
                     '--target ernie4_5_moe: the folder for llama.cpp, Ollama and vLLM (no biases)')
     ap.add_argument('--target', choices=TARGETS, default=GRANITE, help='architecture to write (default granite_moe_shared); '
                     'ernie4_5_moe keeps the router bias, and the KAS head bias unless --drop-head-bias')
+    ap.add_argument('--fold-head-bias', action='store_true', help='keep the KAS head bias: fold it into lm_head.weight as W + b v^T, '
+                    'v fitted on --fold-texts (approximate; implies no bias tensor, as --drop-head-bias)')
+    ap.add_argument('--fold-texts', type=Path, help='folder of <lang>.txt files (one document per line) to fit and score the fold')
+    ap.add_argument('--fold-tokens', type=int, default=20000, help='ids read per language')
+    ap.add_argument('--fold-window', type=int, default=512)
+    ap.add_argument('--fold-calib-frac', type=float, default=0.3, help='share of the ids that fits the fold; the rest scores it')
+    ap.add_argument('--fold-device', choices=('cpu', 'cuda'), default='cpu', help='device of the forward passes that fit and score the fold')
     a = ap.parse_args()
     export(a.checkpoint, a.out, a.spec, a.tokenizer, a.bos, a.eos, a.pad, a.dtype, a.verify, a.verify_tol, a.drop_router_bias,
-           a.drop_head_bias, a.target)
+           a.drop_head_bias, a.target, a.fold_head_bias, a.fold_texts, None, a.fold_tokens, a.fold_window, a.fold_calib_frac, a.fold_device)
 
 
 if __name__ == '__main__':

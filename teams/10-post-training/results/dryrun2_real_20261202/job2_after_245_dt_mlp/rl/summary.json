@@ -1,0 +1,44 @@
+{
+ "status": "NO_GO_MIXED_BAND",
+ "algo": "objective_v1",
+ "screen": {
+  "n": 64,
+  "k": 8,
+  "min_mixed": 4,
+  "mixed": 0,
+  "all_pass": 0,
+  "all_fail": 64,
+  "pass_rate": 0.0,
+  "histogram": {
+   "0": 64,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0
+  },
+  "mixed_ids": [],
+  "sampled_tokens": 136260,
+  "rollout_s": 102.0,
+  "score_s": 1.83,
+  "reasons": {
+   "no_code": 238,
+   "runtime_error": 274
+  },
+  "reward_workers": 4,
+  "truncated": 0.0586,
+  "mean_tokens": 266.1,
+  "peak_torch_gb": 2.83,
+  "gpu_used_gb": 4.67,
+  "gpu_total_gb": 79.19
+ },
+ "seconds": 108.2,
+ "versions": {
+  "torch": "2.7.1+cu128",
+  "transformers": null,
+  "vllm": null
+ }
+}

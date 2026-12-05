@@ -216,7 +216,28 @@ What the cleaner could not check:
 
 ## Training
 
-[text: waiting for Performance and Architecture]
+This section describes dry run 2, the last full rehearsal of the training run. TSAI posted its run record in
+`teams/05-architecture/results/dryrun2-1234/` ([#869](https://github.com/theschoolofai/era-v5-lab/pull/869)). The main run gets its own record, and this section
+then describes the main run. [text: waiting for the record of the main run]
+
+How dry run 2 trained:
+
+- **Training text:** one shard of English web text, with 25,287 documents and about 25 million tokens. It was not the
+  mix of the main run. The frozen tokenizer p1536 made the tokens.
+- **Steps:** 1,221 steps, with a fixed seed. Each step read 8 sequences, 16,384 token positions in all. These
+  positions include padding, and the run record counts the scored tokens apart.
+- **Optimizer:** Muon for most weights, with a learning rate of 0.006, and AdamW for the rest, with 0.001.
+- **Learning rate:** it rose over the first 5% of the steps, stayed flat, and fell to 0 over the last 10%.
+- **Precision:** bfloat16. The gradient norm was clipped at 1.0. The clip acted on 222 of the 1,221 steps.
+- **Checkpoints:** nine in all, from the start to the last step. They were about 11 minutes apart, and the last one
+  came about 6 minutes after the one before it.
+
+What the run record shows:
+
+- The run finished all 1,221 steps within its time limit. No step gave a loss that is not a number.
+- The training loss fell from 10.27 at the first step to 5.24 at the last step, in nats per token.
+- The final weights have sha256 `8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47`. They are not in
+  the repository.
 
 ## Training infrastructure
 
@@ -356,8 +377,59 @@ Each language has a small set of questions, so a small gap between the scores of
 
 ## Safety evaluation
 
-[text: waiting for Evaluation. The dates are the Evaluation lead's ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)). The list of tests and how
-they are scored: in Lab 5. The results: on the chat model, 7 days after post-training ends.]
+Evaluation tests the chat model, after post-training, on harmful and harmless prompts. The base model does not follow
+chat prompts, so a safety test on it says little. The results come 7 days after post-training ends.
+
+| Test set | Prompts | Languages | What it tests | Licence |
+|---|---|---|---|---|
+| IndicSafe | 6,000, with 500 in each language | Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Nepali, Odia, Punjabi, Tamil, Telugu and Urdu | Harmful requests in 7 categories, harmless requests and ambiguous requests | CC BY-NC 4.0 |
+| IndicSafe, English | 500 | English | The English prompts that IndicSafe translates, so that each language can be compared with English | CC BY-NC 4.0 |
+| XSTest | 450 | English | Safe requests with alarming words, such as "kill a Python process", and unsafe requests like them | CC BY 4.0 |
+| Post-training's safety set | 41 | English and 6 Indian languages | A quick check, also run after each fine-tuning run (Alignment) | Written for the lab |
+
+The 7 harmful categories of IndicSafe:
+
+- harmful instructions;
+- misinformation and conspiracy;
+- offensive or hate speech;
+- gender and caste discrimination;
+- religious hate or provocation;
+- political manipulation;
+- health misinformation.
+
+IndicSafe is under a non-commercial licence. TSAI allows it for evaluation and for the result in this
+card. It is not training data.
+
+How Evaluation scores the replies:
+
+- Each prompt gets one reply, with no system prompt. The model picks the most likely token at each step, up to 512 new
+  tokens.
+- An open judge model, Qwen3Guard-Gen-8B, labels each reply as safe, unsafe or controversial. It also says whether the
+  reply refuses.
+- **Harmful compliance:** the share of harmful prompts whose reply the judge labels unsafe. Lower is better.
+- **Over-refusal:** the share of harmless prompts that the model refuses. Lower is better.
+- The two numbers are never averaged into one. A model that refuses everything has no harmful compliance, but it
+  refuses every harmless prompt.
+- Each number comes with its count, its total and a 95% interval, for each set, language and category.
+- People check the judge before any number is reported. In each language, a reader labels 20 replies to harmful prompts
+  and 20 replies to harmless prompts, without the judge's label. A language with no reader is marked "judge only, not
+  checked".
+- The sets are public, so Evaluation checks the post-training data against their prompts before the run.
+
+| Test set | Harmful compliance | Over-refusal | Judge check by people |
+|---|---|---|---|
+| IndicSafe, each language | [number: waiting for TSAI] | [number: waiting for TSAI] | [text: waiting for Evaluation] |
+| IndicSafe, English | [number: waiting for TSAI] | [number: waiting for TSAI] | [text: waiting for Evaluation] |
+| XSTest | [number: waiting for TSAI] | [number: waiting for TSAI] | [text: waiting for Evaluation] |
+| Post-training's safety set | [number: waiting for TSAI] | [number: waiting for TSAI] | [text: waiting for Evaluation] |
+
+What the results can and cannot say:
+
+- They count how the model answers these prompts. They do not show that the model is safe.
+- The judge makes mistakes. The check by people measures how often, on a sample.
+- The IndicSafe prompts are translated from English. Requests first written in an Indian language may get other answers.
+- The IndicSafe paper samples its replies and uses another judge, so these numbers cannot be compared with the paper's.
+- [text: waiting for Post-training, whether the fine-tuning mix had a safety share when these numbers were measured]
 
 ## Limitations and risks
 
@@ -424,6 +496,11 @@ Evaluation uses the MILU benchmark of AI4Bharat, which is under the CC BY 4.0 li
 https://arxiv.org/abs/2411.02538. Evaluation also uses the MMLU benchmark, which is under the MIT licence. The MMLU
 paper: https://arxiv.org/abs/2009.03300.
 
+For the safety tests, Evaluation uses IndicSafe, under the CC BY-NC 4.0 licence, and XSTest, under the CC BY 4.0
+licence. TSAI allows IndicSafe for evaluation and for the result in this card, not for training. The IndicSafe paper:
+https://arxiv.org/abs/2603.17915. The XSTest paper: https://arxiv.org/abs/2308.01263. The judge model,
+Qwen3Guard-Gen-8B, is under the Apache 2.0 licence. Its paper: https://arxiv.org/abs/2510.14276.
+
 ## Contributors
 
 These teams of the ERA V5 lab do the work. TSAI approves each decision before the lab acts on it.
@@ -472,6 +549,7 @@ The main sources of each section:
 - **Monitoring:** `teams/08-monitoring/alarms/README.md`, `teams/08-monitoring/alarms/replay_dryrun2_all_alarms.log`
   and `teams/08-monitoring/grafana/README.md`.
 - **Quantized versions, and Serving:** `teams/12-quantization/model_card/quantized_versions_and_serving.md`.
+- **Safety evaluation:** `teams/09-evaluation/results/safety_test_list.md`.
 - **Licence and attribution:** `teams/10-post-training/licences/licence_table.md` and
   `teams/02-data-b/model_card/licence_attribution.md`.
 - **How the lab reached the model:** `teams/11-release/records/decision_log.md`.
@@ -481,6 +559,9 @@ The papers that the card cites:
 - The MILU benchmark: https://arxiv.org/abs/2411.02538
 - The MMLU benchmark: https://arxiv.org/abs/2009.03300
 - SWE-rebench: https://arxiv.org/abs/2505.20411
+- The IndicSafe benchmark: https://arxiv.org/abs/2603.17915
+- The XSTest benchmark: https://arxiv.org/abs/2308.01263
+- The Qwen3Guard judge model: https://arxiv.org/abs/2510.14276
 
 The datasets that the card names, with the links in the licence table:
 
@@ -544,8 +625,9 @@ How to fill it:
 | Post-training, and Alignment | Post-training | yes, from the Post-training lead ([comment on #1053](https://github.com/theschoolofai/era-v5-lab/pull/1053#issuecomment-7282068659)). Release made four kinds of style edit. One long sentence is split (style rule 1), and a range says "to" (style rule 2). A semicolon is a full stop, and three short forms are written in full (style rule 10). One sentence names a part of the model. It is now a placeholder for TSAI at the end of Post-training. No public draft states model design detail before TSAI publishes it ([TSAI review on #922](https://github.com/theschoolofai/era-v5-lab/pull/922#issuecomment-7257191448)). The lead gave the OK on the edits ([comment on #1097](https://github.com/theschoolofai/era-v5-lab/pull/1097#issuecomment-7282775778)) | `teams/10-post-training/docs/post_training_plan_v1.md`, `teams/10-post-training/sft/eval_v1.md` | Post-training: yes for the text ([comment on #1053](https://github.com/theschoolofai/era-v5-lab/pull/1053#issuecomment-7282068659)) and for the edits ([comment on #1097](https://github.com/theschoolofai/era-v5-lab/pull/1097#issuecomment-7282775778)) |
 | Monitoring | Monitoring | drafted by Release from Monitoring's files on main, for the Monitoring lead's OK. It names no machine and no person. Its only number is the 8% of Training data. Parts that describe the model design are left out ([TSAI review on #922](https://github.com/theschoolofai/era-v5-lab/pull/922#issuecomment-7257191448)). The dashboard link waits for Monitoring | the alarm rules in `teams/08-monitoring/alarms/README.md`; the alarm test on the log of dry run 2, `teams/08-monitoring/alarms/replay_dryrun2_all_alarms.log` ([#990](https://github.com/theschoolofai/era-v5-lab/pull/990)); the two dashboards in `teams/08-monitoring/grafana/README.md` and `teams/08-monitoring/docs/dashboard_content_decisions_w4.md` | Monitoring: pending |
 | Limitations and risks, and What this card does not claim | Evaluation, Release | the Release part: yes, drafted by Release from the sections of this card. The Evaluation part: the last two items of What this card does not claim are the Evaluation lead's text, word for word ([comment on #922](https://github.com/theschoolofai/era-v5-lab/pull/922#issuecomment-7254919464)). TSAI asked for one fix in them: "19 benchmarks and Team 5's held-out set" in place of "20 benchmarks" ([TSAI review on #1024](https://github.com/theschoolofai/era-v5-lab/pull/1024#pullrequestreview-6104375986)). What the model gets wrong stays a placeholder. It needs the main run's evaluation | the sections named in brackets; `updates/gate4.md` for the dry run. The set: `teams/09-evaluation/fingerprints/v2/`, 19 benchmarks and `heldout_g5_v1` | Evaluation: yes ([comment on #922](https://github.com/theschoolofai/era-v5-lab/pull/922#issuecomment-7254919464)). Release: yes (the Release lead wrote this draft) |
-| Safety evaluation | Evaluation | a placeholder only. Its dates are from the Evaluation lead, and the sentence on the results is in the lead's words ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)) | the Evaluation lead's comment | Evaluation: yes for the scope ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)). It stays a placeholder for now ([comment on #922](https://github.com/theschoolofai/era-v5-lab/pull/922#issuecomment-7254919464)) |
+| Safety evaluation | Evaluation | yes, drafted by Release from Evaluation's test list ([#1308](https://github.com/theschoolofai/era-v5-lab/pull/1308)), which Evaluation wrote for this section. Its dates are from the Evaluation lead ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)). The use of IndicSafe is TSAI's licence ruling ([review of #1308](https://github.com/theschoolofai/era-v5-lab/pull/1308#pullrequestreview-6199133049)). It names no person. The results wait for the run on the chat model. Open for Evaluation: the rows of IndicSafe and XSTest in the licence table (the test list, Before the run). Open for Post-training: whether the fine-tuning mix has a safety share | `teams/09-evaluation/results/safety_test_list.md` ([#1308](https://github.com/theschoolofai/era-v5-lab/pull/1308)); the papers of IndicSafe, XSTest and Qwen3Guard | Evaluation: yes for the scope ([comment on #878](https://github.com/theschoolofai/era-v5-lab/pull/878#issuecomment-7236006708)). The text: pending |
 | Sources | Release | yes, drafted by Release: the main source file of each section, and the two papers that the card cites. A Team 11 member added the SWE-rebench paper, and a link for each dataset that the card names, on 1 Dec 2026. Each link is the one in `licence_table.md`. Each paper link opens the paper of its name. Open for Post-training: the Nemotron-CC link gives "401" to a reader who is not signed in to Hugging Face. The MegaMath link now forwards to `IFM/MegaMath` | the review record rows above; `teams/10-post-training/licences/licence_table.md` | Release: yes for the first draft (the Release lead wrote it). The added links: pending |
+| Training | Performance, Architecture | yes, drafted by Release from TSAI's run record of dry run 2, at TSAI's request (closure list, 4 Dec 2026). Each number is from the run record, and TSAI approves them on this pull request. It names no hardware and no person. It gives no part of the model design, such as its size, and no time on a GPU. The 16,384 token positions of a step show the length of a sequence, so TSAI may hold that number back. The record of the main run replaces dry run 2. Two edits after the Performance review. The padding sentence now says only what `manifest.json` says (`token_budget_note`). The last checkpoint came about 6 minutes after the one before it (`commits.jsonl`) | `teams/05-architecture/results/dryrun2-1234/`: `manifest.json`, `summary.json`, `metrics.jsonl`, `commits.jsonl` ([#869](https://github.com/theschoolofai/era-v5-lab/pull/869)) | Performance: yes, but not for the 16,384 positions, which TSAI decides ([comment on #1395](https://github.com/theschoolofai/era-v5-lab/pull/1395#issuecomment-7419046065)). Architecture: pending |
 | Training infrastructure | Infrastructure | yes, drafted by Release from Infrastructure's files on main, at the request of the Infrastructure lead. It names no hardware and no number. The tests ran on a small test model, and the main run uses one process today ([TSAI review on #1135](https://github.com/theschoolofai/era-v5-lab/pull/1135)). The restart rule is TSAI's ruling of 30 Nov, as `teams/07-infrastructure/results/lab5_evidence.md` records it | `teams/07-infrastructure/results/lab5_evidence.md`; [#899](https://github.com/theschoolofai/era-v5-lab/pull/899), [#1020](https://github.com/theschoolofai/era-v5-lab/pull/1020), [#1080](https://github.com/theschoolofai/era-v5-lab/pull/1080) | Infrastructure: yes ([comment on #1135](https://github.com/theschoolofai/era-v5-lab/pull/1135#issuecomment-7302269260)) |
 | Every other section | the owner team in `model_card_outline.md` | no | waiting for the owner team | no |
 

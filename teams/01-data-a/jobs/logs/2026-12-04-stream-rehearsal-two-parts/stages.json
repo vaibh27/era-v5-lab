@@ -1,0 +1,10 @@
+{
+  "_note": "Two-part stream rehearsal (TSAI closure list item 3, 4 Dec). Team 1's per-part stages for stream_v1.py run, from the repository root, with the run of record corpus-v1-stream-v13 (out/pipeline/corpus-v1-stream-v13-clean) and the p1536 values of its run.json. No F2 step (the production run has none): clean with --claim (each queue part carries its claim.json), then shards with --no-f2 (#1392) on the clean output; keep_clean passes the shards output on unchanged and keeps the clean output for verify_shards.py --final. upload and skip: stages_team1_template.json's lists, with *.dump.md moved from skip to upload (the template allows it), because verify_shards.py requires each shard's dump.",
+  "upload": ["*.bin", "*.idx.npy", "*.docs.parquet", "*.json", "*.sig.npy", "*.csig.npy", "*.docs.npz", "*.code.npy", "*.wsh.npy", "*.numd.npy", "*.url.npy", "*.dump.md"],
+  "skip": [],
+  "stages": [
+    {"name": "clean", "cmd": ["{python}", "-I", "teams/01-data-a/pipeline/clean_job.py", "--config", "out/pipeline/corpus-v1-stream-v13-clean/cfg/clean.json", "--claim", "{in}/claim.json", "--input-root", "{in}", "--out", "{out}"]},
+    {"name": "shards", "cmd": ["{python}", "-I", "teams/01-data-a/shards/run_shards.py", "--input", "{in}", "--manifest", "out/pipeline/corpus-v1-stream-v13-clean/pipeline_manifest.json", "--no-f2", "--first-shard", "{first_shard}", "--max-shards", "{max_shards}", "--tokenizer", "teams/03-tokenizer/release/tokenizer.json", "--tokenizer-sha256", "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b", "--vocab-size", "131072", "--eos-id", "130822", "--special-start", "130725", "--dataset-version", "corpus-v1", "--pack-table", "out/corpus-v1-stream-v13-inputs/pack_metadata.json", "--out", "{out}"]},
+    {"name": "keep_clean", "cmd": ["{python}", "-I", "teams/01-data-a/jobs/logs/2026-12-04-stream-rehearsal-two-parts/scripts/keep_clean.py", "{in}", "{out}", "{in}/../00-clean", "out/corpus-v1-stream-v13-clean-kept/{part}"]}
+  ]
+}

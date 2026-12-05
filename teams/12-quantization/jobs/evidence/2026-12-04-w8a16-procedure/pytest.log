@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+collecting ... collected 9 items
+
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_vllm_sequence_logp_equals_team_9s_gguf_scoring_on_the_same_distribution PASSED [ 11%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_loglikelihood_tokens_matches_team_9s_including_truncation_to_the_context PASSED [ 22%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_sequences_go_to_vllm_in_batches_and_come_back_in_order PASSED [ 33%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_an_input_longer_than_the_context_and_bad_targets_are_refused PASSED [ 44%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_vllm_never_gets_a_sequence_longer_than_the_context_even_when_the_text_is PASSED [ 55%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_the_forced_last_token_must_be_the_one_vllm_returns PASSED [ 66%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_missing_prompt_logprobs_are_an_error_not_a_silent_zero PASSED [ 77%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_a_vocabulary_that_differs_from_the_pinned_tokenizer_is_refused PASSED [ 88%]
+teams/12-quantization/w8a16/test_minibench_vllm.py::test_the_quantized_run_is_stopped_below_compute_capability_8_with_the_reason PASSED [100%]
+
+============================== 9 passed in 1.73s ===============================

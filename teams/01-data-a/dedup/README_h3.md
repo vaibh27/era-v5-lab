@@ -120,7 +120,7 @@ Python loop runs over rows, documents, sentences, tokens or pairs.
   time 77 min
 - Encoder: `Encoder.encode` and `SentenceTransformer.encode` on the same 587 head texts, one after the other: 18.0 s and
   20.7 s; the unit vectors differ by at most 1.5e-08
-- Sync check: CUDA (A100 80GB, torch 2.13.0+cu130, fp16), `"sync_debug": true`, the three packs of the rehearsal, 91,882
+- Sync check: CUDA (GPU, 80GB, torch 2.13.0+cu130, fp16), `"sync_debug": true`, the three packs of the rehearsal, 91,882
   documents, 94.2 s (`jobs/2026-11-21-h3-sync-check/`; MPS has no sync debug mode). 17 warnings come from `h3.py` and
   `h3_align.py`, all copies of a stage result to the host (`cross_topk`: 5 per language pair; end of verify: 2), none in a
   loop. 2,671 more come from `transformers` (`masking_utils.py:369`), one per encoder batch of the verify stage. The
@@ -203,7 +203,7 @@ the key names, and that the answer cells are empty.
 
 ### Speed and end-to-end check on FLORES
 
-- Hardware: Apple M4, `h3.py` on MPS, fp32; the sheet scripts on the CPU
+- Hardware: GPU, `h3.py` on MPS, fp32; the sheet scripts on the CPU
 - Wall time: **145 s** from a cold start (`out/e5d_flores` removed)
 - Model: LaBSE at revision `836121a`, `model.safetensors` sha256 `77d8e1f2dbab6eb5d3c261ce9d3dbf1e3c69e02938c95f934f94f42c22dfa31f`
   (the value E5c expects)
@@ -348,7 +348,7 @@ python3 -I teams/01-data-a/dedup/h3_e5d_pack.py --sheets-out out/e5d_e5c \
 
 Speed and end-to-end check on the FLORES+ test sheets, with placeholder readers (`h3_e5d_flores_readers.json`):
 
-- Hardware: Apple M4, CPU; Python 3 with pyarrow (a reader needs only Python 3)
+- Hardware: ARM CPU; Python 3 with pyarrow (a reader needs only Python 3)
 - Wall time: 0.70 s from a cold start (`out/e5d_zips_flores` removed), 4 zips
 - A second run gave byte-identical zips
 - No Python loops over sheet rows: the loops run over the readers and their files, and a sheet's answer cells are
@@ -559,7 +559,7 @@ itself), so it stays with `tests/test_dedup_h3.py`.
 
 ### Speed and end-to-end check
 
-- Hardware: Apple M4, `h3.py` on MPS, fp32
+- Hardware: GPU, `h3.py` on MPS, fp32
 - Wall time: **359 s** from a cold start (`out/h3harm` and its embedding cache removed)
 - Model: LaBSE at revision `836121a`, as in E5c
 

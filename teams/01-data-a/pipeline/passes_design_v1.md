@@ -20,10 +20,10 @@ The first cut is built in this branch. It is B3: the clean job's `text_hash` col
 ## 1. The pipeline today: every pass
 
 The numbers are from two runs.
-- **38 packs:** the rehearsal on all 86 parts of tokenizer sample v0 (patilvijay23/era-v5-lab#62, 19 Nov). Runpod, 32
+- **38 packs:** the rehearsal on all 86 parts of tokenizer sample v0 (Data A fork PR #62, 19 Nov). Runpod, 32
   vCPU, 251 GB RAM; exact-Jaccard overlap (`overlap.py`); F2 with 30 workers.
 - **1%:** the run on a 1% slice of the same parts (`jobs/2026-11-28-d2-b3-sample-1pct/`), at commit `2d09b023`.
-  Apple M4, 10 cores, 16 GiB; MinHash overlap; one tokenizer thread; no H3.
+  ARM CPU, 10 cores, 16 GiB; MinHash overlap; one tokenizer thread; no H3.
 
 Section 6 adds the corpus-v1 production run (30 Nov).
 
@@ -135,7 +135,7 @@ Total of main and all workers, by worker count (`minhash_sizing.py --factors 1 -
 - **Outputs do not depend on the worker count:** the same 43 candidates and a byte-identical `overlap_matches.csv`.
 - **At 1%, the total is almost all fixed cost per worker:** each worker holds Python, NumPy, PyArrow and Pygments
   (~0.13–0.16 GiB) before it reads a row. 16 workers cost 2.25 GiB for 14,106 documents that one worker handles in 0.30.
-- The #898 run on an Apple M4 measured 233 MiB in its largest worker and 104 MiB in the main process at 16 workers; the
+- The #898 run on an ARM CPU measured 233 MiB in its largest worker and 104 MiB in the main process at 16 workers; the
   difference is the platform's allocator and package builds, not the data.
 
 ### At scale
@@ -187,7 +187,7 @@ ranges too.
 
 `dedup/hash_overlap.py` runs in one process and reads only the clean job's `text_hash` and `key_words` columns, never the
 text.
-- On the 1% slice its peak RSS was 135 MiB (the hash-only run on the Apple M4, `jobs/2026-11-28-d2-b3-sample-1pct/`).
+- On the 1% slice its peak RSS was 135 MiB (the hash-only run on the ARM CPU, `jobs/2026-11-28-d2-b3-sample-1pct/`).
 - It holds about 150 bytes per document for the whole table. When that does not fit, partition the pass by the hash's
   first byte: 256 independent buckets. Exact copies share a hash, so they always fall in the same bucket.
 

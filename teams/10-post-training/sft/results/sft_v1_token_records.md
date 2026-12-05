@@ -143,7 +143,7 @@ The decode check compares `tokenizer.decode(input_ids)` with `text`. The C3 norm
 
 ## 4. Throughput and resources (first 1,000 rows)
 
-Hardware: Apple M1 Pro, 8 cores, 16 GB, shared with other sessions (host load average 5 to 9 during the runs, swap nearly full). These are the runs on the frozen code: one set at a time (the other conversion slot was busy with a full-set run), 4 tokenizer threads, 2 for the check pass. Rows per second include the Hub read, which dominates for the large-row sets and for the parquet sets with big row groups (`indic-align`, `terminal`, `proofs-v3-sft`); it is not a tokenizer rate. Wall = `convert.py` subprocess; CPU = its user + sys seconds; Hub bytes = bytes read from the pinned files, not the whole file. `dolly-t` rows scanned exceed 1,000 because its adapter drops rows whose Dolly question had a context passage.
+Hardware: laptop CPU, 8 cores, 16 GB, shared with other sessions (host load average 5 to 9 during the runs, swap nearly full). These are the runs on the frozen code: one set at a time (the other conversion slot was busy with a full-set run), 4 tokenizer threads, 2 for the check pass. Rows per second include the Hub read, which dominates for the large-row sets and for the parquet sets with big row groups (`indic-align`, `terminal`, `proofs-v3-sft`); it is not a tokenizer rate. Wall = `convert.py` subprocess; CPU = its user + sys seconds; Hub bytes = bytes read from the pinned files, not the whole file. `dolly-t` rows scanned exceed 1,000 because its adapter drops rows whose Dolly question had a context passage.
 
 | Set | Rows scanned | Convert wall (s) | Rows/s | Tokens/s | CPU user + sys (s) | Max RSS (MB) | Hub bytes read (MB) | Check pass wall (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

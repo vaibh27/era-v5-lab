@@ -12,6 +12,7 @@ set_sha256 is the sha256 of SHA256SUMS. Each benchmark folder can be rebuilt alo
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import normalize as norms
@@ -26,6 +27,18 @@ VERSION = "v32"           # the newest set shipped: v32 = v31 + IndicGenBench Xo
 # reports quote a set_sha256) must not switch sets because a newer one was added. Pass --fingerprints to
 # opt in to v3 (TSAI review, #909 point 3).
 DEFAULT_VERSION = "v2"
+# The set_sha256 of each shipped set. A set folder is only that version when its set_sha256 equals this pin.
+# A pin never changes: an edit to a set gives a new version with its own pin (fingerprints/V3_FROZEN.md).
+PINS = {
+    "v1": "11e290a44d1467875fdf8bebc55eab21f0a6367f411aab98a4a027a546fd372e",
+    "v2": "2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a",
+    "v3": "db85c9a070ced3efe6ef9d798ca32be3133671de516083c2adef0d6106b89150",
+    "v31": "454e129ced40957cb5d33cf12279e708c8d64e47d84d333d820b80667de10166",
+    "v32": "6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c",
+}
+# The set for the F2 step of production training (fingerprints/V32_FROZEN.md). Pass it with
+# --fingerprints and --expect-set-sha256. DEFAULT_VERSION above does not change, for the reason given there.
+PRODUCTION_VERSION = "v32"
 # The normalizer of each shipped set. build_fingerprints.py uses it when --normalize is not given.
 SET_NORMALIZE = {"v1": "g9-v1", "v2": "g9-v2", "v3": "g9-v2", "v31": "g9-v2", "v32": "g9-v2"}
 DEFAULT_NORM = norms.get(norms.DEFAULT_ID)
@@ -247,6 +260,73 @@ def write_index(set_dir, not_covered=None, norm=DEFAULT_NORM, version=VERSION):
     return set_id
 
 
+def pin_arg(text):
+    """argparse type for --expect-set-sha256: a full sha256 in hex. Capital letters are accepted."""
+    import argparse
+
+    sha = text.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", sha):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a full sha256 (64 hex characters)")
+    return sha
+
+
+def check_pin(set_dir, manifest, expect_sha256):
+    """Refuse a set whose SHA256SUMS or MANIFEST.json does not give the pinned set_sha256."""
+    got = hashlib.sha256((Path(set_dir) / "SHA256SUMS").read_bytes()).hexdigest()
+    if got != expect_sha256 or manifest["set_sha256"] != expect_sha256:
+        raise ValueError(f"{set_dir}: set_sha256 is {got} (MANIFEST.json: {manifest['set_sha256']}), "
+                         f"not the pinned {expect_sha256}")
+
+
+def verify_set(set_dir, expect_sha256=None):
+    """Check a whole set on disk without loading its hashes. Returns a summary dict. Raises ValueError.
+
+    The checks: SHA256SUMS gives set_sha256 (and the pin, when given), every file has its sha256 in
+    SHA256SUMS, each benchmark lists the same files as SHA256SUMS, the top MANIFEST.json agrees with each
+    benchmark MANIFEST.json and with not_covered.json, and every benchmark uses the normalizer of the set.
+    """
+    d = Path(set_dir)
+    manifest = json.loads((d / "MANIFEST.json").read_text(encoding="utf-8"))
+    norm_id = norms.get(manifest["normalize_id"]).id
+    sums = (d / "SHA256SUMS").read_text(encoding="utf-8")
+    if hashlib.sha256(sums.encode("utf-8")).hexdigest() != manifest["set_sha256"]:
+        raise ValueError("SHA256SUMS does not match set_sha256 in MANIFEST.json")
+    if expect_sha256:
+        check_pin(d, manifest, expect_sha256)
+    n_bytes = 0
+    for line in sums.splitlines():
+        want, rel = line.split("  ", 1)
+        data = (d / rel).read_bytes()
+        n_bytes += len(data)
+        if hashlib.sha256(data).hexdigest() != want:
+            raise ValueError(f"{rel}: sha256 does not match SHA256SUMS")
+    rels = [line.split("  ", 1)[1] for line in sums.splitlines()]
+    folders = {rel.split("/")[0] for rel in rels if "/" in rel}
+    if folders != set(manifest["benchmarks"]):
+        raise ValueError("the benchmarks in MANIFEST.json do not match SHA256SUMS")
+    totals = dict.fromkeys(("items", "item_grams", "short_texts", "canaries"), 0)
+    for bid, summary in manifest["benchmarks"].items():
+        bm = json.loads((d / bid / "MANIFEST.json").read_text(encoding="utf-8"))
+        if summary != _summary(bm):
+            raise ValueError(f"{bid}: MANIFEST.json does not match {bid}/MANIFEST.json")
+        built = bm.get("normalize_id", UNSTATED_NORMALIZE_ID)
+        if built != norm_id:
+            raise ValueError(f"{bid}: built with normalize {built}, the set uses {norm_id}")
+        listed = sorted(rel.split("/", 1)[1] for rel in rels if rel.split("/")[0] == bid)
+        if listed != sorted(["MANIFEST.json"] + _files(bm)):
+            raise ValueError(f"{bid}: the files in {bid}/MANIFEST.json do not match SHA256SUMS")
+        for k in totals:
+            totals[k] += bm.get(k, 0)
+    if NOT_COVERED_FILE not in rels:
+        raise ValueError(f"{NOT_COVERED_FILE} is not in SHA256SUMS")
+    nc = json.loads((d / NOT_COVERED_FILE).read_text(encoding="utf-8"))
+    if nc != manifest.get("not_covered", {}):
+        raise ValueError(f"not_covered in MANIFEST.json does not match {NOT_COVERED_FILE}")
+    return {"version": manifest["version"], "set_sha256": manifest["set_sha256"],
+            "normalize_id": manifest["normalize_id"], "benchmarks": len(manifest["benchmarks"]), **totals,
+            "files": len(rels), "bytes": n_bytes}
+
+
 class Fingerprints:
     """Load a set (all benchmarks, or only some) and check texts against it.
 
@@ -255,36 +335,18 @@ class Fingerprints:
     exclude: benchmark IDs to leave out. Use it to check a protected set against the others,
     for example the G5 held-out file without heldout_g5_v1, which would match itself.
     Documents are normalized with the normalizer that the set names in MANIFEST.json.
+    expect_sha256: the pinned set_sha256. A set with another set_sha256 is refused. With verify=False only
+    SHA256SUMS and MANIFEST.json are compared with the pin, not the other files.
     """
 
-    def __init__(self, set_dir, benchmarks=None, verify=True, tags=None, exclude=None):
+    def __init__(self, set_dir, benchmarks=None, verify=True, tags=None, exclude=None, expect_sha256=None):
         d = Path(set_dir)
         self.manifest = json.loads((d / "MANIFEST.json").read_text(encoding="utf-8"))
         self.norm = norms.get(self.manifest["normalize_id"])
-        sums = (d / "SHA256SUMS").read_text(encoding="utf-8")
         if verify:
-            if hashlib.sha256(sums.encode("utf-8")).hexdigest() != self.manifest["set_sha256"]:
-                raise ValueError("SHA256SUMS does not match set_sha256 in MANIFEST.json")
-            for line in sums.splitlines():
-                want, rel = line.split("  ", 1)
-                if hashlib.sha256((d / rel).read_bytes()).hexdigest() != want:
-                    raise ValueError(f"{rel}: sha256 does not match SHA256SUMS")
-            rels = [line.split("  ", 1)[1] for line in sums.splitlines()]
-            folders = {rel.split("/")[0] for rel in rels if "/" in rel}
-            if folders != set(self.manifest["benchmarks"]):
-                raise ValueError("the benchmarks in MANIFEST.json do not match SHA256SUMS")
-            for bid, summary in self.manifest["benchmarks"].items():
-                bm = json.loads((d / bid / "MANIFEST.json").read_text(encoding="utf-8"))
-                if summary != _summary(bm):
-                    raise ValueError(f"{bid}: MANIFEST.json does not match {bid}/MANIFEST.json")
-                built = bm.get("normalize_id", UNSTATED_NORMALIZE_ID)
-                if built != self.norm.id:
-                    raise ValueError(f"{bid}: built with normalize {built}, the set uses {self.norm.id}")
-            if NOT_COVERED_FILE not in rels:
-                raise ValueError(f"{NOT_COVERED_FILE} is not in SHA256SUMS")
-            nc = json.loads((d / NOT_COVERED_FILE).read_text(encoding="utf-8"))
-            if nc != self.manifest.get("not_covered", {}):
-                raise ValueError(f"not_covered in MANIFEST.json does not match {NOT_COVERED_FILE}")
+            verify_set(d, expect_sha256)
+        elif expect_sha256:
+            check_pin(d, self.manifest, expect_sha256)
         self.set_sha256 = self.manifest["set_sha256"]
         all_b = self.manifest["benchmarks"]
         chosen = list(benchmarks or all_b)

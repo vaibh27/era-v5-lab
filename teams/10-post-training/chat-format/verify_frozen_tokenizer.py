@@ -41,6 +41,7 @@ _REPO = _TEAM.parent.parent
 sys.path.insert(0, str(_HERE))
 import render
 
+EXPECTED_P1536_SHA256 = "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"  # frozen p1536 (#1292)
 EXPECTED_FROZEN_C3_SHA256 = "15468e66457b43af79f695cbe585c0d03e3cfe7a4a5d04d189dd3c6b9f02ddc3"
 EXPECTED_V0_1_SHA256 = "a33c9907ec16876bc57b011714e8380879919fba1327d84bfb0d60407fe6e578"
 BASELINE_SHA256 = "01d968a7970b029c071b29f060abf6104b66168dedf2ff3b1a0290a545739fff"
@@ -75,10 +76,16 @@ def ensure_frozen_tokenizer() -> Path:
     """Ensure a verified frozen tokenizer file is available.
 
     Checks:
+    0. p1536 (e6b93a93...), `teams/03-tokenizer/release/tokenizer.json` on main since #1292: the frozen tokenizer.
     1. C3 sample-v0 (15468e66...) if Kaggle/release build is cached or mounted.
     2. v0.1 tokenizer (a33c9907...), which provided the exact 356 special token
        layout used by C3 sample-v0 (--special-layout v0 --v0-tokenizer v0.1/tokenizer.json).
     """
+    repo_rel_path = _REPO / "teams" / "03-tokenizer" / "release" / "tokenizer.json"
+    # 0. The frozen p1536 tokenizer on main (#1292): the one TSAI froze, so it is checked first.
+    if repo_rel_path.is_file() and hashlib.sha256(repo_rel_path.read_bytes()).hexdigest() == EXPECTED_P1536_SHA256:
+        return repo_rel_path
+
     cache_dir = Path(os.environ.get("G10_TOKENIZER_CACHE") or Path.home() / ".cache" / "era-v5")
     cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -87,8 +94,7 @@ def ensure_frozen_tokenizer() -> Path:
     if c3_path.is_file() and hashlib.sha256(c3_path.read_bytes()).hexdigest() == EXPECTED_FROZEN_C3_SHA256:
         return c3_path
 
-    # Check release/tokenizer.json if present
-    repo_rel_path = _REPO / "teams" / "03-tokenizer" / "release" / "tokenizer.json"
+    # Check release/tokenizer.json if present (older checkouts held C3 there)
     if repo_rel_path.is_file() and hashlib.sha256(repo_rel_path.read_bytes()).hexdigest() == EXPECTED_FROZEN_C3_SHA256:
         return repo_rel_path
 
@@ -138,7 +144,9 @@ def main() -> int:
     if c3_manifest.is_file():
         print(f"    Target Gate 2 Freeze: C3 sample-v0 (SHA256: {EXPECTED_FROZEN_C3_SHA256[:16]}...)")
         print(f"    Manifest: {c3_manifest.relative_to(_REPO)}")
-    if sha256_hex == EXPECTED_FROZEN_C3_SHA256:
+    if sha256_hex == EXPECTED_P1536_SHA256:
+        print("    Status: PASS (Exact match with the frozen p1536 tokenizer on main, #1292)")
+    elif sha256_hex == EXPECTED_FROZEN_C3_SHA256:
         print("    Status: PASS (Exact match with C3 sample-v0 frozen tokenizer)")
     elif sha256_hex == EXPECTED_V0_1_SHA256:
         print("    Status: PASS (Exact match with v0.1 special tokens base for C3)")
@@ -146,7 +154,8 @@ def main() -> int:
         raise AssertionError(f"Unexpected tokenizer SHA-256: {sha256_hex}")
 
     tok = Tokenizer.from_file(str(tokenizer_path))
-    c3_norm = load_c3_normalizer()
+    # p1536 carries its own normalizer; the C3 one is only put on the older C3 / v0.1 builds.
+    c3_norm = load_c3_normalizer() if sha256_hex != EXPECTED_P1536_SHA256 else None
     if c3_norm is not None:
         tok.normalizer = c3_norm
         print("    Normalizer: C3 normalizer active (nfc+chillu+nukta-BnPa)")

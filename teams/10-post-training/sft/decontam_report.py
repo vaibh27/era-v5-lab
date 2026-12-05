@@ -63,9 +63,14 @@ def build_report(recs, pending, expect_sha=PINNED_SET_SHA256, tools_ref="", titl
     failed = [r["set"] for r in recs if not r.get("ok")]
     if failed:
         raise ReportError(f"failed record(s), stop and post in G9 first: {', '.join(sorted(failed))}")
-    no_recheck = [r["set"] for r in recs if not r.get("recheck_on_clean") or "clean_file_flags_0" not in r["checks"]]
+    no_recheck = [r["set"] for r in recs if not r.get("recheck_on_clean")
+                  or not ({"clean_file_flags_0", "clean_file_flags_only_below_gate"} & set(r["checks"]))]
     if no_recheck:
         raise ReportError(f"no second pass over the clean file for: {', '.join(sorted(no_recheck))}")
+    gates = {r.get("gate", "min-hits") for r in recs}
+    if len(gates) != 1:
+        raise ReportError("the records use different gates (min-hits and coverage): run every set with one gate")
+    gate = gates.pop()
     if {r["scope"] for r in recs} != {"full set"}:
         raise ReportError("every record must be a full-set run")
     sha = _same(recs, "set_sha256", "set_sha256 values")
@@ -96,6 +101,14 @@ def build_report(recs, pending, expect_sha=PINNED_SET_SHA256, tools_ref="", titl
     a("- **Runner and reconciliation:** `sft/decontam_run.py`; this file is written by `sft/decontam_report.py`.")
     a(f"- **Sets run:** {len(recs)}. **Rows in:** {rows_in:,}. **Removed (flagged or canary):** {removed:,} "
       f"({pct(removed, rows_in)}). **Kept:** {kept:,}.")
+    if gate == "coverage":
+        below = sum(r.get("rows_below_gate", 0) for r in recs)
+        a(f"- **Gate:** coverage (TSAI ruling on TSAI-6, #1148, 3 Dec): a document is removed when its max_coverage is "
+          f"{recs[0]['gate_threshold']:.2f} or higher, or when it has a canary hit. The threshold was fixed before the "
+          f"run. **Flagged by min-hits 1:** {sum(r['rows_flagged'] for r in recs):,}. **Removed by the gate:** "
+          f"{sum(r['rows_gate_flagged'] for r in recs):,}. **Below the gate (kept, logged with id and coverage):** "
+          f"{below:,}; 100 of them are drawn by `sft/below_gate_sample.py` for reading (TSAI's guard: more than 3 "
+          "real copies in 100 goes back to TSAI before the data is used).")
     a("- No benchmark item text is in this file or in the run records: only set names, counts, document ids, "
       "benchmark item ids, offsets and sha256 values.")
     a("")
@@ -201,7 +214,10 @@ def build_report(recs, pending, expect_sha=PINNED_SET_SHA256, tools_ref="", titl
         for i in r["inputs"]:
             a(f"| `{r['set']}` | `{i['name']}` | {i['bytes']:,} | `{i['sha256']}` |")
     a("")
-    version_flag = " --fingerprint-version v3" if sha == PINNED_SETS["v3"] else ""  # without it, a rerun is on v2
+    version_flag = next(
+        (f" --fingerprint-version {k}" for k, v in PINNED_SETS.items() if k != "v2" and v == sha),
+        "",
+    )  # without it, a rerun is on v2
     a("```")
     a("python teams/10-post-training/sft/decontam_run.py --set <set-id> --input <set>.jsonl --out-dir decontam_out"
       + version_flag)

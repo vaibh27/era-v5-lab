@@ -51,5 +51,5 @@ head.
 
 
 On Apple MPS use `--device mps --micro-tokens 2048 --grad-checkpointing` and set `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.7
-PYTORCH_MPS_LOW_WATERMARK_RATIO=0.5`; it trains in FP32 at about 15 s per update on an M1 Pro 16 GB (measured over 6 steps).
+PYTORCH_MPS_LOW_WATERMARK_RATIO=0.5`; it trains in FP32 at about 15 s per update on a 16 GB laptop (measured over 6 steps).
 Slices, generations, checkpoints and exec tasks hold training or evaluation data: keep them out of Git.

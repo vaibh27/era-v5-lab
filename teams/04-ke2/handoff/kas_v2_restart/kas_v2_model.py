@@ -12,10 +12,14 @@ The factory contract (restart_test.py --model-factory): factory(cfg, device, opt
     optims       a tuple of torch optimizers (the Checkpointer saves them as one optimizer state)
     losses       losses(model, tokens) -> (ntp, mtp) for one [batch, seq] token batch of Team 7's stream
     probe        probe(model) -> float, the checkpoint probe loss (must not consume training RNG)
-    code_paths   files whose content changes the numbers (Team 7's code_sha256 in the checkpoint manifest)
+    code_paths   files whose content changes the numbers (Team 7's code_sha256 in the checkpoint manifest): this
+                 module, the KAS config and every YAML week2.config.load_runtime merges for it (kas_v2_smoke.yaml,
+                 t1.yaml, runtime.yaml), Team 5's trainer and week2 modules. The Checkpointer's config_sha256 is
+                 the tiny MoE's YAML, so the KAS config has to be in here (Team 7's review of #1197, item 1).
     frozen_keys  state_dict keys that must never change between save and restore
 """
 
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,13 +27,35 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 TEAMS = HERE.parents[2]
 HARNESS = TEAMS / "05-architecture" / "harness"
-CONFIG = TEAMS / "05-architecture" / "configs" / "arms" / "kas_v2_smoke.yaml"
+CONFIGS = TEAMS / "05-architecture" / "configs"
+CONFIG = CONFIGS / "arms" / "kas_v2_smoke.yaml"
+RUNTIME = CONFIGS / "runtime.yaml"           # Team 5's runtime baseline, merged into every arm by load_runtime
 INPUTS = TEAMS / "05-architecture" / "jobs" / "evidence" / "2026-11-15-rotation-attn4-seed1239" / "inputs"
 TOKENIZER = INPUTS / "tokenizer_v0.json"
 BYTE_TABLE = INPUTS / "raw_table_P32.npz"
 # The same frozen keys train_week2.py gives the Checkpointer for a kas_v2 model.
 FROZEN_KEYS = ("embedding.rows", "embedding.lengths", "codec.G", "codec.Phi")
-CODE_PATHS = (HERE / "kas_v2_model.py", HARNESS / "train_week2.py", *sorted((HARNESS / "week2").glob("*.py")))
+
+
+def config_chain(path=CONFIG):
+    """The YAML files week2.config.load_runtime reads to resolve `path`: the arm file, then each `inherit:` parent up
+    to the lead profile (t1/t2/t3 in configs/arms), where load_runtime stops (the G6 base.yaml that t1.yaml names is
+    not loaded: "g6_inheritance: not loaded"), then runtime.yaml. A change to any of them changes the resolved model,
+    so all of them go into the Checkpointer's code_sha256."""
+    chain, p = [], Path(path).resolve()
+    while True:
+        chain.append(p)
+        if p.parent == CONFIG.parent and p.stem in ("t1", "t2", "t3"):
+            break
+        found = re.search(r"^inherit:\s*(\S+)", p.read_text(), re.M)
+        if not found:
+            break
+        p = (p.parent / found.group(1)).resolve()
+    return (*chain, RUNTIME)
+
+
+CODE_PATHS = (HERE / "kas_v2_model.py", *config_chain(), HARNESS / "train_week2.py",
+              *sorted((HARNESS / "week2").glob("*.py")))
 NAME = "Team 05 week-2 LanguageModel, head_mode kas_v2 (configs/arms/kas_v2_smoke.yaml)"
 
 

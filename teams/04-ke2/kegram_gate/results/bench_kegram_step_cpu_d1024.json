@@ -1,0 +1,45 @@
+{
+ "hardware_type": "cpu, 6 threads",
+ "torch": "2.14.1",
+ "dtype_mode": "fp32",
+ "source": "pinned copy (v5_pin)",
+ "kegram_sha256": "259c8be85966ed1f03b31a7cd7c00c327a54287e733f094ad547f2f438a4500c",
+ "pin_commit": "f4af28c",
+ "matches_pin": true,
+ "table": "raw_table_P32.npz",
+ "sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+ "V": 131072,
+ "P": 32,
+ "config": {
+  "d_model": 1024,
+  "n_layer": 16,
+  "kegram_n": 3,
+  "kegram_layers": [
+   1
+  ],
+  "join": "pre_spread",
+  "hash_slots": 0,
+  "L": 32,
+  "batch": 2,
+  "seq": 256,
+  "tokens_per_step": 512
+ },
+ "ms_per_step_median": 102.15904200049408,
+ "ms_per_step_min": 101.40129100000195,
+ "ms_per_step_all": [
+  101.40129100000195,
+  101.96137500133773,
+  101.90191699985007,
+  104.40608300086751,
+  105.13770800025668,
+  102.35670899965044,
+  101.43629199956194,
+  102.44804200010549,
+  101.84220800147159,
+  102.64904200084857
+ ],
+ "cells_build_ms_median": 36.04406250087777,
+ "scope": "KE-gram memory + gate at one block, forward and backward; not a full model or optimizer step",
+ "warmup": 3,
+ "steps": 10
+}

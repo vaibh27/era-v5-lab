@@ -8,7 +8,7 @@ file whose records say exactly which checkpoint was scored.
     # CPU test on Team 7's tiny MoE (make the store first with jobs/restore_test/restore_test.py):
     python teams/07-infrastructure/jobs/restore_test/restore_test.py
     python teams/09-evaluation/harness_lab/run_lab_ckpt.py \\
-        --run-dir teams/07-infrastructure/jobs/restore_test/out/ckpt_store/restore-b
+        --run-dir teams/07-infrastructure/jobs/restore_test/out/ckpt_store/b
 
     # a given step instead of the newest commit:
     python teams/09-evaluation/harness_lab/run_lab_ckpt.py --run-dir <remote_root>/<run_id> --step 100

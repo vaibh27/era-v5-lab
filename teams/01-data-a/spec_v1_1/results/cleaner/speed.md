@@ -3,7 +3,7 @@
 Wall time of the whole `clean()`, shared F1 included, on each of TSAI's 500-doc sample packs, 17 Nov 2026. It was run on the samples only, not on the full packs; the end-to-end run on the tokenizer sample v0 is in [tokenizer_sample_run.md](tokenizer_sample_run.md).
 - **The two cleaners:** spec v1 is `spec_v1/clean.py` as on TSAI main (sha256 `22d818c72c9f…`); spec v1.1 is `spec_v1_1/clean.py` (`6a57276c0e83…`).
 - **The runs:** 3 per pack and cleaner; the table gives the best.
-- **Hardware:** Apple M4 (arm64), one process, Python 3.12.10, CPU only.
+- **Hardware:** ARM CPU (arm64), one process, Python 3.12.10, CPU only.
 - **Errors:** 0 in all 186 runs.
 
 From `teams/01-data-a`, once per pack:

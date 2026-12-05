@@ -1,0 +1,60 @@
+{
+ "schema": "g10-bench-eval/1",
+ "device": "cuda",
+ "torch": "2.7.1+cu128",
+ "compute_dtype": "bfloat16",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "model_spec_sha256": "de8191c7d5c9e9f050f98d8ed2a4e391a298f97178a6866f0ec2b9193553f4c8",
+ "base_adapter_status": "READY",
+ "base_adapter_origin": "g5_delivery",
+ "model_revisions": [
+  "605fb2127a31851d2cfcea5a7501e9e607d6e01325e3cf5b11e1631351aaf15b"
+ ],
+ "kept": {
+  "run_dir": "/tmp/dr2/keep_t7/g10-dr2-full",
+  "run_id": "g10-dr2-full",
+  "step": 243,
+  "manifest_sha256": "605fb2127a31851d2cfcea5a7501e9e607d6e01325e3cf5b11e1631351aaf15b",
+  "state_digest": "867f33074f0ba8429ced47ce1de02151cff78e0fa67a6117d53f70c4a22a143d",
+  "probe": {
+   "result": "compared",
+   "bits": "402f4d0260000000",
+   "device_class": "cuda:80 GB cloud GPU",
+   "saved_device_classes": [
+    "cuda:80 GB cloud GPU"
+   ]
+  }
+ },
+ "forgetting": {
+  "heldout_sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb",
+  "heldout_sources_sha256": "95585a25bdccb077130432d49b6427c5ff5f756d5b43b9c7033803326f65e0d6",
+  "documents": 1059,
+  "tokens": 549042,
+  "windows": 1125,
+  "window": 2048,
+  "bpb_all": 2.162598917756405,
+  "groups": {
+   "val/groups/english_bpb": 1.8528437672129403,
+   "val/groups/code_bpb": 3.1013517208098693,
+   "val/groups/indic_mean_bpb": 2.1031671377585197,
+   "val/three_group_bpb": 2.3524542085937763
+  },
+  "slices": {
+   "as": 2.298003875549548,
+   "bn": 2.2090289635586964,
+   "code": 3.1013517208098693,
+   "en": 1.8528437672129403,
+   "gu": 2.2477846870022717,
+   "hi": 1.9226844222347523,
+   "kn": 2.0839582549293607,
+   "math": 2.62842070709024,
+   "ml": 1.8310109748449057,
+   "mr": 1.9696340059876227,
+   "or": 2.015791669685681,
+   "pa": 2.377541380971805,
+   "sci": 1.688236211485641,
+   "ta": 1.9722588977111262,
+   "te": 2.2071413828679463
+  }
+ }
+}

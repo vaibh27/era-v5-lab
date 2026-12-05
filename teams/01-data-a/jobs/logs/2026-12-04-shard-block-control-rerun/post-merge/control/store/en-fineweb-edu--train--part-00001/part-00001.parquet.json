@@ -1,0 +1,85 @@
+{
+  "clean": {
+    "claim": {
+      "bytes": 310865,
+      "part": "train/en-fineweb-edu/part-00001.parquet",
+      "rows": 100,
+      "schema": "part-claim-v1",
+      "sha256": "a47f663c8f9dd1aad878b2ea1c1199ba14084aaeb4d886710afc1af1706e3c7f"
+    },
+    "clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+    "cleaned_part_sha256": "2896692776fa3af7522070cef6fe14f43a95a9c8b3118f9dcddb6ae463b31f97",
+    "config_sha256": "fe9534f145f5ea4584459fa3dbfce8ec08c68dec2dae966666b4607a32d0b32d",
+    "scope": "streaming (claim)",
+    "status": "cleaned",
+    "summary": {
+      "actions": {
+        "fix": 1,
+        "keep": 99
+      },
+      "input_rows": 100,
+      "minhash": {
+        "code_documents": 0,
+        "documents": 100,
+        "files": {
+          ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+          ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+          ".docs.npz": "20d6e4ecddfd0878f658c233a9be283562478d419790bb86f2f6199865857ead",
+          ".numd.npy": "cec0f484bc7f04bb475b8060588b489a80b9a99679ad93f248ed591bda86375d",
+          ".sig.npy": "b86371e68be9444cbebc8d554d0f3a5bc2cb63ae3fb195daa1d5d89bd17b1350",
+          ".url.npy": "f818f5174b8d45221c625bc065893f48f32f3a454db8411390a9f1a8b9c0fe99",
+          ".wsh.npy": "3af6317b7bcccb324f594276f3792f09a43fe3189208021baa53fbed5cab77ca"
+        }
+      },
+      "output_rows": 100,
+      "status": "cleaned"
+    }
+  },
+  "cleaning_pipeline_sha256": "f6648e9448fee6286a0402c11580d221eedb11e8e51b1d3c267d8718fe077388",
+  "deferred": {
+    "apply": "deferred to the global drop list",
+    "dedup": "deferred to the global drop list",
+    "overlap": "deferred to the global drop list"
+  },
+  "drop_list": {
+    "global_dedup_summary_sha256": "1309a732d1574451ed5152fb634bc063377ca45ce878fbed4dce4368064d1c9b",
+    "rows_dropped_in_part": 100,
+    "sha256": "b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69",
+    "status": "applied"
+  },
+  "f2": {
+    "dropped_by_f2": null,
+    "report_sha256": null,
+    "set_sha256": "",
+    "status": "not run by decision"
+  },
+  "final": {
+    "rows": 100,
+    "sha256": "2896692776fa3af7522070cef6fe14f43a95a9c8b3118f9dcddb6ae463b31f97"
+  },
+  "minhash": {
+    "files": {
+      ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+      ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+      ".docs.npz": "20d6e4ecddfd0878f658c233a9be283562478d419790bb86f2f6199865857ead",
+      ".json": "8acc40a593bf102e182d071537a416bcd514b8136b0e9a6253ffc7fba41ad78d",
+      ".numd.npy": "cec0f484bc7f04bb475b8060588b489a80b9a99679ad93f248ed591bda86375d",
+      ".sig.npy": "b86371e68be9444cbebc8d554d0f3a5bc2cb63ae3fb195daa1d5d89bd17b1350",
+      ".url.npy": "f818f5174b8d45221c625bc065893f48f32f3a454db8411390a9f1a8b9c0fe99",
+      ".wsh.npy": "3af6317b7bcccb324f594276f3792f09a43fe3189208021baa53fbed5cab77ca"
+    },
+    "path": "minhash/train/en-fineweb-edu/part-00001"
+  },
+  "mode": "streaming",
+  "part": {
+    "pack_id": "en-fineweb-edu",
+    "part": "en-fineweb-edu/part-00001.parquet",
+    "split": "train"
+  },
+  "raw_input": {
+    "part": "train/en-fineweb-edu/part-00001.parquet",
+    "sha256": "a47f663c8f9dd1aad878b2ea1c1199ba14084aaeb4d886710afc1af1706e3c7f"
+  },
+  "schema": "part-provenance-v1",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+}

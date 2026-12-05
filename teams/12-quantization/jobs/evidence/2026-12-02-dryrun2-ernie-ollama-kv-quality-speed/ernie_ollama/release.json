@@ -1,0 +1,139 @@
+{
+ "name": "era-v5-dryrun2-ernie",
+ "repo": "theschoolofai/era-v5-dryrun2-ernie",
+ "built": "2026-12-02",
+ "files": [
+  {
+   "format": "BF16",
+   "file": "era-v5-dryrun2-ernie-BF16.gguf",
+   "bytes": 606020704,
+   "sha256": "add35e8913e48042f47322e859060d015f32c742b0be5042768e8fc71267b222"
+  },
+  {
+   "format": "Q8_0",
+   "file": "era-v5-dryrun2-ernie-Q8_0.gguf",
+   "bytes": 324871200,
+   "sha256": "03b9d4272c344e806f118f83bf7a01889d2ace9bd098c1bbbdd91753af08063d"
+  }
+ ],
+ "release": false,
+ "ship_check": {
+  "checked": false,
+  "skipped": true,
+  "reason": "dry run 2 (dryrun2-1234, step 1,221) ERNIE export: not a release; no per-item benchmark scores"
+ },
+ "hf_export": "./work/hf/dryrun2-1234-10e2f017-ernie",
+ "context_length": 2048,
+ "card": null,
+ "export_report": {
+  "target": "ernie4_5_moe",
+  "checkpoint": "./inputs/dryrun2-1234/model.safetensors",
+  "checkpoint_sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+  "spec": {
+   "vocab_size": 131072,
+   "n_embd": 512,
+   "n_layer": 8,
+   "n_head": 8,
+   "n_kv_head": 2,
+   "rope_theta": 10000.0,
+   "norm_eps": 1e-05,
+   "block_size": 2048,
+   "mtp": false,
+   "moe": {
+    "num_experts": 16,
+    "num_shared": 1,
+    "top_k": 2,
+    "ffn_hidden": 768,
+    "bias": false,
+    "bias_gamma": 0.001
+   },
+   "head_mode": "kas_v2",
+   "ke_max_pos": 32
+  },
+  "dtype": "bf16",
+  "parameters": 299967104,
+  "dropped": [
+   "codec.G",
+   "codec.Phi",
+   "embedding.lengths",
+   "embedding.projection.weight",
+   "embedding.rows",
+   "head.W_out",
+   "head.beta",
+   "head.tok_c",
+   "head.tok_u",
+   "head.unigram"
+  ],
+  "token_ids": {
+   "bos": 130725,
+   "eos": 130822,
+   "pad": 130726
+  },
+  "router_bias": {
+   "present": true,
+   "max_abs": 0.3309992849826813,
+   "layer": "blocks.7.moe.router_bias",
+   "bias_gamma": 0.001,
+   "active": true,
+   "action": "kept: mlp.moe_statics.e_score_correction_bias, selection only, as in G5"
+  },
+  "kas_v2": {
+   "folded": "input codec x projection -> embed_tokens [V, d]; head -> lm_head.weight [V, d] in id order",
+   "head_bias": {
+    "max_abs": 10.689827919006348,
+    "std": 2.523286819458008,
+    "mean": -0.17481392621994019,
+    "min": -4.670656204223633,
+    "max": 10.689827919006348,
+    "action": "dropped with --drop-head-bias",
+    "warning": "the export has no unigram output bias: logits differ from the checkpoint by head.unigram (see verify.head_bias_effect)",
+    "effect": {
+     "note": "G5 model with its unigram bias against the export without it, same random prompts and random ids: not a trained model",
+     "same_top1": 1,
+     "positions": 1024,
+     "max_abs_logit_diff": 10.68983268737793,
+     "mean_kl_nats": 2.957788035273552
+    }
+   }
+  },
+  "verify": {
+   "test": "A1",
+   "prompts": 16,
+   "tokens_per_prompt": 64,
+   "max_abs_logit_diff": 5.340576171875e-05,
+   "tolerance": 0.001,
+   "same_top1": 1024,
+   "positions": 1024,
+   "passed": true,
+   "head_bias_effect": {
+    "note": "G5 model with its unigram bias against the export without it, same random prompts and random ids: not a trained model",
+    "same_top1": 1,
+    "positions": 1024,
+    "max_abs_logit_diff": 10.68983268737793,
+    "mean_kl_nats": 2.957788035273552
+   }
+  },
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+ },
+ "tokenizer": {
+  "sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "pre_tokenizer": "granite-embed-multi-97m",
+  "normalizer_in_gguf": "NFC only (tokenizer.ggml.normalizer.nfc)",
+  "gguf_vocab_remap": {
+   "scripts": [
+    "gurmukhi"
+   ],
+   "gguf_tokenizer_sha256": "11c63c4505136cd0ca84e2b60c963878692920e0377f141683270d51fe50ef4e",
+   "renamed": 192,
+   "merges_dropped": 2,
+   "merges_rebuilt": 10,
+   "unbuildable_ids": [],
+   "merges": 130458,
+   "pairs": 6,
+   "retired_ids": [
+    69440,
+    100388
+   ]
+  }
+ }
+}

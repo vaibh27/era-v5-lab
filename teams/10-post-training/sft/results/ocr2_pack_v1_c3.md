@@ -108,7 +108,7 @@ be rebuilt. It is not a one-line edit to the pack.
 |---|---|
 | longest row | 29,829 |
 | rows over 32,768 | 0 rejected at the pack stage |
-| shards built | 70 (66 on Modal CPU (2 cores, 4 GiB), 4 on laptop (Apple M1 Pro, run_ocr2 --workers 4)) |
+| shards built | 70 (66 on Modal CPU (2 cores, 4 GiB), 4 on laptop (8-core CPU, run_ocr2 --workers 4)) |
 | training pack bytes (sum of per-shard pack.jsonl) | 32,020,460,788 |
 | held-out bytes (sum) | 640,632,109 |
 
@@ -159,7 +159,7 @@ admitted-pack breakdown by effort, so effort totals for the admitted pack are **
 - **Tests:** `sft/verify.sh`: 243 passed, 0 skipped, 60 s on the laptop (214 at f2f03ce).
 - **Cross-machine rebuild (shard 4):** **content parity holds; one record is path-dependent.** Shard 4 was rebuilt on the laptop (macOS arm64, `--workers 1`, 1,079 s, 957 MB peak RSS) from a run root at a different absolute path, and compared with the Modal trial (Linux, 2 cores). The same run id; identical `pack.jsonl` sha256 (`d7357e5e…`, re-hashed), identical held-out sha256, identical counts, identical joined/rendered/screened/rechecked stage hashes. The pack-stage hash and the shard `deterministic_sha256` differ, because `pack_manifest.json` stores absolute paths to the policy, source manifest and tokenizer. With the run root swapped in that file, the recomputed pack-stage hash equals Modal's exactly (`e947f677…`). A rebuild should therefore compare `pack_sha256`, `heldout_sha256` and the counts, and not `deterministic_sha256` (manifest `hash_notes`). Making those paths relative would change `run_ocr2.py`, and so the run id, which is why it is left for a later version.
 
-## Pack-stage speed (shard 3, same input, Apple M1 Pro 8 cores / 16 GB, one process, no other build running)
+## Pack-stage speed (shard 3, same input, laptop CPU, 8 cores / 16 GB, one process, no other build running)
 
 | Code | Mode | Seconds | CPU s (user+sys) | Peak RSS | Pack sha256 |
 |---|---|---:|---:|---:|---|
@@ -181,7 +181,7 @@ build the pack stage took a median of 72 s per shard on the Modal 2-core contain
 
 | Part | Where | Shards | Time | Notes |
 |---|---|---|---|---|
-| local | Apple M1 Pro, `run_ocr2.py --workers 4` | 0-3 | 1,249 s wall, 4,800 s user | largest process 920 MB RSS |
+| local | laptop CPU (8 cores), `run_ocr2.py --workers 4` | 0-3 | 1,249 s wall, 4,800 s user | largest process 920 MB RSS |
 | trial | Modal CPU, 2 cores, 4 GiB, app `ap-XqBIv0PIdTFURoude69Jpt` | 4 | 1,919 s | exit 0 |
 | full | Modal CPU, 2 cores, 4 GiB, one container per shard, app `ap-aGu4TurDdMI4kIR1MHAbmv` | 5-69 | ≈3,630 s app wall; per shard median 1,705 s, max 2,328 s | `DONE 65 complete of 65`, exit 0 |
 

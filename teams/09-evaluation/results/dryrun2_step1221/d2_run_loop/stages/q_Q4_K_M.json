@@ -1,0 +1,10 @@
+{
+ "files": [
+  "q/Q4_K_M/scores.json"
+ ],
+ "command": "python <run-checkout>/teams/12-quantization/scripts/quantize_eval.py --checkpoint <work>/out/loop/weights/model.safetensors --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --eval <run-checkout>/teams/12-quantization/prompts/eval_own_20.json --formats Q4_K_M --work <work>/work --runs-csv <work>/out/loop/runs.csv --scores-out <work>/out/loop/q/Q4_K_M/scores.json --verify 16 --name loop --spec <work>/out/loop/weights/manifest.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --drop-head-bias --target ernie4_5_moe --llama-bin <llama.cpp-b11669-bin> --no-record",
+ "stage": "q_Q4_K_M",
+ "version": 1,
+ "key": "ad1c61bdd24091e1",
+ "seconds": 38.8
+}

@@ -5,6 +5,7 @@
   python -m dataio.mixture --data <shard dir> --weights equal --fix-lanes general_language --allow-missing proofs
 
 Actions: summary (log header), show (batch 0), same (determinism checks), proofs (jobs/mixture_proofs.py),
+caps (exact cap check up to --total-batches, else the config's total_batches; exit 1 if a cap stops the run),
 pieces (this loader's pieces of one shard's docs as JSON, for Team 5's piece_check.py --check).
 Packs or lanes the data lacks are an error unless --allow-missing (then dropped and listed in the notes).
 """
@@ -31,7 +32,7 @@ from dataio.mixture.config import resolve_path
 PKG = Path(__file__).resolve().parents[2]                 # teams/06-performance
 CONFIGS = PKG / "configs" / "mixture"
 PROOFS = PKG / "jobs" / "mixture_proofs.py"
-ACTIONS = ("summary", "show", "same", "proofs", "pieces")
+ACTIONS = ("summary", "show", "same", "proofs", "caps", "pieces")
 
 
 def fix_lanes(src: Path, dst: Path, value: str) -> int:
@@ -92,6 +93,8 @@ def build_config(a, work: Path) -> Path:
     if a.seq_len or a.rows:
         st = cfg["stages"][0]
         cfg["stages"] = [{"from_batch": 0, "seq_len": a.seq_len or st["seq_len"], "rows": a.rows or st["rows"]}]
+        if cfg.pop("bounds", None) is not None:                # measured at the config's shape, not this one
+            print("note: bounds dropped: they are set for the config's batch shape, not --seq-len / --rows")
     cfg["weights"] = {"file": str(weights)}
     for key in ("sources_file", "byte_table"):
         if cfg.get(key):
@@ -202,6 +205,7 @@ def main(argv=None) -> int:
     ap.add_argument("--batches", type=int, default=20)
     ap.add_argument("--seq-len", type=int, help="override the first stage's seq_len (one stage)")
     ap.add_argument("--rows", type=int, help="override the first stage's rows (one stage)")
+    ap.add_argument("--total-batches", type=int, help="caps: batches to check (default: the config's total_batches)")
     ap.add_argument("--shard", help="pieces: the shard_id whose docs to dump")
     ap.add_argument("--work", help="folder for the resolved config, cache, synthetic shards and proofs (default: one "
                                    "folder per set of arguments under the temp dir, reused)")
@@ -209,7 +213,7 @@ def main(argv=None) -> int:
     if a.work:
         work = Path(a.work).resolve()
     else:
-        key = {k: v for k, v in sorted(vars(a).items()) if k not in ("action", "batches", "shard")}
+        key = {k: v for k, v in sorted(vars(a).items()) if k not in ("action", "batches", "shard", "total_batches")}
         key["data"] = a.data if a.data == "synthetic" else str(Path(a.data).resolve())
         work = Path(tempfile.gettempdir()) / "g6-mixture" / hashlib.sha256(json.dumps(key).encode()).hexdigest()[:12]
     work.mkdir(parents=True, exist_ok=True)
@@ -218,6 +222,15 @@ def main(argv=None) -> int:
     if a.action == "summary":
         print(json.dumps(ml.MixtureLoader(str(cfg)).header(), indent=1, sort_keys=True))
         return 0
+    if a.action == "caps":
+        if a.total_batches is None and yaml.safe_load(cfg.read_text()).get("total_batches") is None:
+            print("caps needs a batch count: --total-batches N, or total_batches in the config", file=sys.stderr)
+            return 2
+        r = ml.MixtureLoader(str(cfg)).cap_check(a.total_batches)
+        print(json.dumps(r, indent=1, sort_keys=True))
+        print("PASS" if r["ok"] else "FAIL", f"{r['total_batches']} batches"
+              + ("" if r["ok"] else f": a cap stops the run at batch {r['stop']} ({r['cap']})"))
+        return 0 if r["ok"] else 1
     if a.action == "show":
         show(cfg)
         return 0

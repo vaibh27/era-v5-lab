@@ -1,0 +1,1013 @@
+{
+ "config": {
+  "old": 96,
+  "new": 384,
+  "d_model": 16,
+  "hidden": 8,
+  "n_blocks": 2,
+  "vocab": 64,
+  "seq": 8,
+  "batch": 4,
+  "top_k": 2,
+  "prime_steps": 30,
+  "steps": 200,
+  "train_batches": 256,
+  "eval_batches": 2,
+  "seed": 1234,
+  "review": null,
+  "closure": null,
+  "perturb_eps": 0.03,
+  "perturb_seed_offset": 3,
+  "perturb_atol": null,
+  "perturb_rtol": null
+ },
+ "torch": "2.14.1",
+ "hardware_type": "cpu, 6 threads",
+ "source": {
+  "pass": true,
+  "source": "pinned copy (v5_pin)",
+  "pin_commit": "a1591b6",
+  "files": {
+   "v5/optim/groups.py": {
+    "sha256": "daf2330f854c089c384c170f5bec588c5977610762e40f749ab57d512a75f2c2",
+    "matches_pin": true
+   },
+   "v5/optim/optim.py": {
+    "sha256": "391ec66c144522c33844900cd9ee97809b6739c53555407809fb0749e71c993b",
+    "matches_pin": true
+   },
+   "v5/optim/ns_fast.py": {
+    "sha256": "f6059bffce792197f43667d1e9c2f41cefac08aa27dab1df9147fc903125f904",
+    "matches_pin": true
+   }
+  },
+  "matches_pin": true
+ },
+ "primed": {
+  "pass": true,
+  "steps": 30,
+  "unprimed_stacks": [],
+  "seconds": 0.269
+ },
+ "expansion": {
+  "checks": {
+   "expert_copies": {
+    "pass": true,
+    "failed": [],
+    "n": 6
+   },
+   "router_copies": {
+    "pass": true,
+    "failed": [],
+    "n": 2
+   },
+   "untouched_weights": {
+    "pass": true,
+    "failed": [],
+    "n": 4
+   },
+   "expert_momentum": {
+    "pass": true,
+    "wrong": [],
+    "empty": [],
+    "aliased": [],
+    "noncontiguous": [],
+    "n": 2304
+   },
+   "router_state": {
+    "pass": true,
+    "failed": []
+   },
+   "untouched_state": {
+    "pass": true,
+    "failed": [],
+    "n": 4
+   }
+  },
+  "pass": true,
+  "counts": {
+   "layers": 2,
+   "old": 96,
+   "new": 384,
+   "grown_tensors": 8,
+   "expert_matrices": 2304,
+   "router_rows": 768
+  },
+  "seconds": 0.02,
+  "layers": [
+   {
+    "prefix": "blocks.0.moe",
+    "extra": []
+   },
+   {
+    "prefix": "blocks.1.moe",
+    "extra": []
+   }
+  ],
+  "parent_rule": "child c copies parent c % old; experts 0..old-1 stay themselves"
+ },
+ "team5_gate": {
+  "pass": null,
+  "info": "not run: Team 5's expert_closure.py (#1396) is not in this checkout; pass --closure PATH"
+ },
+ "step0": {
+  "info": "recorded, not gated. growth factor 4 >= top_k 2, so every token's top-2 are copies of one parent: the grown model routes top-1 on the parent's best expert at step 0 and the loss change is structural to exact copies (exact copies at the grow step, per #1396; see `perturbation` for the recovery-window noise). Tolerance is TSAI's",
+  "growth_factor": 4,
+  "top_k": 2,
+  "parent_loss": 3.3066403525216237,
+  "grown_loss": 3.0531719752720425,
+  "change": -0.25346837724958116,
+  "relative_change": 0.07665435312802849,
+  "scored_tokens": 56
+ },
+ "perturbation": {
+  "pass": null,
+  "eps": 0.03,
+  "seed": 1237,
+  "rule": "row[c] += eps * rms(row[parent[c]]) * N(0,1), children only; optimizer state untouched",
+  "rows_perturbed": 576,
+  "noise_rms": {
+   "blocks.0.moe": 0.000394035829231143,
+   "blocks.1.moe": 0.00039004191057756543
+  },
+  "parent_row_rms": {
+   "blocks.0.moe": 0.012453132309019566,
+   "blocks.1.moe": 0.012164781801402569
+  },
+  "loss_exact_copy": 3.0531719752720425,
+  "loss_after_perturbation": 3.0531721115112305,
+  "change_vs_exact_copy": 1.3623918793115308e-07,
+  "change_vs_parent": -0.2534682410103932,
+  "tolerance": null,
+  "fraction_topk_within_one_parent_after_perturbation": 1.0,
+  "groups_with_distinct_routing_among_copies_after_perturbation": 17,
+  "info": "applied at the start of the recovery window: after the exact-copy step-0 parity above, before any carried update, on the new experts' router rows only. no tolerance supplied (--perturb-atol/--perturb-rtol), so the change is recorded, not gated; TSAI sets it. every top-k still lands on identical copies of one parent, so the step-0 loss can only move by rounding at this eps; the tolerance is not binding here"
+ },
+ "continuation": {
+  "pass": true,
+  "completed_updates": 200,
+  "router_adamw_step_counter": [
+   230
+  ],
+  "expected_counter": 230,
+  "routers_without_state": [],
+  "muon_buf_addresses_stable": true,
+  "muon_buf_stacks_witnessed": 6,
+  "muon_buf_values_changed": true,
+  "muon_buf_sampled": "blocks.0.moe.experts.W_gate",
+  "seconds": 5.577,
+  "ms_per_update": 27.89
+ },
+ "parent_unchanged": {
+  "pass": true,
+  "model_unchanged": true,
+  "optimizer_unchanged": true
+ },
+ "state_after_training": {
+  "pass": true,
+  "missing": [],
+  "nonempty_experts": 2304,
+  "n": 2304
+ },
+ "routing": {
+  "info": "diagnostics on the eval batches via router hooks; recorded, not gated. step0 is measured on the exact copies (before any perturbation). distinct_expert_matrices_* count distinct W_gate expert matrices per block, summed over blocks (W_up and W_down move with their W_gate). groups_with_distinct_routing_among_copies counts (block, parent) groups whose eval tokens selected different subsets of the parent's copies (0 under exact copies: torch.topk breaks every tie the same way). symmetry_broken: after training, some parent's copies were routed apart, or (only when growth factor >= top_k, where exact copies force every top-k inside one parent) top-k left one parent",
+  "fraction_topk_within_one_parent": {
+   "step0": 1.0,
+   "after_training": 0.4375
+  },
+  "groups_with_distinct_routing_among_copies": {
+   "step0": 0,
+   "after_training": 14
+  },
+  "groups_routed": {
+   "step0": 39,
+   "after_training": 40
+  },
+  "groups_total": 192,
+  "distinct_expert_matrices_at_step0": 192,
+  "distinct_expert_matrices_after_training": 356,
+  "expected_if_symmetry_held": 192,
+  "max_distinct": 768,
+  "symmetry_broken": true
+ },
+ "recovery": {
+  "info": "zero-slack reference (#1299 check_recovery). A return at step 0 follows from the step-0 change, not from training; the accepted tolerance and criterion are TSAI's",
+  "recovered_at_step": 0,
+  "min_loss": 1.3857004301888602,
+  "min_step": 198,
+  "steps_above_parent": 0,
+  "first_above_parent_step": null,
+  "loss_at_end": 1.6873363086155482,
+  "end_change": -1.6193040439060755,
+  "observations": [
+   [
+    0,
+    3.053172
+   ],
+   [
+    1,
+    2.947315
+   ],
+   [
+    2,
+    2.850683
+   ],
+   [
+    3,
+    2.749677
+   ],
+   [
+    4,
+    2.673474
+   ],
+   [
+    5,
+    2.56259
+   ],
+   [
+    6,
+    2.500868
+   ],
+   [
+    7,
+    2.424624
+   ],
+   [
+    8,
+    2.33511
+   ],
+   [
+    9,
+    2.2842
+   ],
+   [
+    10,
+    2.223896
+   ],
+   [
+    11,
+    2.175129
+   ],
+   [
+    12,
+    2.12777
+   ],
+   [
+    13,
+    2.09795
+   ],
+   [
+    14,
+    2.068827
+   ],
+   [
+    15,
+    2.079926
+   ],
+   [
+    16,
+    2.025377
+   ],
+   [
+    17,
+    2.025033
+   ],
+   [
+    18,
+    1.980499
+   ],
+   [
+    19,
+    1.96249
+   ],
+   [
+    20,
+    1.94131
+   ],
+   [
+    21,
+    1.901706
+   ],
+   [
+    22,
+    1.872967
+   ],
+   [
+    23,
+    1.866285
+   ],
+   [
+    24,
+    1.833772
+   ],
+   [
+    25,
+    1.825387
+   ],
+   [
+    26,
+    1.795217
+   ],
+   [
+    27,
+    1.809
+   ],
+   [
+    28,
+    1.793282
+   ],
+   [
+    29,
+    1.781087
+   ],
+   [
+    30,
+    1.795327
+   ],
+   [
+    31,
+    1.862035
+   ],
+   [
+    32,
+    1.906138
+   ],
+   [
+    33,
+    1.921447
+   ],
+   [
+    34,
+    1.914543
+   ],
+   [
+    35,
+    1.948261
+   ],
+   [
+    36,
+    1.885077
+   ],
+   [
+    37,
+    1.903002
+   ],
+   [
+    38,
+    1.883125
+   ],
+   [
+    39,
+    1.824718
+   ],
+   [
+    40,
+    1.774947
+   ],
+   [
+    41,
+    1.717335
+   ],
+   [
+    42,
+    1.722473
+   ],
+   [
+    43,
+    1.741294
+   ],
+   [
+    44,
+    1.769828
+   ],
+   [
+    45,
+    1.788426
+   ],
+   [
+    46,
+    1.95014
+   ],
+   [
+    47,
+    1.984372
+   ],
+   [
+    48,
+    1.879343
+   ],
+   [
+    49,
+    2.002437
+   ],
+   [
+    50,
+    2.010345
+   ],
+   [
+    51,
+    2.035196
+   ],
+   [
+    52,
+    2.042872
+   ],
+   [
+    53,
+    2.023238
+   ],
+   [
+    54,
+    2.012977
+   ],
+   [
+    55,
+    1.985598
+   ],
+   [
+    56,
+    1.968862
+   ],
+   [
+    57,
+    1.978832
+   ],
+   [
+    58,
+    1.971142
+   ],
+   [
+    59,
+    1.958619
+   ],
+   [
+    60,
+    1.88781
+   ],
+   [
+    61,
+    1.879902
+   ],
+   [
+    62,
+    1.870162
+   ],
+   [
+    63,
+    1.833172
+   ],
+   [
+    64,
+    1.829945
+   ],
+   [
+    65,
+    1.819551
+   ],
+   [
+    66,
+    1.827102
+   ],
+   [
+    67,
+    1.824886
+   ],
+   [
+    68,
+    1.789709
+   ],
+   [
+    69,
+    1.805063
+   ],
+   [
+    70,
+    1.829618
+   ],
+   [
+    71,
+    1.865006
+   ],
+   [
+    72,
+    1.843068
+   ],
+   [
+    73,
+    1.815596
+   ],
+   [
+    74,
+    1.793103
+   ],
+   [
+    75,
+    1.769544
+   ],
+   [
+    76,
+    1.753422
+   ],
+   [
+    77,
+    1.701884
+   ],
+   [
+    78,
+    1.666142
+   ],
+   [
+    79,
+    1.661996
+   ],
+   [
+    80,
+    1.616824
+   ],
+   [
+    81,
+    1.627152
+   ],
+   [
+    82,
+    1.600846
+   ],
+   [
+    83,
+    1.579024
+   ],
+   [
+    84,
+    1.636915
+   ],
+   [
+    85,
+    1.705573
+   ],
+   [
+    86,
+    1.706164
+   ],
+   [
+    87,
+    1.712561
+   ],
+   [
+    88,
+    1.754681
+   ],
+   [
+    89,
+    1.751843
+   ],
+   [
+    90,
+    1.783835
+   ],
+   [
+    91,
+    1.815479
+   ],
+   [
+    92,
+    1.782204
+   ],
+   [
+    93,
+    1.920094
+   ],
+   [
+    94,
+    1.887006
+   ],
+   [
+    95,
+    1.909858
+   ],
+   [
+    96,
+    1.787684
+   ],
+   [
+    97,
+    1.801671
+   ],
+   [
+    98,
+    1.77049
+   ],
+   [
+    99,
+    1.742104
+   ],
+   [
+    100,
+    1.724228
+   ],
+   [
+    101,
+    1.754765
+   ],
+   [
+    102,
+    1.763499
+   ],
+   [
+    103,
+    1.761631
+   ],
+   [
+    104,
+    1.746504
+   ],
+   [
+    105,
+    1.739869
+   ],
+   [
+    106,
+    1.736234
+   ],
+   [
+    107,
+    1.778903
+   ],
+   [
+    108,
+    1.770749
+   ],
+   [
+    109,
+    1.748756
+   ],
+   [
+    110,
+    1.726451
+   ],
+   [
+    111,
+    1.718516
+   ],
+   [
+    112,
+    1.703301
+   ],
+   [
+    113,
+    1.73484
+   ],
+   [
+    114,
+    1.709275
+   ],
+   [
+    115,
+    1.721938
+   ],
+   [
+    116,
+    1.726197
+   ],
+   [
+    117,
+    1.73095
+   ],
+   [
+    118,
+    1.777206
+   ],
+   [
+    119,
+    1.759842
+   ],
+   [
+    120,
+    1.76579
+   ],
+   [
+    121,
+    1.785347
+   ],
+   [
+    122,
+    1.754004
+   ],
+   [
+    123,
+    1.725741
+   ],
+   [
+    124,
+    1.662001
+   ],
+   [
+    125,
+    1.633671
+   ],
+   [
+    126,
+    1.594224
+   ],
+   [
+    127,
+    1.541403
+   ],
+   [
+    128,
+    1.633923
+   ],
+   [
+    129,
+    1.577618
+   ],
+   [
+    130,
+    1.791941
+   ],
+   [
+    131,
+    1.737917
+   ],
+   [
+    132,
+    1.737221
+   ],
+   [
+    133,
+    1.724647
+   ],
+   [
+    134,
+    1.632753
+   ],
+   [
+    135,
+    1.514346
+   ],
+   [
+    136,
+    1.658571
+   ],
+   [
+    137,
+    1.667601
+   ],
+   [
+    138,
+    1.675695
+   ],
+   [
+    139,
+    1.78266
+   ],
+   [
+    140,
+    1.748968
+   ],
+   [
+    141,
+    1.71151
+   ],
+   [
+    142,
+    1.618296
+   ],
+   [
+    143,
+    1.609546
+   ],
+   [
+    144,
+    1.631986
+   ],
+   [
+    145,
+    1.637756
+   ],
+   [
+    146,
+    1.674741
+   ],
+   [
+    147,
+    1.627193
+   ],
+   [
+    148,
+    1.62975
+   ],
+   [
+    149,
+    1.640408
+   ],
+   [
+    150,
+    1.651393
+   ],
+   [
+    151,
+    1.706901
+   ],
+   [
+    152,
+    1.730327
+   ],
+   [
+    153,
+    1.736502
+   ],
+   [
+    154,
+    1.735203
+   ],
+   [
+    155,
+    1.717949
+   ],
+   [
+    156,
+    1.69966
+   ],
+   [
+    157,
+    1.696627
+   ],
+   [
+    158,
+    1.686275
+   ],
+   [
+    159,
+    1.688172
+   ],
+   [
+    160,
+    1.655191
+   ],
+   [
+    161,
+    1.682018
+   ],
+   [
+    162,
+    1.64312
+   ],
+   [
+    163,
+    1.63103
+   ],
+   [
+    164,
+    1.645892
+   ],
+   [
+    165,
+    1.635954
+   ],
+   [
+    166,
+    1.668082
+   ],
+   [
+    167,
+    1.630112
+   ],
+   [
+    168,
+    1.607533
+   ],
+   [
+    169,
+    1.604344
+   ],
+   [
+    170,
+    1.667913
+   ],
+   [
+    171,
+    1.746093
+   ],
+   [
+    172,
+    1.757416
+   ],
+   [
+    173,
+    1.770282
+   ],
+   [
+    174,
+    1.791288
+   ],
+   [
+    175,
+    1.75061
+   ],
+   [
+    176,
+    1.748701
+   ],
+   [
+    177,
+    1.741971
+   ],
+   [
+    178,
+    1.751989
+   ],
+   [
+    179,
+    1.751724
+   ],
+   [
+    180,
+    1.785076
+   ],
+   [
+    181,
+    1.769126
+   ],
+   [
+    182,
+    1.769122
+   ],
+   [
+    183,
+    1.777537
+   ],
+   [
+    184,
+    1.773849
+   ],
+   [
+    185,
+    1.772016
+   ],
+   [
+    186,
+    1.742065
+   ],
+   [
+    187,
+    1.740006
+   ],
+   [
+    188,
+    1.722706
+   ],
+   [
+    189,
+    1.664186
+   ],
+   [
+    190,
+    1.729636
+   ],
+   [
+    191,
+    1.683904
+   ],
+   [
+    192,
+    1.650653
+   ],
+   [
+    193,
+    1.662152
+   ],
+   [
+    194,
+    1.679993
+   ],
+   [
+    195,
+    1.708444
+   ],
+   [
+    196,
+    1.688948
+   ],
+   [
+    197,
+    1.674834
+   ],
+   [
+    198,
+    1.3857
+   ],
+   [
+    199,
+    1.671269
+   ],
+   [
+    200,
+    1.687336
+   ]
+  ]
+ },
+ "overall": {
+  "pass": true,
+  "failed": []
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "files": [
+  "mini/Q6_K/minibench.continuous.json"
+ ],
+ "command": "python <run-checkout>/teams/09-evaluation/harness_lab/minibench_gguf.py --gguf <work>/work/loop-10e2f017-ernie-Q6_K.gguf --gguf-sha256 12a7e14cf55238901dfb104e558fe5bb85a7d2de5f7263684bd51f8d2981b334 --format Q6_K --out <work>/out/loop/mini/Q6_K/minibench.continuous.json --n-gpu-layers 0 --profile quick --model-config <work>/run/dryrun2-1234/manifest.json --tokenizer <lab>/step0-dr2/inputs/tokenizer_p1536.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --byte-table <main-checkout>/teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <hf>/hub --cache <main-checkout>/teams/09-evaluation/harness_lab/out/minibench-cache",
+ "gguf_sha256": "12a7e14cf55238901dfb104e558fe5bb85a7d2de5f7263684bd51f8d2981b334",
+ "guard_exit": 1,
+ "guard_tail": [
+  "FAIL model does not rank ' Paris' (first token of ' Paris') in its top-5 after 'The capital of France is' ({' envis': np.float32(-5.401221), ' characterised': np.float32(-5.5870337), 'otope': np.float32(-5.5936904), ' dominated': np.float32(-5.8026557), ' occupied': np.float32(-5.815185)}); use a stronger model",
+  "1 check(s) failed"
+ ],
+ "suite": "minibench_v1",
+ "stage": "mini_Q6_K",
+ "version": 1,
+ "key": "94accdebf1e8bda4",
+ "seconds": 103.9
+}

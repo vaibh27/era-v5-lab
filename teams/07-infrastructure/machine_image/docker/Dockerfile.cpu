@@ -1,0 +1,14 @@
+# CPU image: Python 3.12, git, and the pins in requirements-cpu.txt (CPU-only torch).
+FROM python:3.12-slim
+
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+ENV DEBIAN_FRONTEND=noninteractive PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-cpu.txt /tmp/requirements-cpu.txt
+RUN pip install -r /tmp/requirements-cpu.txt --extra-index-url ${TORCH_INDEX}
+
+WORKDIR /workspace

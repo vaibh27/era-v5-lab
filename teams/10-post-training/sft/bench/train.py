@@ -225,7 +225,7 @@ def target_nll_sum(model: nn.Module, batch: probe.Batch) -> tuple[torch.Tensor, 
 # "device": a test seam (the CPU tests run the bf16 path on CPU autocast).
 # "cache": torch.autocast keeps the BF16 cast of every FP32 weight that requires grad until the context exits. With
 # gradient checkpointing nothing else holds those casts, so by the end of a microbatch's forward a BF16 copy of every
-# trainable Linear weight is resident (2 B per weight: 14.1 GiB at Qwen3-8B, what put 8B full FT over an H200). Off,
+# trainable Linear weight is resident (2 B per weight: 14.1 GiB at Qwen3-8B, what put 8B full FT over one 141 GB GPU). Off,
 # each matmul casts its weight when it runs: the same rounding, so the same numbers (bit-identical on CPU).
 AUTOCAST = {"dtype": None, "device": "cuda", "cache": False}
 
@@ -907,7 +907,7 @@ def parse_args(argv=None):
     ap.add_argument("--pack", action="store_true",
                     help="pack each update's rows into one <= --micro-tokens sequence per microbatch (block-diagonal mask)")
     ap.add_argument("--adam-fused", action="store_true",
-                    help="fused AdamW kernel (no step temporary of trainable-weight size; needed for 8B full FT on one H200)")
+                    help="fused AdamW kernel (no step temporary of trainable-weight size; needed for 8B full FT on one 141 GB GPU)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--lora-r", type=int, default=4)
     ap.add_argument("--lora-alpha", type=float, default=8.0)

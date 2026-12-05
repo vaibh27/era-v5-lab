@@ -1,0 +1,680 @@
+{
+ "ok": true,
+ "method": {
+  "method": "lora",
+  "r": 16,
+  "alpha": 32.0,
+  "targets": [
+   "q",
+   "k",
+   "v",
+   "o",
+   "gate",
+   "up",
+   "down"
+  ],
+  "wrapped_modules": 440,
+  "trainable": 8781824,
+  "hybrid": {
+   "head_rows": [
+    129994,
+    130773,
+    130774,
+    130816,
+    130822,
+    130823,
+    130824,
+    130825,
+    130826
+   ],
+   "marker_lr": 0.01
+  }
+ },
+ "train_seconds": 175.4,
+ "stopped_early": null,
+ "mask_checks": {
+  "rows": 4,
+  "labels_match_mask": true,
+  "loss_equals_manual_masked_sum": true,
+  "loss_invariant_to_masked_logits": true,
+  "supervised_targets": 199,
+  "context_positions": 1130,
+  "im_end_targets_supervised": 4,
+  "assistant_header_supervised": false
+ },
+ "writeback_step1": {
+  "tensor": "blocks.0.attn.q.lora_B",
+  "storage_dtype": "torch.float32",
+  "lr": 0.0001,
+  "numel": 8192,
+  "fraction_moved_fp32_storage": 1.0,
+  "fraction_would_move_bf16_storage": 1.0,
+  "max_err_ulps_vs_replay_rounded_to_fp32": 4.0,
+  "max_abs_update": 9.999995381804183e-05,
+  "mean_abs_update": 9.99844460114474e-05,
+  "relative_err_of_stored_update": 7.041540329382737e-08,
+  "tolerance": "2 ulp(stored) + 1e-4 |update| per entry",
+  "all_entries_within_tolerance": true,
+  "pass": true
+ },
+ "frozen_weights_unchanged": {
+  "before": "12b5794fb8b36151047177d816915620c982569009f5efa3b18eed411b99c3d6",
+  "after": "12b5794fb8b36151047177d816915620c982569009f5efa3b18eed411b99c3d6",
+  "pass": true
+ },
+ "reload_parity": {
+  "state_sha256": "5bff61f48ccd8c0b01275542a21825fc6936354a876238cf2f514abc6c6c86e7",
+  "logits_max_abs_diff": 0.0,
+  "pass": true
+ },
+ "first_loss": 8.176828384399414,
+ "last_loss": 2.523911714553833,
+ "before": null,
+ "after": {
+  "eval_loss": {
+   "nll_per_target": 5.459577012880272,
+   "targets": 168892,
+   "rows": 147
+  },
+  "forgetting": {
+   "val/bpb": 2.069188573063436,
+   "val/slices/as/bpb": 2.1187814698741723,
+   "val/slices/bn/bpb": 2.0448553462420938,
+   "val/slices/code/bpb": 3.1028525804238916,
+   "val/slices/en/bpb": 1.885217284357893,
+   "val/slices/gu/bpb": 2.0742633553634264,
+   "val/slices/hi/bpb": 1.8242139256451924,
+   "val/slices/kn/bpb": 1.960071813941866,
+   "val/slices/math/bpb": 2.6928690587846473,
+   "val/slices/ml/bpb": 1.7511321113409022,
+   "val/slices/mr/bpb": 1.7958600433622989,
+   "val/slices/or/bpb": 1.8592406753793922,
+   "val/slices/pa/bpb": 2.202248992859157,
+   "val/slices/sci/bpb": 1.7314747753161306,
+   "val/slices/ta/bpb": 1.8630836076852526,
+   "val/slices/te/bpb": 2.0954220476481495,
+   "val/groups/english_bpb": 1.885217284357893,
+   "val/groups/code_bpb": 3.1028525804238916,
+   "val/groups/indic_mean_bpb": 1.9626521263038093,
+   "val/three_group_bpb": 2.3169073303618646,
+   "seconds": 10.5
+  },
+  "generation": {
+   "prompts": 32,
+   "format_validity": 1.0,
+   "closed_im_end": 1.0,
+   "hit_budget": 0.0,
+   "rep_loop_rate": 0.0625,
+   "rep_loop_of_invalid": null,
+   "rep_loop_of_hit_budget": null,
+   "rows_emitting_marker": {
+    "im_end": 32
+   },
+   "mean_gen_tokens": 36.5,
+   "reasons": {
+    "ok": 32
+   },
+   "decoding": "greedy, KV cache (g5_decode)",
+   "max_new": 1536,
+   "seconds": 20.4,
+   "gen_tokens_per_s": 57.2,
+   "budget_seconds": 0.0,
+   "stopped_at_budget": false,
+   "per_row": [
+    [
+     "sft-code-opencodereasoning-2/131",
+     1,
+     1,
+     0,
+     24
+    ],
+    [
+     "sft-code-opencodereasoning-2/1499",
+     1,
+     1,
+     0,
+     166
+    ],
+    [
+     "sft-code-opencodereasoning-2/1844",
+     1,
+     1,
+     0,
+     20
+    ],
+    [
+     "sft-code-opencodereasoning-2/20037",
+     1,
+     1,
+     0,
+     38
+    ],
+    [
+     "sft-code-opencodereasoning-2/20459",
+     1,
+     1,
+     0,
+     29
+    ],
+    [
+     "sft-code-opencodereasoning-2/20671",
+     1,
+     1,
+     0,
+     24
+    ],
+    [
+     "sft-code-opencodereasoning-2/20959",
+     1,
+     1,
+     0,
+     31
+    ],
+    [
+     "sft-code-opencodereasoning-2/21181",
+     1,
+     1,
+     0,
+     24
+    ],
+    [
+     "sft-code-opencodereasoning-2/21309",
+     1,
+     1,
+     0,
+     20
+    ],
+    [
+     "sft-code-opencodereasoning-2/21319",
+     1,
+     1,
+     0,
+     29
+    ],
+    [
+     "sft-code-opencodereasoning-2/21642",
+     1,
+     1,
+     0,
+     28
+    ],
+    [
+     "sft-code-opencodereasoning-2/21726",
+     1,
+     1,
+     0,
+     27
+    ],
+    [
+     "sft-code-opencodereasoning-2/21919",
+     1,
+     1,
+     0,
+     20
+    ],
+    [
+     "sft-code-opencodereasoning-2/21931",
+     1,
+     1,
+     0,
+     24
+    ],
+    [
+     "sft-code-opencodereasoning-2/22538",
+     1,
+     1,
+     0,
+     166
+    ],
+    [
+     "sft-code-opencodereasoning-2/22885",
+     1,
+     1,
+     0,
+     20
+    ],
+    [
+     "sft-code-opencodereasoning-2/23261",
+     1,
+     1,
+     0,
+     22
+    ],
+    [
+     "sft-code-opencodereasoning-2/23291",
+     1,
+     1,
+     0,
+     38
+    ],
+    [
+     "sft-code-opencodereasoning-2/23507",
+     1,
+     1,
+     0,
+     39
+    ],
+    [
+     "sft-code-opencodereasoning-2/2359",
+     1,
+     1,
+     0,
+     22
+    ],
+    [
+     "sft-code-opencodereasoning-2/23603",
+     1,
+     1,
+     0,
+     38
+    ],
+    [
+     "sft-code-opencodereasoning-2/2495",
+     1,
+     1,
+     0,
+     39
+    ],
+    [
+     "sft-code-opencodereasoning-2/25060",
+     1,
+     1,
+     0,
+     38
+    ],
+    [
+     "sft-code-opencodereasoning-2/25280",
+     1,
+     1,
+     0,
+     24
+    ],
+    [
+     "sft-code-opencodereasoning-2/253",
+     1,
+     1,
+     0,
+     20
+    ],
+    [
+     "sft-code-opencodereasoning-2/25493",
+     1,
+     1,
+     0,
+     36
+    ],
+    [
+     "sft-code-opencodereasoning-2/25705",
+     1,
+     1,
+     0,
+     24
+    ],
+    [
+     "sft-code-opencodereasoning-2/25978",
+     1,
+     1,
+     0,
+     31
+    ],
+    [
+     "sft-code-opencodereasoning-2/26160",
+     1,
+     1,
+     0,
+     29
+    ],
+    [
+     "sft-code-opencodereasoning-2/263",
+     1,
+     1,
+     0,
+     29
+    ],
+    [
+     "sft-code-opencodereasoning-2/26324",
+     1,
+     1,
+     0,
+     20
+    ],
+    [
+     "sft-code-opencodereasoning-2/26334",
+     1,
+     1,
+     0,
+     29
+    ]
+   ]
+  },
+  "rl_screen": {
+   "prompts": 48,
+   "skipped_too_long": 0,
+   "k": 8,
+   "max_new": 1536,
+   "pass_rate": 0.0,
+   "groups": {
+    "all_fail": 48,
+    "mixed": 0,
+    "all_pass": 0
+   },
+   "reasons": {
+    "error": 246,
+    "no code block": 138
+   },
+   "samples_with_code_fence": 375,
+   "runner": "local",
+   "per_prompt": [
+    [
+     "cc-codechef-algfact",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-anagram",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-arraytrm",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-chfmax",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-lucky5",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-nf03",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-prime1",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-sumpair",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-tdiv",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-codechef-tetra",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-codechef-xornuber",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-a_problem_on_string",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-a_team",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-aaryan_subsequences_and_great_xor",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-alternating_sequences_3",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-angles_2",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-baahubali_and_the_closest_strategy",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-beta_testing",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-cypher",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-difficult_characters",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-even_from_end_1",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-fibonacci_madness",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-generating_sequence_5",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-grid_count_1",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-guess_the_triangle",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-its_all_about_magic",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-john_and_hesa",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-lets_play",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-lucky_numbers_20",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-mental_math",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-monk_at_the_graph_factory",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-monks_choice_of_numbers_1",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-mst_and_idc",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-noodle_jump",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-pranav_and_tle",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-prefpref",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-primes_on_rails",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-problem_of_bilocation",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-product_of_and_gate",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-quantum_and_divisibility_2",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-so_random",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-sorted_string",
+     0,
+     0,
+     7
+    ],
+    [
+     "cc-hackerearth-steal_the_show",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-string_division",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-think_1",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-unusual_blocks_6",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-v_number",
+     0,
+     0,
+     8
+    ],
+    [
+     "cc-hackerearth-will_you_be_my_friend_pledge_easy",
+     0,
+     0,
+     7
+    ]
+   ],
+   "budget_seconds": 0.0,
+   "stopped_at_budget": false,
+   "seconds": 300.2
+  }
+ },
+ "kept_weights": {
+  "run_dir": "/tmp/dr2/keep_t7/g10-dr2-lora",
+  "step": 243,
+  "manifest_path": "g10-dr2-lora/main/step_00000243-e1/MANIFEST.json",
+  "manifest_sha256": "b15b5c969ddefddbfaf82dd9c1e33aa4c4eed24a5292887e02e8605081aaefe6",
+  "state_digest": "5beaba620ffd1287c4d96127db80a9460c2408fbffc3723d961ae8ff3bd7aa6e",
+  "frozen_keys": [
+   "embedding.rows",
+   "embedding.lengths",
+   "codec.G",
+   "codec.Phi"
+  ],
+  "model_config_file": "G10_MODEL_CONFIG.json",
+  "bias_gamma": 0.001,
+  "head_mode": "kas_v2"
+ },
+ "steps_completed": 243,
+ "seconds": 534.5
+}

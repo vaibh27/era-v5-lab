@@ -1,0 +1,14 @@
+export_hf.py --fold-head-bias (fold8k.log), then quantize_eval.py --fold-head-bias --formats bf16 (selected lines; machine line, paths and progress omitted)
+WARNING: routing differs from the checkpoint: blocks.7.moe.router_bias has max |router_bias| 0.331 (bias_gamma 0.001), which GraniteMoeShared cannot represent. Read A1 and A3 with that in mind.
+A1: max logit difference 6.34 (limit 0.001), same top-1 on 444/512 positions: FAIL
+A1 with router_bias zeroed: max logit difference 4.2e-05 (limit 0.001), same top-1 on 512/512 positions: PASS
+head bias folded: h.v mean 0.99904 std 0.03096; on 53,566 held-out ids the extra nats per token against G5 with its bias are 0.00399 (bias dropped: 4.0728), top-1 0.9763 (dropped 0.0081)
+exported 299,966,976 parameters (bf16) to hf8k
+WARNING: routing differs from the checkpoint: blocks.7.moe.router_bias has max |router_bias| 0.331 (bias_gamma 0.001), which GraniteMoeShared cannot represent. Read A1 and A3 with that in mind.
+A1: max logit difference 12 (limit 0.001), same top-1 on 3554/4096 positions: FAIL
+A1 with router_bias zeroed: max logit difference 9.16e-05 (limit 0.001), same top-1 on 4096/4096 positions: PASS
+head bias folded: h.v mean 0.99904 std 0.03096; on 53,566 held-out ids the extra nats per token against G5 with its bias are 0.00399 (bias dropped: 4.0728), top-1 0.9763 (dropped 0.0081)
+exported 299,966,976 parameters (bf16) to <work>/hf/dryrun2-fold-10e2f017
+A3: same top-1 on 16/16 prompts, max log-probability difference 0.0589 (limit 0.05): FAIL
+[22:12:12] WARNING: A3 failed: same top-1 on 16/16 prompts, max log-probability difference 0.0589. Read check_gguf_logits.py before trusting the scores.
+[22:12:12] context 2048 (the model's trained length), not --ctx 4096

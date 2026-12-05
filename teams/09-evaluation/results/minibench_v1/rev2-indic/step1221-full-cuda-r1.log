@@ -1,0 +1,4 @@
+start 2026-12-04T20:11:38Z profile=full device=cuda commit=1195604d (plus working-tree changes)
+$ minibench_lab.py --weights-safetensors <dry-run-2>/model.safetensors --weights-sha256 10e2f017... --step 1221 --device cuda --profile full --model-config <run>/manifest.json --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93...a64b --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <eval-hub-cache> --cache <eval-hub-cache-2> --out step1221-full-cuda-r1.json
+full cuda: 67.4 s, 549042 held-out tokens, 1521 items
+exit 0 end 2026-12-04T20:12:50Z

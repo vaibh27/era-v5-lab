@@ -8,7 +8,7 @@ out: out/dtl
 keep_models: false                   # delete each arm's saved FP32 model after its evaluation (DT masks are kept)
 oom_retry: true                      # a training arm that runs out of CUDA memory is retried once at half micro_tokens
 # 8B full arms use the fused AdamW kernel: torch's default (foreach) holds a 4 B/weight temporary in the step, 20 B x 8.19B
-# = 164 GB in all, over one H200; fused keeps the step at 16 B/weight (131 GB) and the backward peak at about 141 GB
+# = 164 GB in all, over one 141 GB GPU; fused keeps the step at 16 B/weight (131 GB) and the backward peak at about 141 GB
 train_common:                        # flags of sft/bench/train.py
   steps: 400
   batch: 8

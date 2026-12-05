@@ -1,0 +1,31 @@
+init d=768 float64 references with K: softcap 15.0 11.954661790173; V4 NTP + 0.3 MTP 15.539167854831 (heads 11.955300640056, 11.946224049250); the same without K 15.539168125034 (16.8 s)
+init d=4096 float64 references with K: softcap 15.0 12.688655919021; V4 NTP + 0.3 MTP 16.528672912146 (heads 12.712615904165, 12.720190026601); the same without K 16.528624924690 (22.3 s)
+stress d=768 float64 references with K: softcap 15.0 12.998774125896; V4 NTP + 0.3 MTP 16.946211119478 (heads 13.046854109624, 12.997856699513); the same without K 16.904624565070 (16.5 s)
+stress d=4096 float64 references with K: softcap 15.0 13.631937451710; V4 NTP + 0.3 MTP 17.913995912108 (heads 13.780360769941, 13.778783807222); the same without K 17.873135441642 (22.1 s)
+arm                    scale  d     loss abs (heads)  grad rel  drop grad bit-eq det TSAI gate
+kas_v10_keep           init   768   2.2e-05           9.07e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_keep        init   768   2.2e-05 / 5.2e-06 7.98e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_fp32_keep   init   768   6.4e-07 / 4.7e-07 3.38e-06  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_drawn       init   768   2.2e-05 / 5.2e-06 7.98e-03  0.0e+00  Y  Y  PASS; = v4_kas_v10_keep bitwise: yes; counts: yes
+v4_kas_v10_nomask      init   768   2.1e-05 / 7.2e-06 8.08e-03  -        Y  Y  PASS; counts: yes
+kas_v10_keep           init   4096  5.0e-05           7.01e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_keep        init   4096  5.3e-05 / 5.4e-06 8.96e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_fp32_keep   init   4096  6.3e-08 / 6.6e-07 3.74e-06  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_drawn       init   4096  5.3e-05 / 5.4e-06 8.96e-03  0.0e+00  Y  Y  PASS; = v4_kas_v10_keep bitwise: yes; counts: yes
+v4_kas_v10_nomask      init   4096  5.3e-05 / 4.3e-06 9.07e-03  -        Y  Y  PASS; counts: yes
+kas_v10_keep           stress 768   7.1e-05           6.76e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_keep        stress 768   7.2e-05 / 3.5e-05 8.21e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_fp32_keep   stress 768   9.0e-08 / 1.0e-06 3.23e-06  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_drawn       stress 768   7.2e-05 / 3.5e-05 8.21e-03  0.0e+00  Y  Y  PASS; = v4_kas_v10_keep bitwise: yes; counts: yes
+v4_kas_v10_nomask      stress 768   3.2e-05 / 4.4e-05 7.62e-03  -        Y  Y  PASS; counts: yes
+kas_v10_keep           stress 4096  1.4e-06           5.96e-03  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_keep        stress 4096  4.4e-06 / 1.1e-04 9.50e-03  0.0e+00  Y  Y  FAIL; counts: no
+v4_kas_v10_fp32_keep   stress 4096  4.1e-07 / 1.3e-06 3.57e-06  0.0e+00  Y  Y  PASS; counts: yes
+v4_kas_v10_drawn       stress 4096  4.4e-06 / 1.1e-04 9.50e-03  0.0e+00  Y  Y  FAIL; = v4_kas_v10_keep bitwise: yes; counts: no
+v4_kas_v10_nomask      stress 4096  5.0e-06 / 1.3e-04 8.98e-03  -        Y  Y  FAIL; counts: no
+Dropout checks: PASS (dropped rows get zero gradient, the kernel's own draw is K and both heads share it, bit-equal twice, no gate miss the no-mask control does not also make)
+TSAI's gate: 17 of 20 rows within; 17 rows count
+  miss: v4_kas_v10_keep stress d4096, loss per head 4.4e-06 / 1.1e-04 (no-mask control 5.0e-06 / 1.3e-04, also misses): not the mask
+  miss: v4_kas_v10_drawn stress d4096, loss per head 4.4e-06 / 1.1e-04 (no-mask control 5.0e-06 / 1.3e-04, also misses): not the mask
+  miss: v4_kas_v10_nomask stress d4096 (the no-mask control), loss per head 5.0e-06 / 1.3e-04: no mask in this row
+(176.5 s)

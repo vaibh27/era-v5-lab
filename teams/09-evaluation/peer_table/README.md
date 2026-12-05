@@ -1,6 +1,6 @@
 # Peer table: our checkpoint next to open models of similar active size (G9 lead addition 7)
 
-**Status: v1, 1 Dec 2026. Four open models scored on Kaggle (2 x T4); the three published settings we could match all land within 2 points (section 9). Our checkpoint's row waits for the dry run 2 step 1,221 weights.**
+**Status: v1, 1 Dec 2026. Four open models scored on Kaggle (2 x T4); the three published settings we could match all land within 2 points (section 9). Our checkpoint's row (dry run 2, step 1,221) was added on 3 Dec from #1280's scores (section 9).**
 
 The brief (Capstone Lab 5, Team 9, lead addition 7): "Build a table that compares our checkpoints with open models of
 similar active parameters (for example Qwen3-30B-A3B, Kolibri, SmolLM3, Sarvam) on the same harness, the same prompts
@@ -41,7 +41,7 @@ so a few points on one 100-item task are noise; the pooled Tier A score is the s
 
 | Model | Revision | Licence | Total / active parameters | Stage | How it is run |
 |---|---|---|---|---|---|
-| **Ours: dry run 2, step 1,221** (`dryrun2-1234`) | final_model_sha256 `8d1600b2…` (#869) | lab | 176,398,881 / 44,278,305 (computed from #869 `manifest.json` with Team 5's model class; active = all but 14 of 16 routed experts per layer) | 1,221 steps, about 20M tokens of one English web shard | Team 9 scorer, fp32, Kaggle T4; waits on TSAI's weights link |
+| **Ours: dry run 2, step 1,221** (`dryrun2-1234`) | final_model_sha256 `8d1600b2…` (#869) | lab | 176,398,881 / 44,278,305 (computed from #869 `manifest.json` with Team 5's model class; active = all but 14 of 16 routed experts per layer) | 1,221 steps, 20,004,864 token positions of one English web shard, 8,365,665 of them real tokens (#869 `metrics.jsonl`) | Team 9 scorer (`run_lab_ckpt.py --team5-run`), CPU, fp32: #1280's record files (section 9) |
 | Qwen3-30B-A3B-Base | `1b75feb79f60` | Apache-2.0 | 30.5B / 3.3B (card) | base | Q6_K GGUF made at llama.cpp b11669, output layer Q8_0 as Team 12's flow. The safetensors come from QwenLM's own Kaggle model (`qwen-lm/qwen-3/transformers/30b-a3b-base/1`), all 16 files' sha256 equal to the Hub's at this revision; converted to Q8_0, then `llama-quantize --allow-requantize` to Q6_K, because Kaggle's disk does not hold a bf16 copy next to the weights |
 | Sarvam-30B | `2784c524a2f2` | Apache-2.0 | 32.2B / 2.4B non-embedding (card) | post-trained (reasoning); no base released | Sarvam's own Q4_K_M GGUF (`sarvamai/sarvam-30b-gguf` `54e15edbbcb1`, the only one they publish; the weights are fp32, 128.6 GB) |
 | SmolLM3-3B-Base | `d78a42f79198` | Apache-2.0 | 3.08B dense | base | Tier A/B: llama.cpp, bf16 GGUF made at b11669 (HF fp32 failed, section 9); matched runs: HF, fp32 |
@@ -54,7 +54,7 @@ for sarvam-1 (#840), Q4_K_M 1.5 to 2.9 points below bf16 on MMLU for sarvam-1, G
 (`teams/12-quantization/eval_wide/results/RESULTS.md`). These are other models, so the 30B rows say "not measured on
 this model".
 
-Earlier Team 9 rows on the same items (`results/eval_mini_v1.json`, bf16, Apple M2 Pro or RTX 3070, Oct 2026) are
+Earlier Team 9 rows on the same items (`results/eval_mini_v1.json`, bf16, Apple M2 Pro or laptop GPU, Oct 2026) are
 shown in a second table, not rerun: Qwen2.5-0.5B, Qwen2.5-1.5B, SmolLM2-1.7B (MMLU, ARC-C, HellaSwag) and
 Qwen2.5-1.5B, gemma-2-2b, Llama-3.2-3B (MILU, MMLU-Pro, Belebele).
 
@@ -87,8 +87,8 @@ subsets, and MMLU is 0-shot), so the matched comparisons come from a few extra f
 
 ## 6. What to expect for our checkpoint
 
-Dry run 2 has about 44M active parameters and saw about 20M tokens; the peers have 2.4B to 3.5B active and trillions
-of tokens. Our row should sit near chance (25% on every task here) and near or under the guard's pooled floor of 22.2.
+Dry run 2 has about 44M active parameters and saw about 8.4M real tokens (20M token positions). The peers have 2.4B to
+3.5B active and trillions of tokens. Our row should sit near chance (25% on every task here) and near or under the guard's pooled floor of 22.2.
 That is the expected result, and the table says so. Its use now is to check the whole path (same items and scoring for
 our model class and for open models) before the main run's checkpoints arrive.
 
@@ -198,5 +198,12 @@ SmolLM3 ARC-Easy, ARC-Challenge and PIQA full 30 min.
 **Known limits:** Sarvam-30B's GGUF is six files; its record's `run_info` gives the first file's size and sha256,
 and its notes list the first 12 characters of all six sha256 (each checked equal to the Hub's in the run).
 
-**Still open:** our checkpoint's row (dry run 2 step 1,221, waits for the weights). After this PR merges, the eval items
-and caches go and the end date goes into `firewall/access_list.md` by PR (#895's condition).
+**Our checkpoint (added 3 Dec):** dry run 2, step 1,221 (`dryrun2-1234`, weights `8d1600b2…`). The record files
+`results/runs/dryrun2-1234.fp32.tier-a.lab.json` and `.tier-b.lab.json` are #1280's `tierA.json` and `tierB.json`
+(`results/dryrun2_step1221/`, scored by `raghavTayal` with `run_lab_ckpt.py --team5-run`, CPU, fp32). They are copied
+unchanged, except that the two HellaSwag records are left out of Tier B, as in the other committed record files.
+Tier A pooled is **25.3 ±1.4**: at chance, as section 6 expects, and above the guard's pooled floor of 22.2. #1280
+committed no per-item file, so this row has no bootstrap interval. All other rows of the table are unchanged.
+
+**Still open:** after this PR merges, the eval items and caches go and the end date goes into
+`firewall/access_list.md` by PR (#895's condition).

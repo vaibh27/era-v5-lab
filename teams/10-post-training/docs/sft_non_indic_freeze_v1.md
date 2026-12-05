@@ -21,8 +21,10 @@ Freeze specification for **Team 1 (Data A)** (`#914` follow-up) covering the **n
 1. **Explicitly excluded from v1 SFT:**
    - `nvidia/Nemotron-SFT-Competitive-Programming-v2` (`excluded`: unknown generator).
    - `open-r1/codeforces` `69,690` train rows inside `OpenCodeReasoning-2` (held per TSAI 14 Nov ruling; `train` went through 25 states in Feb–May 2025).
-   - `8,504` (`1,877` exact-number) `rl-math-omr-aops-v1` problems matching `Nemotron-SFT-Math-v4` (`rl_math_pool_v1_sft_math_v4_overlap.json`, sha256 `2ae9b359...`) are flagged for **Stage 2 RL drop** whenever `Nemotron-SFT-Math-v4` is included in Stage 1 SFT.
-   - `sft-oasst2`: drop the `11` conversations flagged by Team 9 v2/v3 (`#914` §3.1, `evidence/oasst2_v3_check.json`).
+   - `8,504` (`1,877` exact-number) `rl-math-omr-aops-v1` problems matching `Nemotron-SFT-Math-v4` (`rl_math_pool_v1_sft_math_v4_overlap.json`, sha256 `2ae9b359...`) are flagged for **Stage 2 RL drop** whenever `Nemotron-SFT-Math-v4` is included in Stage 1 SFT. The rule is in `rl-data/sft_overlap_drop.py` (tests in `rl-data/test_sft_overlap_drop.py`): it reads Team 1's list in place, pinned by sha256, drops the listed `doc_id`s only when `sft-math-nemotron-sft-math-v4` is among the SFT sets it is given, and stops on a missing or changed list. It is not yet called by an RL staging job: the staging step for the math pool must call it before any RL run on that pool.
+   - `sft-oasst2`: drop the `11` conversations flagged by Team 9 v2/v3 (`#914` §3.1, `evidence/oasst2_v3_check.json`; rechecked on the merged v3 in `#1204`).
+   - `sft-salesforce-xlam-60k`: drop the `184` rows flagged on v3 (`#1068`, `evidence/xlam_v3_check.json`; rechecked in `#1204`).
+   - Both lists are applied in `sft/convert.py` (`TEAM1_V3_DROP`): each listed row is counted and skipped with the reason "row on Team 1's v3 drop list (#1204)", and a missing or changed list file stops the conversion. Every staged pool is then checked again with Team 9's `decontam_check.py` on v3.2 (`6d579bdf…`) and goes to training only with 0 flags.
    - Tool-calling overlap: apply `eval/api_bank_overlap.py` / API-Bank mask (`sft/decontam_report.md`).
 2. **Sequence-length & packing rule (`sft/max_sequence_tokens_proposal.md`):**
    - Whole-sample admission cap **`<= 32,768` frozen `p1536` tokens** (`tokenizer.json` sha256 `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`). Drop whole samples over `32,768` (never truncate mid-answer).

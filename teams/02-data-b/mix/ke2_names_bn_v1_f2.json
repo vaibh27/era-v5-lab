@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-03",
+ "status": "rerun on this CSV (the checked file after the 2 Dec reviews and the suicide removal)",
+ "csv": "ke2_names_bn_v1.csv",
+ "csv_sha256": "60d56f4a858ae6322aa1509f590a5bd72066f5ed5f0e8a9f85d582d2aea31d49",
+ "runner": "teams/01-data-a/spec_v1/run_f2.py",
+ "run_f2_py_sha256": "1651b3725357b2a2b684fda6a047cc5697c1331d1b43bb242712f422403af040",
+ "set": "G9 fingerprints v2",
+ "set_sha256": "2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a",
+ "inputs": [
+  {
+   "name": "rows",
+   "what": "one doc per CSV row: doc_id <row>:<id>:<script>, text = name",
+   "input_sha256": "f752c5af7c67a22a59c84286ad6f8ac97c9ce974221168ebde48f6af34333863",
+   "rows": 11916,
+   "kept": 11916,
+   "dropped_by_f2": 0
+  },
+  {
+   "name": "whole_file",
+   "what": "the whole CSV file as one doc",
+   "input_sha256": "09b5d678080c6203f869f57a4769c9cd26a3c7a2259bdf7151079f1e40013c9c",
+   "rows": 1,
+   "kept": 1,
+   "dropped_by_f2": 0
+  }
+ ],
+ "errors": 0,
+ "positive_control": {
+  "what": "a doc holding the lab canary and a plain doc",
+  "rows": 2,
+  "dropped_by_f2": 1
+ },
+ "seconds": "1.0 for the two inputs, after the fingerprint set loaded; the whole command took about 3 s",
+ "earlier_runs": [
+  {
+   "date": "2026-12-02",
+   "csv": "commit 7e7e3e91",
+   "csv_sha256": "a63d6d3f9ae74cce04e0675c6529fa8adfb91b3ee76c6b1a3eaa599bb8859bab",
+   "rows": 11922,
+   "dropped_by_f2": 0,
+   "errors": 0,
+   "inputs_sha256": {
+    "rows": "5820893c82f4ab294d603fcc1c9b6d176e8577c450eb04c1c6092f694cafdf69",
+    "whole_file": "7fbbeff3963cdb2d18f302f2b93482bc8fd2a09e76550b8d630428025c27cc72"
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "csv": "commit 1936a2d6",
+   "csv_sha256": "eea17297a48e3e24068a85ba71f83a133fb9aac3a75fc4f9e4c0d7b5a725990c",
+   "rows": 11974,
+   "dropped_by_f2": 0,
+   "errors": 0,
+   "inputs_sha256": {
+    "rows": "36f36ac4fb9978c2e75144bbb42f387667de547059bd5030c998c6e473745734",
+    "whole_file": "bda2b582ce5026603fb34bcbe498659dbbfa91a78d24d592120172791709ce07"
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "csv": "first push, commit a354d276",
+   "csv_sha256": "1f062843d07b173dfbd6c69f9f68a4f8c4ecdf4cb5550a414bdc7124e10428ff",
+   "rows": 16000,
+   "dropped_by_f2": 0,
+   "errors": 0,
+   "inputs_sha256": {
+    "rows": "ceeba167bee9d5e945307d6f01ab67eadced07b5279f377d203721eb53e7262d",
+    "whole_file": "47f010ec8808748257fda5684d906a75d926ec7eaf654d09fd18f48aa77ffde1"
+   }
+  },
+  {
+   "csv": "commit f60fdc9",
+   "csv_sha256": "cbd0cb76d3e0c08762687de7cb691df8b3d5f1966d8a2ea82041a3b7f04caf18",
+   "rows": 16000,
+   "note": "F2 was not rerun on this file"
+  }
+ ]
+}

@@ -60,14 +60,39 @@ ClientError responses to false at this pinned main; candidate reads can mistake
 an access failure for no checkpoints. G7 owns making these reads fail closed
 before adopting this path on S3. Filesystem fixtures do not validate S3 behavior.
 
-## Future multi-rank prerequisite
+## Multi-rank startup classification
 
-Every rank currently reads `candidates()` independently. Different observations
-or read errors could cause one rank to exit while another enters collective
-`claim()` and hangs. Before distributed G5 use, classify candidates on rank 0 and
-broadcast decisions/errors for both checks; test disagreement and coordinated
-exits. This is documented, not implemented. The two-process success test uses
-G7's tiny model/loader and does not establish distributed G5 training support.
+With an initialized Gloo process group, only rank 0 reads `candidates()` before and
+again after the collective `claim()`. It broadcasts each decision or candidate-read
+error before any rank proceeds. A committed candidate or read error stops every
+rank with `CheckpointError`; the pre-claim refusal leaves ownership unchanged.
+All ranks still call G7's public `claim()`, which owns epoch/fencing coordination.
+Without a process group the original candidates/claim/candidates order is retained.
+An initialized non-Gloo backend (including NCCL) raises a clear `CheckpointError`
+before candidate reads, claim, or broadcasts. NCCL enablement needs a separate
+reviewed change and GPU validation.
+
+CPU Gloo tests use two actual processes, with nonzero-rank candidate reads forbidden.
+They cover step-zero commit, refusal and store errors at both checks, and identical
+errors followed by a collective to detect divergent exits. These tests validate
+startup coordination, not distributed G5 training or NCCL/target-GPU acceptance.
+The caller must still establish that the previous attempt stopped. Rank/process
+loss and errors inside G7's collective claim remain governed by G7/process-group
+behavior; this change coordinates candidate classification only.
+
+### Rank-0 follow-up validation (4 Dec 2026)
+
+Based on main `339f629f`, PyTorch 2.14.1+cpu: focused D3 precommit, checkpoint,
+watchdog and D4 rollback regressions passed with **28 passed, 2 CUDA-only skips,
+42 subtests passed**. The final single-process D3 recheck passed **8 tests and
+2 subtests**. These results cover CPU Gloo startup coordination only.
+
+### Gloo backend guard revision (4 Dec 2026)
+
+Rebased onto main `75275282`. Non-Gloo process groups are rejected before store
+access, claim or broadcast. Focused precommit/checkpoint/watchdog/rollback tests
+passed on PyTorch 2.14.1+cpu: **29 passed, 2 CUDA-only skips, 45 subtests passed**.
+The guard test covers NCCL, MPI and UCC; the two-process Gloo cases remain active.
 
 ## Validation and remaining work
 

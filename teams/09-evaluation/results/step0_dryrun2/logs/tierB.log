@@ -1,0 +1,34 @@
+checkpoint: lab:step0-rebuild step 0 branch main epoch 1 (main/step_00000000-e1)
+model_revision (sha256 of MANIFEST.json): 7b5f4ae3f8d03b65ac70730ad5bf3ea20d6bef16c102a878e0260d9d9325b83f
+run manifest check ok: run_id step0-rebuild (config.model read from this manifest.json); artifacts bos_id, pad_id, pos_dim, table_content_sha256, table_file_sha256, tokenizer_sha256, vocab_size; Team 5 __init__.py, artifacts.py, kas_terms.py, kas_v2.py, model.py, raw_vocab.py, unigram.py
+W1202 21:21:19.889000 81942 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+export ok: step 0, probe loss bits equal the saved ones
+  scoring arc_challenge (limit 500)
+  scoring hellaswag (limit 400)
+  scoring leaderboard_mmlu_pro, belebele_hin_Deva, belebele_tel_Telu, belebele_tam_Taml (5-shot, spec items)
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of leaderboard_mmlu_pro from 5 to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of belebele_hin_Deva from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of belebele_tel_Telu from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of belebele_tam_Taml from None to 5
+lm-eval (arm, fp32): 7617 requests in 4043 forward rows, encode fallbacks 155; setup 0.4 s, task index 0.1 s, scoring 1593.2 s
+11 record(s)
+  ok  record count: 11 (expected 11)
+  ok  records missing a required field: 0 (expected 0)
+  ok  values outside 0-100: 0 (expected 0)
+  ok  stderr neither null nor a number >= 0: 0 (expected 0)
+  ok  duplicate keys: 0 (expected 0)
+  ok  records with an empty model_revision: 0 (expected 0)
+  ok  records with neither a seed nor greedy decoding: 0 (expected 0)
+RESULT arc_challenge acc/none = 20.6 (n=500) -> <work>/tierB.json
+RESULT arc_challenge acc_norm/none = 25.2 (n=500) -> <work>/tierB.json
+RESULT hellaswag acc/none = 27.25 (n=400) -> <work>/tierB.json
+RESULT hellaswag acc_norm/none = 27.25 (n=400) -> <work>/tierB.json
+RESULT leaderboard_mmlu_pro acc/none = 9.0 (n=300) -> <work>/tierB.json
+RESULT belebele_hin_Deva acc/none = 17.0 (n=100) -> <work>/tierB.json
+RESULT belebele_hin_Deva acc_norm/none = 17.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tel_Telu acc/none = 16.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tel_Telu acc_norm/none = 16.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tam_Taml acc/none = 20.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tam_Taml acc_norm/none = 20.0 (n=100) -> <work>/tierB.json
+wrote <work>/tierB.json (12,937 bytes, sha256 175bce5cfec54666)
+TIME export 6.8 s, score 1593.4 s, total 1602.3 s (lm_eval_lab:team5, cpu)

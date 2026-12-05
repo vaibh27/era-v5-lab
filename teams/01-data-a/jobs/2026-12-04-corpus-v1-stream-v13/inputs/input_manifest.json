@@ -1,0 +1,1261 @@
+{
+  "name": "era-v5-lab first training inputs",
+  "_scope": "Source scope as approved in approved_inputs.json (approved_inputs_sha256); actual files enumerated before cleaning.",
+  "_source_metadata": "Source labels copied from sample v0; fetch revisions require separate provenance.",
+  "approved_inputs_sha256": "1e23375b6b84ac84ffff05bf017e735ea7877b4761d301ad131c75e46385adfb",
+  "split_policy": {
+    "process_splits": [
+      "train",
+      "heldout"
+    ],
+    "shard_splits": [
+      "train",
+      "heldout"
+    ],
+    "heldout_output_split": "validation",
+    "validation_fraction": 1.0,
+    "validation_seed": 20261101,
+    "dedup_heldout_policy": "compare and retain; no heldout removals",
+    "f2_heldout_policy": "process with the same fingerprint set; hits may be removed and must be accounted in the ledger"
+  },
+  "source_policy": {
+    "repository": "theschoolofai/era-v5-lab",
+    "commit": "ecb9a27d367189a9bfd58a37dba28e44dfcb500a",
+    "file": "teams/10-post-training/licences/licence_table.md",
+    "git_blob_sha": "0a3b501e48a7c145b0d290d09fecdf9d503ec649"
+  },
+  "total_docs": 7600,
+  "total_file_bytes": 28129257,
+  "packs": [
+    {
+      "pack_id": "code-go",
+      "group": "code",
+      "lang_label": "code",
+      "source": "bigcode/starcoderdata",
+      "source_revision": null,
+      "license": "other (per-file permissive Stack licences; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve and verify per-file upstream licensing and attribution; the pack-level true value does not license every upstream file.",
+          "authority": "main Stage 0 licence rows"
+        }
+      ],
+      "language": "go",
+      "script": "Latn",
+      "domain": "code",
+      "lane": "code"
+    },
+    {
+      "pack_id": "code-js-ts",
+      "group": "code",
+      "lang_label": "code",
+      "source": "bigcode/starcoderdata",
+      "source_revision": null,
+      "license": "other (per-file upstream licensing; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve and verify per-file upstream licensing and attribution; the pack-level true value does not license every upstream file.",
+          "authority": "main Stage 0 licence rows"
+        }
+      ],
+      "language": "js-ts",
+      "script": "Latn",
+      "domain": "code",
+      "lane": "code"
+    },
+    {
+      "pack_id": "code-java",
+      "group": "code",
+      "lang_label": "code",
+      "source": "bigcode/starcoderdata",
+      "source_revision": null,
+      "license": "other (per-file permissive Stack licences; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve and verify per-file upstream licensing and attribution; the pack-level true value does not license every upstream file.",
+          "authority": "main Stage 0 licence rows"
+        }
+      ],
+      "language": "java",
+      "script": "Latn",
+      "domain": "code",
+      "lane": "code"
+    },
+    {
+      "pack_id": "code-cpp",
+      "group": "code",
+      "lang_label": "code",
+      "source": "bigcode/starcoderdata",
+      "source_revision": null,
+      "license": "other (per-file permissive Stack licences; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve and verify per-file upstream licensing and attribution; the pack-level true value does not license every upstream file.",
+          "authority": "main Stage 0 licence rows"
+        }
+      ],
+      "language": "cpp",
+      "script": "Latn",
+      "domain": "code",
+      "lane": "code"
+    },
+    {
+      "pack_id": "code-rust",
+      "group": "code",
+      "lang_label": "code",
+      "source": "bigcode/starcoderdata",
+      "source_revision": null,
+      "license": "other (per-file permissive Stack licences; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve and verify per-file upstream licensing and attribution; the pack-level true value does not license every upstream file.",
+          "authority": "main Stage 0 licence rows"
+        }
+      ],
+      "language": "rust",
+      "script": "Latn",
+      "domain": "code",
+      "lane": "code"
+    },
+    {
+      "pack_id": "code-python",
+      "group": "code",
+      "lang_label": "code",
+      "source": "bigcode/starcoderdata",
+      "source_revision": null,
+      "license": "other (per-file permissive Stack licences; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve and verify per-file upstream licensing and attribution; the pack-level true value does not license every upstream file.",
+          "authority": "main Stage 0 licence rows"
+        }
+      ],
+      "language": "python",
+      "script": "Latn",
+      "domain": "code",
+      "lane": "code"
+    },
+    {
+      "pack_id": "en-fineweb-edu",
+      "group": "en",
+      "lang_label": "en",
+      "source": "HuggingFaceFW/fineweb-edu",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "en",
+      "script": "Latn",
+      "domain": "english",
+      "lane": "english"
+    },
+    {
+      "pack_id": "en-dclm",
+      "group": "en",
+      "lang_label": "en",
+      "source": "mlfoundations/dclm-baseline-1.0-parquet",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (DCLM packaging, rev `817d675276`; Common Crawl terms; card's \"intended/designed for research purposes only\" under Uses/Bias is a statement of intent/fitness disclaimer, not a licence term, same as Dolci; fastText filter only, no generated text)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "en",
+      "script": "Latn",
+      "domain": "english",
+      "lane": "english"
+    },
+    {
+      "pack_id": "en-nemotroncc-synth",
+      "group": "en",
+      "lang_label": "en",
+      "source": "nvidia/Nemotron-CC (v1, data.commoncrawl.org contrib/Nemotron)",
+      "source_revision": null,
+      "license": "Common Crawl terms + permissive synthetic contribution (Mistral-NeMo-12B-Instruct, Apache-2.0; Wikipedia rewrites inherit CC-BY-SA)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Pin v1 and exact real/synthetic subsets; preserve synthetic-generator and Wikipedia attribution details.",
+          "authority": "sample source labels; main Stage 0 licence rows; PR #626 draft licence note"
+        }
+      ],
+      "language": "en",
+      "script": "Latn",
+      "domain": "english",
+      "lane": "english"
+    },
+    {
+      "pack_id": "en-nemotroncc",
+      "group": "en",
+      "lang_label": "en",
+      "source": "nvidia/Nemotron-CC (v1, data.commoncrawl.org contrib/Nemotron)",
+      "source_revision": null,
+      "license": "Common Crawl terms (pipeline Apache-2.0)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Pin v1 and exact real/synthetic subsets; preserve synthetic-generator and Wikipedia attribution details.",
+          "authority": "sample source labels; main Stage 0 licence rows; PR #626 draft licence note"
+        }
+      ],
+      "language": "en",
+      "script": "Latn",
+      "domain": "english",
+      "lane": "english"
+    },
+    {
+      "pack_id": "math-megamath",
+      "group": "math",
+      "lang_label": "en",
+      "source": "LLM360/MegaMath",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (`megamath-web` subset; commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Use the megamath-web subset; the dataset name alone is too broad.",
+          "authority": "main Stage 0 licence row"
+        }
+      ],
+      "language": "en",
+      "script": "Latn",
+      "domain": "math",
+      "lane": "math"
+    },
+    {
+      "pack_id": "math-finemath",
+      "group": "math",
+      "lang_label": "en",
+      "source": "HuggingFaceTB/finemath",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "en",
+      "script": "Latn",
+      "domain": "math",
+      "lane": "math"
+    },
+    {
+      "pack_id": "sci-finepdfs",
+      "group": "sci",
+      "lang_label": "en",
+      "source": "HuggingFaceFW/finepdfs",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "en",
+      "script": "Latn",
+      "domain": "sci",
+      "lane": "science"
+    },
+    {
+      "pack_id": "cadj-commits",
+      "group": "cadj",
+      "lang_label": "code",
+      "source": "bigcode/commitpackft",
+      "source_revision": null,
+      "license": "mit (per-file upstream repository licences; attribution required)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve repository/commit/notebook/post identifiers and attribution in the raw fetch metadata.",
+          "authority": "main Stage 0 licence rows; PR #626 draft licence note"
+        }
+      ],
+      "language": "code",
+      "script": "Latn",
+      "domain": "code-adjacent",
+      "lane": "code-adjacent"
+    },
+    {
+      "pack_id": "cadj-notebooks",
+      "group": "cadj",
+      "lang_label": "code",
+      "source": "HuggingFaceTB/issues-kaggle-notebooks",
+      "source_revision": null,
+      "license": "apache-2.0",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve repository/commit/notebook/post identifiers and attribution in the raw fetch metadata.",
+          "authority": "main Stage 0 licence rows; PR #626 draft licence note"
+        },
+        {
+          "requirement": "Pin and verify Kaggle config rather than issues config.",
+          "authority": "PR #626 draft licence_status_before_scale_v1.md; main Data B model-card source description"
+        }
+      ],
+      "language": "code",
+      "script": "Latn",
+      "domain": "code-adjacent",
+      "lane": "code-adjacent"
+    },
+    {
+      "pack_id": "cadj-stackexchange",
+      "group": "cadj",
+      "lang_label": "en",
+      "source": "bigcode/starcoder2data-extras",
+      "source_revision": null,
+      "license": "cc-by-sa-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Preserve repository/commit/notebook/post identifiers and attribution in the raw fetch metadata.",
+          "authority": "main Stage 0 licence rows; PR #626 draft licence note"
+        },
+        {
+          "requirement": "Pin and verify the stackoverflow subset.",
+          "authority": "PR #626 draft licence_status_before_scale_v1.md"
+        }
+      ],
+      "language": "en",
+      "script": "Latn",
+      "domain": "code-adjacent",
+      "lane": "code-adjacent"
+    },
+    {
+      "pack_id": "ind-bn-fw2",
+      "group": "ind",
+      "lang_label": "bn",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "bn",
+      "script": "Beng",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-bn-sangraha-v",
+      "group": "ind",
+      "lang_label": "bn",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "bn",
+      "script": "Beng",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-gu-fw2",
+      "group": "ind",
+      "lang_label": "gu",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "gu",
+      "script": "Gujr",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-hi-fw2",
+      "group": "ind",
+      "lang_label": "hi",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "hi",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-hi-hplt",
+      "group": "ind",
+      "lang_label": "hi",
+      "source": "HPLT 3.0 (data.hplt-project.org/three/sorted; HF HPLT/HPLT3.0 is README-only)",
+      "source_revision": null,
+      "license": "CC0-1.0 (packaging) / Web terms",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "hi",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-hi-indiccorp",
+      "group": "ind",
+      "lang_label": "hi",
+      "source": "ai4bharat/IndicCorpV2",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "hi",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-hi-sangraha-s",
+      "group": "ind",
+      "lang_label": "hi",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Keep source eligibility separate from the proposed translated-text mixture exclusion; the current 38-pack scope is unchanged.",
+          "authority": "main Data B native_indic_share_v1.md is a proposal; current dedup map remains true"
+        }
+      ],
+      "language": "hi",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-hi-sangraha-v",
+      "group": "ind",
+      "lang_label": "hi",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "hi",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-kn-fw2",
+      "group": "ind",
+      "lang_label": "kn",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "kn",
+      "script": "Knda",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-kn-sangraha-s",
+      "group": "ind",
+      "lang_label": "kn",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Keep source eligibility separate from the proposed translated-text mixture exclusion; the current 38-pack scope is unchanged.",
+          "authority": "main Data B native_indic_share_v1.md is a proposal; current dedup map remains true"
+        }
+      ],
+      "language": "kn",
+      "script": "Knda",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-kn-sangraha-v",
+      "group": "ind",
+      "lang_label": "kn",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "kn",
+      "script": "Knda",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-ml-fw2",
+      "group": "ind",
+      "lang_label": "ml",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "ml",
+      "script": "Mlym",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-mr-fw2",
+      "group": "ind",
+      "lang_label": "mr",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "mr",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-mr-sangraha-v",
+      "group": "ind",
+      "lang_label": "mr",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "mr",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-or-fw2",
+      "group": "ind",
+      "lang_label": "or",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "or",
+      "script": "Orya",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-sa-fw2",
+      "group": "ind",
+      "lang_label": "sa",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "sa",
+      "script": "Deva",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-ta-fw2",
+      "group": "ind",
+      "lang_label": "ta",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "ta",
+      "script": "Taml",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-ta-sangraha-s",
+      "group": "ind",
+      "lang_label": "ta",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Keep source eligibility separate from the proposed translated-text mixture exclusion; the current 38-pack scope is unchanged.",
+          "authority": "main Data B native_indic_share_v1.md is a proposal; current dedup map remains true"
+        }
+      ],
+      "language": "ta",
+      "script": "Taml",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-ta-sangraha-v",
+      "group": "ind",
+      "lang_label": "ta",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "ta",
+      "script": "Taml",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-te-fw2",
+      "group": "ind",
+      "lang_label": "te",
+      "source": "HuggingFaceFW/fineweb-2",
+      "source_revision": null,
+      "license": "ODC-By v1.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "te",
+      "script": "Telu",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-te-sangraha-s",
+      "group": "ind",
+      "lang_label": "te",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [
+        {
+          "requirement": "Keep source eligibility separate from the proposed translated-text mixture exclusion; the current 38-pack scope is unchanged.",
+          "authority": "main Data B native_indic_share_v1.md is a proposal; current dedup map remains true"
+        }
+      ],
+      "language": "te",
+      "script": "Telu",
+      "domain": "indic",
+      "lane": "indic"
+    },
+    {
+      "pack_id": "ind-te-sangraha-v",
+      "group": "ind",
+      "lang_label": "te",
+      "source": "ai4bharat/sangraha",
+      "source_revision": null,
+      "license": "CC-BY-4.0 (commercial use permitted with attribution)",
+      "license_source": "teams/10-post-training/licences/licence_table.md@ecb9a27d367189a9bfd58a37dba28e44dfcb500a (Stage 0)",
+      "subset_requirements": [],
+      "language": "te",
+      "script": "Telu",
+      "domain": "indic",
+      "lane": "indic"
+    }
+  ],
+  "shards": [
+    {
+      "path": "heldout/cadj-commits/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "cadj-commits",
+      "rows": 100,
+      "bytes": 86971,
+      "sha256": "cc332d61f4c5d1d3202d7f47430337ac1f80240121dc08b1e49b9d53e14885d7"
+    },
+    {
+      "path": "heldout/cadj-notebooks/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "cadj-notebooks",
+      "rows": 100,
+      "bytes": 357195,
+      "sha256": "b64546b2b0a12d5476677f974fa2b4f1499ef038b7b5af4a2d5d9bbe3b14b7cc"
+    },
+    {
+      "path": "heldout/cadj-stackexchange/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "cadj-stackexchange",
+      "rows": 100,
+      "bytes": 177187,
+      "sha256": "117b06443615586bdd9af54566f3d5ee8fcfbcdea8e6c6894cfa0a80a1fc104c"
+    },
+    {
+      "path": "heldout/code-cpp/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-cpp",
+      "rows": 100,
+      "bytes": 253384,
+      "sha256": "72b09f28baeda019d22170941c0de5023da25f065e29d3d0f63c5f9320ff49bd"
+    },
+    {
+      "path": "heldout/code-go/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-go",
+      "rows": 100,
+      "bytes": 159259,
+      "sha256": "ebb642e7d063b2db45839b5dd6e3e1af11aef6de59cce3e869cbfa21f5f2c6b3"
+    },
+    {
+      "path": "heldout/code-java/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-java",
+      "rows": 100,
+      "bytes": 118925,
+      "sha256": "6986d94bce776d807c9ec396e972334493f45a9644e9177032d862848232eaec"
+    },
+    {
+      "path": "heldout/code-js-ts/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-js-ts",
+      "rows": 100,
+      "bytes": 101866,
+      "sha256": "09cab23f4eb58456a504f82bde667e21ec1284e2679a8085f1f475ccfe7a8459"
+    },
+    {
+      "path": "heldout/code-python/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-python",
+      "rows": 100,
+      "bytes": 256087,
+      "sha256": "329cc2d138130708a87dc3339439b92b8e7c8530c4a6bf4753819c2950880e4b"
+    },
+    {
+      "path": "heldout/code-rust/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "code-rust",
+      "rows": 100,
+      "bytes": 169639,
+      "sha256": "c8325f5721f42bbcbbf8507e20734fc178621ccbb5135a9891ce24c5856b75af"
+    },
+    {
+      "path": "heldout/en-dclm/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-dclm",
+      "rows": 100,
+      "bytes": 338820,
+      "sha256": "2ce4617e15a259ec2d05ca236dd39567ae31ca0e56516ae451c889bc4cfe2936"
+    },
+    {
+      "path": "heldout/en-fineweb-edu/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-fineweb-edu",
+      "rows": 100,
+      "bytes": 243129,
+      "sha256": "60be5828e268ca92ba564607d226df9d6d4e571db325ccb3ebe47504ec51ea99"
+    },
+    {
+      "path": "heldout/en-nemotroncc/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-nemotroncc",
+      "rows": 100,
+      "bytes": 238952,
+      "sha256": "102c6d02ae0f16da81d6f0c2f3abb37e6f8b1fa50a5a5ad33e2ed4ac966db8ed"
+    },
+    {
+      "path": "heldout/en-nemotroncc-synth/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "en-nemotroncc-synth",
+      "rows": 100,
+      "bytes": 172413,
+      "sha256": "f55bf120326914b3b50b591704c139ad51dd02d5c57ec822a2940209c4d905f5"
+    },
+    {
+      "path": "heldout/ind-bn-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-bn-fw2",
+      "rows": 100,
+      "bytes": 273357,
+      "sha256": "652d2b01b10e4ba8e8e840b8c83d002c1da6f1bc95274419cf3aaf470f6632f4"
+    },
+    {
+      "path": "heldout/ind-bn-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-bn-sangraha-v",
+      "rows": 100,
+      "bytes": 437573,
+      "sha256": "1e27c124327ead157e10e46ce59ee8c88da7fcb38b6b0fd6a1d6c7c9b9a653e4"
+    },
+    {
+      "path": "heldout/ind-gu-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-gu-fw2",
+      "rows": 100,
+      "bytes": 302420,
+      "sha256": "34cfffea47f7393a9462d6c04811d7a36afff13c1489dda81a701555d97167d5"
+    },
+    {
+      "path": "heldout/ind-hi-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-fw2",
+      "rows": 100,
+      "bytes": 251497,
+      "sha256": "0b10f81a12c3910dbf582b82f5d6a37a5d9041ff1d7f7574bfe7d5636dfd1899"
+    },
+    {
+      "path": "heldout/ind-hi-hplt/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-hplt",
+      "rows": 100,
+      "bytes": 234731,
+      "sha256": "4b613ea7816ca505adc2e10c7e5328e633a0a9be3745c3ce2e036c98fffbbc05"
+    },
+    {
+      "path": "heldout/ind-hi-indiccorp/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-indiccorp",
+      "rows": 100,
+      "bytes": 56176,
+      "sha256": "25bbd9097ca139b95b111462a5034f16976de5591cfab69e2eb917b37bf9b876"
+    },
+    {
+      "path": "heldout/ind-hi-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-sangraha-s",
+      "rows": 100,
+      "bytes": 269673,
+      "sha256": "f096b730aec899fde7498f8fa0e61c2c1c243cc6e13f30b2d01394bbde85af85"
+    },
+    {
+      "path": "heldout/ind-hi-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-hi-sangraha-v",
+      "rows": 100,
+      "bytes": 198970,
+      "sha256": "319eb761616677c1b7adf05d3bb87f659b9ae0ea8639e220239e09fbf6acceeb"
+    },
+    {
+      "path": "heldout/ind-kn-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-kn-fw2",
+      "rows": 100,
+      "bytes": 224826,
+      "sha256": "79dcb3ed61bbc00e27767dc96fcdeff44d1f4a17bb8f4f760498914ea5b29d67"
+    },
+    {
+      "path": "heldout/ind-kn-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-kn-sangraha-s",
+      "rows": 100,
+      "bytes": 441499,
+      "sha256": "bdb322d9fe244a689b2180bcd8871158be46f91710598dbc26709bfe6aba9699"
+    },
+    {
+      "path": "heldout/ind-kn-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-kn-sangraha-v",
+      "rows": 100,
+      "bytes": 262251,
+      "sha256": "142b0eebbabec896c43ba80cf75ce5c5dbb292dfee4cca452a884ddf6bcd2007"
+    },
+    {
+      "path": "heldout/ind-ml-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ml-fw2",
+      "rows": 100,
+      "bytes": 265502,
+      "sha256": "5d270fe8f5f6e7c7f305da2c787a88bda208e3f36462c597a85c565b317b26bd"
+    },
+    {
+      "path": "heldout/ind-mr-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-mr-fw2",
+      "rows": 100,
+      "bytes": 250023,
+      "sha256": "dc274664d9a4f1cd8bff2c2364205799d0e2cface8903b4ba8c5e6cd3433ed22"
+    },
+    {
+      "path": "heldout/ind-mr-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-mr-sangraha-v",
+      "rows": 100,
+      "bytes": 200725,
+      "sha256": "2b1c79ccd6466efb95aa87f56cdf2337b292d7df619269f96607f75ba4f973a7"
+    },
+    {
+      "path": "heldout/ind-or-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-or-fw2",
+      "rows": 100,
+      "bytes": 167121,
+      "sha256": "f5c1727cbf3821e97fc52bf739845a4fc3d36b11f9f19ed6ae555f377c643730"
+    },
+    {
+      "path": "heldout/ind-sa-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-sa-fw2",
+      "rows": 100,
+      "bytes": 583065,
+      "sha256": "a13a8c2baa6eb4193b3daf247e436d8ece187dbaf0bde07163c13c643647fb4f"
+    },
+    {
+      "path": "heldout/ind-ta-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ta-fw2",
+      "rows": 100,
+      "bytes": 249593,
+      "sha256": "a4785f1eae2d6c2f4e40a3f89f0a6b9b5ce23577e664671ac68e41f6300789f9"
+    },
+    {
+      "path": "heldout/ind-ta-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ta-sangraha-s",
+      "rows": 100,
+      "bytes": 318808,
+      "sha256": "e48c6e2c7ffab5cc3436994642c70cec8fd0058a649a9b51563aec91eea6b528"
+    },
+    {
+      "path": "heldout/ind-ta-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-ta-sangraha-v",
+      "rows": 100,
+      "bytes": 285832,
+      "sha256": "1fc857f9c1677bfc1da1008e6f89aa287658690be2ca782c07b9a9fb889cf911"
+    },
+    {
+      "path": "heldout/ind-te-fw2/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-te-fw2",
+      "rows": 100,
+      "bytes": 334970,
+      "sha256": "6a0dcf75cdbb8a0b6b0853db872879d2658256a78995f6b45e5ddb392d94f796"
+    },
+    {
+      "path": "heldout/ind-te-sangraha-s/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-te-sangraha-s",
+      "rows": 100,
+      "bytes": 358884,
+      "sha256": "af4ee085e68f4e3a396e65a39e5ad847d97a36d9a04c5a4d31fda1e79114bbc1"
+    },
+    {
+      "path": "heldout/ind-te-sangraha-v/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "ind-te-sangraha-v",
+      "rows": 100,
+      "bytes": 236769,
+      "sha256": "8f028d026d796d72950fb2f6c11f9eb54fd920b17cbca583410150788d3635af"
+    },
+    {
+      "path": "heldout/math-finemath/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "math-finemath",
+      "rows": 100,
+      "bytes": 329487,
+      "sha256": "ba773428c25a674c6491ca0dcf8b050ca2c34201879bc93c9bfcea56e10123d1"
+    },
+    {
+      "path": "heldout/math-megamath/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "math-megamath",
+      "rows": 100,
+      "bytes": 231436,
+      "sha256": "30c4c6f49455d02987d9e88b869e3e7a295ff6f7db5a7a5bf70cdf5d09c01fb1"
+    },
+    {
+      "path": "heldout/sci-finepdfs/part-00000.parquet",
+      "split": "heldout",
+      "pack_id": "sci-finepdfs",
+      "rows": 100,
+      "bytes": 2775961,
+      "sha256": "08fe2b74bd4c00051c9d39a3f3a1c7237db71bfba3e8557764f68916b06065d5"
+    },
+    {
+      "path": "train/cadj-commits/part-00000.parquet",
+      "split": "train",
+      "pack_id": "cadj-commits",
+      "rows": 100,
+      "bytes": 88117,
+      "sha256": "f6c1ab7d62922a62ae462391b677a6d089c756d8f495be2bd9c517e05035536b"
+    },
+    {
+      "path": "train/cadj-notebooks/part-00000.parquet",
+      "split": "train",
+      "pack_id": "cadj-notebooks",
+      "rows": 100,
+      "bytes": 348287,
+      "sha256": "140aabbaf8cd9882883d65489f357f71cba40b4ad340ce83947b73274815ca08"
+    },
+    {
+      "path": "train/cadj-stackexchange/part-00000.parquet",
+      "split": "train",
+      "pack_id": "cadj-stackexchange",
+      "rows": 100,
+      "bytes": 161985,
+      "sha256": "bc8b17b347c8c4e760ce1fe94f257b2c75580ab479e9615b25f08b456d4a82b4"
+    },
+    {
+      "path": "train/code-cpp/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-cpp",
+      "rows": 100,
+      "bytes": 237699,
+      "sha256": "2b3c6f3cecc16b082bb360eba5fffada559f1fc319403490019cc35a6ed4faff"
+    },
+    {
+      "path": "train/code-go/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-go",
+      "rows": 100,
+      "bytes": 183056,
+      "sha256": "74110f684931d309e3487736cad9923d172b00dcb727e93b27e028aa0254bea9"
+    },
+    {
+      "path": "train/code-java/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-java",
+      "rows": 100,
+      "bytes": 141589,
+      "sha256": "0fd36f43c9efa1b644ca77efedd770e0aba5daa11889b4d5c60f98323b755b18"
+    },
+    {
+      "path": "train/code-js-ts/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-js-ts",
+      "rows": 100,
+      "bytes": 134477,
+      "sha256": "ba0c9522898517d6511bb824e7272e766ad2e5239d8924a63f23f4004ba4ba04"
+    },
+    {
+      "path": "train/code-python/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-python",
+      "rows": 100,
+      "bytes": 249121,
+      "sha256": "2a2fad3d0def10a66e04cb040aba11aa6d89159352a13511c8db331ef9e73bf2"
+    },
+    {
+      "path": "train/code-rust/part-00000.parquet",
+      "split": "train",
+      "pack_id": "code-rust",
+      "rows": 100,
+      "bytes": 204404,
+      "sha256": "51ae24a4081d2330c265e851a67be55449480fe3c8fb780bf654b40086b5b259"
+    },
+    {
+      "path": "train/en-dclm/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-dclm",
+      "rows": 100,
+      "bytes": 467440,
+      "sha256": "03473ad56cc35d51c4f394a4f5f8b34e621c1f95c00ff97aa1629a2ec642d6ff"
+    },
+    {
+      "path": "train/en-fineweb-edu/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-fineweb-edu",
+      "rows": 100,
+      "bytes": 310865,
+      "sha256": "a47f663c8f9dd1aad878b2ea1c1199ba14084aaeb4d886710afc1af1706e3c7f"
+    },
+    {
+      "path": "train/en-nemotroncc/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-nemotroncc",
+      "rows": 100,
+      "bytes": 234451,
+      "sha256": "5bed828b39a5d0a2852fe8dc21c47209781117e509d2e9382950cb3478527267"
+    },
+    {
+      "path": "train/en-nemotroncc-synth/part-00000.parquet",
+      "split": "train",
+      "pack_id": "en-nemotroncc-synth",
+      "rows": 100,
+      "bytes": 96321,
+      "sha256": "249990741483eac7e3f4c5b4ea62729863916b4238144e071b45276098d53b1b"
+    },
+    {
+      "path": "train/ind-bn-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-bn-fw2",
+      "rows": 100,
+      "bytes": 271896,
+      "sha256": "e526a3cf7954971cccb41743e9cde904b72ae6cb8b320c582c447c7bd0801900"
+    },
+    {
+      "path": "train/ind-bn-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-bn-sangraha-v",
+      "rows": 100,
+      "bytes": 190765,
+      "sha256": "68b0e7245cde662ae49f522268af72b62246d8a13d7dd5dbf6ce32d92f1bf231"
+    },
+    {
+      "path": "train/ind-gu-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-gu-fw2",
+      "rows": 100,
+      "bytes": 274414,
+      "sha256": "b48d5288c4557f2a23b4339121ff02c94ac0750d3fd5c677aadd073e90365244"
+    },
+    {
+      "path": "train/ind-hi-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-fw2",
+      "rows": 100,
+      "bytes": 246359,
+      "sha256": "7340acbdd344e8e06ddf8b81e211e77a3af8ce8f9877de2f93259a48764dbb3b"
+    },
+    {
+      "path": "train/ind-hi-hplt/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-hplt",
+      "rows": 100,
+      "bytes": 1893208,
+      "sha256": "3250dd9c4da1fa0e524a7f70453bfa5c5923a271f4aeae1d360e13196f6bdac4"
+    },
+    {
+      "path": "train/ind-hi-indiccorp/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-indiccorp",
+      "rows": 100,
+      "bytes": 50687,
+      "sha256": "7acaead98300a0cbd8abe936d81f1e2f6d159035b226ea23e0c5b90c57a862b0"
+    },
+    {
+      "path": "train/ind-hi-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-sangraha-s",
+      "rows": 100,
+      "bytes": 283262,
+      "sha256": "ee98d0a044eab4a40dd85306596e4984cf39ca10d2e1aaedc8b7bb3b8989ea24"
+    },
+    {
+      "path": "train/ind-hi-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-hi-sangraha-v",
+      "rows": 100,
+      "bytes": 213837,
+      "sha256": "0d294708169f3039f75b64423f263e041702226b3cd136d95a64d3f4a96af458"
+    },
+    {
+      "path": "train/ind-kn-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-kn-fw2",
+      "rows": 100,
+      "bytes": 385322,
+      "sha256": "b1627950a9810ffb32c3901a866eb6c50c7582989ef81b335c82af75d99728b2"
+    },
+    {
+      "path": "train/ind-kn-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-kn-sangraha-s",
+      "rows": 100,
+      "bytes": 339471,
+      "sha256": "d9190c518c2e5aec1f92424c9de68957cd54987b488894bfecd1cbc389b42907"
+    },
+    {
+      "path": "train/ind-kn-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-kn-sangraha-v",
+      "rows": 100,
+      "bytes": 218377,
+      "sha256": "572e1fdcd558aea42d2180f6464a720061cac67fe038629a803d85b4711be8d4"
+    },
+    {
+      "path": "train/ind-ml-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ml-fw2",
+      "rows": 100,
+      "bytes": 279972,
+      "sha256": "063d616985591002884e512ebecdf31fe5d81012991c6e41c31573a7534d22ab"
+    },
+    {
+      "path": "train/ind-mr-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-mr-fw2",
+      "rows": 100,
+      "bytes": 294820,
+      "sha256": "1f6015f39c1b2d491c643802ad143912b3ef69fe5201727845effd508e3d805b"
+    },
+    {
+      "path": "train/ind-mr-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-mr-sangraha-v",
+      "rows": 100,
+      "bytes": 225001,
+      "sha256": "d47df4e5b6197b9c66c26576f80bb8da3b74d2c49f64bbeb16a8c29e483a06bd"
+    },
+    {
+      "path": "train/ind-or-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-or-fw2",
+      "rows": 100,
+      "bytes": 182735,
+      "sha256": "18dda4f36bf524fbd41beea974e6876ad8c1498fa5da4a1a9309d84ee02666b1"
+    },
+    {
+      "path": "train/ind-sa-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-sa-fw2",
+      "rows": 100,
+      "bytes": 687752,
+      "sha256": "7ac66421c5e6bcd1acee172965cefb34487a32a2463e837f44787aa426442547"
+    },
+    {
+      "path": "train/ind-ta-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ta-fw2",
+      "rows": 100,
+      "bytes": 334966,
+      "sha256": "0d808a58a56c118dd683a2653706bbf9c00c5cc62c9e6c78bf2ddd48ef3784fb"
+    },
+    {
+      "path": "train/ind-ta-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ta-sangraha-s",
+      "rows": 100,
+      "bytes": 332526,
+      "sha256": "3d0c2d9b89e797c99f9645ae16e705d658b51744fc20e5bc903c66ac9f1cb795"
+    },
+    {
+      "path": "train/ind-ta-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-ta-sangraha-v",
+      "rows": 100,
+      "bytes": 210537,
+      "sha256": "bad8adb47b661434df053e068a89b3890c0ca7a388f7b1afcc1282e490507e14"
+    },
+    {
+      "path": "train/ind-te-fw2/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-te-fw2",
+      "rows": 100,
+      "bytes": 318056,
+      "sha256": "9dcd2e45713ef081eee1f6540c8fda984abf5c9146d13137a814742f5a42d584"
+    },
+    {
+      "path": "train/ind-te-sangraha-s/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-te-sangraha-s",
+      "rows": 100,
+      "bytes": 399596,
+      "sha256": "db5ff672a688d839374ad6e7c4782ec56f2e2619d148f80840de0349c4566974"
+    },
+    {
+      "path": "train/ind-te-sangraha-v/part-00000.parquet",
+      "split": "train",
+      "pack_id": "ind-te-sangraha-v",
+      "rows": 100,
+      "bytes": 223660,
+      "sha256": "df02f42ea17e9391295914fefbb1af9358a21f8fe7a99659be23b9805a772647"
+    },
+    {
+      "path": "train/math-finemath/part-00000.parquet",
+      "split": "train",
+      "pack_id": "math-finemath",
+      "rows": 100,
+      "bytes": 299046,
+      "sha256": "ef0b57086f26a71bf04248fa7b49924629f23e7e621ea5ec4191b59359b8a316"
+    },
+    {
+      "path": "train/math-megamath/part-00000.parquet",
+      "split": "train",
+      "pack_id": "math-megamath",
+      "rows": 100,
+      "bytes": 318352,
+      "sha256": "39eb95ac27cbe18b6113756cb6b7715ab69046c02ddeef93f46a3fd3c5d3dc3e"
+    },
+    {
+      "path": "train/sci-finepdfs/part-00000.parquet",
+      "split": "train",
+      "pack_id": "sci-finepdfs",
+      "rows": 100,
+      "bytes": 4581852,
+      "sha256": "096a96be54236bf8f2d6eb118c4e359ab1fa12bca971bd27da2259fe327f0661"
+    }
+  ]
+}

@@ -38,6 +38,30 @@ def test_nonfinite_flushes_at_once(path, bad, stored):
     w.close()
 
 
+def test_flush_bounds_cross_flushes_at_once(path):
+    w = MetricsWriter(path, flush_bounds={"gpu_memory_used": (None, 76 * 2 ** 30)})
+    w.write(1, gpu_memory_used=60 * 2 ** 30)
+    assert rows(path) == []                                    # inside the line: buffered as usual
+    w.write(2, mem_used_mib=80 * 1024)                         # derived gpu_memory_used, 80 GiB
+    assert [r["step"] for r in rows(path)] == [1, 2]
+    w.close()
+
+
+def test_flush_bounds_lo_and_missing_metric(path):
+    w = MetricsWriter(path, flush_bounds={"model_flops_utilization": (0.30, None)})
+    w.write(1, loss_ntp=1.0)                                   # metric absent: no early flush
+    w.write(2, model_flops_utilization=0.35)
+    assert rows(path) == []
+    w.write(3, model_flops_utilization=0.25)
+    assert [r["step"] for r in rows(path)] == [1, 2, 3]
+    w.close()
+
+
+def test_flush_bounds_needs_a_line(path):
+    with pytest.raises(ValueError):
+        MetricsWriter(path, flush_bounds={"gpu_memory_used": (None, None)})
+
+
 def test_alias_gpu_alloc_gb(path):
     with MetricsWriter(path) as w:
         w.write(1, gpu_alloc_gb=1.5)

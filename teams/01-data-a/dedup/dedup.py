@@ -310,7 +310,7 @@ def harm_check(gold_dirs, gold, present, removed_keys):
 
 # ---------------------------------------------------------------- main
 
-def run(cfg):
+def run(cfg, urls_of=None):
     t0 = time.time()
     results = REPO / cfg["results"]
     summary_in, checked = check_results(results)
@@ -329,7 +329,10 @@ def run(cfg):
     rank = {p: i for i, p in enumerate(cfg["pack_order"])}
     defaulted = sorted(p for p in packs if p not in cfg["licence_usable"])
     usable = lambda p: cfg["licence_usable"].get(p, cfg["default_licence_usable"])
-    urls, url_parts, url_parts_missing = read_urls(REPO / cfg["inputs"] if cfg["inputs"] else None, docs)
+    # rule 2's urls: read from the cleaned parts ("inputs"), or given by the caller (global_dedup.py, from the signature
+    # files' has-url bytes, when the cleaned parts are gone): urls_of(docs) returns what read_urls returns
+    urls, url_parts, url_parts_missing = (urls_of(docs) if urls_of is not None and not cfg["inputs"]
+                                          else read_urls(REPO / cfg["inputs"] if cfg["inputs"] else None, docs))
     h3 = cfg.get("h3")
     if h3:   # H3 documents join docs after rule 2's urls are read: they are never in an H1/H2 group's decision
         h3_path = REPO / h3["matches"]

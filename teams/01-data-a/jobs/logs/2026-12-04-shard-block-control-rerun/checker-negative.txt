@@ -1,0 +1,9 @@
+duplicate: checker exit 1
+FAIL six-digit shard ID within its queue block: ('en-fineweb-edu--train--part-00001', 'en-fineweb-edu-train-000000', 64, 127)
+FAIL shard IDs unique across the store: {'en-fineweb-edu-train-000000': 2, 'ind-hi-fw2-train-000000': 1}
+outside block: checker exit 1
+FAIL six-digit shard ID within its queue block: ('en-fineweb-edu--train--part-00001', 'en-fineweb-edu-train-000128', 64, 127)
+malformed ID: checker exit 1
+FAIL six-digit shard ID within its queue block: ('en-fineweb-edu--train--part-00001', 'en-fineweb-edu-train-00064', 64, 127)
+stamp hash: checker exit 1
+FAIL every stamp names the actual drop-list SHA-256: {'train/en-fineweb-edu/part-00000.parquet': 'b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69', 'train/en-fineweb-edu/part-00001.parquet': '0000000000000000000000000000000000000000000000000000000000000000', 'train/ind-hi-fw2/part-00000.parquet': 'b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69'}

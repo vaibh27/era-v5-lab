@@ -386,7 +386,20 @@ def main():
     p.add_argument("--family-distinct", action="store_true", help="During the routing window choose distinct parent families")
     resume.add_argument("--puzzle-initial", type=Path, help="Hash-verified prepared A-D new-stage initializer")
     p.add_argument("--puzzle-arm", type=Path, help="Sealed A-D arm descriptor, retained on resume")
+    p.add_argument("--from-step", type=int, help="Restore exactly this committed step; never fall back")
     args = p.parse_args()
+    rollback_requested = args.from_step is not None
+    if rollback_requested:
+        if args.from_step < 0:
+            p.error("--from-step must be nonnegative")
+        if not args.resume_committed:
+            p.error("--from-step requires --resume-committed")
+        if args.checkpoint_at_start:
+            p.error("--from-step restores a committed checkpoint; do not combine with --checkpoint-at-start")
+        if args.resume_allow_change:
+            p.error("--from-step requires strict identity; do not combine with --resume-allow-change")
+        if args.logger_factory:
+            p.error("Draft rollback keeps --logger-factory on hold pending G8/G9 attempt-history agreement")
     if args.puzzle_initial and not args.puzzle_arm:
         p.error("Puzzle initialization requires its descriptor")
     if args.puzzle_arm and (not args.growth_stage or not args.smoke):
@@ -919,6 +932,7 @@ def main():
     restored_step = None
     last_requested_step = None
     tokens = 0
+    rollback_events = []
 
     def checkpoint_exit(code, cause, detail):
         print(detail, file=sys.stderr)
@@ -941,6 +955,7 @@ def main():
         resumed_seconds = checkpoint["wall_seconds"]
         if growth_stage is not None and tuple(checkpoint.get("route_window", (0, 0))) != route_window:
             p.error("Checkpoint protection window differs")
+        rollback_events = list(checkpoint.get("rollback_events", []))
     elif args.resume_committed:
         inactive_mtp = model.mtp_head is not None and cfg["model"]["mtp_weight"] == 0
         if inactive_mtp:
@@ -966,7 +981,7 @@ def main():
                     )
         try:
             info = checkpointer.restore(
-                model, optimizers, progress, probe, allow_env_change=args.resume_allow_change
+                model, optimizers, progress, probe, from_step=args.from_step, allow_env_change=args.resume_allow_change
             )
             if info is None:
                 checkpoint_exit(EXIT_FATAL, "CheckpointError", "No committed Team 7 checkpoint for this run ID")
@@ -976,7 +991,7 @@ def main():
                     f"this run {identity_hash} (--resume-allow-change)",
                     flush=True,
                 )
-        except CheckpointError as error:
+        except (CheckpointError, ValueError) as error:
             checkpoint_exit(EXIT_FATAL, type(error).__name__, str(error))
         finally:
             if inactive_mtp:
@@ -1010,6 +1025,18 @@ def main():
             # ordinary resume, with the steps it had left; it is not opened again.
             start, end = history["route_window"]
             model.start_route_sampling(end - start, start)
+        if len(trace) != completed or len(ntp_trace) != completed or any(row["step"] > completed for row in rows):
+            checkpoint_exit(EXIT_FATAL, "CheckpointError", "G5 checkpoint history does not match its committed step")
+        rollback_events = list(history.get("rollback_events", []))
+        if rollback_requested:
+            rollback_events.append({
+                "from_path": info["from_path"], "step": completed, "tokens": tokens,
+                "branch": checkpointer.branch,
+                "replay_guaranteed": False,
+            })
+        manifest["team7_checkpoint"].update({"branch": checkpointer.branch, "restore": info})
+        manifest["rollback_events"] = rollback_events
+        (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
 
     if checkpoint is not None:
         tokens = sum(row.get("train/scored_tokens", 0) for row in rows)
@@ -1020,6 +1047,15 @@ def main():
         from week2.growth_study import expected_sampler, sampler_hash
         if sampler_hash(stream.state_dict()) != sampler_hash(expected_sampler(study,args.growth_key,completed)):
             p.error("Sampler cursor differs from the frozen study exposure")
+
+    if rollback_events:
+        if args.resume_allow_change:
+            p.error("Rollback lineage requires strict identity; --resume-allow-change is not supported")
+        if args.logger_factory:
+            p.error("Rollback lineage keeps --logger-factory on hold pending G8/G9 attempt-history agreement")
+        manifest["rollback_events"] = rollback_events
+        manifest["status"] = "DRAFT_ROLLBACK_NOT_A_QUALITY_RESULT"
+        (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
 
     def save_committed(reason):
         nonlocal last_requested_step
@@ -1034,6 +1070,7 @@ def main():
             external.flush()
         progress.history = {
             "trace": trace, "ntp_trace": ntp_trace, "rows": rows,
+            "rollback_events": rollback_events,
             "wall_seconds": resumed_seconds + time.perf_counter() - started,
         }
         window = getattr(model, "_route_window", None)
@@ -1444,6 +1481,7 @@ def main():
                     "step": completed,
                     "identity_sha256": identity_hash,
                     "run_id": run_id,
+                    "rollback_events": rollback_events,
                     "trace": trace,
                     "ntp_trace": ntp_trace,
                     "rows": rows,
@@ -1478,7 +1516,8 @@ def main():
                     "first_ce": ntp_trace[0] if ntp_trace else None,
                     "last_ce": ntp_trace[-1] if ntp_trace else None,
                     "final_model_sha256": model_hash(model),
-                    "eligible_for_quality_comparison": full and not args.smoke,
+                    "rollback_events": rollback_events,
+                    "eligible_for_quality_comparison": full and not args.smoke and not rollback_events,
                 },
                 indent=2,
             ),

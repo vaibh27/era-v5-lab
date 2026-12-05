@@ -1,0 +1,16 @@
+$ python3 -B teams/01-data-a/dedup/part_signature.py --inputs <cleaned run, 38 packs> --out <signature root> --workers 4
+{"parts_signed": 86, "documents": 14106, "seconds": 19.6}
+
+$ python3 -B teams/01-data-a/dedup/signature_size.py <signature root>
+parts 86  documents 14106  formats {'part_signature/3': 86}
+.sig.npy       14,455,552 B     1024.8 B/doc   17.4%
+.csig.npy       4,796,160 B      340.0 B/doc    5.8%
+.docs.npz       1,591,656 B      112.8 B/doc    1.9%
+.code.npy      18,014,288 B     1277.1 B/doc   21.7%
+.wsh.npy       43,735,472 B     3100.5 B/doc   52.7%
+.numd.npy         236,704 B       16.8 B/doc    0.3%
+.url.npy           25,114 B        1.8 B/doc    0.0%
+.json              90,301 B        6.4 B/doc    0.1%
+total          82,945,247 B     5880.1 B/doc
+has-url files: documents + 128 x parts = 14106 + 128 x 86 = 25114 (measured 25114)
+without them (the format-2 files): 5878.4 B/doc; they add 1.78 B/doc (0.03%)

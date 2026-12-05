@@ -257,6 +257,8 @@ def resolve_prompts(manifest: dict, source_dirs: dict[str, Path], verify_files: 
         if s["status"] != "resolved" or (wanted is not None and s["slot"] not in wanted):
             continue
         key = s["source"]
+        if key == "g10_indic" and key not in source_dirs:
+            source_dirs = {**source_dirs, key: INDIC_DIR}     # Team 10's own templates: in this tree
         if key not in source_dirs:
             raise SourceError(f"slot {s['slot']}: no --source-dir for {key} ({sources[key]['dataset']}"
                               f"@{sources[key]['revision']})")
@@ -268,6 +270,9 @@ def resolve_prompts(manifest: dict, source_dirs: dict[str, Path], verify_files: 
                 checked[path] = sha256_file(path)
             if checked[path] != s["file_sha256"]:
                 raise SourceError(f"{path}: sha256 {checked[path]} != pinned {s['file_sha256']}")
+        if s["checker"] == "indic":
+            out[s["slot"]] = _resolve_indic(s, Path(source_dirs[key]), verify_files)
+            continue
         if s["checker"] == "api_call":
             out[s["slot"]] = _resolve_api_call(s, Path(source_dirs[key]), path, verify_files)
             continue
@@ -467,12 +472,174 @@ def apply_instruction(prompt_text: str, instruction: str | None) -> str:
     return instruction.replace("{problem}", prompt_text)
 
 
+# --- v3 slots: Indic items from Team 10's eval-only templates (proposed manifest) ------------------------------
+#
+# The 15 indic slots come from `rl/indic/templates/indic_templates.yaml`, templates with `eligibility: eval` only (never
+# a training template), one item per template, drawn by rl/indic/generate.py with INDIC_ITEM_SEED and never one of the
+# prompts of `rl/indic/review/*.md` (those are public). The manifest stores the template id, the item index and the
+# prompt's sha256; the accepted answers are re-derived at run time and scored by rl/indic/indic_verifier.py, so no
+# answer is stored here. A template whose wording changes no longer matches its text_sha256 and the slot is refused.
+
+INDIC_DIR = TEAM / "rl" / "indic"
+INDIC_FILE = "templates/indic_templates.yaml"
+INDIC_DRAFTS = "templates/drafts"
+INDIC_ITEM_SEED = 20261203
+
+
+def _indic_modules():
+    if str(INDIC_DIR) not in sys.path:
+        sys.path.insert(0, str(INDIC_DIR))
+    import generate as gen  # noqa: PLC0415
+    import indic_verifier as iv  # noqa: PLC0415
+    return gen, iv
+
+
+def _indic_excluded(base: Path) -> set[str]:
+    gen, _ = _indic_modules()
+    out: set[str] = set()
+    for md in sorted((base / "review").glob("*.md")):
+        out |= gen.read_excluded(md)
+    return out
+
+
+def _indic_files(base: Path) -> list[str]:
+    """The main template file, then every draft file (sorted). Each slot pins its own file and that file's sha256."""
+    return [INDIC_FILE] + sorted(str(p.relative_to(base)) for p in (base / INDIC_DRAFTS).glob("*.yaml"))
+
+
+def _indic_item(base: Path, template_id: str, index: int, file: str = INDIC_FILE) -> tuple[dict, dict]:
+    """(template, item `index`) drawn as the builder drew it."""
+    gen, _ = _indic_modules()
+    tpls = {t["id"]: t for t in gen.load_templates(base / file)}
+    if template_id not in tpls:
+        raise SourceError(f"indic template {template_id} is not in {file}")
+    tpl = tpls[template_id]
+    if tpl.get("eligibility") != "eval":
+        raise SourceError(f"indic template {template_id} is not eval-only (eligibility {tpl.get('eligibility')!r})")
+    items = gen.Template(tpl).generate(index + 1, INDIC_ITEM_SEED, frozenset(_indic_excluded(base)))
+    return tpl, items[index]
+
+
+def _file_note(path: Path) -> str:
+    """The file's leading comment lines (provenance: who or what drafted the wording), as written in the repo."""
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#") or not line.lstrip("# ").strip():
+            break
+        out.append(line.lstrip("# ").strip())
+    return " ".join(out)
+
+
+def _slot_usable(tpl: dict, file: str, ai_drafted: bool) -> bool:
+    """A template may fill an indic slot only if it is `eval`, written by people, and, for a draft file, signed by a
+    Team 2 reader (TSAI on #1305, 3 Dec: RL text is written by people (3 Nov rule), and every Kannada and Telugu
+    template used needs a team2_reviewer). A template its reader marked "fix" has no team2_reviewer, so it is left out."""
+    if tpl.get("eligibility") != "eval" or ai_drafted:
+        return False
+    return file == INDIC_FILE or bool(str(tpl.get("team2_reviewer") or "").strip())
+
+
+def _spread(tpls: list[dict], n: int, seed: str) -> list[dict]:
+    """Round-robin over languages (sorted by code); inside a language, lowest sha256(seed:id) first."""
+    by: dict[str, list[dict]] = {}
+    for t in sorted(tpls, key=lambda t: _rank(seed, t["id"])):
+        by.setdefault(t["language"], []).append(t)
+    out: list[dict] = []
+    while len(out) < n and any(by.values()):
+        for lang in sorted(by):
+            if by[lang] and len(out) < n:
+                out.append(by[lang].pop(0))
+    return out
+
+
+def _resolve_indic(s: dict, base: Path, verify_files: bool) -> "Prompt":
+    path = base / s["file"]
+    if verify_files and sha256_file(path) != s["file_sha256"]:
+        raise SourceError(f"slot {s['slot']}: {s['file']} does not match its sha256 (a template changed: re-seal)")
+    tpl, item = _indic_item(base, s["group"], s["row_index"], s["file"])
+    if sha256_text(item["prompt"]) != s["text_sha256"]:
+        raise SourceError(f"slot {s['slot']}: the drawn prompt does not match text_sha256")
+    _, iv = _indic_modules()
+    task = iv.prepare({"id": s["task_id"], "answer_type": tpl["answer_type"], "script": tpl["script"]}, item["accepted"])
+    return Prompt(s["slot"], s["category"], s["task_id"], item["prompt"], s["checker"], task)
+
+
+def score_indic(task: dict, completion: str) -> dict:
+    """rl/indic/indic_verifier.score: {"task_id", "reward", "reason"}, as the other checkers return."""
+    _, iv = _indic_modules()
+    return iv.score(task, completion)
+
+
+def build_v3_manifest(args) -> dict:
+    """The proposed v3 manifest: v2 unchanged, plus 15 indic slots spread over every language that has eval-only
+    templates (round-robin by language, lowest sha256(selection_seed:template id) inside a language; one item each).
+    Stage C adds the first two slots of each new category."""
+    v2 = json.loads(Path(args.v2).read_text(encoding="utf-8"))
+    seed = v2["selection_seed"]
+    base = Path(args.indic_dir)
+    gen, _ = _indic_modules()
+    pool, where = [], {}
+    for f in (getattr(args, "indic_files", None) or _indic_files(base)):
+        ai_drafted = "AI-drafted" in _file_note(base / f)
+        for t in gen.load_templates(base / f):
+            if t["id"] in where:
+                raise SystemExit(f"indic template id {t['id']} is in both {where[t['id']]} and {f}")
+            where[t["id"]] = f
+            if _slot_usable(t, f, ai_drafted):
+                pool.append(t)
+    picked = _spread(pool, COMPOSITION["indic"], seed)
+    if len(picked) < COMPOSITION["indic"]:
+        raise SystemExit(f"only {len(picked)} eval-only indic templates; {COMPOSITION['indic']} are needed")
+    fsha = {f: sha256_file(base / f) for f in sorted({where[t["id"]] for t in picked})}
+    new = []
+    for i, tpl in enumerate(picked):
+        f = where[tpl["id"]]
+        _, item = _indic_item(base, tpl["id"], 0, f)
+        new.append({"slot": f"indic-{i:02d}", "category": "indic", "status": "resolved", "task_id": f"{tpl['id']}:0",
+                    "group": tpl["id"], "source": "g10_indic", "dataset": "Team 10 rl/indic templates (eval-only)",
+                    "revision": fsha[f], "split": "eligibility eval", "file": f, "file_sha256": fsha[f],
+                    "row_index": 0, "field": "prompt", "text_sha256": sha256_text(item["prompt"]),
+                    "language": tpl["language"], "licence": "team-written",
+                    "licence_decision": "eval-only (G10 lead, 3 Dec 2026); the template is never a training template",
+                    **({"team2_reviewer": tpl["team2_reviewer"]} if tpl.get("team2_reviewer") else {}),
+                    "generator": f"rl/indic/generate.py Template.generate(seed={INDIC_ITEM_SEED}, "
+                                 "exclude=rl/indic/review/*.md)", "checker": "indic"})
+    slots = [s_ for s_ in v2["slots"] if s_["category"] != "indic"] + new
+    order = {c: n for n, c in enumerate(COMPOSITION)}
+    slots.sort(key=lambda s_: (order[s_["category"]], s_["slot"]))
+    m = {k: v for k, v in v2.items() if k != "manifest_sha256"}
+    m["suite"] = "g10-effort-dev-v3-proposed"
+    langs = sorted({t["language"] for t in picked})
+    m["note"] = ("Proposed v3: v2 (55 code and math slots, 20 API-Bank, 10 QASC) plus 15 indic slots from Team 10's "
+                 f"eval-only templates, spread over {len(langs)} languages ({', '.join(langs)}). Every slot is resolved.")
+    m["slots"] = slots
+    m["sources"] = dict(v2["sources"], g10_indic={"dataset": "teams/10-post-training/rl/indic", "files": fsha,
+                                                   "split": "eligibility eval", "licence": "team-written"})
+    first = lambda cat: [s_["slot"] for s_ in slots if s_["category"] == cat and s_["status"] == "resolved"][:2]
+    m["stages"] = dict(v2["stages"])
+    m["stages"]["C"] = dict(v2["stages"]["C"], slots=v2["stages"]["C"]["slots"] + first("tool_agentic")
+                           + first("general") + first("indic"),
+                           note=v2["stages"]["C"]["note"] + "; v3 adds the first two slots of tool_agentic, general "
+                                "and indic")
+    m["selection_v3"] = {"indic": f"{COMPOSITION['indic']} eval-only templates from {INDIC_FILE} and "
+                                  f"{INDIC_DRAFTS}/*.yaml (a draft only when written by people and signed by a "
+                                  f"team2_reviewer), round-robin over languages (sorted by code), lowest "
+                                  f"sha256(selection_seed:template id) inside a language; item 0 of "
+                                  f"Template.generate(seed={INDIC_ITEM_SEED}) without the review-file prompts"}
+    m["training_exclusion"] = dict(v2["training_exclusion"],
+                                   task_ids=[s_["task_id"] for s_ in slots if s_["status"] == "resolved"],
+                                   text_sha256=sorted(set(v2["training_exclusion"]["text_sha256"])
+                                                      | {s_["text_sha256"] for s_ in new}))
+    return seal(m)
+
+
 # --- checkers ---------------------------------------------------------------------------------------------
 
 def load_checkers(checker_dir: Path, execute_code: bool) -> tuple[dict, dict, Callable | None]:
     """({kind: score_fn or None}, {kind: reason when None}, last_boxed or None)."""
     fns: dict[str, Callable | None] = {"math": None, "stdio": None, "none": None,
-                                       "answer_key": score_answer_key, "api_call": score_api_call}
+                                       "answer_key": score_answer_key, "api_call": score_api_call,
+                                       "indic": score_indic}
     why = {"none": "no automatic checker for this category (needs the team's blinded human rubric)"}
     last_boxed = None
     mpath = checker_dir / "math_check.py"
@@ -593,7 +760,10 @@ class HFBackend(Backend):
 
     def prompt_ids(self, text: str, label: str) -> list[int]:
         msgs = [{"role": "system", "content": f"{render.EFFORT_PREFIX}{label}"}, {"role": "user", "content": text}]
-        return list(self.tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True))
+        out = self.tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True)
+        if hasattr(out, "keys"):          # transformers 5 returns a BatchEncoding; list() of it gives the key names
+            out = out["input_ids"]
+        return [int(t) for t in out]
 
     def generate(self, ids: list[int], cap: int, seed: int, temperature: float) -> Generation:
         torch = self.torch
@@ -792,8 +962,8 @@ def summarise(records: list[dict], manifest: dict, stage: str) -> dict:
 
 def run_stage(manifest: dict, stage: str, backend: Backend, prompts: dict[str, Prompt], out_dir: Path,
               checkers: dict, checker_why: dict, instructions: dict[str, str | None], temperature: float = 0.0,
-              reply_allowance: int = 1024, base_seed: int | None = None) -> dict:
-    cells = iter_matrix(manifest, stage, base_seed)
+              reply_allowance: int = 1024, base_seed: int | None = None, only_slots: set | None = None) -> dict:
+    cells = [c for c in iter_matrix(manifest, stage, base_seed) if only_slots is None or c.slot in only_slots]
     caps = plan_caps(backend, prompts, cells, stage, instructions, reply_allowance)
     out_dir.mkdir(parents=True, exist_ok=True)
     records = []
@@ -807,6 +977,8 @@ def run_stage(manifest: dict, stage: str, backend: Backend, prompts: dict[str, P
             f.flush()
             records.append(rec)
     summary = summarise(records, manifest, stage)
+    if only_slots is not None:
+        summary["slots_run"] = sorted(only_slots)
     summary.update(backend=backend.name, template=backend.template, model_id=backend.model_id,
                    context=backend.context, temperature=temperature,
                    fixture_smoke=bool(getattr(backend, "fixture", False)),
@@ -1103,15 +1275,18 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     v = sub.add_parser("verify", help="check the manifest hash and structure; with --source-dir, every prompt")
+    v.add_argument("--categories", help="comma-separated categories to keep, e.g. tool_agentic,general,indic")
     v.add_argument("--manifest", default=str(HERE / "effort_manifest.json"))
     v.add_argument("--source-dir", action="append", default=[])
     v.add_argument("--checker-dir", default=str(TEAM / "rl-data"))
 
     p = sub.add_parser("plan", help="print the cells of a stage without a model")
+    p.add_argument("--categories", help="comma-separated categories to keep, e.g. tool_agentic,general,indic")
     p.add_argument("--manifest", default=str(HERE / "effort_manifest.json"))
     p.add_argument("--stage", choices=STAGES, default="A")
 
     r = sub.add_parser("run", help="generate and score one stage")
+    r.add_argument("--categories", help="comma-separated categories to keep, e.g. tool_agentic,general,indic")
     r.add_argument("--manifest", default=str(HERE / "effort_manifest.json"))
     r.add_argument("--stage", choices=STAGES, default="A", help="A (default), B, or C (explicit only)")
     r.add_argument("--backend", choices=("hf", "team5"), required=True)
@@ -1149,6 +1324,12 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--base-seed", type=int, default=20261111)
     b.add_argument("--out", required=True)
 
+    b3 = sub.add_parser("build-v3-manifest", help="seal the proposed v3 manifest (v2 + 15 indic slots)")
+    b3.add_argument("--v2", default=str(HERE / "effort_manifest_v2_proposed.json"))
+    b3.add_argument("--indic-dir", default=str(INDIC_DIR))
+    b3.add_argument("--indic-files", nargs="+", help="template files to read, relative to --indic-dir (default: the "
+                    f"main file and every {INDIC_DRAFTS}/*.yaml); a rebuild check passes the files a manifest pins")
+    b3.add_argument("--out", required=True)
     b2 = sub.add_parser("build-v2-manifest", help="seal the proposed v2 manifest (v1 slots + API-Bank + QASC)")
     b2.add_argument("--v1", default=str(HERE / "effort_manifest.json"))
     b2.add_argument("--pins", required=True, help="JSON {relative path: sha256} of the downloaded files")
@@ -1160,11 +1341,28 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+
+def _category_slots(manifest: dict, categories: str | None) -> set | None:
+    """The slots of the given categories (comma-separated), or None for every slot."""
+    if not categories:
+        return None
+    want = {c.strip() for c in categories.split(",") if c.strip()}
+    bad = want - set(COMPOSITION)
+    if bad:
+        raise SystemExit(f"unknown categories {sorted(bad)}; known: {list(COMPOSITION)}")
+    return {s["slot"] for s in manifest["slots"] if s["category"] in want}
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     if args.cmd == "build-manifest":
         m = build_manifest(args)
+        Path(args.out).write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps({"manifest_sha256": m["manifest_sha256"],
+                          "resolved": sum(s["status"] == "resolved" for s in m["slots"])}))
+        return 0
+    if args.cmd == "build-v3-manifest":
+        m = build_v3_manifest(args)
         Path(args.out).write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps({"manifest_sha256": m["manifest_sha256"],
                           "resolved": sum(s["status"] == "resolved" for s in m["slots"])}))
@@ -1187,12 +1385,14 @@ def main(argv: list[str] | None = None) -> int:
                "unavailable": sum(s["status"] == "unavailable" for s in manifest["slots"])}
         if args.source_dir:
             _, _, lb = load_checkers(Path(args.checker_dir), execute_code=False)
-            out["prompts_verified"] = len(resolve_prompts(manifest, _dirs(args.source_dir), last_boxed=lb))
+            out["prompts_verified"] = len(resolve_prompts(manifest, _dirs(args.source_dir), last_boxed=lb,
+                                                          slots=_category_slots(manifest, args.categories)))
             out["answers_verified"] = lb is not None
         print(json.dumps(out))
         return 0
     if args.cmd == "plan":
-        cells = iter_matrix(manifest, args.stage)
+        keep = _category_slots(manifest, args.categories)
+        cells = [c for c in iter_matrix(manifest, args.stage) if keep is None or c.slot in keep]
         print(json.dumps({"stage": args.stage, "cells": len(cells), "prompts": len({c.slot for c in cells}),
                           "labels": list(LABELS), "cap": manifest["stages"][args.stage]["cap"],
                           "unavailable_slots": sum(s["status"] == "unavailable" for s in manifest["slots"])}))
@@ -1210,8 +1410,10 @@ def main(argv: list[str] | None = None) -> int:
     # run
     instructions = _instructions(args.instruction)
     checkers, why, last_boxed = load_checkers(Path(args.checker_dir), execute_code=not args.no_exec)
+    keep = _category_slots(manifest, args.categories)
+    wanted = [x for x in stage_slots(manifest, args.stage) if keep is None or x in keep]
     prompts = resolve_prompts(manifest, _dirs(args.source_dir), verify_files=not args.no_verify_files,
-                              last_boxed=last_boxed, slots=stage_slots(manifest, args.stage))
+                              last_boxed=last_boxed, slots=wanted)
     if args.backend == "hf":
         if not args.model:
             raise SystemExit("--backend hf needs --model")
@@ -1222,7 +1424,7 @@ def main(argv: list[str] | None = None) -> int:
         dev = "cpu" if args.device == "auto" else args.device
         backend = TeamFiveBackend(args.adapter_config, dev, args.allow_fixture_smoke)
     s = run_stage(manifest, args.stage, backend, prompts, Path(args.out), checkers, why, instructions,
-                  args.temperature, args.reply_allowance)
+                  args.temperature, args.reply_allowance, only_slots=None if keep is None else set(wanted))
     print(json.dumps({k: s[k] for k in ("stage", "manifest_sha256", "template", "unavailable_slots")}
                      | {"cells_ran": len(s["cells_ran"]), "cells_unsupported": len(s["cells_unsupported"])}))
     return 0

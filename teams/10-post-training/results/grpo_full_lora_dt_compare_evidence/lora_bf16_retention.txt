@@ -1,0 +1,8 @@
+state.step000030.pt (step 30): 168 wrapped layers; merged entries that differ from W in bf16 42.4%; retained 0.88; |delta|/|W| median 2.33e-03; |delta| 0.874; B rms 6.81e-04
+state.step000040.pt (step 40): 168 wrapped layers; merged entries that differ from W in bf16 45.9%; retained 0.91; |delta|/|W| median 2.63e-03; |delta| 0.997; B rms 7.75e-04
+full FT state.step000040.pt (step 40): the bf16 cast of the fp32 master weights against W
+  embeddings: 1 tensors, 136,134,656 values; entries that differ from W 32.0%; retained 0.69; |delta| 0.273
+  linear weights: 168 tensors, 357,826,560 values; entries that differ from W 40.6%; retained 0.79; |delta| 0.689
+  biases: 72 tensors, 27,648 values; entries that differ from W 3.5%; retained 0.08; |delta| 0.006
+  norms: 49 tensors, 43,904 values; entries that differ from W 0.0%; retained 0.00; |delta| 0.008
+  all: 290 tensors, 494,032,768 values; entries that differ from W 38.2%; retained 0.77; |delta| 0.741

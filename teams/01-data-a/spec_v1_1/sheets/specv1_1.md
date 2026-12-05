@@ -3,7 +3,7 @@
 ## Scoped #86 preservation amendments (23 Nov 2026)
 
 Five scoped preservation amendments were extracted from
-[#86](https://github.com/patilvijay23/era-v5-lab/pull/86), source commit
+Data A fork PR #86, source commit
 `d9b2efe8689fee5abdc26a523d847018a732d344`, into the existing spec v1.1 rules:
 
 | Active rule | Extracted change | Source card |
@@ -55,12 +55,12 @@ Status: FINAL SUBMISSION for TSAI's Gate 2 decision (14 Nov 2026): spec v1 and s
 | cadj-commits | 413 (4) | 0: no rule runs on a cadj pack | PASS | — |
 
 - **Spec v1.1 adds only its own 11 gold docs**, the ones in the table above. On the other 17 Indic packs, the gold docs changed are exactly those spec v1's own Data B rules change (`DB-A6-017`, `DB-G4-007` …), all within the limit: no v1.1 rule runs there.
-- **Every v1.1 gold doc touched is a gold contradiction or a recorded false positive.** Vijay agreed to marking gold contradictions: they are left out of the count for their rule, and re-read at the next gold refresh.
+- **Every v1.1 gold doc touched is a gold contradiction or a recorded false positive.** The Data A lead agreed to mark gold contradictions: they are left out of the count for their rule, and re-read at the next gold refresh.
 - **Rules that fail on their own:** only `DA-C7-004` (3/202) and `DB-C6-001` (2/80), both on gold contradictions.
 - **Scope holds:** on every pack, only the rules that cover it changed a gold doc.
 - **No gold set, so NOT TESTABLE:** cadj-notebooks, cadj-stackexchange, ind-ml-fw2, ind-or-fw2, ind-ta-fw2 and ind-ta-sangraha-s.
 
-**Speed (14 Nov).** `spec_v1/run_clean.py` timed the whole `clean()` built from this sheet, shared F1 included, on 500 docs a pack: Apple M4, one core, Python 3.12.10, the best of 3 runs, 0 errors. Spec v1 is as on TSAI main.
+**Speed (14 Nov).** `spec_v1/run_clean.py` timed the whole `clean()` built from this sheet, shared F1 included, on 500 docs a pack: ARM CPU, one core, Python 3.12.10, the best of 3 runs, 0 errors. Spec v1 is as on TSAI main.
 
 | pack | spec v1 → combined, docs/s |
 |---|---|
@@ -121,16 +121,16 @@ and `code-rust` → `rust`. Explicit language labels retain their parser. Row me
 masking remains limited to comments and strings. Its build source is
 [`build/f1_rule.py`](../build/f1_rule.py), included by the v1.1 cleaner builder.
 
-Shankar's #734 correction to `DB-B4-004` is in its executable card below: remove wiki markup,
+The Data B reviewer's #734 correction to `DB-B4-004` is in its executable card below: remove wiki markup,
 preserve verse numbers and years, including Devanagari digits. These corrections apply to v1.1.
 Build `clean.py` with `spec_v1_1/build/build_clean.py`; do not edit generated cleaner code directly.
 
 <!-- MERGED PIPELINE DECISIONS -->
 ### Merged PR decisions and optional F2 stage
 
-[PR #25](https://github.com/patilvijay23/era-v5-lab/pull/25) refreshes [decisions_math.md](../../spec_v1/sheets/decisions_math.md), not the 14 math algorithms or their scopes. They remain CANDIDATE and ready for independent review, not approved/frozen. Preserve the B2 sup/sub semantic release gate, the deferred megamath C1 scope, and the shared F1. Counts in that decision document describe its cited snapshots; current execution evidence is regenerated below.
+Data A fork PR #25 refreshes [decisions_math.md](../../spec_v1/sheets/decisions_math.md), not the 14 math algorithms or their scopes. They remain CANDIDATE and ready for independent review, not approved/frozen. Preserve the B2 sup/sub semantic release gate, the deferred megamath C1 scope, and the shared F1. Counts in that decision document describe its cited snapshots; current execution evidence is regenerated below.
 
-[PR #26](https://github.com/patilvijay23/era-v5-lab/pull/26) supplies G9 F2 through `tools/f2_rule.py` and **opt-in `run_clean.py --f2`**, after `clean.py` on retained text. It is intentionally not an unconditional sheet block or generated `clean.py` function: the full fingerprint set is pinned, takes substantial memory/time to load, and can match shared public passages. No `--f2` means the existing default cleaner behavior. F2 reports benchmark item IDs, offsets in cleaned text and the set digest; it drops flagged retained documents. Its gold budget must be checked together with the default cleaner, counting each affected document once.
+Data A fork PR #26 supplies G9 F2 through `tools/f2_rule.py` and **opt-in `run_clean.py --f2`**, after `clean.py` on retained text. It is intentionally not an unconditional sheet block or generated `clean.py` function: the full fingerprint set is pinned, takes substantial memory/time to load, and can match shared public passages. No `--f2` means the existing default cleaner behavior. F2 reports benchmark item IDs, offsets in cleaned text and the set digest; it drops flagged retained documents. Its gold budget must be checked together with the default cleaner, counting each affected document once.
 
 The pin is `v2`, set SHA-256 `2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a`, with G9's `g9-v2` matching normalizer. This aligns with G9's merged scan #342 and shard specification #358. It adds Terminal-Bench 2, BFCL v3 and protected G5 held-out set v1; joiners are removed from match keys only, never training text. This is G9's supplied word-ngram matcher, not the two legacy Sanskrit character-window medicines. Those `DB-F2-*` cards remain deferred. FLORES/IN22 fingerprints are included, but Itihasa remains uncovered. Changing the set or applying the stage to new packs requires its own validation. See [v2 migration evidence](../../results/spec_v1/f2/README.md#current-v2-pin-and-validation).
 
@@ -276,20 +276,20 @@ Status: **DRAFT / CANDIDATE**. Consolidates the Spec v1.1 medicine sheets: Data 
 ### Scope, dispatch and executable contract
 
 - **Families.** The new diseases are in three families:
-  - **English:** en-nemotroncc and en-nemotroncc-synth. 200 docs were read, 50 each in mittalutkarsh/era-v5-lab#7, #8 and #9 and patilvijay23/era-v5-lab#36.
+  - **English:** en-nemotroncc and en-nemotroncc-synth. 200 docs were read, 50 each in reading audit fork PR #7, #8 and #9 and Data A fork PR #36.
   - **Math:** math-finemath and math-megamath.
   - **Science:** sci-finepdfs.
   - **Indic:** ind-te-sangraha-v, from Data B's diagnosis labels (161 of 500 docs), not the Week 2 reading.
 
   Code has none at 1% or more: 200 docs were read, and every code row is a spec v1 miss.
 - **Withdrawn:** a third English rule, `DA-D6-002` (appended Q&A), changed 32 of 326 gold docs and was withdrawn. Its ID is not reused, and it has no card here.
-- **The Indic family's C6.** `DB-C6-001` is Data B's rule (oddjoker91, theschoolofai/era-v5-lab#177, listed for v1.1 in #216).
+- **The Indic family's C6.** `DB-C6-001` is Data B's rule (the first Telugu reader, theschoolofai/era-v5-lab#177, listed for v1.1 in #216).
   - **Its card:** the last card here comes from `medicine_indic.md`. That sheet copies Data B's function unchanged and adds only the block's header lines and a `pack_id` check for ind-te-sangraha-v, the pack where the disease was found.
   - **Its harm test:** Data B's `teams/02-data-b/tools/harm_test_indic.py`, which adds the joiner and normal-form audits Indic text needs. So its results are on its card, not in the validation table below.
 - **`pack_id`.** It is required, from trusted pack provenance. Every rule checks it against its `ORIGIN`, so a rule runs only on the packs where its disease was found. Math rules also check `lang_label`; English and science rules don't, as each runs on named packs only and sci-finepdfs holds more than one language. Missing or unknown pack IDs pass unchanged and are not eligible for release.
 - **Python blocks.** Each fence is one independent rule module. Load it with `teams/01-data-a/harmtest/harm_test.py`, which isolates sheet blocks. Shared names (`medicine`, `_std`, helpers) differ between blocks, so they must not be joined into one namespace. All IDs are unique, and every code is a **proposed** new code (A7, A8, B6, C7, C8, C9, D6, D7). A new code needs an entry in `DISEASES.md` and in `CODE_ORDER` in `build_clean.py`.
 - **Order.** v1.1 rules run after their family's spec v1 rules, because the readers found these diseases in text that spec v1 had cleaned. Within a family they run in medicine-section order, carrying each fixed text into the next rule and stopping on the first drop. A drop excludes the whole record and keeps audit provenance. A rule exception or timeout is ERROR, never keep or PASS.
-- **Collation into `clean.py`.** Use `g1-specv1`'s `specv1.md` (theschoolofai/era-v5-lab#244), which cleaned the Week 2 sample. Its 24 code rules also check `pack_id` (Smita, 2 Nov); `main`'s don't, and the sample labels every code doc `lang_label = "code"`.
+- **Collation into `clean.py`.** Use `g1-specv1`'s `specv1.md` (theschoolofai/era-v5-lab#244), which cleaned the Week 2 sample. Its 24 code rules also check `pack_id` (the Data A contributor, 2 Nov); `main`'s don't, and the sample labels every code doc `lang_label = "code"`.
 
 ### Binding clash resolutions
 
@@ -302,11 +302,11 @@ Status: **DRAFT / CANDIDATE**. Consolidates the Spec v1.1 medicine sheets: Data 
 | Merged table cells: drop in math, fix in science | Math `DA-C8-002` drops a doc with a flattened numeric row. Science `DA-C8-003` splits two numbers in one cell, the one case it can repair. |
 | Ebook pages with `Page n/N` markers (`DA-C9-002`) and page-line removal (`DA-C8-005`) | `DA-C9-002` runs first and drops the page while its markers are still there; `DA-C8-005` only sees what is left. |
 | Near-empty drop (`DA-C7-005`) and fixes that shorten a doc | Source order is kept: it runs after science sections 1–9 and before `DA-C7-004` and `DA-C8-005`. A doc that those two later fixes shorten below 250 characters is not dropped. |
-| Facts the rewrite got wrong (D7) | No text signal marks a wrong fact, so `DA-D7-001` quarantines the 6 confirmed doc IDs, as spec v1 quarantines confirmed records (`DA-D1-001`, `DA-F1-006`). It finds no other cases, and its 0 gold harm proves little. Chosen by aneeshads, 13 Nov. |
+| Facts the rewrite got wrong (D7) | No text signal marks a wrong fact, so `DA-D7-001` quarantines the 6 confirmed doc IDs, as spec v1 quarantines confirmed records (`DA-D1-001`, `DA-F1-006`). It finds no other cases, and its 0 gold harm proves little. Chosen by the rules author on 13 Nov. |
 | Appended Q&A in en-nemotroncc-synth (`DA-D6-002`) | Withdrawn: 32 of 326 gold docs end in ordinary, correct Q&A, and no text signal separates the reading docs. The 2 reading docs with wrong answers are in `DA-D7-001`. Whether appended Q&A is a disease is for the team to rule. |
 | Order within a family | Source order, as measured by the harm runs: English sections 1–2, math sections 1–8, science sections 1–12. Science sections 7–12 were added after 1–6 and keep that place, so stage 10 rules 7–9 run after stage 30 rules 2–6. Re-ordering needs a new harm run. |
 | Diseases readers marked new that are in `DISEASES.md` | No v1.1 rule: ligatures (A5), wrong glyphs (A6), HTML entities (B1), contents-page dot leaders (C1), questions joined on one page and two English documents joined (C4), keyword lists (C5), names with ages (F1). Drafts `DA-A5-101`, `DA-B1-101` and `DA-C1-101` were taken out on 12 Nov. |
-| Gold contradictions | Gold docs that hold the disease their rule targets are recorded, not edited: finemath `2d328b828fa97706` (`DA-A8-001`) and `0f119a596e8b7f63` (`DA-C9-003`); sci `920855df51f37db8` (`DA-A7-001`) and `4b958ac1f45443b5`, `d0a0a41263e845f5`, `eb6ad9726f2d7ddd` (`DA-C7-004`); en-nemotroncc `056cc9bc44c927e2` (`DA-A8-003`); ind-te-sangraha-v `85644a4840025b6f` and `01418489e7410bdf` (`DB-C6-001`, a bare `..`). Proposed by aneeshads on 13 Nov, and **Vijay agreed**: they are marked as gold contradictions, left out of the count for those rules only, and re-read at the next gold refresh. The results below are given as measured, FAIL included, and without them. |
+| Gold contradictions | Gold docs that hold the disease their rule targets are recorded, not edited: finemath `2d328b828fa97706` (`DA-A8-001`) and `0f119a596e8b7f63` (`DA-C9-003`); sci `920855df51f37db8` (`DA-A7-001`) and `4b958ac1f45443b5`, `d0a0a41263e845f5`, `eb6ad9726f2d7ddd` (`DA-C7-004`); en-nemotroncc `056cc9bc44c927e2` (`DA-A8-003`); ind-te-sangraha-v `85644a4840025b6f` and `01418489e7410bdf` (`DB-C6-001`, a bare `..`). Proposed by the Data A rules author on 13 Nov, and **the Data A lead agreed**: they are marked as gold contradictions, left out of the count for those rules only, and re-read at the next gold refresh. The results below are given as measured, FAIL included, and without them. |
 
 ### Harm acceptance and evidence gaps
 
@@ -322,12 +322,12 @@ Acceptance follows `harm_test.py`'s gold-control policy: no errors, and at most 
   - **Pass:** megamath, and all four English packs (en-nemotroncc 1/129, a gold contradiction).
   - **finemath:** fails at 2/86, both gold contradictions.
   - **sci-finepdfs:** fails at 5/202: 4 gold contradictions, and one false positive within the rule's own limit (`b6fd81dbf90b0d17`, `DA-C7-005`).
-- **With the gold contradictions left out** (Vijay agreed): finemath passes at 0/84, sci-finepdfs at 1/198, and ind-te-sangraha-v at 0/78.
+- **With the gold contradictions left out** (the Data A lead agreed): finemath passes at 0/84, sci-finepdfs at 1/198, and ind-te-sangraha-v at 0/78.
 - **Gold docs read:** every gold doc a v1.1 rule touched has been read.
   - `DA-A7-003` and `DA-C8-005` harmed 4 docs in their first versions and were narrowed on 13 Nov (see their cards).
   - `DA-D6-002` was withdrawn (above).
 - **Recall is separate from harm.** Each card counts the readers' docs it changes or drops, on the cleaned sample the readers read (`scripts/reading_recall.py`). A low harm count does not show recall or that a fix is right.
-- **Examples.** Cards give examples by doc_id with short quotes. Exact source characters are withheld: pack text stays out of the public repo, and the cleaned text behind each example is kept outside it. Aditeya's, pyru's and Satyanarayana's reading rows are AI-suggested, and kunal's are AI-suggested with each checked by him. Utkarsh's and aneesha's are manual. A person's check of the examples is still a release gate.
+- **Examples.** Cards give examples by doc_id with short quotes. Exact source characters are withheld: pack text stays out of the public repo, and the cleaned text behind each example is kept outside it. The first science reader's, the FineMath reader's and the MegaMath reader's reading rows are AI-suggested, and the synthetic English reader's are AI-suggested with each checked by him. The second science reader's and the en-nemotroncc reader's are manual. A person's check of the examples is still a release gate.
 
 Source code stays CANDIDATE after a measured pass. Semantic side effects, reviewer approval, the proposed codes and the re-read of the gold contradictions at the next gold refresh remain release gates.
 
@@ -370,9 +370,9 @@ The same command with `--rules teams/01-data-a/spec_v1_1/sheets/specv1_1_additio
 
 | pack | gold docs (limit) | changed / dropped | result | run |
 |---|---:|---:|---|---|
-| ind-te-sangraha-v | 80 (1) | 2 / 0 | **FAIL**; 0/78 PASS without the 2 gold contradictions (`85644a4840025b6f`, `01418489e7410bdf`) | aneeshads, 13 Nov, on `ind-te-sangraha-v.parquet` (the 500 docs that were read); report `indic_sangraha-v_harm.md` |
+| ind-te-sangraha-v | 80 (1) | 2 / 0 | **FAIL**; 0/78 PASS without the 2 gold contradictions (`85644a4840025b6f`, `01418489e7410bdf`) | the Data A rules author, 13 Nov, on `ind-te-sangraha-v.parquet` (the 500 docs that were read); report `indic_sangraha-v_harm.md` |
 | ind-te-sangraha-v | 18 (1), the old gold | 1 / 0 | **PASS** | Data B, 9 Nov; superseded by the 80-doc run |
-| ind-hi-sangraha-s | 24 (1) | 0 / 0 | **PASS** | aneeshads, 13 Nov, on Data B's function, which has no pack check |
+| ind-hi-sangraha-s | 24 (1) | 0 / 0 | **PASS** | the Data A rules author, 13 Nov, on Data B's function, which has no pack check |
 | ind-kn-sangraha-s | 22 (1) | 0 / 0 | **PASS** | the same run |
 | ind-te-sangraha-s | 24 (1) | 0 / 0 | **PASS** | the same run |
 | ind-ta-sangraha-s | none | - | not testable | the same run |
@@ -4351,7 +4351,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_english.md](medicine_english.md), section 1 (A8 words run together: no space after a full stop; fix; stage 10); identity `DA-A8-003`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-spaces, 2 docs, aneesha (en-nemotroncc). Examples:
+1. **Disease:** NEW-missing-spaces, 2 docs, the en-nemotroncc reader (en-nemotroncc). Examples:
    - `2feb05980d7d894a`: `as you choose.Compose a 500-750-word paper`
    - `502ee3da08920d31`: `Every once in awhile`
 
@@ -4424,7 +4424,7 @@ def medicine(doc):
 5. **Side effects:**
    - A name written with a dot and a capital, followed by a space (`site.Com today`), gets a space.
    - Words run together with no dot (`twowords`) are missed, because they need a word list.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: aneesha's en-nemotroncc reading, mittalutkarsh/era-v5-lab#9.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the en-nemotroncc reader's en-nemotroncc reading, reading audit fork PR #9.
 
 ---
 
@@ -4434,13 +4434,13 @@ def medicine(doc):
 **Consolidation:** Source [medicine_english.md](medicine_english.md), section 2 (D7 facts the rewrite got wrong; drop; stage 30); identity `DA-D7-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-factual-error, 4 docs, kunal (en-nemotroncc-synth). The synthetic rewrite brought in an error that can be checked. Examples:
+1. **Disease:** NEW-factual-error, 4 docs, the synthetic English reader (en-nemotroncc-synth). The synthetic rewrite brought in an error that can be checked. Examples:
    - `0f7b90400c1362df`: Victoria called "the Virgin Queen" (that is Elizabeth I)
    - `0f7240ba1fdd3411`: "the battles of Artemisia and Salamis" (Artemisium)
    - `52bd1da881ee0592`: "In Exodus 9" (Joshua 9)
    - `f2a8b2cc25bb5c7a`: a camera comparison reversed
 
-   2 more docs from kunal's NEW-appended-qa have a wrong answer in their appended Q&A:
+   2 more docs from the synthetic English reader's NEW-appended-qa have a wrong answer in their appended Q&A:
    - `5aeafd200220c080`: the answer names the Duke of Lauderdale, whom the passage doesn't mention
    - `c3d88009d8a459e9`: "The Institute" for the Albert Shanker Institute
 
@@ -4452,7 +4452,7 @@ def medicine(doc):
 **Examples:** the doc_ids and short quotes in item 1. Exact source characters are not published here, because pack text stays out of the public repo; the cleaned text behind each example is kept outside the repo (`scripts/show_examples.py`).
 <!-- END CARD EVIDENCE -->
 
-2. **Medicine:** quarantine the 6 confirmed docs by doc_id, the way spec v1 quarantines confirmed records (`DA-D1-001`, `DA-F1-006`). Nothing in the text marks a wrong fact, so a rule can't find other cases. That needs a fact check or a model. **Chosen by aneeshads, 13 Nov.**
+2. **Medicine:** quarantine the 6 confirmed docs by doc_id, the way spec v1 quarantines confirmed records (`DA-D1-001`, `DA-F1-006`). Nothing in the text marks a wrong fact, so a rule can't find other cases. That needs a fact check or a model. **Chosen by the rules author on 13 Nov.**
 
 ```python
 RULE_ID = "DA-D7-001"
@@ -4493,7 +4493,7 @@ def medicine(doc):
 5. **Side effects:**
    - Every other doc with a wrong fact is missed; the rule finds only what a reader confirmed.
    - The rest of each of the 6 docs, which may be fine, is dropped with them.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: kunal's en-nemotroncc-synth reading, mittalutkarsh/era-v5-lab#8.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the synthetic English reader's en-nemotroncc-synth reading, reading audit fork PR #8.
 
 ---
 
@@ -4503,7 +4503,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_english.md](medicine_english.md), section 3 (A8 words run together: no full stop; fix; stage 10); identity `DA-A8-004`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-spaces where there is no full stop between the two words, so `DA-A8-003` can't see it. Found by HariniJasti in the Week 1 en-nemotroncc diagnosis (500 docs, PR #79) and raised on #435. Examples:
+1. **Disease:** NEW-missing-spaces where there is no full stop between the two words, so `DA-A8-003` can't see it. Found by the diagnosis author in the Week 1 en-nemotroncc diagnosis (500 docs, PR #79) and raised on #435. Examples:
    - `43c65ec608a359bf`: `import your fileEdit with ease`
    - `6555a5194920ffbb`: `your first adjustmentHere are`
    - `cecff9e9578553e4`: `relativelyThree teenage girls`
@@ -4525,15 +4525,15 @@ def medicine(doc):
 
    Lowercase words glued to lowercase words (`creamthe`, `Whilewe`) are not caught: they need a word list (open for v1.2).
 
-   **Changed in review (aneeshads, 14 Nov, from HariniJasti's patilvijay23/era-v5-lab#41):**
+   **Changed by the rules reviewer on 14 Nov, based on the diagnosis author's feedback in Data A fork PR #41:**
    - **The code test is narrower.** `<`, `>`, `$` and a `;` inside a line also occur in prose (prices, lists), so they no longer mark a line as code. On the 500 docs this wins back 8 glued pairs (`devicesTo`, `modelsWhat`, `potentialTourism` …), and it changes no other gold doc.
    - **`A8F_KEEP` is a list of whole tokens, not first words.** A first word such as `you` also kept real glues (`thank youFor`).
    - **A quick check first** (speed rule): a doc with no glued token at all is returned as it is. It takes the rule from 0.20 s to 0.12 s per 500 en-nemotroncc docs (`scripts/time_rules.py`, in the `clean.py` PR; best of 3), with the same output.
 
-   **Changed on 15 Nov, from HariniJasti's two follow-up suggestions on patilvijay23/era-v5-lab#41:**
+   **Changed on 15 Nov, from the diagnosis author's two follow-up suggestions in Data A fork PR #41:**
    - **The code test is narrower again.** `return`, `function`, `def`, a bare `=` and a `//` inside a URL no longer mark a line as code. A line now counts as code if it has braces, a `;` at its end, `==`, `=>`, `->`, `::`, `()`, ` = `, `$this`, a tag, or a `// ` comment. On the 500 docs this splits 66 glued pairs in 29 docs, not 55 in 28, and loses none. The 11 it adds are `civilizationThe` and `influencesEgyptian` (one doc), `newCage`, and `pdfFile` and `pdfDownload` 4 times each (one doc of download links). The gold doc changed is the same one.
-   - **A cheaper quick check** (`A8F_QUICK`, `[a-z]{3}[A-Z][a-z]`) runs on the whole doc, then on each line before the code test. Output is identical on all 500 docs. The rule goes from 0.123 s to 0.085 s per 500 en-nemotroncc docs (4,079 to 5,911 docs/s; Apple M4, one core, best of 5).
-   - The code test is written from HariniJasti's description of it; her own pattern wasn't posted.
+   - **A cheaper quick check** (`A8F_QUICK`, `[a-z]{3}[A-Z][a-z]`) runs on the whole doc, then on each line before the code test. Output is identical on all 500 docs. The rule goes from 0.123 s to 0.085 s per 500 en-nemotroncc docs (4,079 to 5,911 docs/s; ARM CPU, one core, best of 5).
+   - The code test is written from the diagnosis author's description of it; the original pattern wasn't posted.
 
 ```python
 RULE_ID = "DA-A8-004"
@@ -4593,10 +4593,10 @@ def medicine(doc):
 ```
 
 3. **Action:** fix. **Runs on:** en-nemotroncc.
-   - **Diagnosis docs it treats:** 29 of the 500 Week 1 diagnosis docs, with 66 glued pairs. HariniJasti read the 47 pairs her first version split: all are words run together, and none is a name or code. The 8 pairs the first narrower code test added (14 Nov) and the 11 the second one adds (15 Nov) were read by aneeshads, as a first pass: all are glues too, though `pdfFile` and `pdfDownload` sit in one doc of download links.
+   - **Diagnosis docs it treats:** 29 of the 500 Week 1 diagnosis docs, with 66 glued pairs. The diagnosis author read the 47 pairs her first version split: all are words run together, and none is a name or code. The 8 pairs the first narrower code test added (14 Nov) and the 11 the second one adds (15 Nov) were read by the rules reviewer as a first pass: all are glues too, though `pdfFile` and `pdfDownload` sit in one doc of download links.
    - **Reading docs it treats:** not measured, because the cleaned reading sample of en-nemotroncc was not rerun. That makes this column unlike the other rows', which count reading docs (`scripts/reading_recall.py`).
 4. **Harm test:** en-nemotroncc 0.78% (1/129) PASS on its own. The gold doc it changes, `fd16036899796ca4`, has the disease itself (`saidSanaz`: a quote glued to the speaker's name, withheld here), so it is a gold contradiction, as `056cc9bc44c927e2` is for `DA-A8-003`.
-   - **All in order:** 2/129 with `DA-A8-003`, FAIL against a limit of 1. Both changed gold docs hold the disease, and Vijay agreed to marking gold contradictions, so it is **0/127 PASS** without them. They are to be re-read at the next gold refresh.
+   - **All in order:** 2/129 with `DA-A8-003`, FAIL against a limit of 1. Both changed gold docs hold the disease, and the Data A lead agreed to mark gold contradictions, so it is **0/127 PASS** without them. They are to be re-read at the next gold refresh.
 5. **Side effects:**
    - A brand written with a lowercase prefix of 3+ letters and not on `A8F_KEEP` gets a space (`fooBar`-style names in prose).
    - **camelCase names in prose** are split when the line has no code sign (`setTimeout`, `forEach`, `useState`, `linkedIn`). None is in this pack.
@@ -4604,7 +4604,7 @@ def medicine(doc):
    - **Lines with code signs:** a glue on such a line is still missed. The narrower test of 15 Nov leaves fewer of these: the 11 pairs missed on 14 Nov are now split.
    - **Prose that looks like code:** a prose line with ` = ` (a sum such as `x = 2`) or an empty `()` is still treated as code, and its glues are missed.
    - **Lowercase-to-lowercase glues** are missed (see above).
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Author: HariniJasti, from her en-nemotroncc diagnosis (theschoolofai/era-v5-lab#79), raised on #435 and proposed in patilvijay23/era-v5-lab#41. Review changes by aneeshads, 14 Nov.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Author: the diagnosis author, from her en-nemotroncc diagnosis (theschoolofai/era-v5-lab#79), raised on #435 and proposed in Data A fork PR #41. Review changes by the Data A rules author, 14 Nov.
 
 ---
 
@@ -4868,7 +4868,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** the first version accepted any Latin-1 lead and turned `×`+NBSP into Hebrew `נ` in 2 clean documents; the lead set is now restricted. Real Latin-1 text could still be "repaired" when the run happens to decode as UTF-8 (rare).
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 49 — math / A1 / `DA-A1-005`
@@ -4936,7 +4936,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath.
 4. **Harm test:** finemath 0.00% (0/86) PASS.
 5. **Side effects:** a ZWSP used as the only word separator joins two words. LRM/RLM matter in RTL text (safe in this English pack; do not run on RTL packs). U+2062 INVISIBLE TIMES in MathML text (1 document) is not removed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 50 — math / A6 / `DA-A6-003`
@@ -5009,7 +5009,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath.
 4. **Harm test:** finemath 0.00% (0/86) PASS.
 5. **Side effects:** Wingdings uses the same code points: U+F0D8 as an arrow bullet becomes `¬`. Look-alike letters in spam (`fɑstidious`) and the Armenian apostrophe in `Math՚s` are not fixed (recall 5 / 9).
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 51 — math / A5 / `DA-A5-002`
@@ -5087,7 +5087,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** a document that quotes a ligature as a character (a typography page) would lose it. Fullwidth digits in English text become ASCII digits, which is wanted here. Full NFKC is not applied: it would also change superscripts (x² → x2) and other maths symbols.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 52 — math / B2 / `DA-B2-001`
@@ -5158,7 +5158,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** `x<sup>2</sup>` becomes `x2`. Recall 3 / 8: tags inside documents that also contain code, and broken fragments like `strong> Option`, are left.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 53 — math / B4 / `DA-B4-001`
@@ -5227,7 +5227,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** a tutorial that teaches Angular/Jinja templates would lose its examples. Recall 9 / 18: AsciiMath leftovers such as `color(blue)(` are not covered.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 54 — math / B5 / `DA-B5-001`
@@ -5298,7 +5298,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** found while testing: `$$$$` is two adjacent display blocks and is valid (`3e136806c369dfbc`), so only exactly three dollars are changed. A literal `[math]` in prose becomes `$`. Recall 5 / 28: stray `$$` inside inline math (`3f15fccd9f76020b`) and LaTeX with stripped backslashes (`$mathbb`) cannot be repaired by rule.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 55 — math / C5 / `DA-C5-001`
@@ -5367,7 +5367,7 @@ def medicine(doc):
 3. **Action:** drop. **Runs on:** megamath.
 4. **Harm test:** megamath 0.00% (0/26) PASS.
 5. **Side effects:** an answers.com page that does carry an answer below "Related questions" is also dropped (none seen in this pack). Matching is anchored at the start of the text, so a quotation of the header inside another document is not touched.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: kunal2016, megamath sheet, PR 151. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the MegaMath rule author, MegaMath sheet, PR 151. Idempotent on every doc of its packs.
 
 
 ## Medicine 56 — math / D3 / `DA-D3-005`
@@ -5453,7 +5453,7 @@ def medicine(doc):
 3. **Action:** fix+drop. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** a legitimate quotation or title in another language is removed (DISEASES.md says D3 can be natural). Greek is excluded on purpose, since Greek letters are maths.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 57 — math / C3 / `DA-C3-004`
@@ -5528,7 +5528,7 @@ def medicine(doc):
 3. **Action:** drop. **Runs on:** finemath.
 4. **Harm test:** finemath 0.00% (0/86) PASS.
 5. **Side effects:** a good document that merely quotes "View Full Document" would be dropped. Recall 15 / 49: a document that stops mid-solution with no marker (`b6a1ee1fa12a6d5e` code cut at @4908) cannot be detected by a rule. A first version that trimmed every last line without end punctuation changed 6 of 117 clean documents (headings, signatures, answer lists) and was replaced.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 58 — math / C1 / `DA-C1-001`
@@ -5634,7 +5634,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath.
 4. **Harm test:** finemath 0.00% (0/86) PASS.
 5. **Side effects:** recall is only 109 / 328: the phrase list is fitted to sites seen here, so new sites' menus and footers are missed. A forum title ending in `[#permalink]` is removed (the question usually repeats in the post). A real line that is only "Share", "Views" or "Tags:" would be removed. Found and fixed while testing: "The time now is" deleted the problem statement "If the time now is 9 o'clock" (now needs hh:mm).
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 59 — math / C2 / `DA-C2-001`
@@ -5733,7 +5733,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath.
 4. **Harm test:** finemath 0.00% (0/86) PASS.
 5. **Side effects:** the proxy change is natural restatement: an author repeats a sentence on purpose (`5ee756dbf1307a6f`) and the copy is lost. Repeated per-question passages (`e9bc93d8821adcec`) lose their later copies, so later questions lose their context. Recall 40 / 187: short repeated titles and quoted questions under 150 characters are kept.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 60 — math / C5 / `DA-C5-006`
@@ -5800,7 +5800,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath, megamath.
 4. **Harm test:** finemath 0.00% (0/86) PASS; megamath 0.00% (0/26) PASS.
 5. **Side effects:** recall is 5 / 50: most C5 here is whole spun/SEO pages, which only a drop decision handles. A real comma list of Title-Case names (bibliography, theorem names) would be deleted.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 61 — math / C3 / `DA-C3-005`
@@ -5875,7 +5875,7 @@ def medicine(doc):
 3. **Action:** fix. **Runs on:** finemath.
 4. **Harm test:** finemath 0.00% (0/86) PASS.
 5. **Side effects:** a good document that merely quotes "View Full Document" would be dropped. Recall 15 / 49: a document that stops mid-solution with no marker (`b6a1ee1fa12a6d5e` code cut at @4908) cannot be detected by a rule. A first version that trimmed every last line without end punctuation changed 6 of 117 clean documents (headings, signatures, answer lists) and was replaced.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: SomaKorada07's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath rule author's finemath sheet, theschoolofai/era-v5-lab#61 (cc74c7e): her function, unchanged. Idempotent on every doc of its packs.
 
 
 ## Medicine 62 — math / A8 / `DA-A8-001`
@@ -5883,7 +5883,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 1 (A8 words run together; fix; stage 10); identity `DA-A8-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-spaces, 13 docs: pyru 5 (finemath) and Satyanarayana 8 (megamath). Examples: `03aeffcf72c72418`, `167ef4a340862a0e`, `1ab888d9366a43fd`. A line break or space was lost, so two words run together, as in `HydrogenWhen`, `ProblemsThe`, `minQuestions`.
+1. **Disease:** NEW-missing-spaces, 13 docs: the FineMath reader 5 (finemath) and the MegaMath reader 8 (megamath). Examples: `03aeffcf72c72418`, `167ef4a340862a0e`, `1ab888d9366a43fd`. A line break or space was lost, so two words run together, as in `HydrogenWhen`, `ProblemsThe`, `minQuestions`.
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** math-finemath: 1 changed / 0 dropped of 86 (PASS); math-megamath: 0 changed / 0 dropped of 26 (PASS).
@@ -5979,7 +5979,7 @@ def medicine(doc):
 5. **Side effects:**
    - A name that really is glued to a sentence word, such as a product called `SmartThe`, would be split.
    - It misses joins into words not on the list (`ZakharovShabat`, `instead.Cf.`) and all lowercase joins.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading (mittalutkarsh/era-v5-lab#2) and Satyanarayana's megamath reading (theschoolofai/era-v5-lab#350).
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading (reading audit fork PR #2) and the MegaMath reader's megamath reading (theschoolofai/era-v5-lab#350).
 
 ---
 
@@ -5989,7 +5989,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 2 (C9 page made from a template for one value; drop; stage 30); identity `DA-C9-003`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-template-pages, 9 docs: pyru 8 and Satyanarayana 1. Examples:
+1. **Disease:** NEW-template-pages, 9 docs: the FineMath reader 8 and the MegaMath reader 1. Examples:
    - `28f56e454b2ade39`: number facts for 36871
    - `32b1f031d8c464e4`: 15 percent off \$41
    - `647d9713533c5664`: the number 6186
@@ -6087,7 +6087,7 @@ def medicine(doc):
    - A real lesson whose headings name one 3-digit number three times would be dropped ("Is 1001 prime?", "Factors of 1001", "Multiples of 1001").
    - So would a lesson that pairs a strong phrase with a weak one, such as a "converter" heading next to "Conversion table".
    - It misses template pages that have none of the Markdown headings it knows. In the reading, that is `ec4ea0009df33e1a`, the Bohr-model page of one element.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading (mittalutkarsh/era-v5-lab#2) and Satyanarayana's megamath reading (theschoolofai/era-v5-lab#350). It was drafted as `DA-C6-101`, then `DA-C6-001`. On 12 Nov it moved to C9, beside SEO filler, because C6 is the Indic family's code. Both are pages made for search traffic.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading (reading audit fork PR #2) and the MegaMath reader's megamath reading (theschoolofai/era-v5-lab#350). It was drafted as `DA-C6-101`, then `DA-C6-001`. On 12 Nov it moved to C9, beside SEO filler, because C6 is the Indic family's code. Both are pages made for search traffic.
 
 ---
 
@@ -6097,7 +6097,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 3 (C9 SEO filler; fix + drop; stage 30); identity `DA-C9-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-seo-filler, 15 docs: pyru 10 and Satyanarayana 5. Examples: `053c7e6dfbdb4e46`, `085f9f7987b7cf56`, `0e2b9cc0beb5fb11`. These are pages written to rank in search, not to teach: tutoring and homework-app sales pages, exam-tips filler, route-distance pages and spun "ebook" pages.
+1. **Disease:** NEW-seo-filler, 15 docs: the FineMath reader 10 and the MegaMath reader 5. Examples: `053c7e6dfbdb4e46`, `085f9f7987b7cf56`, `0e2b9cc0beb5fb11`. These are pages written to rank in search, not to teach: tutoring and homework-app sales pages, exam-tips filler, route-distance pages and spun "ebook" pages.
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** math-finemath: 0 changed / 0 dropped of 86 (PASS); math-megamath: 0 changed / 0 dropped of 26 (PASS).
@@ -6184,7 +6184,7 @@ def medicine(doc):
 5. **Side effects:**
    - A real lesson that quotes one of these sales lines would be dropped.
    - SEO pages that don't use one of the listed sentences are missed, such as worksheet pages and question-heading pages.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading (mittalutkarsh/era-v5-lab#2) and Satyanarayana's megamath reading (theschoolofai/era-v5-lab#350).
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading (reading audit fork PR #2) and the MegaMath reader's megamath reading (theschoolofai/era-v5-lab#350).
 
 ---
 
@@ -6194,7 +6194,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 4 (D6 machine-written text; fix + drop; stage 30); identity `DA-D6-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-ai-generated-text, 8 docs, pyru (finemath), 3 of them marked "unsure". Examples: `10d547035dd610e2`, `36c3e8b4b4457083`, `8f1f8a9c194e88f2`. There are two kinds:
+1. **Disease:** NEW-ai-generated-text, 8 docs, the FineMath reader (finemath), 3 of them marked "unsure". Examples: `10d547035dd610e2`, `36c3e8b4b4457083`, `8f1f8a9c194e88f2`. There are two kinds:
    - text a forum adds to a thread: an "In summary, the conversation discusses …" line, and a numbered FAQ at the end;
    - whole machine-written SEO articles.
 
@@ -6302,7 +6302,7 @@ def medicine(doc):
    - A human-written lesson with a "Conclusion" heading and a closing "In conclusion, …" sentence would be dropped.
    - A machine-written article without these signs is missed, and so are the 3 "unsure" rows.
    - On a forum page, a real numbered list of 4 or more questions after the summary line would be removed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading, mittalutkarsh/era-v5-lab#2. If a machine summary comes from a closed model, the licence rule may exclude the whole doc. That is for the team to decide.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading, reading audit fork PR #2. If a machine summary comes from a closed model, the licence rule may exclude the whole doc. That is for the team to decide.
 
 ---
 
@@ -6312,7 +6312,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 5 (C7 content lost in extraction: formulas; drop; stage 30); identity `DA-C7-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-formulas, 29 docs: pyru 26 and Satyanarayana 3. Examples: `0614bc6ecf034495`, `06f2d75b8c5610f1`, `0e89fda818263262`. Formula images and symbols were lost when the page was turned into text. What is left can't be followed, as in "the number of fish in tank B =", "Use Binet's formula to show that .", "Comparing , we can see".
+1. **Disease:** NEW-missing-formulas, 29 docs: the FineMath reader 26 and the MegaMath reader 3. Examples: `0614bc6ecf034495`, `06f2d75b8c5610f1`, `0e89fda818263262`. Formula images and symbols were lost when the page was turned into text. What is left can't be followed, as in "the number of fish in tank B =", "Use Binet's formula to show that .", "Comparing , we can see".
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** math-finemath: 0 changed / 0 dropped of 86 (PASS); math-megamath: 0 changed / 0 dropped of 26 (PASS).
@@ -6445,7 +6445,7 @@ def medicine(doc):
      - a hard-wrapped line (megamath `14f21801b0ecf71e`).
 
      None of these counts now. Gold `5323283b31159262` has 3 gaps (a sentence ending "in worst case is" before a new sentence), so it is kept, at a cut of 4.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading (mittalutkarsh/era-v5-lab#2) and Satyanarayana's megamath reading (theschoolofai/era-v5-lab#350).
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading (reading audit fork PR #2) and the MegaMath reader's megamath reading (theschoolofai/era-v5-lab#350).
 
 ---
 
@@ -6455,7 +6455,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 6 (C7 content lost in extraction: figures; drop; stage 30); identity `DA-C7-002`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-figures, 5 docs, Satyanarayana (megamath). Examples: `019fda08843696eb`, `03aeffcf72c72418`, `0ab64ed894610ef7`. The problem refers to a figure, plot or drawing that isn't in the text: "Figure P9.26 shows the thrust", "the truss shown below".
+1. **Disease:** NEW-missing-figures, 5 docs, the MegaMath reader (megamath). Examples: `019fda08843696eb`, `03aeffcf72c72418`, `0ab64ed894610ef7`. The problem refers to a figure, plot or drawing that isn't in the text: "Figure P9.26 shows the thrust", "the truss shown below".
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** math-finemath: off (not in `ORIGIN`); math-megamath: 0 changed / 0 dropped of 26 (PASS).
@@ -6523,7 +6523,7 @@ def medicine(doc):
 5. **Side effects:**
    - A long lesson that mentions two figures would be dropped, even if the text can be followed without them.
    - A reference worded another way is missed, such as "the preview images".
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Satyanarayana's megamath reading, theschoolofai/era-v5-lab#350. It may be folded into `DA-C7-001` if the team agrees.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the MegaMath reader's megamath reading, theschoolofai/era-v5-lab#350. It may be folded into `DA-C7-001` if the team agrees.
 
 ---
 
@@ -6533,7 +6533,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 7 (C8 layout lost in extraction: flattened formulas; drop; stage 30); identity `DA-C8-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-flattened-formulas, 22 docs: pyru 20 and Satyanarayana 2. Examples: `033ab42a96110ff9`, `0f2f052fd95da6d4`, `1ab888d9366a43fd`. The formula's layout is gone. Either superscripts and subscripts sit on the base line (`x2` for `x²`), or every token of a formula is on its own line.
+1. **Disease:** NEW-flattened-formulas, 22 docs: the FineMath reader 20 and the MegaMath reader 2. Examples: `033ab42a96110ff9`, `0f2f052fd95da6d4`, `1ab888d9366a43fd`. The formula's layout is gone. Either superscripts and subscripts sit on the base line (`x2` for `x²`), or every token of a formula is on its own line.
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** math-finemath: 0 changed / 0 dropped of 86 (PASS); math-megamath: 0 changed / 0 dropped of 26 (PASS).
@@ -6608,7 +6608,7 @@ def medicine(doc):
 5. **Side effects:**
    - A real column of short items with operators, such as a list of signs, would be dropped.
    - Flattened superscripts on one line (`x2`, `104` for 10⁴) are missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading (mittalutkarsh/era-v5-lab#2) and Satyanarayana's megamath reading (theschoolofai/era-v5-lab#350).
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading (reading audit fork PR #2) and the MegaMath reader's megamath reading (theschoolofai/era-v5-lab#350).
 
 ---
 
@@ -6618,7 +6618,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_math.md](medicine_math.md), section 8 (C8 layout lost in extraction: merged table cells; drop; stage 30); identity `DA-C8-002`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-merged-table-cells, 11 docs: pyru 10 and Satyanarayana 1. Examples: `06f2d75b8c5610f1`, `1b1c42eddd14c8e7`, `1e7fad525310d310`. A table has been flattened into running text, with its cell values run together on one line ("m n mod m 2 3 4 5 6 7 8 9 1 1 3 …", "3 + 4 = 7 7 − 3 = 4 4 + 3 = 7 …"). The columns are gone.
+1. **Disease:** NEW-merged-table-cells, 11 docs: the FineMath reader 10 and the MegaMath reader 1. Examples: `06f2d75b8c5610f1`, `1b1c42eddd14c8e7`, `1e7fad525310d310`. A table has been flattened into running text, with its cell values run together on one line ("m n mod m 2 3 4 5 6 7 8 9 1 1 3 …", "3 + 4 = 7 7 − 3 = 4 4 + 3 = 7 …"). The columns are gone.
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** math-finemath: 0 changed / 0 dropped of 86 (PASS); math-megamath: 0 changed / 0 dropped of 26 (PASS).
@@ -6694,7 +6694,7 @@ def medicine(doc):
 5. **Side effects:**
    - A doc with one long line of numbers would be dropped, for example a data set of 20 values, or a sum written out as `1 + 2 + … + 10 = 55`.
    - Tables flattened one cell per line, or mixed with words, are missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: pyru's finemath reading (mittalutkarsh/era-v5-lab#2) and Satyanarayana's megamath reading (theschoolofai/era-v5-lab#350).
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the FineMath reader's finemath reading (reading audit fork PR #2) and the MegaMath reader's megamath reading (theschoolofai/era-v5-lab#350).
 
 ---
 
@@ -6973,7 +6973,7 @@ def medicine(doc):
 **Example gap:** 1/3 publishable execution excerpts; private/credential spans are withheld and fewer than three affected records may exist. Complete reviewed evidence before freeze.
 <!-- END CARD EVIDENCE -->
 
-2. **Medicine:** Keep the exact source-reviewed A6 substitution from patilvijay23; do not enable global Cyrillic transliteration or CJK deletion.
+2. **Medicine:** Keep the exact source-reviewed A6 substitution from the rule author; do not enable global Cyrillic transliteration or CJK deletion.
 
 ```python
 RULE_ID = "DA-A6-002"
@@ -7277,7 +7277,7 @@ def medicine(doc):
 - `26a07693d706218f` (sci-finepdfs), original offset 0: `"NTA UGC NET COMMERCE\n\nPrevious Years' Solved Papers\n\nJune 2012 t"` (drop).
 <!-- END CARD EVIDENCE -->
 
-2. **Medicine:** Combine the irreparable-document exclusion from patilvijay23 with jssunil's boundary-based text repair restricted to four currently C3-labeled positive records.
+2. **Medicine:** Combine the irreparable-document exclusion from one contributor with the other contributor's boundary-based text repair restricted to four currently C3-labeled positive records.
 
 ```python
 RULE_ID = "DA-C3-006"
@@ -7637,7 +7637,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 1 (A7 word split at a line-end hyphen; fix; stage 10); identity `DA-A7-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-hyphen-split-words, 3 docs, Aditeya. The line-end hyphen was kept and the line break became a space. Examples:
+1. **Disease:** NEW-hyphen-split-words, 3 docs, the first science reader. The line-end hyphen was kept and the line break became a space. Examples:
    - `5a201c19575522f9`: `company- owned`, `performance- based`
    - `75768b1b6b165557`: `stereo- scopic`
    - `93412124dc441459`: `day- to-day`
@@ -7705,7 +7705,7 @@ def medicine(doc):
 5. **Side effects:**
    - A hyphen used as a dash with no space before it is joined to the next word: `it was late- we left` becomes `late-we`.
    - A word that was really split, such as `stereo-scopic`, keeps a hyphen it shouldn't have.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's sci-finepdfs reading, mittalutkarsh/era-v5-lab#3. Drafted as `DA-A7-101`.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's sci-finepdfs reading, reading audit fork PR #3. Drafted as `DA-A7-101`.
 
 ---
 
@@ -7715,7 +7715,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 2 (C9 SEO filler; drop; stage 30); identity `DA-C9-002`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-seo-filler, 2 docs, Aditeya. These are "ebook" pages made by a text spinner: the keyword title is repeated, there's no real content, and some carry `Page n/N` markers. Examples:
+1. **Disease:** NEW-seo-filler, 2 docs, the first science reader. These are "ebook" pages made by a text spinner: the keyword title is repeated, there's no real content, and some carry `Page n/N` markers. Examples:
    - `d8a1ed9b1607a1dd`: "If you ally dependence such a referred … book"
    - `365b8539483e5a3f`: "access free ebook", `Page n/33`
 
@@ -7790,7 +7790,7 @@ def medicine(doc):
 5. **Side effects:**
    - A real paper that quotes one of these sentences would be dropped.
    - SEO pages that don't use one of the listed sentences are missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's sci-finepdfs reading, mittalutkarsh/era-v5-lab#3.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's sci-finepdfs reading, reading audit fork PR #3.
 
 ---
 
@@ -7800,7 +7800,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 3 (B6 blank form fields; drop; stage 30); identity `DA-B6-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-underscore-blanks, 2 docs, Aditeya: `3b2c0420a33ccaab` (a blank questionnaire) and `d8e3f724095e4aaa` (a blank permit form). In both, long runs of underscores mark the blanks and make up much of the text.
+1. **Disease:** NEW-underscore-blanks, 2 docs, the first science reader: `3b2c0420a33ccaab` (a blank questionnaire) and `d8e3f724095e4aaa` (a blank permit form). In both, long runs of underscores mark the blanks and make up much of the text.
 
 <!-- CARD EVIDENCE -->
 **Current gold harm:** sci-finepdfs: 0 changed / 0 dropped of 202 (PASS).
@@ -7858,7 +7858,7 @@ def medicine(doc):
    - A worksheet with many fill-in lines would be dropped as well.
    - The margin is small: 31% for one reading doc against 26% for the highest gold doc.
    - A form whose blanks are boxes or dots, not underscores, is missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's sci-finepdfs reading, mittalutkarsh/era-v5-lab#3.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's sci-finepdfs reading, reading audit fork PR #3.
 
 ---
 
@@ -7868,7 +7868,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 4 (C7 content lost in extraction: table body or list; fix; stage 30); identity `DA-C7-003`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-table-data, 3 docs, Aditeya. A table or list was an image or a PDF object and was dropped, while the line that introduces it remained. Examples:
+1. **Disease:** NEW-missing-table-data, 3 docs, the first science reader. A table or list was an image or a PDF object and was dropped, while the line that introduces it remained. Examples:
    - `0863ac75c9ec153e`: a table heading with no numbers
    - `4a33733776358fac`: "… is constituted with the following members." with no members after it
    - `fac0d63aba9fab0c`: action-plan column headings with no rows
@@ -7944,7 +7944,7 @@ def medicine(doc):
 5. **Side effects:**
    - A list that really does follow, written as running prose, loses its introducing clause.
    - Table headings with no data and other lost lists are left as they are.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's sci-finepdfs reading, mittalutkarsh/era-v5-lab#3.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's sci-finepdfs reading, reading audit fork PR #3.
 
 ---
 
@@ -7954,7 +7954,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 5 (C8 layout lost in extraction: reading order; fix; stage 30); identity `DA-C8-004`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-reading-order, 2 docs, Aditeya:
+1. **Disease:** NEW-reading-order, 2 docs, the first science reader:
    - `ef812364b6cca7a0`: numbered steps extracted as 3, 5, 4
    - `e4d1400f9236b8c9`: a sentence split into parts that are scrambled across lines
 
@@ -8028,7 +8028,7 @@ def medicine(doc):
 5. **Side effects:**
    - A numbered list that is out of order on purpose (a list of rankings, say) is put back in number order.
    - Steps separated by blank lines or other text are not checked.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's sci-finepdfs reading, mittalutkarsh/era-v5-lab#3.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's sci-finepdfs reading, reading audit fork PR #3.
 
 ---
 
@@ -8038,7 +8038,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 6 (C8 layout lost in extraction: merged table cells; fix; stage 30); identity `DA-C8-003`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-merged-table-cells, 3 docs, Aditeya. Examples:
+1. **Disease:** NEW-merged-table-cells, 3 docs, the first science reader. Examples:
    - `6cdcf2807cbf5156`: `| Female | 332 50.4 |  | 48.5 |`, where the count and the percent ended up in one cell and the next cell was left empty
    - `680400a6c14bde86`: a row with one cell too many
    - `6deaff0b02c57734`: a spec table flattened into separate lines
@@ -8101,7 +8101,7 @@ def medicine(doc):
 5. **Side effects:**
    - A cell that really holds two numbers, such as a range `10 20`, followed by an empty cell would be split.
    - Shifted rows (`680400a6c14bde86`) and flattened tables (`6deaff0b02c57734`) are not fixed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's sci-finepdfs reading, mittalutkarsh/era-v5-lab#3.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's sci-finepdfs reading, reading audit fork PR #3.
 
 ---
 
@@ -8111,7 +8111,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 7 (A7 word split in extraction: drop cap; fix; stage 10); identity `DA-A7-002`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-drop-cap-split, 2 docs, Utkarsh. A large first letter (a drop cap) was extracted as a line of its own, or lost. Examples:
+1. **Disease:** NEW-drop-cap-split, 2 docs, the second science reader. A large first letter (a drop cap) was extracted as a line of its own, or lost. Examples:
    - `94f54a2af0a8c897`: `D` on its own line, then `eveloping a Resort and Leisure Ministries Committee`
    - `768ce30e6fac2306`: the drop cap is gone, so `St. Thomas` reads `t. Thomas`
 
@@ -8180,7 +8180,7 @@ def medicine(doc):
 5. **Side effects:**
    - A single capital letter in a list or a form, followed by a long lowercase line, is joined to it.
    - Drop caps `A` and `I` are missed, and so are lost drop caps.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Utkarsh's sci-finepdfs reading, mittalutkarsh/era-v5-lab#5.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the second science reader's sci-finepdfs reading, reading audit fork PR #5.
 
 ---
 
@@ -8190,7 +8190,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 8 (A7 word split in extraction: small caps; fix; stage 10); identity `DA-A7-003`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-small-caps-split, 2 docs, Utkarsh. Text set in small caps was extracted with the first letter of each word split off. Examples:
+1. **Disease:** NEW-small-caps-split, 2 docs, the second science reader. Text set in small caps was extracted with the first letter of each word split off. Examples:
    - `feaaf0b7ad58777d`: `F OODS L IMITED`, `V IJAYA K UMAR`
    - `5b348d724c744d07`: `L AKEVILLE S OUTH H IGH S CHOOL`, `S TUDENT A NNOUNCEMENTS`, `M AY 27, 2022`
 
@@ -8279,7 +8279,7 @@ def medicine(doc):
    - A short all-capitals line made mostly of letter-and-word pairs, such as `ZONES D AND E`, is joined when the doc has 3 or more such splits.
    - Small caps mixed with lowercase on one line are missed.
    - `M R .` (`MR.`) stays split, because only one letter follows the `M`.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Utkarsh's sci-finepdfs reading, mittalutkarsh/era-v5-lab#5.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the second science reader's sci-finepdfs reading, reading audit fork PR #5.
 
 ---
 
@@ -8289,7 +8289,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 9 (A8 words run together: field labels; fix; stage 10); identity `DA-A8-002`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-spaces, 3 docs: Aditeya 1, Utkarsh 2. Words or fields were run together with no space. Examples:
+1. **Disease:** NEW-missing-spaces, 3 docs: the first science reader 1, the second science reader 2. Words or fields were run together with no space. Examples:
    - `4a6a549c3ead2ceb`: `MACEDuration:  On-goingCurrent Value:`
    - `48ffcdfea0bdbaf7`: `NEILABERCROMBIEGOVERNOR`
    - `f163172e98bdaa35`: `www.ct.gov/dcpDivision`
@@ -8354,7 +8354,7 @@ def medicine(doc):
 5. **Side effects:**
    - A camel-case name that ends in a listed label and is followed by a colon is split: `startDate:` becomes `start Date:`.
    - Labels that aren't listed, capitals run together and joined URLs are missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Aditeya's (mittalutkarsh/era-v5-lab#3) and Utkarsh's (mittalutkarsh/era-v5-lab#5) sci-finepdfs readings.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the first science reader's (reading audit fork PR #3) and the second science reader's (reading audit fork PR #5) sci-finepdfs readings.
 
 ---
 
@@ -8364,7 +8364,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 10 (C7 content lost in extraction: near-empty doc; drop; stage 30); identity `DA-C7-005`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-near-empty, 2 docs, Utkarsh. Only a title or a header is left, and the body is gone. Examples:
+1. **Disease:** NEW-near-empty, 2 docs, the second science reader. Only a title or a header is left, and the body is gone. Examples:
    - `e5c998e626aeaef9`: 233 characters, a tennis order-of-play header with no matches
    - `766c83b5e63a0192`: 96 characters, a title and a date
 
@@ -8416,7 +8416,7 @@ def medicine(doc):
 5. **Side effects:**
    - A short doc that is complete, such as a one-paragraph notice, is dropped. Gold doc `b6fd81dbf90b0d17`, a 220-character certificate, is one (within the limit).
    - A doc with a long header and no body is missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Utkarsh's sci-finepdfs reading, mittalutkarsh/era-v5-lab#5.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the second science reader's sci-finepdfs reading, reading audit fork PR #5.
 
 ---
 
@@ -8426,7 +8426,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 11 (C7 content lost in extraction: figures; fix; stage 30); identity `DA-C7-004`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-missing-figures, 2 docs, Utkarsh. Where a figure was, there is a Markdown image link to a file that isn't there. Examples:
+1. **Disease:** NEW-missing-figures, 2 docs, the second science reader. Where a figure was, there is a Markdown image link to a file that isn't there. Examples:
    - `ceea9671dd61d0b1`: `![Particle size distribution of CSP by LD](image1.png)`, 4 times
    - `469a6695b57d9130`: `![Figure 1-1: Power path of the LTC4061 charger](image)`, 15 times
 
@@ -8510,7 +8510,7 @@ def medicine(doc):
    - The figure itself is still lost; only the link markup goes.
    - A caption kept as text may repeat the `Fig. 1.` caption that follows.
    - **Gold contradictions:** gold docs `4b958ac1f45443b5`, `d0a0a41263e845f5` and `eb6ad9726f2d7ddd` each have empty image links (`![Fig. 4. XPS of C dots …](image)`, `![Biotin](image)`, `![Diagram](image)`), so they hold the disease itself. Every version of this rule changes them.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Utkarsh's sci-finepdfs reading, mittalutkarsh/era-v5-lab#5.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the second science reader's sci-finepdfs reading, reading audit fork PR #5.
 
 ---
 
@@ -8520,7 +8520,7 @@ def medicine(doc):
 **Consolidation:** Source [medicine_sci.md](medicine_sci.md), section 12 (C8 layout lost in extraction: page numbers and footers; fix; stage 30); identity `DA-C8-005`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** NEW-page-artifact, 9 docs, Utkarsh. Page furniture from the PDF is left in the text. Examples:
+1. **Disease:** NEW-page-artifact, 9 docs, the second science reader. Page furniture from the PDF is left in the text. Examples:
    - `3f77b536af11bdbd`: `Page 1`
    - `28b7763d4a13a37e`: `Page 10 of 11`
    - `69bec7d4c7c5b24a`, `6431e058711852b7`: a page number as the last line
@@ -8540,7 +8540,7 @@ def medicine(doc):
    - a line that is only `Page N`, `Page N of M`, `Page N/M` or `Pg N`, or the unfilled `Page No. – Page No.`;
    - a date-only line (`10/21/2011`) that stands alone between blank lines and occurs 2 or more times that way in the doc. A date right under a name is the date of a letter, not a footer, and stays. This was narrowed on 13 Nov, after gold doc `8a2493cdf33f9a38` lost the dates under its signed comments;
    - a line that is only a number of 1–4 digits, in one of three places:
-     - **the first line,** when the next line is not a number too;
+     - **The first line,** when the next line is not a number too;
      - **the last line,** when the line before it is a finished sentence of running text;
      - **between two lines of running text.**
 
@@ -8654,7 +8654,7 @@ def medicine(doc):
    - A doc that really starts with a number on its own line, such as a section number, loses it.
    - A date footer written right under other text, with no blank line, is missed.
    - Page numbers next to tables, lists or headings, and a repeated title at the end (`77f152ce4336c6d9`), are missed.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: Utkarsh's sci-finepdfs reading, mittalutkarsh/era-v5-lab#5.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Source: the second science reader's sci-finepdfs reading, reading audit fork PR #5.
 
 ---
 
@@ -8719,7 +8719,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section A1 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -8780,7 +8780,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section A1 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -8840,7 +8840,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
 5. **Side effects:** in the author's `medicine.md`, section A2 (PR #112).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -8907,7 +8907,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section A3 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -8980,7 +8980,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section A3 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9058,7 +9058,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section A3 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9128,7 +9128,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
 5. **Side effects:** in the author's `medicine.md`, section A3 (PR #94).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9194,7 +9194,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section A3 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9262,7 +9262,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9315,7 +9315,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9396,7 +9396,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9460,7 +9460,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9537,7 +9537,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9598,7 +9598,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9730,7 +9730,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9800,7 +9800,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section A5 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9872,7 +9872,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9927,7 +9927,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -9995,7 +9995,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10067,7 +10067,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10152,7 +10152,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10217,7 +10217,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 62 documents) by Data B rules owner (Pritish52718), 5 Nov, after Data B removed its visarga-to-colon line: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 62 documents) by the Data B rules owner, 5 Nov, after Data B removed its visarga-to-colon line: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10276,7 +10276,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10413,7 +10413,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #94).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10554,7 +10554,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10807,7 +10807,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10872,7 +10872,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10925,7 +10925,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #112).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -10989,7 +10989,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by Data B rules owner (Pritish52718), 5 Nov, after Data B took the visarga out of its orphan-sign set: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the Data B rules owner, 5 Nov, after Data B took the visarga out of its orphan-sign set: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11055,7 +11055,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11135,7 +11135,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11191,7 +11191,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11248,7 +11248,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 114 documents) by Data B rules owner (Pritish52718), 6 Nov, after Data B took the visarga out of the set of signs it joins: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 114 documents) by the Data B rules owner, 6 Nov, after Data B took the visarga out of the set of signs it joins: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #47).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11311,7 +11311,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, after Data B removed its visarga-to-colon line: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, after Data B removed its visarga-to-colon line: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11373,7 +11373,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 6 Nov, after Data B took the visarga out of the set of signs it joins: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 6 Nov, after Data B took the visarga out of the set of signs it joins: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11434,7 +11434,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11510,7 +11510,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11567,7 +11567,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11630,7 +11630,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by Data B rules owner (Pritish52718), 5 Nov, after Data B took the visarga out of its orphan-sign set: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by the Data B rules owner, 5 Nov, after Data B took the visarga out of its orphan-sign set: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #3).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11708,7 +11708,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by Data B rules owner (Pritish52718), 6 Nov, after Data B took the visarga out of the set of signs it joins: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by the Data B rules owner, 6 Nov, after Data B took the visarga out of the set of signs it joins: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11774,7 +11774,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section G2 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11854,7 +11854,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section G4 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -11932,7 +11932,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section G4 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12003,7 +12003,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section G4 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12095,7 +12095,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section G4 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12160,7 +12160,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section G4 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12322,7 +12322,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section B2 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12389,7 +12389,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
 5. **Side effects:** in the author's `medicine.md`, section B2 (PR #106).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12459,7 +12459,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
 5. **Side effects:** in the author's `medicine.md`, section B2 (PR #160).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12613,7 +12613,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
 5. **Side effects:** in the author's `medicine.md`, section B2 (PR #94).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12766,7 +12766,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/71#issuecomment-6605633586)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/71#issuecomment-6605633586)
 5. **Side effects:** in the author's `medicine.md`, section B2 (PR #71).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12821,7 +12821,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by shankarpandala: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by the Data B reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
 5. **Side effects:** in the author's `medicine.md`, section B2 (PR #92).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -12957,7 +12957,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-kn-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
 5. **Side effects:** in the author's `medicine.md`, section B3 (PR #94).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13022,7 +13022,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section A3 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13182,7 +13182,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section A4 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13244,7 +13244,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13322,7 +13322,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
 5. **Side effects:** in the author's `medicine.md`, section A6 (PR #160).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13392,7 +13392,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #160).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13446,7 +13446,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #106).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13515,7 +13515,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13580,7 +13580,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13651,7 +13651,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-indiccorp` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by Data B rules owner (Pritish52718): changed 0, dropped 1. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/11#issuecomment-6625159194)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by the Data B rules owner: changed 0, dropped 1. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/11#issuecomment-6625159194)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #11).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13705,7 +13705,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13760,7 +13760,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13833,7 +13833,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13892,7 +13892,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -13958,7 +13958,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14091,7 +14091,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14157,7 +14157,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14213,7 +14213,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14277,7 +14277,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14409,7 +14409,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #112).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14479,7 +14479,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14541,7 +14541,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14597,7 +14597,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14732,7 +14732,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14798,7 +14798,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14852,7 +14852,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -14999,7 +14999,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15071,7 +15071,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 1. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 1. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15131,7 +15131,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15200,7 +15200,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15256,7 +15256,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15325,7 +15325,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15391,7 +15391,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15448,7 +15448,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15515,7 +15515,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #106).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15774,7 +15774,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15838,7 +15838,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -15968,7 +15968,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by shankarpandala: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by the Data B reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #92).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16027,7 +16027,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16091,7 +16091,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by shankarpandala: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by the Data B reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
 5. **Side effects:** in the author's `medicine.md`, section D5 (PR #92).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16150,7 +16150,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section D5 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16219,7 +16219,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section F3 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16277,7 +16277,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section F3 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16343,7 +16343,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section F3 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16402,7 +16402,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section F3 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16535,7 +16535,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-indiccorp` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/11#issuecomment-6625159194)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/11#issuecomment-6625159194)
 5. **Side effects:** in the author's `medicine.md`, section G1 (PR #11).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16714,7 +16714,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-hi-indiccorp` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/11#issuecomment-6625159194)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/11#issuecomment-6625159194)
 5. **Side effects:** in the author's `medicine.md`, section G3 (PR #11).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16778,7 +16778,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** drop. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section G3 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -16869,7 +16869,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17009,7 +17009,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17073,7 +17073,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17157,7 +17157,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17267,7 +17267,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17434,7 +17434,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17508,7 +17508,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17576,7 +17576,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17642,7 +17642,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-indiccorp` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #13).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -17727,7 +17727,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 114 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/63#issuecomment-6631031605)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 114 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/63#issuecomment-6631031605)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #63).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18000,7 +18000,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-kn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #40).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18132,7 +18132,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18291,7 +18291,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18419,7 +18419,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18503,7 +18503,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18562,7 +18562,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18712,7 +18712,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section C1 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18849,7 +18849,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18912,7 +18912,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -18982,7 +18982,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19055,7 +19055,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #112).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19125,7 +19125,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19203,7 +19203,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 1, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 1, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19283,7 +19283,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19340,7 +19340,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19402,7 +19402,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19484,7 +19484,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 114 documents) by millermuttu: changed 1, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/63#issuecomment-6631031605)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 114 documents) by a harm-test reviewer: changed 1, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/63#issuecomment-6631031605)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #63).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19708,7 +19708,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19761,7 +19761,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19831,7 +19831,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #43).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -19975,7 +19975,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20055,7 +20055,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20108,7 +20108,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20243,7 +20243,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/71#issuecomment-6605633586)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/71#issuecomment-6605633586)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #71).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20317,7 +20317,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section C2 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20379,7 +20379,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20505,7 +20505,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20569,7 +20569,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20628,7 +20628,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20693,7 +20693,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-hi-indiccorp` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #13).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20767,7 +20767,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #106).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20920,7 +20920,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #94).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -20993,7 +20993,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-kn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #40).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21131,7 +21131,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #43).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21275,7 +21275,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21344,7 +21344,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21401,7 +21401,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21513,7 +21513,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by shankarpandala: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by the Data B reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
 5. **Side effects:** in the author's `medicine.md`, section C3 (PR #92).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21578,7 +21578,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21663,7 +21663,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21725,7 +21725,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -21944,7 +21944,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 1, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 1, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22015,7 +22015,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22082,7 +22082,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22141,7 +22141,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section C4 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22222,7 +22222,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22286,7 +22286,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22357,7 +22357,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22420,7 +22420,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22489,7 +22489,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix+drop. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22563,7 +22563,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 114 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/63#issuecomment-6631031605)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 114 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/63#issuecomment-6631031605)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #63).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22718,7 +22718,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #43).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22843,7 +22843,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22913,7 +22913,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section C5 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -22995,7 +22995,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section D2 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23058,7 +23058,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section D2 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23126,7 +23126,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section D2 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23190,7 +23190,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/64#issuecomment-6631029184)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #64).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23243,7 +23243,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-bn-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 244 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/138#issuecomment-6631028647)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #138).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23305,7 +23305,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (142 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6605452413). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/112#issuecomment-6631062594
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #112).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23369,7 +23369,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23427,7 +23427,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23554,7 +23554,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 1, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 1, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23613,7 +23613,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23670,7 +23670,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23724,7 +23724,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23864,7 +23864,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-kn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #40).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -23983,7 +23983,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/114#issuecomment-6605632895)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #114).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24035,7 +24035,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24226,7 +24226,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24323,7 +24323,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24382,7 +24382,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24500,7 +24500,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-te-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 18 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/109#issuecomment-6605632264)
 5. **Side effects:** in the author's `medicine.md`, section D3 (PR #109).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24577,7 +24577,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/160#issuecomment-6624130530)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #160).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24642,7 +24642,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 27 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/94#issuecomment-6600887456)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #94).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24714,7 +24714,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-kn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 103 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/40#issuecomment-6600888144)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #40).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24783,7 +24783,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section D4 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24852,7 +24852,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 234 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section D5 (PR #23).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24911,7 +24911,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section D5 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -24963,7 +24963,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by shankarpandala: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by the Data B reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
 5. **Side effects:** in the author's `medicine.md`, section G3 (PR #92).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25040,7 +25040,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section H3 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25103,7 +25103,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** keep. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section H3 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25168,7 +25168,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-bn-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by Data B rules owner (Pritish52718), 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 142 documents) by the Data B rules owner, 5 Nov, at 55d181e: changed 0, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #30).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25235,7 +25235,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25290,7 +25290,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/106#issuecomment-6624130119)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #106).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25435,7 +25435,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/43#issuecomment-6624476673)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #43).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25520,7 +25520,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 - `54cba74d98069466` (ind-sa-fw2), original offset 75: `"\u0928\u0915\u092e\u094d \u0968\u096a\n[[\u0932\u0947\u0916\u0915\u0903 :|]]\n|\u0938\u094d\u0925\u093e\u0928\u0915\u0902 \u0968\u096b"` (fix).
 <!-- END CARD EVIDENCE -->
 
-2. **Medicine:** amended per Shankar's #734: preserve verse numbers and years; retain wiki-markup removal. Main function: `medicine_b4(text)`.
+2. **Medicine:** amended per the Data B reviewer's #734: preserve verse numbers and years; retain wiki-markup removal. Main function: `medicine_b4(text)`.
 
 ```python
 RULE_ID = "DB-B4-004"
@@ -25568,7 +25568,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25638,7 +25638,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/57#issuecomment-6605631700)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #57).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25690,7 +25690,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-ta-sangraha-v` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 141 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/101#issuecomment-6631035406)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #101).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25756,7 +25756,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-te-sangraha-s` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by shankarpandala: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `195f4ff`, 24 documents) by the Data B reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/92#issuecomment-6630255773)
 5. **Side effects:** in the author's `medicine.md`, section B4 (PR #92).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25820,7 +25820,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 80 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/18#issuecomment-6631029749)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #18).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25879,7 +25879,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-gu-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the author (vedang-patel-10), in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 80 documents) by the rule author, in the author's own words, not the tool output: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/blob/8723634/diagnosis/submissions/ind-gu-fw2/vedang-patel-10/medicine.md)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #91).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -25943,7 +25943,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by Data B rules owner (Pritish52718): changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
+4. **Harm test (re-run on today's gold):** Data B's rewrite, run on today's gold set (62 documents) by the Data B rules owner: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6605450420). Author OK: https://github.com/theschoolofai/era-v5-lab/pull/70#issuecomment-6620889534
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #70).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -26000,7 +26000,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/170#issuecomment-6631030381)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #170).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -26064,7 +26064,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-hplt` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 62 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/24#issuecomment-6631031034)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #24).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -26123,7 +26123,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-hi-indiccorp` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by Data B rules owner (Pritish52718): changed 1, dropped 0. **PASS** (PR #240 summary)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 425 documents) by the Data B rules owner: changed 1, dropped 0. **PASS** (PR #240 summary)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #13).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -26176,7 +26176,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-mr-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 142 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/50#issuecomment-6631033972)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #50).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -26385,7 +26385,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by Data B rules owner (Pritish52718), 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with millermuttu's 15 PASS, #240 issuecomment-6631039341)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `ea7b533`, 71 documents) by the Data B rules owner, 5 Nov: changed 0, dropped 0. **PASS** (PR #240 summary; agrees with a harm-test reviewer's 15 PASS, #240 issuecomment-6631039341)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #45).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -26442,7 +26442,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 ```
 
 3. **Action:** fix. **Runs on:** `ind-sa-fw2` only.
-4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by millermuttu: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
+4. **Harm test (re-run on today's gold):** re-run on today's gold set (main `724eec3`, 71 documents) by a harm-test reviewer: changed 0, dropped 0. **PASS** (https://github.com/theschoolofai/era-v5-lab/pull/80#issuecomment-6631034640)
 5. **Side effects:** in the author's `medicine.md`, section F1 (PR #80).
 6. **Spec v1:** status CANDIDATE, reviewer pending. Harm re-run on today's gold set.
 
@@ -27304,7 +27304,7 @@ def medicine(doc):  # added by Data B: runs only on the pack it was tested on
 **Consolidation:** Source [medicine_indic.md](medicine_indic.md), section 1 (C6 inconsistent punctuation: runs of dots; fix; stage 10); identity `DB-C6-001`, unchanged. The card and its python block are copied from the source sheet unchanged, so the source sheet's harm runs apply. Reading counts are per domain and are not additive across rules.
 
 
-1. **Disease:** C6, the Indic family's code. TSAI ruled on 5 Nov that C6 goes into the spec. Punctuation is broken up or repeated: runs of two or more dots, with or without spaces between them, where one full stop or a standard `...` was meant. Found in ind-te-sangraha-v by one reader (oddjoker91, #177): 161 of 500 docs (32%). Examples:
+1. **Disease:** C6, the Indic family's code. TSAI ruled on 5 Nov that C6 goes into the spec. Punctuation is broken up or repeated: runs of two or more dots, with or without spaces between them, where one full stop or a standard `...` was meant. Found in ind-te-sangraha-v by one reader (the first Telugu reader, #177): 161 of 500 docs (32%). Examples:
    - `2a0cfe90fd36e4ed`: `. .`
    - `11960d16258cd4b5`: `..`
    - `05fa567dfc849e6b`: `. . .`
@@ -27355,16 +27355,16 @@ def medicine(doc):
 
 3. **Action:** fix; it never drops a doc. **Runs on:** ind-te-sangraha-v. **Docs it treats:** 144 of the 161 C6-labelled docs in Data B's diagnosis. On the 500-doc diagnosis pack, 241 docs change.
 4. **Harm test** (Data B's `harm_test_indic.py`):
-   - **ind-te-sangraha-v, 13 Nov (aneeshads), on the 80-doc gold:** 2/80 changed, 0 dropped: **FAIL**, over the limit of 1. The joiner and normal-form audits pass. C6 → C1 → C2 in order is also 2/80; C1 and C2 change none. Report: `results/sheets/indic_sangraha-v_harm.md`. The pack file is `ind-te-sangraha-v.parquet`, the 500 docs that were read; the Week-1 copy in `Cap1-packs` holds none of the 80 gold docs.
-   - **The 2 docs are gold contradictions:** `85644a4840025b6f` has `..` after మాట్లాడుతూ ("speaking"), before a quote, and `01418489e7410bdf` has `..` after మరణిస్తే ("if they die"). Both readers (oddjoker91 and sreekanthzipsy) marked the docs clean. But oddjoker91 labelled a bare `..` as C6 in other docs of the pack: 23 C6 labels point at a 2-character span. Vijay agreed to marking gold contradictions, so they are left out of the count: **0/78, PASS**. They are to be re-read at the next gold refresh.
+   - **ind-te-sangraha-v, 13 Nov (the Data A rules author), on the 80-doc gold:** 2/80 changed, 0 dropped: **FAIL**, over the limit of 1. The joiner and normal-form audits pass. C6 → C1 → C2 in order is also 2/80; C1 and C2 change none. Report: `results/sheets/indic_sangraha-v_harm.md`. The pack file is `ind-te-sangraha-v.parquet`, the 500 docs that were read; the Week-1 copy in `Cap1-packs` holds none of the 80 gold docs.
+   - **The 2 docs are gold contradictions:** `85644a4840025b6f` has `..` after మాట్లాడుతూ ("speaking"), before a quote, and `01418489e7410bdf` has `..` after మరణిస్తే ("if they die"). Both Telugu readers marked the docs clean. But the first Telugu reader labelled a bare `..` as C6 in other docs of the pack: 23 C6 labels point at a 2-character span. The Data A lead agreed to mark gold contradictions, so they are left out of the count: **0/78, PASS**. They are to be re-read at the next gold refresh.
    - **A narrower version was tried and not taken (13 Nov):** leaving a bare `..` alone, it passed at 0/80, and changed none of the sangraha-s gold docs. But it treated only 102 of the 161 labelled docs, so Data B's function stays unchanged.
    - **ind-te-sangraha-v, 9 Nov (Data B), on the old 18-doc gold:** 1/18 changed (`85644a4840025b6f`), 0 dropped. That is PASS under the 1-doc allowance, and the joiner and normal-form audits pass. C6 → C1 → C2 in order also passes at 1/18.
-   - **The sangraha-s packs, 13 Nov (aneeshads):** Data B's function, which has no pack check, ran on every gold doc and changed none. That is 0/24 on ind-hi-sangraha-s, 0/22 on ind-kn-sangraha-s and 0/24 on ind-te-sangraha-s, all PASS with the audits passing. ind-ta-sangraha-s has no gold set. Report: `results/sheets/indic_sangraha-s_harm.md`. With this sheet's pack check, the rule is off on those packs.
+   - **The sangraha-s packs, 13 Nov (the Data A rules author):** Data B's function, which has no pack check, ran on every gold doc and changed none. That is 0/24 on ind-hi-sangraha-s, 0/22 on ind-kn-sangraha-s and 0/24 on ind-te-sangraha-s, all PASS with the audits passing. ind-ta-sangraha-s has no gold set. Report: `results/sheets/indic_sangraha-s_harm.md`. With this sheet's pack check, the rule is off on those packs.
 5. **Side effects:**
    - Dots used on purpose are changed, such as four dots for a full stop plus an ellipsis (`....` becomes `...`).
    - A bare `..` used as a pause in Telugu news writing becomes `...`, as in the 2 gold contradictions. Whether that `..` is a disease is open for Data B.
    - Code, paths and other structured text may use dots meaningfully.
    - It doesn't fix every C6 case, or make an affected doc clean.
-6. **Spec v1.1:** status CANDIDATE, reviewer pending. Author: oddjoker91 (Data B). Source: theschoolofai/era-v5-lab#177, listed for v1.1 in theschoolofai/era-v5-lab#216. Carried into this sheet by aneeshads, 13 Nov.
+6. **Spec v1.1:** status CANDIDATE, reviewer pending. Author: the first Telugu reader (Data B). Source: theschoolofai/era-v5-lab#177, listed for v1.1 in theschoolofai/era-v5-lab#216. Carried into this sheet by the Data A rules author, 13 Nov.
 
 ---

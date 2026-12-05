@@ -197,7 +197,7 @@ def test_pack_run_matches_unpacked_first_loss(tiny):
 
 @parametrize("optim", [[], ["--optimizer", "hybrid_muon", "--muon-lr", "2e-3"]], ids=["adamw", "hybrid_muon"])
 def test_pack_with_grad_checkpointing_matches_pack(tiny, optim):
-    """The Kaggle T4 run needs --grad-checkpointing: same losses with the block-diagonal mask and position ids."""
+    """The 16 GB Kaggle GPU run needs --grad-checkpointing: same losses with the block-diagonal mask and position ids."""
     a = run(tiny, "pk_gc", ["--pack", "--grad-checkpointing", *optim], steps=3)
     b = run(tiny, "pk_nogc", ["--pack", *optim], steps=3)
     for x, y in zip(a["log"], b["log"]):

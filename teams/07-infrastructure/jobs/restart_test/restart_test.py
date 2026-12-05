@@ -576,7 +576,8 @@ def main(argv=None) -> int:
                     help="factory(cfg, device, optim, muon_lr) of the model to train in place of Team 05's tiny MoE: "
                          "returns model, optims, losses(model, tokens) -> (ntp, mtp), probe(model), code_paths, "
                          "frozen_keys (see make_model); the stream, the kill and every check stay the same "
-                         "(module on PYTHONPATH; Team 04's KAS v2 head: teams/04-ke2/handoff/kas_v2_restart/)")
+                         "(module on PYTHONPATH; Team 04's KAS v2 head: teams/04-ke2/handoff/kas_v2_restart/); "
+                         "local runs only, not with --run-id (the 45 MB prune is per job, not per model)")
     ap.add_argument("--keep-shards", action="store_true",
                     help="local runs only: keep every checkpoint's shard files (skip the 45 MB prune, which with a "
                          "model whose checkpoint is larger than that deletes even the newest step), so the final "
@@ -621,6 +622,9 @@ def main(argv=None) -> int:
         ap.error("--also-kill-at is for local runs: one job request runs one kill point")
     if a.run_id and a.keep_shards:
         ap.error("--keep-shards is for local runs: a job's output folder stays within its size limit (R4)")
+    if a.run_id and a.model_factory:
+        ap.error("--model-factory is for local runs until the checkpoint size limit is per model: a job's 45 MB "
+                 "prune (R4) would delete a larger model's checkpoints")
     if a.max_time_min < 1:
         ap.error("--max-time-min must be at least 1")
     import torch

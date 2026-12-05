@@ -1,0 +1,202 @@
+{
+ "algo": "objective_v1",
+ "steps": 40,
+ "k": 8,
+ "prompts_per_step": 64,
+ "max_new": 1024,
+ "sampler": "vllm",
+ "trainable_params": 2199552,
+ "fp32_master_params": 2199552,
+ "tis_clip": null,
+ "router_params_frozen": [],
+ "router_checksum_before": "dense model: no router",
+ "router_checksum_after": "dense model: no router",
+ "router_unchanged": true,
+ "router_bias_checksum": null,
+ "router_bias_unchanged": true,
+ "router_bias_check": {
+  "before": null,
+  "after": null,
+  "expected": false,
+  "buffers": 0,
+  "pass": true,
+  "rule": "the bias stays as delivered; update_router_bias() is never called"
+ },
+ "heldout_reward_start": 0.025390625,
+ "heldout_reward_end": 0.04296875,
+ "heldout_curve": [
+  [
+   0,
+   0.025390625
+  ],
+  [
+   10,
+   0.0390625
+  ],
+  [
+   20,
+   0.041015625
+  ],
+  [
+   30,
+   0.0546875
+  ],
+  [
+   40,
+   0.04296875
+  ]
+ ],
+ "heldout_change": {
+  "problems": 256,
+  "start": 0.0254,
+  "end": 0.043,
+  "diff": 0.0176,
+  "ci_low": -0.002,
+  "ci_high": 0.0391,
+  "ci_excludes_zero": false,
+  "resamples": 10000
+ },
+ "groups_used_total": 1635,
+ "trainable_weight_change": {
+  "share_changed": 1.0,
+  "relative_l2": 0.08646
+ },
+ "step1_s": 139.613,
+ "mean_step_s_after_step1": 127.99,
+ "mean_times_s_after_step1": {
+  "rollout": 32.08,
+  "reward": 6.363,
+  "old_logprobs": 25.602,
+  "train": 63.814,
+  "sync": 0.131
+ },
+ "mean_rollout_tokens_per_s": 9975.9,
+ "routing_curve": [
+  {
+   "step": 0,
+   "truncated": 0.2617,
+   "mean_tokens": 635.3,
+   "kl_to_start": 0.0
+  },
+  {
+   "step": 10,
+   "truncated": 0.2266,
+   "mean_tokens": 661.4,
+   "kl_to_start": 0.004388
+  },
+  {
+   "step": 20,
+   "truncated": 0.1309,
+   "mean_tokens": 630.3,
+   "kl_to_start": 0.01656
+  },
+  {
+   "step": 30,
+   "truncated": 0.082,
+   "mean_tokens": 548.3,
+   "kl_to_start": 0.03274
+  },
+  {
+   "step": 40,
+   "truncated": 0.0371,
+   "mean_tokens": 501.2,
+   "kl_to_start": 0.04873
+  }
+ ],
+ "vllm_sync_path": "collective_rpc",
+ "vllm_sync_check": {
+  "baseline_k3": 0.0006989004323258996,
+  "perturbed_layer": "model.layers.0.* (7 layers)",
+  "perturbed_unsynced_k3": 14.54008674621582,
+  "perturbed_synced_k3": 0.007947776466608047,
+  "restored_k3": 0.0010577829671092331,
+  "ok": true,
+  "sync_path": "collective_rpc"
+ },
+ "gpu_name": "24 GB cloud GPU",
+ "seconds": 5618.2,
+ "seconds_per_step": 140.45,
+ "peak_gpu_memory_gb": 8.49,
+ "end_peak_torch_gb": 8.49,
+ "end_gpu_used_gb": 9.51,
+ "end_gpu_total_gb": 22.08,
+ "versions": {
+  "torch": "2.13.0+cu130",
+  "transformers": "5.19.0",
+  "vllm": "0.32.0"
+ },
+ "mean_mismatch_k3": 0.000638,
+ "router_trainable": false,
+ "objective": {
+  "name": "objective_v1",
+  "contract": "rl/objective_v1.md (lead, commit ff19ce2)",
+  "tr_epsilon": 0.2,
+  "reference_kl": "none (not in the contract)",
+  "steps_with_optimizer_update": 40,
+  "group_kinds_total": {
+   "all_one": 33,
+   "all_zero": 892,
+   "tied_other": 0,
+   "singleton": 0,
+   "mixed": 1635
+  }
+ },
+ "quant_mask_audit": {
+  "steps": 40,
+  "steps_warned": 0,
+  "max_outside_band_frac": 0.004045
+ },
+ "saved_trainable_weights": null,
+ "optimizer": {
+  "kind": "adamw",
+  "adamw_lr": 0.0001,
+  "muon_lr": null,
+  "muon_params": 0,
+  "adamw_params": 2199552,
+  "dt_gate_optim": "adamw",
+  "optim_steps": 40,
+  "optim_seconds": 0.5379,
+  "train_seconds": 5618.1893,
+  "optim_step_share": 0.0001
+ },
+ "update_mode_resolution": {
+  "requested": "auto",
+  "resolved": "train",
+  "train_mode_randomness": [],
+  "reason": "no train-mode randomness: historical train mode"
+ },
+ "lora": {
+  "method": "lora",
+  "r": 4,
+  "alpha": 8.0,
+  "targets": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "wrapped_modules": 168,
+  "trainable": 2199552,
+  "adapter_bytes_fp32": 8798208,
+  "sync_retained": {
+   "first": 0.2276,
+   "last": 0.9094,
+   "min": 0.2276,
+   "floor": 0.5
+  }
+ },
+ "status": "COMPLETE",
+ "state": {
+  "step": 40,
+  "file": "state.step000040.pt",
+  "bytes": 26827275,
+  "identity_sha256": "3180a273abb2e51a4489017664d3ab255b3f32d011c2d7d8421e1d8b647ea849",
+  "saved_unix": 1796153307.4192998,
+  "write_s": 0.78
+ },
+ "resumed_from_step": null,
+ "seconds_all_invocations": 5618.2
+}

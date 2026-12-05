@@ -15,7 +15,7 @@ One shard from code-go, written with the C3 tokenizer: 271 docs, 262,032 tokens,
 ```bash
 python -I teams/01-data-a/pipeline/run_pipeline.py --config <pipeline.json>      # writes <run>/final/ and <run>/pipeline_manifest.json
 python -I teams/01-data-a/shards/shard_writer.py --input <run>/final/train/code-go/part-NNNNN.parquet \
-  --manifest <run>/pipeline_manifest.json --tokenizer <c3>/tokenizer.json \
+  --manifest <run>/pipeline_manifest.json --tokenizer <c3>/tokenizer.json --vocab-size N --eos-id ID --tokenizer-sha256 SHA \
   --language go --script Latn --lane code --tokens 262144 --out teams/01-data-a/shards/sample
 ```
 

@@ -473,6 +473,37 @@ AYA_COLLECTION_PENDING_TSAI = ("templated_hindi_news",)
 # subset's parquet file. Each is read, counted and skipped with `AYA_COLLECTION_DROPPED_REASON`, so the manifest shows it.
 AYA_COLLECTION_DROPPED_ROWS = {"templated_telugu_news": frozenset({33773, 116246})}
 AYA_COLLECTION_DROPPED_REASON = "row on Team 9's drop list (#1043)"
+# Team 1's v3 checks (#914, rechecked on the merged v3 in #1204, TSAI approved 2 Dec): rows of these sets that share
+# text with Team 9's fingerprints v3. Each listed row is read, counted and skipped with `TEAM1_V3_DROP_REASON`, so the
+# manifest shows it. The files are Team 1's, read in place and pinned by sha256: a changed or missing file stops the
+# conversion (fail closed). oasst2 ids are the conversation's root `message_id`, xLAM ids the row's `id`.
+TEAM1_EVIDENCE = TEAM.parent / "01-data-a" / "post_training" / "evidence"
+TEAM1_V3_DROP = {  # set -> (file, doc_id prefix, number of ids, file sha256)
+    "sft-oasst2": ("oasst2_v3_check.json", "oasst2:train:", 11,
+                   "565b171f9f912005b52c3f45a7182f610dccd5a0bf46d5df9ee56a653b28c859"),
+    "sft-salesforce-xlam-60k": ("xlam_v3_check.json", "xlam:", 184,
+                                "f67b5b6cae52b96c8ec61f9d010d5ff9045c14c8a8332ca2544d83ca38cbf705"),
+}
+TEAM1_V3_DROP_REASON = "row on Team 1's v3 drop list (#1204)"
+
+
+def team1_drop_ids(set_id: str, evidence: Path | None = None) -> frozenset[str]:
+    """The source ids Team 1 flagged for `set_id` (empty for a set without a list). Refuses a file whose sha256,
+    id count or id prefix is not the pinned one."""
+    spec = TEAM1_V3_DROP.get(set_id)
+    if spec is None:
+        return frozenset()
+    name, prefix, count, sha = spec
+    path = (evidence or TEAM1_EVIDENCE) / name
+    if not path.is_file():
+        raise RuntimeError(f"{set_id}: Team 1's drop list {path} is missing (fail closed)")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha:
+        raise RuntimeError(f"{set_id}: {name} is not the pinned version (sha256 {sha[:12]}...); re-pin after review")
+    ids = [d["doc_id"] for d in json.loads(data)["flagged_docs"]]
+    if len(ids) != count or len(set(ids)) != count or not all(i.startswith(prefix) for i in ids):
+        raise RuntimeError(f"{set_id}: {name} does not hold {count} distinct '{prefix}' ids")
+    return frozenset(i[len(prefix):] for i in ids)
 AYA_COLLECTION_SUBSETS = tuple(
     f"templated_{name}/train-00000-of-00001.parquet"
     for name in ("bengali_news", "tamil_stories", "tamil_thirukkural",
@@ -491,13 +522,16 @@ def aya_collection(row: dict) -> list[dict]:
     ]
 
 
-def aya_collection_rows(dataset: str, _path: str, offset: int, n: int) -> Iterator[dict]:
+def aya_collection_rows(dataset: str, path: str, offset: int, n: int) -> Iterator[dict]:
     """The usable Indic templated subsets, an equal share of `n` rows from the start of each (offset applies per subset).
+
+    `path` naming ONE of the subset files (as `decontam_pipeline.py` passes it, one unit per file) reads only that file, and all `n` rows come from it.
 
     Each row gets `source_key` = `<subset>/<source id>`, so an output row can be traced to its source row. A row listed in
     `AYA_COLLECTION_DROPPED_ROWS` (by its position in the file, not by its id) is marked `dropped` and `aya_collection` skips it."""
-    share = max(1, n // len(AYA_COLLECTION_SUBSETS))
-    for path in AYA_COLLECTION_SUBSETS:
+    one_file = path in AYA_COLLECTION_SUBSETS
+    share = n if one_file else max(1, n // len(AYA_COLLECTION_SUBSETS))
+    for path in ((path,) if one_file else AYA_COLLECTION_SUBSETS):
         for attempt in range(4):
             try:
                 rows = list(hf_file_rows(dataset, path, offset, share))
@@ -686,6 +720,7 @@ def convert(
     meta = licence_row(set_id)
     check_allowed(meta)
     adapter, id_field, _, select, select_note = ADAPTERS[set_id]
+    drop = team1_drop_ids(set_id)
     if tokenizer_path:
         from tokenizers import Tokenizer
 
@@ -735,6 +770,8 @@ def convert(
         prepared: list[tuple[int, dict, list[dict] | None, list[str], str | None]] = []
         for index, row in chunk:
             try:
+                if drop and str(row.get(id_field)) in drop:
+                    raise Skip(TEAM1_V3_DROP_REASON)
                 try:
                     messages = adapter(row)
                 except (KeyError, TypeError, AttributeError) as exc:

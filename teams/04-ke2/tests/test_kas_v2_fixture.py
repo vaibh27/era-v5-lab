@@ -1,4 +1,7 @@
-"""The KAS V2 fixture (fixtures/kas_v2) is self-consistent: the contract equations reproduce the reference numbers."""
+"""The KAS V2 fixture (fixtures/kas_v2) is self-consistent: the contract equations reproduce the reference numbers.
+
+numpy only, so the module is marked no_kronecker and runs without kronecker_embeddings.
+"""
 
 import hashlib
 import importlib.util
@@ -9,6 +12,7 @@ import numpy as np
 import pytest
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "kas_v2"
+pytestmark = pytest.mark.no_kronecker
 
 
 @pytest.fixture(scope="module")
@@ -50,3 +54,34 @@ def test_contract_equations_reproduce_reference(checker, fixture):
     assert out["pass"], out
     assert out["K_abs"] == 0.0 and out["M_pos_abs"] == 0.0
     assert out["logits_float64_abs"] < 1e-12
+
+
+@pytest.fixture(scope="module")
+def dropmask():
+    info = json.loads((FIX / "kas_v2_dropmask.json").read_text(encoding="utf-8"))
+    assert hashlib.sha256((FIX / "kas_v2_dropmask.npz").read_bytes()).hexdigest() == info["npz_sha256"]
+    return np.load(FIX / "kas_v2_dropmask.npz", allow_pickle=False), info
+
+
+def test_pinned_keep_drops_no_row_and_dropmask_drops_some(fixture, dropmask):
+    z, _ = fixture
+    d, info = dropmask
+    assert int((z["keep"] == 0).sum()) == 0  # why the second mask exists
+    assert info["n_dropped"] == int((d["keep"] == 0).sum()) > 0
+    assert 33 in info["dropped_ids"]  # the pinned b"!" row is among the dropped
+
+
+def test_dropmask_reproduces_from_the_pinned_fixture(checker, fixture, dropmask):
+    z, meta = fixture
+    d, info = dropmask
+    assert info["source_npz_sha256"] == meta["npz_sha256"]
+    keep = (np.random.default_rng(info["seed"]).random(len(meta["ids"])) >= info["p"]).astype(np.uint8)
+    assert np.array_equal(keep, d["keep"])
+    out = checker.run_checks(z, meta, dropmask=d)
+    assert out["pass"], out
+    assert out["dropmask_rows_dropped"] == info["n_dropped"]
+    assert out["logits_dropmask_abs"] < 1e-12
+    # a dropped row loses exactly its correction term; kept rows are rescaled by 1/(1-p)
+    ctx = z["h"] @ z["tok_c"].T
+    drop = np.flatnonzero(d["keep"] == 0)
+    assert np.abs(d["logits_dropped"][:, drop] - (z["logits"][:, drop] - ctx @ z["tok_u"][drop].T)).max() < 1e-12

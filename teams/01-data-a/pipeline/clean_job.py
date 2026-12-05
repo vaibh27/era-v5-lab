@@ -1,12 +1,22 @@
 """The pipeline's clean stage: run a manifest's raw parts through a pinned clean.py, with sequential per-rule counts.
 
     python -I teams/01-data-a/pipeline/clean_job.py --config <run>/cfg/clean.json [--only <part> ...] [--resume]
+    python -I teams/01-data-a/pipeline/clean_job.py --config <run>/cfg/clean.json --claim <claim.json> --input-root <in> --out <dir>
 
 The config is the clean settings file (pipeline/clean.json: "clean", the path of the cleaner, and its pin "clean_sha256",
 "batch_size", "unsupported_policy") with what run_pipeline.py fills in (input_root, output_root, manifest, manifest_sha256,
 expected_parts, sample). The cleaner is read once: its sha256 must be the pin, and the file that was hashed is the file that
 runs. The input set is the manifest, checked by clean_manifest.validate (the check --plan runs too): any number of parts,
 as long as they match expected_parts.
+
+Streaming (--claim). A streaming worker cleans ONE part that need not be in the run's manifest: the run of record's
+cfg/clean.json pins a sample manifest, and a production part is not in it. --claim names a JSON file, {"schema":
+"part-claim-v1", "part": "<train|heldout>/<pack>/<file>.parquet", "sha256", "bytes", "rows"}, and the claimed part is the
+input set in place of the manifest: the manifest is not read, and the part is checked against the claim (its bytes and sha256
+before anything is written, its row count when it is read, its sha256 again after). The config is the same file in both
+modes, so the job summary's config_sha256 is the same for every part. The raw part may sit at <in>/<part> or alone in <in>
+(the stream's download folder). The summary records "scope": "streaming (claim)" and the claim; --claim and --only do not go
+together.
 
 Workers. "workers" in the config (pipeline/clean.json, default 1) is how many parts are cleaned at once, each part by one
 process; the biggest parts go first. The reports are put back in manifest order, so the output does not depend on the number
@@ -20,9 +30,40 @@ number of words in that key (0: the key is empty). Two documents are exact copie
 values are equal, so the dedup stage can find them from these columns without reading text. clean.py and normalize.py are
 unchanged. With the setting off the parts are as before; it is part of what a resume checks.
 
+MinHash signatures (R2). "minhash": true, or {"hashes": 128, "seed": 20261122, "k": 5} (the defaults), writes one
+signature file set per cleaned part under <output>/minhash/<part without .parquet> (dedup/part_signature.py), from the
+cleaned text of every kept document in the same pass, after the part is published and before its report. Its record goes
+into the part's report under "minhash", and a resume re-checks it. dedup/global_dedup.py reads only these files to write one
+drop list of exact and near duplicates, so no cleaned text is read again and no shard is rewritten. Off (the default), the
+job writes what it always wrote. It is part of what a resume checks.
+
+Columns that come through. A cleaned part has the columns of its input part, in the same order, with the same values: only
+text changes (and text_hash and key_words are added when on). So a url or source column in the input is in the output, row for
+row, nulls and empty strings as they were. "required_columns" in the config (a list of column names, default none) makes that
+a rule: corpus-v2 sets ["url", "source"] (TSAI, 29 Nov: staging keeps url and source in the parts), and the job then stops,
+before it writes anything, when a part it is going to clean lacks one of them, naming the parts and the columns. Without the
+key a part may lack them, as corpus-v1's did (dedup rule 2 then treats the url as unknown). The job checks that the columns
+are there, not their values: a document with no url has a null url in the staged part (an empty string ranks the same; not a blank one, which ranks as known), never the
+placeholder text "not in source data", which dedup's rank_key counts as a known url (dedup/tests/test_missing_url.py); that text
+is written by the attribution table builder into its own rows. doc_id, text, pack_id and
+lang_label are always required. The setting is part of what a resume checks when it is given.
+
+Drop reasons. A cleaner may expose an optional DROP_REASONS object (a `counts` dict of reason -> documents, a `quarantined`
+count, and `reset()`). The job resets it when a part starts and copies what it counted into that part's report as
+"drop_reasons" and "quarantined", and the job summary adds the parts up. The reasons are names, never text. The part is
+the boundary: a cleaner's own failure limits (the candidate cleaner stops a part when 20 documents and 5% of it are
+quarantined) count the documents of one part, however the parts are spread over workers. A ledger with `entries` (dicts with
+doc_id, reason, chars, quarantined) also puts the first 20 quarantined documents into the part's report as
+"quarantine_samples". Everything is in the report, which is written to disk by the job, so it does not depend on worker
+memory or on any environment variable. A cleaner without
+DROP_REASONS (the pinned spec v1.1 clean.py) gets reports exactly as before. When a cleaner error stops the part, its
+failure.json holds the reasons counted so far.
+
 Offline. Writes exclusively beneath ./out/. Train and heldout stay separate. No source text is printed or added to
 reports. The original clean.clean() and _run() execute; factories are wrapped only for counting. F2 is not part of this
-job. A pack the cleaner has no rules for is copied through with the status unsupported_passthrough.
+job. A pack the cleaner has no rules for is copied through with the status unsupported_passthrough, under the policy
+"passthrough_with_explicit_status". Under "refuse" (pipeline/clean.json, from cleaner v1.3) the job stops before it writes anything
+when a part's pack is not in the cleaner's table (clean._FAMILY), and names the packs.
 
 Resume. A part is finished when its report exists: the part is written first, the report last. An interrupted or failed
 job leaves job_state.json (what it was started with) and the parts it finished. Run it again with "resume": true in the
@@ -64,7 +105,10 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))  # python -I does not put the script's folder on sys.path
 import clean_manifest
 
+POLICIES = ('passthrough_with_explicit_status', 'refuse')  # what to do with a pack the cleaner does not know
 REQUIRED = ('clean', 'clean_sha256', 'manifest', 'manifest_sha256', 'expected_parts', 'batch_size', 'unsupported_policy', 'audit_samples')
+CLAIM_SCHEMA = 'part-claim-v1'  # --claim: one streamed part, checked in place of the manifest
+CLAIM_SCOPE = 'streaming (claim)'
 HASH_FIELDS = (pa.field('text_hash', pa.string()), pa.field('key_words', pa.int32()))  # added with "text_hash": true
 clean = None  # the cleaner module, set by load_clean()
 
@@ -91,6 +135,36 @@ def load_clean(path, pin):
     return module
 
 
+def drop_ledger():
+    """The cleaner's optional DROP_REASONS object, or None (the pinned clean.py has none)."""
+    return getattr(clean, 'DROP_REASONS', None)
+
+
+QUARANTINE_SAMPLES = 20  # quarantined documents named in a part's report; the count of them is exact
+
+
+def ledger_counts(ledger):
+    """What a part's report records of the ledger: {'drop_reasons': {reason: documents}, 'quarantined': n}, and, when the
+    ledger names the documents it quarantined, the first few as 'quarantine_samples' (doc_id, reason, chars: never text)."""
+    result = {'drop_reasons': dict(sorted(ledger.counts.items())), 'quarantined': int(getattr(ledger, 'quarantined', 0))}
+    named = [{k: e.get(k) for k in ('doc_id', 'reason', 'chars')} for e in getattr(ledger, 'entries', ()) if e.get('quarantined')]
+    if named:
+        result['quarantine_samples'] = named[:QUARANTINE_SAMPLES]
+    return result
+
+def refuse_unknown_packs(shards):
+    """Policy 'refuse': stop, before anything is written, when a part's pack is not in the cleaner's table (clean._FAMILY, the table
+    clean() itself checks from cleaner v1.3). Names every such pack and how many parts it has."""
+    unknown = {}
+    for shard in shards:
+        if shard['pack_id'] not in clean._FAMILY:
+            unknown.setdefault(shard['pack_id'], []).append(shard['path'])
+    if unknown:
+        raise JobError(f"{len(unknown)} pack(s) of the manifest are not in the cleaner's table ({clean.__file__}): "
+                       + '; '.join(f'{pack} ({len(parts)} part(s))' for pack, parts in sorted(unknown.items()))
+                       + ". Register them in the cleaner and pin its new sha256, or take them out of the manifest.")
+
+
 @cache
 def h1_tools():
     """(h1_key, NORMALIZE_ID) from dedup/h1_sha256.py, the H1 key the overlap stages hash. Loaded only when "text_hash" is
@@ -98,6 +172,13 @@ def h1_tools():
     sys.path.insert(0, str(HERE.parent / 'dedup'))
     from h1_sha256 import NORMALIZE_ID, h1_key
     return h1_key, NORMALIZE_ID
+
+
+def minhash_tools():
+    """dedup/part_signature.py, loaded only when "minhash" is on."""
+    sys.path.insert(0, str(HERE.parent / 'dedup'))
+    import part_signature
+    return part_signature
 
 
 def text_hash_spec():
@@ -162,10 +243,31 @@ def manifest(config, only=()):
         raise JobError(str(exc)) from None
 
 
-def resolve_input(root, shard, hashes):
+def claimed(path):
+    """(input set, claim) of a streamed part: --claim's one part, in the manifest's shape; JobError when the claim is not a
+    part-claim-v1 object with a split/pack/file part, whole-number rows and bytes, and a hex sha256."""
+    try:
+        claim = read_json(path)
+    except (OSError, ValueError):
+        raise JobError(f'the claim {path} cannot be read as JSON') from None
+    if not isinstance(claim, dict) or claim.get('schema') != CLAIM_SCHEMA:
+        raise JobError(f'the claim {path} is not a {CLAIM_SCHEMA} object')
+    p = safe_path(claim.get('part'))
+    rows, size, sha = claim.get('rows'), claim.get('bytes'), claim.get('sha256')
+    if not (type(rows) is int and rows >= 0 and type(size) is int and size > 0 and isinstance(sha, str) and len(sha) == 64
+            and all(c in '0123456789abcdef' for c in sha)):
+        raise JobError(f'the claim {path} needs whole-number rows and bytes and a lowercase hex sha256')
+    shard = {'path': p.as_posix(), 'split': p.parts[0], 'pack_id': p.parts[1], 'rows': rows, 'bytes': size, 'sha256': sha}
+    return {'name': f'claim {p.as_posix()}', 'shards': [shard], 'total_docs': rows}, \
+        {k: claim[k] for k in ('schema', 'part', 'sha256', 'bytes', 'rows')}
+
+
+def resolve_input(root, shard, hashes, alone=False):
     p = safe_path(shard['path'])
     # Official layout split/pack/part, or the user's organized pack/split/part.
     candidates = [root / p, root / p.parts[1] / p.parts[0] / p.parts[2]]
+    if alone:  # a claimed part may also sit alone in root, as the stream downloads it
+        candidates += [root / p.name, *sorted(root.glob('*.parquet'))]
     for folder in (root / p.parts[0] / p.parts[1], root / p.parts[1] / p.parts[0]):
         candidates.extend(sorted(folder.glob('*.parquet')))
     for candidate in dict.fromkeys(candidates):
@@ -211,7 +313,7 @@ def open_output(output, fingerprint, resume):
     return state, True
 
 
-def verify_part(output, shard, supported, audit_samples=0):
+def verify_part(output, shard, supported, audit_samples=0, minhash=None):
     """Why a finished part (its part and its report both exist) does not verify, or None. Cheap checks first, then the
     sha256 of the part, which the report recorded when the part was published."""
     relative = shard['path']
@@ -241,6 +343,11 @@ def verify_part(output, shard, supported, audit_samples=0):
         return f'its audit file audit/{relative}.json is missing', None
     if digest(destination) != report.get('output_sha256'):
         return 'the part has another sha256 than its report records', None
+    if minhash:
+        record = minhash_tools().verify(output / 'minhash', relative, minhash)
+        if record is None or record.get('cleaned_part_sha256') != report['output_sha256'] \
+                or record.get('documents') != report['output_rows'] or report.get('minhash', {}).get('files') != record.get('files'):
+            return 'its MinHash signature files are missing or do not match the part', None
     return None, report
 
 
@@ -252,7 +359,7 @@ def shown(path):
         return str(path)
 
 
-def plan_resume(output, shards, audit_samples=0):
+def plan_resume(output, shards, audit_samples=0, minhash=None):
     """({part path: its report} for the parts to keep, [paths to delete before redoing the others]).
 
     Every part is looked at before anything is changed, and a finished part that does not verify stops the job
@@ -264,7 +371,7 @@ def plan_resume(output, shards, audit_samples=0):
         leftovers = [destination.with_name(destination.name + '.tmp'), report_path.with_name(report_path.name + '.tmp')]
         cleanup += [p for p in leftovers if p.exists()]
         if destination.is_file() and report_path.is_file():
-            why, report = verify_part(output, shard, shard['pack_id'] in clean._FAMILY, audit_samples)
+            why, report = verify_part(output, shard, shard['pack_id'] in clean._FAMILY, audit_samples, minhash)
             if why:
                 problems.append(f'{relative}: {why} (delete {shown(destination)} and '
                                 f'{shown(report_path)} to redo it)')
@@ -274,6 +381,11 @@ def plan_resume(output, shards, audit_samples=0):
             problems.append(f'{relative}: a report without its part (delete {shown(report_path)} to redo it)')
         elif destination.exists():  # published, but the report was never written: not a finished part
             cleanup.append(destination)
+        if minhash and relative not in kept:  # signature files of a part that is redone are written again
+            stem = minhash_tools().stem_of(output / 'minhash', relative)
+            cleanup += [p for p in stem.parent.glob(stem.name + '.*') if p.is_file()]
+    if minhash:  # spool files of workers killed mid-part (only this job's workers write there; none run yet)
+        cleanup += sorted(p for p in (output / 'minhash' / '.spool').glob('sig-*') if p.is_file())
     if problems:
         more = f' (and {len(problems) - 5} more)' if len(problems) > 5 else ''
         raise JobError(f'cannot resume: {len(problems)} part(s) do not verify, nothing was changed. ' + '; '.join(problems[:5]) + more)
@@ -344,11 +456,12 @@ def applicable_rules(pack):
     return [rid for rid in clean._RULE if pack in clean.SCOPE[rid]]
 
 
-def process_part(source, shard, output, batch_size, audit_samples=0, write_failure=True, text_hash=False):
+def process_part(source, shard, output, batch_size, audit_samples=0, write_failure=True, text_hash=False, minhash=None):
     """Clean one part and write it with its report. A cleaner error raises a JobError whose `failure` is the record for
     failure.json; process_part writes that file itself unless `write_failure` is False (a worker of the pool: the job writes
     the record of the first failure, so the file always belongs to the failure the job reports). With `text_hash` the part
-    gets the text_hash and key_words columns of each kept document (hash_columns)."""
+    gets the text_hash and key_words columns of each kept document (hash_columns). With `minhash` (settings) every kept
+    document is signed from its cleaned text, and the part's signature files are written after the part, before the report."""
     started = time.monotonic()
     relative, pack = shard['path'], shard['pack_id']
     destination = output / relative
@@ -371,6 +484,16 @@ def process_part(source, shard, output, batch_size, audit_samples=0, write_failu
             schema = schema.append(field)
     counter, actions, rows, tags, seen = RuleCounter(audit_samples), Counter(), 0, set(), set()
     supported = pack in clean._FAMILY
+    ledger = drop_ledger()
+    if ledger is not None:
+        ledger.reset()  # Counts and cleaner failure limits are per part.
+
+    signature_root = output / 'minhash'
+    if minhash and minhash_tools().stem_of(signature_root, relative).with_suffix('.json').exists():
+        raise JobError('refusing to overwrite existing MinHash signature files: ' + relative)
+    # spooled hashes go under the signature root, on the same disk as the files they become
+    signer = minhash_tools().PartSigner(minhash, spool_dir=signature_root / '.spool') if minhash else None
+    written = 0
     try:
         with counter.instrument(), pq.ParquetWriter(temporary, schema, compression='zstd') as writer:
             for batch in source_file.iter_batches(batch_size=batch_size):
@@ -388,6 +511,8 @@ def process_part(source, shard, output, batch_size, audit_samples=0, write_failu
                     except Exception as exc:
                         failure = {'part': relative, 'doc_id': doc_id, 'error_type': type(exc).__name__, 'processed_rows': rows,
                                    'rule_counts': {rid: dict(counts) for rid, counts in counter.counts.items()}}
+                        if ledger is not None:
+                            failure.update(ledger_counts(ledger))
                         if write_failure:
                             write_json(output / 'failure.json', failure)
                         error = JobError('cleaner error: ' + relative + ' doc_id=' + doc_id + ' type=' + type(exc).__name__)
@@ -398,6 +523,9 @@ def process_part(source, shard, output, batch_size, audit_samples=0, write_failu
                         out = dict(row, text=text)
                         if text_hash:
                             out['text_hash'], out['key_words'] = hash_columns(text)
+                        if signer is not None:
+                            signer.add(written, pack, doc_id, text, row.get('url'))
+                        written += 1
                         kept.append(out)
                     rows += 1
                 if kept:
@@ -407,23 +535,43 @@ def process_part(source, shard, output, batch_size, audit_samples=0, write_failu
         if digest(source) != shard['sha256']:
             raise JobError('input changed during processing: ' + relative)
         os.replace(temporary, destination)
+    except BaseException:
+        if signer is not None:
+            signer.close()
+        raise
     finally:
         temporary.unlink(missing_ok=True)
-    kept_count = actions['keep'] + actions['fix']
-    if pq.ParquetFile(destination).metadata.num_rows != kept_count:
-        raise JobError('output row count mismatch: ' + relative)
-    per_rule = {}
-    for rid in applicable_rules(pack):
-        counts = counter.counts[rid]
-        invoked = sum(counts.values())
-        per_rule[rid] = {kind: counts[kind] for kind in ('keep', 'fix', 'drop', 'error')}
-        per_rule[rid].update(invocations=invoked, eligible_by_pack=rows, not_reached=rows-invoked)
+    kept_count, signature = actions['keep'] + actions['fix'], None
+    try:  # every exit before signer.write() (which cleans up itself) removes the spool files
+        if pq.ParquetFile(destination).metadata.num_rows != kept_count:
+            raise JobError('output row count mismatch: ' + relative)
+        per_rule = {}
+        for rid in applicable_rules(pack):
+            counts = counter.counts[rid]
+            invoked = sum(counts.values())
+            per_rule[rid] = {kind: counts[kind] for kind in ('keep', 'fix', 'drop', 'error')}
+            per_rule[rid].update(invocations=invoked, eligible_by_pack=rows, not_reached=rows-invoked)
+        if signer is not None:  # after the part is published, before the report that marks it finished
+            output_sha256 = digest(destination)
+    except BaseException:
+        if signer is not None:
+            signer.close()
+        raise
+    if signer is not None:
+        record = signer.write(signature_root, relative, shard['split'], pack, output_sha256,
+                              url_column='url' in schema.names)
+        signature = {'documents': record['documents'], 'code_documents': record['code_documents'],
+                     'files': record['files']}
     result = {'part': relative, 'pack_id': pack, 'split': shard['split'],
               'status': 'cleaned' if supported else 'unsupported_passthrough',
               'input_sha256': shard['sha256'], 'output_sha256': digest(destination),
               'input_rows': rows, 'output_rows': kept_count,
               'actions': dict(actions), 'errors': 0, 'rule_counts': per_rule,
               'language_tags': sorted(tags, key=str), 'seconds': round(time.monotonic()-started, 3)}
+    if ledger is not None:
+        result.update(ledger_counts(ledger))
+    if signature is not None:
+        result['minhash'] = signature
     assert sum(actions.values()) == rows and kept_count + actions['drop'] == rows
     if audit_samples:  # before the report: the report is what marks the part as finished
         write_json(output / 'audit' / (relative + '.json'),
@@ -447,12 +595,12 @@ def _worker_start(path, pin):
 
 
 def _clean_one(task):
-    source, shard, output, batch_size, audit_samples, text_hash = task
+    source, shard, output, batch_size, audit_samples, text_hash, minhash = task
     return process_part(source, shard, output, batch_size, audit_samples=audit_samples, write_failure=False,
-                        text_hash=text_hash)
+                        text_hash=text_hash, minhash=minhash)
 
 
-def clean_in_pool(todo, resolved, output, batch_size, audit_samples, workers, pin, text_hash=False):
+def clean_in_pool(todo, resolved, output, batch_size, audit_samples, workers, pin, text_hash=False, minhash=None):
     """{part path: report} for the parts in `todo`, cleaned by up to `workers` processes at once, the biggest parts first so
     that none is left to finish alone at the end. A worker prints its own progress line when it finishes a part. The first
     failure cancels the parts that have not started; the running ones finish and stay on disk for a resume. That failure is
@@ -463,7 +611,7 @@ def clean_in_pool(todo, resolved, output, batch_size, audit_samples, workers, pi
     sys.stderr.flush()
     with ProcessPoolExecutor(max_workers=min(workers, len(ordered)), mp_context=mp.get_context(start_method()),
                              initializer=_worker_start, initargs=(clean.__file__, pin)) as pool:
-        futures = {pool.submit(_clean_one, (resolved[s['path']], s, output, batch_size, audit_samples, text_hash)): s
+        futures = {pool.submit(_clean_one, (resolved[s['path']], s, output, batch_size, audit_samples, text_hash, minhash)): s
                    for s in ordered}
         for future in as_completed(futures):
             if future.cancelled():
@@ -538,6 +686,9 @@ def write_aggregate(output, reports, provenance, expected_count, audit_samples=0
                    unsupported_parts=[r['part'] for r in reports if r['status']=='unsupported_passthrough'],
                    parts=reports,
                    rule_count_semantics='sequential invocations inside actual clean.clean/_run; fixes on later-dropped docs still count; not independent rule hits')
+    if any('drop_reasons' in r for r in reports):  # only a cleaner with a DROP_REASONS ledger has them
+        summary['drop_reasons'] = dict(sorted(sum((Counter(r.get('drop_reasons', {})) for r in reports), Counter()).items()))
+        summary['quarantined'] = sum(r.get('quarantined', 0) for r in reports)
     write_json(output / 'job_summary.json', summary)
     write_json(output / 'cleaned_manifest.json', {'sample':provenance['sample'], 'complete_sample':len(reports)==expected_count,
                'parts':[{k:r[k] for k in ('part','pack_id','split','status','output_rows','output_sha256')} for r in reports]})
@@ -555,6 +706,8 @@ def main(argv=None):
     parser.add_argument('--input-root', type=Path, help='the folder with the raw parts, instead of input_root in the config')
     parser.add_argument('--out', type=Path, help='the output folder, instead of output_root in the config; still restricted to ./out/<job>/')
     parser.add_argument('--only', action='append', default=[], help='manifest part path for a trial on some parts; repeatable')
+    parser.add_argument('--claim', type=Path, help='streaming: a part-claim-v1 JSON file naming the one part to clean, '
+                                                   'checked in place of the manifest (see "Streaming")')
     parser.add_argument('--resume', action='store_true', help='continue an interrupted job in its output folder (same as "resume": true in the config)')
     args = parser.parse_args(argv)
     started = time.monotonic()
@@ -566,8 +719,8 @@ def main(argv=None):
         raise JobError('the config lacks input_root or output_root (or pass --input-root and --out)')
     if config.get('optional_f2'):
         raise JobError('this job runs clean.py only; F2 is its own stage')
-    if config['unsupported_policy'] != 'passthrough_with_explicit_status':
-        raise JobError('unsupported pack policy must be explicit')
+    if config['unsupported_policy'] not in POLICIES:
+        raise JobError('unsupported pack policy must be explicit: ' + ' or '.join(POLICIES))
     if type(config['batch_size']) is not int or config['batch_size'] < 1:
         raise JobError('batch_size must be a positive integer')
     if type(config['audit_samples']) is not int or config['audit_samples'] < 0:
@@ -580,25 +733,57 @@ def main(argv=None):
     text_hash = config.get('text_hash', False)
     if not isinstance(text_hash, bool):
         raise JobError('text_hash must be true or false')
+    minhash = config.get('minhash', False)
+    if minhash is not False:
+        if not (minhash is True or isinstance(minhash, dict)):
+            raise JobError('minhash must be false, true or a settings object')
+        try:
+            minhash = minhash_tools().check_settings(minhash)
+        except ValueError as exc:
+            raise JobError(str(exc)) from None
+    minhash = minhash or None
+    required = config.get('required_columns', [])
+    if not (isinstance(required, list) and len(set(required)) == len(required) and all(isinstance(c, str) and c for c in required)):
+        raise JobError('required_columns must be a list of different column names')
     resume = config.get('resume', False) or args.resume
+    if args.claim and args.only:
+        raise JobError('--claim names the one part to clean; it does not go with --only')
     load_clean(REPO / config['clean'], config['clean_sha256'])
-    data = manifest(config, args.only)
+    if args.claim:  # streaming: the claimed part, not the manifest, is the input set; the config is unchanged
+        data, claim = claimed(args.claim)
+    else:
+        data, claim = manifest(config, args.only), None
     shards = [s for s in data['shards'] if not args.only or s['path'] in args.only]
+    if config['unsupported_policy'] == 'refuse':  # before the output folder is made: the run does not start
+        refuse_unknown_packs(shards)
     output = output_folder(args.out or config['output_root'])
     fingerprint = {'clean_sha256': config['clean_sha256'], 'runner_sha256': digest(Path(__file__)),
                    'manifest_sha256': config['manifest_sha256'], 'selected_parts': sorted(s['path'] for s in shards),
                    'audit_samples': config['audit_samples']}
     if text_hash:  # only when on: a job without it has the fingerprint and summary it always had
         fingerprint['text_hash'] = text_hash_spec()
+    if required:  # likewise
+        fingerprint['required_columns'] = required
+    if minhash:  # likewise
+        fingerprint['minhash'] = minhash_tools().spec(minhash)
+    if claim:  # likewise: a resume of a streamed part must be for the same claim
+        fingerprint['claim'] = claim
     state, resumed = open_output(output, fingerprint, resume)
     # A resumed job looks at every finished part before it changes anything, and keeps those that verify.
-    kept, cleanup = plan_resume(output, shards, config['audit_samples']) if resumed else ({}, [])
+    kept, cleanup = plan_resume(output, shards, config['audit_samples'], minhash) if resumed else ({}, [])
     todo = [s for s in shards if s['path'] not in kept]
     input_root = (args.input_root or Path(config['input_root'])).resolve()
     # All inputs still to be cleaned are checksummed before creating or changing outputs (a kept part's input was
     # checked against the manifest when it was cleaned: its report records that sha256).
     hashes = {}
-    resolved = {s['path']: resolve_input(input_root, s, hashes) for s in todo}
+    resolved = {s['path']: resolve_input(input_root, s, hashes, alone=True) if claim else resolve_input(input_root, s, hashes)
+                for s in todo}
+    lacking = {path: [c for c in required if c not in pq.read_schema(file).names] for path, file in resolved.items()} if required else {}
+    lacking = {path: gone for path, gone in lacking.items() if gone}
+    if lacking:  # before anything is written: the whole job would carry the gap into the corpus
+        first = sorted(lacking)[:5]
+        raise JobError(f'{len(lacking)} input part(s) lack required column(s): ' + '; '.join(f'{p}: {", ".join(lacking[p])}' for p in first)
+                       + (f'; and {len(lacking) - 5} more' if len(lacking) > 5 else ''))
     for leftover in cleanup:
         leftover.unlink()
     output.mkdir(parents=True, exist_ok=True)
@@ -618,12 +803,18 @@ def main(argv=None):
     provenance = {'sample':config.get('sample') or data.get('name'), 'manifest_sha256':config['manifest_sha256'],
                   'clean_sha256':fingerprint['clean_sha256'], 'runner_sha256':fingerprint['runner_sha256'],
                   'clean_path':config['clean'], 'config_sha256':digest(args.config), 'audit_samples':config['audit_samples'],
-                  'scope':'partial (--only)' if args.only else 'full manifest',
+                  'scope':CLAIM_SCOPE if claim else 'partial (--only)' if args.only else 'full manifest',
                   'optional_f2':False, 'python':sys.version.split()[0],
                   'packages':packages,
                   'rule_scope':{rid:sorted(packs) for rid,packs in clean.SCOPE.items()}}
     if text_hash:
         provenance['text_hash'] = fingerprint['text_hash']
+    if required:
+        provenance['required_columns'] = required
+    if minhash:
+        provenance['minhash'] = fingerprint['minhash']
+    if claim:
+        provenance['claim'] = claim
     print(json.dumps({'event':'start', 'selected_parts':len(shards), 'manifest_parts':len(data['shards']),
                       'sample_rows':data['total_docs'], 'clean_sha256':provenance['clean_sha256'],
                       'runner_sha256':provenance['runner_sha256'], 'scope':provenance['scope'],
@@ -635,7 +826,7 @@ def main(argv=None):
                 if shard['path'] in kept:
                     print_kept(kept[shard['path']])
             done = clean_in_pool(todo, resolved, output, config['batch_size'], config['audit_samples'], workers,
-                                 config['clean_sha256'], text_hash)
+                                 config['clean_sha256'], text_hash, minhash)
             reports = [kept.get(s['path']) or done[s['path']] for s in shards]  # manifest order, whoever finished first
         else:
             for shard in shards:
@@ -644,7 +835,8 @@ def main(argv=None):
                     print_kept(kept[shard['path']])
                 else:
                     reports.append(process_part(resolved[shard['path']], shard, output, config['batch_size'],
-                                                audit_samples=config['audit_samples'], text_hash=text_hash))
+                                                audit_samples=config['audit_samples'], text_hash=text_hash,
+                                                minhash=minhash))
     except JobError as exc:
         attempt.update(status='failed', error=str(exc), ended=now())
         write_json(output / STATE, state)

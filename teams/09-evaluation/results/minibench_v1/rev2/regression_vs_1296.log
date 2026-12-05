@@ -1,0 +1,9 @@
+# Revision 2 against #1296's revision 1 sidecars: same step 1,221 weights, quick, CPU, commit 33701827.
+# Every task both files hold must agree item by item (IDs, bytes, gold NLL, correctness). The raw revision 2 sidecars are used
+# (the committed copies here leave HellaSwag out, as #1296's do), so HellaSwag shows as only in the second file.
+$ python results/minibench_v1/rev2/check_vs_1296.py results/dryrun2_step1221/d2_run_loop/score_full.continuous.json <raw>/step1221-quick-cpu-r1.json native-fp32-cpu
+native-fp32-cpu: 14 shared tasks, 333 items, largest |gold NLL diff| 0 nats, 0 correctness changes, largest |held-out bpb diff| 0
+tasks only in the second file: ['hellaswag_cloze', 'latex_v1_env', 'latex_v1_frac', 'latex_v1_power', 'science_mmlu_pro_biology_cloze', 'science_mmlu_pro_chemistry_cloze', 'science_mmlu_pro_physics_cloze'] (HellaSwag: left out of the first)
+$ python results/minibench_v1/rev2/check_vs_1296.py results/dryrun2_step1221/d2_run_loop/mini/bf16/minibench.continuous.json <raw>/step1221-gguf-bf16-quick-cpu-r1.json gguf-bf16-cpu
+gguf-bf16-cpu: 14 shared tasks, 333 items, largest |gold NLL diff| 0 nats, 0 correctness changes, largest |held-out bpb diff| 0
+tasks only in the second file: ['hellaswag_cloze', 'latex_v1_env', 'latex_v1_frac', 'latex_v1_power', 'science_mmlu_pro_biology_cloze', 'science_mmlu_pro_chemistry_cloze', 'science_mmlu_pro_physics_cloze'] (HellaSwag: left out of the first)

@@ -680,7 +680,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT step, run_id, value FROM metrics_raw WHERE name = 'expert_load_imbalance' AND run_id IN ($run) AND value IS NOT NULL ORDER BY step",
+          "rawSql": "SELECT step, run_id, value FROM (SELECT step, run_id, value FROM metrics_raw WHERE name = 'expert_load_imbalance' AND run_id IN ($run) AND value IS NOT NULL UNION ALL SELECT step, run_id, max(ratio) AS value FROM (SELECT run_id, step, splitByChar('.', name)[2] AS layer, if(avg(value) > 0, max(value) / avg(value), NULL) AS ratio FROM metrics_raw WHERE name LIKE 'expert_load.%.%' AND run_id IN ($run) AND value IS NOT NULL GROUP BY run_id, step, layer) WHERE ratio IS NOT NULL AND (run_id, step) NOT IN (SELECT run_id, step FROM metrics_raw WHERE name = 'expert_load_imbalance' AND run_id IN ($run) AND value IS NOT NULL) GROUP BY run_id, step) ORDER BY step",
           "refId": "A"
         }
       ],
@@ -1122,7 +1122,15 @@
       },
       {
         "allValue": null,
-        "current": {},
+        "current": {
+          "selected": true,
+          "text": [
+            "dryrun2-1234"
+          ],
+          "value": [
+            "dryrun2-1234"
+          ]
+        },
         "datasource": {
           "type": "grafana-clickhouse-datasource",
           "uid": "${ds}"

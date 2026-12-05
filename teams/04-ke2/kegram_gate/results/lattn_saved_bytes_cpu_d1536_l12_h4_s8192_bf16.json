@@ -1,0 +1,247 @@
+{
+ "hardware_type": "cpu, 6 threads",
+ "torch": "2.14.1",
+ "dtype": "bf16",
+ "source": "pinned copy (v5_pin)",
+ "lattn_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+ "matches_pin": true,
+ "config": {
+  "d_model": 1536,
+  "n_layer": 12,
+  "n_heads": 4,
+  "batch": 1,
+  "seq": 8192,
+  "tokens": 8192,
+  "rms_eps": 1.1920928955078125e-07
+ },
+ "inputs_mib": {
+  "one_delta": 24.0,
+  "all_deltas": 264.0
+ },
+ "deepest_block": {
+  "k": 11,
+  "production": 1466.46875,
+  "per_head_slice": 1466.46875,
+  "recompute": 48.03125,
+  "analytic_three_k_stacks_mib": 1320.0
+ },
+ "sum_over_blocks": {
+  "production": 9519.125,
+  "per_head_slice": 9519.125,
+  "recompute": 528.34375
+ },
+ "parity_vs_production": {
+  "per_head_slice": {
+   "max_abs_diff": 0.03125,
+   "bit_identical_all_blocks": false
+  },
+  "recompute": {
+   "max_abs_diff": 0.0,
+   "bit_identical_all_blocks": true
+  }
+ },
+ "blocks_measured": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "per_block": [
+  {
+   "k": 1,
+   "production": {
+    "saved_mib": 264.28125
+   },
+   "per_head_slice": {
+    "saved_mib": 264.28125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 120.0
+  },
+  {
+   "k": 2,
+   "production": {
+    "saved_mib": 384.5
+   },
+   "per_head_slice": {
+    "saved_mib": 384.5,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 240.0
+  },
+  {
+   "k": 3,
+   "production": {
+    "saved_mib": 504.71875
+   },
+   "per_head_slice": {
+    "saved_mib": 504.71875,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 360.0
+  },
+  {
+   "k": 4,
+   "production": {
+    "saved_mib": 624.9375
+   },
+   "per_head_slice": {
+    "saved_mib": 624.9375,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 480.0
+  },
+  {
+   "k": 5,
+   "production": {
+    "saved_mib": 745.15625
+   },
+   "per_head_slice": {
+    "saved_mib": 745.15625,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 600.0
+  },
+  {
+   "k": 6,
+   "production": {
+    "saved_mib": 865.375
+   },
+   "per_head_slice": {
+    "saved_mib": 865.375,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 720.0
+  },
+  {
+   "k": 7,
+   "production": {
+    "saved_mib": 985.59375
+   },
+   "per_head_slice": {
+    "saved_mib": 985.59375,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 840.0
+  },
+  {
+   "k": 8,
+   "production": {
+    "saved_mib": 1105.8125
+   },
+   "per_head_slice": {
+    "saved_mib": 1105.8125,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 960.0
+  },
+  {
+   "k": 9,
+   "production": {
+    "saved_mib": 1226.03125
+   },
+   "per_head_slice": {
+    "saved_mib": 1226.03125,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 1080.0
+  },
+  {
+   "k": 10,
+   "production": {
+    "saved_mib": 1346.25
+   },
+   "per_head_slice": {
+    "saved_mib": 1346.25,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 1200.0
+  },
+  {
+   "k": 11,
+   "production": {
+    "saved_mib": 1466.46875
+   },
+   "per_head_slice": {
+    "saved_mib": 1466.46875,
+    "max_abs_diff_vs_production": 0.03125,
+    "bit_identical": false
+   },
+   "recompute": {
+    "saved_mib": 48.03125,
+    "max_abs_diff_vs_production": 0.0,
+    "bit_identical": true
+   },
+   "analytic_three_k_stacks_mib": 1320.0
+  }
+ ],
+ "scope": "bytes kept for backward beyond the block inputs (saved_tensors_hooks); not a peak measurement; forward only",
+ "reading": "stored stack keeps the sum at once; a reversible stack keeps one block's (deepest is the worst) during its backward"
+}

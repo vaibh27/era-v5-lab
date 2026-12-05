@@ -19,7 +19,7 @@ import pyarrow.parquet as pq  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from synthetic_run import make_run  # noqa: E402  (also puts shards/ and pipeline/ on the path)
+from synthetic_run import baseline_spec_config, make_run  # noqa: E402  (also puts shards/ and pipeline/ on the path)
 import run_pipeline as rp  # noqa: E402
 import run_shards  # noqa: E402,F401  (puts G6's folder on the path)
 import leak_check as lc  # noqa: E402
@@ -218,7 +218,7 @@ def pipeline_run(tmp_path, monkeypatch, heldout_texts, leak=None):
     table.write_text(json.dumps({"packs": {"pk-a": {"language": "en", "script": "Latn", "domain": "web", "lane": "english"}}}), encoding="utf-8")
     parts = {("train", "pk-a/part-00000.parquet"): rows("a_", [WATER, GO]), ("heldout", "pk-a/part-00000.parquet"): rows("h_", heldout_texts)}
     return make_run(tmp_path / "pipeline", monkeypatch, parts, reconcile=True, leak={} if leak is None else leak,
-                    shards={"tokenizer": str(BASE), "any_tokenizer": True, "pack_table": str(table), "split": "all"})
+                    shards={"tokenizer": str(BASE), **baseline_spec_config(BASE), "any_tokenizer": True, "pack_table": str(table), "split": "all"})
 
 
 def test_the_leak_stage_ends_a_pipeline_run_and_is_recorded(tmp_path, monkeypatch):

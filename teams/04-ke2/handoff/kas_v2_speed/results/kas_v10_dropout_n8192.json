@@ -1,0 +1,1118 @@
+{
+ "what": "kas_v10 with vocabulary dropout on (training mode, one tok_u row mask per step shared by NTP and MTP, as #1219's V4 step), against Team 6's KASHead in float64 with the same mask",
+ "provenance": {
+  "lab_commit": "02cc27c7",
+  "files_sha256_lf": {
+   "teams/06-performance/models/kas_v2.py": "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115",
+   "teams/06-performance/kernels/kas_head/v10.py": "40ef9c709ed6f63450c9155947fcdf19ae15f53c1ef58e9261608e9b33325db9",
+   "teams/06-performance/kernels/kas_head/_common.py": "cbc831da925eed55fa943484156e1f79a78b1de35e33d6b8f669c34f08f3ded9",
+   "teams/06-performance/models/v4_kas.py": "62211be987022059950797cd93f29ba3b082ab104418b723b1d289bea1cdfbba"
+  },
+  "team4_pinned_kas_v2_sha256": "6a3b1f6cffbc64eb8fb5fb9926ca747102c9244c4cda814c38f2a7f56e128115",
+  "pin_matches": true,
+  "check_kas_v10_dropout_py_sha256_lf": "84abe3f91fc25e73f773b6df114dbfa2f7307e95e08d1780b47f4090dcc8bebe",
+  "check_team6_arms_py_sha256_lf": "c71a5bd74ddffc574fb8958abb0466363aded788dad58b62783d980f72046fec",
+  "check_determinism_py_sha256_lf": "878f756f563d6e668040c0b33ce37e74b08de06c101d11c301fae507602b70de",
+  "command": "python teams/04-ke2/handoff/kas_v2_speed/check_kas_v10_dropout.py --widths 768,4096 --tokens 8192 --scales init,stress --seed 2 --mask-seed 1234"
+ },
+ "environment": {
+  "python": "3.13.5",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "triton": "3.8.0",
+  "device": "one CUDA GPU",
+  "cublas_workspace_config": ":4096:8"
+ },
+ "shape": {
+  "V": 131072,
+  "d": [
+   768,
+   4096
+  ],
+  "N": 8192,
+  "mtp": "NTP + 0.3 x MTP (V4)"
+ },
+ "parameters": {
+  "init": "KASHead init scales",
+  "stress": "check_fold.py stress scale"
+ },
+ "mask": {
+  "seed": 1234,
+  "V": 131072,
+  "rows_dropped": 6551,
+  "p": 0.05,
+  "drawn_as": "torch.cuda.manual_seed(seed); torch.rand((V, 1), device='cuda') < 1 - p, as correction_row_dropout draws it",
+  "targets_on_dropped_rows_ntp_mtp": {
+   "init_d768": [
+    411,
+    425
+   ],
+   "init_d4096": [
+    400,
+    390
+   ],
+   "stress_d768": [
+    421,
+    425
+   ],
+   "stress_d4096": [
+    429,
+    390
+   ]
+  }
+ },
+ "reference": "Team 6's KASHead.forward(h, keep=K) in float64, training mode, tok_dropout 0.05, mean CE over token chunks of 512; softcap 15.0 for kas_v10_keep, none for the V4 arms",
+ "gates": {
+  "tsai": {
+   "loss_abs": 0.0001,
+   "grad_rel": 0.03
+  },
+  "loss": "per head: each head's own mean CE within 1e-4 (TSAI, 1 Dec); the weighted sum is information",
+  "dropped_rows": "every dropped row of tok_u has gradient exactly 0 in the arm",
+  "drawn": "v4_kas_v10_drawn gives v4_kas_v10_keep's loss and gradients bit for bit"
+ },
+ "R1_masked_reference_chunked_equals_one_piece": {
+  "init_d768": {
+   "n": 256,
+   "loss_abs": 0.0,
+   "grad_rel_max": 2.4549174467064948e-15,
+   "pass": true
+  },
+  "init_d4096": {
+   "n": 256,
+   "loss_abs": 1.7763568394002505e-15,
+   "grad_rel_max": 2.6862083609532637e-15,
+   "pass": true
+  },
+  "stress_d768": {
+   "n": 256,
+   "loss_abs": 0.0,
+   "grad_rel_max": 3.0759389899097155e-15,
+   "pass": true
+  },
+  "stress_d4096": {
+   "n": 256,
+   "loss_abs": 0.0,
+   "grad_rel_max": 2.8924884108208584e-15,
+   "pass": true
+  }
+ },
+ "mask_effect_on_reference": {
+  "init_d768": {
+   "loss_abs": 3.973341126339847e-06,
+   "grad_rel": {
+    "W_out": 4.812604304851183e-05,
+    "beta": 3.4391326944809614e-06,
+    "unigram": 5.0709132721202164e-05,
+    "tok_u": 0.8932516463468034,
+    "tok_c": 0.21881498822948214,
+    "h": 0.042707736607592875
+   },
+   "what": "NTP head, no softcap, float64: K vs no mask; the size of the error a kernel that ignored keep would make"
+  },
+  "init_d4096": {
+   "loss_abs": 4.950522725444273e-05,
+   "grad_rel": {
+    "W_out": 3.812348304069157e-05,
+    "beta": 1.7311037275012359e-06,
+    "unigram": 5.1308509545091976e-05,
+    "tok_u": 0.7070764134131198,
+    "tok_c": 0.24095089810691653,
+    "h": 0.014249529659019183
+   },
+   "what": "NTP head, no softcap, float64: K vs no mask; the size of the error a kernel that ignored keep would make"
+  },
+  "stress_d768": {
+   "loss_abs": 0.03251076792223806,
+   "grad_rel": {
+    "W_out": 0.004069901905913601,
+    "beta": 0.0017917453937964325,
+    "unigram": 0.18434970677208554,
+    "tok_u": 0.7807381709535586,
+    "tok_c": 0.22928538024465886,
+    "h": 0.6984433207367768
+   },
+   "what": "NTP head, no softcap, float64: K vs no mask; the size of the error a kernel that ignored keep would make"
+  },
+  "stress_d4096": {
+   "loss_abs": 0.030494515274513745,
+   "grad_rel": {
+    "W_out": 0.0044012536611949355,
+    "beta": 0.0012496849921969386,
+    "unigram": 0.1089050884952254,
+    "tok_u": 0.9473521559966309,
+    "tok_c": 0.2211337034681415,
+    "h": 0.4850107153690851
+   },
+   "what": "NTP head, no softcap, float64: K vs no mask; the size of the error a kernel that ignored keep would make"
+  }
+ },
+ "rows": [
+  {
+   "arm": "kas_v10_keep",
+   "d": 768,
+   "scale": "init",
+   "softcap": 15.0,
+   "cell_dtype": "bfloat16",
+   "heads": 1,
+   "weights": [
+    1.0
+   ],
+   "mask": "K passed as keep",
+   "loss": 11.954683303833008,
+   "loss_sum_abs_vs_fp64_info": 2.1513659900662674e-05,
+   "head_loss_abs_vs_fp64": [
+    2.1513659900662674e-05
+   ],
+   "loss_gate_value": 2.1513659900662674e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003301007256470508,
+    "beta": 0.0002530101895824494,
+    "unigram": 3.482256620765036e-05,
+    "tok_u": 0.005850944780756843,
+    "tok_c": 0.003980652685011042,
+    "h": 0.00906885522249442
+   },
+   "grad_rel_max": 0.00906885522249442,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 2.7
+  },
+  {
+   "arm": "v4_kas_v10_keep",
+   "d": 768,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 15.53918743133545,
+   "loss_sum_abs_vs_fp64_info": 1.9576504271867634e-05,
+   "head_loss_abs_vs_fp64": [
+    2.162556885743072e-05,
+    5.240758094160469e-06
+   ],
+   "loss_gate_value": 2.162556885743072e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003514467261911946,
+    "beta": 0.0001909427406169366,
+    "unigram": 4.035396842279756e-06,
+    "tok_u": 0.004434806849085138,
+    "tok_c": 0.003774028554589441,
+    "h": 0.006252978929276334,
+    "h_mtp1": 0.007980159707972964
+   },
+   "grad_rel_max": 0.007980159707972964,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.5
+  },
+  {
+   "arm": "v4_kas_v10_fp32_keep",
+   "d": 768,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "float32",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 15.539167404174805,
+   "loss_sum_abs_vs_fp64_info": 4.506563726636159e-07,
+   "head_loss_abs_vs_fp64": [
+    6.447338964932214e-07,
+    4.7238651212921923e-07
+   ],
+   "loss_gate_value": 6.447338964932214e-07,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 1.184656208927988e-06,
+    "beta": 1.8650784204922199e-07,
+    "unigram": 1.5272196242195878e-07,
+    "tok_u": 1.8487848688560716e-06,
+    "tok_c": 2.110822804767447e-06,
+    "h": 3.378201502551143e-06,
+    "h_mtp1": 2.9173332998956118e-06
+   },
+   "grad_rel_max": 3.378201502551143e-06,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 13.2
+  },
+  {
+   "arm": "v4_kas_v10_drawn",
+   "d": 768,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "kernel draws it (keep=None, training)",
+   "loss": 15.53918743133545,
+   "loss_sum_abs_vs_fp64_info": 1.9576504271867634e-05,
+   "head_loss_abs_vs_fp64": [
+    2.162556885743072e-05,
+    5.240758094160469e-06
+   ],
+   "loss_gate_value": 2.162556885743072e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003514467261911946,
+    "beta": 0.0001909427406169366,
+    "unigram": 4.035396842279756e-06,
+    "tok_u": 0.004434806849085138,
+    "tok_c": 0.003774028554589441,
+    "h": 0.006252978929276334,
+    "h_mtp1": 0.007980159707972964
+   },
+   "grad_rel_max": 0.007980159707972964,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "bitwise_equal_to": {
+    "arm": "v4_kas_v10_keep",
+    "equal": true
+   },
+   "counts_in_table": true,
+   "seconds": 1.5
+  },
+  {
+   "arm": "v4_kas_v10_nomask",
+   "d": 768,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "none: control, tok_dropout 0",
+   "loss": 15.53918743133545,
+   "loss_sum_abs_vs_fp64_info": 1.9306301187071995e-05,
+   "head_loss_abs_vs_fp64": [
+    2.1466924996715875e-05,
+    7.202079368440195e-06
+   ],
+   "loss_gate_value": 2.1466924996715875e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003509312125585452,
+    "beta": 0.00019091246236474716,
+    "unigram": 4.021208713175716e-06,
+    "tok_u": 0.004435191561263211,
+    "tok_c": 0.003956539139867084,
+    "h": 0.0063246590152767745,
+    "h_mtp1": 0.008079550246297595
+   },
+   "grad_rel_max": 0.008079550246297595,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": null,
+   "dropped_rows_tok_u_grad_max_abs_fp64": null,
+   "dropped_rows_zero": null,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.6
+  },
+  {
+   "arm": "kas_v10_keep",
+   "d": 4096,
+   "scale": "init",
+   "softcap": 15.0,
+   "cell_dtype": "bfloat16",
+   "heads": 1,
+   "weights": [
+    1.0
+   ],
+   "mask": "K passed as keep",
+   "loss": 12.688606262207031,
+   "loss_sum_abs_vs_fp64_info": 4.965681348778617e-05,
+   "head_loss_abs_vs_fp64": [
+    4.965681348778617e-05
+   ],
+   "loss_gate_value": 4.965681348778617e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003212842840626008,
+    "beta": 8.825546992336582e-05,
+    "unigram": 9.619474662620381e-05,
+    "tok_u": 0.0040204651417544,
+    "tok_c": 0.004496649986257345,
+    "h": 0.007010450390344398
+   },
+   "grad_rel_max": 0.007010450390344398,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.9
+  },
+  {
+   "arm": "v4_kas_v10_keep",
+   "d": 4096,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 16.528621673583984,
+   "loss_sum_abs_vs_fp64_info": 5.123856168864904e-05,
+   "head_loss_abs_vs_fp64": [
+    5.334313012284042e-05,
+    5.4257709223293205e-06
+   ],
+   "loss_gate_value": 5.334313012284042e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.0032311419388071625,
+    "beta": 8.295052345170207e-05,
+    "unigram": 3.354628843415948e-05,
+    "tok_u": 0.0048005415326959665,
+    "tok_c": 0.005123408142953848,
+    "h": 0.007896605304257934,
+    "h_mtp1": 0.008960634428481188
+   },
+   "grad_rel_max": 0.008960634428481188,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 2.9
+  },
+  {
+   "arm": "v4_kas_v10_fp32_keep",
+   "d": 4096,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "float32",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 16.52867317199707,
+   "loss_sum_abs_vs_fp64_info": 2.598513972884575e-07,
+   "head_loss_abs_vs_fp64": [
+    6.263159590957912e-08,
+    6.573993402980705e-07
+   ],
+   "loss_gate_value": 6.573993402980705e-07,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 3.73841421595707e-06,
+    "beta": 2.2917351251520127e-07,
+    "unigram": 1.2020943311190594e-07,
+    "tok_u": 1.263638665170236e-06,
+    "tok_c": 1.7998589472959387e-06,
+    "h": 3.293899106776725e-06,
+    "h_mtp1": 3.086664827878756e-06
+   },
+   "grad_rel_max": 3.73841421595707e-06,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 15.8
+  },
+  {
+   "arm": "v4_kas_v10_drawn",
+   "d": 4096,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "kernel draws it (keep=None, training)",
+   "loss": 16.528621673583984,
+   "loss_sum_abs_vs_fp64_info": 5.123856168864904e-05,
+   "head_loss_abs_vs_fp64": [
+    5.334313012284042e-05,
+    5.4257709223293205e-06
+   ],
+   "loss_gate_value": 5.334313012284042e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.0032311419388071625,
+    "beta": 8.295052345170207e-05,
+    "unigram": 3.354628843415948e-05,
+    "tok_u": 0.0048005415326959665,
+    "tok_c": 0.005123408142953848,
+    "h": 0.007896605304257934,
+    "h_mtp1": 0.008960634428481188
+   },
+   "grad_rel_max": 0.008960634428481188,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "bitwise_equal_to": {
+    "arm": "v4_kas_v10_keep",
+    "equal": true
+   },
+   "counts_in_table": true,
+   "seconds": 2.9
+  },
+  {
+   "arm": "v4_kas_v10_nomask",
+   "d": 4096,
+   "scale": "init",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "none: control, tok_dropout 0",
+   "loss": 16.528573989868164,
+   "loss_sum_abs_vs_fp64_info": 5.093482176121711e-05,
+   "head_loss_abs_vs_fp64": [
+    5.342896732152269e-05,
+    4.3401755469574255e-06
+   ],
+   "loss_gate_value": 5.342896732152269e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.00329675703747144,
+    "beta": 8.299012026007751e-05,
+    "unigram": 3.348977951628516e-05,
+    "tok_u": 0.004799685608385969,
+    "tok_c": 0.004168775324252686,
+    "h": 0.00781762898821814,
+    "h_mtp1": 0.009070279531830925
+   },
+   "grad_rel_max": 0.009070279531830925,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": null,
+   "dropped_rows_tok_u_grad_max_abs_fp64": null,
+   "dropped_rows_zero": null,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 2.9
+  },
+  {
+   "arm": "kas_v10_keep",
+   "d": 768,
+   "scale": "stress",
+   "softcap": 15.0,
+   "cell_dtype": "bfloat16",
+   "heads": 1,
+   "weights": [
+    1.0
+   ],
+   "mask": "K passed as keep",
+   "loss": 12.998703002929688,
+   "loss_sum_abs_vs_fp64_info": 7.112296596467615e-05,
+   "head_loss_abs_vs_fp64": [
+    7.112296596467615e-05
+   ],
+   "loss_gate_value": 7.112296596467615e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003187782072429729,
+    "beta": 0.000289338096297174,
+    "unigram": 0.0003388985164521657,
+    "tok_u": 0.006325399669400267,
+    "tok_c": 0.004832891024295182,
+    "h": 0.006761301969161862
+   },
+   "grad_rel_max": 0.006761301969161862,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.3
+  },
+  {
+   "arm": "v4_kas_v10_keep",
+   "d": 768,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 16.946149826049805,
+   "loss_sum_abs_vs_fp64_info": 6.129342793315118e-05,
+   "head_loss_abs_vs_fp64": [
+    7.161603263838856e-05,
+    3.520341094720436e-05
+   ],
+   "loss_gate_value": 7.161603263838856e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.0036936880755886765,
+    "beta": 0.00019488847868037384,
+    "unigram": 0.0007865191383324128,
+    "tok_u": 0.0042522088399018125,
+    "tok_c": 0.004582669482451048,
+    "h": 0.005791883574828765,
+    "h_mtp1": 0.008205668552739234
+   },
+   "grad_rel_max": 0.008205668552739234,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.6
+  },
+  {
+   "arm": "v4_kas_v10_fp32_keep",
+   "d": 768,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "float32",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 16.946212768554688,
+   "loss_sum_abs_vs_fp64_info": 1.6490769496613211e-06,
+   "head_loss_abs_vs_fp64": [
+    9.045890791981037e-08,
+    1.0300812771646406e-06
+   ],
+   "loss_gate_value": 1.0300812771646406e-06,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 9.71816682422919e-07,
+    "beta": 1.8624066883534907e-07,
+    "unigram": 2.2597235038140126e-07,
+    "tok_u": 1.62432421287078e-06,
+    "tok_c": 2.2023148058344925e-06,
+    "h": 2.9551665645293184e-06,
+    "h_mtp1": 3.228668056126761e-06
+   },
+   "grad_rel_max": 3.228668056126761e-06,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 13.2
+  },
+  {
+   "arm": "v4_kas_v10_drawn",
+   "d": 768,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "kernel draws it (keep=None, training)",
+   "loss": 16.946149826049805,
+   "loss_sum_abs_vs_fp64_info": 6.129342793315118e-05,
+   "head_loss_abs_vs_fp64": [
+    7.161603263838856e-05,
+    3.520341094720436e-05
+   ],
+   "loss_gate_value": 7.161603263838856e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.0036936880755886765,
+    "beta": 0.00019488847868037384,
+    "unigram": 0.0007865191383324128,
+    "tok_u": 0.0042522088399018125,
+    "tok_c": 0.004582669482451048,
+    "h": 0.005791883574828765,
+    "h_mtp1": 0.008205668552739234
+   },
+   "grad_rel_max": 0.008205668552739234,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "bitwise_equal_to": {
+    "arm": "v4_kas_v10_keep",
+    "equal": true
+   },
+   "counts_in_table": true,
+   "seconds": 1.6
+  },
+  {
+   "arm": "v4_kas_v10_nomask",
+   "d": 768,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "none: control, tok_dropout 0",
+   "loss": 16.904605865478516,
+   "loss_sum_abs_vs_fp64_info": 1.869959188027792e-05,
+   "head_loss_abs_vs_fp64": [
+    3.155123540032889e-05,
+    4.3633540334653276e-05
+   ],
+   "loss_gate_value": 4.3633540334653276e-05,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.0035943261498262995,
+    "beta": 0.00020029835726167064,
+    "unigram": 0.0006360084110228012,
+    "tok_u": 0.004291442179865286,
+    "tok_c": 0.003912140992327367,
+    "h": 0.005619141663474313,
+    "h_mtp1": 0.007623801670112754
+   },
+   "grad_rel_max": 0.007623801670112754,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": null,
+   "dropped_rows_tok_u_grad_max_abs_fp64": null,
+   "dropped_rows_zero": null,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.6
+  },
+  {
+   "arm": "kas_v10_keep",
+   "d": 4096,
+   "scale": "stress",
+   "softcap": 15.0,
+   "cell_dtype": "bfloat16",
+   "heads": 1,
+   "weights": [
+    1.0
+   ],
+   "mask": "K passed as keep",
+   "loss": 13.631936073303223,
+   "loss_sum_abs_vs_fp64_info": 1.37840634550912e-06,
+   "head_loss_abs_vs_fp64": [
+    1.37840634550912e-06
+   ],
+   "loss_gate_value": 1.37840634550912e-06,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.0031517558017605356,
+    "beta": 0.0001172563754186385,
+    "unigram": 0.00029521757924462624,
+    "tok_u": 0.005688220901900619,
+    "tok_c": 0.004847785576110432,
+    "h": 0.005962124557005973
+   },
+   "grad_rel_max": 0.005962124557005973,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 1.9
+  },
+  {
+   "arm": "v4_kas_v10_keep",
+   "d": 4096,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 17.914024353027344,
+   "loss_sum_abs_vs_fp64_info": 2.8440919237482376e-05,
+   "head_loss_abs_vs_fp64": [
+    4.362775934296792e-06,
+    0.0001061667361845764
+   ],
+   "loss_gate_value": 0.0001061667361845764,
+   "loss_gate_pass": false,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003000843856985827,
+    "beta": 7.074985313118269e-05,
+    "unigram": 0.001107486133304429,
+    "tok_u": 0.004412255512946999,
+    "tok_c": 0.005204614495284801,
+    "h": 0.00949704248359284,
+    "h_mtp1": 0.008101395316952191
+   },
+   "grad_rel_max": 0.00949704248359284,
+   "tsai_gate_pass": false,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": false,
+   "seconds": 2.9
+  },
+  {
+   "arm": "v4_kas_v10_fp32_keep",
+   "d": 4096,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "float32",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "K passed as keep",
+   "loss": 17.91399574279785,
+   "loss_sum_abs_vs_fp64_info": 1.6931025470512395e-07,
+   "head_loss_abs_vs_fp64": [
+    4.05595647734458e-07,
+    1.2625613798888935e-06
+   ],
+   "loss_gate_value": 1.2625613798888935e-06,
+   "loss_gate_pass": true,
+   "grad_rel_vs_fp64": {
+    "W_out": 3.5675104367047665e-06,
+    "beta": 9.0650969768834e-08,
+    "unigram": 2.5199882669003265e-07,
+    "tok_u": 1.3694615527916072e-06,
+    "tok_c": 1.9649061703292033e-06,
+    "h": 3.3002310008667476e-06,
+    "h_mtp1": 2.7735230064238295e-06
+   },
+   "grad_rel_max": 3.5675104367047665e-06,
+   "tsai_gate_pass": true,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": true,
+   "seconds": 15.8
+  },
+  {
+   "arm": "v4_kas_v10_drawn",
+   "d": 4096,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "kernel draws it (keep=None, training)",
+   "loss": 17.914024353027344,
+   "loss_sum_abs_vs_fp64_info": 2.8440919237482376e-05,
+   "head_loss_abs_vs_fp64": [
+    4.362775934296792e-06,
+    0.0001061667361845764
+   ],
+   "loss_gate_value": 0.0001061667361845764,
+   "loss_gate_pass": false,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003000843856985827,
+    "beta": 7.074985313118269e-05,
+    "unigram": 0.001107486133304429,
+    "tok_u": 0.004412255512946999,
+    "tok_c": 0.005204614495284801,
+    "h": 0.00949704248359284,
+    "h_mtp1": 0.008101395316952191
+   },
+   "grad_rel_max": 0.00949704248359284,
+   "tsai_gate_pass": false,
+   "dropped_rows_tok_u_grad_max_abs": 0.0,
+   "dropped_rows_tok_u_grad_max_abs_fp64": 0.0,
+   "dropped_rows_zero": true,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "bitwise_equal_to": {
+    "arm": "v4_kas_v10_keep",
+    "equal": true
+   },
+   "counts_in_table": false,
+   "seconds": 2.9
+  },
+  {
+   "arm": "v4_kas_v10_nomask",
+   "d": 4096,
+   "scale": "stress",
+   "softcap": null,
+   "cell_dtype": "bfloat16",
+   "heads": 2,
+   "weights": [
+    1.0,
+    0.3
+   ],
+   "mask": "none: control, tok_dropout 0",
+   "loss": 17.87317657470703,
+   "loss_sum_abs_vs_fp64_info": 4.1133065156628845e-05,
+   "head_loss_abs_vs_fp64": [
+    4.999300337260593e-06,
+    0.00012521425431266664
+   ],
+   "loss_gate_value": 0.00012521425431266664,
+   "loss_gate_pass": false,
+   "grad_rel_vs_fp64": {
+    "W_out": 0.003069472540069792,
+    "beta": 8.007136641565444e-05,
+    "unigram": 0.0011169915280805276,
+    "tok_u": 0.005038873515428526,
+    "tok_c": 0.004712197503592273,
+    "h": 0.008982569132178536,
+    "h_mtp1": 0.008342967226841382
+   },
+   "grad_rel_max": 0.008982569132178536,
+   "tsai_gate_pass": false,
+   "dropped_rows_tok_u_grad_max_abs": null,
+   "dropped_rows_tok_u_grad_max_abs_fp64": null,
+   "dropped_rows_zero": null,
+   "bit_equal_default": true,
+   "bit_equal_deterministic": true,
+   "tensors_that_differ": {
+    "default": [],
+    "deterministic": []
+   },
+   "counts_in_table": false,
+   "seconds": 2.9
+  }
+ ],
+ "counting_rule": "a row counts if it is within TSAI's gate, gives zero gradient on every dropped tok_u row, is bit-equal twice under default and deterministic algorithms, ran on the pinned kas_v2.py, and (drawn) equals the keep arm bit for bit",
+ "not_covered": [
+  "parameters at two synthetic scales (init and stress), not trained values",
+  "one mask (--mask-seed); the kernel's draw is checked against it, not other seeds",
+  "the head and loss only: the V4 body and the optimizer step are not run (V4 needs fla)",
+  "nothing timed: ms and peak memory are Team 6's measurements"
+ ],
+ "count": [
+  "kas_v10_keep init d4096",
+  "kas_v10_keep init d768",
+  "kas_v10_keep stress d4096",
+  "kas_v10_keep stress d768",
+  "v4_kas_v10_drawn init d4096",
+  "v4_kas_v10_drawn init d768",
+  "v4_kas_v10_drawn stress d768",
+  "v4_kas_v10_fp32_keep init d4096",
+  "v4_kas_v10_fp32_keep init d768",
+  "v4_kas_v10_fp32_keep stress d4096",
+  "v4_kas_v10_fp32_keep stress d768",
+  "v4_kas_v10_keep init d4096",
+  "v4_kas_v10_keep init d768",
+  "v4_kas_v10_keep stress d768",
+  "v4_kas_v10_nomask init d4096",
+  "v4_kas_v10_nomask init d768",
+  "v4_kas_v10_nomask stress d768"
+ ],
+ "dropout_verdict": {
+  "dropped_rows_get_zero_gradient": true,
+  "reference_dropped_rows_zero": true,
+  "kernel_draw_is_K_shared_by_both_heads": true,
+  "bit_equal_twice_default_and_deterministic": true,
+  "no_gate_miss_caused_by_the_mask": true,
+  "masked_reference_chunking": true,
+  "pinned_kas_v2": true,
+  "pass": true
+ },
+ "tsai_gate_every_row": false,
+ "tsai_gate_misses": [
+  {
+   "row": "v4_kas_v10_keep stress d4096",
+   "head_loss_abs_vs_fp64": [
+    4.362775934296792e-06,
+    0.0001061667361845764
+   ],
+   "grad_rel_max": 0.00949704248359284,
+   "no_mask_control": {
+    "head_loss_abs_vs_fp64": [
+     4.999300337260593e-06,
+     0.00012521425431266664
+    ],
+    "grad_rel_max": 0.008982569132178536,
+    "within_gate": false
+   },
+   "is_the_control": false,
+   "caused_by_the_mask": false
+  },
+  {
+   "row": "v4_kas_v10_drawn stress d4096",
+   "head_loss_abs_vs_fp64": [
+    4.362775934296792e-06,
+    0.0001061667361845764
+   ],
+   "grad_rel_max": 0.00949704248359284,
+   "no_mask_control": {
+    "head_loss_abs_vs_fp64": [
+     4.999300337260593e-06,
+     0.00012521425431266664
+    ],
+    "grad_rel_max": 0.008982569132178536,
+    "within_gate": false
+   },
+   "is_the_control": false,
+   "caused_by_the_mask": false
+  },
+  {
+   "row": "v4_kas_v10_nomask stress d4096",
+   "head_loss_abs_vs_fp64": [
+    4.999300337260593e-06,
+    0.00012521425431266664
+   ],
+   "grad_rel_max": 0.008982569132178536,
+   "no_mask_control": {
+    "head_loss_abs_vs_fp64": [
+     4.999300337260593e-06,
+     0.00012521425431266664
+    ],
+    "grad_rel_max": 0.008982569132178536,
+    "within_gate": false
+   },
+   "is_the_control": true,
+   "caused_by_the_mask": false
+  }
+ ],
+ "pass": true,
+ "pass_means": "the dropout checks (dropout_verdict); tsai_gate_every_row says whether every row, the no-mask control included, is within TSAI's gate",
+ "seconds": 176.5,
+ "log": [
+  "init d=768 float64 references with K: softcap 15.0 11.954661790173; V4 NTP + 0.3 MTP 15.539167854831 (heads 11.955300640056, 11.946224049250); the same without K 15.539168125034 (16.8 s)",
+  "init d=4096 float64 references with K: softcap 15.0 12.688655919021; V4 NTP + 0.3 MTP 16.528672912146 (heads 12.712615904165, 12.720190026601); the same without K 16.528624924690 (22.3 s)",
+  "stress d=768 float64 references with K: softcap 15.0 12.998774125896; V4 NTP + 0.3 MTP 16.946211119478 (heads 13.046854109624, 12.997856699513); the same without K 16.904624565070 (16.5 s)",
+  "stress d=4096 float64 references with K: softcap 15.0 13.631937451710; V4 NTP + 0.3 MTP 17.913995912108 (heads 13.780360769941, 13.778783807222); the same without K 17.873135441642 (22.1 s)"
+ ]
+}

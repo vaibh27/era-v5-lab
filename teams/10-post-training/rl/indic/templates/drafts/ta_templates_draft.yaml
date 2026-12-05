@@ -1,0 +1,72 @@
+# Tamil (ta) RL templates for Data B Lab 5 task 8: three missing mechanics (F1 change, F6 minutes, F6 centimetres).
+#
+# TSAI data rule (3 Nov): RL text is written by people, never by a model.
+# Tamil prompt lines: written by Dharshanthaigu (GitHub handle). No model or translation tool was used.
+# After the reader check, two wording fixes from @truesrini (native reader) were applied: the digits-only answer line
+# (it includes the answer tag) in all three templates and the full ta_f6_minutes sentence.
+# The prompts are written. @truesrini (native reader, not the writer) has OKed all three templates.
+#
+# Numbers, answers and wrong answers: the mechanics follow the signed-off Hindi templates hi_f1_change and
+# hi_f6_minutes, plus the metres and centimetres shape drafted for Marathi (#1065). That Marathi draft was prepared
+# with an AI assistant, so for ta_f6_centimetres Dharshanthaigu checked the numbers, the answer and the wrong answers
+# (4 m 88 cm = 488 cm) and takes ownership of them.
+# Tamil already has ta_appalam_sub and ta_pen_mult in indic_templates.yaml, so those are not repeated.
+#
+# Status: team2_reviewer is truesrini on all three. eligibility stays eval here; Team 10 sets train when it moves
+# the templates into indic_templates.yaml. Check command:
+#   python teams/10-post-training/rl/indic/generate.py --templates <this file> --check
+
+- id: ta_f1_change                   # F1/F6: two steps with rupees (mechanics of hi_f1_change)
+  author: Dharshanthaigu
+  team2_reviewer: "truesrini"
+  eligibility: eval
+  language: ta
+  script: Taml
+  answer_type: integer
+  difficulty: medium
+  prompt: |
+    {x} பொருட்களை ஒவ்வொன்றும் {p} ரூபாய் வீதம் வாங்கி, {note} ரூபாய் நோட்டைக் கொடுத்தால், மீதமாகத் திரும்பக் கிடைக்கும் தொகை எத்தனை ரூபாய்?
+    உங்கள் இறுதி விடையை இலக்கங்களில் மட்டும் <answer>எண்</answer> வடிவில் எழுதுங்கள்.
+  params:
+    x: {int: [2, 9]}
+    p: {int: [5, 45]}
+    note: {pick: [100, 200, 500]}
+  derive:
+    cost: x * p
+  require: [note > cost]
+  answer: note - cost
+  wrong: [cost, note - x - p]        # gave the cost, not the change; added the price once instead of multiplying
+
+- id: ta_f6_minutes                  # F6: hours and minutes to minutes (mechanics of hi_f6_minutes)
+  author: Dharshanthaigu
+  team2_reviewer: "truesrini"
+  eligibility: eval
+  language: ta
+  script: Taml
+  answer_type: integer
+  difficulty: easy
+  prompt: |
+    ஒரு பயணம் {h} மணி நேரம் {m} நிமிடங்கள் நீடித்தது. அந்தப் பயணம் மொத்தம் எத்தனை நிமிடங்கள் நீடித்தது?
+    உங்கள் இறுதி விடையை இலக்கங்களில் மட்டும் <answer>எண்</answer> வடிவில் எழுதுங்கள்.
+  params:
+    h: {int: [1, 6]}
+    m: {int: [5, 55]}
+  answer: h * 60 + m
+  wrong: [h * 100 + m, h + m]        # treated an hour as 100 minutes; just added the two numbers
+
+- id: ta_f6_centimetres              # F6: metres and centimetres to centimetres (same idea as hi_f6_minutes)
+  author: Dharshanthaigu
+  team2_reviewer: "truesrini"
+  eligibility: eval
+  language: ta
+  script: Taml
+  answer_type: integer
+  difficulty: easy
+  prompt: |
+    ஒரு துணியின் நீளம் {mt} மீட்டர் {cm} சென்டிமீட்டர். அதன் மொத்த நீளம் எத்தனை சென்டிமீட்டர்?
+    உங்கள் இறுதி விடையை இலக்கங்களில் மட்டும் <answer>எண்</answer> வடிவில் எழுதுங்கள்.
+  params:
+    mt: {int: [1, 9]}
+    cm: {int: [5, 95]}
+  answer: mt * 100 + cm
+  wrong: [mt * 10 + cm, mt + cm]

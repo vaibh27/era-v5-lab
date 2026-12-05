@@ -195,6 +195,8 @@ The 19 Nov rehearsal ran on a Runpod pod: 32 vCPU, 251 GB RAM, Ubuntu 24.04, Pyt
 
 Start the job with `RAYON_NUM_THREADS=1`. The `--split all` pair below ran these same shard settings (`workers` 12 for 12 cores).
 
+The `"workers": 32` comes from this 12-core Mac and the 19 Nov pod: to be measured on the job machine first (`shards/time_writers.py`).
+
 | Setting | Value | Why |
 |---|---|---|
 | `workers` | **32** (one per vCPU) | Here, one writer per core was fastest (12 × 1 beat 6 × 2 and 8 × 1: [`evidence/old_vs_new_and_sweep.txt`](evidence/old_vs_new_and_sweep.txt)). One writer keeps only about 2.5 cores busy, because the per-document checks in `shard_writer.py` are single-threaded Python, so 1 writer leaves most of a 32-vCPU pod idle |

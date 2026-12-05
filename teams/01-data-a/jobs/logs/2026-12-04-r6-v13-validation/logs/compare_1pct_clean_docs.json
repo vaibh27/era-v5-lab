@@ -1,0 +1,4016 @@
+{
+ "a": "v1.2 1% clean",
+ "b": "v1.3 1% clean",
+ "manifest": "sample_manifest.json",
+ "manifest_sha256": "0b1a3e4305e5eaef10d2254835ad325dd92f5cffdc5d1ba3b26cf06117722bb1",
+ "parts": 86,
+ "clean_b_sha256": null,
+ "seconds": 1.2,
+ "totals": {
+  "rows": {
+   "input_rows": 14450,
+   "a_kept": 14106,
+   "b_kept": 14106,
+   "docs_differ": 77
+  },
+  "a_counts": {
+   "<EMAIL>": 457,
+   "<SECRET>": 0,
+   "docs_with_EXAMPLE_SECRET": 4,
+   "docs_with_ascii_address": 72,
+   "docs_with_ligature_address": 0
+  },
+  "b_counts": {
+   "<EMAIL>": 570,
+   "<SECRET>": 18,
+   "docs_with_EXAMPLE_SECRET": 0,
+   "docs_with_ascii_address": 0,
+   "docs_with_ligature_address": 0
+  },
+  "docs_by_class": {
+   "email": 72,
+   "secret_name": 4,
+   "key": 1
+  },
+  "spans_by_class": {
+   "email": 113,
+   "same": 15,
+   "secret_name": 17,
+   "key": 1
+  },
+  "lists": {
+   "dropped_by_b_only": 0,
+   "dropped_by_a_only": 0,
+   "other_doc_ids": 0,
+   "unaligned_doc_ids": 0
+  }
+ },
+ "packs": {
+  "cadj-commits": {
+   "rows": {
+    "input_rows": 756,
+    "a_kept": 756,
+    "b_kept": 756,
+    "docs_differ": 3
+   },
+   "a_counts": {
+    "<EMAIL>": 89,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 3,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 93,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 3
+   },
+   "spans_by_class": {
+    "email": 4
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "cadj-notebooks": {
+   "rows": {
+    "input_rows": 158,
+    "a_kept": 158,
+    "b_kept": 158,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "cadj-stackexchange": {
+   "rows": {
+    "input_rows": 418,
+    "a_kept": 418,
+    "b_kept": 418,
+    "docs_differ": 2
+   },
+   "a_counts": {
+    "<EMAIL>": 22,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 2,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 26,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 2
+   },
+   "spans_by_class": {
+    "same": 5,
+    "email": 4
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "code-cpp": {
+   "rows": {
+    "input_rows": 561,
+    "a_kept": 551,
+    "b_kept": 551,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 37,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 37,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "code-go": {
+   "rows": {
+    "input_rows": 842,
+    "a_kept": 773,
+    "b_kept": 773,
+    "docs_differ": 4
+   },
+   "a_counts": {
+    "<EMAIL>": 19,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 2,
+    "docs_with_ascii_address": 2,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 22,
+    "<SECRET>": 2,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "secret_name": 2,
+    "email": 2
+   },
+   "spans_by_class": {
+    "secret_name": 2,
+    "email": 3
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "code-java": {
+   "rows": {
+    "input_rows": 860,
+    "a_kept": 848,
+    "b_kept": 848,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 98,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 100,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 2
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "code-js-ts": {
+   "rows": {
+    "input_rows": 1232,
+    "a_kept": 1181,
+    "b_kept": 1181,
+    "docs_differ": 2
+   },
+   "a_counts": {
+    "<EMAIL>": 56,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 1,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 56,
+    "<SECRET>": 14,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "key": 1,
+    "secret_name": 1
+   },
+   "spans_by_class": {
+    "key": 1,
+    "secret_name": 13
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "code-python": {
+   "rows": {
+    "input_rows": 756,
+    "a_kept": 733,
+    "b_kept": 733,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 96,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 1,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 96,
+    "<SECRET>": 2,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "secret_name": 1
+   },
+   "spans_by_class": {
+    "secret_name": 2
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "code-rust": {
+   "rows": {
+    "input_rows": 607,
+    "a_kept": 587,
+    "b_kept": 587,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "en-dclm": {
+   "rows": {
+    "input_rows": 619,
+    "a_kept": 607,
+    "b_kept": 607,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 7,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 10,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 3,
+    "same": 3
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "en-fineweb-edu": {
+   "rows": {
+    "input_rows": 726,
+    "a_kept": 720,
+    "b_kept": 720,
+    "docs_differ": 13
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 13,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 16,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 13
+   },
+   "spans_by_class": {
+    "email": 16
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "en-nemotroncc": {
+   "rows": {
+    "input_rows": 928,
+    "a_kept": 891,
+    "b_kept": 891,
+    "docs_differ": 12
+   },
+   "a_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 12,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 17,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 12
+   },
+   "spans_by_class": {
+    "email": 16,
+    "same": 1
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "en-nemotroncc-synth": {
+   "rows": {
+    "input_rows": 1992,
+    "a_kept": 1989,
+    "b_kept": 1989,
+    "docs_differ": 14
+   },
+   "a_counts": {
+    "<EMAIL>": 12,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 14,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 28,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 14
+   },
+   "spans_by_class": {
+    "email": 16,
+    "same": 6
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-bn-fw2": {
+   "rows": {
+    "input_rows": 113,
+    "a_kept": 108,
+    "b_kept": 108,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-bn-sangraha-v": {
+   "rows": {
+    "input_rows": 104,
+    "a_kept": 100,
+    "b_kept": 100,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-gu-fw2": {
+   "rows": {
+    "input_rows": 233,
+    "a_kept": 231,
+    "b_kept": 231,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-hi-fw2": {
+   "rows": {
+    "input_rows": 144,
+    "a_kept": 139,
+    "b_kept": 139,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-hi-hplt": {
+   "rows": {
+    "input_rows": 88,
+    "a_kept": 86,
+    "b_kept": 86,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-hi-indiccorp": {
+   "rows": {
+    "input_rows": 1119,
+    "a_kept": 1111,
+    "b_kept": 1111,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-hi-sangraha-s": {
+   "rows": {
+    "input_rows": 84,
+    "a_kept": 75,
+    "b_kept": 75,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-hi-sangraha-v": {
+   "rows": {
+    "input_rows": 148,
+    "a_kept": 146,
+    "b_kept": 146,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-kn-fw2": {
+   "rows": {
+    "input_rows": 79,
+    "a_kept": 78,
+    "b_kept": 78,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-kn-sangraha-s": {
+   "rows": {
+    "input_rows": 53,
+    "a_kept": 53,
+    "b_kept": 53,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-kn-sangraha-v": {
+   "rows": {
+    "input_rows": 87,
+    "a_kept": 87,
+    "b_kept": 87,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-ml-fw2": {
+   "rows": {
+    "input_rows": 192,
+    "a_kept": 192,
+    "b_kept": 192,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-mr-fw2": {
+   "rows": {
+    "input_rows": 116,
+    "a_kept": 115,
+    "b_kept": 115,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-mr-sangraha-v": {
+   "rows": {
+    "input_rows": 123,
+    "a_kept": 123,
+    "b_kept": 123,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-or-fw2": {
+   "rows": {
+    "input_rows": 340,
+    "a_kept": 340,
+    "b_kept": 340,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-sa-fw2": {
+   "rows": {
+    "input_rows": 60,
+    "a_kept": 60,
+    "b_kept": 60,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-ta-fw2": {
+   "rows": {
+    "input_rows": 69,
+    "a_kept": 69,
+    "b_kept": 69,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-ta-sangraha-s": {
+   "rows": {
+    "input_rows": 44,
+    "a_kept": 44,
+    "b_kept": 44,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-ta-sangraha-v": {
+   "rows": {
+    "input_rows": 69,
+    "a_kept": 69,
+    "b_kept": 69,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-te-fw2": {
+   "rows": {
+    "input_rows": 61,
+    "a_kept": 57,
+    "b_kept": 57,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-te-sangraha-s": {
+   "rows": {
+    "input_rows": 49,
+    "a_kept": 45,
+    "b_kept": 45,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "ind-te-sangraha-v": {
+   "rows": {
+    "input_rows": 87,
+    "a_kept": 87,
+    "b_kept": 87,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "math-finemath": {
+   "rows": {
+    "input_rows": 294,
+    "a_kept": 275,
+    "b_kept": 275,
+    "docs_differ": 1
+   },
+   "a_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 4,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "math-megamath": {
+   "rows": {
+    "input_rows": 178,
+    "a_kept": 146,
+    "b_kept": 146,
+    "docs_differ": 0
+   },
+   "a_counts": {
+    "<EMAIL>": 12,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 12,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  },
+  "sci-finepdfs": {
+   "rows": {
+    "input_rows": 61,
+    "a_kept": 58,
+    "b_kept": 58,
+    "docs_differ": 19
+   },
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 19,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 44,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "docs_by_class": {
+    "email": 19
+   },
+   "spans_by_class": {
+    "email": 44
+   },
+   "lists": {
+    "dropped_by_b_only": 0,
+    "dropped_by_a_only": 0,
+    "other_doc_ids": 0,
+    "unaligned_doc_ids": 0
+   }
+  }
+ },
+ "per_part": [
+  {
+   "part": "train/cadj-commits/part-00000.parquet",
+   "pack_id": "cadj-commits",
+   "input_rows": 748,
+   "a_kept": 748,
+   "b_kept": 748,
+   "a_counts": {
+    "<EMAIL>": 89,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 3,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 93,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 3,
+   "docs_by_class": {
+    "email": 3
+   },
+   "spans_by_class": {
+    "email": 4
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.059
+  },
+  {
+   "part": "heldout/cadj-commits/part-00000.parquet",
+   "pack_id": "cadj-commits",
+   "input_rows": 8,
+   "a_kept": 8,
+   "b_kept": 8,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/cadj-notebooks/part-00000.parquet",
+   "pack_id": "cadj-notebooks",
+   "input_rows": 156,
+   "a_kept": 156,
+   "b_kept": 156,
+   "a_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.053
+  },
+  {
+   "part": "heldout/cadj-notebooks/part-00000.parquet",
+   "pack_id": "cadj-notebooks",
+   "input_rows": 2,
+   "a_kept": 2,
+   "b_kept": 2,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/cadj-stackexchange/part-00000.parquet",
+   "pack_id": "cadj-stackexchange",
+   "input_rows": 414,
+   "a_kept": 414,
+   "b_kept": 414,
+   "a_counts": {
+    "<EMAIL>": 22,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 2,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 26,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 2,
+   "docs_by_class": {
+    "email": 2
+   },
+   "spans_by_class": {
+    "same": 5,
+    "email": 4
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.059
+  },
+  {
+   "part": "heldout/cadj-stackexchange/part-00000.parquet",
+   "pack_id": "cadj-stackexchange",
+   "input_rows": 4,
+   "a_kept": 4,
+   "b_kept": 4,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/code-cpp/part-00000.parquet",
+   "pack_id": "code-cpp",
+   "input_rows": 411,
+   "a_kept": 403,
+   "b_kept": 403,
+   "a_counts": {
+    "<EMAIL>": 35,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 35,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.625
+  },
+  {
+   "part": "train/code-cpp/part-00001.parquet",
+   "pack_id": "code-cpp",
+   "input_rows": 144,
+   "a_kept": 142,
+   "b_kept": 142,
+   "a_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.037
+  },
+  {
+   "part": "heldout/code-cpp/part-00000.parquet",
+   "pack_id": "code-cpp",
+   "input_rows": 6,
+   "a_kept": 6,
+   "b_kept": 6,
+   "a_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/code-go/part-00000.parquet",
+   "pack_id": "code-go",
+   "input_rows": 614,
+   "a_kept": 559,
+   "b_kept": 559,
+   "a_counts": {
+    "<EMAIL>": 13,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 2,
+    "docs_with_ascii_address": 2,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 16,
+    "<SECRET>": 2,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 4,
+   "docs_by_class": {
+    "secret_name": 2,
+    "email": 2
+   },
+   "spans_by_class": {
+    "secret_name": 2,
+    "email": 3
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.599
+  },
+  {
+   "part": "train/code-go/part-00001.parquet",
+   "pack_id": "code-go",
+   "input_rows": 219,
+   "a_kept": 206,
+   "b_kept": 206,
+   "a_counts": {
+    "<EMAIL>": 6,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 6,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.031
+  },
+  {
+   "part": "heldout/code-go/part-00000.parquet",
+   "pack_id": "code-go",
+   "input_rows": 9,
+   "a_kept": 8,
+   "b_kept": 8,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/code-java/part-00000.parquet",
+   "pack_id": "code-java",
+   "input_rows": 628,
+   "a_kept": 617,
+   "b_kept": 617,
+   "a_counts": {
+    "<EMAIL>": 88,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 90,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 2
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.634
+  },
+  {
+   "part": "train/code-java/part-00001.parquet",
+   "pack_id": "code-java",
+   "input_rows": 224,
+   "a_kept": 223,
+   "b_kept": 223,
+   "a_counts": {
+    "<EMAIL>": 10,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 10,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.035
+  },
+  {
+   "part": "heldout/code-java/part-00000.parquet",
+   "pack_id": "code-java",
+   "input_rows": 8,
+   "a_kept": 8,
+   "b_kept": 8,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.005
+  },
+  {
+   "part": "train/code-js-ts/part-00000.parquet",
+   "pack_id": "code-js-ts",
+   "input_rows": 900,
+   "a_kept": 861,
+   "b_kept": 861,
+   "a_counts": {
+    "<EMAIL>": 47,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 47,
+    "<SECRET>": 1,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "key": 1
+   },
+   "spans_by_class": {
+    "key": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.625
+  },
+  {
+   "part": "train/code-js-ts/part-00001.parquet",
+   "pack_id": "code-js-ts",
+   "input_rows": 320,
+   "a_kept": 309,
+   "b_kept": 309,
+   "a_counts": {
+    "<EMAIL>": 9,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 1,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 9,
+    "<SECRET>": 13,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "secret_name": 1
+   },
+   "spans_by_class": {
+    "secret_name": 13
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.041
+  },
+  {
+   "part": "heldout/code-js-ts/part-00000.parquet",
+   "pack_id": "code-js-ts",
+   "input_rows": 12,
+   "a_kept": 11,
+   "b_kept": 11,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/code-python/part-00000.parquet",
+   "pack_id": "code-python",
+   "input_rows": 551,
+   "a_kept": 534,
+   "b_kept": 534,
+   "a_counts": {
+    "<EMAIL>": 78,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 1,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 78,
+    "<SECRET>": 2,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "secret_name": 1
+   },
+   "spans_by_class": {
+    "secret_name": 2
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.084
+  },
+  {
+   "part": "train/code-python/part-00001.parquet",
+   "pack_id": "code-python",
+   "input_rows": 198,
+   "a_kept": 192,
+   "b_kept": 192,
+   "a_counts": {
+    "<EMAIL>": 16,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 16,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.041
+  },
+  {
+   "part": "heldout/code-python/part-00000.parquet",
+   "pack_id": "code-python",
+   "input_rows": 7,
+   "a_kept": 7,
+   "b_kept": 7,
+   "a_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/code-rust/part-00000.parquet",
+   "pack_id": "code-rust",
+   "input_rows": 446,
+   "a_kept": 429,
+   "b_kept": 429,
+   "a_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.605
+  },
+  {
+   "part": "train/code-rust/part-00001.parquet",
+   "pack_id": "code-rust",
+   "input_rows": 155,
+   "a_kept": 152,
+   "b_kept": 152,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.04
+  },
+  {
+   "part": "heldout/code-rust/part-00000.parquet",
+   "pack_id": "code-rust",
+   "input_rows": 6,
+   "a_kept": 6,
+   "b_kept": 6,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.007
+  },
+  {
+   "part": "train/en-dclm/part-00000.parquet",
+   "pack_id": "en-dclm",
+   "input_rows": 462,
+   "a_kept": 452,
+   "b_kept": 452,
+   "a_counts": {
+    "<EMAIL>": 7,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 10,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 3,
+    "same": 3
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.09
+  },
+  {
+   "part": "train/en-dclm/part-00001.parquet",
+   "pack_id": "en-dclm",
+   "input_rows": 151,
+   "a_kept": 149,
+   "b_kept": 149,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.036
+  },
+  {
+   "part": "heldout/en-dclm/part-00000.parquet",
+   "pack_id": "en-dclm",
+   "input_rows": 6,
+   "a_kept": 6,
+   "b_kept": 6,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.006
+  },
+  {
+   "part": "train/en-fineweb-edu/part-00000.parquet",
+   "pack_id": "en-fineweb-edu",
+   "input_rows": 540,
+   "a_kept": 536,
+   "b_kept": 536,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 8,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 11,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 8,
+   "docs_by_class": {
+    "email": 8
+   },
+   "spans_by_class": {
+    "email": 11
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.596
+  },
+  {
+   "part": "train/en-fineweb-edu/part-00001.parquet",
+   "pack_id": "en-fineweb-edu",
+   "input_rows": 179,
+   "a_kept": 177,
+   "b_kept": 177,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 5,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 5,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 5,
+   "docs_by_class": {
+    "email": 5
+   },
+   "spans_by_class": {
+    "email": 5
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.038
+  },
+  {
+   "part": "heldout/en-fineweb-edu/part-00000.parquet",
+   "pack_id": "en-fineweb-edu",
+   "input_rows": 7,
+   "a_kept": 7,
+   "b_kept": 7,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/en-nemotroncc/part-00000.parquet",
+   "pack_id": "en-nemotroncc",
+   "input_rows": 688,
+   "a_kept": 658,
+   "b_kept": 658,
+   "a_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 9,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 14,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 9,
+   "docs_by_class": {
+    "email": 9
+   },
+   "spans_by_class": {
+    "email": 13,
+    "same": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.082
+  },
+  {
+   "part": "train/en-nemotroncc/part-00001.parquet",
+   "pack_id": "en-nemotroncc",
+   "input_rows": 230,
+   "a_kept": 223,
+   "b_kept": 223,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 3,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 3,
+   "docs_by_class": {
+    "email": 3
+   },
+   "spans_by_class": {
+    "email": 3
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.042
+  },
+  {
+   "part": "heldout/en-nemotroncc/part-00000.parquet",
+   "pack_id": "en-nemotroncc",
+   "input_rows": 10,
+   "a_kept": 10,
+   "b_kept": 10,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.005
+  },
+  {
+   "part": "train/en-nemotroncc-synth/part-00000.parquet",
+   "pack_id": "en-nemotroncc-synth",
+   "input_rows": 1478,
+   "a_kept": 1475,
+   "b_kept": 1475,
+   "a_counts": {
+    "<EMAIL>": 10,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 12,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 24,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 12,
+   "docs_by_class": {
+    "email": 12
+   },
+   "spans_by_class": {
+    "email": 14,
+    "same": 6
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.095
+  },
+  {
+   "part": "train/en-nemotroncc-synth/part-00001.parquet",
+   "pack_id": "en-nemotroncc-synth",
+   "input_rows": 494,
+   "a_kept": 494,
+   "b_kept": 494,
+   "a_counts": {
+    "<EMAIL>": 2,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 2,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 4,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 2,
+   "docs_by_class": {
+    "email": 2
+   },
+   "spans_by_class": {
+    "email": 2
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.036
+  },
+  {
+   "part": "heldout/en-nemotroncc-synth/part-00000.parquet",
+   "pack_id": "en-nemotroncc-synth",
+   "input_rows": 20,
+   "a_kept": 20,
+   "b_kept": 20,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.005
+  },
+  {
+   "part": "train/ind-bn-fw2/part-00000.parquet",
+   "pack_id": "ind-bn-fw2",
+   "input_rows": 112,
+   "a_kept": 107,
+   "b_kept": 107,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.021
+  },
+  {
+   "part": "heldout/ind-bn-fw2/part-00000.parquet",
+   "pack_id": "ind-bn-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-bn-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-bn-sangraha-v",
+   "input_rows": 103,
+   "a_kept": 99,
+   "b_kept": 99,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.027
+  },
+  {
+   "part": "heldout/ind-bn-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-bn-sangraha-v",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-gu-fw2/part-00000.parquet",
+   "pack_id": "ind-gu-fw2",
+   "input_rows": 231,
+   "a_kept": 229,
+   "b_kept": 229,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.057
+  },
+  {
+   "part": "heldout/ind-gu-fw2/part-00000.parquet",
+   "pack_id": "ind-gu-fw2",
+   "input_rows": 2,
+   "a_kept": 2,
+   "b_kept": 2,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-hi-fw2/part-00000.parquet",
+   "pack_id": "ind-hi-fw2",
+   "input_rows": 143,
+   "a_kept": 138,
+   "b_kept": 138,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.031
+  },
+  {
+   "part": "heldout/ind-hi-fw2/part-00000.parquet",
+   "pack_id": "ind-hi-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-hi-hplt/part-00000.parquet",
+   "pack_id": "ind-hi-hplt",
+   "input_rows": 87,
+   "a_kept": 85,
+   "b_kept": 85,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.03
+  },
+  {
+   "part": "heldout/ind-hi-hplt/part-00000.parquet",
+   "pack_id": "ind-hi-hplt",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-hi-indiccorp/part-00000.parquet",
+   "pack_id": "ind-hi-indiccorp",
+   "input_rows": 1108,
+   "a_kept": 1100,
+   "b_kept": 1100,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.04
+  },
+  {
+   "part": "heldout/ind-hi-indiccorp/part-00000.parquet",
+   "pack_id": "ind-hi-indiccorp",
+   "input_rows": 11,
+   "a_kept": 11,
+   "b_kept": 11,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-hi-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-hi-sangraha-s",
+   "input_rows": 83,
+   "a_kept": 74,
+   "b_kept": 74,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.015
+  },
+  {
+   "part": "heldout/ind-hi-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-hi-sangraha-s",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-hi-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-hi-sangraha-v",
+   "input_rows": 147,
+   "a_kept": 145,
+   "b_kept": 145,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.029
+  },
+  {
+   "part": "heldout/ind-hi-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-hi-sangraha-v",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-kn-fw2/part-00000.parquet",
+   "pack_id": "ind-kn-fw2",
+   "input_rows": 78,
+   "a_kept": 77,
+   "b_kept": 77,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.018
+  },
+  {
+   "part": "heldout/ind-kn-fw2/part-00000.parquet",
+   "pack_id": "ind-kn-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-kn-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-kn-sangraha-s",
+   "input_rows": 52,
+   "a_kept": 52,
+   "b_kept": 52,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.019
+  },
+  {
+   "part": "heldout/ind-kn-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-kn-sangraha-s",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-kn-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-kn-sangraha-v",
+   "input_rows": 86,
+   "a_kept": 86,
+   "b_kept": 86,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.022
+  },
+  {
+   "part": "heldout/ind-kn-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-kn-sangraha-v",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-ml-fw2/part-00000.parquet",
+   "pack_id": "ind-ml-fw2",
+   "input_rows": 190,
+   "a_kept": 190,
+   "b_kept": 190,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.059
+  },
+  {
+   "part": "heldout/ind-ml-fw2/part-00000.parquet",
+   "pack_id": "ind-ml-fw2",
+   "input_rows": 2,
+   "a_kept": 2,
+   "b_kept": 2,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-mr-fw2/part-00000.parquet",
+   "pack_id": "ind-mr-fw2",
+   "input_rows": 115,
+   "a_kept": 114,
+   "b_kept": 114,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.031
+  },
+  {
+   "part": "heldout/ind-mr-fw2/part-00000.parquet",
+   "pack_id": "ind-mr-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-mr-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-mr-sangraha-v",
+   "input_rows": 122,
+   "a_kept": 122,
+   "b_kept": 122,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.024
+  },
+  {
+   "part": "heldout/ind-mr-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-mr-sangraha-v",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-or-fw2/part-00000.parquet",
+   "pack_id": "ind-or-fw2",
+   "input_rows": 337,
+   "a_kept": 337,
+   "b_kept": 337,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.059
+  },
+  {
+   "part": "heldout/ind-or-fw2/part-00000.parquet",
+   "pack_id": "ind-or-fw2",
+   "input_rows": 3,
+   "a_kept": 3,
+   "b_kept": 3,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-sa-fw2/part-00000.parquet",
+   "pack_id": "ind-sa-fw2",
+   "input_rows": 59,
+   "a_kept": 59,
+   "b_kept": 59,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.058
+  },
+  {
+   "part": "heldout/ind-sa-fw2/part-00000.parquet",
+   "pack_id": "ind-sa-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-ta-fw2/part-00000.parquet",
+   "pack_id": "ind-ta-fw2",
+   "input_rows": 68,
+   "a_kept": 68,
+   "b_kept": 68,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.024
+  },
+  {
+   "part": "heldout/ind-ta-fw2/part-00000.parquet",
+   "pack_id": "ind-ta-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-ta-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-ta-sangraha-s",
+   "input_rows": 43,
+   "a_kept": 43,
+   "b_kept": 43,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.019
+  },
+  {
+   "part": "heldout/ind-ta-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-ta-sangraha-s",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-ta-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-ta-sangraha-v",
+   "input_rows": 68,
+   "a_kept": 68,
+   "b_kept": 68,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.02
+  },
+  {
+   "part": "heldout/ind-ta-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-ta-sangraha-v",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-te-fw2/part-00000.parquet",
+   "pack_id": "ind-te-fw2",
+   "input_rows": 60,
+   "a_kept": 56,
+   "b_kept": 56,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 1,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.019
+  },
+  {
+   "part": "heldout/ind-te-fw2/part-00000.parquet",
+   "pack_id": "ind-te-fw2",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/ind-te-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-te-sangraha-s",
+   "input_rows": 48,
+   "a_kept": 44,
+   "b_kept": 44,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.041
+  },
+  {
+   "part": "heldout/ind-te-sangraha-s/part-00000.parquet",
+   "pack_id": "ind-te-sangraha-s",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/ind-te-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-te-sangraha-v",
+   "input_rows": 86,
+   "a_kept": 86,
+   "b_kept": 86,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.033
+  },
+  {
+   "part": "heldout/ind-te-sangraha-v/part-00000.parquet",
+   "pack_id": "ind-te-sangraha-v",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.003
+  },
+  {
+   "part": "train/math-finemath/part-00000.parquet",
+   "pack_id": "math-finemath",
+   "input_rows": 291,
+   "a_kept": 273,
+   "b_kept": 273,
+   "a_counts": {
+    "<EMAIL>": 3,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 1,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 4,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 1,
+   "docs_by_class": {
+    "email": 1
+   },
+   "spans_by_class": {
+    "email": 1
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.047
+  },
+  {
+   "part": "heldout/math-finemath/part-00000.parquet",
+   "pack_id": "math-finemath",
+   "input_rows": 3,
+   "a_kept": 2,
+   "b_kept": 2,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/math-megamath/part-00000.parquet",
+   "pack_id": "math-megamath",
+   "input_rows": 176,
+   "a_kept": 144,
+   "b_kept": 144,
+   "a_counts": {
+    "<EMAIL>": 12,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 12,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.028
+  },
+  {
+   "part": "heldout/math-megamath/part-00000.parquet",
+   "pack_id": "math-megamath",
+   "input_rows": 2,
+   "a_kept": 2,
+   "b_kept": 2,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  },
+  {
+   "part": "train/sci-finepdfs/part-00000.parquet",
+   "pack_id": "sci-finepdfs",
+   "input_rows": 60,
+   "a_kept": 57,
+   "b_kept": 57,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 19,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 44,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 19,
+   "docs_by_class": {
+    "email": 19
+   },
+   "spans_by_class": {
+    "email": 44
+   },
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.055
+  },
+  {
+   "part": "heldout/sci-finepdfs/part-00000.parquet",
+   "pack_id": "sci-finepdfs",
+   "input_rows": 1,
+   "a_kept": 1,
+   "b_kept": 1,
+   "a_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_counts": {
+    "<EMAIL>": 0,
+    "<SECRET>": 0,
+    "docs_with_EXAMPLE_SECRET": 0,
+    "docs_with_ascii_address": 0,
+    "docs_with_ligature_address": 0
+   },
+   "b_ids_ligature_address": [],
+   "b_ids_EXAMPLE_SECRET": [],
+   "dropped_by_b_only": [],
+   "dropped_by_a_only": [],
+   "docs_differ": 0,
+   "docs_by_class": {},
+   "spans_by_class": {},
+   "other_doc_ids": [],
+   "unaligned_doc_ids": [],
+   "seconds": 0.004
+  }
+ ]
+}

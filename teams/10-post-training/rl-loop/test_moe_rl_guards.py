@@ -1,4 +1,4 @@
-"""Guards found on the real OLMoE-1B-7B-0125-Instruct RL runs (H200, transformers 5.22.1), tested on CPU:
+"""Guards found on the real OLMoE-1B-7B-0125-Instruct RL runs (one 141 GB GPU, transformers 5.22.1), tested on CPU:
 
 1. grpo.policy_loss with algo gspo: a GSPOClipWarning for a token-level clip_eps, and quantiles of the sequence ratio
    in the stats (hand-worked numbers).

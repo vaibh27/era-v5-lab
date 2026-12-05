@@ -29,7 +29,7 @@ python -m pytest teams/10-post-training/rl-loop/test_rl_loop.py -q -p no:cachepr
 - **Why the router is frozen.** In the MiMo-V2.6 report (arXiv 2610.11959), a trainable router collapsed expert load within 20 RL steps, and freezing it fixed that.
 - **Freezing doesn't stop routing changes.** Expert choices can still flip as earlier layers change. GSPO's sequence-level ratio (arXiv 2507.18071) is the known fix, so it is one of the four algorithms.
 
-## Smoke results (Apple M1 CPU, seed 1234)
+## Smoke results (laptop CPU, seed 1234)
 
 | Config | Algo | Held-out reward start → end | Router checksum |
 |---|---|---|---|

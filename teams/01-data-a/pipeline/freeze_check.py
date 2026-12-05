@@ -14,12 +14,13 @@ same files (same sha256), so the gate cannot pass on other inputs than the job's
 What must be fixed (TSAI's Lab 5 design task 3), and what this checks for each. A change to any of them after tokenizing
 means tokenizing again (the tokens, or the manifests that describe them, would be wrong):
 
-  1. tokenizer hash   the file's sha256 equals every pin: shard_writer.py and prepare_run.py (TOKENIZER_SHA256), G3's
-                      release/SHA256SUMS, KE2's config (FROZEN_TOKENIZER_SHA256) and KE2's byte-table manifest.
+  1. tokenizer hash   the file's sha256 equals every pin: the run config's shard stage (tokenizer_sha256),
+                      prepare_run.py (TOKENIZER_SHA256), G3's release/SHA256SUMS, KE2's config (FROZEN_TOKENIZER_SHA256) and KE2's byte-table manifest.
   2. dictionary       the unit list inside that file: 131,072 ids, 0..N-1 with no gap; the 356 added tokens are exactly
                       G3's special_slots.json (id and string); eos is <|endoftext|> 130822 in tokenizer.json,
-                      shard_writer.py (EOS_ID), special_slots.json and generation_config.json; KE2's byte tables have one
-                      row per id (vocab_size, special_ids). unit_list_sha256 names the list itself (one line per id:
+                      the run config's shard stage (eos_id and vocab_size, which the shard scripts are given as
+                      arguments), special_slots.json and generation_config.json; KE2's byte tables have one row per
+                      id (vocab_size, special_ids). unit_list_sha256 names the list itself (one line per id:
                       id, tab, the token as JSON), so a rebuilt tokenizer.json with the same units has the same value.
   3. pack table rows  every pack in scope has language, script, domain and lane, each a non-empty string, the lane one
                       of pack_table.LANES, and each equal to approved_inputs.json. They go into every shard manifest.
@@ -67,7 +68,7 @@ import pack_table  # noqa: E402  (LANES; no heavy imports)
 
 PATHS = {
     "shard_writer": "teams/01-data-a/shards/shard_writer.py",
-    "prepare_run": "teams/01-data-a/jobs/2026-11-19-first-training/prepare_run.py",
+    "prepare_run": "teams/01-data-a/pipeline/prepare_run.py",
     "approved": "teams/01-data-a/jobs/2026-11-19-first-training/approved_inputs.json",
     "repo_pack_table": "teams/01-data-a/shards/pack_table.json",
     "g3_sums": "teams/03-tokenizer/release/SHA256SUMS",
@@ -138,11 +139,11 @@ def unit_list_sha256(units):
     return h.hexdigest()
 
 
-def tokenizer_items(r, tokenizer, root):
+def tokenizer_items(r, tokenizer, root, shard_stage):
     from tokenizers import Tokenizer
     p = lambda k: root / PATHS[k]  # noqa: E731
     sha = file_sha256(tokenizer)
-    pins = {"shard_writer.py TOKENIZER_SHA256": string_constant(p("shard_writer"), "TOKENIZER_SHA256"),
+    pins = {"run config stages.shards.tokenizer_sha256": shard_stage.get("tokenizer_sha256"),
             "prepare_run.py TOKENIZER_SHA256": string_constant(p("prepare_run"), "TOKENIZER_SHA256")}
     for line in p("g3_sums").read_text(encoding="utf-8").splitlines():
         if line.strip().endswith("release/tokenizer.json"):
@@ -161,9 +162,9 @@ def tokenizer_items(r, tokenizer, root):
     units = unit_list(tok)
     n = len(units)
     slots = json.loads(p("g3_slots").read_text(encoding="utf-8"))
-    vocab_pin = int(constant(p("shard_writer"), "VOCAB").replace("_", ""))
+    vocab_pin = shard_stage.get("vocab_size")
     r.check("2_dictionary", "ids are 0..N-1 with no gap", [i for i, _ in units] == list(range(n)))
-    for where, pin in (("shard_writer.py VOCAB", vocab_pin), ("G3 special_slots.json vocab_size", slots["vocab_size"]),
+    for where, pin in (("run config stages.shards.vocab_size", vocab_pin), ("G3 special_slots.json vocab_size", slots["vocab_size"]),
                        ("KE2 byte tables vocab_size", ke2["tokenizer"]["vocab_size"])):
         r.check("2_dictionary", f"{where} = {n} units", pin == n, None if pin == n else {"pin": pin})
     added = {a.content: tok.token_to_id(a.content) for a in tok.get_added_tokens_decoder().values()}
@@ -174,10 +175,9 @@ def tokenizer_items(r, tokenizer, root):
     for where, pin in (("G3 special_count", slots["special_count"]), ("KE2 special_ids", ke2["tokenizer"]["special_ids"])):
         r.check("2_dictionary", f"{where} = {len(added)} added tokens", pin == len(added), None if pin == len(added) else {"pin": pin})
     eos = tok.token_to_id(EOS)
-    eos_pin = constant(p("shard_writer"), "EOS_ID, EOS")
-    eos_writer = int(eos_pin.split(",")[0].replace("_", "")) if eos_pin else None
+    eos_writer = shard_stage.get("eos_id")
     generation = json.loads(p("g3_generation").read_text(encoding="utf-8"))["eos_token_id"]
-    for where, ok in (("shard_writer.py EOS_ID", eos_writer == eos), ("G3 special_slots.json roles.eos", slots["roles"]["eos"] == eos),
+    for where, ok in (("run config stages.shards.eos_id", eos_writer == eos), ("G3 special_slots.json roles.eos", slots["roles"]["eos"] == eos),
                       ("G3 generation_config.json eos_token_id", eos in (generation if isinstance(generation, list) else [generation]))):
         r.check("2_dictionary", f"{where} = {EOS} {eos}", ok)
     merges = json.loads(Path(tokenizer).read_text(encoding="utf-8"))["model"].get("merges", [])
@@ -406,7 +406,7 @@ def main(argv=None):
         raise SystemExit(_finish(r, a, None, None, scope, None, None))
     if table is None:
         table = a.root / PATHS["repo_pack_table"]   # checked anyway, so the report shows what the default would give
-    tokenizer_items(r, tokenizer, a.root)
+    tokenizer_items(r, tokenizer, a.root, shard_stage)
     approved, note = table_items(r, table, a.approved, scope, a.root)
     mix_items(r, approved, a.run_config, a.root)
 

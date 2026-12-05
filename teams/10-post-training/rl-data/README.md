@@ -38,6 +38,7 @@ conditions pass: see [the report](../results/rl_code_topup_cf_v1.md) and
 | `stdio_check.py` | Reward for stdin/stdout tasks, with the same rule as `rl/verifier.py`: the sandbox gets the program and the inputs only, and the outputs are compared here. A program can't fake a pass, because it never sees the right answers. Fresh `python:3.12-slim` container, no network, the verifier's limits. |
 | `build.py` | `deepmind/code_contests` (Codeforces rows, rating band, up to 20 tests) to task records. Each record keeps source, licence, generator and the licence-table set id. |
 | `filter.py` | Samples k answers per task from the starting model, scores them, and writes a manifest of ids, pass rates and keep / too_hard / too_easy. |
+| `sft_overlap_drop.py` | Leaves out of the RL math pool `rl-math-omr-aops-v1` the 8,504 problems that are also in `nvidia/Nemotron-SFT-Math-v4`, when SFT trains on that set (Team 1's list from `#914`, read in place and pinned by sha256; a missing or changed list stops the run). The caller names the SFT sets with `--sft-set`. |
 | `easy_rung.py` | Program-generated tasks whose answers come from running a human reference solution. **The templates (statement and reference solution) must be written by a person, never by a model**, because they become training text. `templates/easy_rung_templates.yaml` is empty on purpose. |
 | `results/rl_data_filter_olmoe.md` | The filter run on 36 Codeforces problems for OLMoE-1B-7B-0125-Instruct. |
 

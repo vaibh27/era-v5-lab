@@ -185,7 +185,8 @@ Team 9 reports it to TSAI at once.
 ### 5.3 The planned failure
 
 **Fact (dry run 2 record, #869; TSAI in G9, 28 Nov):** the run used the `kas_v2` head and made nine commits: step 0,
-seven saves 660–697 s apart, and the final step 1,221. The evaluation watcher did not run beside it. The commit log is
+seven saves 660–697 s apart, and the final step 1,221 (`commits.jsonl` sha256 `05a052c390e6f80b7303eacd3be9b284c9a6a430e38478be5880012f75a2e0e8`).
+The evaluation watcher did not run beside it. The commit log is
 enough for the watcher restart and monitoring replays. Scoring the real checkpoints needs TSAI's separately shared
 weights. [Run record](../05-architecture/results/dryrun2-1234/README.md)
 

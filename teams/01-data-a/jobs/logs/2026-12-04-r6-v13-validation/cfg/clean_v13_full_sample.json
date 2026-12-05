@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "_comment": "Candidate: clean_v12_full_sample.json with the clean settings of #1342's head 9a273554 (cleaner v1.3 5136c82d, unsupported_policy refuse) and its own output folder. Run from a checkout of 9a273554 (or main after #1342).",
+  "sample": "era-v5-lab tokenizer sample v0",
+  "clean": "teams/01-data-a/spec_v1_3/clean.py",
+  "clean_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+  "batch_size": 128,
+  "workers": 6,
+  "audit_samples": 5,
+  "unsupported_policy": "refuse",
+  "manifest": "teams/01-data-a/jobs/2026-11-02-tokenizer-sample-v0-clean/tokenizer_sample_v0_manifest.json",
+  "manifest_sha256": "7fd647c8d4662d17e2310efbcc20981d70656fdad2fabb7663c266a2153a1b7e",
+  "expected_parts": {"train": 48, "heldout": 38},
+  "input_root": "inputs/tokenizer_sample_v0",
+  "output_root": "out/r6-v13-9a273554-full-sample"
+}

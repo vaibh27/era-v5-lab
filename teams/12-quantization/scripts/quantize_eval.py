@@ -227,12 +227,19 @@ def prepare_checkpoint(args, py, work, name):
         if have != args.target:
             sys.exit(f'refusing: {report} is a {have} export and this run asks for --target {args.target}; '
                      f'use another --work or --name')
+    if report.exists():
+        folded = 'fold_head_bias' in json.loads(report.read_text(encoding='utf-8'))
+        if folded != bool(getattr(args, 'fold_head_bias', False)):
+            sys.exit(f'refusing: {report} is an export {"with" if folded else "without"} the folded head bias and this run asks '
+                     f'{"without" if folded else "with"} --fold-head-bias; use another --work or --name')
     if not report.exists():  # the report is written last, so a folder without it is a broken export
         if out.exists(): shutil.rmtree(out)
         run([py, EXPORT_HF, '--checkpoint', ckpt, '--out', out, '--tokenizer', args.tokenizer, '--bos', args.bos,
              '--eos', args.eos, '--verify', args.verify, *(['--spec', args.spec] if args.spec else []),
              *(['--drop-router-bias'] if args.drop_router_bias else []), *(['--drop-head-bias'] if args.drop_head_bias else []),
-             '--target', args.target])
+             '--target', args.target,
+             *(['--fold-head-bias', '--fold-texts', args.fold_texts, '--fold-tokens', args.fold_tokens, '--fold-device', getattr(args, 'fold_device', 'cpu')]
+               if getattr(args, 'fold_head_bias', False) else [])])
     return out, json.loads(report.read_text(encoding='utf-8'))
 
 
@@ -464,6 +471,11 @@ def main():
     ap.add_argument('--target', choices=(GRANITE, ERNIE), default=GRANITE,
                     help="architecture of the export of a G5 checkpoint (export_hf.py --target). ernie4_5_moe keeps the router "
                          "bias, so A1 and A3 compare with G5's routing as trained; its files are named <name>-ernie")
+    ap.add_argument('--fold-head-bias', action='store_true', help='keep the KAS head bias in the GGUF: export_hf.py folds it into lm_head.weight '
+                    '(W + b v^T, fitted on --fold-texts); test A3 then uses the folded head')
+    ap.add_argument('--fold-texts', help='folder of <lang>.txt files for --fold-head-bias (export_hf.py --fold-texts)')
+    ap.add_argument('--fold-tokens', type=int, default=20000, help='ids per language for --fold-head-bias')
+    ap.add_argument('--fold-device', choices=('cpu', 'cuda'), default='cpu', help='device of the forward passes that fit the fold')
     ap.add_argument('--roundtrip', action='store_true', help='also run tokenizer/gguf_roundtrip.py on the bf16 GGUF: llama.cpp '
                     'must give the token ids of --tokenizer on held-out text (downloads about 20 MB the first time)')
     ap.add_argument('--no-a3', action='store_true', help="skip test A3 (llama.cpp on the bf16 GGUF against G5's model)")
@@ -485,6 +497,8 @@ def main():
     ap.add_argument('--no-record', action='store_true', help='do not append to runs.csv or write runs/manifest_<date>.json')
     ap.add_argument('--notes', default='')
     args = ap.parse_args()
+    if args.fold_head_bias and not (args.checkpoint and args.fold_texts):
+        ap.error('--fold-head-bias is for a G5 checkpoint (--checkpoint) and needs --fold-texts <dir of <lang>.txt files>')
 
     work = Path(args.work).expanduser(); work.mkdir(parents=True, exist_ok=True); args.work = str(work)
     tok_sha = None
@@ -494,8 +508,8 @@ def main():
             ap.error('--target is for a G5 checkpoint (exported here); a Hugging Face folder or --model is used as it is')
         if args.drop_router_bias:  # export_hf.py refuses it too, but only after the tokenizer hash
             ap.error('--drop-router-bias is for --target granite_moe_shared: ERNIE 4.5 MoE keeps the router bias')
-        if not args.drop_head_bias:  # with the head bias the folder has use_bias=True, which llama.cpp's converter cannot read
-            ap.error("--target ernie4_5_moe needs --drop-head-bias: llama.cpp's ernie4_5-moe has no output bias")
+        if not args.drop_head_bias and not args.fold_head_bias:  # with the head bias the folder has use_bias=True, which llama.cpp's converter cannot read
+            ap.error("--target ernie4_5_moe needs --drop-head-bias or --fold-head-bias: llama.cpp's ernie4_5-moe has no output bias")
     if args.tokenizer:  # checked first: a wrong tokenizer must not cost an export and a conversion
         tok_sha = file_sha256(args.tokenizer)
         if tok_sha != args.tokenizer_sha256.lower():
@@ -540,7 +554,8 @@ def main():
         if not a3_path.exists():
             subprocess.run([str(py), str(CHECK_GGUF), '--checkpoint', str(Path(args.checkpoint).expanduser()), '--gguf', str(bf16),
                             '--llama-server', sbin, '--out', str(a3_path), *(['--spec', args.spec] if args.spec else []),
-                            *(['--drop-router-bias'] if args.drop_router_bias else [])])
+                            *(['--drop-router-bias'] if args.drop_router_bias else []),
+                            *(['--fold-v', str(Path(model_dir) / export['fold_head_bias']['v_file'])] if 'fold_head_bias' in export else [])])
         if not a3_path.exists(): sys.exit('test A3 did not run (see the error above); --no-a3 skips it')
         a3 = json.loads(a3_path.read_text(encoding='utf-8'))
         if not a3['passed']:  # reported, not fatal: the limit is not calibrated on a trained checkpoint yet

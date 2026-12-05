@@ -24,7 +24,7 @@ def test_all_nine_team8_alarms_fire_once_on_dryrun2_replay():
     }
 
     # Verify natural default dryrun2-1234 firings
-    assert fired["indic_share"]["step"] == 100  # first full window: indic_window 100 (docs/composition_w5.md §3)
+    assert fired["indic_share"]["step"] == 50  # first full window: indic_window 50 (docs/composition_w5.md §3)
     assert fired["indic_share"]["severity"] == "page"
     assert fired["throughput_drop"]["step"] == 226
     assert fired["throughput_drop"]["severity"] == "warn"

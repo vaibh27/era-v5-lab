@@ -129,7 +129,7 @@ def loss_of(h):
 # attach, restore, source pin
 # ---------------------------------------------------------------------------------------------------------------------
 def test_pinned_hash_matches_this_repos_team5_forward():
-    assert R.moe_forward_sha256(T5.MoE) == R.TEAM5_MOE_FORWARD_SHA256
+    assert R.moe_forward_sha256(T5.MoE) in (R.TEAM5_MOE_FORWARD_SHA256, R.TEAM5_MOE_FORWARD_SHA256_A8)
 
 
 def test_changed_team5_source_is_refused(monkeypatch):

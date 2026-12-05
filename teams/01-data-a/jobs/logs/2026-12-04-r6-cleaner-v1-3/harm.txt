@@ -1,0 +1,56 @@
+# Gold harm of cleaner v1.3 on the 38 sample packs (T01 R6)
+cleaner:  spec_v1_3/clean.py sha256 5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a
+command:  python -I teams/01-data-a/spec_v1_3/scripts/run_current_harm.py --packs <the 38 sample pack Parquets> --out <folder>
+baseline: the same script of spec_v1_1 on cleaner v1.2 (d2fc1ee5...), same packs and gold
+
+code-go PASS gold 163 supported True
+code-js-ts PASS gold 204 supported True
+code-java PASS gold 116 supported True
+code-cpp PASS gold 122 supported True
+code-rust PASS gold 234 supported True
+code-python PASS gold 141 supported True
+en-fineweb-edu PASS gold 158 supported True
+en-dclm PASS gold 62 supported True
+en-nemotroncc-synth PASS gold 326 supported True
+en-nemotroncc FAIL gold 129 supported True
+math-megamath PASS gold 26 supported True
+math-finemath FAIL gold 86 supported True
+sci-finepdfs FAIL gold 202 supported True
+cadj-commits PASS gold 413 supported True
+cadj-notebooks NOT_TESTABLE gold - supported True
+cadj-stackexchange NOT_TESTABLE gold - supported True
+ind-bn-fw2 FAIL gold 227 supported True
+ind-bn-sangraha-v PASS gold 145 supported True
+ind-gu-fw2 PASS gold 80 supported True
+ind-hi-fw2 PASS gold 185 supported True
+ind-hi-hplt PASS gold 37 supported True
+ind-hi-indiccorp PASS gold 425 supported True
+ind-hi-sangraha-s PASS gold 24 supported True
+ind-hi-sangraha-v PASS gold 219 supported True
+ind-kn-fw2 PASS gold 115 supported True
+ind-kn-sangraha-s PASS gold 22 supported True
+ind-kn-sangraha-v PASS gold 99 supported True
+ind-ml-fw2 NOT_TESTABLE gold - supported True
+ind-mr-fw2 PASS gold 158 supported True
+ind-mr-sangraha-v PASS gold 99 supported True
+ind-or-fw2 NOT_TESTABLE gold - supported True
+ind-sa-fw2 PASS gold 71 supported True
+ind-ta-fw2 PASS gold 218 supported True
+ind-ta-sangraha-s NOT_TESTABLE gold - supported True
+ind-ta-sangraha-v PASS gold 141 supported True
+ind-te-fw2 PASS gold 17 supported True
+ind-te-sangraha-s PASS gold 24 supported True
+ind-te-sangraha-v FAIL gold 80 supported True
+COMPLETE
+
+Result against cleaner v1.2
+- testable packs: 33, gold documents: 4768
+- DA-E3-005 (keys) alone: tested on 33 packs, gold documents changed 0, dropped 0, errors 0
+- DA-F1-007 (e-mail) alone: tested on 33 packs, gold documents changed 4, dropped 0, errors 0:
+  cadj-commits 1 of 413 (47bb35e905ade74d), en-nemotroncc 2 of 129 (45b126bd3b538779, 48cb07c100d0d901), ind-bn-fw2 1 of 227 (c1a6de14a0de428a)
+- every other rule that v1.2 also ran gives the same result as v1.2 on all 33 packs (counts, doc_ids)
+- clean() as a whole gives the same result as v1.2 on 30 of 33 packs; the 3 that differ are the DA-F1-007 documents above:
+  cadj-commits 0 -> 1 changed (PASS, 1 of 413), en-nemotroncc 2 -> 4 changed (FAIL before and after), ind-bn-fw2 2 changed + 1 dropped -> 3 of 227 changed or dropped
+  (was PASS with 2, now over the 1% limit, FAIL)
+- packs over the 1% limit: en-nemotroncc, math-finemath, sci-finepdfs, ind-te-sangraha-v (as with v1.2) and ind-bn-fw2 (new, from DA-F1-007)
+- NOT TESTABLE (no gold file): cadj-notebooks, cadj-stackexchange, ind-ml-fw2, ind-or-fw2, ind-ta-sangraha-s

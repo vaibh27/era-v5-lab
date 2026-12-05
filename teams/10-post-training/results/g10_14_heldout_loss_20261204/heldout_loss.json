@@ -1,0 +1,783 @@
+{
+ "block_size": 2048,
+ "batch_size": 8,
+ "low_count_flag": 1000,
+ "summary": {
+  "packs": 36,
+  "docs": 114,
+  "scored_tokens": 105638,
+  "token_weighted_mean_nll": 8.191734303420422,
+  "pack_averaged_mean_nll": 10.285691785504286
+ },
+ "packs": [
+  {
+   "pack": "cadj-commits",
+   "language": "code",
+   "domain": "code-adjacent",
+   "lane": "code-adjacent",
+   "licence": "mit (per-file upstream repository licences; attribution required)",
+   "shards": [
+    {
+     "shard_id": "cadj-commits-validation-000000",
+     "payload_sha256": "b4ab4a99e02776b56a52ec700cdea2e808d5fa2eb55a0dfe22124e12a5addedc"
+    }
+   ],
+   "docs": 8,
+   "tokens": 3574,
+   "windows": 8,
+   "sum_nll": 32842.3515625,
+   "scored_tokens": 3566,
+   "mean_nll": 9.209857420779585,
+   "perplexity": 9995.171654055595,
+   "small_sample": false
+  },
+  {
+   "pack": "cadj-notebooks",
+   "language": "code",
+   "domain": "code-adjacent",
+   "lane": "code-adjacent",
+   "licence": "apache-2.0",
+   "shards": [
+    {
+     "shard_id": "cadj-notebooks-validation-000000",
+     "payload_sha256": "197ad195f1f2a6c70b338f3f1d6485f3d21c667ace58e702811a2952072e288f"
+    }
+   ],
+   "docs": 2,
+   "tokens": 3457,
+   "windows": 2,
+   "sum_nll": 25664.3515625,
+   "scored_tokens": 3455,
+   "mean_nll": 7.428177007959479,
+   "perplexity": 1682.737159099276,
+   "small_sample": false
+  },
+  {
+   "pack": "cadj-stackexchange",
+   "language": "en",
+   "domain": "code-adjacent",
+   "lane": "code-adjacent",
+   "licence": "cc-by-sa-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "cadj-stackexchange-validation-000000",
+     "payload_sha256": "bd657a45ba3500d2c4a716b7da51ca2cb757ae63df6500583b271501f47b9206"
+    }
+   ],
+   "docs": 4,
+   "tokens": 4414,
+   "windows": 5,
+   "sum_nll": 28204.52734375,
+   "scored_tokens": 4410,
+   "mean_nll": 6.395584431689342,
+   "perplexity": 599.1934085284654,
+   "small_sample": false
+  },
+  {
+   "pack": "code-cpp",
+   "language": "cpp",
+   "domain": "code",
+   "lane": "code",
+   "licence": "other (per-file permissive Stack licences; attribution required)",
+   "shards": [
+    {
+     "shard_id": "code-cpp-validation-000000",
+     "payload_sha256": "20ee70a0b4da622dc71aedb0df352dce87e6f7749573675ec47805d9261d3b50"
+    }
+   ],
+   "docs": 6,
+   "tokens": 5864,
+   "windows": 7,
+   "sum_nll": 53216.421875,
+   "scored_tokens": 5858,
+   "mean_nll": 9.084401139467396,
+   "perplexity": 8816.684219336683,
+   "small_sample": false
+  },
+  {
+   "pack": "code-go",
+   "language": "go",
+   "domain": "code",
+   "lane": "code",
+   "licence": "other (per-file permissive Stack licences; attribution required)",
+   "shards": [
+    {
+     "shard_id": "code-go-validation-000000",
+     "payload_sha256": "c2523343ce33dc791432637e110feff6c59d41b7c273ea37c748848cc3e99e66"
+    }
+   ],
+   "docs": 8,
+   "tokens": 6052,
+   "windows": 8,
+   "sum_nll": 58647.55859375,
+   "scored_tokens": 6044,
+   "mean_nll": 9.703434578714427,
+   "perplexity": 16373.747658595974,
+   "small_sample": false
+  },
+  {
+   "pack": "code-java",
+   "language": "java",
+   "domain": "code",
+   "lane": "code",
+   "licence": "other (per-file permissive Stack licences; attribution required)",
+   "shards": [
+    {
+     "shard_id": "code-java-validation-000000",
+     "payload_sha256": "432a93f131ed08a4f34bbc3e59ce959634f64d1f7017f1897306e7d6d92e5c33"
+    }
+   ],
+   "docs": 8,
+   "tokens": 8139,
+   "windows": 9,
+   "sum_nll": 76430.33203125,
+   "scored_tokens": 8131,
+   "mean_nll": 9.39986865468577,
+   "perplexity": 12086.793082318782,
+   "small_sample": false
+  },
+  {
+   "pack": "code-js-ts",
+   "language": "js-ts",
+   "domain": "code",
+   "lane": "code",
+   "licence": "other (per-file upstream licensing; attribution required)",
+   "shards": [
+    {
+     "shard_id": "code-js-ts-validation-000000",
+     "payload_sha256": "d3120d4be372f30e8314cecf60bf2434fbca64b8a97a996287106286b0eeccd1"
+    }
+   ],
+   "docs": 11,
+   "tokens": 5514,
+   "windows": 11,
+   "sum_nll": 51023.8359375,
+   "scored_tokens": 5503,
+   "mean_nll": 9.272003623023805,
+   "perplexity": 10636.041168428947,
+   "small_sample": false
+  },
+  {
+   "pack": "code-python",
+   "language": "python",
+   "domain": "code",
+   "lane": "code",
+   "licence": "other (per-file permissive Stack licences; attribution required)",
+   "shards": [
+    {
+     "shard_id": "code-python-validation-000000",
+     "payload_sha256": "6d6e7d32c73a45016e6a9bb85387f8d00d60aeb4d7163559924e22b349e0f882"
+    }
+   ],
+   "docs": 7,
+   "tokens": 4303,
+   "windows": 7,
+   "sum_nll": 38064.046875,
+   "scored_tokens": 4296,
+   "mean_nll": 8.860346106843576,
+   "perplexity": 7046.921310230495,
+   "small_sample": false
+  },
+  {
+   "pack": "code-rust",
+   "language": "rust",
+   "domain": "code",
+   "lane": "code",
+   "licence": "other (per-file permissive Stack licences; attribution required)",
+   "shards": [
+    {
+     "shard_id": "code-rust-validation-000000",
+     "payload_sha256": "4874da93d6f161c478f27b85fd14ac4de7e6b0084be55b5d2a2f8df19a5bc28a"
+    }
+   ],
+   "docs": 6,
+   "tokens": 17433,
+   "windows": 12,
+   "sum_nll": 159477.796875,
+   "scored_tokens": 17427,
+   "mean_nll": 9.15119050180754,
+   "perplexity": 9425.654961211962,
+   "small_sample": false
+  },
+  {
+   "pack": "en-dclm",
+   "language": "en",
+   "domain": "english",
+   "lane": "english",
+   "licence": "CC-BY-4.0 (DCLM packaging, rev `817d675276`; Common Crawl terms; card's \"intended/designed for research purposes only\" under Uses/Bias is a statement of intent/fitness disclaimer, not a licence term, same as Dolci; fastText filter only, no generated text)",
+   "shards": [
+    {
+     "shard_id": "en-dclm-validation-000000",
+     "payload_sha256": "8a1c48ccaffbbc1fec4193eaea4c7db7b8e05ae68579d021c1023605e7df670f"
+    }
+   ],
+   "docs": 6,
+   "tokens": 14264,
+   "windows": 11,
+   "sum_nll": 85826.33203125,
+   "scored_tokens": 14258,
+   "mean_nll": 6.019521113147005,
+   "perplexity": 411.38154333486375,
+   "small_sample": false
+  },
+  {
+   "pack": "en-fineweb-edu",
+   "language": "en",
+   "domain": "english",
+   "lane": "english",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "en-fineweb-edu-validation-000000",
+     "payload_sha256": "88525e02a674335777a40020c2ea4c3b85d0296dd23d7e7b2ad3653c1ed2f83e"
+    }
+   ],
+   "docs": 7,
+   "tokens": 4385,
+   "windows": 7,
+   "sum_nll": 23637.388671875,
+   "scored_tokens": 4378,
+   "mean_nll": 5.399129436243719,
+   "perplexity": 221.21375167837633,
+   "small_sample": false
+  },
+  {
+   "pack": "ind-bn-fw2",
+   "language": "bn",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-bn-fw2-validation-000000",
+     "payload_sha256": "1971df0fabbf3b2861f61e125b1a33babd0d8b4687285dd4f9bc874450949e9b"
+    }
+   ],
+   "docs": 1,
+   "tokens": 459,
+   "windows": 1,
+   "sum_nll": 6146.509765625,
+   "scored_tokens": 458,
+   "mean_nll": 13.420326999181222,
+   "perplexity": 673556.3907094317,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-bn-sangraha-v",
+   "language": "bn",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-bn-sangraha-v-validation-000000",
+     "payload_sha256": "246b60068b040729456f14522432a95f50f7e4433b5f8c4e7e2a9b332aba60ba"
+    }
+   ],
+   "docs": 1,
+   "tokens": 599,
+   "windows": 1,
+   "sum_nll": 8019.818359375,
+   "scored_tokens": 598,
+   "mean_nll": 13.411067490593645,
+   "perplexity": 667348.375466098,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-gu-fw2",
+   "language": "gu",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-gu-fw2-validation-000000",
+     "payload_sha256": "f9da40794d070dd54a753d1373e042f93626f24caf5eb3c05a90f8fe7a2f976b"
+    }
+   ],
+   "docs": 2,
+   "tokens": 452,
+   "windows": 2,
+   "sum_nll": 5236.36474609375,
+   "scored_tokens": 450,
+   "mean_nll": 11.636366102430555,
+   "perplexity": 113138.28407898212,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-hi-fw2",
+   "language": "hi",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-hi-fw2-validation-000000",
+     "payload_sha256": "3f9202b5795029552988033daf4c7573a6aef4ceb4ecec9667c1481e53ba00bd"
+    }
+   ],
+   "docs": 1,
+   "tokens": 432,
+   "windows": 1,
+   "sum_nll": 4829.2548828125,
+   "scored_tokens": 431,
+   "mean_nll": 11.204767709541763,
+   "perplexity": 73479.93902725454,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-hi-hplt",
+   "language": "hi",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC0-1.0 (packaging) / Web terms",
+   "shards": [
+    {
+     "shard_id": "ind-hi-hplt-validation-000000",
+     "payload_sha256": "984fc796979cb6ee513e0a2949a016830c4cf1fb39e4881e16a2722e26e65de2"
+    }
+   ],
+   "docs": 1,
+   "tokens": 725,
+   "windows": 1,
+   "sum_nll": 8065.287109375,
+   "scored_tokens": 724,
+   "mean_nll": 11.13989932234116,
+   "perplexity": 68864.72295595487,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-hi-indiccorp",
+   "language": "hi",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-hi-indiccorp-validation-000000",
+     "payload_sha256": "0a205c989f236d1cba0ded36a0e7b659fd2ca92d2a0228b7c5101c6bbde0a2cf"
+    }
+   ],
+   "docs": 11,
+   "tokens": 710,
+   "windows": 11,
+   "sum_nll": 8429.5166015625,
+   "scored_tokens": 699,
+   "mean_nll": 12.059394279774677,
+   "perplexity": 172714.33739611783,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-hi-sangraha-s",
+   "language": "hi",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-hi-sangraha-s-validation-000000",
+     "payload_sha256": "dbaab2c149c4de07d038f1b9ddfec41d855170cf09e3f8a726f88adbbd9a724a"
+    }
+   ],
+   "docs": 1,
+   "tokens": 109,
+   "windows": 1,
+   "sum_nll": 1155.5137939453125,
+   "scored_tokens": 108,
+   "mean_nll": 10.69920179578993,
+   "perplexity": 44320.4642264549,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-hi-sangraha-v",
+   "language": "hi",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-hi-sangraha-v-validation-000000",
+     "payload_sha256": "912eeb66519e4653b3076edad6920f3eca48ce320ada794e4df6bb23f41ad447"
+    }
+   ],
+   "docs": 1,
+   "tokens": 1244,
+   "windows": 1,
+   "sum_nll": 14133.3681640625,
+   "scored_tokens": 1243,
+   "mean_nll": 11.370368595384152,
+   "perplexity": 86713.82390972722,
+   "small_sample": false
+  },
+  {
+   "pack": "ind-kn-fw2",
+   "language": "kn",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-kn-fw2-validation-000000",
+     "payload_sha256": "591f0bd58019d5557867ee52f0df32b434c9a8d391509f3e9fa11398746e69f9"
+    }
+   ],
+   "docs": 1,
+   "tokens": 289,
+   "windows": 1,
+   "sum_nll": 3554.36767578125,
+   "scored_tokens": 288,
+   "mean_nll": 12.341554429796007,
+   "perplexity": 229017.6674039425,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-kn-sangraha-s",
+   "language": "kn",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-kn-sangraha-s-validation-000000",
+     "payload_sha256": "972f5b1471c9f4295cd4717b252f03b9e06bbf5955ea8f9ded1350e45b512236"
+    }
+   ],
+   "docs": 1,
+   "tokens": 135,
+   "windows": 1,
+   "sum_nll": 1491.2012939453125,
+   "scored_tokens": 134,
+   "mean_nll": 11.128367865263526,
+   "perplexity": 68075.17343636649,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-kn-sangraha-v",
+   "language": "kn",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-kn-sangraha-v-validation-000000",
+     "payload_sha256": "b228c95880af7fed581258bc209b9d18697e9479b8019ac4dd0a0c9655ee15a6"
+    }
+   ],
+   "docs": 1,
+   "tokens": 262,
+   "windows": 1,
+   "sum_nll": 3333.38330078125,
+   "scored_tokens": 261,
+   "mean_nll": 12.77158352789751,
+   "perplexity": 352069.3766435993,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-ml-fw2",
+   "language": "ml",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-ml-fw2-validation-000000",
+     "payload_sha256": "72c73fde0c20d6ca6dd57e143ee6bf99dc6cb28cc8f18bef0ce8e42bdaa9e943"
+    }
+   ],
+   "docs": 2,
+   "tokens": 608,
+   "windows": 2,
+   "sum_nll": 7575.98388671875,
+   "scored_tokens": 606,
+   "mean_nll": 12.501623575443482,
+   "perplexity": 268773.30620949104,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-mr-fw2",
+   "language": "mr",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-mr-fw2-validation-000000",
+     "payload_sha256": "afab43ef3ba2dca92995c9ef418f6ea9da85923b8c0ea3262126c8e26eb298d5"
+    }
+   ],
+   "docs": 1,
+   "tokens": 284,
+   "windows": 1,
+   "sum_nll": 3171.31787109375,
+   "scored_tokens": 283,
+   "mean_nll": 11.206070215878976,
+   "perplexity": 73575.70947076063,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-mr-sangraha-v",
+   "language": "mr",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-mr-sangraha-v-validation-000000",
+     "payload_sha256": "62803d602e5ce8c9c3907245d06710a105fef07ab41ec6b275ba61fc8c594d2b"
+    }
+   ],
+   "docs": 1,
+   "tokens": 391,
+   "windows": 1,
+   "sum_nll": 5154.7255859375,
+   "scored_tokens": 390,
+   "mean_nll": 13.217245092147436,
+   "perplexity": 549764.3946942559,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-or-fw2",
+   "language": "or",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-or-fw2-validation-000000",
+     "payload_sha256": "fbaf47f4fbf03680a2dec9b4c01c969410409760eb75975fb8c45a2a27a079d9"
+    }
+   ],
+   "docs": 3,
+   "tokens": 1710,
+   "windows": 3,
+   "sum_nll": 19234.8828125,
+   "scored_tokens": 1707,
+   "mean_nll": 11.268238320152314,
+   "perplexity": 78294.94497216141,
+   "small_sample": false
+  },
+  {
+   "pack": "ind-sa-fw2",
+   "language": "sa",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-sa-fw2-validation-000000",
+     "payload_sha256": "2324c0bab8a0901e9edcfb2d0ca8b4f89eaaa8d857eb78ccaba351ed25f934fe"
+    }
+   ],
+   "docs": 1,
+   "tokens": 949,
+   "windows": 1,
+   "sum_nll": 10427.24609375,
+   "scored_tokens": 948,
+   "mean_nll": 10.999204740242616,
+   "perplexity": 59826.54514810952,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-ta-fw2",
+   "language": "ta",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-ta-fw2-validation-000000",
+     "payload_sha256": "41390c46046f345d52f80cc58b8c3f7a9f17f7ebe00ef9acaa3a9ee9d97e2636"
+    }
+   ],
+   "docs": 1,
+   "tokens": 497,
+   "windows": 1,
+   "sum_nll": 6269.978515625,
+   "scored_tokens": 496,
+   "mean_nll": 12.641085716985888,
+   "perplexity": 308996.6507999065,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-ta-sangraha-s",
+   "language": "ta",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-ta-sangraha-s-validation-000000",
+     "payload_sha256": "e5e9e5a0fe825c61060af991523c492640ea1cb64dc350ac24d5c147ed887c04"
+    }
+   ],
+   "docs": 1,
+   "tokens": 176,
+   "windows": 1,
+   "sum_nll": 2153.867431640625,
+   "scored_tokens": 175,
+   "mean_nll": 12.307813895089286,
+   "perplexity": 221419.39456676954,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-ta-sangraha-v",
+   "language": "ta",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-ta-sangraha-v-validation-000000",
+     "payload_sha256": "101573e05ed290718654934d84d1aaa054ededcc80bb068c9a6df1c895e6d1c0"
+    }
+   ],
+   "docs": 1,
+   "tokens": 331,
+   "windows": 1,
+   "sum_nll": 4516.54296875,
+   "scored_tokens": 330,
+   "mean_nll": 13.686493844696969,
+   "perplexity": 878959.2751415053,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-te-fw2",
+   "language": "te",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-te-fw2-validation-000000",
+     "payload_sha256": "618be9bcf1a17f0030fe5d87bbc1a66799c8f4ea917bc4271786d508a544d4bf"
+    }
+   ],
+   "docs": 1,
+   "tokens": 2178,
+   "windows": 2,
+   "sum_nll": 25646.03515625,
+   "scored_tokens": 2177,
+   "mean_nll": 11.780447935806155,
+   "perplexity": 130672.29926641527,
+   "small_sample": false
+  },
+  {
+   "pack": "ind-te-sangraha-s",
+   "language": "te",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-te-sangraha-s-validation-000000",
+     "payload_sha256": "66794b7601f257caca6ad12b755a29cd6d94b51b76b675e74b7673b38e2fa6f1"
+    }
+   ],
+   "docs": 1,
+   "tokens": 137,
+   "windows": 1,
+   "sum_nll": 1525.5250244140625,
+   "scored_tokens": 136,
+   "mean_nll": 11.21709576775046,
+   "perplexity": 74391.41078737316,
+   "small_sample": true
+  },
+  {
+   "pack": "ind-te-sangraha-v",
+   "language": "te",
+   "domain": "indic",
+   "lane": "indic",
+   "licence": "CC-BY-4.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "ind-te-sangraha-v-validation-000000",
+     "payload_sha256": "bdffb778da4b104100bb1f288a8670bfbc529e233a9247eabc0e28e63c9cacfb"
+    }
+   ],
+   "docs": 1,
+   "tokens": 276,
+   "windows": 1,
+   "sum_nll": 3342.7001953125,
+   "scored_tokens": 275,
+   "mean_nll": 12.1552734375,
+   "perplexity": 190093.89960324782,
+   "small_sample": true
+  },
+  {
+   "pack": "math-finemath",
+   "language": "en",
+   "domain": "math",
+   "lane": "math",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "math-finemath-validation-000000",
+     "payload_sha256": "b5490e0d341ca10483c8831e4baaf1b8d09523ced95d3a04d9e7be5571f83bdb"
+    }
+   ],
+   "docs": 2,
+   "tokens": 1576,
+   "windows": 2,
+   "sum_nll": 9512.65625,
+   "scored_tokens": 1574,
+   "mean_nll": 6.043618964421855,
+   "perplexity": 421.4153658101547,
+   "small_sample": false
+  },
+  {
+   "pack": "math-megamath",
+   "language": "en",
+   "domain": "math",
+   "lane": "math",
+   "licence": "ODC-By v1.0 (`megamath-web` subset; commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "math-megamath-validation-000000",
+     "payload_sha256": "07c28e5fee03a8c4a31a4c4a9618adc66f75aa436679464988c2afbc84fcead4"
+    }
+   ],
+   "docs": 2,
+   "tokens": 6457,
+   "windows": 4,
+   "sum_nll": 38255.21875,
+   "scored_tokens": 6455,
+   "mean_nll": 5.926447521301317,
+   "perplexity": 374.82060367350283,
+   "small_sample": false
+  },
+  {
+   "pack": "sci-finepdfs",
+   "language": "en",
+   "domain": "sci",
+   "lane": "science",
+   "licence": "ODC-By v1.0 (commercial use permitted with attribution)",
+   "shards": [
+    {
+     "shard_id": "sci-finepdfs-validation-000000",
+     "payload_sha256": "75d51e665f942c390fd307f5ed77e3f84f8ad50b9b523c2e78ef388af2540c83"
+    }
+   ],
+   "docs": 1,
+   "tokens": 7367,
+   "windows": 4,
+   "sum_nll": 31142.21875,
+   "scored_tokens": 7366,
+   "mean_nll": 4.227833118381754,
+   "perplexity": 68.56849127674963,
+   "small_sample": false
+  }
+ ],
+ "run": {
+  "model_label": "dryrun2-1234",
+  "adapter_config_sha256": "07aafdf6b85ee36c1cdf4b0d2b28dc5ec7a2840bc1ae474efc62e36c9fbd8477",
+  "device": "cuda",
+  "torch": "2.15.0+cu132",
+  "gpu_class": {
+   "compute_capability": [
+    12,
+    0
+   ],
+   "memory_gib": 15.9
+  }
+ }
+}

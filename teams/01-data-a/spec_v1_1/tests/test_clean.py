@@ -44,6 +44,11 @@ class Build(unittest.TestCase):
             self.assertEqual(out.read_bytes(), CLEAN.read_bytes(),
                              "spec_v1_1/clean.py is out of date: rebuild it from sheets/specv1_1.md")
 
+    def test_clean_py_carries_the_cleaner_version_of_the_build(self):
+        stamped = re.search(r'^CLEANER_VERSION = "([^"]+)"', BUILD.read_text(encoding="utf-8"), re.M).group(1)
+        self.assertEqual(c.CLEANER_VERSION, stamped)
+        self.assertEqual(c.CLEANER_VERSION, "1.2")
+
     def test_245_rules_and_the_shared_f1(self):
         self.assertEqual(len(c._RULE), 246)
         self.assertIn("f1_rule.py", c._RULE)

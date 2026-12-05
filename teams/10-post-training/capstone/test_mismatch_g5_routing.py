@@ -24,10 +24,10 @@ VALID = torch.tensor([[True] * 8, [True] * 6 + [False] * 2])
 
 def tiny_g5():
     """The tiny Team 5 LanguageModel of dt/tests/test_mask.py (model code imported from this checkout)."""
-    spec = importlib.util.spec_from_file_location(
-        "g5_model_for_mismatch_test", HERE.parents[1] / "05-architecture" / "harness" / "week2" / "model.py")
-    g5 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(g5)
+    harness = str(HERE.parents[1] / "05-architecture" / "harness")
+    if harness not in sys.path:
+        sys.path.insert(0, harness)
+    g5 = importlib.import_module("week2.model")   # as a package: model.py has relative imports (arch_arms, #1196)
     rows = np.zeros((64, 4), dtype=np.uint8)
     rows[:, 0] = np.arange(64)
     lengths = np.ones(64, dtype=np.int16)

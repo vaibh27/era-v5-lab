@@ -1,0 +1,4 @@
+FROM ./era-v5-dryrun2-ernie-Q8_0.gguf
+TEMPLATE """{{ .Prompt }}"""
+PARAMETER stop "<|endoftext|>"
+PARAMETER num_ctx 2048

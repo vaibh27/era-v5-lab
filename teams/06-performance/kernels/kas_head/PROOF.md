@@ -127,7 +127,7 @@ With the default `compute_dtype=torch.bfloat16`, the matrix $P^{(c)}$ is cast to
 No atomic floating-point additions are used:
 - Vocabulary chunks execute in fixed ascending order $v_0 = 0, \texttt{chunk}, 2\cdot\texttt{chunk}, \dots$ (`stream.py:131, 156`).
 - `F.embedding_bag(..., mode="sum")` backward uses deterministic sort + segmented reduce (only `mode="max"` is non-deterministic in PyTorch).
-- Verified bit-for-bit across two separate OS processes: sha256 of the loss and all six gradients (`correctness/test_kas_stream.py::test_determinism_across_two_processes`). On CUDA it runs the compiled bf16 path. It passed on an RTX 5070 Ti and an A100 (the Modal log on #1167); on a CPU-only machine it checks the fp32 path.
+- Verified bit-for-bit across two separate OS processes: sha256 of the loss and all six gradients (`correctness/test_kas_stream.py::test_determinism_across_two_processes`). On CUDA it runs the compiled bf16 path. It passed on two GPUs, a local GPU and one cloud GPU (the run log on #1167); on a CPU-only machine it checks the fp32 path.
 
 ---
 
@@ -384,7 +384,7 @@ The autograd GEMMs for $\nabla_h$, $\nabla_Q$ (hence $\nabla_{W_{\text{out}}}$) 
 **Resulting gradient error** (gate 3e-2):
 
 - 5.7e-3 relative on the bench's seeded head at N 8,192 (`results/kas_head/v10.md`);
-- 6.2e-3 to 7.9e-3 in Team 4's referee against float64 at init scale (`results/kas_head/cuda_checklist_a100_v10.log`).
+- 6.2e-3 to 7.9e-3 in Team 4's referee against float64 at init scale (`results/kas_head/cuda_checklist_*_v10.log`).
 
 **The other two paths.**
 

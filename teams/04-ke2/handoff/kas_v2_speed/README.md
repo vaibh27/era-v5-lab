@@ -333,11 +333,53 @@ One run covers every arm the bench registers (16 arms, d 768 and 4096, the setti
 - The sign-off sheet (`results/signoff_k1_a100.md`) stays as it is: it pairs Team 6's GPU timing from bench
   `626d078e` with the referee's rows from the same bench.
 
+### `kas_v10` with vocabulary dropout on (3 Dec)
+
+The rows above run with no token mask, as Team 6's timed loop does. Training does not. In the 1(b) pin's V4 step with
+`ce_impl: kas_v10` (#1219, `models/v4_kas.py` `_kas_v10_loss`), the head is in training mode with `tok_dropout` 0.05,
+and `kas_head_ce_multi` draws one `tok_u` row mask per step and shares it between the NTP head and the MTP head (weights
+1 and 0.3). `check_kas_v10_dropout.py` runs that path against Team 6's `KASHead.forward(h, keep)` in float64 with the
+same mask, at N 8,192, V 131,072, d 768 and 4096, at KASHead's init scales and at `check_fold.py`'s stress scale:
+`results/kas_v10_dropout_n8192.{json,md,log}` (main `02cc27c7`; `kas_v2.py` is the pinned `6a3b1f6c…`, `v10.py` is
+`40ef9c70…` as at `f4394697`, `_common.py` is `cbc831da…` after #1216, `v4_kas.py` is `62211be9…` after #1219; the
+report has the full hashes).
+
+- **The mask:** one [V, 1] row mask K, drawn as `correction_row_dropout` draws it (seed 1234): 6,551 of 131,072 rows
+  dropped, and about 400 of each head's 8,192 targets fall on a dropped row.
+- **A dropped row gets no gradient.** In all 16 masked rows the largest `tok_u` gradient over the dropped rows is
+  exactly 0, as in the float64 reference.
+- **The kernel's own draw is K, and both heads share it.** `v4_kas_v10_drawn` makes the call `_kas_v10_loss` makes
+  (`keep=None`, training) after seeding the CUDA generator. Its loss and every gradient equal those of
+  `v4_kas_v10_keep` (K passed to the call for both heads) bit for bit, at all four settings.
+- **The mask adds no error.** Each setting has a no-mask control (the same call with `tok_dropout` 0, against the
+  reference without a mask), and the masked errors are the control's size. Every row is bit-equal twice under default
+  and deterministic algorithms.
+- **Init scale: all 10 rows pass and count.**
+- **Stress scale, d 4096: the bf16 V4 rows miss the loss gate on the MTP head** (1.1e-4 against 1e-4), and the no-mask
+  control misses it by more (1.3e-4). The softcap-15 arm and the fp32 cells pass. This is bf16 cell arithmetic without
+  a softcap at stress-scale parameters, the pattern `kernel_numerics_bf16_fp32_acc` shows above (PASS at init scale,
+  FAIL at stress), not the mask. At stress scale, d 768, every row passes.
+- **The check would see a mask that is ignored.** At init scale K moves the float64 loss by only 4.0e-6 / 5.0e-5
+  (d 768 / 4096), under the 1e-4 gate, but it moves the `tok_u` gradient by 0.89 / 0.71 and the `tok_c` gradient by
+  0.22 / 0.24 relative, against a gate of 3e-2. At stress scale it moves the loss by 3.3e-2 / 3.0e-2.
+
+Loss abs vs float64 per head (NTP / MTP); largest gradient error, relative:
+
+| scale, d | `kas_v10_keep` (softcap 15, one head) | `v4_kas_v10_keep` = `v4_kas_v10_drawn` (bf16 cells) | `v4_kas_v10_fp32_keep` | no-mask control (bf16 cells) |
+|---|---|---|---|---|
+| init, 768 | 2.2e-5; 9.1e-3 | 2.2e-5 / 5.2e-6; 8.0e-3 | 6.4e-7 / 4.7e-7; 3.4e-6 | 2.1e-5 / 7.2e-6; 8.1e-3 |
+| init, 4096 | 5.0e-5; 7.0e-3 | 5.3e-5 / 5.4e-6; 9.0e-3 | 6.3e-8 / 6.6e-7; 3.7e-6 | 5.3e-5 / 4.3e-6; 9.1e-3 |
+| stress, 768 | 7.1e-5; 6.8e-3 | 7.2e-5 / 3.5e-5; 8.2e-3 | 9.0e-8 / 1.0e-6; 3.2e-6 | 3.2e-5 / 4.4e-5; 7.6e-3 |
+| stress, 4096 | 1.4e-6; 6.0e-3 | 4.4e-6 / **1.1e-4**; 9.5e-3 | 4.1e-7 / 1.3e-6; 3.6e-6 | 5.0e-6 / **1.3e-4**; 9.0e-3 |
+
+Not covered: trained parameter values, other mask seeds, the V4 body and the optimizer step (V4 needs fla), timing.
+
 ### What these rows do not cover
 
 Every report lists these under `not_covered` (TSAI's review of #1163):
 - **Parameters:** KASHead's init scales only (`--init-scale`), not trained values.
-- **No token mask:** vocabulary dropout is off, as in Team 6's timed loop. `check_fold.py` covers the mask paths.
+- **No token mask:** vocabulary dropout is off, as in Team 6's timed loop. `check_fold.py` covers the fold's mask
+  paths, and `check_kas_v10_dropout.py` (above) covers `kas_v10` with the mask on.
 - **One shape:** N 8,192 tokens, V 131,072 (p1536), d 768 and 4096.
 - **One GPU class per report:** the CUDA device it ran on.
 - **Nothing timed:** ms and peak memory are Team 6's measurements.
@@ -389,4 +431,6 @@ bit-repeatable (`det` N), so as it stands it fails the bit-exact-resume ask.
 | `check_liger_beta_cause.py`, `results/liger_beta_cause_d768.json` | the test of why `fold_liger` misses the gate |
 | `check_liger_fp32_grad.py`, `results/liger_fp32_grad_n8192_init.json` | `fold_liger` with its weight gradient accumulated in fp32, through the referee (passes) |
 | `count_scatter_writes.py`, `results/scatter_writes_p1536.json` | writes per token for a fused backward's scatter (computed) |
+| `check_kas_v10_dropout.py`, `results/kas_v10_dropout_n8192.*` | `kas_v10` with vocabulary dropout on (#1219's V4 step: one mask per step, NTP + 0.3 MTP) against KASHead in float64 with the same mask; the kernel's own draw; a no-mask control |
 | `../../tests/test_kas_v2_team6_arms.py` | the chunked and softcapped reference, the table's gate column, Team 6's arms on CUDA |
+| `../../tests/test_kas_v10_dropout.py` | the masked float64 reference (chunking, the head's masked CE, zero gradient on dropped rows, MTP weighting) and the dropout check on CUDA |

@@ -1,0 +1,25 @@
+{
+ "note": "Copies of minibench_gguf.py's output of the LOCAL CPU run (not the Kaggle files in ../mini) with the CPU architecture replaced by its hardware type and the internal-only HellaSwag results left out (#909), as in ../mini/redactions.json. Hashes recorded inside the files (gguf_sha256, items_sha256) are of the originals.",
+ "files": {
+  "bf16/minibench.continuous.json": {
+   "original_sha256": "5f9ae6e9672b669c083ddb0beb3039fbeeccbfa3ce22d8b49f0e19edc2e2163c",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "Q4_K_M/minibench.continuous.json": {
+   "original_sha256": "63bf5512ed766ede9c68ee4fddfe364a373d92bdbd8b45d91ab966f4f08a2a56",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "Q3_K_M/minibench.continuous.json": {
+   "original_sha256": "efe473d09fa70307bf8ac7521263315c64eec09eff78d344c4da101d79b77d24",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  },
+  "Q2_K/minibench.continuous.json": {
+   "original_sha256": "0fc79a2cee51b75167238cccd99f9182e5dd53f19692e3bff99497fdda5cd0b5",
+   "hellaswag_keys_left_out": 2,
+   "hardware_replaced": true
+  }
+ }
+}

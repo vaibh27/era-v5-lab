@@ -110,7 +110,10 @@ def make_probe_fn(seed: int):
         was = m.training
         m.eval()
         with torch.no_grad():
-            ntp, _ = lm_loss(m, pb.to(next(m.parameters()).device))
+            x = pb.to(next(m.parameters()).device)
+            logits, _ = m(x[:, :-1])
+            # fp32 cross-entropy (TSAI 4 Dec): a bf16/fp16 loss keeps ~3 digits, so other weights could give the same probe bits
+            ntp = F.cross_entropy(logits.float().reshape(-1, VOCAB), x[:, 1:].reshape(-1))
         m.train(was)
         return ntp.item()
 

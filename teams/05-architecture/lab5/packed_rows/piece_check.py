@@ -36,8 +36,27 @@ import tempfile
 import numpy as np
 
 BOS, EOS = 130725, 130822
-HEADER = 1024          # G1 shard: 256 little-endian int32 (magic 20261025, version 2, token count, zeros)
+HEADER = 1024          # G1 shard: 256 little-endian int32 (magic 20261025, version 2, token count; see check_header)
 FIELDS = ("input_ids", "targets", "byte_lengths", "pos_ids")
+
+
+def check_header(header, meta):
+    """None if the 256-slot header fits the shard's manifest (.json), else what is wrong.
+
+    Slots 0-2: magic 20261025, version 2, the manifest's token_count.
+    Slots 3-10 (bytes 12-43): all zeros (shards written before Data A's R5: corpus-v1, sample-1pct), or the
+    tokenizer sha256 as 32 raw bytes, equal to the manifest's tokenizer_sha256 (R5 shards).
+    Slots 11-255: zeros.
+    """
+    if header[:3].tolist() != [20261025, 2, meta["token_count"]]:
+        return f"slots 0-2 are {header[:3].tolist()}, expected [20261025, 2, {meta['token_count']}]"
+    if header[11:].any():
+        return f"slot {11 + int(np.flatnonzero(header[11:])[0])} is not zero (slots 11-255 must be)"
+    if header[3:11].any():
+        in_header = header[3:11].astype("<i4").tobytes().hex()
+        if in_header != meta.get("tokenizer_sha256"):
+            return f"slots 3-10 hold tokenizer sha256 {in_header}, the manifest has {meta.get('tokenizer_sha256')}"
+    return None
 
 
 def shard_documents(bin_path):
@@ -45,8 +64,9 @@ def shard_documents(bin_path):
     bin_path = Path(bin_path)
     meta = json.loads(bin_path.with_suffix(".json").read_text(encoding="utf8"))
     header = np.fromfile(bin_path, dtype="<i4", count=256)
-    if header[:3].tolist() != [20261025, 2, meta["token_count"]] or header[3:].any():
-        raise SystemExit(f"{bin_path}: not a G1 shard (header)")
+    problem = check_header(header, meta)
+    if problem:
+        raise SystemExit(f"{bin_path}: not a G1 shard (header: {problem})")
     tokens = np.memmap(bin_path, dtype="<u4", mode="r", offset=HEADER)
     offsets = np.load(bin_path.with_name(bin_path.name[:-4] + ".idx.npy"), allow_pickle=False)
     if int(meta.get("eos_token_id", EOS)) != EOS:

@@ -1,0 +1,20 @@
+WARNING: the release check (ship rows) will be SKIPPED, reason: dry run 2 (dryrun2-1234, step 1,221): not a release; no per-item benchmark scores
+$ ./work/.venv-convert/bin/python <repo>/teams/12-quantization/scripts/export_hf.py --checkpoint ./inputs/dryrun2-1234 --out ./work/hf_export --tokenizer ./inputs/tokenizer.json --verify 16 --drop-router-bias --drop-head-bias
+$ ./work/.venv-convert/bin/python <repo>/teams/12-quantization/ollama/measure_export_gaps.py --checkpoint ./inputs/dryrun2-1234 --tokenizer ./inputs/tokenizer.json --texts ./inputs/texts --out ./out/ollama-dryrun2/gaps.json --tokens 20000
+$ ./work/.venv-convert/bin/python <repo>/teams/12-quantization/ollama/package_ollama.py --hf-dir ./work/hf_export --tokenizer ./inputs/tokenizer.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --llama-cpp ./work/llama.cpp-b11669 --convert-python ./work/.venv-convert/bin/python --quantize ./work/llama.cpp-b11669/build/bin/llama-quantize --out ./work/release --name era-v5-dryrun2 --repo theschoolofai/era-v5-dryrun2 --skip-ship-check dry run 2 (dryrun2-1234, step 1,221): not a release; no per-item benchmark scores
+{
+ "gguf_files": [
+  "era-v5-dryrun2-Q8_0.gguf",
+  "era-v5-dryrun2-BF16.gguf"
+ ],
+ "release": false,
+ "out": "./out/ollama-dryrun2",
+ "ship_check": {
+  "checked": false,
+  "skipped": true,
+  "reason": "dry run 2 (dryrun2-1234, step 1,221): not a release; no per-item benchmark scores"
+ }
+}
+real 610.29
+user 2377.91
+sys 209.06

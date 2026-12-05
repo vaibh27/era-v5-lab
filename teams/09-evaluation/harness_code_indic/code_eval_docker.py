@@ -8,6 +8,8 @@ Two steps:
              model-written code. Docker keeps the layers, so later runs do not download again.
   2. score   A container from that image with --network none. The samples folder is mounted read-only. The only
              writable mount is a new, empty folder (docker_out), which gets a copy of the samples and the results.
+             The container runs as a user that is not root, with every capability dropped, no new privileges and
+             a limit on the number of processes.
 
 Usage (from this folder, with Docker running), after run_codegen.py:
     python code_eval_docker.py --model qwen2.5-1.5b
@@ -17,10 +19,11 @@ Usage (from this folder, with Docker running), after run_codegen.py:
 Reads   runs/<model>/evalplus/<model>__<dataset>.jsonl
 Writes  runs/<model>/evalplus/<model>__<dataset>_eval_results.json   (what compare.py reads)
         runs/<model>/evalplus/code_eval_docker.json                  (image digest and id, platform, pip freeze, dataset
-                                                                      hash, pass counts, timeouts)
+                                                                      hash, pass counts, timeouts, container limits)
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -37,6 +40,13 @@ OUT_FOLDER = "docker_out"
 FREEZE_FILE = "pip_freeze.txt"
 DOCKER_CHECK_TIMEOUT_S = 60
 BUILD_TIMEOUT_S = 1800
+CACHE_HOME = "/opt/evalplus-cache"  # evalplus's cache, outside root's home so that any user can read it
+SCORER_UID = 10001  # the image's user, used when the caller is root or the host has no user ids
+# Processes and threads in the container at one time. evalplus runs cpu_count // 2 workers and one child per check. The
+# peak (pids.peak of the container's cgroup) was 18 on a 12-CPU host, for HumanEval and for MBPP: about 3 per worker.
+# 512 is 28 times that, which leaves room for hosts with far more CPUs, and a fork loop stops at 511 children.
+PIDS_LIMIT = 512
+ROOT_NAMES = ("", "0", "root")
 
 
 def check_model_name(model):
@@ -82,11 +92,22 @@ def clear_old_results(folder, model, datasets, replace):
 
 def dockerfile():
     """The scorer image: the pinned package, then the benchmark tests in evalplus's cache. Everything that needs the
-    network happens here, before any model-written code exists in the container."""
+    network happens here, before any model-written code exists in the container.
+
+    evalplus also writes the expected outputs (from the benchmark's own reference solutions) into its cache the first
+    time it scores a dataset. The scoring user may only read the cache, so the build computes them. The image ends as a
+    user that is not root."""
     return (f"FROM {IMAGE}\n"
             f"RUN pip install -q --root-user-action=ignore {EVALPLUS}\n"
+            f"ENV XDG_CACHE_HOME={CACHE_HOME}\n"
             "RUN python -c \"from evalplus.data import get_human_eval_plus, get_mbpp_plus; "
-            "get_human_eval_plus(); get_mbpp_plus()\"\n")
+            "get_human_eval_plus(); get_mbpp_plus()\"\n"
+            "RUN python -c \"from evalplus.data import get_human_eval_plus, get_human_eval_plus_hash, get_mbpp_plus, "
+            "get_mbpp_plus_hash; from evalplus.evaluate import MBPP_OUTPUT_NOT_NONE_TASKS, get_groundtruth; "
+            "get_groundtruth(get_human_eval_plus(), get_human_eval_plus_hash(), []); "
+            "get_groundtruth(get_mbpp_plus(), get_mbpp_plus_hash(), MBPP_OUTPUT_NOT_NONE_TASKS)\" "
+            f"&& chmod -R a+rX,go-w {CACHE_HOME}\n"  # same layer: a later chmod would store the 1 GB of outputs twice
+            f"USER {SCORER_UID}\n")
 
 
 def build_image():
@@ -96,13 +117,27 @@ def build_image():
         sys.exit(f"docker build failed:\n{out.stderr[-2000:]}")
 
 
-def run_command(samples_dir, out_dir, model, datasets, memory):
-    """The scoring container: no network, samples read-only at /samples, results in /out."""
+def container_user(uid, gid):
+    """The user for the scoring container, and whether the out folder must be opened for it.
+
+    A caller that is not root: the caller's own ids, so a Linux bind mount of the out folder is writable and the results
+    belong to the caller. Root, or a host without user ids (Windows): the image's user, which does not own the out folder."""
+    if uid:
+        return f"{uid}:{gid}", False
+    return f"{SCORER_UID}:{SCORER_UID}", True
+
+
+def run_command(samples_dir, out_dir, model, datasets, memory, user):
+    """The scoring container: no network, not root, no capabilities, no new privileges, a process limit, samples
+    read-only at /samples, results in /out."""
+    if user.split(":")[0] in ROOT_NAMES:
+        sys.exit(f"the scoring container does not run as root (user {user!r})")
     steps = [f"pip freeze > {FREEZE_FILE}",
              "python -c \"import platform; print('platform:', platform.platform())\""]
     for d in datasets:
         steps += [f"cp /samples/{model}__{d}.jsonl .", f"evalplus.evaluate --dataset {d} --samples {model}__{d}.jsonl"]
-    return ["docker", "run", "--rm", "--network", "none", "--memory", memory,
+    return ["docker", "run", "--rm", "--network", "none", "--user", user, "--cap-drop", "ALL",
+            "--security-opt", "no-new-privileges", "--pids-limit", str(PIDS_LIMIT), "--memory", memory,
             "-v", f"{samples_dir}:/samples:ro", "-v", f"{out_dir}:/out", "-w", "/out", SCORER_IMAGE,
             "bash", "-c", " && ".join(steps)]
 
@@ -151,8 +186,12 @@ def main():
         sys.exit(f"{out_dir} is left from an earlier run that did not finish: look at it, then remove it")
     print(f"building {SCORER_IMAGE} (network: {EVALPLUS} and the benchmark tests)", flush=True)
     build_image()
+    has_ids = hasattr(os, "getuid")  # not on Windows
+    user, open_out = container_user(os.getuid() if has_ids else None, os.getgid() if has_ids else None)
     out_dir.mkdir()
-    cmd = run_command(folder, out_dir, model, datasets, a.memory)
+    if open_out:
+        out_dir.chmod(0o777)  # new and empty; removed by collect()
+    cmd = run_command(folder, out_dir, model, datasets, a.memory, user)
     print(" ".join(cmd), flush=True)
     out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(out.stdout[-3000:], out.stderr[-1500:], sep="\n", flush=True)
@@ -164,7 +203,8 @@ def main():
     results = {d: summarise(folder / f"{model}__{d}_eval_results.json") for d in datasets}
     record = {"image": IMAGE, "image_digest": image_field(IMAGE, "{{join .RepoDigests \",\"}}"), "evalplus": EVALPLUS,
               "scorer_image": SCORER_IMAGE, "scorer_image_id": image_field(SCORER_IMAGE, "{{.Id}}"),
-              "network": "none", "samples_mount": "read-only",
+              "network": "none", "samples_mount": "read-only", "user": user, "cap_drop": "ALL",
+              "no_new_privileges": True, "pids_limit": PIDS_LIMIT,
               "platform": platform_line.split(":", 1)[1].strip(), "pip_freeze": freeze, "results": results}
     for d in datasets:
         print(d, results[d], flush=True)

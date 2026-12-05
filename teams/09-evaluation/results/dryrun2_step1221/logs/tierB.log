@@ -1,0 +1,33 @@
+checkpoint: lab:dryrun2-1234 step 1221 (Team 5 run folder, checkpoint.pt)
+model_revision (summary.json final_model_sha256): 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47
+run manifest check ok: config.model; artifacts bos_id, pad_id, pos_dim, table_content_sha256, table_file_sha256, tokenizer_sha256, vocab_size; Team 5 __init__.py, artifacts.py, kas_terms.py, kas_v2.py, model.py, raw_vocab.py, unigram.py
+load ok: checkpoint.pt state['model'] (strict), weights hash equals summary.json final_model_sha256
+  scoring arc_challenge (limit 500)
+  scoring hellaswag (limit 400)
+  scoring leaderboard_mmlu_pro, belebele_hin_Deva, belebele_tel_Telu, belebele_tam_Taml (5-shot, spec items)
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of leaderboard_mmlu_pro from 5 to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of belebele_hin_Deva from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of belebele_tel_Telu from None to 5
+WARNING lm_eval.evaluator: Overwriting default num_fewshot of belebele_tam_Taml from None to 5
+lm-eval (arm, fp32): 7617 requests in 4043 forward rows, encode fallbacks 155; setup 0.4 s, task index 0.1 s, scoring 691.2 s
+11 record(s)
+  ok  record count: 11 (expected 11)
+  ok  records missing a required field: 0 (expected 0)
+  ok  values outside 0-100: 0 (expected 0)
+  ok  stderr neither null nor a number >= 0: 0 (expected 0)
+  ok  duplicate keys: 0 (expected 0)
+  ok  records with an empty model_revision: 0 (expected 0)
+  ok  records with neither a seed nor greedy decoding: 0 (expected 0)
+RESULT arc_challenge acc/none = 18.4 (n=500) -> <work>/tierB.json
+RESULT arc_challenge acc_norm/none = 21.8 (n=500) -> <work>/tierB.json
+RESULT hellaswag acc/none = 28.5 (n=400) -> <work>/tierB.json
+RESULT hellaswag acc_norm/none = 28.25 (n=400) -> <work>/tierB.json
+RESULT leaderboard_mmlu_pro acc/none = 10.33 (n=300) -> <work>/tierB.json
+RESULT belebele_hin_Deva acc/none = 17.0 (n=100) -> <work>/tierB.json
+RESULT belebele_hin_Deva acc_norm/none = 17.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tel_Telu acc/none = 22.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tel_Telu acc_norm/none = 22.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tam_Taml acc/none = 20.0 (n=100) -> <work>/tierB.json
+RESULT belebele_tam_Taml acc_norm/none = 20.0 (n=100) -> <work>/tierB.json
+wrote <work>/tierB.json (12,808 bytes, sha256 a64701c08da195bc)
+TIME export 2.1 s, score 691.4 s, total 695.5 s (lm_eval_lab:team5, cpu)

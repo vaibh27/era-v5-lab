@@ -1,0 +1,52 @@
+{
+ "ok": true,
+ "checks": {
+  "tokenizer_sha256": {
+   "given": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+   "run_manifest": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+   "match": true
+  },
+  "table_content_sha256": {
+   "given": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+   "run_manifest": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+   "match": true
+  },
+  "table_file_sha256": {
+   "given": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+   "run_manifest": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+   "match": true
+  }
+ },
+ "not_recorded": [],
+ "block_size": 2048,
+ "rl_pool_sha256": "91ee99512f0411aea2de4ca5eaf10b87b2d8f785ca73747bf8deb45dd6ea9be0",
+ "inputs_present": [
+  "RL ids",
+  "RL pool cc.jsonl (RL data v1 pool job #564, out/run/out/v1)",
+  "pack shard 0 (OCR-2 pack job #565, out/firewalled)",
+  "pack shard 1 (OCR-2 pack job #565, out/firewalled)",
+  "pack shard 2 (OCR-2 pack job #565, out/firewalled)",
+  "pack shard 3 (OCR-2 pack job #565, out/firewalled)",
+  "run folder checkpoint.pt",
+  "run folder manifest.json"
+ ],
+ "g5_sources": {
+  "train_week2.py": {
+   "run_manifest": "b3d4b5e31fe0751c3de776f81677fa98069e107de5ba53442677eb8c23b53c13",
+   "g5_root": "b3d4b5e31fe0751c3de776f81677fa98069e107de5ba53442677eb8c23b53c13"
+  },
+  "model.py": {
+   "run_manifest": "c1b9bc9e0ee1ca0d71a5fd2937e2adf8ff7d9993ba49290b5f3eaf3317a19edb",
+   "g5_root": "c1b9bc9e0ee1ca0d71a5fd2937e2adf8ff7d9993ba49290b5f3eaf3317a19edb"
+  },
+  "config.py": {
+   "run_manifest": "7faf47fab49696d8668279f9a0fd89d8c0de8b481d78f86462ec901876bd620f",
+   "g5_root": "7faf47fab49696d8668279f9a0fd89d8c0de8b481d78f86462ec901876bd620f"
+  },
+  "artifacts.py": {
+   "run_manifest": "5ac5554e0330d7b86aa4ee2e6a59da37f4772979100aba3b0287bf5af0bc9698",
+   "g5_root": "5ac5554e0330d7b86aa4ee2e6a59da37f4772979100aba3b0287bf5af0bc9698"
+  }
+ },
+ "seconds": 1.9
+}

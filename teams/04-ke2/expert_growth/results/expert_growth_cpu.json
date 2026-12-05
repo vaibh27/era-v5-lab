@@ -1,0 +1,1000 @@
+{
+ "config": {
+  "old": 96,
+  "new": 384,
+  "d_model": 16,
+  "hidden": 8,
+  "n_blocks": 2,
+  "vocab": 64,
+  "seq": 8,
+  "batch": 4,
+  "top_k": 2,
+  "prime_steps": 30,
+  "steps": 200,
+  "train_batches": 256,
+  "eval_batches": 2,
+  "seed": 1234,
+  "review": null,
+  "closure": null,
+  "perturb_eps": 0.0,
+  "perturb_seed_offset": 3,
+  "perturb_atol": null,
+  "perturb_rtol": null
+ },
+ "torch": "2.14.1",
+ "hardware_type": "cpu, 6 threads",
+ "source": {
+  "pass": true,
+  "source": "pinned copy (v5_pin)",
+  "pin_commit": "a1591b6",
+  "files": {
+   "v5/optim/groups.py": {
+    "sha256": "daf2330f854c089c384c170f5bec588c5977610762e40f749ab57d512a75f2c2",
+    "matches_pin": true
+   },
+   "v5/optim/optim.py": {
+    "sha256": "391ec66c144522c33844900cd9ee97809b6739c53555407809fb0749e71c993b",
+    "matches_pin": true
+   },
+   "v5/optim/ns_fast.py": {
+    "sha256": "f6059bffce792197f43667d1e9c2f41cefac08aa27dab1df9147fc903125f904",
+    "matches_pin": true
+   }
+  },
+  "matches_pin": true
+ },
+ "primed": {
+  "pass": true,
+  "steps": 30,
+  "unprimed_stacks": [],
+  "seconds": 0.238
+ },
+ "expansion": {
+  "checks": {
+   "expert_copies": {
+    "pass": true,
+    "failed": [],
+    "n": 6
+   },
+   "router_copies": {
+    "pass": true,
+    "failed": [],
+    "n": 2
+   },
+   "untouched_weights": {
+    "pass": true,
+    "failed": [],
+    "n": 4
+   },
+   "expert_momentum": {
+    "pass": true,
+    "wrong": [],
+    "empty": [],
+    "aliased": [],
+    "noncontiguous": [],
+    "n": 2304
+   },
+   "router_state": {
+    "pass": true,
+    "failed": []
+   },
+   "untouched_state": {
+    "pass": true,
+    "failed": [],
+    "n": 4
+   }
+  },
+  "pass": true,
+  "counts": {
+   "layers": 2,
+   "old": 96,
+   "new": 384,
+   "grown_tensors": 8,
+   "expert_matrices": 2304,
+   "router_rows": 768
+  },
+  "seconds": 0.019,
+  "layers": [
+   {
+    "prefix": "blocks.0.moe",
+    "extra": []
+   },
+   {
+    "prefix": "blocks.1.moe",
+    "extra": []
+   }
+  ],
+  "parent_rule": "child c copies parent c % old; experts 0..old-1 stay themselves"
+ },
+ "team5_gate": {
+  "pass": true,
+  "file": "expert_closure.py",
+  "interface_contract_verified": true,
+  "nonempty_experts": 768,
+  "copied_expert_muon_states": 2304,
+  "copied_router_rows": 768,
+  "independent_per_expert_momentum": true
+ },
+ "step0": {
+  "info": "recorded, not gated. growth factor 4 >= top_k 2, so every token's top-2 are copies of one parent: the grown model routes top-1 on the parent's best expert at step 0 and the loss change is structural to exact copies (exact copies at the grow step, per #1396; see `perturbation` for the recovery-window noise). Tolerance is TSAI's",
+  "growth_factor": 4,
+  "top_k": 2,
+  "parent_loss": 3.3066403525216237,
+  "grown_loss": 3.0531719752720425,
+  "change": -0.25346837724958116,
+  "relative_change": 0.07665435312802849,
+  "scored_tokens": 56
+ },
+ "perturbation": {
+  "pass": null,
+  "eps": 0.0,
+  "info": "not applied (exact copies kept, as in #1423); pass --perturb-eps to break the symmetry at the start of the recovery window"
+ },
+ "continuation": {
+  "pass": true,
+  "completed_updates": 200,
+  "router_adamw_step_counter": [
+   230
+  ],
+  "expected_counter": 230,
+  "routers_without_state": [],
+  "muon_buf_addresses_stable": true,
+  "muon_buf_stacks_witnessed": 6,
+  "muon_buf_values_changed": true,
+  "muon_buf_sampled": "blocks.0.moe.experts.W_gate",
+  "seconds": 4.858,
+  "ms_per_update": 24.29
+ },
+ "parent_unchanged": {
+  "pass": true,
+  "model_unchanged": true,
+  "optimizer_unchanged": true
+ },
+ "state_after_training": {
+  "pass": true,
+  "missing": [],
+  "nonempty_experts": 2304,
+  "n": 2304
+ },
+ "routing": {
+  "info": "diagnostics on the eval batches via router hooks; recorded, not gated. step0 is measured on the exact copies (before any perturbation). distinct_expert_matrices_* count distinct W_gate expert matrices per block, summed over blocks (W_up and W_down move with their W_gate). groups_with_distinct_routing_among_copies counts (block, parent) groups whose eval tokens selected different subsets of the parent's copies (0 under exact copies: torch.topk breaks every tie the same way). symmetry_broken: after training, some parent's copies were routed apart, or (only when growth factor >= top_k, where exact copies force every top-k inside one parent) top-k left one parent",
+  "fraction_topk_within_one_parent": {
+   "step0": 1.0,
+   "after_training": 1.0
+  },
+  "groups_with_distinct_routing_among_copies": {
+   "step0": 0,
+   "after_training": 0
+  },
+  "groups_routed": {
+   "step0": 39,
+   "after_training": 37
+  },
+  "groups_total": 192,
+  "distinct_expert_matrices_at_step0": 192,
+  "distinct_expert_matrices_after_training": 254,
+  "expected_if_symmetry_held": 192,
+  "max_distinct": 768,
+  "symmetry_broken": false
+ },
+ "recovery": {
+  "info": "zero-slack reference (#1299 check_recovery). A return at step 0 follows from the step-0 change, not from training; the accepted tolerance and criterion are TSAI's",
+  "recovered_at_step": 0,
+  "min_loss": 1.3019733428955078,
+  "min_step": 173,
+  "steps_above_parent": 0,
+  "first_above_parent_step": null,
+  "loss_at_end": 1.4980181285313197,
+  "end_change": -1.808622223990304,
+  "observations": [
+   [
+    0,
+    3.053172
+   ],
+   [
+    1,
+    2.943273
+   ],
+   [
+    2,
+    2.833201
+   ],
+   [
+    3,
+    2.717174
+   ],
+   [
+    4,
+    2.637931
+   ],
+   [
+    5,
+    2.540716
+   ],
+   [
+    6,
+    2.481172
+   ],
+   [
+    7,
+    2.408121
+   ],
+   [
+    8,
+    2.318157
+   ],
+   [
+    9,
+    2.257309
+   ],
+   [
+    10,
+    2.206516
+   ],
+   [
+    11,
+    2.136732
+   ],
+   [
+    12,
+    2.091015
+   ],
+   [
+    13,
+    2.070701
+   ],
+   [
+    14,
+    2.059376
+   ],
+   [
+    15,
+    2.067429
+   ],
+   [
+    16,
+    2.06964
+   ],
+   [
+    17,
+    2.114528
+   ],
+   [
+    18,
+    2.043961
+   ],
+   [
+    19,
+    1.989635
+   ],
+   [
+    20,
+    1.915536
+   ],
+   [
+    21,
+    1.891352
+   ],
+   [
+    22,
+    1.875657
+   ],
+   [
+    23,
+    1.871616
+   ],
+   [
+    24,
+    1.880466
+   ],
+   [
+    25,
+    1.828249
+   ],
+   [
+    26,
+    1.827291
+   ],
+   [
+    27,
+    1.950434
+   ],
+   [
+    28,
+    1.996544
+   ],
+   [
+    29,
+    2.025506
+   ],
+   [
+    30,
+    2.028119
+   ],
+   [
+    31,
+    2.042677
+   ],
+   [
+    32,
+    2.096318
+   ],
+   [
+    33,
+    2.024472
+   ],
+   [
+    34,
+    2.029092
+   ],
+   [
+    35,
+    2.150923
+   ],
+   [
+    36,
+    2.161046
+   ],
+   [
+    37,
+    2.19298
+   ],
+   [
+    38,
+    2.210587
+   ],
+   [
+    39,
+    2.186503
+   ],
+   [
+    40,
+    2.157533
+   ],
+   [
+    41,
+    2.210555
+   ],
+   [
+    42,
+    2.193902
+   ],
+   [
+    43,
+    2.181195
+   ],
+   [
+    44,
+    2.18231
+   ],
+   [
+    45,
+    2.186494
+   ],
+   [
+    46,
+    2.164728
+   ],
+   [
+    47,
+    2.124096
+   ],
+   [
+    48,
+    2.117966
+   ],
+   [
+    49,
+    2.101435
+   ],
+   [
+    50,
+    2.097632
+   ],
+   [
+    51,
+    2.111991
+   ],
+   [
+    52,
+    2.231785
+   ],
+   [
+    53,
+    2.250315
+   ],
+   [
+    54,
+    2.251473
+   ],
+   [
+    55,
+    2.222398
+   ],
+   [
+    56,
+    2.215272
+   ],
+   [
+    57,
+    2.146532
+   ],
+   [
+    58,
+    2.102579
+   ],
+   [
+    59,
+    1.97137
+   ],
+   [
+    60,
+    1.939983
+   ],
+   [
+    61,
+    1.937166
+   ],
+   [
+    62,
+    1.92507
+   ],
+   [
+    63,
+    1.904377
+   ],
+   [
+    64,
+    1.935702
+   ],
+   [
+    65,
+    2.02794
+   ],
+   [
+    66,
+    2.074924
+   ],
+   [
+    67,
+    2.070133
+   ],
+   [
+    68,
+    2.045314
+   ],
+   [
+    69,
+    2.039275
+   ],
+   [
+    70,
+    2.404463
+   ],
+   [
+    71,
+    2.358052
+   ],
+   [
+    72,
+    1.960811
+   ],
+   [
+    73,
+    1.946497
+   ],
+   [
+    74,
+    1.965415
+   ],
+   [
+    75,
+    1.981794
+   ],
+   [
+    76,
+    1.992761
+   ],
+   [
+    77,
+    2.040432
+   ],
+   [
+    78,
+    2.014257
+   ],
+   [
+    79,
+    1.989192
+   ],
+   [
+    80,
+    1.964191
+   ],
+   [
+    81,
+    1.92519
+   ],
+   [
+    82,
+    1.886485
+   ],
+   [
+    83,
+    1.898996
+   ],
+   [
+    84,
+    1.902543
+   ],
+   [
+    85,
+    2.18581
+   ],
+   [
+    86,
+    2.140054
+   ],
+   [
+    87,
+    2.092816
+   ],
+   [
+    88,
+    2.054088
+   ],
+   [
+    89,
+    2.06942
+   ],
+   [
+    90,
+    2.055751
+   ],
+   [
+    91,
+    2.035855
+   ],
+   [
+    92,
+    1.992551
+   ],
+   [
+    93,
+    1.955741
+   ],
+   [
+    94,
+    1.904345
+   ],
+   [
+    95,
+    1.801767
+   ],
+   [
+    96,
+    1.77919
+   ],
+   [
+    97,
+    1.766269
+   ],
+   [
+    98,
+    1.747266
+   ],
+   [
+    99,
+    1.725477
+   ],
+   [
+    100,
+    1.72474
+   ],
+   [
+    101,
+    1.723394
+   ],
+   [
+    102,
+    1.723641
+   ],
+   [
+    103,
+    1.768486
+   ],
+   [
+    104,
+    1.73062
+   ],
+   [
+    105,
+    1.722881
+   ],
+   [
+    106,
+    1.72497
+   ],
+   [
+    107,
+    1.756716
+   ],
+   [
+    108,
+    1.759446
+   ],
+   [
+    109,
+    1.748907
+   ],
+   [
+    110,
+    1.739488
+   ],
+   [
+    111,
+    1.703905
+   ],
+   [
+    112,
+    1.712653
+   ],
+   [
+    113,
+    1.722417
+   ],
+   [
+    114,
+    1.708543
+   ],
+   [
+    115,
+    1.691507
+   ],
+   [
+    116,
+    1.683285
+   ],
+   [
+    117,
+    1.689452
+   ],
+   [
+    118,
+    1.705632
+   ],
+   [
+    119,
+    1.711338
+   ],
+   [
+    120,
+    1.727191
+   ],
+   [
+    121,
+    1.747159
+   ],
+   [
+    122,
+    1.767587
+   ],
+   [
+    123,
+    1.779166
+   ],
+   [
+    124,
+    1.744717
+   ],
+   [
+    125,
+    1.763637
+   ],
+   [
+    126,
+    1.752813
+   ],
+   [
+    127,
+    1.737326
+   ],
+   [
+    128,
+    1.721958
+   ],
+   [
+    129,
+    1.784306
+   ],
+   [
+    130,
+    1.843701
+   ],
+   [
+    131,
+    1.862991
+   ],
+   [
+    132,
+    1.789551
+   ],
+   [
+    133,
+    1.793727
+   ],
+   [
+    134,
+    1.809542
+   ],
+   [
+    135,
+    1.808391
+   ],
+   [
+    136,
+    1.789452
+   ],
+   [
+    137,
+    1.746865
+   ],
+   [
+    138,
+    1.758948
+   ],
+   [
+    139,
+    1.777737
+   ],
+   [
+    140,
+    1.78406
+   ],
+   [
+    141,
+    1.787327
+   ],
+   [
+    142,
+    1.818266
+   ],
+   [
+    143,
+    1.838888
+   ],
+   [
+    144,
+    1.861777
+   ],
+   [
+    145,
+    1.801182
+   ],
+   [
+    146,
+    1.776182
+   ],
+   [
+    147,
+    1.712954
+   ],
+   [
+    148,
+    1.676913
+   ],
+   [
+    149,
+    1.613311
+   ],
+   [
+    150,
+    1.604923
+   ],
+   [
+    151,
+    1.578788
+   ],
+   [
+    152,
+    1.562823
+   ],
+   [
+    153,
+    1.547564
+   ],
+   [
+    154,
+    1.545817
+   ],
+   [
+    155,
+    1.643235
+   ],
+   [
+    156,
+    1.601415
+   ],
+   [
+    157,
+    1.538291
+   ],
+   [
+    158,
+    1.496466
+   ],
+   [
+    159,
+    1.456184
+   ],
+   [
+    160,
+    1.464463
+   ],
+   [
+    161,
+    1.421779
+   ],
+   [
+    162,
+    1.375218
+   ],
+   [
+    163,
+    1.409935
+   ],
+   [
+    164,
+    1.408907
+   ],
+   [
+    165,
+    1.402217
+   ],
+   [
+    166,
+    1.41095
+   ],
+   [
+    167,
+    1.373948
+   ],
+   [
+    168,
+    1.366126
+   ],
+   [
+    169,
+    1.358463
+   ],
+   [
+    170,
+    1.352081
+   ],
+   [
+    171,
+    1.353809
+   ],
+   [
+    172,
+    1.306221
+   ],
+   [
+    173,
+    1.301973
+   ],
+   [
+    174,
+    1.316671
+   ],
+   [
+    175,
+    1.392441
+   ],
+   [
+    176,
+    1.415269
+   ],
+   [
+    177,
+    1.424684
+   ],
+   [
+    178,
+    1.458497
+   ],
+   [
+    179,
+    1.478978
+   ],
+   [
+    180,
+    1.509702
+   ],
+   [
+    181,
+    1.546531
+   ],
+   [
+    182,
+    1.573019
+   ],
+   [
+    183,
+    1.604186
+   ],
+   [
+    184,
+    1.577479
+   ],
+   [
+    185,
+    1.570598
+   ],
+   [
+    186,
+    1.527371
+   ],
+   [
+    187,
+    1.498821
+   ],
+   [
+    188,
+    1.462172
+   ],
+   [
+    189,
+    1.427379
+   ],
+   [
+    190,
+    1.419059
+   ],
+   [
+    191,
+    1.461019
+   ],
+   [
+    192,
+    1.38842
+   ],
+   [
+    193,
+    1.395421
+   ],
+   [
+    194,
+    1.391383
+   ],
+   [
+    195,
+    1.401637
+   ],
+   [
+    196,
+    1.460135
+   ],
+   [
+    197,
+    1.467882
+   ],
+   [
+    198,
+    1.46879
+   ],
+   [
+    199,
+    1.488447
+   ],
+   [
+    200,
+    1.498018
+   ]
+  ]
+ },
+ "overall": {
+  "pass": true,
+  "failed": []
+ }
+}

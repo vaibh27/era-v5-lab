@@ -36,7 +36,7 @@ ADDED_WORD = {('sa', 'Q181363', 'Brian David Josephson'), ('sa', 'Q10748725', 'J
               ('hi', 'Q1362153', 'Pu Zoramthanga'), ('mr', 'Q1362153', 'Pu Zoramthanga'), ('mr', 'Q7286301', 'Rajkumari Dubey')}
 
 # ---------- text hygiene ----------
-DEVA_OK = re.compile(r'^[ऀ-ॿ .\-]+$')
+DEVA_OK = re.compile(r'^[ऀ-ॿ\u200c\u200d .\-]+$')   # ZWNJ and ZWJ are kept, as the items' own labels have them (#1225)
 LATIN_OK = re.compile(r"^[A-Za-zÀ-ɏ .'\-]+$")
 def clean_deva(s):
     s = ud.normalize('NFC', s)
@@ -83,6 +83,7 @@ CRIME_QIDS = {'Q46536', 'Q4665730', 'Q3630352', 'Q3530243', 'Q4701402', 'Q477780
               'Q3528301', 'Q555252', 'Q69573', 'Q5436809', 'Q7421932', 'Q7402690'}
 VICTIM_QIDS = VICTIM_QIDS | CRIME_QIDS
 def crime(d, l):
+    d = d.replace('\u200c', '').replace('\u200d', '')   # a joiner inside a word must not hide a crime word
     return bool(CRIME_DEVA & set(re.split(r'[\s.\-]+', d))) or bool(CRIME_LAT.search(l))
 
 # ---------- place check (offline, from the wd_class column = Wikidata P31 label) ----------
@@ -245,7 +246,8 @@ def main(d):
     r.check('names: rows whose Latin adds a word the Devanagari lacks (hand list)', [L(x) for x in N if (x['lang'], x['source_id'], x['name_latin']) in ADDED_WORD])
     r.check('names: extra or translated words (every word must line up)', [L(x) for x in N if not aligned(x['name_deva'], x['name_latin'])])
     def ratio(x):
-        a = len(x['name_deva'].replace(' ', '')); b = len(x['name_latin'].replace(' ', ''))
+        a = len(x['name_deva'].replace(' ', '').replace('\u200c', '').replace('\u200d', ''))   # joiners are not letters (#1225)
+        b = len(x['name_latin'].replace(' ', ''))
         return b / max(a, 1)
     glued = lambda x: re.search(r'\b[A-Z]{2,4}\b', x['name_latin'])   # glued initials such as 'JRD Tata'
     r.check('names: Latin/Devanagari length ratio in 0.6-2.6 (glued initials exempt)', [L(x) + f' ratio {ratio(x):.2f}' for x in N if not 0.6 <= ratio(x) <= 2.6 and not glued(x)])

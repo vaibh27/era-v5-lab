@@ -28,7 +28,7 @@ in `jobs/logs/2026-12-01-d5-quality/weights/` (2.2 and 2.4 MB of doc_ids and wei
 ## 2. Scoring
 
 `score_quality.py` scored every train document of the 11 packs that have an open classifier for their kind of text, on
-Kaggle (2× T4, float16), 30 Nov: 633,582 documents in 6,876 s. One regression score per document; `int_score` =
+a 16 GB cloud GPU (float16), 30 Nov: 633,582 documents in 6,876 s. One regression score per document; `int_score` =
 round(clamp(score, 0, 5)), as the model cards do. Text past the classifier's `max_length` is cut at the head.
 
 | Classifier (model, commit) | max_length | Packs | Documents | Seconds |
@@ -122,7 +122,7 @@ sci-finepdfs reaches 21.0% because the document that crosses 20% is a long PDF. 
 
 *Setup: 92M dense (92,021,248 parameters; d512, 8 layers, 8 heads, tied embeddings), 99,991,552 tokens per run (6,103 steps ×
 16 × 1,024), seeds 1234, 1235 and 1236, Muon 0.006 on 2D matrices and AdamW 0.001, WSD schedule (5% warmup, 10% decay), gradient
-clip 1.0; D6's shards and trainer (#1046 `5746c990`), Modal H100. Every run read its weight file with 0 unmatched doc_ids and
+clip 1.0; D6's shards and trainer (#1046 `5746c990`), cloud GPU. Every run read its weight file with 0 unmatched doc_ids and
 no lane repeated a document.*
 
 **Drop: a small, consistent gain that does not pass the rule. Down-weight: no measurable effect.**

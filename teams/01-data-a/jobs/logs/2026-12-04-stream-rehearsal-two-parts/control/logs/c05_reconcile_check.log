@@ -1,0 +1,33 @@
+FAIL 1 shard_id(s) found more than once across the parts' folders, e.g. ['en-fineweb-edu-train-000000']: each worker numbers its pack's shards from 000000, so the loader would refuse them
+{
+ "ok": false,
+ "drop_list_sha256": "b43f4d086038647907eeca0a5fb02aaf8ef636d306b25c6770ec09ec05d74b69",
+ "stamped": false,
+ "counts": {
+  "parts": 3,
+  "drop_list_rows": 100,
+  "by_status": {
+   "to name": 3
+  },
+  "unreadable_json": 0
+ }
+}
+        0.06 real         0.04 user         0.01 sys
+            22478848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2468  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  11  involuntary context switches
+           377165887  instructions retired
+           134607243  cycles elapsed
+            12714464  peak memory footprint
+exit 1

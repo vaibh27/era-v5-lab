@@ -21,8 +21,8 @@ INPUT
 EVERY KEPT DOCUMENT GETS ONE STATUS (column shard_status)
 ========================================================
   in_shard          in <shard_id>.docs.parquet at its ledger position (input_part, input_row), with its doc_id
-  left_out:<why>    the writer left it out and says why in the quality report: secret (it matches pr-guard's email or
-                    secret patterns), empty (no tokens), special (it holds a special token), roundtrip (decode(encode(text))
+  left_out:<why>    the writer left it out and says why in the quality report: secret (key patterns, or email patterns in historical
+                    writer reports), empty (no tokens), special (it holds a special token), roundtrip (decode(encode(text))
                     differs from the text), oversize (alone it is more than a shard's --tokens; a doc is never split),
                     not_in_slice (a held-out doc outside the validation slice, run_shards.py --validation-fraction: not
                     listed by the writer, but recomputed here from the fraction and seed in shards_summary.json's settings)

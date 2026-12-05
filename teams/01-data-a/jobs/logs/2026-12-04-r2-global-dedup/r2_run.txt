@@ -1,0 +1,36 @@
+{"parts_signed": 11, "documents": 213398, "seconds": 489.8}
+exit 0 490s
+{
+ "documents_in": 213398,
+ "documents_dropped": 1193,
+ "documents_kept": 212205,
+ "dropped_by_reason": {
+  "H2": 1163,
+  "H1": 30
+ },
+ "qualifying_pairs_by_rule": {
+  "H1": 46,
+  "H2": 2332
+ },
+ "mixed_code_text_pairs_unresolved": 0,
+ "invariants": {
+  "documents_in_equals_sum_of_part_records": true,
+  "drop_list_rows_equal_dedup_remove_list": true,
+  "kept_plus_dropped_equals_in": true,
+  "no_heldout_dropped": true,
+  "drop_list_unique": true
+ },
+ "stage_seconds": {
+  "load": 1.9,
+  "h1": 0.1,
+  "lsh": 1.8,
+  "verify_words": 4.8,
+  "rules": 1.1,
+  "dedup": 1.1
+ },
+ "wall_seconds": 10.9,
+ "peak_rss_mb": {
+  "main": 1399.3,
+  "largest_worker": 449.5
+ }
+}

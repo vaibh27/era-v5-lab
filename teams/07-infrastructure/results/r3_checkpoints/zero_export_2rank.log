@@ -1,0 +1,12 @@
+# CPU only (a laptop CPU), gloo, 2 ranks via torch.distributed.run
+python 3.13.14 torch 2.14.1 deepspeed 0.20.2
+$ python -m pytest -v support/tests/test_ckpt.py -k 't18 or t19 or t20 or t21 or t22'
+support/tests/test_ckpt.py::test_t18_deepspeed_bit_equal_resume[1] PASSED [ 12%]
+support/tests/test_ckpt.py::test_t18_deepspeed_bit_equal_resume[2] PASSED [ 25%]
+support/tests/test_ckpt.py::test_t18_deepspeed_bit_equal_resume[3] PASSED [ 37%]
+support/tests/test_ckpt.py::test_t19_deepspeed_load_none_falls_back_not_fresh PASSED [ 50%]
+support/tests/test_ckpt.py::test_t20_deepspeed_world_change_holds PASSED [ 62%]
+support/tests/test_ckpt.py::test_t21_zero3_pieces_fingerprint_as_full_weights PASSED [ 75%]
+support/tests/test_ckpt.py::test_t22_deepspeed_export_safetensors[1] PASSED [ 87%]
+support/tests/test_ckpt.py::test_t22_deepspeed_export_safetensors[3] PASSED [100%]
+====================== 8 passed, 60 deselected in 58.49s =======================

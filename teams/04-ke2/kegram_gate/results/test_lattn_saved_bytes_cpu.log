@@ -1,0 +1,10 @@
+# T04 R1 run log, 2026-12-05T03:38:13Z
+# python 3.13.5 | torch 2.14.1+cpu
+# code: era-v5-lab c5d47fc3 (this PR's first commit, clean tree)
+# from the lab root:
+$ export KE2_V5_REVIEW=<review checkout at 402885f>
+$ python -B -m pytest -p no:cacheprovider -q teams/04-ke2/tests/test_lattn_saved_bytes.py
+# exit code: 0
+# --- stdout and stderr ---
+......                                                                   [100%]
+6 passed in 1.49s

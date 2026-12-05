@@ -464,6 +464,23 @@ Adding v3 must not change what an existing job checks. `fpset.VERSION` is the ne
 The corpus-v1 F2 step therefore stays on v2 until someone passes `--fingerprints .../v3` deliberately. A test
 (`test_v2_still_ships_and_resolves_to_g9_v2`) asserts v2 still ships, keeps its `set_sha256` and stays the default.
 
+### Pins and the production set (v3.2)
+
+`fpset.PINS` holds the `set_sha256` of every shipped set. `fpset.PRODUCTION_VERSION` is **v32**
+(`6d579bdf…`), the set for the F2 step of production training. `../fingerprints/V32_FROZEN.md` has the pin, the
+freeze rule and how to use it.
+
+| Tool | What it does with the pin |
+|---|---|
+| `verify_fpset.py [--version V \| --set DIR] [--expect-set-sha256 SHA]` | checks every file of a set against the pin without a load, one JSON line, exit 0 or 1 (v3.2: 0.15 s) |
+| `decontam_check.py`, `canary_scan.py`, `check_shards.py`, `check_jsonl.py` `--expect-set-sha256 SHA` | refuse a set with another `set_sha256` before they read a document (exit 2) |
+| `check_shards.py`, `check_jsonl.py` `--expect-set-sha256 SHA` | also check every file of the set (`verify_set`, +0.15 s) before the first decode, so a changed file stops the run at once, also when every shard is already done |
+| `canary_scan.py --expect-set-sha256 SHA` | also checks every file of the set (`verify_set`, +0.15 s), because `canaries.txt` and the manifests decide which canaries it loads |
+| `Fingerprints(folder, expect_sha256=SHA)` | refuses another set (with `verify=False`, only `SHA256SUMS` and `MANIFEST.json` are compared with the pin) |
+
+The pin must be the full sha256 (64 hex characters, capitals accepted). A short pin such as `6d579bdf` is a usage error
+(exit 2). The tests are in `tests/test_pin.py`.
+
 ## The fingerprint set (v2)
 
 **set_sha256 (v2): `2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a`**, normalizer `g9-v2`.

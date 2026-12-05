@@ -27,6 +27,10 @@ end with EOS or holds another special id. Token ids are decoded with the tokeniz
 library). Tokens are the shard's tokens, EOS included, as in the manifests' token_count.
 Romanised segment tokens (for scale only, as in token_share.py): tokens of a document that overlap a segment the word
 list marks romanised and that has Latin words.
+Input, --sidecar-dir with --shards-dir: the <shard_id>.count.parquet files of waste/count_sidecar_v1.py (one count
+pass, ids and counts only). Each document's label, tokens and segment tokens are read from it instead of decoding and
+counting the text again; the outputs are the same files, byte for byte. The script stops when a sidecar is missing or
+was made from another payload, doc list, tokenizer, thresholds file or counting code (code_sha256() below).
 Input, --parts-dir instead (packs with no shard): <parts-dir>/ind-*/part-*.parquet with doc_id and text. Labels and
 document counts only: there are no tokens, so no cap.
 
@@ -39,11 +43,14 @@ Usage (python3 with numpy and pyarrow; about 90 s for the 18 sample-v0 shards, 1
   python3 cap_shards.py --shards-dir shards --tokenizer tokenizer.json \
       --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b \
       --thresholds codemix_thresholds_v1.json --out-dir out
+  python3 cap_shards.py --shards-dir shards --sidecar-dir sidecars --tokenizer-sha256 e6b93a93...a64b \
+      --thresholds codemix_thresholds_v1.json --out-dir out
   python3 cap_shards.py --parts-dir train --thresholds codemix_thresholds_v1.json --out-dir out_parts
 """
 import argparse
 import csv
 import hashlib
+import inspect
 import json
 import random
 import sys
@@ -57,6 +64,7 @@ import pyarrow.parquet as pq
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # doc_detector.py is next to this file (also under -I)
 import doc_detector  # noqa: E402
 
+SIDECAR = ".count.parquet"
 LABELS = ["native", "code_mixed", "english_heavy", "latin_other", "romanised"]
 MAGIC, HEADER_INTS = 20261025, 256  # .bin header: 256 little-endian int32, magic first (shard_format_v1.md)
 
@@ -138,6 +146,26 @@ def classify(text, th):
     return "native", dec
 
 
+def count_doc(text, lens, th, where=""):
+    """(script_mix, has a romanised segment with Latin words, its tokens): what main() needs from one document's text.
+    lens None (raw parts, no tokens): the segment tokens are None."""
+    label, dec = classify(text, th)
+    seg = None
+    if lens is not None and dec["contains"]:
+        seg, n_seg = segment_tokens(text, lens)
+        want = sum(1 for g in doc_detector.segments(text) if doc_detector.wordlist_segment(g) and doc_detector.latin_words(g))
+        if n_seg != want:
+            raise SystemExit(f"{where}: {n_seg} romanised segments found, doc_detector finds {want}")
+    return label, dec["contains"], seg
+
+
+def code_sha256():
+    """sha256 of the code a sidecar's script_mix and segment tokens come from: count_doc, classify, segment_tokens and
+    doc_detector.py. A sidecar made by other code is refused."""
+    src = "".join(inspect.getsource(f) for f in (count_doc, classify, segment_tokens)).encode("utf-8")
+    return hashlib.sha256(src + Path(doc_detector.__file__).read_bytes()).hexdigest()
+
+
 def segment_tokens(text, lens):
     """(tokens that overlap a romanised segment with Latin words, number of such segments); lens: the UTF-8 byte
     length of each token. The segments are cut as doc_detector.segments() cuts them; URLs and the like are blanked,
@@ -180,11 +208,7 @@ def shard_docs(shards_dir, tokenizer, tok_sha):
     is_special = np.array([b is None for b in table])
     lens = np.array([len(b or b"") for b in table])
     latin = np.array([any(65 <= c <= 90 or 97 <= c <= 122 for c in b or b"") for b in table])
-    manifests = sorted(p for p in Path(shards_dir).rglob("*.json") if not p.name.endswith(".quality_report.json"))
-    for mpath in manifests:
-        head = json.loads(mpath.read_text(encoding="utf-8"))
-        if not (str(head.get("pack_id", "")).startswith("ind-") and head.get("split") == "train"):
-            continue
+    for mpath, _ in ind_train_manifests(shards_dir):
         t0 = time.time()
         m, tokens, starts, doc_ids = read_shard(mpath, tok_sha, len(table), is_special)
         for j, doc_id in enumerate(doc_ids):
@@ -193,6 +217,38 @@ def shard_docs(shards_dir, tokenizer, tok_sha):
             yield m["pack_id"], m["language"], doc_id, text, len(ids) + 1, lens[ids], int(latin[ids].sum())
         print(f"{m['shard_id']} ({m.get('dataset_version')}, payload {m['payload_sha256'][:12]}): {len(doc_ids)} docs, "
               f"{len(tokens)} tokens ({time.time() - t0:.1f} s)", flush=True)
+
+
+def ind_train_manifests(shards_dir):
+    for mpath in sorted(p for p in Path(shards_dir).rglob("*.json") if not p.name.endswith(".quality_report.json")):
+        head = json.loads(mpath.read_text(encoding="utf-8"))
+        if str(head.get("pack_id", "")).startswith("ind-") and head.get("split") == "train":
+            yield mpath, head
+
+
+def sidecar_docs(shards_dir, sidecar_dir, tok_sha, th_sha):
+    """Yield (pack_id, lang, doc_id, tokens with EOS, Latin-letter tokens, script_mix, contains, segment tokens) from
+    the sidecars, as main() would count them from the text."""
+    want_code = code_sha256()
+    for mpath, m in ind_train_manifests(shards_dir):
+        side = Path(sidecar_dir) / f"{m['shard_id']}{SIDECAR}"
+        if not side.exists():
+            raise SystemExit(f"{side}: no sidecar for {mpath.name}")
+        t = pq.read_table(side, columns=["doc_id", "n_tokens", "latin_tokens", "script_mix", "contains", "seg_tokens"])
+        meta = {k.decode(): v.decode() for k, v in (t.schema.metadata or {}).items()}
+        want = {"payload_sha256": m["payload_sha256"], "sample_metadata_sha256": m["sample_metadata_sha256"],
+                "tokenizer_sha256": tok_sha, "thresholds_sha256": th_sha, "code_sha256": want_code}
+        bad = [k for k, v in want.items() if meta.get(k) != v]
+        if m["tokenizer_sha256"] != tok_sha:
+            bad.append("manifest tokenizer_sha256")
+        if t.num_rows != m["doc_count"] or sum(t.column("n_tokens").to_pylist()) != m["token_count"]:
+            bad.append("doc_count or token_count")
+        if bad:
+            raise SystemExit(f"{side}: sidecar does not match {mpath.name}: {', '.join(bad)}")
+        for r in t.to_pylist():
+            yield (m["pack_id"], m["language"], r["doc_id"], r["n_tokens"], r["latin_tokens"], r["script_mix"],
+                   r["contains"], r["seg_tokens"] if r["contains"] else None)
+        print(f"{m['shard_id']}: {t.num_rows} docs from {side.name}", flush=True)
 
 
 def part_docs(parts_dir):
@@ -220,6 +276,7 @@ def main(argv=None):
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--shards-dir", type=Path)
     src.add_argument("--parts-dir", type=Path)
+    ap.add_argument("--sidecar-dir", type=Path, help="with --shards-dir: read the counts from count_sidecar_v1.py's sidecars")
     ap.add_argument("--tokenizer", type=Path, help="tokenizer.json of the shards (with --shards-dir)")
     ap.add_argument("--tokenizer-sha256", help="its frozen sha256; the tokenizer and every manifest must have it")
     ap.add_argument("--thresholds", type=Path, required=True)
@@ -232,15 +289,21 @@ def main(argv=None):
     if th["romanised"] != rule:
         raise SystemExit(f"{a.thresholds}: romanised {th['romanised']} is not doc_detector.py's {rule}")
     th["function_words"] = set(th["english_function_words"].split())
-    if a.shards_dir and not (a.tokenizer and a.tokenizer_sha256):
-        raise SystemExit("--shards-dir needs --tokenizer and --tokenizer-sha256")
-    docs = shard_docs(a.shards_dir, a.tokenizer, a.tokenizer_sha256) if a.shards_dir else part_docs(a.parts_dir)
+    if a.sidecar_dir:
+        if not (a.shards_dir and a.tokenizer_sha256):
+            raise SystemExit("--sidecar-dir needs --shards-dir and --tokenizer-sha256")
+        rows = sidecar_docs(a.shards_dir, a.sidecar_dir, a.tokenizer_sha256, sha256(a.thresholds))
+    else:
+        if a.shards_dir and not (a.tokenizer and a.tokenizer_sha256):
+            raise SystemExit("--shards-dir needs --tokenizer and --tokenizer-sha256")
+        docs = shard_docs(a.shards_dir, a.tokenizer, a.tokenizer_sha256) if a.shards_dir else part_docs(a.parts_dir)
+        rows = ((pack, lang, doc_id, n, lat) + count_doc(text, lens, th, f"{pack} {doc_id}")
+                for pack, lang, doc_id, text, n, lens, lat in docs)
     has_tokens = bool(a.shards_dir)
 
     stats = defaultdict(lambda: defaultdict(int))  # pack -> counter
     lang_of, labels, romanised = {}, [], defaultdict(list)
-    for pack, lang, doc_id, text, n, lens, lat in docs:
-        label, dec = classify(text, th)
+    for pack, lang, doc_id, n, lat, label, contains, seg in rows:
         s = stats[pack]
         lang_of[pack] = lang
         s["docs"] += 1
@@ -249,14 +312,9 @@ def main(argv=None):
             s["tokens"] += n
             s["latin_tokens"] += lat
             s[label + "_tokens"] += n
-            if dec["contains"]:
-                n_tok, n_seg = segment_tokens(text, lens)
-                want = sum(1 for g in doc_detector.segments(text)
-                           if doc_detector.wordlist_segment(g) and doc_detector.latin_words(g))
-                if n_seg != want:
-                    raise SystemExit(f"{pack} {doc_id}: {n_seg} romanised segments found, doc_detector finds {want}")
-                s["seg_tokens"] += n_tok
-        s["contains_docs"] += dec["contains"]
+            if contains:
+                s["seg_tokens"] += seg
+        s["contains_docs"] += contains
         if label != "native":
             labels.append({"pack_id": pack, "doc_id": doc_id, "script_mix": label, "n_tokens": n if has_tokens else ""})
         if label == "romanised" and has_tokens:

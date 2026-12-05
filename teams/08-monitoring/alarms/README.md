@@ -39,10 +39,10 @@ for step in range(steps):
 | `spike_score` | `loss_ntp`, `loss_mtp`, `gradient_norm` (`loss` if `loss_ntp` absent) | Value $\ge \mu + 7\sigma$ over the trailing 1,000 clean steps (active after `min_window=100` steps) | `page` | OLMo 2 rule. A step that spikes is not pushed into the trailing window, so a spike does not mask the next one. |
 | `ema_z` | `gradient_norm` | ZClip EMA z-score ($\alpha = 0.97$) $> z$ after 100 warmup steps (`ema_z_threshold`, off by default) | `warn` | Off by default: in Session 15's 300k-step test, $z = 2.5$ raised 201.9 false alarms per 10k steps while `spike_score` ($7\sigma / 1,000$) caught 40/40 spikes with 0 false alarms. Pass `ema_z_threshold=5.0` (0.43 false/10k) or `2.5` to enable. |
 | `throughput_drop` | `tokens_per_second` | $> 10\%$ below the trailing 100-step mean for 100 consecutive steps | `warn` | Skips `step == 0` setup time; fires once when the streak reaches 100 and resets when speed recovers. |
-| `moe_routing` | `expert_load` | $\text{MaxVio} > 1.0$ or $\text{dead\_experts} > 0$ for `moe_patience` consecutive steps (default 1,000) | `warn` | Accepts a single list of expert load fractions or a `{layer: [fractions]}` dict. |
+| `moe_routing` | `expert_load` | $\text{MaxVio} > 1.0$ or $\text{dead\_experts} > 0$ for `moe_patience` consecutive steps (default 1,000) | `warn` | Accepts a single list of expert load fractions or a `{layer: [fractions]}` dict. `expert_load` may be one layer, `{layer: list}`, or a list of per-layer lists / 2-D array (the trainer's format). Snapshots count as consecutive when at most `moe_gap_steps` apart (default 1; `--moe-gap N` for a run that logs `expert_load` every N steps). |
 | `static_bound` | any scalar in `bounds={name: (lo, hi)}` | Value $< \text{lo}$ or $> \text{hi}$ (optional, folded in from `@rahulsharmaf81` PR #122) | `warn` | Edge-triggered latch: fires once on crossing and re-arms only when the metric returns in-bounds, so cumulative counters do not re-fire on every subsequent step. |
 | `val_regression` | `validation_bpb`, `validation_loss` (rows of a validation run only) | Value more than `val_regression_frac` above that metric's best (lowest) value so far, for `val_patience` validation runs in a row (default 1); off unless `val_regression_frac` is set, e.g. `0.02` | `warn` | Fires once per streak; a new best resets it. Neither `spike_score` (training losses only) nor a fixed `static_bound` catches a validation curve that turns back up (G8 W3 rotation, Issue #25, `test_alert_injection_sohamniyogi.py`). |
-| `indic_share` | `indic_share` (native Indic share of the batch's tokens, `metrics_logger/composition.py`) | Mean of the last `indic_window` batches (default 100) outside `indic_target` ± `indic_tolerance` (default 8% ± 3 points; Team 02's fixed 8% of every batch) | `page` | Fires once per excursion, re-arms back inside the band; rows without `indic_share` are ignored. CLI `--indic-target/--indic-tolerance/--indic-window`. Defaults measured with `indic_share_false_alarm.py`: 0 false pages in 200,000 clean batches per loader mode; a lost Indic lane pages in about 36 batches. Trainer keys, tolerance table and the dry run 2 replay: `../docs/composition_w5.md`. |
+| `indic_share` | `indic_share` (native Indic share of the batch's tokens, `metrics_logger/composition.py`) | Mean of the last `indic_window` batches (default 50) outside `indic_target` ± `indic_tolerance` (default 8% ± 1 point; Team 02's fixed 8% of every batch) | `page` | Fires once per excursion, re-arms back inside the band; rows without `indic_share` are ignored. CLI `--indic-target/--indic-tolerance/--indic-window`. Defaults for Team 06's MixtureLoader (worst batch 0.16 points off 8%): 0 false pages in 200,000 clean batches, a lost Indic lane pages in 7 batches (`indic_share_false_alarm.py`). A loader that does not hold the share per batch: `--indic-window 100 --indic-tolerance 0.03`. Details: `../docs/composition_w5.md`. |
 
 **Coverage (three states).** `alarms.py --jsonl FILE --coverage COV` also writes one JSON line per rule: `evaluated` (the rule reached the point where it could fire), `not_evaluated` (input missing, never readable, or too few consecutive steps for its patience; `reason` says which) or `off`. A rule that did not fire is ok only when evaluated. stdout is unchanged (alarm hits only). `AlarmMonitor.coverage()` gives the same in-harness; the counts are saved in `state_dict()`. See `../docs/events_expert_load_w5.md` section 5.
 
@@ -165,3 +165,18 @@ unscored is not paged; the eval watcher's exit code covers that. The offline tes
 `test_live_clickhouse_end_to_end` runs the real loaders, the alarm, its table, the CLI and the panel queries on a real
 ClickHouse when `CLICKHOUSE_URL` is set (`CLICKHOUSE_URL=http://127.0.0.1:8123 python -m pytest
 teams/08-monitoring/alarms/tests/test_eval_lag.py -rs`, with ClickHouse as in `clickhouse/README.md` section 1).
+
+## 4. Clock rules and routing (`r1_rules.py`, `notify.py`)
+
+R1 (TSAI, 3 Dec) and the 08 closure list (4 Dec). Rules that check the clock, because a hung trainer writes no rows
+for the rules above to see: `no_new_step` pages when the newest metrics row is 600 s old, and `node_lost` pages when
+one node stops writing event lines for 300 s while another goes on (a Spot loss). For the data run,
+`data_part_failed` pages when a part has failed twice, and `worker_no_event` when a worker writes no event for 600 s. `r1_rules.Watcher` runs them with `AlarmMonitor` over a run's files, prints
+each alarm in the shape above, and `notify.py` sends it: stop and page to Telegram, email and the G8 channel, warn to
+the channel only. Rules, routes, settings and test output: `r1_alarms.md`.
+
+```bash
+python -I teams/08-monitoring/alarms/r1_rules.py --metrics <run>/metrics.jsonl --events $V5_EVENTS_DIR --run-id <run> --dry-run
+python -I teams/08-monitoring/alarms/notify.py --dry-run --demo
+python -m pytest teams/08-monitoring/alarms/tests/test_r1_alarms.py teams/08-monitoring/alarms/tests/test_notify.py -q
+```

@@ -1,0 +1,498 @@
+{
+ "mode": "reference",
+ "header": {
+  "command": "teams/09-evaluation/val_bpb/val_bpb.py --jsonl teams/05-architecture/heldout_v1/data/heldout_v1.jsonl --sources teams/05-architecture/heldout_v1/data/heldout_v1_sources.jsonl --reference-metrics teams/05-architecture/results/dryrun2-1234/metrics.jsonl --reference-step 1221 --rule lab --repo . --model-config manifest.json --tokenizer tokenizer_p1536.json --checkpoint checkpoint.pt --weights-sha256 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 --device cpu --out heldout_lab",
+  "metric": "metric_v1: summed -log2 p / UTF-8 bytes as stored, no cross-doc context; lab rule: BOS start, final EOS not scored",
+  "rule": "lab",
+  "segmentation": "bpb@tokwin (2048-token windows)",
+  "tokenizer": "tokenizer_p1536.json",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "byte_table": "teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz",
+  "byte_table_sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+  "model_config": "manifest.json",
+  "model_config_sha256": "b9a9baa4b648add6bfdb1b294e52004abd2dd5f3fae8bd3247b66df9cd964124",
+  "pack_table_sha256": null,
+  "input": "teams/05-architecture/heldout_v1/data/heldout_v1.jsonl",
+  "sources": "teams/05-architecture/heldout_v1/data/heldout_v1_sources.jsonl",
+  "weights": {
+   "random_init": false,
+   "checkpoint": "checkpoint.pt",
+   "weights_sha256": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+   "weights_sha256_checked": true
+  },
+  "device": "cpu",
+  "precision": "float32",
+  "max_docs_per_pack": null,
+  "torch": "2.15.0",
+  "python": "3.14.5",
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "seconds": 804.7712366250053,
+  "tokens_per_second": 682.2336274125985
+ },
+ "result": {
+  "all": {
+   "docs": 1059,
+   "utf8_bytes": 3775551,
+   "normalized_bytes": 3762753,
+   "scored_tokens": 549042,
+   "nll_nats": 5380592.081497095,
+   "bits": 7762553.513022284,
+   "bpb": 2.0560054712602964,
+   "seconds": 803.17,
+   "non_nfc_docs": 0,
+   "non_nfc_bytes": 0
+  },
+  "slices": {
+   "as": {
+    "bpb": 2.232563561329139,
+    "nll_nats": 391872.19378463924,
+    "utf8_bytes": 253230,
+    "scored_tokens": 30229
+   },
+   "bn": {
+    "bpb": 2.157838332051565,
+    "nll_nats": 396423.2017122656,
+    "utf8_bytes": 265042,
+    "scored_tokens": 30311
+   },
+   "code": {
+    "bpb": 3.4073824301854407,
+    "nll_nats": 591073.1773345713,
+    "utf8_bytes": 250262,
+    "scored_tokens": 64445
+   },
+   "en": {
+    "bpb": 1.768646269688489,
+    "nll_nats": 302873.89948669646,
+    "utf8_bytes": 247056,
+    "scored_tokens": 52871
+   },
+   "gu": {
+    "bpb": 2.064570143882432,
+    "nll_nats": 358944.79167985916,
+    "utf8_bytes": 250826,
+    "scored_tokens": 31388
+   },
+   "hi": {
+    "bpb": 1.898070234147693,
+    "nll_nats": 335665.01401477307,
+    "utf8_bytes": 255134,
+    "scored_tokens": 29410
+   },
+   "kn": {
+    "bpb": 1.8779661605995097,
+    "nll_nats": 326024.2208414115,
+    "utf8_bytes": 250459,
+    "scored_tokens": 28243
+   },
+   "math": {
+    "bpb": 2.482432018659843,
+    "nll_nats": 446431.4956072882,
+    "utf8_bytes": 259449,
+    "scored_tokens": 71444
+   },
+   "ml": {
+    "bpb": 1.714114493957556,
+    "nll_nats": 298242.92719486356,
+    "utf8_bytes": 251018,
+    "scored_tokens": 24389
+   },
+   "mr": {
+    "bpb": 1.862287444171746,
+    "nll_nats": 323386.22261860967,
+    "utf8_bytes": 250524,
+    "scored_tokens": 26912
+   },
+   "or": {
+    "bpb": 1.7943596496036391,
+    "nll_nats": 280368.5707022771,
+    "utf8_bytes": 225421,
+    "scored_tokens": 24704
+   },
+   "pa": {
+    "bpb": 2.25509913268677,
+    "nll_nats": 398103.6611545868,
+    "utf8_bytes": 254686,
+    "scored_tokens": 32329
+   },
+   "sci": {
+    "bpb": 1.6107401476835637,
+    "nll_nats": 279912.69878969993,
+    "utf8_bytes": 250710,
+    "scored_tokens": 49611
+   },
+   "ta": {
+    "bpb": 1.7832370888349585,
+    "nll_nats": 317101.35960076004,
+    "utf8_bytes": 256545,
+    "scored_tokens": 24353
+   },
+   "te": {
+    "bpb": 1.8892015322412337,
+    "nll_nats": 334168.6469747927,
+    "utf8_bytes": 255189,
+    "scored_tokens": 28403
+   }
+  },
+  "nfc_by_slice": {
+   "en": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 140
+   },
+   "hi": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 34
+   },
+   "bn": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 27
+   },
+   "ta": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 37
+   },
+   "te": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 21
+   },
+   "kn": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 38
+   },
+   "ml": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 30
+   },
+   "mr": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 38
+   },
+   "gu": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 31
+   },
+   "pa": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 27
+   },
+   "or": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 53
+   },
+   "as": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 20
+   },
+   "math": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 55
+   },
+   "sci": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 170
+   },
+   "code": {
+    "non_nfc_docs": 0,
+    "non_nfc_bytes": 0,
+    "docs": 338
+   }
+  },
+  "groups": {
+   "val/groups/english_bpb": 1.768646269688489,
+   "val/groups/code_bpb": 3.4073824301854407,
+   "val/groups/indic_mean_bpb": 1.9572097975914766,
+   "val/three_group_bpb": 2.377746165821802
+  },
+  "reference": {
+   "metrics": "teams/05-architecture/results/dryrun2-1234/metrics.jsonl",
+   "metrics_sha256": "2b7645019ca8abf5575272a76ebd5784e6698b7c707d045c351c859d828cfa9a",
+   "step": 1221,
+   "limits": {
+    "all": 0.001,
+    "group": 0.002
+   },
+   "compare": [
+    {
+     "row": "ALL (pooled)",
+     "kind": "all",
+     "limit": 0.001,
+     "bpb": 2.0560054712602964,
+     "ref_bpb": 2.056086544775662,
+     "tokens": 549042,
+     "ref_tokens": 549042,
+     "bytes": 3775551,
+     "ref_bytes": 3775551,
+     "bpb_diff": -8.107351536557061e-05,
+     "bpb_pass": true,
+     "counts_pass": true
+    },
+    {
+     "row": "three-group mean",
+     "kind": "group",
+     "limit": 0.002,
+     "bpb": 2.377746165821802,
+     "ref_bpb": 2.377783495788173,
+     "bpb_diff": -3.732996637095809e-05,
+     "bpb_pass": true,
+     "counts_pass": null
+    },
+    {
+     "row": "english",
+     "kind": "group",
+     "limit": 0.002,
+     "bpb": 1.768646269688489,
+     "ref_bpb": 1.7686980942180992,
+     "bpb_diff": -5.182452961016715e-05,
+     "bpb_pass": true,
+     "counts_pass": null
+    },
+    {
+     "row": "code",
+     "kind": "group",
+     "limit": 0.002,
+     "bpb": 3.4073824301854407,
+     "ref_bpb": 3.407341603187783,
+     "bpb_diff": 4.0826997657728015e-05,
+     "bpb_pass": true,
+     "counts_pass": null
+    },
+    {
+     "row": "indic mean",
+     "kind": "group",
+     "limit": 0.002,
+     "bpb": 1.9572097975914766,
+     "ref_bpb": 1.9573107899586375,
+     "bpb_diff": -0.00010099236716087923,
+     "bpb_pass": true,
+     "counts_pass": null
+    },
+    {
+     "row": "slice: as",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 2.232563561329139,
+     "ref_bpb": 2.2326545140376037,
+     "tokens": 30229,
+     "ref_tokens": 30229,
+     "bytes": 253230,
+     "ref_bytes": 253230,
+     "bpb_diff": -9.095270846470882e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: bn",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 2.157838332051565,
+     "ref_bpb": 2.1578922458031675,
+     "tokens": 30311,
+     "ref_tokens": 30311,
+     "bytes": 265042,
+     "ref_bytes": 265042,
+     "bpb_diff": -5.391375160268552e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: code",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 3.4073824301854407,
+     "ref_bpb": 3.407341603187783,
+     "tokens": 64445,
+     "ref_tokens": 64445,
+     "bytes": 250262,
+     "ref_bytes": 250262,
+     "bpb_diff": 4.0826997657728015e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: en",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.768646269688489,
+     "ref_bpb": 1.7686980942180992,
+     "tokens": 52871,
+     "ref_tokens": 52871,
+     "bytes": 247056,
+     "ref_bytes": 247056,
+     "bpb_diff": -5.182452961016715e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: gu",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 2.064570143882432,
+     "ref_bpb": 2.064701180573513,
+     "tokens": 31388,
+     "ref_tokens": 31388,
+     "bytes": 250826,
+     "ref_bytes": 250826,
+     "bpb_diff": -0.0001310366910809435,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: hi",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.898070234147693,
+     "ref_bpb": 1.898167107123676,
+     "tokens": 29410,
+     "ref_tokens": 29410,
+     "bytes": 255134,
+     "ref_bytes": 255134,
+     "bpb_diff": -9.687297598315325e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: kn",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.8779661605995097,
+     "ref_bpb": 1.8779929422941828,
+     "tokens": 28243,
+     "ref_tokens": 28243,
+     "bytes": 250459,
+     "ref_bytes": 250459,
+     "bpb_diff": -2.6781694673072565e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: math",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 2.482432018659843,
+     "ref_bpb": 2.482467376068053,
+     "tokens": 71444,
+     "ref_tokens": 71444,
+     "bytes": 259449,
+     "ref_bytes": 259449,
+     "bpb_diff": -3.53574082097019e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: ml",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.714114493957556,
+     "ref_bpb": 1.7141684478673347,
+     "tokens": 24389,
+     "ref_tokens": 24389,
+     "bytes": 251018,
+     "ref_bytes": 251018,
+     "bpb_diff": -5.395390977858128e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: mr",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.862287444171746,
+     "ref_bpb": 1.8623715287721834,
+     "tokens": 26912,
+     "ref_tokens": 26912,
+     "bytes": 250524,
+     "ref_bytes": 250524,
+     "bpb_diff": -8.408460043729526e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: or",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.7943596496036391,
+     "ref_bpb": 1.794564236192974,
+     "tokens": 24704,
+     "ref_tokens": 24704,
+     "bytes": 225421,
+     "ref_bytes": 225421,
+     "bpb_diff": -0.00020458658933475427,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: pa",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 2.25509913268677,
+     "ref_bpb": 2.2552548122054383,
+     "tokens": 32329,
+     "ref_tokens": 32329,
+     "bytes": 254686,
+     "ref_bytes": 254686,
+     "bpb_diff": -0.00015567951866835017,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: sci",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.6107401476835637,
+     "ref_bpb": 1.6108109580709777,
+     "tokens": 49611,
+     "ref_tokens": 49611,
+     "bytes": 250710,
+     "ref_bytes": 250710,
+     "bpb_diff": -7.081038741407752e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: ta",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.7832370888349585,
+     "ref_bpb": 1.7834049554612914,
+     "tokens": 24353,
+     "ref_tokens": 24353,
+     "bytes": 256545,
+     "ref_bytes": 256545,
+     "bpb_diff": -0.00016786662633294647,
+     "bpb_pass": null,
+     "counts_pass": true
+    },
+    {
+     "row": "slice: te",
+     "kind": "slice",
+     "limit": null,
+     "bpb": 1.8892015322412337,
+     "ref_bpb": 1.8892467192136484,
+     "tokens": 28403,
+     "ref_tokens": 28403,
+     "bytes": 255189,
+     "ref_bytes": 255189,
+     "bpb_diff": -4.518697241473468e-05,
+     "bpb_pass": null,
+     "counts_pass": true
+    }
+   ],
+   "max_slice_bpb_diff": 0.00020458658933475427,
+   "verdict": "PASS"
+  }
+ }
+}

@@ -1,0 +1,243 @@
+0.00 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1    8842358.8613 ± 520655.8592       0.00488 ±    0.00476       0.00114 ±    0.00004     0.000 ±  0.000 %    95.406 ±  0.655 %
+   2    10214633.2967 ± 409332.5412       0.00315 ±    0.00286       0.00121 ±    0.00003     0.000 ±  0.000 %    94.966 ±  0.484 %
+   3    10323308.9364 ± 329758.4851       0.00301 ±    0.00210       0.00124 ±    0.00002     0.000 ±  0.000 %    95.178 ±  0.387 %
+   4    10362405.7296 ± 279437.4578       0.00286 ±    0.00170       0.00121 ±    0.00002     0.000 ±  0.000 %    95.137 ±  0.336 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   : 10362405.729609 ± 279437.457752
+Mean PPL(base)                : 10332770.994379 ± 274207.745373
+Cor(ln(PPL(Q)), ln(PPL(base))):  99.81%
+Mean ln(PPL(Q)/PPL(base))     :   0.002864 ±   0.001699
+Mean PPL(Q)/PPL(base)         :   1.002868 ±   0.001704
+Mean PPL(Q)-PPL(base)         : 29634.735230 ± 17795.194082
+
+====== KL divergence statistics ======
+Mean    KLD:   0.001210 ±   0.000024
+Maximum KLD:   0.028886
+99.9%   KLD:   0.017067
+99.0%   KLD:   0.007471
+95.0%   KLD:   0.003327
+90.0%   KLD:   0.002190
+Median  KLD:   0.000809
+10.0%   KLD:   0.000400
+ 5.0%   KLD:   0.000342
+ 1.0%   KLD:   0.000255
+ 0.1%   KLD:   0.000194
+Minimum KLD:   0.000170
+
+====== Token probability statistics ======
+Mean    Δp: -0.000 ± 0.000 %
+Maximum Δp:  0.000%
+99.9%   Δp:  0.000%
+99.0%   Δp:  0.000%
+95.0%   Δp:  0.000%
+90.0%   Δp:  0.000%
+75.0%   Δp:  0.000%
+Median  Δp:  0.000%
+25.0%   Δp: -0.000%
+10.0%   Δp: -0.000%
+ 5.0%   Δp: -0.000%
+ 1.0%   Δp: -0.000%
+ 0.1%   Δp: -0.000%
+Minimum Δp: -0.000%
+RMS Δp    :  0.000 ± 0.000 %
+Same top p: 95.137 ± 0.336 %
+
+0.00.063.635 I cmn  common_init_: fitting params to device memory ...
+0.00.063.636 I cmn  common_init_: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.063.656 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.200.496 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.00.200.499 I common_memory_breakdown_print: |   - MTL0 (one 64 GB laptop (GPU)) | 53084 = 53083 + ( 708 =   444 +       2 +     262) +        -708 |
+0.00.200.499 I common_memory_breakdown_print: |   - Host                |                   140 =   128 +       0 +      12                |
+0.00.208.482 I common_params_fit_impl: projected to use 708 MiB of device memory vs. 53083 MiB of free device memory
+0.00.208.485 I common_params_fit_impl: will leave 52375 >= 1024 MiB of free device memory, no changes needed
+0.00.208.486 I common_fit_params: successfully fit params to free device memory
+0.00.208.487 I common_fit_params: fitting params to free memory took 0.14 seconds
+0.00.234.327 I llama_model_loader: loaded meta data with 34 key-value pairs and 107 tensors from ./work/release/era-v5-dryrun2-BF16.gguf (version GGUF V3 (latest))
+0.00.234.334 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.234.336 I llama_model_loader: - kv   0:                       general.architecture str              = granitemoe
+0.00.234.336 I llama_model_loader: - kv   1:                               general.type str              = model
+0.00.234.337 I llama_model_loader: - kv   2:                               general.name str              = Staged_Checkpoint
+0.00.234.337 I llama_model_loader: - kv   3:                         general.size_label str              = 16x158M
+0.00.234.339 I llama_model_loader: - kv   4:                     granitemoe.block_count u32              = 8
+0.00.234.339 I llama_model_loader: - kv   5:                  granitemoe.context_length u32              = 2048
+0.00.234.340 I llama_model_loader: - kv   6:                granitemoe.embedding_length u32              = 512
+0.00.234.340 I llama_model_loader: - kv   7:             granitemoe.feed_forward_length u32              = 768
+0.00.234.340 I llama_model_loader: - kv   8:            granitemoe.attention.head_count u32              = 8
+0.00.234.341 I llama_model_loader: - kv   9:         granitemoe.attention.head_count_kv u32              = 2
+0.00.234.343 I llama_model_loader: - kv  10:                  granitemoe.rope.freq_base f32              = 10000.000000
+0.00.234.344 I llama_model_loader: - kv  11: granitemoe.attention.layer_norm_rms_epsilon f32              = 0.000010
+0.00.234.345 I llama_model_loader: - kv  12:                    granitemoe.expert_count u32              = 16
+0.00.234.345 I llama_model_loader: - kv  13:               granitemoe.expert_used_count u32              = 2
+0.00.234.345 I llama_model_loader: - kv  14:                          general.file_type u32              = 32
+0.00.234.346 I llama_model_loader: - kv  15:                      granitemoe.vocab_size u32              = 131072
+0.00.234.346 I llama_model_loader: - kv  16:            granitemoe.rope.dimension_count u32              = 64
+0.00.234.347 I llama_model_loader: - kv  17:                 granitemoe.attention.scale f32              = 0.125000
+0.00.234.348 I llama_model_loader: - kv  18:                 granitemoe.embedding_scale f32              = 1.000000
+0.00.234.348 I llama_model_loader: - kv  19:                  granitemoe.residual_scale f32              = 1.000000
+0.00.234.349 I llama_model_loader: - kv  20:                     granitemoe.logit_scale f32              = 1.000000
+0.00.234.349 I llama_model_loader: - kv  21: granitemoe.expert_shared_feed_forward_length u32              = 768
+0.00.234.349 I llama_model_loader: - kv  22:               general.quantization_version u32              = 2
+0.00.234.350 I llama_model_loader: - kv  23:                       tokenizer.ggml.model str              = gpt2
+0.00.234.351 I llama_model_loader: - kv  24:                         tokenizer.ggml.pre str              = granite-embed-multi-97m
+0.00.248.907 I llama_model_loader: - kv  25:                      tokenizer.ggml.tokens arr[str,131072]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+0.00.252.350 I llama_model_loader: - kv  26:                  tokenizer.ggml.token_type arr[i32,131072]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+0.00.266.918 I llama_model_loader: - kv  27:                      tokenizer.ggml.merges arr[str,130458]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "e r", ...
+0.00.266.921 I llama_model_loader: - kv  28:                tokenizer.ggml.bos_token_id u32              = 130725
+0.00.266.921 I llama_model_loader: - kv  29:                tokenizer.ggml.eos_token_id u32              = 130822
+0.00.266.922 I llama_model_loader: - kv  30:            tokenizer.ggml.padding_token_id u32              = 130726
+0.00.266.923 I llama_model_loader: - kv  31:               tokenizer.ggml.add_bos_token bool             = false
+0.00.266.923 I llama_model_loader: - kv  32:               tokenizer.ggml.add_eos_token bool             = false
+0.00.266.924 I llama_model_loader: - kv  33:              tokenizer.ggml.normalizer.nfc bool             = true
+0.00.266.925 I llama_model_loader: - type  f32:   25 tensors
+0.00.266.925 I llama_model_loader: - type bf16:   82 tensors
+0.00.266.926 I print_info: file format = GGUF V3 (latest)
+0.00.266.926 I print_info: file type   = BF16
+0.00.266.928 I print_info: file size   = 572.28 MiB (16.00 BPW) 
+0.00.266.941 I llama_prepare_model_devices: using device MTL0 (one 64 GB laptop (GPU)) (unknown id) - 53083 MiB free
+0.00.297.230 I load: 0 unused tokens
+0.00.308.012 I load: printing all EOG tokens:
+0.00.308.014 I load:   - 36 ('<|end_of_text|>')
+0.00.308.015 I load:   - 130804 ('<|fim_pad|>')
+0.00.308.015 I load:   - 130816 ('<|im_end|>')
+0.00.308.015 I load:   - 130817 ('<|file_sep|>')
+0.00.308.016 I load:   - 130818 ('<|repo_name|>')
+0.00.308.016 I load:   - 130822 ('<|endoftext|>')
+0.00.308.086 I load: special tokens cache size = 356
+0.00.336.413 I load: token to piece cache size = 0.9867 MB
+0.00.336.423 I print_info: arch                  = granitemoe
+0.00.336.423 I print_info: vocab_only            = 0
+0.00.336.423 I print_info: no_alloc              = 0
+0.00.336.423 I print_info: n_ctx_train           = 2048
+0.00.336.424 I print_info: n_embd_inp            = 512
+0.00.336.424 I print_info: n_embd                = 512
+0.00.336.424 I print_info: n_embd_out            = 512
+0.00.336.425 I print_info: n_layer               = 8
+0.00.336.425 I print_info: n_layer_all           = 8
+0.00.336.428 I print_info: n_head                = 8
+0.00.336.429 I print_info: n_head_kv             = 2
+0.00.336.429 I print_info: n_rot                 = 64
+0.00.336.430 I print_info: n_swa                 = 0
+0.00.336.430 I print_info: is_swa_any            = 0
+0.00.336.430 I print_info: non_causal_type       = 0
+0.00.336.430 I print_info: n_embd_head_k         = 64
+0.00.336.430 I print_info: n_embd_head_v         = 64
+0.00.336.431 I print_info: n_gqa                 = 4
+0.00.336.432 I print_info: n_embd_k_gqa          = 128
+0.00.336.433 I print_info: n_embd_v_gqa          = 128
+0.00.336.433 I print_info: f_norm_eps            = 0.0e+00
+0.00.336.434 I print_info: f_norm_rms_eps        = 1.0e-05
+0.00.336.434 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.336.434 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.336.435 I print_info: f_logit_scale         = 1.0e+00
+0.00.336.436 I print_info: f_attn_scale          = 1.2e-01
+0.00.336.436 I print_info: f_attn_value_scale    = 0.0000
+0.00.336.437 I print_info: n_ff                  = 768
+0.00.336.437 I print_info: n_expert              = 16
+0.00.336.437 I print_info: n_expert_used         = 2
+0.00.336.438 I print_info: n_expert_groups       = 0
+0.00.336.438 I print_info: n_group_used          = 0
+0.00.336.438 I print_info: causal attn           = 1
+0.00.336.438 I print_info: pooling type          = -1
+0.00.336.438 I print_info: rope type             = 0
+0.00.336.439 I print_info: rope scaling          = linear
+0.00.336.439 I print_info: freq_base_train       = 10000.0
+0.00.336.439 I print_info: freq_scale_train      = 1
+0.00.336.439 I print_info: n_ctx_orig_yarn       = 2048
+0.00.336.440 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.336.440 I print_info: rope_finetuned        = unknown
+0.00.336.440 I print_info: model type            = ?B
+0.00.336.441 I print_info: model params          = 299.97 M
+0.00.336.441 I print_info: general.name          = Staged_Checkpoint
+0.00.336.442 I print_info: f_embedding_scale     = 1.000000
+0.00.336.442 I print_info: f_residual_scale      = 1.000000
+0.00.336.442 I print_info: f_attention_scale     = 0.125000
+0.00.336.442 I print_info: n_ff_shexp            = 768
+0.00.336.443 I print_info: vocab type            = BPE
+0.00.336.444 I print_info: n_vocab               = 131072
+0.00.336.444 I print_info: n_merges              = 130458
+0.00.336.444 I print_info: BOS token             = 130725 '<|begin_of_text|>'
+0.00.336.444 I print_info: EOS token             = 130822 '<|endoftext|>'
+0.00.336.445 I print_info: EOT token             = 130816 '<|im_end|>'
+0.00.336.445 I print_info: PAD token             = 130726 '<|pad|>'
+0.00.336.445 I print_info: LF token              = 199 'Ċ'
+0.00.336.446 I print_info: FIM PRE token         = 130801 '<|fim_prefix|>'
+0.00.336.446 I print_info: FIM SUF token         = 130803 '<|fim_suffix|>'
+0.00.336.446 I print_info: FIM MID token         = 130802 '<|fim_middle|>'
+0.00.336.446 I print_info: FIM PAD token         = 130804 '<|fim_pad|>'
+0.00.336.446 I print_info: FIM REP token         = 130818 '<|repo_name|>'
+0.00.336.447 I print_info: FIM SEP token         = 130817 '<|file_sep|>'
+0.00.336.447 I print_info: EOG token             = 36 '<|end_of_text|>'
+0.00.336.447 I print_info: EOG token             = 130804 '<|fim_pad|>'
+0.00.336.447 I print_info: EOG token             = 130816 '<|im_end|>'
+0.00.336.448 I print_info: EOG token             = 130817 '<|file_sep|>'
+0.00.336.448 I print_info: EOG token             = 130818 '<|repo_name|>'
+0.00.336.448 I print_info: EOG token             = 130822 '<|endoftext|>'
+0.00.336.448 I print_info: max token length      = 64
+0.00.336.454 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.00.358.027 I load_tensors: offloading output layer to GPU
+0.00.358.029 I load_tensors: offloading 7 repeating layers to GPU
+0.00.358.030 I load_tensors: offloaded 9/9 layers to GPU
+0.00.358.031 I load_tensors:   CPU_Mapped model buffer size =   128.00 MiB
+0.00.358.032 I load_tensors:  MTL0_Mapped model buffer size =   128.00 MiB
+0.00.358.034 I load_tensors:  MTL0_Mapped model buffer size =   316.28 MiB
+...............................
+0.00.359.233 I cmn  common_init_: added <|end_of_text|> logit bias = -inf
+0.00.359.996 I cmn  common_init_: added <|fim_pad|> logit bias = -inf
+0.00.359.998 I cmn  common_init_: added <|im_end|> logit bias = -inf
+0.00.359.998 I cmn  common_init_: added <|file_sep|> logit bias = -inf
+0.00.359.998 I cmn  common_init_: added <|repo_name|> logit bias = -inf
+0.00.359.999 I cmn  common_init_: added <|endoftext|> logit bias = -inf
+0.00.360.033 I llama_context: constructing llama_context
+0.00.360.035 I llama_context: n_seq_max             = 1
+0.00.360.035 I llama_context: n_ctx                 = 2048
+0.00.360.035 I llama_context: n_ctx_seq             = 2048
+0.00.360.036 I llama_context: n_batch               = 2048
+0.00.360.036 I llama_context: n_ubatch              = 512
+0.00.360.036 I llama_context: causal_attn           = 1
+0.00.360.042 I llama_context: flash_attn            = enabled
+0.00.360.043 I llama_context: kv_unified            = false
+0.00.360.043 I llama_context: freq_base             = 10000.0
+0.00.360.044 I llama_context: freq_scale            = 1
+0.00.360.044 I llama_context: n_rs_seq              = 0
+0.00.360.044 I llama_context: n_outputs_max         = 2048
+0.00.360.044 I llama_context: n_outputs_max_per_seq = 1
+0.00.360.045 I ggml_metal_init: allocating
+0.00.360.065 I ggml_metal_init: found device: one 64 GB laptop (GPU)
+0.00.360.071 I ggml_metal_init: picking default device: one 64 GB laptop (GPU)
+0.00.360.089 I ggml_metal_init: use fusion         = true
+0.00.360.090 I ggml_metal_init: use concurrency    = true
+0.00.360.090 I ggml_metal_init: use graph optimize = true
+0.00.360.137 I llama_context:        CPU  output buffer size =     0.50 MiB
+0.00.360.254 I llama_kv_cache:       MTL0 KV buffer size =     2.25 MiB
+0.00.360.351 I llama_kv_cache: size =    2.25 MiB (  2048 cells,   8 layers,  1/1 seqs), K (q4_0):    1.12 MiB, V (q4_0):    1.12 MiB
+0.00.360.353 W llama_kv_cache: attention rotation force disabled (LLAMA_ATTN_ROT_DISABLE)
+0.00.360.353 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 64
+0.00.360.353 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 64
+0.00.360.355 I sched_reserve: reserving ...
+0.00.360.422 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.00.360.834 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.00.361.164 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.00.361.468 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.00.369.470 I sched_reserve:       MTL0 compute buffer size =   262.02 MiB
+0.00.369.473 I sched_reserve:        CPU compute buffer size =     6.02 MiB
+0.00.369.474 I sched_reserve: graph: nodes = 443, splits = 2, input objects = 4, input tensors = 9
+0.00.369.475 I sched_reserve: reserve took 9.12 ms, sched copies = 1
+0.00.369.487 I cmn          init: llama threadpool init, n_threads = 12
+0.00.369.603 I cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+0.00.375.345 I 
+0.00.375.379 I system_info: n_threads = 12 (n_threads_batch = 12) / 16 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | ACCELERATE = 1 | REPACK = 1 | 
+0.00.389.597 I kl_divergence: computing over 4 chunks, n_ctx=2048, batch_size=2048, n_seq=1
+0.00.486.434 I kl_divergence: 0.10 seconds per pass - ETA 0.01.053.509 I llama_perf_context_print:        load time =     108.40 ms
+0.01.053.510 I llama_perf_context_print: prompt eval time =     276.99 ms /  8192 tokens (    0.03 ms per token, 29575.29 tokens per second)
+0.01.053.511 I llama_perf_context_print:        eval time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)
+0.01.053.512 I llama_perf_context_print:       total time =     678.17 ms /  8193 tokens
+0.01.053.512 I llama_perf_context_print:    graphs reused =          0
+0.01.053.513 I llama_perf_context_print:   graph reallocs =          0    /     0        (same size) / (changed size)
+0.01.053.534 I common_memory_breakdown_print: | memory breakdown [MiB]  | total    free    self   model   context   compute    unaccounted |
+0.01.053.536 I common_memory_breakdown_print: |   - MTL0 (one 64 GB laptop (GPU)) | 53084 = 52374 + ( 708 =   444 +       2 +     262) +           0 |
+0.01.053.536 I common_memory_breakdown_print: |   - Host                |                   134 =   128 +       0 +       6                |
+0.01.058.125 I ggml_metal_free: deallocating
