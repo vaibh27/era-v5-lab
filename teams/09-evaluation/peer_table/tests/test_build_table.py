@@ -20,7 +20,8 @@ def fake_run(folder: Path, model: str, value: float, check=None, items: bool = T
         lab_items = r["item_set"] in ("limit:10", "limit:500", "limit:400") or r["item_set"].startswith("spec:")
         if r["model"] == "Qwen/Qwen2.5-1.5B" and r["primary"] and lab_items and \
                 r["task"] in build_table.TIER_A + build_table.TIER_B:
-            recs.append(dict(r, model=model, value=value, format="fp32", backend="hf", hardware="Tesla T4 x2"))
+            recs.append(dict(r, model=model, value=value, format="fp32", backend="hf",
+                            hardware="GPU-X, 15360 MiB + GPU-X, 15360 MiB"))
     if check:
         recs.append(dict(recs[0], task=check[0], value=check[1], num_fewshot=0, item_set="full", profile="check",
                          metric="acc_norm", n_items=10042, stderr=0.42))
@@ -64,7 +65,7 @@ def test_public_table(tmp_path):
     sarvam = next(line for line in t1b.splitlines() if line.startswith("| sarvam-1"))
     assert sarvam.count("–") == 11                               # no item rows: 11 empty cells + HellaSwag held
     # runs table and the canary summary
-    assert "| `SmolLM3-3B-Base.json` | HuggingFaceTB/SmolLM3-3B-Base |" in text and "Tesla T4 x2" in text
+    assert "| `SmolLM3-3B-Base.json` | HuggingFaceTB/SmolLM3-3B-Base |" in text and "| 2 x 16 GB GPU |" in text
     assert "MMLU 12.5, ARC-C 3.0" in text
     assert "docs 9 with_canary 0 hits 0" in text
     # publishers' HellaSwag numbers are held too (#909): not compared, and no value printed
@@ -81,8 +82,17 @@ def test_public_table(tmp_path):
     assert "held (#909)" in next(line for line in t5.splitlines() if line.startswith("| Qwen2.5-0.5B"))
     for model in ("Llama-3.2-3B", "Qwen2.5-1.5B", "gemma-2-2b"):
         assert f"| {model} | bfloat16 | Laptop GPU |" in t5
-    assert "| Qwen2.5-1.5B | bfloat16 | Apple M2 Pro |" in t5
+    assert "| Qwen2.5-1.5B | bfloat16 | 32 GB Apple-silicon laptop |" in t5
 
+
+
+def test_hardware_type():
+    """The tables name the hardware type only; the record files keep the device string."""
+    assert build_table.hardware_type("GPU-X, 15360 MiB + GPU-X, 15360 MiB") == "2 x 16 GB GPU"
+    assert build_table.hardware_type("GPU-X, 8192 MiB") == "8 GB GPU"
+    assert build_table.hardware_type("NVIDIA Some Laptop GPU") == "Laptop GPU"
+    assert build_table.hardware_type("Some chip, 32 GB unified memory (mps)") == "32 GB Apple-silicon laptop"
+    assert build_table.hardware_type("arm") == "arm" and build_table.hardware_type(None) == "–"
 
 def test_internal_table_shows_our_hellaswag(tmp_path):
     """--internal (for the Team 9 lead) shows our HellaSwag scores; the publishers' values are not in the repo at all."""

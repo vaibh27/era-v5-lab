@@ -1,9 +1,9 @@
 # Scrub list of the public repository
 
-**Date:** 4 Dec 2026
+**Date:** 5 Dec 2026
 **Owner of this file:** Release
 
-`public_repo.py --scrub` wrote this list from main `904f2eb2`. Run it again for the current list.
+`public_repo.py --scrub` wrote this list from main `d36fa467`. Run it again for the current list.
 
 ## What to clean, and how
 
@@ -37,19 +37,19 @@ file. The rule:
 
 | Team folder | Hardware names | Names of people | Machine names | Account ids or ARNs | IST time stamps | Home folder names | Run results | Held back, TSAI decides |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `01-data-a` | 1 | 68 | 4 | 0 | 3 | 0 | 50 | 0 |
+| `01-data-a` | 1 | 70 | 4 | 0 | 3 | 0 | 50 | 0 |
 | `02-data-b` | 6 | 60 | 0 | 0 | 7 | 0 | 0 | 0 |
-| `03-tokenizer` | 4 | 11 | 2 | 0 | 0 | 0 | 38 | 0 |
+| `03-tokenizer` | 4 | 11 | 2 | 0 | 0 | 0 | 39 | 0 |
 | `04-ke2` | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 31 |
 | `05-architecture` | 4 | 18 | 0 | 0 | 2 | 0 | 1 | 19 |
 | `06-performance` | 5 | 4 | 1 | 0 | 1 | 0 | 0 | 21 |
 | `07-infrastructure` | 0 | 12 | 9 | 1 | 0 | 0 | 1 | 0 |
 | `08-monitoring` | 6 | 15 | 3 | 0 | 3 | 0 | 3 | 0 |
-| `09-evaluation` | 7 | 1 | 0 | 0 | 1 | 0 | 46 | 1 |
-| `10-post-training` | 11 | 67 | 0 | 0 | 5 | 0 | 80 | 11 |
+| `09-evaluation` | 0 | 0 | 0 | 0 | 0 | 0 | 49 | 1 |
+| `10-post-training` | 11 | 68 | 0 | 0 | 5 | 0 | 80 | 11 |
 | `11-release` | 0 | 8 | 1 | 0 | 2 | 0 | 0 | 0 |
 | `12-quantization` | 3 | 0 | 0 | 0 | 0 | 1 | 2 | 5 |
-| **All** | 50 | 265 | 20 | 1 | 24 | 1 | 221 | 88 |
+| **All** | 43 | 267 | 20 | 1 | 23 | 1 | 225 | 88 |
 
 Each count is a number of files. The line in the lists below is the first one found, so check the whole file.
 Held-back files wait for TSAI's decision, not for a clean-up, so they are only counted here.
@@ -77,6 +77,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `mix/check/d6_bootstrap_check.py` | a person's name | 3 |
 | `mix/check/d6_check_plan_runs.py` | a person's name | 22 |
 | `mix/check/mixes_d6_v1.json` | a person's name | 2 |
+| `mix/first_1t_supply_gap.md` | a person's name | 55 |
 | `pipeline/README.md` | a person's name | 48 |
 | `pipeline/assets/review-map.svg` | a person's name | 3 |
 | `pipeline/attribution_v1_task.md` | a person's name | 3 |
@@ -90,6 +91,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `quality/d7_anneal_v1.md` | a person's name | 6 |
 | `rules/registry.html` | a person's name | 55 |
 | `rules/registry.json` | a person's name | 6 |
+| `shards/tests/test_store_invariants.py` | a person's name | 277 |
 | `shards/tests/test_streaming_provenance.py` | a person's name | 513 |
 | `spec_v1/README_clean.md` | a person's name | 47 |
 | `spec_v1/README_indic.md` | a person's name | 3 |
@@ -348,20 +350,6 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `clickhouse/tests/test_shard_composition.py` | a hardware name | 66 |
 | `grafana/test_public_dashboard.py` | a hardware name | 226 |
 
-## `09-evaluation`
-
-| File | What to clean | Line |
-|---|---|---:|
-| `decontam/README.md` | a hardware name | 355 |
-| `harness/README.md` | a hardware name | 36 |
-| `harness/run_all_v0.sh` | a hardware name | 2 |
-| `harness_lab/README.md` | a hardware name | 75 |
-| `harness_lab/logs/heldout_lengths_p1536.log` | an IST time stamp | 1 |
-| `harness_lab/logs/strip_bench.log` | a hardware name | 5 |
-| `harness_lab/logs/watcher_gpu_test.log` | a hardware name | 2 |
-| `harness_lab/tests/bench_strip.py` | a hardware name | 193 |
-| `val_bpb/README.md` | a person's name | 3 |
-
 ## `10-post-training`
 
 | File | What to clean | Line |
@@ -399,6 +387,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `rl/go/tasks/split_balanced/task.json` | a person's name | 11 |
 | `rl/go/tasks/top_words/task.json` | a person's name | 13 |
 | `rl/indic/README.md` | a person's name | 69 |
+| `rl/indic/review/mr_review_v1.md` | a person's name | 14 |
 | `rl/indic/tasks/bn_largest_choice/task.json` | a person's name | 9 |
 | `rl/indic/tasks/hi_mango_count/task.json` | a person's name | 8 |
 | `rl/indic/tasks/hi_number_words/task.json` | a person's name | 8 |

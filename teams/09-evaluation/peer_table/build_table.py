@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -48,6 +49,27 @@ def row_name(r: dict) -> str:
         c = r["checkpoint"]
         return f"ours: {c['run']} step {c['step']:,}"
     return r["model"].split("/")[-1]
+
+
+def hardware_type(hw) -> str:
+    """The hardware type for the tables, not the model name (lab rule: hardware type only). The record files keep the
+    device string as run_peer.py wrote it, e.g. "<name>, 15360 MiB + <name>, 15360 MiB" becomes "2 x 16 GB GPU"."""
+    if not hw:
+        return "–"
+    parts = [p.strip() for p in str(hw).split(" + ")]
+
+    def one(p: str) -> str:
+        uni = re.search(r"(\d+) GB unified memory", p)
+        if uni:
+            return f"{uni.group(1)} GB Apple-silicon laptop"
+        mib = re.search(r"(\d+) MiB", p)
+        size = f"{-(-int(mib.group(1)) // 2048) * 2} GB " if mib else ""  # reported MiB up to the even GB size
+        if "Laptop GPU" in p:
+            return f"{size}laptop GPU" if size else "Laptop GPU"
+        return f"{size}GPU" if size or "NVIDIA" in p or "cuda" in p.lower() else p
+
+    kinds = [one(p) for p in parts]
+    return f"{len(kinds)} x {kinds[0]}" if len(kinds) > 1 and len(set(kinds)) == 1 else " + ".join(kinds)
 
 
 def cell(r: dict | None, held: dict = {}, task: str | None = None) -> str:
@@ -201,7 +223,7 @@ def main(argv=None) -> int:
         secs = info.get("seconds") or {}
         trunc = info.get("truncated")
         lines.append(f"| `{p.name}` | {r0.get('model', '–')} | `{str(r0.get('model_revision', ''))[:12]}` | "
-                     f"{r0.get('format', '–')} | {r0.get('backend', '–')} | {r0.get('hardware', '–')} | "
+                     f"{r0.get('format', '–')} | {r0.get('backend', '–')} | {hardware_type(r0.get('hardware'))} | "
                      f"{info.get('load_s', '–')} | " + calls(secs, {r["task"]: r["item_set"] for r in doc["records"]})
                      + " | " + ("–" if trunc is None else str(sum(trunc.values()))) + " |")
     for log in a.canary_log:
@@ -261,12 +283,11 @@ def main(argv=None) -> int:
         if r["primary"] and r["profile"] in LAB_PROFILES and r["task"] in TIER_A + TIER_B:
             if (r["profile"] == "mini" and r["item_set"] in ("limit:10", "limit:500", "limit:400")) or \
                     r["profile"] == "code_indic" and r["item_set"].startswith("spec:"):
-                earlier[(r["model"].split("/")[-1], r["dtype"], r["hardware"].split(",")[0])][r["task"]] = r
+                earlier[(r["model"].split("/")[-1], r["dtype"], hardware_type(r["hardware"]))][r["task"]] = r
     lines += ["", f"## 5. Earlier Team 9 rows on the same items (`results/{a.earlier.name}`, not rerun)", "",
               "| Model | dtype | Device | " + " | ".join(SHORT[t] for t in TIER_A + TIER_B) + " |",
               "|---|---|---|" + "---:|" * len(TIER_A + TIER_B)]
-    for (name, dtype, hw), got in sorted(earlier.items()):
-        device = "Laptop GPU" if hw == "NVIDIA GeForce RTX 3070 Laptop GPU" else hw
+    for (name, dtype, device), got in sorted(earlier.items()):
         lines.append(f"| {name} | {dtype} | {device} | " + " | ".join(cell(got.get(t), held, t) for t in TIER_A + TIER_B)
                      + " |")
 

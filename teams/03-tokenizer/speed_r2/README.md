@@ -34,6 +34,20 @@ Caveats:
 - Code documents are whole files (60 to 230 KB each), so the code lane has few, long documents.
 - Speed depends on the CPU. Rerun on the job host for its own numbers; the text is the same byte for byte.
 
+## Second machine (same text)
+
+One CPU. The five chunk sha256 values match `results_r2.json`, and the token counts match, so this is the same 2 MB per lane.
+
+| lane | MB/s, published | MB/s, this run | tokens/s, this run |
+|---|---:|---:|---:|
+| code | 1.219 | 1.552 | 355,966 |
+| math | 1.604 | 1.449 | 434,345 |
+| English | 1.655 | 1.494 | 352,707 |
+| science | 1.918 | 1.618 | 361,860 |
+| Indic | 2.648 | 2.509 | 271,277 |
+
+Full numbers: `results_r2_seedtest.json`, `results_r2_seedtest.md`. Indic is still the fastest in MB/s. Code is 3rd of the 5 lanes (1.552 MB/s, between English at 1.494 and science at 1.618). tokens/s stays in the same band (about 270k to 430k), so the one-hour-per-core figure for 1B tokens still holds.
+
 ## Rerun
 
 ```

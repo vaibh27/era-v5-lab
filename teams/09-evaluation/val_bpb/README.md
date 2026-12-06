@@ -34,6 +34,7 @@ path that gave dry run 2's `val/bpb` 2.0561. `val_bpb.py` only feeds it text or 
 | `get_corpus_v1.py` | Downloads one split of corpus-v1 from TSAI's link table (default: the 33 validation shards) and checks every file against the sha256 in its manifest. Resumes; exit code 0 only when all match |
 | `nfc_effect.py` | For the documents that are not NFC: the stored bytes, the bytes after NFC, the difference per pack and lane, and which characters NFC changes |
 | `tests/test_val_bpb.py` | 17 tests, no download or GPU needed: text and shard paths give identical bits (under both rules), shard mode divides by `n_raw_bytes`, a wrong `n_bytes` is refused, lane arithmetic, input discovery, the NFC count, the lane check on every shard (a wrong or missing lane stops the run), the split filter, the reference PASS/FAIL limits, outputs that hold no local folder names, and the two rules (production: EOS start, one EOS target per document with 0 bytes, also when it opens its own window; lab: BOS start, no EOS; the reference check refuses the production rule) |
+| `tests/test_val_bpb_vocab1m.py` | 12 tests at the production vocabulary size (1,131,084 ids, Lab 6) with a synthetic top-1M dictionary and TSAI's 12 forced rows, CPU only (about 1.5 minutes, 2.2 GiB): Team 5's own loader checks every row, dictionary and forced ids are scored over `n_raw_bytes`, both rules, the batch size does not change the bits, and the stops below. `python tests/test_val_bpb_vocab1m.py <folder>` writes the inputs for a run by hand |
 | `results/`, `logs/` | The runs below |
 
 ## How to run
@@ -73,6 +74,30 @@ On CUDA the scorer runs under bf16 autocast, as `train_week2.py` does; on CPU in
 download links, so it stays outside the repo. The outputs record a path inside the lab checkout repo-relative and any
 other path by its file or folder name only, next to its sha256, so committed results hold no local folder names (the
 result files from before this rule were cleaned the same way on 1 Dec; their numbers are unchanged).
+
+## Production vocabulary (Lab 6, 1,131,084 ids)
+
+Lab 6 adds a top-1M dictionary above p1536's 131,072 ids, then 12 forced rows (ids 1,131,072-1,131,083): `<EMAIL>`,
+`<PHONE>`, `<ADDRESS>`, `<NAME>`, `<ID>`, `<SECRET>`, then the same six with one leading space. KE2's dictionary and
+encoder are not public yet, so this was checked with a synthetic dictionary of the same size and TSAI's 12 rows
+(`tests/test_val_bpb_vocab1m.py`, `logs/vocab1m_cpu.log`):
+
+- The bits per byte do not depend on decoding ids. The denominator is `n_raw_bytes` (shards) or the stored text (text
+  modes). The byte table's lengths are only a cross-check against `n_bytes`, and Team 5's loader compares every table
+  row with the `tokenizer.json`. A wrong dictionary row stops the run; it is never scored.
+- On the same shards and model, `val_bpb.py --shards` equals the review repo's `metric_v1.py` (the in-run eval's metric)
+  with dictionary and forced ids scored: largest difference 2.2e-16.
+- A forced row's bytes are its text (`" <EMAIL>"` is 8 bytes). Team 5's row check accepts a leading-space row when the
+  `tokenizer.json` stores it as an added token or as a ByteLevel piece (`Ġ<EMAIL>`). It stops the run when the row is a
+  vocab piece with a literal space ("non-ByteLevel character").
+- Score the production vocabulary with `--shards` on production-encoded shards. Text modes encode with the
+  `tokenizer.json`, not the production encoder; if it gives no id above 131,072 other than its added tokens (the forced
+  rows are added tokens, so `<EMAIL>` in a text does not count), the scorer stops.
+- A KAS model of another size needs its own unigram counts: `model.kas_prior` (path, sha256, tokenizer_sha256) in the
+  model config. Without it the scorer stops and says so (Team 5's default is p1536's 131,072-id file).
+- Memory: Team 5 scores the exact head 512 tokens at a time. At 1,131,084 ids that peaks at 9.2 GiB on CPU in float32
+  (2.2 GiB with `--max-batch-tokens 64`). The bits do not change with the batch size.
+- The outputs record `vocab_size` and the number of scored ids above p1536 (`ids_above_p1536`), per pack and in total.
 
 ## Checks done (29 Nov to 1 Dec)
 
@@ -189,3 +214,7 @@ The CPU rate is from the 2-docs-per-pack run (`results/2026-11-29_packs_random_c
 
 Nothing for this PR. Next, outside it: the lab's real checkpoints (the step 1,221 weights are no longer awaited). The
 scorer is ready for them: one command per checkpoint, about 51 min on the corpus-v1 validation set on one 16 GB GPU.
+
+For the production vocabulary: KE2's real dictionary, its raw byte table and its unigram counts, to repeat the 1,131,084-id
+tests with them. A checkpoint of the production model also needs a loader for its model class: `val_bpb.py` builds Team
+5's lab model.

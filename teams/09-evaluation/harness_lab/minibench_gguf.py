@@ -16,9 +16,10 @@ from minibench_lab import MiniBenchmark, atomic_write, score_items, scorer_parse
 
 
 class FixedTokensLM:
-    def __init__(self, backend, artifacts, block_size):
+    def __init__(self, backend, artifacts, block_size, start=None):
         self.backend = backend
         self.art = artifacts
+        self.start = artifacts.bos_id if start is None else int(start)   # the rule's start token (the BOS check below is the vocabulary's)
         self.block_size = block_size
         if self.backend.llm.n_vocab() != len(self.art.lengths) or self.backend.llm.token_bos() != self.art.bos_id:
             raise ValueError("GGUF vocabulary size or BOS disagrees with the pinned tokenizer")
@@ -61,7 +62,7 @@ class FixedTokensLM:
                 raise ValueError("A continuation produced no tokens")
             if not allow_truncation and len(base) + len(targets) > self.block_size:
                 raise ValueError("context and continuation exceed the model context window")
-            tokens = ([self.art.bos_id] + list(base) + list(targets))[-(self.block_size + 1):]
+            tokens = ([self.start] + list(base) + list(targets))[-(self.block_size + 1):]
             targets = tokens[-min(len(targets), len(tokens) - 1):]
             out.append(self.sequence_scores(tokens[:-1], targets))
         return out
@@ -116,7 +117,7 @@ def main():
     block = int(suite.m["block_size"])
     backend = LlamaCppLM(str(args.gguf), n_ctx=block, n_gpu_layers=args.n_gpu_layers)
     try:
-        lm = FixedTokensLM(backend, suite.art, block)
+        lm = FixedTokensLM(backend, suite.art, block, start=suite.start)
         heldout = heldout_scores(lm, suite.heldout_dataset())
         end_heldout = time.perf_counter()
         per_item = score_items(lm, suite.tasks)

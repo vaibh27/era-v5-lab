@@ -1,0 +1,46 @@
+{
+ "documents_in": 294,
+ "documents_dropped": 99,
+ "documents_kept": 195,
+ "dropped_by_reason": {
+  "H1": 99
+ },
+ "qualifying_pairs_by_rule": {
+  "H1": 99
+ },
+ "mixed_code_text_pairs_unresolved": 0,
+ "text_reread": {
+  "documents": 0,
+  "parts": 0
+ },
+ "manifest_checked": {
+  "part_manifests": 3,
+  "queue_parts": 3,
+  "queue_sha256": "0a4733dbd13e04e3d07ae0a6ccfeaebd11a8c43cd8b9453f97c79ef4f0654a86",
+  "rows": 294
+ },
+ "invariants": {
+  "documents_in_equals_sum_of_part_records": true,
+  "drop_list_rows_equal_dedup_remove_list": true,
+  "documents_in_equal_manifest_rows": true,
+  "no_heldout_dropped": true,
+  "drop_list_unique": true,
+  "no_kept_copy_dropped": true
+ },
+ "stage_seconds": {
+  "load": 0.0,
+  "h1": 0.0,
+  "lsh": 0.1,
+  "verify_words": 0.0,
+  "rules": 0.0,
+  "dedup": 1.1
+ },
+ "wall_seconds": 1.2,
+ "peak_rss_mb": {
+  "main": 145.1,
+  "largest_worker": 0.0
+ }
+}
+real 1.83
+user 1.64
+sys 0.19

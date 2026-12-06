@@ -1,0 +1,15 @@
+$ python -I teams/01-data-a/pipeline/s3_readback.py --store out\c6-store-check\corpus\shared\c6-run --queue out\c6-store-check\corpus\shared\c6-run\queue.jsonl --out out\c6-store-check\receipt.json --s3 s3://not-uploaded/c6-run --dry-run
+{
+ "s3": "s3://not-uploaded/c6-run",
+ "queue_parts": 3,
+ "dry_run": true,
+ "counts": {
+  "shards": 3,
+  "objects": 21,
+  "ok": 0,
+  "failed": 0,
+  "bytes": 1725917
+ },
+ "verified": false
+}
+exit 0, 0.7 s wall

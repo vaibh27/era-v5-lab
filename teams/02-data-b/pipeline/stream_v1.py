@@ -10,7 +10,7 @@ A part is one or more files with known bytes and sha256 (one raw Hub file, or on
             source_list_v1.csv (T02 R9).
   guard     (T02 R9) `run --worker-class shared|tsai-only` refuses to start, before it reads or writes the store, unless
             the store prefix is the class's (/corpus/shared/ or /corpus/private/), every queue line has that class,
-            and no line's pack has another class in the repository's source_list_v1.csv; the queue is checked again
+            and every line's pack is in the repository's source_list_v1.csv with that class; the queue is checked again
             each time the loop reads it. --dry-run checks the same.
   claim     claims/<part>.json: a worker claims a part with a conditional put (If-None-Match) before it downloads, so two
             workers do not process the same part, as long as every worker's claim stays live: it has an expiry (--claim-ttl),
@@ -25,7 +25,8 @@ A part is one or more files with known bytes and sha256 (one raw Hub file, or on
             config, the cleaning record, the F2 set or "not run by decision", the tokenizer, the commit of the code)
             and counts (rows into and out of the cleaner, shards, documents, tokens). done_record() reads them from the
             last stage's shard and part manifests right after the stages, before any upload; a part whose outputs
-            lack a pin fails there, with nothing uploaded and no done marker.
+            lack a pin, or (Lab 6) record a cleaner or tokenizer other than pins_v1.json's, fails there, with nothing
+            uploaded and no done marker.
   download  part N+1 is downloaded, and its files' bytes and sha256 checked, in a background thread while part N is
             processed. An http(s) download resumes with an HTTP Range request after an error or a restart, and retries
             with a growing wait; a part whose download still fails is marked failed and the run goes on (--part-retries
@@ -348,8 +349,8 @@ def check_part_ids(queue):
 
 def check_worker_class(queue, worker_class, store_spec, known=None):
     """Refuse (QueueRefused) unless the part ids are sound, the store is worker_class's, every queue part has
-    worker_class, and no part's pack has another class in `known` (the repository's source list: a queue whose tag
-    was changed, or made from another list, is refused too)."""
+    worker_class, and, when `known` (the repository's source list) is given, every part's pack is in it with that
+    class (a queue whose tag was changed, or made from another list, is refused too). Without `known`, only the tag."""
     check_part_ids(queue)
     if worker_class not in WORKER_CLASSES:
         raise WorkerClassError(f"--worker-class must be one of {', '.join(WORKER_CLASSES)}, not {worker_class!r}")
@@ -366,7 +367,11 @@ def check_worker_class(queue, worker_class, store_spec, known=None):
                                "or rebuild the queue with make-queue")
     for p in queue:
         pack = _pack_of(p["part"])
-        if known and pack in known and known[pack] != p["worker"]:
+        if known and pack not in known:  # no class to check the tag against (also a part id of neither form)
+            raise WorkerClassError(f"part {p['part']}: its pack {pack or '(none: the id is not <pack>--<file> or a shard id)'} "
+                                   f"is not in {DEFAULT_SOURCES.name}, so its worker class is unknown. Add the pack to the "
+                                   "source list, or take the part out of the queue")
+        if known and known[pack] != p["worker"]:
             raise WorkerClassError(f"part {p['part']} says {p['worker']}, but its pack {pack} is {known[pack]} in "
                                    f"{DEFAULT_SOURCES.name}")
 
@@ -777,9 +782,19 @@ class ScriptCommitError(ValueError):
 
 HEX64, HEX40 = re.compile(r"[0-9a-f]{64}"), re.compile(r"[0-9a-f]{40}")
 F2_NOT_RUN = "not run by decision"  # Team 1's provenance.F2_NOT_RUN: no F2 in the production run (TSAI, 4 Dec; #1392)
+PINS_FILE = HERE / "pins_v1.json"  # Lab 6: the value every part must record for these pins (cleaner 1.3, tokenizer p1536)
 
 
-def done_record(out, script_commit):
+def expected_pins(path):
+    """{pin: sha256} from the "pins" of pins_v1.json. PinsMissing if a value is not a full sha256 (64 lowercase hex)."""
+    pins = json.loads(Path(path).read_text(encoding="utf-8"))["pins"]
+    bad = sorted(k for k, v in pins.items() if not (isinstance(v, str) and HEX64.fullmatch(v)))
+    if bad:
+        raise PinsMissing(f"{Path(path).name}: {', '.join(bad)} must be a full sha256 (64 lowercase hex)")
+    return pins
+
+
+def done_record(out, script_commit, expected=None):
     """{"pins", "counts"} for a part's done marker, read from the last stage's output `out` (before anything is uploaded):
     its shard manifests (schema_version "shard-v1") and Team 1's part manifests (schema "part-provenance-v1", written by
     run_shards.py in streaming mode, parts/<split>/<pack>/<part>.json).
@@ -797,7 +812,8 @@ def done_record(out, script_commit):
     was dropped) and, from the part manifests, rows_raw (rows into the cleaner) and rows_clean (rows out of it).
 
     PinsMissing, naming each problem, when the output holds no manifest of either kind, a pin is missing, malformed or
-    not the same in two manifests, a count is not a whole number, or script_commit is not 40 hex."""
+    not the same in two manifests, a count is not a whole number, or script_commit is not 40 hex. With `expected`
+    ({pin: value}, main() passes pins_v1.json's), also when the part records another value, or none, for one of them."""
     shards, parts = [], []
     for p in sorted(Path(out).rglob("*.json")):
         try:
@@ -833,6 +849,11 @@ def done_record(out, script_commit):
             pins[pin] = v
         else:  # missing (None), not 64 hex, or two different values
             bad.append(f"{pin} {sorted(map(str, vals))}")
+    for pin, want in sorted((expected or {}).items()):  # Lab 6: the run's value, not only a well-formed one
+        if pin not in seen:
+            bad.append(f"{pin}: not recorded, the run pins {want[:12]} ({PINS_FILE.name})")
+        elif pin in pins and pins[pin] != want:  # (a malformed or missing value is named above)
+            bad.append(f"{pin} {pins[pin][:12]}, but the run pins {want[:12]} ({PINS_FILE.name})")
     pins["f2"] = F2_NOT_RUN if not_run else "run"
     if isinstance(script_commit, str) and HEX40.fullmatch(script_commit):
         pins["script_commit"] = script_commit
@@ -1401,13 +1422,15 @@ def main(argv=None):
         commit = a.script_commit or script_commit_of()  # the done markers pin it (T02 R1 condition 2)
         if not HEX40.fullmatch(commit):
             raise ScriptCommitError(f"--script-commit {commit!r} is not a 40-character lowercase hex commit")
-    except (QueueRefused, UploadListError, ScriptCommitError) as e:
+        expected = expected_pins(PINS_FILE)  # Lab 6: a part that records another cleaner or tokenizer gets no done marker
+    except (QueueRefused, UploadListError, ScriptCommitError, PinsMissing) as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2
     if a.dry_run:
         dry_run(a.queue, stages, a.store, worker_class=a.worker_class, upload=upload, skip=skip)
         print(f"done markers pin script_commit {commit}, and the tokenizer, cleaner, cleaner config, cleaning record and "
-              "F2 set from each part's manifests, with its row, document and token counts")
+              f"F2 set from each part's manifests, with its row, document and token counts; {', '.join(sorted(expected))} "
+              f"must be the values in {PINS_FILE.name}")
         return 0
     if a.idle_shutdown <= a.claim_ttl:
         print(f"warning: --idle-shutdown {a.idle_shutdown:g} s is not longer than --claim-ttl {a.claim_ttl:g} s: if another "
@@ -1418,7 +1441,7 @@ def main(argv=None):
     t0 = time.time()
     try:
         c = run(a.queue, open_store(a.store), stages, a.work, worker_class=a.worker_class, upload=upload, skip=skip,
-                record=lambda out: done_record(out, commit), idle_shutdown=a.idle_shutdown, poll=a.poll, on_idle=a.on_idle, worker_id=a.worker_id,
+                record=lambda out: done_record(out, commit, expected), idle_shutdown=a.idle_shutdown, poll=a.poll, on_idle=a.on_idle, worker_id=a.worker_id,
                 claim_ttl=a.claim_ttl, part_retries=a.part_retries, download_attempts=a.download_attempts)
     except QueueRefused as e:  # a queue line of another class was added while the run went on
         print(f"refused: {e}", file=sys.stderr)

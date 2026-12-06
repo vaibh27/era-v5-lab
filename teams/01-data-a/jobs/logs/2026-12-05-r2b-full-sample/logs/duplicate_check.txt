@@ -1,0 +1,6 @@
+$ python -I compare_copies.py <cleaned>   # the doc-link copy as run here (Tamil train part added from v0-clean)
+<cleaned>: 87 parts, 38 packs (38 with a train part), 1,439,348 documents
+  byte-identical parts: train/ind-gu-fw2/part-00000.parquet, train/ind-gu-fw2/part-00000_part1.parquet (22,773 rows each)
+
+$ python -I compare_copies.py <raw>   # the raw sample v0 (week-2 files)
+<raw>: 86 parts, 38 packs (38 with a train part), 1,444,766 documents

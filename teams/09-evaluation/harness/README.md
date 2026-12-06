@@ -33,7 +33,7 @@ Why 0-shot in `mini`: on a laptop GPU the cost of a multiple-choice task is item
 items instead of shots. GSM8K keeps 5 shots because base models need the format examples to answer at all.
 0-shot ARC and HellaSwag are also exactly what the SmolLM2 card reports.
 
-Why these `check` tasks: full TruthfulQA, GSM8K and 0-shot ARC are the full-split runs an M2 Pro can finish in
+Why these `check` tasks: full TruthfulQA, GSM8K and 0-shot ARC are the full-split runs the laptop below can finish in
 under an hour per model (GSM8K: up to 72 min for the 1.7B). Full 25-shot ARC-C (~7M prompt tokens) was run for the
 two Qwen models (26 and 75 min); full 10-shot HellaSwag or 5-shot MMLU (36M and 45M tokens) were not
 affordable; on a CUDA GPU they are a `--tasks ... --num-fewshot` call away and the records slot into the same JSON.
@@ -58,7 +58,7 @@ Three ungated base models with published per-task numbers, all in bf16 at a pinn
 
 Llama-3.2-1B and Gemma-3-1B were not used: both repos are gated and need a Hugging Face token.
 
-Hardware: Apple M2 Pro, 32 GB unified memory, PyTorch MPS, bf16, batch size 8, one model at a time. Wall clock per
+Hardware: a 32 GB Apple-silicon laptop, PyTorch MPS, bf16, batch size 8, one model at a time. Wall clock per
 model (model loading excluded; per-task times are in `../results/compare_v0.md`):
 
 | Model        | `mini` (5 tasks) | `check` (full TruthfulQA, ARC-E, ARC-C 0-shot, GSM8K 5-shot) | extra `check` runs (GSM8K 4-shot, ARC-C 25-shot) |

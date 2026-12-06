@@ -60,6 +60,9 @@ class FakeClickHouse:
         self.pairs: dict[str, set] = {}  # metrics_raw (step, rank) pairs per run
         self.evals: list[dict] = []  # eval_mini rows: run_id, checkpoint_run, checkpoint_step, loaded_ms
         self.checks: list[dict] = []  # eval_lag_checks rows
+        self.attempts: list[dict] = []  # run_attempts rows: run_id, source_file, rollback_step, rollback_count,
+        #                                 new_rollback, seen_ms
+        self.no_run_attempts = False  # True: the table doesn't exist (no watch_jsonl.py from #847 ran yet)
         self.ddl: list[str] = []
         self.now_ms: int | None = None  # rows after this time are not visible yet
         self.error: Exception | None = None  # raised by the next call
@@ -86,6 +89,12 @@ class FakeClickHouse:
             self.batches.append({**row, "seen_ms": to_ms(row["seen_at"])})
             return ""
         assert sql.endswith(" FORMAT TabSeparated"), sql
+        if "source_file IN (SELECT source_file FROM run_attempts" in sql:
+            return self._branch_batches(sql)
+        if sql.startswith("SELECT run_id, argMax(rollback_step"):
+            return self._rollbacks(sql)
+        if "SELECT checkpoint_step, toUnixTimestamp64Milli(loaded_at) FROM eval_mini" in sql:
+            return self._scores_of(sql)
         if "argMax(last_step, seen_at)" in sql:
             return self._newest_batches(sql)
         if "FROM eval_mini" in sql:
@@ -120,6 +129,32 @@ class FakeClickHouse:
                 step, loaded = best.get(e["checkpoint_run"], (-1, -1))
                 best[e["checkpoint_run"]] = (max(step, e["checkpoint_step"]), max(loaded, e["loaded_ms"]))
         return "".join(f"{run}\t{step}\t{loaded}\n" for run, (step, loaded) in sorted(best.items()))
+
+    def _rollbacks(self, sql):
+        if self.no_run_attempts:
+            raise RuntimeError("Code: 60. DB::Exception: Table default.run_attempts does not exist. (UNKNOWN_TABLE)")
+        assert "FROM run_attempts WHERE new_rollback = 1 GROUP BY run_id" in sql, sql
+        newest: dict[str, dict] = {}
+        for a in self.visible(self.attempts, "seen_ms"):
+            best = newest.get(a["run_id"], {"rollback_count": -1})["rollback_count"]
+            if a["new_rollback"] and a["rollback_count"] >= best:
+                newest[a["run_id"]] = a
+        return "".join(f"{run}\t{a['rollback_step']}\t{a['rollback_count']}\n" for run, a in sorted(newest.items()))
+
+    def _branch_batches(self, sql):
+        runs = quoted(re.search(r"b.run_id IN \(([^)]*)\)", sql).group(1))
+        count = int(re.search(r"rollback_count >= (\d+)", sql).group(1))
+        sources = {a["source_file"] for a in self.attempts if a["run_id"] in runs and a["rollback_count"] >= count}
+        rows = [b for b in self.visible(self.batches, "seen_ms")
+                if b["lines"] > 0 and b["run_id"] in runs and b["source_file"] in sources]
+        return "".join(f"{b['seen_ms']}\t{b['last_step']}\n" for b in rows)
+
+    def _scores_of(self, sql):
+        needle = re.search(r"position\(run_id, '([^']*)'\) > 0", sql).group(1)
+        run = re.search(r"checkpoint_run = '([^']*)'", sql).group(1)
+        rows = [e for e in self.visible(self.evals, "loaded_ms")
+                if needle in e["run_id"] and e["checkpoint_run"] == run]
+        return "".join(f"{e['checkpoint_step']}\t{e['loaded_ms']}\n" for e in rows)
 
     def _batches(self, sql):
         assert " WHERE lines > 0 AND (" in sql, sql
@@ -167,8 +202,10 @@ class Run:
         self.t += seconds
         return self
 
-    def score(self, label="tier-a", *, eval_run=RUN, delay_s=230.0, tier_b_s=159.0, skip=lambda loaded_s: False):
-        for i, (step, t) in enumerate(self.commits):
+    def score(self, label="tier-a", *, eval_run=RUN, delay_s=230.0, tier_b_s=159.0, skip=lambda loaded_s: False,
+              commits=None):
+        """`commits`: the (step, time) pairs to score instead of `self.commits`."""
+        for i, (step, t) in enumerate(self.commits if commits is None else commits):
             loaded = t + delay_s + (tier_b_s if i % 10 == 9 else 0.0)
             if not skip(loaded):
                 self.ch.evals.append({"run_id": f"{eval_run}:step-{step:08d}:{label}:0123456789ab",
@@ -937,3 +974,74 @@ def test_live_clickhouse_end_to_end(tmp_path):
             with contextlib.suppress(Exception):  # a table the failed test never created
                 exec_live(f"ALTER TABLE {table} DELETE WHERE startsWith(run_id, '{prefix}') "
                           "SETTINGS mutations_sync = 2")
+
+
+# --- a rollback (#847): the abandoned branch's Tier A scores must not hide a dead eval watcher ---------------------
+
+def rolled_back_run(*, watcher_alive, record_rollback=True):
+    """Step 3 of the #847 notes: attempt 1 trains to step 1,000 and has a loss spike; the run rolls back to its commit
+    at step 411. Attempt 2 writes a new g8 file: it replays steps 0..411, then trains 412 on. The eval watcher scores
+    attempt 1's commits, the last one landing after the rollback; with `watcher_alive` False it then dies. Returns the
+    FakeClickHouse, the Run, and the time attempt 2's watch_jsonl.py starts (ms)."""
+    ch = FakeClickHouse()
+    run = Run(ch).train(1, 1000, commit_first=True, killed=True)
+    first = list(run.commits)
+    assert 411 in [step for step, _ in first] and first[-1][0] > 900
+    run.pause(10)
+    restart = ms(run.t + 1)
+    source = "attempt-2/g8/metrics.jsonl"
+    ch.batches.append({"run_id": RUN, "source_file": source, "start_offset": 0, "end_offset": 412, "first_step": 0,
+                       "last_step": 411, "lines": 412, "seen_ms": restart})
+    if record_rollback:
+        ch.attempts.append({"run_id": RUN, "source_file": source, "rollback_step": 411, "rollback_count": 1,
+                            "new_rollback": 1, "seen_ms": restart})
+    run.commits = []
+    run.train(412, 1500, RUN)
+    for b in ch.batches:
+        if b["seen_ms"] > restart:
+            b["source_file"] = source
+    second = list(run.commits)
+    run.score(commits=first)  # attempt 1's last commit is scored after the rollback: the abandoned branch, late
+    if watcher_alive:
+        run.score(commits=second)
+    return ch, run, restart
+
+
+def test_a_rollback_does_not_hide_a_dead_watcher():
+    ch, run, restart = rolled_back_run(watcher_alive=False)
+    got = pages(sweep(monitor(ch, runs={RUN: RUN}), ch, restart, ms(run.t)))
+    assert len(got) == 1
+    now, page = got[0]
+    assert page.eval_step == 411  # the newest score on the surviving branch, not attempt 1's last one
+    assert restart + LIMIT_MS < now <= restart + LIMIT_MS + 2 * BATCH_MS + 30_000
+
+
+def test_without_the_rollback_record_the_old_scores_hide_it():
+    """The trap the fix closes: with no run_attempts row, attempt 1's last score counts, and the page comes about
+    2,400 s later (after retraining 412 up to it)."""
+    ch, run, restart = rolled_back_run(watcher_alive=False, record_rollback=False)
+    got = pages(sweep(monitor(ch, runs={RUN: RUN}), ch, restart, ms(run.t)))
+    assert got and got[0][1].eval_step > 900
+    assert got[0][0] > restart + LIMIT_MS + 2_000_000
+
+
+def test_a_rollback_with_a_live_watcher_does_not_page():
+    ch, run, restart = rolled_back_run(watcher_alive=True)
+    results = sweep(monitor(ch, runs={RUN: RUN}), ch, restart, ms(run.t) + 60_000)
+    assert pages(results) == []
+    assert results[-1][1].eval_step > 1000  # attempt 2's own scores above attempt 1's range count
+
+
+def test_a_late_score_of_the_abandoned_branch_does_not_count():
+    ch, run, restart = rolled_back_run(watcher_alive=False)
+    late = [e for e in ch.evals if e["loaded_ms"] > restart]
+    assert len(late) == 1 and late[0]["checkpoint_step"] > 900
+    ch.now_ms = late[0]["loaded_ms"] + 1
+    assert monitor(ch, runs={RUN: RUN}).check(ch.now_ms)[0].eval_step == 411
+
+
+def test_no_run_attempts_table_means_no_rollbacks():
+    ch, run, restart = rolled_back_run(watcher_alive=False)
+    ch.no_run_attempts = True
+    ch.now_ms = restart + 600_000
+    assert monitor(ch, runs={RUN: RUN}).check(ch.now_ms)[0].eval_step > 900  # as before #847, and no error

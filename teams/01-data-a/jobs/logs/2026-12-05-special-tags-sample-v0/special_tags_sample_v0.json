@@ -1,0 +1,644 @@
+{
+ "tokenizer": "teams/03-tokenizer/release/tokenizer.json",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "special_added_tokens": 356,
+ "files": 86,
+ "documents": 1444766,
+ "documents_with_a_special_tag": 10,
+ "per_tag": {
+  "<|endoftext|>": 10,
+  "<|pad|>": 2
+ },
+ "affected": [
+  {
+   "file": "cadj-notebooks__Part_1__part-00000.parquet",
+   "doc_id": "89b63e28e29eef6e",
+   "tags": [
+    "<|endoftext|>",
+    "<|pad|>"
+   ],
+   "special_ids_in_encoding": [
+    130726,
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "f6daa8e31804a754",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "0af18d74f7b570bd",
+   "tags": [
+    "<|endoftext|>",
+    "<|pad|>"
+   ],
+   "special_ids_in_encoding": [
+    130726,
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "3e25287ef048abf0",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "54218200a78aab29",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "4a455e9fbca2c26b",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "b9d6ad41ed68b5b4",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "fa05df7a6d584ea8",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "doc_id": "09372397f9649b71",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  },
+  {
+   "file": "code-python__Part_2__part-00001.parquet",
+   "doc_id": "73d0f1f53a046944",
+   "tags": [
+    "<|endoftext|>"
+   ],
+   "special_ids_in_encoding": [
+    130822
+   ]
+  }
+ ],
+ "per_file": [
+  {
+   "file": "cadj-commits__Heldout__part-00000.parquet",
+   "docs": 826,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "cadj-commits__Part_1__part-00000.parquet",
+   "docs": 74753,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "cadj-notebooks__Heldout__part-00000.parquet",
+   "docs": 169,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "cadj-notebooks__Part_1__part-00000.parquet",
+   "docs": 15563,
+   "docs_with_special": 1,
+   "per_tag": {
+    "<|endoftext|>": 1,
+    "<|pad|>": 1
+   }
+  },
+  {
+   "file": "cadj-stackexchange__Heldout__part-00000.parquet",
+   "docs": 409,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "cadj-stackexchange__Part_1__part-00000.parquet",
+   "docs": 41396,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-cpp__Heldout__part-00000.parquet",
+   "docs": 613,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-cpp__Part_1__part-00000.parquet",
+   "docs": 41116,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-cpp__Part_2__part-00001.parquet",
+   "docs": 14429,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-go__Heldout__part-00000.parquet",
+   "docs": 872,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-go__Part_1__part-00000.parquet",
+   "docs": 61393,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-go__Part_2__part-00001.parquet",
+   "docs": 21874,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-java__Heldout__part-00000.parquet",
+   "docs": 847,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-java__Part_1__part-00000.parquet",
+   "docs": 62834,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-java__Part_2__part-00001.parquet",
+   "docs": 22379,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-js-ts__Heldout__part-00000.parquet",
+   "docs": 1234,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-js-ts__Part_1__part-00000.parquet",
+   "docs": 89960,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-js-ts__Part_2__part-00001.parquet",
+   "docs": 31978,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-python__Heldout__part-00000.parquet",
+   "docs": 718,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-python__Part_1__part-00000.parquet",
+   "docs": 55143,
+   "docs_with_special": 8,
+   "per_tag": {
+    "<|endoftext|>": 8,
+    "<|pad|>": 1
+   }
+  },
+  {
+   "file": "code-python__Part_2__part-00001.parquet",
+   "docs": 19800,
+   "docs_with_special": 1,
+   "per_tag": {
+    "<|endoftext|>": 1
+   }
+  },
+  {
+   "file": "code-rust__Heldout__part-00000.parquet",
+   "docs": 612,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-rust__Part_1__part-00000.parquet",
+   "docs": 44581,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "code-rust__Part_2__part-00001.parquet",
+   "docs": 15545,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-dclm__Heldout__part-00000.parquet",
+   "docs": 608,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-dclm__Part_1__part-00000.parquet",
+   "docs": 46245,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-dclm__Part_2__part-00001.parquet",
+   "docs": 15122,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-fineweb-edu__Heldout__part-00000.parquet",
+   "docs": 732,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-fineweb-edu__Part_1__part-00000.parquet",
+   "docs": 54004,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-fineweb-edu__Part_2__part-00001.parquet",
+   "docs": 17929,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-nemotroncc-synth__Heldout__part-00000.parquet",
+   "docs": 1975,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-nemotroncc-synth__Part_1__part-00000.parquet",
+   "docs": 147754,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-nemotroncc-synth__Part_2__part-00001.parquet",
+   "docs": 49365,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-nemotroncc__Heldout__part-00000.parquet",
+   "docs": 954,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-nemotroncc__Part_1__part-00000.parquet",
+   "docs": 68777,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "en-nemotroncc__Part_2__part-00001.parquet",
+   "docs": 23043,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-bn-fw2__Heldout__part-00000.parquet",
+   "docs": 112,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-bn-fw2__Part_1__part-00000.parquet",
+   "docs": 11205,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-bn-sangraha-v__Heldout__part-00000.parquet",
+   "docs": 102,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-bn-sangraha-v__Part_1__part-00000.parquet",
+   "docs": 10328,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-gu-fw2__Heldout__part-00000.parquet",
+   "docs": 239,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-gu-fw2__Part_1__part-00000.parquet",
+   "docs": 23118,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-fw2__Heldout__part-00000.parquet",
+   "docs": 132,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-fw2__Part_1__part-00000.parquet",
+   "docs": 14261,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-hplt__Heldout__part-00000.parquet",
+   "docs": 95,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-hplt__Part_1__part-00000.parquet",
+   "docs": 8745,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-indiccorp__Heldout__part-00000.parquet",
+   "docs": 1094,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-indiccorp__Part_1__part-00000.parquet",
+   "docs": 110836,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-sangraha-s__Heldout__part-00000.parquet",
+   "docs": 88,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-sangraha-s__Part_1__part-00000.parquet",
+   "docs": 8280,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-sangraha-v__Heldout__part-00000.parquet",
+   "docs": 122,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-hi-sangraha-v__Part_1__part-00000.parquet",
+   "docs": 14709,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-kn-fw2__Heldout__part-00000.parquet",
+   "docs": 82,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-kn-fw2__Part_1__part-00000.parquet",
+   "docs": 7834,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-kn-sangraha-s__Heldout__part-00000.parquet",
+   "docs": 53,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-kn-sangraha-s__Part_1__part-00000.parquet",
+   "docs": 5191,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-kn-sangraha-v__Heldout__part-00000.parquet",
+   "docs": 89,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-kn-sangraha-v__Part_1__part-00000.parquet",
+   "docs": 8551,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ml-fw2__Heldout__part-00000.parquet",
+   "docs": 185,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ml-fw2__Part_1__part-00000.parquet",
+   "docs": 18976,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-mr-fw2__Heldout__part-00000.parquet",
+   "docs": 95,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-mr-fw2__Part_1__part-00000.parquet",
+   "docs": 11460,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-mr-sangraha-v__Heldout__part-00000.parquet",
+   "docs": 127,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-mr-sangraha-v__Part_1__part-00000.parquet",
+   "docs": 12172,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-or-fw2__Heldout__part-00000.parquet",
+   "docs": 328,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-or-fw2__Part_1__part-00000.parquet",
+   "docs": 33684,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-sa-fw2__Heldout__part-00000.parquet",
+   "docs": 55,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-sa-fw2__Part_1__part-00000.parquet",
+   "docs": 5908,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ta-fw2__Heldout__part-00000.parquet",
+   "docs": 58,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ta-fw2__Part_1__part-00000.parquet",
+   "docs": 6766,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ta-sangraha-s__Heldout__part-00000.parquet",
+   "docs": 36,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ta-sangraha-s__Part_1__part-00000.parquet",
+   "docs": 4336,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ta-sangraha-v__Heldout__part-00000.parquet",
+   "docs": 65,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-ta-sangraha-v__Part_1__part-00000.parquet",
+   "docs": 6796,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-te-fw2__Heldout__part-00000.parquet",
+   "docs": 59,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-te-fw2__Part_1__part-00000.parquet",
+   "docs": 5997,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-te-sangraha-s__Heldout__part-00000.parquet",
+   "docs": 47,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-te-sangraha-s__Part_1__part-00000.parquet",
+   "docs": 4782,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-te-sangraha-v__Heldout__part-00000.parquet",
+   "docs": 83,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "ind-te-sangraha-v__Part_1__part-00000.parquet",
+   "docs": 8609,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "math-finemath__Heldout__part-00000.parquet",
+   "docs": 312,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "math-finemath__Part_1__part-00000.parquet",
+   "docs": 29122,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "math-megamath__Heldout__part-00000.parquet",
+   "docs": 169,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "math-megamath__Part_1__part-00000.parquet",
+   "docs": 17647,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "sci-finepdfs__Heldout__part-00000.parquet",
+   "docs": 63,
+   "docs_with_special": 0,
+   "per_tag": {}
+  },
+  {
+   "file": "sci-finepdfs__Part_1__part-00000.parquet",
+   "docs": 6011,
+   "docs_with_special": 0,
+   "per_tag": {}
+  }
+ ]
+}

@@ -30,6 +30,7 @@ from week2.optim import Optimizers, build_optimizer, describe, lr_scale, router_
 from week2 import tst as tst_mod
 from week2.team7_checkpoints import CheckpointProgress, write_native_checkpoint
 from week2.precommit import claim_for_start
+from week2.attempt import attempt_record
 from week2 import mixture_source
 
 
@@ -933,6 +934,7 @@ def main():
     last_requested_step = None
     tokens = 0
     rollback_events = []
+    source_attempt = None
 
     def checkpoint_exit(code, cause, detail):
         print(detail, file=sys.stderr)
@@ -952,6 +954,7 @@ def main():
         trace = checkpoint["trace"]
         ntp_trace = checkpoint["ntp_trace"]
         rows = checkpoint["rows"]
+        source_attempt = checkpoint.get("attempt")
         resumed_seconds = checkpoint["wall_seconds"]
         if growth_stage is not None and tuple(checkpoint.get("route_window", (0, 0))) != route_window:
             p.error("Checkpoint protection window differs")
@@ -1008,6 +1011,7 @@ def main():
         trace = history["trace"]
         ntp_trace = history["ntp_trace"]
         rows = history["rows"]
+        source_attempt = history.get("attempt")
         resumed_seconds = history["wall_seconds"]
         if growth_stage is not None:
             saved_growth = history.get('growth_native')
@@ -1037,6 +1041,16 @@ def main():
         manifest["team7_checkpoint"].update({"branch": checkpointer.branch, "restore": info})
         manifest["rollback_events"] = rollback_events
         (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
+
+    # Resolve lineage only after restore, before opening writers or training.
+    # Existing rows keep their producer IDs; new rows receive this invocation's ID.
+    attempt = attempt_record(
+        rows, completed,
+        "rollback" if rollback_requested else "resume" if checkpoint is not None or args.resume_committed else "fresh",
+        source_attempt, stage_initializer=bool(args.growth_initial or args.puzzle_initial),
+    )
+    manifest["attempt"] = attempt
+    (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
 
     if checkpoint is not None:
         tokens = sum(row.get("train/scored_tokens", 0) for row in rows)
@@ -1071,6 +1085,7 @@ def main():
         progress.history = {
             "trace": trace, "ntp_trace": ntp_trace, "rows": rows,
             "rollback_events": rollback_events,
+            "attempt": dict(attempt),
             "wall_seconds": resumed_seconds + time.perf_counter() - started,
         }
         window = getattr(model, "_route_window", None)
@@ -1161,6 +1176,7 @@ def main():
                     model, val, 1, device, amp, max_batch_tokens=EVAL_BATCH_TOKENS
                 ),
             )
+            row["attempt_id"] = attempt["id"]
             rows.append(row)
             log(row)
             if device.type == "cuda":
@@ -1417,6 +1433,7 @@ def main():
                     torch.cuda.empty_cache()  # execution-only (TSAI): free the eval cache so training does not thrash
             if cfg["optim"]["name"] == "muon":
                 row["muon_lr"] = cfg["optim"]["muon_lr"] * scale
+            row["attempt_id"] = attempt["id"]
             rows.append(row)
             log(row)
             if stop_signal is not None:
@@ -1482,6 +1499,7 @@ def main():
                     "identity_sha256": identity_hash,
                     "run_id": run_id,
                     "rollback_events": rollback_events,
+                    "attempt": dict(attempt),
                     "trace": trace,
                     "ntp_trace": ntp_trace,
                     "rows": rows,

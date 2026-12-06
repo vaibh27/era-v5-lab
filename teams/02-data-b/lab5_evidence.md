@@ -9,7 +9,7 @@ file matched its manifest sha256. Before 30 Nov the work used TSAI's sample-v0 s
 marked *sample-v0* are from those.
 
 **Status:** *done* = merged on main · *in review* = PR open · *working* = no PR yet · *blocked* = waits for an input.
-All statuses as of Wed 2 Dec, 14:00 IST.
+All statuses as of Wed 2 Dec, 14:15 IST.
 
 ## Design tasks from TSAI
 
@@ -40,6 +40,12 @@ All statuses as of Wed 2 Dec, 14:00 IST.
 | 6 | Transliteration and code-mixing, per language | `shankarpandala` | #1041: `codemix_share_v1.csv` (sample v0), `codemix_share_v2.csv` (corpus v1), `codemix_thresholds_v1.json` (also design 0(e)) | done. Code-mixed 3.09% of tokens on corpus v1 (ml 4.88%, mr 4.61%); no TSAI rule for code-mixed text (Gap) |
 | 7 | Indic instruction and reasoning data, 11 languages | `shankarpandala` | #1039 (with #938, #970) | done |
 
+## TSAI requests after the brief
+
+| Item | Owner | PR or file | Command, log or hash | Status |
+|---|---|---|---|---|
+| Indic languages that corpus v1 lacks, in the scripts p1536 covers (TSAI, 2 Dec; list due 7 PM IST) | `shankarpandala` | #1223: `supply/new_langs_v1.md`, `.py`, `.csv`, `new_langs_v1_pack_table.json`, 12 tests | `new_langs_v1.py --tokenizer <p1536> ...`, 1,609.9 s, Hub metadata and samples only, nothing downloaded: Punjabi 3.68B native + 5.68B translated tokens, Assamese 0.71B + 5.46B, Nepali 11.46B + 5.00B; Maithili, Konkani, Bodo, Manipuri, Dogri under 0.1B each; 29 more FineWeb-2 folders; 58 proposed pack_table rows | done (#1223). Downloads wait for TSAI's approval by name and size |
+
 ## Pending items named in the brief
 
 | Item | Status |
@@ -52,5 +58,5 @@ All statuses as of Wed 2 Dec, 14:00 IST.
 | Request | PR | Status |
 |---|---|---|
 | R1, R2, R5 | #923 | done |
-| R4 names | hi, sa, mr #1013 (`rjvim`); bn #969 (`sourav-dhar`); te #978 (`ANkumar-ai`); ta #1086 (`truesrini`) | #1013 done; mr rows not for training or scoring until a Marathi reader reads them. #969: TSAI requested changes on 30 Nov (religious buildings typed `place`), fixed in `1936a2d6`, approved by Data B, waits for TSAI's re-review. #978: TSAI approved; Data B requested changes on 30 Nov; fixes pushed on 1 Dec (`e592619e`), waits for Data B's re-review. #1086: TSAI and Data B requested changes; second fixes pushed on 2 Dec (`e51a340e`), waits for both re-reviews |
+| R4 names | hi, sa, mr #1013 (`rjvim`); bn #969 (`sourav-dhar`); te #978 (`ANkumar-ai`); ta #1086 (`truesrini`) | #1013 done; mr rows not for training or scoring until a Marathi reader reads them; the ZWJ and ZWNJ that the Wikidata query service dropped are restored in follow-up #1225. #1086 done (TSAI merged 2 Dec); follow-up #1224 (114 same-words pairs, 3 lost ZWNJ). #969: TSAI's point fixed in `1936a2d6`; Data B requested changes on 2 Dec (the 14 Bengali labels with a ZWJ or ZWNJ lost it). #978: TSAI approved; Data B requested changes on 2 Dec (3 militant-leader ids, 22 religious buildings typed `place`, a repeated column, ZWNJ lost on about 6% of rows) |
 | R6 misspellings | hi, sa, mr #1013; bn #1042 (`sourav-dhar`) | #1013 done. #1042 approved by TSAI and Data B, merges after #969; not for training until a second Bengali reader checks it. ta: no licensed source chosen yet |

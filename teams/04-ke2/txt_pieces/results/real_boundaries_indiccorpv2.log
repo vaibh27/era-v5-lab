@@ -1,0 +1,28 @@
+# T04 .txt converter checks run log, 2026-12-05T17:25:20Z
+# python 3.13.5 | pytest 9.1.1
+# code: f1c922608649e048e44f8d264b4d9e45cabac1d4
+# from the lab root:
+$ python -B teams/04-ke2/txt_pieces/real_boundaries.py --json teams/04-ke2/txt_pieces/results/real_boundaries_indiccorpv2.json
+# exit code: 0
+# --- stdout and stderr ---
+ind-hi-indiccorp     files 3  boundaries  624  inside a line  623  inside a character  369  next piece right after  624  not UTF-8 0  longest 257,501 B
+  joint data/hi-1.txt | data/hi-2.txt: ...e0 a4 aa | e0 a4 b0...  inside a line True, inside a character False; joined: one line of 2,728 B, UTF-8 error None; apart: {'documents': 2, 'end_of_first_file_bytes': 927, 'end_utf8_error': None, 'start_of_second_file_bytes': 1801, 'start_utf8_error': None}
+  joint data/hi-2.txt | data/hi-3.txt: ...20 e0 a4 | b9 e0 a5...  inside a line True, inside a character True; joined: one line of 3,034 B, UTF-8 error None; apart: {'documents': 2, 'end_of_first_file_bytes': 465, 'end_utf8_error': 'unexpected end of data at byte 463 of 465', 'start_of_second_file_bytes': 2569, 'start_utf8_error': 'invalid start byte at byte 0 of 2569'}
+  data/hi-1.txt: 26,661,096,882 B, 209 pieces, starts on a character True, ends with a newline False
+  data/hi-2.txt: 26,661,096,882 B, 209 pieces, starts on a character True, ends with a newline False
+  data/hi-3.txt: 26,661,096,882 B, 209 pieces, starts on a character False, ends with a newline True
+ind-pa-indiccorp     files 1  boundaries   74  inside a line   74  inside a character   40  next piece right after   74  not UTF-8 0  longest 17,940 B
+  data/pa.txt: 9,480,517,356 B, 75 pieces, starts on a character True, ends with a newline True
+ind-as-indiccorp     files 1  boundaries    9  inside a line    9  inside a character    8  next piece right after    9  not UTF-8 0  longest 2,215 B
+  data/as.txt: 1,182,787,233 B, 10 pieces, starts on a character True, ends with a newline True
+ind-ne-indiccorp     files 1  boundaries  115  inside a line  115  inside a character   75  next piece right after  115  not UTF-8 0  longest 33,749 B
+  data/ne.txt: 14,773,136,386 B, 116 pieces, starts on a character True, ends with a newline True
+ind-mai-indiccorp    files 1  boundaries    1  inside a line    1  inside a character    1  next piece right after    1  not UTF-8 0  longest 2,930 B
+  data/mai.txt: 198,401,487 B, 2 pieces, starts on a character True, ends with a newline True
+ind-gom-indiccorp    files 1  boundaries    4  inside a line    4  inside a character    2  next piece right after    4  not UTF-8 0  longest 1,902 B
+  data/gom.txt: 533,108,246 B, 5 pieces, starts on a character True, ends with a newline True
+ind-doi-indiccorp    files 1  boundaries    0  inside a line    0  inside a character    0  next piece right after    0  not UTF-8 0  longest 0 B
+  data/dg.txt: 1,417,459 B, 1 pieces, starts on a character True, ends with a newline True
+ind-brx-indiccorp    files 1  boundaries    0  inside a line    0  inside a character    0  next piece right after    0  not UTF-8 0  longest 0 B
+  data/bd.txt: 45,069,440 B, 1 pieces, starts on a character True, ends with a newline True
+total: {'piece_boundaries': 827, 'inside_a_line': 826, 'inside_a_character': 495, 'lines_over_a_boundary_not_utf8': 0, 'next_piece_starts_right_after': 827}; verdict PASS; 1,356 range requests, 22,133,757 bytes read, 173.2 s

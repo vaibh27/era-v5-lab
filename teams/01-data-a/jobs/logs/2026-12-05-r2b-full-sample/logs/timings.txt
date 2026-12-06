@@ -1,0 +1,17 @@
+# Wall time and peak memory of every step, from /usr/bin/time -v (one line each; the full records are not kept).
+# CPU only, x86, Linux; warm page cache for the set-b runs.
+step                                       wall     max_rss_kb     user_s   system_s
+01_sign                                11:04.49        1030948    3796.67      49.85
+01_sign_again                           0:20.21          31128       6.02       2.63
+set-b/gd_32x4                           0:41.24        3090308      25.36       4.41
+set-b/r2b_one_lane_32x4                 0:39.45        1339620      29.30       4.31
+set-b/gd_21x6                           0:23.78        2133520      15.86       3.67
+set-b/r2b_one_lane_21x6                 0:24.20         595864      15.47       3.67
+set-b/r2b_lanes_32x4                    0:41.06         629632      28.08       3.85
+set-b/r2b_lanes_21x6                    0:26.09         346664      15.67       3.10
+set-b/r2b_lanes_21x6_w8                 0:07.90         318452      23.17       5.56
+
+# 01_sign: part_signature.py back-fill of all 87 parts of the copy run here, 6 workers; its output:
+#   {"parts_signed": 87, "documents": 1439348, "seconds": 664.1}
+# 01_sign_again: the same command just before the store was built (every part already signed, files checked); its output:
+#   {"parts_signed": 0, "documents": 0, "seconds": 0.0}

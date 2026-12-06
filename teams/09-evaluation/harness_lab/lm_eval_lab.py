@@ -68,14 +68,48 @@ def split_pair(context: str, continuation: str) -> tuple[str, str]:
     return (context[:-n], context[-n:] + continuation) if n else (context, continuation)
 
 
+# The start of every scored sequence (--rule). production (TSAI, G9 3 Dec; the rule of val_bpb.py, #1379): the EOS of the frozen
+# p1536 tokenizer, which ends every corpus-v1 document, is the context of the first token; held-out documents also end with it
+# as a scored target of 0 bytes. lab: the artifacts' BOS, no final EOS (the rule of #1296 and #1413, kept for old comparisons).
+PRODUCTION_EOS = 130822
+RULES = ("production", "lab")
+
+
+class StartToken:
+    """The artifacts with another start token: Team 5's DocumentWindows puts artifacts.bos_id before each document's first
+    window. Everything else is the artifacts' own."""
+
+    def __init__(self, artifacts, start: int):
+        self._artifacts, self.bos_id = artifacts, int(start)
+
+    def __getattr__(self, name):
+        if name == "_artifacts":  # not set yet (copy, pickle): no recursion
+            raise AttributeError(name)
+        return getattr(self._artifacts, name)
+
+
+def start_token(artifacts, rule: str, vocab: int | None = None) -> int:
+    """The id that opens every scored sequence under `rule`."""
+    if rule == "lab":
+        return int(artifacts.bos_id)
+    if rule != "production":
+        raise ValueError(f"rule must be one of {RULES}, got {rule!r}")
+    tokenizer = getattr(artifacts, "tokenizer", None)
+    if tokenizer is not None and tokenizer.token_to_id("<|endoftext|>") != PRODUCTION_EOS:
+        raise ValueError(f"the tokenizer's <|endoftext|> is not {PRODUCTION_EOS}: the production rule needs this tokenizer's EOS id")
+    if vocab is not None and vocab <= PRODUCTION_EOS:
+        raise ValueError(f"the model has {vocab} ids and cannot hold the production start token {PRODUCTION_EOS}: use --rule lab")
+    return PRODUCTION_EOS
+
+
 class LabLM(LM):
     def __init__(self, model, artifacts, block_size: int, device, bf16: bool, max_batch_tokens: int = 16384,
-                 head_rows: int | None = None):
+                 head_rows: int | None = None, start: int | None = None):
         super().__init__()
         self.model, self.art, self.block = model, artifacts, int(block_size)
         self._device = torch.device(device)    # lm_eval's LM exposes it as the read-only property `device`
         self.autocast = (lambda: torch.autocast(device_type="cuda", dtype=torch.bfloat16)) if bf16 else nullcontext
-        self.bos, self.pad = artifacts.bos_id, artifacts.pad_id
+        self.bos, self.pad = (artifacts.bos_id if start is None else int(start)), artifacts.pad_id   # bos: the start token of the rule
         self.max_batch_tokens = int(max_batch_tokens)
         self.head_rows = int(head_rows or max(1, HEAD_CHUNK_BYTES // (4 * model.head.out_features)))
         self.encode_fallbacks = 0      # distinct texts whose ids do not rebuild the exact UTF-8 (Team 5's strict check)
@@ -447,6 +481,7 @@ class Team5Scorer:
                              expected_vocab=self.m["vocab_size"])
         if self.art.pos_dim != self.m["ke_max_pos"]:
             raise SystemExit(f"byte table P {self.art.pos_dim} differs from the model's ke_max_pos {self.m['ke_max_pos']}")
+        self.rule = getattr(a, "rule", "production")
         self.script_sha = hashlib.sha256(text_bytes(Path(__file__))).hexdigest()
         self.setup_s = time.perf_counter() - t0
 
@@ -523,10 +558,10 @@ class Team5Scorer:
         common = {"format": "bf16" if bf16 else "fp32", "dtype": "bfloat16" if bf16 else "float32",
                   "decoding": "loglikelihood", "derived_from": None, "hardware": hardware,
                   "harness": {"name": "lm_eval", "version": metadata.version("lm_eval"),
-                              "script_sha256": self.script_sha}}
+                              "script_sha256": self.script_sha, "rule": self.rule}}
         test_note = ([f"TEST RUN (--limit {a.limit}): not a result"] if a.limit else []) + self.unchecked
         lm = LabLM(model, self.art, block_size=self.m["block_size"], device=dev, bf16=bf16,
-                   max_batch_tokens=a.max_batch_tokens)
+                   max_batch_tokens=a.max_batch_tokens, start=start_token(self.art, self.rule, self.m["vocab_size"]))
         t0 = time.perf_counter()
         tm = task_manager(self.task_dirs, include_defaults=False)
         index_s = time.perf_counter() - t0
@@ -580,6 +615,8 @@ def team5(argv: list[str]) -> Team5Scorer:
     ap.add_argument("--eval-config", type=Path, default=HERE / "eval_lab_v1.yaml", help="task list, items and seeds")
     ap.add_argument("--hf-home", type=Path, help="Hugging Face cache with the datasets (HF_HOME)")
     ap.add_argument("--offline", action="store_true", help="no network: HF_DATASETS_OFFLINE=1 and HF_HUB_OFFLINE=1")
+    ap.add_argument("--rule", choices=RULES, default="production",
+                    help="start of every scored sequence: production (default; EOS 130822, as val_bpb.py) or lab (BOS, #1296/#1413)")
     ap.add_argument("--max-batch-tokens", type=int, default=16384, help="padded tokens per forward pass")
     ap.add_argument("--limit", type=int, help="TEST ONLY: first N items per task (N per subject for MMLU)")
     return Team5Scorer(ap.parse_args(argv))

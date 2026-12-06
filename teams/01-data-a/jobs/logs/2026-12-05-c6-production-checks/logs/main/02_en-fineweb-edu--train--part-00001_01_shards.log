@@ -1,0 +1,4 @@
+$ python -I teams/01-data-a/shards/run_shards.py --input <repo>\out\c6-store-check\work\en-fineweb-edu--train--part-00001\00-clean --manifest out/c6-store-check/run/pipeline_manifest.json --no-f2 --first-shard 64 --max-shards 64 --tokenizer teams/03-tokenizer/release/tokenizer.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --vocab-size 131072 --eos-id 130822 --special-start 130725 --special-end 131072 --dataset-version corpus-v1 --pack-table teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/inputs/pack_metadata.json --first-shard 64 --max-shards 64 --out <repo>\out\c6-store-check\work\en-fineweb-edu--train--part-00001\01-shards
+written  train/en-fineweb-edu/part-00001.parquet: 1 shard(s), 154 docs, 138604 tokens, 8.7 s, 303.4 MiB peak
+{"written": 1, "empty": 0, "all_left_out": 0, "failed": 0, "skipped": 0, "not_sharded": 0, "truncated": 0, "shards": 1}
+exit 0, 14.2 s wall

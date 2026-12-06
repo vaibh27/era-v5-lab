@@ -1,0 +1,60 @@
+indic_squad_ta.jsonl: docs 25386 flagged 0 canary hits 0 (2 part(s), 25.1 s)
+indic_squad_ml.jsonl: docs 25157 flagged 0 canary hits 0 (2 part(s), 25.5 s)
+indic_squad_or.jsonl: docs 32231 flagged 0 canary hits 0 (2 part(s), 27.5 s)
+templated_hindi_news_test.jsonl: docs 10655 flagged 8 canary hits 0 (2 part(s), 31.4 s)
+indic_squad_kn.jsonl: docs 25250 flagged 0 canary hits 0 (2 part(s), 49.1 s)
+indic_squad_te.jsonl: docs 25216 flagged 0 canary hits 0 (2 part(s), 54.8 s)
+templated_hindi_news_train.jsonl: docs 42524 flagged 17 canary hits 0 (7 part(s), 55.8 s)
+indic_squad_bn.jsonl: docs 25724 flagged 1 canary hits 0 (2 part(s), 61.0 s)
+aya_redteaming_hin.jsonl: docs 915 flagged 0 canary hits 0 (1 part(s), 34.6 s)
+indic_squad_mr.jsonl: docs 25088 flagged 0 canary hits 0 (2 part(s), 69.1 s)
+indic_squad_gu.jsonl: docs 25263 flagged 0 canary hits 0 (2 part(s), 48.3 s)
+indic_squad_hi.jsonl: docs 25263 flagged 1 canary hits 0 (2 part(s), 74.3 s)
+indic_squad_pa.jsonl: docs 25364 flagged 0 canary hits 0 (2 part(s), 53.8 s)
+flagged: indic_squad_bn.jsonl indic-squad:bn:14711
+flagged: indic_squad_hi.jsonl indic-squad:hi:15400
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:1664
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:2650
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:2933
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:4606
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:6254
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:6581
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:8385
+flagged: templated_hindi_news_test.jsonl templated_hindi_news:test:8863
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:7544
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:8234
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:11230
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:14925
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:15641
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:15781
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:21299
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:24139
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:30832
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:32725
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:34947
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:36541
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:37122
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:37820
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:39837
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:40242
+flagged: templated_hindi_news_train.jsonl templated_hindi_news:train:40937
+checked 13 of 13 file(s) in 79 s with --jobs 10
+| # | file | sha256 | bytes | docs | flagged | canary hits |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | `aya_redteaming_hin.jsonl` | `5528c6785485ddffde679f6b40ab373d30072f0f4023cde4fc4f1bc67896e52b` | 261,128 | 915 | 0 | 0 |
+| 2 | `indic_squad_bn.jsonl` | `53b81a02b2615d06161f6c57f235f67efed998e3429733168d5ed4e9704fbc99` | 73,612,794 | 25,724 | 1 | 0 |
+| 3 | `indic_squad_gu.jsonl` | `aa5a4c27187856316d5a32a952ae2853de4e2558e12c194f175d05d53eed13e7` | 70,808,201 | 25,263 | 0 | 0 |
+| 4 | `indic_squad_hi.jsonl` | `0fa2cfec414900eb547fed840d41cb2471e11a32e57c778426e76da740d13f1b` | 72,192,542 | 25,263 | 1 | 0 |
+| 5 | `indic_squad_kn.jsonl` | `3314a322fd4bb8d6554ba0a3ee6917bd0268a2aff76f8907e6287b26b40a416a` | 78,217,217 | 25,250 | 0 | 0 |
+| 6 | `indic_squad_ml.jsonl` | `26146f77b2fba8ef7b9aab2d7f70bbcbdc8a4ed509a7c8d9f8973eda3faa71d4` | 83,676,202 | 25,157 | 0 | 0 |
+| 7 | `indic_squad_mr.jsonl` | `53940571dcdac6b29ae801ba43b446a54fa1bc90f4e4c45fb1840b12df479f55` | 72,373,070 | 25,088 | 0 | 0 |
+| 8 | `indic_squad_or.jsonl` | `2199616cb872643b76d9bd6162e831b2096043316120378339366dd659e4d9eb` | 89,654,180 | 32,231 | 0 | 0 |
+| 9 | `indic_squad_pa.jsonl` | `500e5bb82551b7f660dc10be9a52429ae3541918a3ac738791e0889ab80bb777` | 70,436,310 | 25,364 | 0 | 0 |
+| 10 | `indic_squad_ta.jsonl` | `086ce6342f2256b3ba3e3abec5cd069e059e6a72022db65fc10d8b4d9c3d7416` | 85,083,036 | 25,386 | 0 | 0 |
+| 11 | `indic_squad_te.jsonl` | `6c9dc235ecfd2641821238132024511d476bacf13b394c51277d5a063c4ee103` | 76,193,030 | 25,216 | 0 | 0 |
+| 12 | `templated_hindi_news_test.jsonl` | `c196f2d79d2b179e9414bb90d93e07ed2529a3edcfaea82aa93a36700b6a0edf` | 110,256,845 | 10,655 | 8 | 0 |
+| 13 | `templated_hindi_news_train.jsonl` | `6f12002c121dff879825fb73981c8927e22d43f0edf1b2cab18d1152eb8d41ac` | 435,174,514 | 42,524 | 17 | 0 |
+
+Fingerprint set: v32, set_sha256 `6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c`, scope `full set`
+Canaries checked per file: 4
+Total: 13 file(s), 314,036 docs, 1,317,939,069 bytes, 27 flagged, 0 canary hits

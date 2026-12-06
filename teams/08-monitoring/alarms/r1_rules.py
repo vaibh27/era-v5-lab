@@ -162,42 +162,65 @@ class NodeLostMonitor:
             raise ValueError("lost_s must be > 0")
         self.lost_s = float(lost_s)
         self._last = {}       # node key -> last seen time
-        self._index = {}      # node key -> node index shown in alarms
+        self._index = {}      # host-only key -> node index shown in alarms
+        self._host_nodes = {} # host -> set of known node indices on that host
         self._fired = set()
 
-    def _key(self, rec):
+    def _node_int(self, rec):
         node = rec.get("node")
         if node is not None and not isinstance(node, bool):
             try:
-                return ("node", int(node))
+                return int(node)
             except (TypeError, ValueError):
                 pass
-        host = rec.get("host")
-        return ("host", str(host)) if host else None
+        return None
 
     def _name(self, key):
         if key[0] == "node":
             return key[1]
         if key not in self._index:
-            self._index[key] = len(self._index)
+            used = {k[1] for k in self._last if k[0] == "node"} | set(self._index.values())
+            idx = 0
+            while idx in used:
+                idx += 1
+            self._index[key] = idx
         return self._index[key]
+
+    def _record(self, key, t):
+        self._name(key)
+        if t > self._last.get(key, float("-inf")):
+            self._last[key] = t
+            self._fired.discard(key)
 
     def observe(self, rec, now=None):
         """One event line. Its own `time` counts; a line without one counts at `now`."""
         if rec.get("schema") != EVENT_SCHEMA or rec.get("worker") is not None:   # data workers: worker_no_event
             return
-        key = self._key(rec)
-        if key is None:
-            return
-        self._name(key)
         t = _event_time(rec.get("time"))
         if t is None:
             if now is None:
                 return
             t = now
-        if t > self._last.get(key, float("-inf")):
-            self._last[key] = t
-            self._fired.discard(key)
+        node = self._node_int(rec)
+        host = str(rec["host"]) if rec.get("host") else None
+        if node is not None:
+            key = ("node", node)
+            if host:
+                self._host_nodes.setdefault(host, set()).add(node)
+                host_key = ("host", host)
+                if host_key in self._last:
+                    prev_t = self._last.pop(host_key)
+                    self._fired.discard(host_key)
+                    self._index.pop(host_key, None)
+                    t = max(t, prev_t)
+            self._record(key, t)
+        elif host:
+            known = self._host_nodes.get(host)
+            if known:
+                for n in known:
+                    self._record(("node", n), t)
+            else:
+                self._record(("host", host), t)
 
     def check(self, now, step=None):
         fresh = [k for k, t in self._last.items() if now - t < self.lost_s]

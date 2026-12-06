@@ -39,3 +39,20 @@ V5_REVIEW_REPO=<checkout of era-v5-review-team-09> python -m pytest -q -rs teams
 
 **Needs GPU run:** the end-to-end run with the V5 model (`model_score_fn` on a real checkpoint) and its time against the 10-minute limit. The V5 model
 code is not in this repository.
+
+## `lab_factory.py`: the dry run 2 model as the `--factory` (from a comment on #1370)
+
+`eval_hooks.model_score_fn` needs the V5 production model, which is not in this repository. `lab_factory.py` is the stand-in for the
+dry run 2 checkpoint (Team 5's week2 `LanguageModel`): it loads the model with `val_bpb.py`'s own loader (#1051, rule switch #1379), checks the
+weights hash when `WEIGHTS_SHA256` is set, and scores the way Team 5's `evaluate()` does (bf16 autocast on CUDA, float32 on CPU). It needs
+`MODEL_CONFIG` (the run's `manifest.json`) and `TOKENIZER` (the frozen p1536 `tokenizer.json`) in the environment. The checkpoint name
+`random-init` builds the model untrained, for a CPU check.
+
+```bash
+MODEL_CONFIG=<manifest.json> TOKENIZER=<tokenizer.json> WEIGHTS_SHA256=<sha256 of checkpoint.pt> \
+python teams/09-evaluation/in_run_eval/in_run_eval.py --stream <metrics.jsonl> --step 1221 --checkpoint <checkpoint.pt> \
+    --factory lab_factory:score_fn_for --device cuda
+```
+
+On the dry run 2 checkpoint (step 1,221) a Team 9 member measured 272.7 s of the 540 s budget on one consumer GPU, and `validation_bpb` equal to
+`val_bpb.py --rule production` on the same 1,782 documents (largest difference 2.2e-5): see the comment on #1370.

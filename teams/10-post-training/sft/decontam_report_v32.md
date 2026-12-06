@@ -2026,6 +2026,6 @@ None: every set of the mix was run.
   It has no entry for HellaSwag, which Team 9's harnesses run (eval firewall, section 5, known gap), so a clean result says nothing about them.
 - **Paraphrase.** The check finds copied runs of words. A reworded or translated item is not found.
 - **Other rows of a set.** Only the rows that were run are covered. A set that was sampled (for example the first rows of a split) is not cleared as a whole.
-- **Frozen tokenizer.** The check reads the rendered `text`, so it does not depend on the tokenizer. The effort tiers of the rows do, and Team 3 freezes the tokenizer on Sat 14 Nov.
+- **Frozen tokenizer.** The check reads the rendered `text`, so it does not depend on the tokenizer. The effort tiers of the rows do: `sft/convert.py` counts them with the tokenizer given by `--tokenizer`, and without one it records an estimate (UTF-8 bytes / 4) in the manifest. The tokenizer is frozen: p1536, `teams/03-tokenizer/release/tokenizer.json` on main (#1292), sha256 `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`.
 - **A rerun is needed** when Team 9 publishes a new fingerprint set (a different set_sha256), and for any set whose rows change.
 

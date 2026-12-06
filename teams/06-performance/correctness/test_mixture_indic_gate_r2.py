@@ -101,7 +101,7 @@ def test_omitting_translated_pack_from_split_fails_closed(tmp_path):
         ml.MixtureLoader(cfg)
 
 
-# ---- R2 production configuration handoff (5 Dec decision pending) ----------------
+# ---- R2 production configuration: approved corpus-v1 v2 split ----------------
 
 PRODUCTION_WEIGHTS = (
     "weights_equal.yaml",
@@ -111,8 +111,8 @@ CONFIG_DIR = REPO / "teams/06-performance/configs/mixture"
 
 
 @pytest.mark.parametrize("filename", PRODUCTION_WEIGHTS)
-def test_production_weights_pin_v1_until_approved_switch(filename):
-    """Record the actual shipped production config; do not silently claim v2 is live."""
+def test_production_weights_pin_approved_v2_split(filename):
+    """Ensure shipped production weights retain the approved v2 Indic split."""
     import yaml
 
     path = CONFIG_DIR / filename
@@ -123,9 +123,9 @@ def test_production_weights_pin_v1_until_approved_switch(filename):
     assert indic["share"] == pytest.approx(0.08)
     configured = (path.parent / indic["split_csv"]).resolve()
     assert configured.is_file()
-    assert configured.name == "indic_share_v1.csv", (
-        "Production split changed: update R2 handoff evidence and get the "
-        "5 Dec configuration decision before treating v2 as live"
+    assert configured.name == "indic_share_v2.csv", (
+        "Production Indic split must reference approved "
+        "indic_share_v2.csv; check the production config and R2 contract"
     )
 
 

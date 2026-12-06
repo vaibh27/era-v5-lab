@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform: Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: era-v5-lab
+plugins: anyio-4.16.0
+collecting ... collected 7 items
+
+teams/12-quantization/tokenizer/test_encoder.py::test_refuses_a_tokenizer_without_the_frozen_sha256 PASSED [ 14%]
+teams/12-quantization/tokenizer/test_encoder.py::test_ids_are_the_training_shards_ids PASSED [ 28%]
+teams/12-quantization/tokenizer/test_encoder.py::test_the_files_normalizer_is_applied PASSED [ 42%]
+teams/12-quantization/tokenizer/test_encoder.py::test_decode_gives_the_normalized_text PASSED [ 57%]
+teams/12-quantization/tokenizer/test_encoder.py::test_special_token_strings_in_user_text_stay_plain_text PASSED [ 71%]
+teams/12-quantization/tokenizer/test_encoder.py::test_classify_names_the_cause PASSED [ 85%]
+teams/12-quantization/tokenizer/test_encoder.py::test_the_simulation_cuts_accented_capitals_like_llama_cpp PASSED [100%]
+
+============================== 7 passed in 1.14s ===============================

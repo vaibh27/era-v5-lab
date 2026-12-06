@@ -1,0 +1,229 @@
+{
+ "check": "every piece boundary of the IndicCorpV2 .txt files under txt_pieces.py's rules",
+ "verdict": "PASS",
+ "piece_bytes": 128000000,
+ "source_list": {
+  "path": "teams/02-data-b/supply/source_list_v1_files.csv",
+  "sha256": "3a09ad96da7d0f4879352e6a5696f91d707be100c4c36dea82f867a56d3df45e",
+  "revisions": [
+   "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f"
+  ]
+ },
+ "code_sha256": {
+  "txt_pieces.py": "21b2b105cc971de572c8fa9757be6ae20fa0ad42acbb25319ebbf72ebc2d4ab8",
+  "real_boundaries.py": "43b4138e81a53044d2b1a41bd5b69aa393d5346d4d1dbe3c975c11520649b9d7"
+ },
+ "total": {
+  "piece_boundaries": 827,
+  "inside_a_line": 826,
+  "inside_a_character": 495,
+  "lines_over_a_boundary_not_utf8": 0,
+  "next_piece_starts_right_after": 827
+ },
+ "packs": [
+  {
+   "pack": "ind-hi-indiccorp",
+   "files": [
+    {
+     "file": "data/hi-1.txt",
+     "bytes": 26661096882,
+     "pieces": 209,
+     "starts_on_a_character": true,
+     "ends_with_newline": false
+    },
+    {
+     "file": "data/hi-2.txt",
+     "bytes": 26661096882,
+     "pieces": 209,
+     "starts_on_a_character": true,
+     "ends_with_newline": false
+    },
+    {
+     "file": "data/hi-3.txt",
+     "bytes": 26661096882,
+     "pieces": 209,
+     "starts_on_a_character": false,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 624,
+   "inside_a_line": 623,
+   "inside_a_character": 369,
+   "longest_line_over_a_boundary": 257501,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 624,
+   "joints": [
+    {
+     "joint": "data/hi-1.txt | data/hi-2.txt",
+     "last_bytes_before": "e0 a4 aa",
+     "first_bytes_after": "e0 a4 b0",
+     "joined_in_line": true,
+     "joined_in_char": false,
+     "joined_line_bytes": 2728,
+     "joined_line_utf8_error": null,
+     "joined_next_starts_after_it": true,
+     "apart": {
+      "documents": 2,
+      "end_of_first_file_bytes": 927,
+      "end_utf8_error": null,
+      "start_of_second_file_bytes": 1801,
+      "start_utf8_error": null
+     }
+    },
+    {
+     "joint": "data/hi-2.txt | data/hi-3.txt",
+     "last_bytes_before": "20 e0 a4",
+     "first_bytes_after": "b9 e0 a5",
+     "joined_in_line": true,
+     "joined_in_char": true,
+     "joined_line_bytes": 3034,
+     "joined_line_utf8_error": null,
+     "joined_next_starts_after_it": true,
+     "apart": {
+      "documents": 2,
+      "end_of_first_file_bytes": 465,
+      "end_utf8_error": "unexpected end of data at byte 463 of 465",
+      "start_of_second_file_bytes": 2569,
+      "start_utf8_error": "invalid start byte at byte 0 of 2569"
+     }
+    }
+   ]
+  },
+  {
+   "pack": "ind-pa-indiccorp",
+   "files": [
+    {
+     "file": "data/pa.txt",
+     "bytes": 9480517356,
+     "pieces": 75,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 74,
+   "inside_a_line": 74,
+   "inside_a_character": 40,
+   "longest_line_over_a_boundary": 17940,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 74,
+   "joints": []
+  },
+  {
+   "pack": "ind-as-indiccorp",
+   "files": [
+    {
+     "file": "data/as.txt",
+     "bytes": 1182787233,
+     "pieces": 10,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 9,
+   "inside_a_line": 9,
+   "inside_a_character": 8,
+   "longest_line_over_a_boundary": 2215,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 9,
+   "joints": []
+  },
+  {
+   "pack": "ind-ne-indiccorp",
+   "files": [
+    {
+     "file": "data/ne.txt",
+     "bytes": 14773136386,
+     "pieces": 116,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 115,
+   "inside_a_line": 115,
+   "inside_a_character": 75,
+   "longest_line_over_a_boundary": 33749,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 115,
+   "joints": []
+  },
+  {
+   "pack": "ind-mai-indiccorp",
+   "files": [
+    {
+     "file": "data/mai.txt",
+     "bytes": 198401487,
+     "pieces": 2,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 1,
+   "inside_a_line": 1,
+   "inside_a_character": 1,
+   "longest_line_over_a_boundary": 2930,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 1,
+   "joints": []
+  },
+  {
+   "pack": "ind-gom-indiccorp",
+   "files": [
+    {
+     "file": "data/gom.txt",
+     "bytes": 533108246,
+     "pieces": 5,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 4,
+   "inside_a_line": 4,
+   "inside_a_character": 2,
+   "longest_line_over_a_boundary": 1902,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 4,
+   "joints": []
+  },
+  {
+   "pack": "ind-doi-indiccorp",
+   "files": [
+    {
+     "file": "data/dg.txt",
+     "bytes": 1417459,
+     "pieces": 1,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 0,
+   "inside_a_line": 0,
+   "inside_a_character": 0,
+   "longest_line_over_a_boundary": 0,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 0,
+   "joints": []
+  },
+  {
+   "pack": "ind-brx-indiccorp",
+   "files": [
+    {
+     "file": "data/bd.txt",
+     "bytes": 45069440,
+     "pieces": 1,
+     "starts_on_a_character": true,
+     "ends_with_newline": true
+    }
+   ],
+   "piece_boundaries": 0,
+   "inside_a_line": 0,
+   "inside_a_character": 0,
+   "longest_line_over_a_boundary": 0,
+   "lines_over_a_boundary_not_utf8": 0,
+   "next_piece_starts_right_after": 0,
+   "joints": []
+  }
+ ],
+ "range_requests": 1356,
+ "bytes_read": 22133757,
+ "seconds": 173.2
+}

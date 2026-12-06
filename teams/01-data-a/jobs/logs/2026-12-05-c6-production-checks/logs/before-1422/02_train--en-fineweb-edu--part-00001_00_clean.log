@@ -1,0 +1,5 @@
+$ python -I teams/01-data-a/pipeline/clean_job.py --config out/c6-store-check/run/cfg/clean.json --claim <repo>\out\c6-store-check\work\train--en-fineweb-edu--part-00001\raw/claim.json --input-root <repo>\out\c6-store-check\work\train--en-fineweb-edu--part-00001\raw --out <repo>\out\c6-store-check\work\train--en-fineweb-edu--part-00001\00-clean
+{"clean_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a", "event": "start", "kept_parts": 0, "manifest_parts": 1, "resumed": false, "runner_sha256": "09ef79701fd7fac27bd07f35953c4a93c908c1839eecb4db94fce280472967ed", "sample_rows": 162, "scope": "streaming (claim)", "selected_parts": 1, "workers": 1}
+{"actions": {"drop": 8, "fix": 10, "keep": 144}, "errors": 0, "input_rows": 162, "output_rows": 154, "part": "train/en-fineweb-edu/part-00001.parquet", "seconds": 1.468, "status": "cleaned"}
+{"actions": {"drop": 8, "fix": 10, "keep": 144}, "completed_parts": 1, "errors": 0, "event": "complete", "input_rows": 162, "output_rows": 154, "peak_rss_mib": 135.828, "wall_seconds": 1.921}
+exit 0, 2.5 s wall

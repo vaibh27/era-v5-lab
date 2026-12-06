@@ -14,8 +14,11 @@ Commands (run from teams/07-infrastructure/):
     python spot/spot_launch.py plan      --env spot/spot.env           what would start, read-only
     python spot/spot_launch.py launch    --env spot/spot.env --dry-run  the exact EC2 request, nothing started
     python spot/spot_launch.py launch    --env spot/spot.env --aws-dry-run   EC2 checks permissions only
-    python spot/spot_launch.py launch    --env spot/spot.env            start one node
-    python spot/spot_launch.py supervise --env spot/spot.env            start, wait, restart until done or held
+    python spot/spot_launch.py launch    --env spot/spot.env --yes      start one node
+    python spot/spot_launch.py supervise --env spot/spot.env --yes      start, wait, restart until done or held
+
+A real launch or supervise needs --yes: without it the command holds (78) before it talks to EC2, so a copied
+command line cannot start a paid node by accident. The dry runs and `plan` never need it.
 
 Exit codes, as everywhere in Team 7: 0 started / done, 75 try again later (no Spot capacity), 78 hold for a person.
 Credentials come from the usual AWS chain (instance role or profile); nothing secret is read from the env file.
@@ -301,6 +304,7 @@ def main(argv=None) -> int:
     ap.add_argument("--region", help="AWS region for EC2 (default: the AWS configuration)")
     ap.add_argument("--dry-run", action="store_true", help="read the store and EC2, print the request, start nothing")
     ap.add_argument("--aws-dry-run", action="store_true", help="send the request with DryRun=True: EC2 checks it")
+    ap.add_argument("--yes", action="store_true", help="confirm a real launch: launch and supervise start paid nodes")
     a = ap.parse_args(argv)
     try:
         cfg = load_config(a.env)
@@ -310,6 +314,8 @@ def main(argv=None) -> int:
         if a.command == "user-data":
             print(render_user_data(cfg, start_plan(cfg)))
             return EXIT_DONE
+        if not (a.dry_run or a.aws_dry_run or a.yes):
+            raise Hold(f"`{a.command}` starts real nodes: run it with --dry-run first, then again with --yes")
         ec2 = ec2_client(a.region)
         if a.command == "launch":
             print(json.dumps(launch(cfg, ec2, dry_run=a.dry_run, aws_dry_run=a.aws_dry_run), indent=1))

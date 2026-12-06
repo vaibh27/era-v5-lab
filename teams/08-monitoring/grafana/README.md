@@ -3,6 +3,7 @@
 A private dashboard that reads training metrics from ClickHouse. Panels:
 
 - Training, per step from `metrics_raw`: next-token loss, MTP loss, learning rate, tokens/s, GPU memory, MFU.
+- After a rollback (#847), panels 2 and 3 (next-token and MTP loss) read `metrics_branches` and hide the branch the rollback threw away. Set the `abandoned` switch to show to draw it next to the new branch, dashed and grey, as `<run> attempt <attempt> abandoned`. The other panels still read `metrics_raw`, which holds both branches after a rollback. See `../clickhouse/README.md`, "Rollbacks".
 - Validation loss (panel 20, `metrics_raw`): `validation_loss` as points at each validation run, with the training `loss_ntp` as a thin line on the same axis (both nats per token). Worked out by `metrics_logger/metrics_writer.py` from G5's `val/nll_nats` / `val/scored_tokens`; for G5's own `metrics.jsonl` (no `validation_loss` field) the query works it out from those two rows.
 - Validation bits per byte (panel 25, `metrics_raw`): `validation_bpb`, held-out bits per UTF-8 byte (G5's `val/bpb`), as points at each validation run, one series per run. It counts bytes, not tokens, so runs with different G3 tokenizers can be compared here; `validation_loss` (panel 20) only between runs with the same tokenizer. Worked out by `metrics_logger/metrics_writer.py` as `val/nll_nats / (ln(2) * val/utf8_bytes)`. For G5's own `metrics.jsonl` the query takes `val/bpb`, or works it out from `val/nll_nats` and `val/utf8_bytes`; one value per run and step.
 - Rollups from `metrics_rollup_<N>`: mean loss per 10 / 100 / 1000 / 10000 step bucket (pick with the `bucket` variable).
@@ -19,6 +20,7 @@ A private dashboard that reads training metrics from ClickHouse. Panels:
 - Data composition and position (panels 35 to 37, `metrics_raw`): native Indic share per batch with its 50-batch mean and the `indic_share` alarm's band (7% to 9%), lane shares by tokens, and the data position (`data_tokens_seen`) next to training bits per byte. Logged by `metrics_logger/composition.py`; see `../docs/composition_w5.md`.
 - Events and expert load (panels 39 to 43): alarm state per rule (fired / ok / could not evaluate / off / not recorded, with the reason) and an events list (checkpoints, restarts, alarm hits with the training loss at that step) from `run_events`; expert load distribution for one layer (`layer` variable) with a dashed even-share line; router balance per layer as even % (100 x average / busiest expert = 100 / `expert_load_imbalance`). See `../docs/events_expert_load_w5.md`.
 - Fixes from TSAI's evidence review: panel 6 (GPU memory allocated) reads `gpu_alloc_gib` or the trainer's own `gpu_alloc_gb`; panel 47 shows step time (`perf/step_ms`, or `step_time_ms`), just above the system feed; panel 39 lists `eval_lag` too (not recorded until its data is loaded); panel 32 leaves restarts blank from `commits.jsonl` alone unless an attempt epoch rises; panel 37 combines training bits per byte over GPU ranks as panel 44 does; every chart shows current, min, max and mean.
+- Cost (panel 49, `metrics_raw`, private only): running cost and cost per billion tokens. Each step is billed the longer of the wall-clock gap and its `perf/step_ms`, one gap capped at 1,800 s; set `node_hour_usd` and `nodes` at the top (empty until a price is set). Same rule as `../cost/cost_panel.py`; see `../cost/README.md`.
 - System feed from Team 07's `metrics/sysmon.py` (panels 50 to 73, `metrics_raw`, run ids ending `-sys`, a sample every 10 s): at a glance (GPUs reporting, CPU and disk now, checkpoints, restarts, last checkpoint time), per GPU (utilization, memory used vs total and in percent, clocks; power and temperature stay panels 11 and 12), per node (CPU percent and frequency, disk used and free, network rx and tx), and per checkpoint (duration and training stall, size, loss, a table of checkpoints and a table of restarts). Pick the `-sys` run in the `run_id` variable. The panels read `metrics_raw` directly because `gpu_telemetry_1s` does not list the node and checkpoint names; `test_private_system_panels.py` checks that every name a query asks for is one the sampler writes.
 
 MFU, GPU and eval panels stay empty until a run that logs those metrics is loaded.
@@ -86,6 +88,8 @@ python3 -c "import json;print(json.dumps({'dashboard': json.load(open('private_v
 ```
 
 Open http://localhost:3000/d/era-v5-private-v1. Choose a ClickHouse datasource in the `ClickHouse` variable if the picker is empty, then pick `run_id`.
+
+The data-run dashboard (`data_run_v1.json`, private, closure item 2) is imported the same way and opens at http://localhost:3000/d/era-v5-data-run-v1. It reads `data_run_parts`, which `../data_run/load_data_run.py` fills from Team 02's stream_v1 store: parts claimed, done and failed, bytes in and tokens out (`../data_run/README.md`).
 
 ## 4. Export after changes
 

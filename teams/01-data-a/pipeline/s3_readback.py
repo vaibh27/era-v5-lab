@@ -2,6 +2,8 @@
 
   python -I teams/01-data-a/pipeline/s3_readback.py --shards <run>/shards --s3 s3://<bucket>/<prefix> --out <receipt.json>
          [--dry-run] [--layout flat|pack-split] [--workers 8] [--no-check-local]
+  python -I teams/01-data-a/pipeline/s3_readback.py --store <local store> --queue <queue.jsonl> --s3 s3://<bucket>/<store prefix>
+         --out <receipt.json> [--dry-run] [--workers 8]   # a streamed run: each part's done-marker upload list (Capstone 6)
   python -I teams/01-data-a/pipeline/s3_readback.py --gate <receipt.json> --invariants <part_invariants.json>
          --inventory <expected_inventory.json> --shards <run>/shards --s3 s3://<bucket>/<prefix> [--layout ...]
          [--cleared-out <cleared.json>]                                                               # before deleting raw
@@ -173,10 +175,7 @@ def verify(shards_dir, s3, *, client=None, dry_run=False, layout="flat", workers
         results = [dict(o, read_sha256=None, read_bytes=None, status="planned") for o in objects]
     else:
         if client is None:
-            import boto3  # only for a real run; the dry run and the tests need no AWS library
-            from botocore.config import Config  # one connection per worker, and botocore's standard retries
-            client = boto3.client("s3", config=Config(max_pool_connections=max(10, workers),
-                                                      retries={"max_attempts": 5, "mode": "standard"}))
+            client = _client(workers)
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
             results = list(pool.map(lambda o: read_back(o, client), objects))
         problems += [f"{r['bucket']}/{r['key']}: {r['status']}" for r in results if r["status"] != "ok"]
@@ -192,6 +191,95 @@ def verify(shards_dir, s3, *, client=None, dry_run=False, layout="flat", workers
                        "failed": sum(r["status"] not in ("ok", "planned") for r in results),
                        "bytes": sum(r["bytes"] or 0 for r in results)},
             "verified": verified, "raw_deletion_allowed": False,  # only --gate decides, with the invariants PASS
+            "problems": problems, "objects": results}
+
+
+def _client(workers):
+    import boto3  # only for a real run; the dry run and the tests need no AWS library
+    from botocore.config import Config  # one connection per worker, and botocore's standard retries
+    return boto3.client("s3", config=Config(max_pool_connections=max(10, workers), retries={"max_attempts": 5, "mode": "standard"}))
+
+
+def store_plan(store, queue, s3, check_local=True):
+    """(objects, problems) for verify_store. Per queued part the objects are every entry of its done marker's upload list
+    ("outputs": stream_v1.py's own record of each uploaded key, bytes and sha256) and the done marker itself. Checked
+    before anything is read: every local file of out/<part id>/ is on that list with the same sha256 (check_local), and
+    the list holds every file the shard manifests (plan) and the part manifests' MinHash entries hash, with those sha256.
+    A part manifest the reconcile stamped after the upload (drop_list status "applied", synced back up) is expected with
+    its stamped bytes, and is marked "restamped"."""
+    parsed = urlparse(s3)
+    if parsed.scheme != "s3" or not parsed.netloc:
+        raise ValueError("--s3 must be s3://<bucket>/<prefix>")
+    bucket, prefix = parsed.netloc, parsed.path.strip("/")
+    key_of = lambda rel: "/".join(x for x in (prefix, rel) if x)  # noqa: E731
+    ids = [json.loads(line)["part"] for line in Path(queue).read_text(encoding="utf-8").splitlines() if line.strip()]
+    objects, problems = [], []
+    if not ids or len(ids) != len(set(ids)):
+        problems.append("the queue names no part, or a part twice")
+    for pid in ids:
+        up, done_path = Path(store) / "out" / pid, Path(store) / "done" / f"{pid}.json"
+        if not done_path.is_file() or not (up / "shards_summary.json").is_file():
+            problems.append(f"{pid}: no local done/{pid}.json or out/{pid}/shards_summary.json")
+            continue
+        outputs = json.loads(done_path.read_text(encoding="utf-8")).get("outputs")
+        if not isinstance(outputs, list) or not outputs:
+            problems.append(f"{pid}: the done marker has no upload list (outputs)")
+            outputs = []
+        listed = {o.get("key"): o for o in outputs if isinstance(o, dict)}
+        expected = {k: o.get("sha256") for k, o in listed.items()}
+        restamped = set()
+        for f in sorted(x for x in up.rglob("*") if x.is_file()):
+            rel = f"out/{pid}/{f.relative_to(up).as_posix()}"
+            if rel not in listed:
+                problems.append(f"{rel}: a local file that is not on the done marker's upload list")
+            elif check_local and sha256_file(f) != listed[rel].get("sha256"):
+                stamped = rel.startswith(f"out/{pid}/parts/") and                     (json.loads(f.read_text(encoding="utf-8")).get("drop_list") or {}).get("status") == "applied"
+                if stamped:
+                    expected[rel] = sha256_file(f)
+                    restamped.add(rel)
+                else:
+                    problems.append(f"{rel}: the local file's sha256 is not the upload list's")
+        shard_objects, _, plan_problems = plan(up, "s3://x/y", check_local=check_local)
+        problems += [f"{pid}: {x}" for x in plan_problems]
+        hashed = {f"out/{pid}/{o['file']}": o["sha256"] for o in shard_objects}
+        for m in sorted((up / "parts").rglob("*.json")):
+            mh = json.loads(m.read_text(encoding="utf-8")).get("minhash") or {}
+            hashed.update({f"out/{pid}/{mh.get('path')}{suffix}": sha for suffix, sha in (mh.get("files") or {}).items()})
+        for rel, sha in sorted(hashed.items()):
+            if rel not in listed:
+                problems.append(f"{rel}: a manifest hashes it, but it is not on the done marker's upload list")
+            elif rel not in restamped and listed[rel].get("sha256") != sha:
+                problems.append(f"{rel}: the upload list's sha256 is not the manifest's")
+        for rel, o in sorted(listed.items()):
+            objects.append({"part": pid, "file": rel, "bucket": bucket, "key": key_of(rel), "sha256": expected[rel],
+                            "bytes": None if rel in restamped else o.get("bytes"), **({"restamped": True} if rel in restamped else {})})
+        objects.append({"part": pid, "file": f"done/{pid}.json", "bucket": bucket, "key": key_of(f"done/{pid}.json"),
+                        "sha256": sha256_file(done_path), "bytes": done_path.stat().st_size})
+    return objects, problems, ids
+
+
+def verify_store(store, queue, s3, *, client=None, dry_run=False, workers=8, check_local=True):
+    """A streamed run (stream_v1.py, Capstone 6): every queued part's uploads read back from the store prefix `s3`: each
+    object of its done marker's upload list (shards, shards_summary.json, cleaning_pipeline.json, quality reports, part
+    manifests, MinHash files) and the done marker itself, against the sha256 store_plan expects. "verified" only when
+    every object of every queued part reads back as expected and store_plan found nothing wrong."""
+    objects, problems, ids = store_plan(store, queue, s3, check_local)
+    if dry_run:
+        results = [dict(o, read_sha256=None, read_bytes=None, status="planned") for o in objects]
+    else:
+        if client is None:
+            client = _client(workers)
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            results = list(pool.map(lambda o: read_back(o, client), objects))
+        problems += [f"{r['bucket']}/{r['key']}: {r['status']}" for r in results if r["status"] != "ok"]
+    return {"tool": "s3_readback.py", "mode": "store", "s3": s3, "queue_sha256": sha256_file(queue), "queue_parts": len(ids),
+            "dry_run": dry_run, "check_local": bool(check_local),
+            "counts": {"parts": len({o["part"] for o in objects}), "objects": len(results),
+                       "ok": sum(r["status"] == "ok" for r in results),
+                       "failed": sum(r["status"] not in ("ok", "planned") for r in results),
+                       "restamped": sum(bool(r.get("restamped")) for r in results), "bytes": sum(r["bytes"] or 0 for r in results)},
+            "verified": not dry_run and not problems and bool(results) and all(r["status"] == "ok" for r in results),
+            "raw_deletion_allowed": False,  # a streamed run's raw files are the Hub's; stream_v1.py deletes the worker's copy
             "problems": problems, "objects": results}
 
 
@@ -301,7 +389,11 @@ def write_receipt(receipt, out):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--shards", type=Path, required=True, help="the local shard folder run_shards.py wrote")
+    ap.add_argument("--shards", type=Path, help="the local shard folder run_shards.py wrote")
+    ap.add_argument("--store", type=Path, help="a streamed run instead: the local copy of its store (out/<part id>/, done/); with "
+                                               "--queue, and --s3 the store prefix: every object on each part's done-marker "
+                                               "upload list, and the done marker, is read back (verify_store)")
+    ap.add_argument("--queue", type=Path, help="with --store: the stream's queue.jsonl")
     ap.add_argument("--s3", help="s3://<bucket>/<prefix> the shards were uploaded to")
     ap.add_argument("--out", type=Path, help="the receipt (JSON)")
     ap.add_argument("--dry-run", action="store_true")
@@ -314,6 +406,17 @@ def main(argv=None):
     ap.add_argument("--inventory", type=Path, help="with --gate: the run's expected inventory")
     ap.add_argument("--cleared-out", type=Path, help="with --gate: write the raw parts it clears and does not clear (JSON)")
     a = ap.parse_args(argv)
+    if a.store or a.queue:
+        if not (a.store and a.queue and a.s3 and a.out) or a.shards or a.gate:
+            ap.error("--store needs --queue, --s3 and --out, and goes with neither --shards nor --gate")
+        receipt = verify_store(a.store, a.queue, a.s3, dry_run=a.dry_run, workers=a.workers, check_local=a.check_local)
+        write_receipt(receipt, a.out)
+        print(json.dumps({k: receipt[k] for k in ("s3", "queue_parts", "dry_run", "counts", "verified")}, indent=1))
+        for p in receipt["problems"][:50]:
+            print("FAIL", p, file=sys.stderr)
+        return 0 if (receipt["verified"] or (a.dry_run and not receipt["problems"])) else 1
+    if not a.shards:
+        ap.error("--shards is required (or --store and --queue for a streamed run)")
     if a.gate:
         if not (a.invariants and a.inventory):
             ap.error("--gate needs --invariants and --inventory: deletion needs the invariants PASS too")

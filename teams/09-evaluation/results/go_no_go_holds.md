@@ -1,6 +1,6 @@
 # Team 9 verdict for the #951 go/no-go gate (Gate A and watcher lag)
 
-**Owner:** Rahul Uniyal (rahulni), Team 9 lead. **Date:** Tue 1 Dec 2026.
+**Owner:** Team 9 (Evaluation). **Date:** Tue 1 Dec 2026, step 1,221 recheck added Thu 3 Dec.
 **File the gate reads:** [`go_no_go_holds.json`](go_no_go_holds.json), passed to Team 5's checker as `--team9`.
 
 **Scope.** TSAI's ruling for #951 (05 Architecture, 30 Nov 11:42 IST, written into `gates_v1.yaml` by #1066): this
@@ -16,7 +16,7 @@ exist. A go here does not pass Gate B.
 | Gate B | **not measured** | Larger of 2 × the fit's held-out error and 2 × the eval spread near 1B tokens, per group | No fit and no matched baseline yet |
 
 **What Gate A go means (TSAI, #1171 approval):** Team 9's scorer and the trainer give the same number on a CPU smoke
-checkpoint (bpb 4.25). It is not about the dry run 2 weights.
+checkpoint (bpb 4.25). Rechecked on the dry run 2 step 1,221 weights on 3 Dec: PASS (section below).
 
 ## Gate A: evidence
 
@@ -42,19 +42,19 @@ checkpoint (bpb 4.25). It is not about the dry run 2 weights.
 - Team 5's model code changed after the proof (main `f8e71dd5`, 30 Nov). So on 1 Dec the same checkpoint export was
   scored again with main `a9989ee0`'s `rollout_scorer.py` and Team 5 code: the same numbers, difference 0 on every
   row above (1,212 s on CPU).
-- `val_bpb.py` (#1051, still open) was proved at its older head `eb19c459`. Sagar's rerun at head `7fd0532b`
-  (1 Dec) is a second, independent proof. He trained the same config, training text and held-out set himself.
-  His torch (2.13.0) differs from ours (2.14.1), so his weights differ: `final_model_sha256` `56a600f6…`.
-  His trainer's step-40 pooled bpb is 4.241562, and `val_bpb.py` gives 4.241562. The difference is 0 on pooled,
+- `val_bpb.py` (#1051, still open) was proved at its older head `eb19c459`. A second Team 9 rerun at head `7fd0532b`
+  (1 Dec) is an independent proof. It trained the same config, training text and held-out set separately.
+  Its torch (2.13.0) differs from ours (2.14.1), so its weights differ: `final_model_sha256` `56a600f6…`.
+  Its trainer's step-40 pooled bpb is 4.241562, and `val_bpb.py` gives 4.241562. The difference is 0 on pooled,
   every group and all 15 slices, with tokens and bytes exact
   (`val_bpb/results/2026-11-30_shortrun_reference/` in #1051).
 
 **Inputs (for a rerun):** weights `final_model_sha256` `0fc9f949828edb84c87adba46021727dafa981f9189e7cd3b90e68fb5a7a3adc`;
 `checkpoint.pt` `8003bc3c…`; `heldout_v1.jsonl` `21c6e4b2…` (same as `teams/05-architecture/results/heldout_v1.sha256`);
 p1536 tokenizer `e6b93a93…`; config `ee47b7e7…` (inherits `kas_v2_smoke.yaml`, only sets `run.max_time_min: 120`);
-training text `f216bad1…` (64 synthetic lines). The config and the training text were shared with Sagar for #1051.
+training text `f216bad1…` (64 synthetic lines). The config and the training text were shared for the #1051 rerun.
 
-**2. An independent check.** Tanmay's [#1078](https://github.com/theschoolofai/era-v5-lab/pull/1078) (merged,
+**2. An independent check.** Team 9's [#1078](https://github.com/theschoolofai/era-v5-lab/pull/1078) (merged,
 `1481668e`) re-implements the metric without calling the trainer's `evaluate()`. On a separate step-10 checkpoint
 (`t1.yaml`), from [`scorer_proof.json`](scorer_proof.json): pooled difference 4.75e-09, groups 1.35e-08 (three-group),
 1.90e-08 (code), 2.84e-09 (Indic mean); tokens and bytes exact.
@@ -78,13 +78,33 @@ training text `f216bad1…` (64 synthetic lines). The config and the training te
 - **Lag at main-run size.** Not measured yet on the eval slot (the "Open" item in `eval_schedule.md` section 3).
 - **The watcher beside a real run.** Our watcher did not run beside dry run 2 (TSAI, G9 28 Nov 07:47). The separate
   eval device is the firewall rule and #917's design, not yet a measured setup.
-- **The dry run 2 checkpoint.** Gate A is proved on short-run checkpoints, not on dry run 2's step 1,221 weights,
-  which TSAI has not shared.
+- **The dry run 2 checkpoint, until 3 Dec.** Gate A was proved on short-run checkpoints. TSAI shared the step 1,221
+  weights on 3 Dec and the recheck passes (next section).
+
+## Recheck on dry run 2, step 1,221 (3 Dec)
+
+Two Team 9 scorers, run separately, give the same numbers to six decimals: `val_bpb.py` (#1280,
+[`dryrun2_step1221`](dryrun2_step1221/README.md)) and the independent scorer (`verify_bpb_scorer.py`, CPU, float32) on TSAI's `checkpoint.pt` (`03378a4e…`, weights
+`final_model_sha256` `8d1600b2…`), against the trainer's logged row (GPU, bf16). **PASS, so `early_quality` stays go.**
+
+| Metric | Trainer, step 1,221 | Team 9 | Difference | Limit |
+|---|---:|---:|---:|---:|
+| pooled bpb | 2.056087 | 2.056005 | −0.000081 | ±0.001 |
+| three-group mean | 2.377783 | 2.377746 | −0.000037 | ±0.002 |
+| English | 1.768698 | 1.768646 | −0.000052 | ±0.002 |
+| code | 3.407342 | 3.407382 | +0.000041 | ±0.002 |
+| Indic mean | 1.957311 | 1.957210 | −0.000101 | ±0.002 |
+| scored tokens | 549,042 | 549,042 | equal | exact |
+| UTF-8 bytes | 3,775,551 | 3,775,551 | equal | exact |
+| largest of 15 slice differences | | | 0.000205 | |
+
+The differences are not 0 because the devices differ (GPU bf16 against CPU float32), as in the step-0 rebuild (#1249).
+Two scorers ran, not three (`rollout_scorer.py` did not). Commands, checks and limits: [`step1221_dryrun2/README.md`](step1221_dryrun2/README.md) and #1280's folder.
 
 ## What turns a go into a hold
 
 - `early_quality` → **hold** if Team 9's score of dry run 2 step 1,221 misses the trainer's 2.0561 (pooled ±0.001) or
-  its groups (three-group 2.3778, code 3.4073, Indic mean 1.9573; ±0.002) once the weights are shared. A change to the
+  its groups (three-group 2.3778, code 3.4073, Indic mean 1.9573; ±0.002). Checked on 3 Dec: no miss (above). A change to the
   scoring code, or to Team 5's model code that the scorer imports, needs the short-run proof again.
 - `watcher` → **hold** if a Tier A score lands more than 1,800 s after its commit during the run, or if a commit is
   scored twice or not at all.

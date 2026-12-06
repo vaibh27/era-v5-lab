@@ -1,0 +1,3 @@
+$ python -I teams/01-data-a/jobs/logs/2026-12-04-stream-rehearsal-two-parts/scripts/make_queue.py --raw <raw> --claims out\c6-store-check\claims --out out\c6-store-check\corpus\shared\c6-run\queue.jsonl --worker-class shared train/en-fineweb-edu/part-00000.parquet train/en-fineweb-edu/part-00001.parquet train/ind-hi-fw2/part-00000.parquet
+make_queue: 3 parts -> out\c6-store-check\corpus\shared\c6-run\queue.jsonl
+exit 0, 1.1 s wall

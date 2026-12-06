@@ -152,6 +152,42 @@ def test_node_lost_rearms_when_node_comes_back():
     assert [h["node"] for h in m.check(T0 + 700)] == [1]
 
 
+def test_node_lost_quiet_when_beacons_mix_with_host_only_events():
+    """Reproduces code-review #1: beacons carry host+node while Team 7 emit() writes host only."""
+    m = NodeLostMonitor(lost_s=300)
+    for t in range(0, 1661, 60):
+        for i in range(2):
+            m.observe({"schema": "v5-event/1", "time": iso(T0 + t), "host": HOSTS[i],
+                       "event": "node.alive", "node": i}, T0 + t)
+        if t == 1000 // 60 * 60:
+            for i in range(2):
+                m.observe({"schema": "v5-event/1", "time": iso(T0 + 1000), "host": HOSTS[i],
+                           "event": "checkpoint.saved"}, T0 + 1000)
+    assert m.check(T0 + 1660) == []
+
+
+def test_node_lost_merges_host_only_event_before_first_beacon():
+    m = NodeLostMonitor(lost_s=300)
+    m.observe({"schema": "v5-event/1", "time": iso(T0), "host": HOSTS[0], "event": "checkpoint.saved"}, T0)
+    m.observe({"schema": "v5-event/1", "time": iso(T0), "host": HOSTS[1], "event": "checkpoint.saved"}, T0)
+    for t in range(60, 661, 60):
+        for i in range(2):
+            m.observe({"schema": "v5-event/1", "time": iso(T0 + t), "host": HOSTS[i],
+                       "event": "node.alive", "node": i}, T0 + t)
+    assert m.check(T0 + 660) == []
+
+
+def test_node_lost_host_only_fallback_index_never_collides_with_node_index():
+    m = NodeLostMonitor(lost_s=300)
+    m.observe({"schema": "v5-event/1", "time": iso(T0), "host": HOSTS[0], "event": "node.alive", "node": 0}, T0)
+    m.observe({"schema": "v5-event/1", "time": iso(T0), "host": HOSTS[2], "event": "checkpoint.saved"}, T0)
+    m.observe({"schema": "v5-event/1", "time": iso(T0 + 300), "host": HOSTS[0], "event": "node.alive", "node": 0},
+              T0 + 300)
+    hits = m.check(T0 + 300)
+    assert [(h["rule"], h["node"]) for h in hits] == [("node_lost", 1)]
+    assert HOSTS[2] not in json.dumps(hits)
+
+
 # The three alarms from alarms.py, through the same watcher ----------------------------------------------------------
 
 def test_loss_spike_pages_at_the_spike(run):

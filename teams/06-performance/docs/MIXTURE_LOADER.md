@@ -23,7 +23,7 @@ python -m dataio.mixture --data <shard dir> --weights equal --allow-missing summ
 - `--weights`: `equal`, `skewed` (both in `configs/mixture/`) or a weights file.
 - `--allow-missing`: drop packs or lanes the shards lack, and packs an always-on split CSV does not list (listed in
   the notes); without it both are an error. Synthetic shards follow Team 1's approved inputs, which have 7 Indic
-  packs `indic_share_v1.csv` does not list, so synthetic runs need it until Team 2's v2.
+  packs missing from the synthetic shard set, so synthetic runs may still need it.
 - `--fix-lanes general_language`: for the sample-v0 shards, whose manifests say `general_language` for English and
   Indic (the shard spec says `english` / `indic`); the lane is taken from the manifest's `domain`.
 - `--seq-len N --rows R`: another batch shape. `--config`: another base config (default `stage1_placeholder.yaml`).
@@ -93,7 +93,8 @@ for step in range(steps):
 ```
 
 - One row is several pieces end to end; a piece is a window of at most L targets of one document. Its first input
-  is BOS (130725) at a document start, else the token before the window; EOS is the document's last target
+  is the start token (`bos_id`; EOS 130822 in production, TSAI's 3 Dec rule) at a document start, else the token
+  before the window; EOS is the document's last target
   (byte length 0). The rest of a row is padding: input PAD, target -100, bytes 0, doc_id 0, pos_id 0.
 - Pass the data-parallel rank and world, not the global rank: every GPU of one model replica gets the same rows.
   The rows of a batch must divide by the world size.
@@ -155,7 +156,7 @@ always_on:                                   # held at this share of EVERY batch
   - name: indic
     select: {lane: indic}                    # or {language: es} or {packs: [math-finemath, math-megamath]}
     share: 0.08
-    split_csv: ../../../02-data-b/mix/indic_share_v1.csv    # optional: split by language inside the entry
+    split_csv: ../../../02-data-b/mix/indic_share_v2.csv    # optional: split by language inside the entry
 ```
 
 Per-batch bounds. The always-on share is set per batch (worst 0.07 points on sample-v0 at 32 x 4096). The other
@@ -194,8 +195,8 @@ shard checks, document tables and epoch orders a one-time cost: start-up on the 
 | A typo or a missing key in the config | `ValueError: config: missing [...], unknown [...]` |
 | An unset environment variable in a path | `ValueError: shards.roots: '$X/...' uses an environment variable that is not set` |
 | A pack or lane in the weights but not in the shards | `ValueError: lane ...: no pack in the shard set` (unless `missing: renormalise`) |
-| A split CSV that files a pack under another language than its manifests | `ValueError: always_on indic: indic_share_v1.csv lists pack ... under hi, but its manifests say language ta` |
-| A pack an always-on entry selects but its split CSV does not list | `ValueError: always_on indic: packs [...] match select ... but are not in indic_share_v1.csv` (unless `missing: renormalise`, which leaves them out with a note) |
+| A split CSV that files a pack under another language than its manifests | `ValueError: always_on indic: indic_share_v2.csv lists pack ... under hi, but its manifests say language ta` |
+| A pack an always-on entry selects but its split CSV does not list | `ValueError: always_on indic: packs [...] match select ... but are not in indic_share_v2.csv` (unless `missing: renormalise`, which leaves them out with a note) |
 | A shard whose doc does not end with EOS, wrong sizes, wrong sha (with `verify: full`) | `ValueError: shard ...: <the check that failed>` |
 | A second process writing the same composition log | `ValueError: ... another process (pid@host) writes this log` |
 | World size that does not divide the rows | `AssertionError` (Team 7's contract skips such a world size) |

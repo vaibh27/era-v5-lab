@@ -112,7 +112,7 @@ def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="c
             if unicodedata.normalize("NFC", text) != text:
                 non_nfc += 1
             nbytes = len(text.encode("utf-8"))
-            ids = tok.encode(text).ids
+            ids = tok.encode(text, add_special_tokens=False).ids
             if not ids:
                 continue
             doc_nats = 0.0

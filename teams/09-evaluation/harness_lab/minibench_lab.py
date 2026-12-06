@@ -17,7 +17,8 @@ from types import SimpleNamespace
 import torch
 import yaml
 
-from lm_eval_lab import HERE, TEAM, LabLM, build_model, load_model_config, probe_loss, split_pair, text_bytes, week2
+from lm_eval_lab import (HERE, RULES, TEAM, LabLM, StartToken, build_model, load_model_config, probe_loss, split_pair,
+                         start_token, text_bytes, week2)
 from minibench_items import item_identity, json_bytes, load_items, sha256
 
 HELDOUT = TEAM.parent / "05-architecture" / "heldout_v1" / "data"
@@ -228,6 +229,8 @@ class MiniBenchmark:
                              expected_vocab=self.m["vocab_size"])
         if self.art.pos_dim != self.m["ke_max_pos"]:
             raise ValueError("Tokenizer byte table dimensions disagree with the checkpoint model")
+        self.rule = getattr(args, "rule", "production")
+        self.start = start_token(self.art, self.rule, self.m["vocab_size"])   # production: EOS 130822; lab: the BOS
         self.tasks = load_items(cfg, args.profile, args.cache, MILU_SPEC)
         self.items_sha = item_identity(self.tasks)
         if args.profile in ITEM_PINS and self.items_sha != ITEM_PINS[args.profile]:
@@ -259,15 +262,17 @@ class MiniBenchmark:
     def heldout_dataset(self):
         from week2.data import DocumentWindows
 
+        # production: the EOS is the start token and ends every document as a scored target of 0 bytes (eos_id, #890); lab: Team 5's layout
+        art, extra = (self.art, {}) if self.rule == "lab" else (StartToken(self.art, self.start), {"eos_id": self.start})
         if self.a.profile == "full":
-            return DocumentWindows(self.source_root / "heldout_v1.jsonl", self.art, self.m["block_size"],
-                                   require_ids=True, sources_path=self.source_root / "heldout_v1_sources.jsonl")
+            return DocumentWindows(self.source_root / "heldout_v1.jsonl", art, self.m["block_size"],
+                                   require_ids=True, sources_path=self.source_root / "heldout_v1_sources.jsonl", **extra)
         (HERE / "out").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="minibench-", dir=HERE / "out") as temp:
             text, sources = Path(temp) / "text.jsonl", Path(temp) / "sources.jsonl"
             text.write_bytes(self.heldout_text)
             sources.write_bytes(self.heldout_sources)
-            return DocumentWindows(text, self.art, self.m["block_size"], require_ids=True, sources_path=sources)
+            return DocumentWindows(text, art, self.m["block_size"], require_ids=True, sources_path=sources, **extra)
 
     def score(self, model, device):
         from week2.evaluation import evaluate
@@ -281,7 +286,7 @@ class MiniBenchmark:
         model.to(dev).eval()
         hardware = torch.cuda.get_device_name(dev) if gpu else platform.processor() or platform.machine()
         torch.manual_seed(self.seed)
-        lm = LabLM(model, self.art, self.m["block_size"], dev, bf16, self.a.max_batch_tokens)
+        lm = LabLM(model, self.art, self.m["block_size"], dev, bf16, self.a.max_batch_tokens, start=self.start)
         heldout = evaluate(model, self.heldout_dataset(), 1, dev, lm.autocast, max_batch_tokens=self.a.max_batch_tokens)
         t_heldout = time.perf_counter()
         per_item = score_items(lm, self.tasks)
@@ -311,7 +316,8 @@ class MiniBenchmark:
                 "value": round(value, 2), "stderr": None if stderr is None else round(stderr, 2),
                 "n_items": result["items"], "item_set": f"spec:{item_set}", "profile": f"{self.name}/{self.a.profile}",
                 "num_fewshot": 0, "decoding": "loglikelihood", "format": fmt, "dtype": dtype,
-                "hardware": hardware, "harness": {"name": self.name, "version": str(self.revision), "script_sha256": self.script_sha},
+                "hardware": hardware, "harness": {"name": self.name, "version": str(self.revision), "script_sha256": self.script_sha,
+                                                  "rule": self.rule},
                 "notes": notes,
             })
         return records
@@ -320,7 +326,7 @@ class MiniBenchmark:
         return {
             "schema_version": "minibench_cont_v1", "suite": self.name, "suite_revision": self.revision,
             "suite_sha256": self.suite_sha,
-            "profile": self.a.profile, "items_sha256": self.items_sha, "tokenizer_sha256": self.a.tokenizer_sha256,
+            "profile": self.a.profile, "rule": self.rule, "items_sha256": self.items_sha, "tokenizer_sha256": self.a.tokenizer_sha256,
             "heldout_sha256": sha256(self.heldout_text), "heldout_sources_sha256": sha256(self.heldout_sources),
             "heldout_documents": self.doc_counts,
             # Labels travel with the evidence, so every copy of a score (dashboard rows, gap reports) can keep them.
@@ -348,6 +354,9 @@ def scorer_parser():
     parser.add_argument("--cache", type=Path, action="append", required=True,
                         help="staged Hugging Face hub cache, repeatable")
     parser.add_argument("--heldout-root", type=Path, default=HELDOUT)
+    parser.add_argument("--rule", choices=RULES, default="production",
+                        help="start of every scored sequence: production (default; EOS 130822, as val_bpb.py #1379) or lab "
+                             "(the BOS; the rule of #1296 and #1413, for old comparisons)")
     parser.add_argument("--max-batch-tokens", type=int, default=4096)
     return parser
 

@@ -1,0 +1,22 @@
+$ python -I teams/01-data-a/pipeline/part_invariants.py --store out\c6-store-check\corpus\shared\c6-run --queue out\c6-store-check\corpus\shared\c6-run\queue.jsonl --out out\c6-store-check\invariants
+{
+ "ok": false,
+ "parts": 3,
+ "parts_failed": 1,
+ "shards": 3,
+ "rows_in": 491,
+ "written_docs": 467,
+ "written_tokens": 418648,
+ "dropped": {
+  "clean:DA-C3-003": 15,
+  "clean:DA-C5-002": 1,
+  "clean:DA-D4-001": 3,
+  "clean:DB-C5-016": 1,
+  "clean:DB-F3-004": 2,
+  "clean:DB-G3-003": 2
+ },
+ "excluded": {},
+ "inventory_sha256": null
+}
+FAIL train/en-fineweb-edu/part-00001.parquet: shard en-fineweb-edu-train-000000 is also in out/train--en-fineweb-edu--part-00000
+exit 1, 4.4 s wall

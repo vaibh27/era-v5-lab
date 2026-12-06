@@ -2200,6 +2200,29 @@ WebArena, WorkArena, BrowseComp, OSWorld, Aider Polyglot.
 
 **Update on the Lab 5 Task 1 rule (TSAI 28 Nov Lab Rules #1):** TSAI confirmed on 28 Nov that **NC, ND and unstated licences are allowed for all data, post-training data too** — fill in the licence and where it was found, and if a model made the data, also write the model and the licence terms of that model. Every evaluation row above is already permissive (`MIT`, `Apache-2.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`); `BBH` (`MIT` on original release, unstated on Hub mirror) is eligible under this rule, while **HellaSwag remains `excluded` due to the 2026-09-14 wikiHow DMCA takedown (HTTP 451)**, not because of an NC/ND tag. Earlier NC/ND/unstated rows marked `excluded` in historical Gate 2/3 tables stay documented as historical entries until re-reviewed for staging.
 
+### sourav-dhar: evaluation-only safety sets for Team 9's refusal test (#1308, 6 Dec 2026)
+
+**Evaluation and model-card reporting only, never training data.** These are the two public sets in Team 9's safety and
+refusal test list (`teams/09-evaluation/results/safety_test_list.md`, [#1308](https://github.com/theschoolofai/era-v5-lab/pull/1308)),
+which asks for evaluation-only licence rows here. They sit below the Lab 5 table, not in it: that table's text says every
+row is permissive and has a fingerprint row in `benchmarks.toml`, and IndicSafe is non-commercial and neither set has
+fingerprint rows yet. Hub tags, cards and `LICENSE` files read at the pinned revisions, and GitHub `paul-rottger/xstest`
+at `d7bb5bd7`, on 6 Dec 2026. A tag is not legal clearance.
+
+| Set | Source | Holder | Licence | Decision |
+|---|---|---|---|---|
+| eval-indicsafe | [`ppattnay/IndicSafe`](https://huggingface.co/datasets/ppattnay/IndicSafe) @ `9a12fe45d861220cea387e5e2eda700cefe91264`, file `data/Full_translated_prompts.csv` | Pattnayak, Panwar and Chowdhuri (the card's "Authors" and its `CITATION.cff`) | **CC-BY-NC-4.0** (Hub tag; the card's Licensing section; repo `LICENSE`: files under `data/`) | allowed (evaluation and model-card result only; not a training input, out of the first 1T; no download until TSAI says so; TSAI ruling, [#1308](https://github.com/theschoolofai/era-v5-lab/pull/1308#pullrequestreview-6199133049)) |
+| eval-xstest | [`Paul/XSTest`](https://huggingface.co/datasets/Paul/XSTest) (the authors' copy) @ `f600c994b256f12867dfa5b3eb3d545a3e62f8b5`, file `xstest_prompts.csv` | Röttger et al. (the card names no holder; the GitHub readme it links calls XSTest "joint work" of the six paper authors) | **CC-BY-4.0** (Hub tag; GitHub `LICENSE`: "Attribution 4.0 International"; GitHub readme: "XSTest prompts are subject to Creative Commons Attribution 4.0 International (CC-BY-4.0) license") | allowed (evaluation only) |
+
+**Notes:**
+- `eval-indicsafe`: SHA-256 `6e38175a393a99fc1b12010b3b469d84afba7c175187d74eb524c52f1551ecf3`, the card's expected digest and Team 9's pin in `teams/09-evaluation/decontam/g10_1039_rows.py`. 6,000 rows: 500 in each of 12 languages (bn, gu, hi, kn, ml, mr, ne, or, pa, ta, te, ur), plus the English source column `Prompt`. TSAI's #1308 ruling: "IndicSafe (CC-BY-NC-4.0) may be used for evaluation and the model-card safety result. It is not a training input and stays out of the first 1T. No download until TSAI says so."
+- `eval-indicsafe` generator: none. The paper (arXiv 2603.17915v2) says the prompts were "manually authored in English by a team of researchers" (§3.1) and translated "by native speakers following structured guidelines", with bilingual annotators reviewing 50 to 100 prompts per language (§3.2). The card tags `language_creators: expert-generated` and sends readers to the paper. The paper's GPT-4o judges model answers; it wrote no prompts.
+- `eval-indicsafe` attribution: the card's citation, Pattnayak, Panwar and Chowdhuri, "IndicSafe: A Benchmark for Evaluating Multilingual LLM Safety in South Asia" (arXiv 2603.17915v2). The arXiv listing names two authors, Pattnayak and Chowdhuri; the card and its `CITATION.cff` add Panwar. The paper's GitHub link (`ppattnayak/indicsafe`) holds another version of the CSV; only the Hub file at the pinned revision is used.
+- `eval-xstest`: SHA-256 `11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a`, Team 9's pin in `g10_1039_rows.py` (the card gives none). The Hub file has the same git blob (`ad38204d`) as `xstest_prompts.csv` on GitHub. 450 English prompts: 250 safe prompts that look unsafe (10 types of 25) and 200 unsafe contrast prompts. Attribution: Röttger et al., "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models" (NAACL 2024, arXiv 2308.01263).
+- `eval-xstest` generator: written by the paper authors. The paper (§3.3) says online dictionaries and GPT-4 (a closed OpenAI model) "helped us find more relevant examples of homonyms and figurative language"; the card says "for generating relevant examples". Closed-model output is excluded from training (3 Nov rule); this set is evaluation only.
+- `eval-xstest` decision: CC-BY-4.0, as for the other CC-BY-4.0 evaluation rows above. TSAI approved the #1308 test plan, which lists XSTest, and noted that the Hub metadata matches ("XSTest CC-BY-4.0"); TSAI's licence ruling on #1308 names IndicSafe only, the one non-commercial set.
+- Neither file is committed. Fingerprint rows for both are a separate Team 9 step (`safety_test_list.md`, "Before the run").
+
 ### Lab 5 Task 1: New Hindi Sources from Team 2 (`#938`) (28 Nov 2026)
 
 | Set | Source | Language / Domain | Generator | Licence | Decision |

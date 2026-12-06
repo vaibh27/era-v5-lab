@@ -434,15 +434,15 @@ def stop_at(monkeypatch, where, n):
     is published."""
     calls = []
     if where == "payload":
-        real = rs.shard_writer.write_shard
+        real = rs.shard_writer.write_payload
 
-        def write_shard(path, tokens):
+        def write_payload(path, tokens, vocab_size):
             calls.append(path)
             if len(calls) == n:
                 Path(path).write_bytes(b"cut")
                 raise KeyboardInterrupt
-            return real(path, tokens)
-        monkeypatch.setattr(rs.shard_writer, "write_shard", write_shard)
+            return real(path, tokens, vocab_size)
+        monkeypatch.setattr(rs.shard_writer, "write_payload", write_payload)
     else:
         real = rs.shard_writer.os.replace
 

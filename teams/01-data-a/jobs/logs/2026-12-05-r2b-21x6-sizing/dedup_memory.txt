@@ -1,0 +1,7 @@
+$ python3 -B teams/01-data-a/jobs/logs/2026-12-05-r2b-21x6-sizing/measure_dedup_memory.py 50000 100000 200000 400000 800000
+{"docs_in_pairs": 50002, "pairs": 54997, "removed": 34166, "peak_after_imports_mb": 63.8, "peak_mb": 300.1, "step_mb": 236.3, "seconds": 3.0}
+{"docs_in_pairs": 100001, "pairs": 109998, "removed": 68333, "peak_after_imports_mb": 63.7, "peak_mb": 451.0, "step_mb": 387.4, "seconds": 4.3}
+{"docs_in_pairs": 200002, "pairs": 219997, "removed": 136666, "peak_after_imports_mb": 63.7, "peak_mb": 736.5, "step_mb": 672.7, "seconds": 7.8}
+{"docs_in_pairs": 400001, "pairs": 439998, "removed": 273333, "peak_after_imports_mb": 63.8, "peak_mb": 1321.3, "step_mb": 1257.5, "seconds": 14.4}
+{"docs_in_pairs": 800002, "pairs": 879997, "removed": 546666, "peak_after_imports_mb": 63.6, "peak_mb": 2460.1, "step_mb": 2396.6, "seconds": 30.6}
+slope: 3.02 KB per document in a pair (3018 B; MiB fit over 5 sizes); fixed: 98 MiB

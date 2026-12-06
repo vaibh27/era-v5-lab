@@ -1,0 +1,45 @@
+start 2026-12-05 23:01:57 IST
+$ python3 teams/01-data-a/jobs/logs/2026-12-05-special-tags-reasoning-packs/sample_special.py --out <fresh dir> --packs ind-pa-indiccorp ind-as-indiccorp ind-ne-indiccorp ind-mai-indiccorp ind-gom-indiccorp ind-doi-indiccorp ind-brx-indiccorp sci-pes2o --evidence teams/01-data-a/jobs/logs/2026-12-05-sample-special-readers/special_tags_nonparquet_8_packs.json
+ind-pa-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/pa.txt (9.48 GB in full; the first 2000 documents of each of 4 windows are read)
+ind-as-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/as.txt (1.18 GB in full; the first 2000 documents of each of 4 windows are read)
+ind-ne-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/ne.txt (14.77 GB in full; the first 2000 documents of each of 4 windows are read)
+ind-mai-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/mai.txt (0.20 GB in full; the first 2000 documents of each of 4 windows are read)
+ind-gom-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/gom.txt (0.53 GB in full; the first 2000 documents of each of 4 windows are read)
+ind-doi-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/dg.txt (0.00 GB in full; the first 2000 documents of each of 4 windows are read)
+ind-brx-indiccorp: 1 files
+  ai4bharat/IndicCorpV2@2d7285e6ce14/data/bd.txt (0.05 GB in full; the first 2000 documents of each of 4 windows are read)
+sci-pes2o: 4 files
+  allenai/peS2o@636a503e44a3/data/v2/train-00000-of-00020.json.gz (1.58 GB in full; only the first 2000 documents are read)
+  allenai/peS2o@636a503e44a3/data/v2/train-00007-of-00020.json.gz (1.57 GB in full; only the first 2000 documents are read)
+  allenai/peS2o@636a503e44a3/data/v2/train-00014-of-00020.json.gz (7.07 GB in full; only the first 2000 documents are read)
+  allenai/peS2o@636a503e44a3/data/v2/validation-00001-of-00002.json.gz (0.49 GB in full; only the first 2000 documents are read)
+ind-pa-indiccorp data/pa.txt read 8000 0 {}
+ind-as-indiccorp data/as.txt read 8000 0 {}
+ind-ne-indiccorp data/ne.txt read 8000 0 {}
+ind-mai-indiccorp data/mai.txt read 8000 0 {}
+ind-gom-indiccorp data/gom.txt read 8000 0 {}
+ind-doi-indiccorp data/dg.txt read 6167 0 {}
+ind-brx-indiccorp data/bd.txt read 8000 0 {}
+sci-pes2o data/v2/train-00000-of-00020.json.gz read 2000 0 {}
+sci-pes2o data/v2/train-00007-of-00020.json.gz read 2000 0 {}
+sci-pes2o data/v2/train-00014-of-00020.json.gz read 2000 0 {}
+sci-pes2o data/v2/validation-00001-of-00002.json.gz read 2000 0 {}
+ind-pa-indiccorp: 0 of 8000 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+ind-as-indiccorp: 0 of 8000 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+ind-ne-indiccorp: 0 of 8000 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+ind-mai-indiccorp: 0 of 8000 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+ind-gom-indiccorp: 0 of 8000 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+ind-doi-indiccorp: 0 of 6167 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 6167, empty/null/missing 0, with a special text 0
+ind-brx-indiccorp: 0 of 8000 documents (0.00%) hold a special text, in 1 of 1 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+sci-pes2o: 0 of 8000 documents (0.00%) hold a special text, in 4 of 4 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+real 108.19
+user 22.97
+sys 31.28
+exit 0
+end 23:03:46 IST

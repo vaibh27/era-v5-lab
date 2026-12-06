@@ -1,0 +1,50 @@
+{
+  "task": "T03 closure item 1",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "tokenizers": "0.23.3",
+  "python": "3.13.18",
+  "result": "PASS",
+  "checks": {
+    "R round trip (text, byte table, re-encode)": {
+      "pass": true,
+      "detail": "24/24 cases"
+    },
+    "D determinism (repeats, batch, fresh process 1 vs 4 threads)": {
+      "pass": true,
+      "detail": "id stream sha256 c041400fd8e5a775… repeats True, batch True, 1 thread True, 4 threads True"
+    },
+    "S1 356 specials, ids = release/special_slots.json": {
+      "pass": true,
+      "detail": "356 specials, 356 rows compared"
+    },
+    "S2 eos 130822 = <|endoftext|>": {
+      "pass": true,
+      "detail": "'<|endoftext|>'"
+    },
+    "S3 each special string alone -> its one id; table row = its UTF-8": {
+      "pass": true,
+      "detail": "356/356"
+    },
+    "S4 no special id inside ordinary fixture text": {
+      "pass": true,
+      "detail": "none"
+    },
+    "S5 look-alikes never give a G10 marker or eos": {
+      "pass": true,
+      "detail": "9 strings, none gives a G10 marker or eos"
+    },
+    "N1 NOTE: literal baseline-special strings in text": {
+      "pass": null,
+      "detail": "encode to a special id: <think>=128512, </think>=128601, <tool_call>=130174. Not G10 markers. A writer that rejects interior special ids drops a document containing them; encode ordinary text with the tokenizer's encode_special_tokens=True, or escape it upstream (G1/G2)."
+    },
+    "S6 ids 0..131071 all have a non-empty table row": {
+      "pass": true,
+      "detail": "131072/131072 rows"
+    },
+    "S7 encoder adds no bos/eos (writer appends one eos per doc)": {
+      "pass": true,
+      "detail": "add_special_tokens=True gives 13 ids = without: True"
+    }
+  },
+  "fixture_ids_sha256": "c041400fd8e5a77507040bf0414c62762dc5445b129338e5e41568ce00b4f100"
+}

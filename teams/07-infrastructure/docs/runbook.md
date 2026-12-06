@@ -249,8 +249,9 @@ Whole-test wall times (the restore test runs A, B twice and the comparison) are 
 
 ### 8.1 Measured on CPU: the restore test (tiny MoE, step 100, about 1.5 MB, local folder store)
 
-Five independent runs by the week-2 rotation (slots R1 to R5, section 13). Median seconds. All runs **PASS**:
-steps 101–200 `loss_ntp` and `loss_mtp` bit-equal, data IDs equal, `"resharded": false`.
+Five independent runs by the week-2 rotation (slots R1 to R5), plus two week-3 runs on a 2-CPU hosted notebook
+(W3a #380, W3b #416; section 13). Median seconds. All runs **PASS**: steps 101 to 200 `loss_ntp` and `loss_mtp`
+bit-equal, data IDs equal, `"resharded": false`.
 
 | Slot | Machine | Runs | Devices | `verify_s` | `download_s` | `load_s` | `checks_s` | **`restore_s`** | whole test |
 |---|---|---|---|---|---|---|---|---|---|
@@ -263,11 +264,18 @@ steps 101–200 `loss_ntp` and `loss_mtp` bit-equal, data IDs equal, `"resharded
 | R5 | laptop, macOS arm64, 12 cores | 3 | 1 process | 0.001 | 0.015 | 0.023 | 0.008 | **0.071** (0.068–0.072) | 7.2–10.0 s |
 | R5 | same | 3 | 2 processes | 0.002 | 0.036 | 0.028 | 0.009 | **0.084** (0.083–0.086) | 8.0–8.2 s |
 | R4 | hosted notebook, Linux x86_64 | 1 | 1 / 2 processes | - | - | - | - | not recorded | 39.2 / 43.9 s |
+| W3a | hosted notebook, Linux x86_64, 2 CPUs | 5 | 1 process | 0.0058 | 0.0075 | 0.1221 | 0.0699 | **0.225** (0.223 to 0.226) | 26.8 s |
+| W3a | same | 5 | 2 processes | 0.0072 | 0.0096 | 0.2206 | 0.0786 | **0.354** (0.334 to 0.641) | 40.0 s |
+| W3b | hosted notebook, Linux x86_64, 2 CPUs | 9 | 1 process | - | - | - | - | **0.32** (0.26 to 0.56) | not recorded |
+| W3b | same | 9 | 2 processes | - | - | - | - | **0.31** (0.30 to 0.75) | not recorded |
 
-Reading it: on CPU with the tiny model a restore takes **0.03 to 0.08 s**, under 2% of the test. The spread is the
-machine, not the code; matching numbers across machines is not a goal, the order of size is. With 2 processes the
-copy to local disk roughly doubles; the other phases barely change. Torch 2.14.1 everywhere; one thread per process
-(the scripts set it).
+Reading it: on a laptop CPU with the tiny model a restore takes **0.03 to 0.08 s**, under 2% of the test. On the
+2-CPU hosted notebook (W3a, W3b) it takes **0.22 to 0.35 s**, 3 to 10 times the laptop rows, and most of the gap is
+`load_s` (0.12 s against about 0.015 s). The spread is the machine, not the code; matching numbers across machines
+is not a goal, the order of size is. With 2 processes the copy to local disk roughly doubles on the laptops; on the
+2-CPU machine `load_s` also doubles, since the two processes share two cores. Both week-3 rows ran at commit
+`4fd6c4973e5d40aa17dc63b3a6145e2d2ac9710d` (the merge of #97, on main; the tested commit in `runbook_sonu.md` and
+`runbook_restore_restart_time_w3.md`). Torch 2.14.1 everywhere; one thread per process (the scripts set it).
 
 ### 8.2 Measured on 1 GPU
 
@@ -309,9 +317,31 @@ restore a size axis. They are **not** real model sizes. Command: `python jobs/re
 | 403 MB | 0.144 | 0.196 | 0.045 | 0.616 | **1.010** |
 | 1,611 MB | 0.594 | 1.082 | 0.321 | 2.508 | **4.514** |
 
-About **2.5 to 2.8 s per GB** on one CPU thread, linear over this range; the four proofs are 56–61% of it. On GPUs
-the proofs run faster (not measured yet: the pending row in 8.2). Local disk with a warm cache: it says nothing
-about the real store's read speed. Do not extrapolate past 1.6 GB.
+On this laptop (slot R2, macOS arm64, 10 cores): about **2.5 to 2.8 s per GB** on one CPU thread, close to linear
+over this range; the four proofs are 56 to 61% of it. **The linear growth is a result for that machine, not a rule.**
+The same sweep on a 2-CPU hosted notebook (W3b, #416, same commit) is 12 to 26 times slower and grows
+faster than linear above 400 MB:
+
+| Checkpoint | laptop, total (s per GB) | hosted 2 CPUs, run 1 (s per GB) | hosted 2 CPUs, rerun (s per GB) |
+|---|---|---|---|
+| 25 MB | 0.070 (2.8) | 0.86 (34) | 1.08 (43) |
+| 101 MB | 0.256 (2.5) | 3.29 (33) | 3.74 (37) |
+| 403 MB | 1.010 (2.5) | 15.0 (37) | 20.7 (51) |
+| 1,611 MB | 4.514 (2.8) | **116 (72)** | **101 (62)** |
+
+Run 1 is the median of 9 (#416, section 3); the rerun is one run, posted as a comment on #416 on 14 Nov. Phase
+split of run 1 at 1,611 MB (medians): checksums 5.3 s, copy 63.9 s, load 0.9 s, four proofs 45.2 s. The rerun has no
+phase split.
+
+The slowdown is the CPU, not the disk. The same notebook type reads 1 GiB at 3.2 GB/s and writes it at 251 to
+547 MB/s (`dd`, direct I/O, two sessions); the copy phase moved 1.6 GB at about 25 MB/s, ten times below the slower
+write figure. The machine has 2 cores (`nproc`), and the copy, the checksums and the proofs all run on them.
+Limit: `dd` ran in a later session, not the one that ran the sweep, so the exact machine may differ.
+
+What this means: restore time per GB depends on the machine's CPU. Do not carry a laptop number over to another
+machine, the main-run node included; measure on the machine that will restore. On GPUs the proofs run faster (not measured yet: the
+pending row in 8.2). Local disk with a warm cache: it says nothing about the real store's read speed. Do not
+extrapolate past 1.6 GB.
 
 ### 8.5 The main run, and the alarm
 
@@ -594,6 +624,8 @@ are in PR order (names are not used in team files).
 | R3 | #294 | four kill points, frozen-proof note, phase medians with checkpoint bytes, `check-out` caveat |
 | R4 | #308 | first restore and restart on Linux x86_64; restart in job form with `queue_rules.py check-out` PASS |
 | R5 | #320 | "When to act" first, COMPLETE rule (queue rules v1.1), `GIT_SHA` warning, restart-test `restore_s`, rehearsal |
+| W3a | #380 | 2-CPU hosted notebook: `restore_s` with all phases, 1 and 2 processes (8.1) |
+| W3b | #416, and its 14 Nov comment | 2-CPU hosted notebook: restore test (8.1), size sweep, rerun and `dd` disk speeds (8.4) |
 
 Other evidence: [`results/restore_test_cpu.txt`](../results/restore_test_cpu.txt) (CPU, 1 and 2 processes),
 [`results/restore_test_gpu.txt`](../results/restore_test_gpu.txt) (TSAI, 1 GPU), [`results/restart_cpu.txt`](../results/restart_cpu.txt)
@@ -627,3 +659,4 @@ Other evidence: [`results/restore_test_cpu.txt`](../results/restore_test_cpu.txt
 | v5 | 2026-11-28 | `claimed_only` hold now asks `sacct` whether the job that made the claim ended (`job_queue.py claim-owner`) and says so in the reason (4, 7, 14); open item for the S3 restore gap (14) |
 | v6 | 2026-12-03 | S3 reads fail closed: `StoreReadError` instead of "missing" for any error but `NoSuchKey` / `404` (7); the S3 restore gap (D6) closed (14) |
 | v7 | 2026-12-03 | D3 launcher: a claim with no commit whose job has ended (`sacct`) starts over with `--checkpoint-at-start` (#826 merged); other answers still hold (4, 7, 14); operator check for the shared GPU box (4); joint test with the real `Checkpointer` and `claim_for_start` (14) |
+| v8 | 2026-12-05 | week-3 hosted-notebook runs #380 and #416 added (8.1, 8.4, 13); 8.4 no longer says restore time is linear in size in general: linear on the laptop, faster than linear on 2 CPUs, CPU-bound, not disk-bound |

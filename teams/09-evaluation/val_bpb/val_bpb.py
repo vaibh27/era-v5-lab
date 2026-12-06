@@ -71,6 +71,7 @@ P1536_SHA256 = "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b
 BYTE_TABLE = "teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz"
 PACK_TABLE = "teams/01-data-a/shards/pack_table.json"
 P1536_EOS = 130822  # <|endoftext|>: ends every corpus-v1 document
+P1536_VOCAB = 131072  # p1536's ids; the production vocabulary adds dictionary ids above them (Lab 6)
 RULES = {"production": "one leading EOS, final EOS scored (0 bytes)", "lab": "BOS start, final EOS not scored"}
 LIMIT_ALL, LIMIT_GROUP = 0.001, 0.002  # reference check: pooled and per group (agreed with Team 5, G5 00:26)
 GROUPS = (("three-group mean", "val/three_group_bpb"), ("english", "val/groups/english_bpb"),
@@ -208,12 +209,33 @@ def text_windows(t5: Team5, art, path: Path, seq_len: int, sources: Path | None,
     return t5.DocumentWindows(path, StartToken(art, eos), seq_len, sources_path=sources, eos_id=eos)
 
 
+def ids_above_p1536(ds) -> int:
+    """Scored ids above p1536's 131,072: the production dictionary's (Lab 6). Shown in the outputs as the evidence that
+    dictionary ids were scored at all."""
+    return sum(t >= P1536_VOCAB for _, target, _ in ds.windows for t in target)
+
+
+def dictionary_ids(ds, art) -> int:
+    """Scored ids above p1536 that are not added tokens of the tokenizer.json. The forced rows (<EMAIL>, " <EMAIL>", ...,
+    Lab 6) are added tokens: any tokenizer matches them first, so they show nothing about reaching dictionary units."""
+    tokenizer = getattr(art, "tokenizer", None)
+    added = set(tokenizer.get_added_tokens_decoder()) if tokenizer is not None else set()
+    return sum(t >= P1536_VOCAB and t not in added for _, target, _ in ds.windows for t in target)
+
+
 def score_jsonl(t5: Team5, model, art, path: Path, seq_len: int, device: str, amp, sources: Path | None = None,
-                rule: str = "production"):
+                rule: str = "production", max_batch_tokens: int | None = None):
     ds = text_windows(t5, art, path, seq_len, sources, rule)
+    above = ids_above_p1536(ds)
+    if len(art.lengths) > P1536_VOCAB and not dictionary_ids(ds, art):
+        # Text is encoded here by the tokenizer.json, not by the production encoder. If it never reaches a dictionary id,
+        # the model would be scored on a segmentation it was not trained on.
+        sys.exit(f"{path.name}: the vocabulary has {len(art.lengths):,} ids, but this tokenizer.json gave none above "
+                 f"p1536's {P1536_VOCAB:,} other than its added tokens, so it does not encode as the production encoder "
+                 "does. Score production-encoded shards with --shards")
     t0 = time.perf_counter()
-    result = t5.evaluate(model, ds, 1, device, amp, max_batch_tokens=t5.EVAL_BATCH_TOKENS)
-    return result, time.perf_counter() - t0, ds.document_count
+    result = t5.evaluate(model, ds, 1, device, amp, max_batch_tokens=max_batch_tokens or t5.EVAL_BATCH_TOKENS)
+    return result, time.perf_counter() - t0, ds.document_count, above
 
 
 def find_parts(folder: Path) -> dict[str, list[Path]]:
@@ -317,6 +339,10 @@ class ShardWindows:
                 doc = toks[idx[i]:idx[i + 1]]
                 if len(doc) != docs["n_tokens"][i] or len(doc) < 2 or int(doc[-1]) != eos:
                     raise ValueError(f"{mpath.name}: doc {docs['doc_id'][i]} does not end with EOS {eos}")
+                top = int(doc.max())
+                if top >= len(artifacts.lengths):  # before any byte lookup, so the id is named
+                    raise ValueError(f"{mpath.name}: doc {docs['doc_id'][i]}: token id {top} is not below the table's "
+                                     f"{len(artifacts.lengths):,} rows")
                 text_ids = [int(t) for t in doc[:-1]]
                 ids = text_ids + [int(eos)] if rule == "production" else text_ids  # lab: the EOS is not scored
                 size = sum(int(artifacts.lengths[t]) for t in text_ids)
@@ -370,6 +396,7 @@ def pooled(rows: list[dict]) -> dict:
         "bits": nats / LN2,
         "bpb_pooled": nats / LN2 / size,
         "bpb_pack_mean": math.fsum(r["bpb"] for r in rows) / len(rows),
+        "ids_above_p1536": sum(r.get("ids_above_p1536", 0) for r in rows),
         **({"non_nfc_docs": sum(r["non_nfc_docs"] for r in rows), "non_nfc_bytes": sum(r["non_nfc_bytes"] for r in rows)}
            if all("non_nfc_docs" in r for r in rows) else {}),
     }
@@ -392,9 +419,10 @@ def run_packs(t5, model, art, a, seq_len, amp) -> dict:
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 for d in docs:
                     f.write(json.dumps(d, ensure_ascii=False) + "\n")
-            result, seconds, n = score_jsonl(t5, model, art, path, seq_len, a.device, amp, rule=a.rule)
+            result, seconds, n, above = score_jsonl(t5, model, art, path, seq_len, a.device, amp, rule=a.rule,
+                                             max_batch_tokens=a.max_batch_tokens)
             bad_docs, bad_bytes = non_nfc(d["text"] for d in docs)
-            row = {"pack": pack, "lane": lane_of[pack], **row_from(result, n, seconds),
+            row = {"pack": pack, "lane": lane_of[pack], **row_from(result, n, seconds), "ids_above_p1536": above,
                    "non_nfc_docs": bad_docs, "non_nfc_bytes": bad_bytes,
                    "files": [{"path": p.relative_to(a.packs).as_posix(), "sha256": sha256_file(p)} for p in parts[pack]]}
             packs.append(row)
@@ -444,10 +472,10 @@ def run_shards(t5, model, art, a, seq_len, amp) -> dict:
         lane = check_lanes(pack, shards[pack], lane_of.get(pack))
         ds = ShardWindows(shards[pack], art, seq_len, a.max_docs_per_pack, rule=a.rule)
         t0 = time.perf_counter()
-        result = t5.evaluate(model, ds, 1, a.device, amp, max_batch_tokens=t5.EVAL_BATCH_TOKENS)
+        result = t5.evaluate(model, ds, 1, a.device, amp, max_batch_tokens=a.max_batch_tokens)
         seconds = time.perf_counter() - t0
         row = {"pack": pack, "lane": lane, **row_from(result, ds.document_count, seconds),
-               "lane_checked_shards": len(shards[pack]), "shards": ds.shards}
+               "ids_above_p1536": ids_above_p1536(ds), "lane_checked_shards": len(shards[pack]), "shards": ds.shards}
         packs.append(row)
         print(f"[{i:2d}/{len(shards)}] {pack:24s} {row['docs']:5d} docs {row['scored_tokens']:9,d} tokens "
               f"{row['utf8_bytes']:11,d} bytes  bpb {row['bpb']:.4f}  ({seconds:.1f} s)", flush=True)
@@ -456,7 +484,8 @@ def run_shards(t5, model, art, a, seq_len, amp) -> dict:
 
 
 def run_reference(t5, model, art, a, seq_len, amp) -> dict:
-    result, seconds, n = score_jsonl(t5, model, art, a.jsonl, seq_len, a.device, amp, sources=a.sources, rule=a.rule)
+    result, seconds, n, above = score_jsonl(t5, model, art, a.jsonl, seq_len, a.device, amp, sources=a.sources, rule=a.rule,
+                                     max_batch_tokens=a.max_batch_tokens)
     slices = {}
     for key, value in result.items():
         if key.startswith("val/slices/"):
@@ -474,7 +503,8 @@ def run_reference(t5, model, art, a, seq_len, amp) -> dict:
             texts.setdefault(slice_of.get(str(r["id"]), "?"), []).append(r["text"])
     nfc = {name: dict(zip(("non_nfc_docs", "non_nfc_bytes"), non_nfc(t)), docs=len(t)) for name, t in texts.items()}
     nfc_all = {k: sum(v[k] for v in nfc.values()) for k in ("docs", "non_nfc_docs", "non_nfc_bytes")}
-    out = {"all": {**row_from(result, n, seconds), **{k: nfc_all[k] for k in ("non_nfc_docs", "non_nfc_bytes")}},
+    out = {"all": {**row_from(result, n, seconds), "ids_above_p1536": above,
+                   **{k: nfc_all[k] for k in ("non_nfc_docs", "non_nfc_bytes")}},
            "slices": slices, "nfc_by_slice": nfc,
            "groups": {k: v for k, v in result.items() if k.startswith("val/groups/") or k == "val/three_group_bpb"}}
     if a.reference_metrics:
@@ -533,8 +563,11 @@ def markdown(doc: dict) -> str:
               f"- model config `{h['model_config']}` (sha256 `{h['model_config_sha256'][:16]}…`), "
               f"weights: `{h['weights'].get('weights_sha256', 'random init')}`",
               f"- rule: {h.get('rule', 'lab')} ({h.get('metric', '')})",
+              *([f"- vocabulary {h['vocab_size']:,} ids; scored ids above p1536's {P1536_VOCAB:,}: "
+                 f"{h['ids_above_p1536']:,} of {doc['result']['all']['scored_tokens']:,}"] if "vocab_size" in h else []),
               f"- device {h['device']}, {h['precision']}, segmentation `{h['segmentation']}`, "
-              f"max docs per pack: {h['max_docs_per_pack'] or 'all'}",
+              f"max docs per pack: {h['max_docs_per_pack'] or 'all'}, "
+              f"batch of at most {h.get('max_batch_tokens') or 'the default'} tokens",
               *([f"- bytes: docs.parquet n_raw_bytes (the text as stored); tokens: the shards' own; "
                  f"lane checked on every shard; NFC: not checked here (shards hold tokens, not text)"]
                 if doc["mode"] == "shards" else []),
@@ -613,10 +646,16 @@ def parse(argv=None):
     ap.add_argument("--weights-sha256", help="expected weights hash (summary.json final_model_sha256)")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--max-docs-per-pack", type=int, help="test only: score the first N docs of each pack")
+    ap.add_argument("--max-batch-tokens", type=int, help="tokens per scoring batch (default: Team 5's EVAL_BATCH_TOKENS, "
+                    "4096). Team 5 scores the exact head 512 tokens at a time; at the 1,131,084-id production vocabulary "
+                    "that is about 8 GB more (CPU, float32: 9.2 GiB peak at 512, 2.2 GiB at 64), so lower it on a small "
+                    "device. The bits do not change")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.jsonl and not a.sources:
         ap.error("--jsonl needs --sources")
+    if a.max_batch_tokens is not None and a.max_batch_tokens < 1:
+        ap.error("--max-batch-tokens must be at least 1")
     if a.rule is None:
         a.rule = "lab" if a.reference_metrics else "production"
     if a.reference_metrics and a.rule != "lab":
@@ -632,8 +671,17 @@ def main(argv=None) -> int:
     import torch
 
     t5 = Team5(a.repo)
+    a.max_batch_tokens = a.max_batch_tokens or t5.EVAL_BATCH_TOKENS
     m = load_model_config(a.model_config)
+    vocab = m.get("vocab_size")
+    if m.get("head_mode") == "kas_v2" and vocab != P1536_VOCAB and not m.get("kas_prior"):
+        # Team 5's KAS model reads p1536's 131,072-id counts unless the config names others; it would stop deep inside
+        # with "Unigram counts vocabulary mismatch".
+        sys.exit(f"{a.model_config.name}: a kas_v2 model of {vocab:,} ids needs the run's unigram counts for that "
+                 "vocabulary: set model.kas_prior (path, sha256, tokenizer_sha256)")
     art = load_artifacts(t5, a, m)
+    if len(art.lengths) != vocab:
+        sys.exit(f"the byte table has {len(art.lengths):,} rows, the model config's vocab_size is {vocab}")
     model, weights = build_model(t5, m, art, a)
     amp, precision = autocast_for(a.device)
     seq_len = int(m["block_size"])
@@ -656,7 +704,8 @@ def main(argv=None) -> int:
             "pack_table_sha256": sha256_file(a.pack_table) if (a.packs or a.shards) else None,
             "input": shown(a.packs or a.shards or a.jsonl, a.repo), "sources": shown(a.sources, a.repo),
             "weights": weights, "device": a.device, "precision": precision,
-            "max_docs_per_pack": a.max_docs_per_pack,
+            "max_docs_per_pack": a.max_docs_per_pack, "max_batch_tokens": a.max_batch_tokens,
+            "vocab_size": len(art.lengths), "ids_above_p1536": result["all"].get("ids_above_p1536"),
             "torch": torch.__version__, "python": platform.python_version(), "platform": platform.platform(),
             "seconds": seconds, "tokens_per_second": tokens / seconds if seconds else 0.0,
         },

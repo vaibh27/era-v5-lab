@@ -1,0 +1,47 @@
+$ python3 -B teams/01-data-a/dedup/first_1t_sizing.py
+input teams/01-data-a/mix/first_1t_supply_gap/lanes.csv  sha256 60d73386b45d3544390ad972bd3460645f5dc346f5e0bc66f183af0331236a5d
+input teams/01-data-a/mix/first_1t_supply_gap/sources.csv  sha256 7ff8f3a625d0db659faa1631944d57e87222afbd97563cade56166398b30efb1
+input teams/01-data-a/supply/dataset_list.csv  sha256 f07e101da34152c17e6c548ffd8e43b04d4d7bf051b2d1d8f439b269811023d5
+
+lane             lang  unique B  tok/doc   docs M  fits 1 worker  basis
+real code                 85.20     1117     76.3             no  supply list part 'code'
+synthetic code             0.00     1117      0.0            yes  supply list part 'code'
+code-adjacent              1.40      947      1.5            yes  supply list part 'code-adjacent'
+real web text            220.00     1029    213.8             no  inventory packs: en-fineweb-edu
+synthetic text             0.00     1133      0.0            yes  supply list part 'English real'
+math                     100.00     1769     56.5             no  inventory packs: math-finemath, math-megamath
+science                   50.00     5749      8.7            yes  inventory packs: sci-finepdfs
+Indic            hi       12.40     1109     11.2            yes  inventory packs: ind-hi-fw2, ind-hi-hplt, ind-hi-sangraha-s, ind-hi-sangraha-v
+Indic            bn        7.70      761     10.1            yes  inventory packs: ind-bn-fw2, ind-bn-sangraha-v
+Indic            te        7.30      851      8.6            yes  inventory packs: ind-te-fw2, ind-te-sangraha-s, ind-te-sangraha-v
+Indic            kn        7.40      829      8.9            yes  inventory packs: ind-kn-fw2, ind-kn-sangraha-s, ind-kn-sangraha-v
+Indic            ta        7.30      783      9.3            yes  inventory packs: ind-ta-fw2, ind-ta-sangraha-s, ind-ta-sangraha-v
+Indic            mr        6.10      623      9.8            yes  inventory packs: ind-mr-fw2, ind-mr-sangraha-v
+Indic            gu        1.56      728      2.1            yes  inventory packs: ind-gu-fw2
+Indic            sa        0.06     2731      0.0            yes  inventory packs: ind-sa-fw2
+Indic            ml        2.38      708      3.4            yes  inventory packs: ind-ml-fw2
+Indic            or        0.60      455      1.3            yes  inventory packs: ind-or-fw2
+
+unique tokens 509.4 B -> documents 422 M (if all 1000 B of demand were unique: 885 M)
+one global job, one-read supply: signature files 2.5 to 3.0 TB; memory 531 GB (21x6); reading 16 to 20 h at 43 MB/s; one worker holds 20 M (40 M after the Linux check)
+one global job, all demand unique: signature files 5.2 to 6.4 TB; memory 1116 GB (21x6); reading 34 to 41 h at 43 MB/s; one worker holds 20 M (40 M after the Linux check)
+
+R2b (global_dedup_sharded.py): 422 M documents, 22 buckets (one per 20 M documents); time = reading every signature file once at 43 MB/s a worker + 19 us a document + 12 us a candidate pair
+lane             lang  docs M   signatures GB scratch GB job RAM GB dedup RAM GB  hours, 1 worker hours, 16 workers
+real code                76.3     450 to   549        1.6        0.5          0.4     3.3 to    4.0     0.21 to   0.25
+code-adjacent             1.5       9 to    11        0.0        0.3          0.0     0.1 to    0.1     0.00 to   0.00
+real web text           213.8    1261 to  1539        4.5        0.8          1.1     9.3 to   11.2     0.58 to   0.70
+math                     56.5     333 to   407        1.2        0.4          0.3     2.5 to    3.0     0.15 to   0.19
+science                   8.7      51 to    63        0.2        0.3          0.0     0.4 to    0.5     0.02 to   0.03
+Indic            hi      11.2      66 to    81        0.2        0.3          0.1     0.5 to    0.6     0.03 to   0.04
+Indic            bn      10.1      60 to    73        0.2        0.3          0.1     0.4 to    0.5     0.03 to   0.03
+Indic            te       8.6      51 to    62        0.2        0.3          0.0     0.4 to    0.5     0.02 to   0.03
+Indic            kn       8.9      53 to    64        0.2        0.3          0.0     0.4 to    0.5     0.02 to   0.03
+Indic            ta       9.3      55 to    67        0.2        0.3          0.0     0.4 to    0.5     0.03 to   0.03
+Indic            mr       9.8      58 to    71        0.2        0.3          0.0     0.4 to    0.5     0.03 to   0.03
+Indic            gu       2.1      13 to    15        0.0        0.3          0.0     0.1 to    0.1     0.01 to   0.01
+Indic            sa       0.0       0 to     0        0.0        0.3          0.0     0.0 to    0.0     0.00 to   0.00
+Indic            ml       3.4      20 to    24        0.1        0.3          0.0     0.1 to    0.2     0.01 to   0.01
+Indic            or       1.3       8 to     9        0.0        0.3          0.0     0.1 to    0.1     0.00 to   0.00
+all lanes               421.5    2487 to  3035       27.4        2.0          2.1    18.3 to   22.2     1.15 to   1.38
+scratch: one band's keys and every band's candidate pairs per lane; all lanes adds step 1's (sha, row, lane) of every document (18.5 GB). job RAM: the largest step 1 to 3 job at these buckets (more buckets, less). dedup RAM: step 4 runs once over the documents in pairs of every lane (H1 joins lanes), 0.17% of documents at 3 KB each. Time with workers assumes the store's read rate grows with them. 21x6. Estimates from the rates measured on sample v0 (the Linux full-sample run, #1487), not measured at scale, before cleaning; a larger corpus usually holds more copies.

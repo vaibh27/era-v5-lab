@@ -104,6 +104,54 @@ says so). The drop list is the same as the signature-folder run's on the same pa
 `jobs/2026-12-04-corpus-v1-stream-v13-global-dedup/global_dedup.json`. After it, `shards/reconcile_drop_list.py`
 names the list in every part manifest.
 
+## The sharded job, R2b (`global_dedup_sharded.py`)
+
+For a run past one worker (the first 1T is about 422 M unique documents: `r2_scale_plan.md` sections 4 and 5).
+TSAI's scope of 5 Dec: **near duplicates (H2) within each lane** (web, code, math, science, each Indic language), sharded
+by signature bucket, **plus one exact-hash pass (H1) across all lanes**, so a byte-identical document in web and math is
+removed once. Same signature files, same `drop_list.csv` and `global_dedup_summary.json`, so `reconcile_drop_list.py` and
+its `--stamp` work unchanged.
+
+- **Lanes come from the queue.** Every queue entry needs `"lane"` (and may carry `"lane_cap_b"`, billions of tokens,
+  the same for a lane's entries), because the lane shares are not final; a queue without them is refused. `expected_lanes`
+  pins the set when wanted.
+- **Steps, each a list of resumable jobs** (a `.done` file per job; a stopped run starts where it stopped; another run's
+  work folder is refused): plan (the store and every part's files, checked in parallel), H1 by sha bucket, LSH band by
+  band per lane by key bucket (a band's files are deleted once its pairs are out), verify per lane and row range, then
+  dedup.py over the documents in pairs. `buckets` sets the memory of a job (default one per 20 M documents), `workers`
+  how many run at once.
+- **Same decisions as the single-machine path, in this scope**: with one lane holding every part the drop list is
+  byte-identical to `global_dedup.py`'s; with several lanes it is byte-identical to `global_dedup.py` run on each lane
+  alone for H2, with its H1 over all parts, through one dedup.py run (`tests/test_global_dedup_sharded.py`). Bucket
+  counts, job sizes, workers, star buckets and 21x6 do not change it.
+- **Not in the scope**: near duplicates across lanes (the summary says so in `not_applied`), and H3 as before.
+- **Memory**: no step holds the corpus. The last step holds the documents in qualifying pairs (0.17% of documents on
+  sample v0 without its duplicated part, #1487; about 3 KB each with the pairs, measured in
+  `jobs/logs/2026-12-05-r2b-21x6-sizing/`), over all lanes at once because H1 joins lanes.
+- **Bands**: 21x6 (TSAI, 5 Dec), in the job's config: on the full sample it gives the same drop list as 32x4 with 14x
+  fewer candidates (#1487).
+
+Config of the rehearsal run: `jobs/2026-12-05-r2b-global-dedup-sharded/`; its log: `jobs/logs/2026-12-05-r2b-rehearsal/`.
+
+**Limits of R2b, as built.**
+- **Tested small.** Equivalence is proven on made-up parts and on the rehearsal stores (at most 294 documents); the
+  per-lane RAM, disk and time for the first 1T are estimates from the full sample's measured sizes, not measured at
+  scale. On the full sample (1,409,779 documents without its duplicated part, format 3, Linux) R2b equals
+  `global_dedup.py` byte for byte at 32x4 and 21x6 (#1487).
+- **The last step is one process.** dedup.py runs once over the documents in qualifying pairs of every lane (about 2.1 GB
+  at the first 1T if 0.17% of documents are in pairs, as on sample v0 without its duplicated part, #1487, at 3.0 KB a
+  document with the pairs included, measured; #1461's "about 14 GB" came from #1339's 3.4%, which counted a byte-copied
+  part twice, at an assumed 1 KB; a corpus with more copies, or more pairs per document, needs more). Splitting it by connected
+  component is designed (`r2_scale_plan.md`, section 3, stage 6), not built.
+- **A verify job holds its pairs' documents.** About 50 bytes a document in its pairs, plus the pairs: the sizing's
+  "largest job" counts step 2's buckets, and a verify job of a large lane can be larger. More buckets make both smaller.
+- **One machine.** The jobs run in a local process pool, so the store (2.5 to 3.0 TB at the first 1T) is synced to that
+  machine's disk, with about 50 GB of scratch. Running the jobs on several machines needs a shared work folder.
+- **Many small files**: about 400,000 job files over a first-1T run (step 2's are deleted band by band). Fine on a local
+  disk, slow on a network one.
+- **Reads.** The plan step reads every signature file once (its sha256); step 2 reads the signatures again and step 3 the
+  word and code hashes of the documents in pairs: about 1.2 reads in all, where the sizing counts one.
+
 ## The drop list's contract (for its readers, e.g. the loader in #1322)
 
 - **Columns.** The first five are those of `dedup.py`'s `remove_list.csv`: `pack_id`, `split`, `part`, `row_in_part`,
@@ -144,7 +192,8 @@ Windows the summary is now written with `\n` line ends, as `drop_list.csv` alrea
 
 - **One machine, in memory.** The global job holds the document table and the candidate pairs in memory, as
   `minhash_overlap.py` does. It stops before LSH above 3,037,000,499 documents, where the int64 pair key overflows
-  (#1143 review point 1). Sizes and the sharded design: `r2_scale_plan.md`. Peak RSS counts the memory-mapped signature
+  (#1143 review point 1). Past one worker, use the sharded job (above), which keys pairs by two rows and has no such
+  limit. Sizes: `r2_scale_plan.md`. Peak RSS counts the memory-mapped signature
   pages; the summary's `rss_now_mb_after_stage` gives anonymous and file memory per stage (Linux), the part the job holds.
 - **Signature files are larger than signatures.** The word 5-gram hashes are about 8 bytes per word of cleaned text.
 - **Text/code pairs.** A pair of a code document and a prose document needs the prose document's code tokens under the

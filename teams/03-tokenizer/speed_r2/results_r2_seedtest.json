@@ -1,0 +1,88 @@
+{
+  "task": "T03 R2",
+  "text_source": "public text at pinned commits (public_lanes.py), NOT sample v0",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "chunk_bytes": 2000000,
+  "cores": 1,
+  "timing": "Tokenizer.encode per document, add_special_tokens=False, RAYON_NUM_THREADS=1, 1 warm-up, median of 5",
+  "hardware": {
+    "cpu": "one CPU"
+  },
+  "lanes": {
+    "code": {
+      "docs": 31,
+      "bytes": 2000000,
+      "tokens": 458745,
+      "bytes_per_token": 4.36,
+      "seconds_median": 1.2887,
+      "seconds_min": 1.2754,
+      "seconds_max": 1.2901,
+      "MB_per_s": 1.552,
+      "tokens_per_s": 355966,
+      "packs": [
+        "CPython 3.12.8 Lib/*.py"
+      ],
+      "chunk_sha256": "eb1e2a08febc48a5b83cded5947187beb8af16d6aa0ace6b1db78c62f3dc838a"
+    },
+    "math": {
+      "docs": 3848,
+      "bytes": 2000000,
+      "tokens": 599647,
+      "bytes_per_token": 3.335,
+      "seconds_median": 1.3806,
+      "seconds_min": 1.3733,
+      "seconds_max": 1.5464,
+      "MB_per_s": 1.449,
+      "tokens_per_s": 434345,
+      "packs": [
+        "GSM8K train"
+      ],
+      "chunk_sha256": "c8eeff28522fbb9dd591a38997182c5fcd000c29ade73b7e76a21a16fc20f8b6"
+    },
+    "English": {
+      "docs": 828,
+      "bytes": 2000000,
+      "tokens": 472037,
+      "bytes_per_token": 4.237,
+      "seconds_median": 1.3383,
+      "seconds_min": 1.3327,
+      "seconds_max": 1.4386,
+      "MB_per_s": 1.494,
+      "tokens_per_s": 352707,
+      "packs": [
+        "NLTK Gutenberg"
+      ],
+      "chunk_sha256": "4083ec4072d0aa875f2d2080487f8d43453587de5952d468c02b61dd0672d967"
+    },
+    "science": {
+      "docs": 1097,
+      "bytes": 2000000,
+      "tokens": 447307,
+      "bytes_per_token": 4.471,
+      "seconds_median": 1.2361,
+      "seconds_min": 1.2305,
+      "seconds_max": 1.2867,
+      "MB_per_s": 1.618,
+      "tokens_per_s": 361860,
+      "packs": [
+        "PubMed 20k RCT abstracts"
+      ],
+      "chunk_sha256": "7582a0f64ef71df3d60b36bf81d738c8f890205038d5e9be64ff93cdaf6c25bf"
+    },
+    "Indic": {
+      "docs": 929,
+      "bytes": 2000000,
+      "tokens": 216258,
+      "bytes_per_token": 9.248,
+      "seconds_median": 0.7972,
+      "seconds_min": 0.773,
+      "seconds_max": 0.8002,
+      "MB_per_s": 2.509,
+      "tokens_per_s": 271277,
+      "packs": [
+        "UD treebanks hi ta te or ml mr gu bn"
+      ],
+      "chunk_sha256": "d23ebf1faf20ecfd2738709f522fb48ddb8fefcf9a6db79821c76cd4caa0eae6"
+    }
+  }
+}

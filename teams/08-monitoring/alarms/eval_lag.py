@@ -37,6 +37,12 @@ How the lag is measured
   the backlog it loads when it restarts, so it does not hide the lag.
 - No Tier A row yet: the lag runs from the run's first batch, so with --run, a run whose watcher never started pages
   2 intervals in.
+- Rollback (#847): after a rollback to step N, Tier A scores above N may belong to the abandoned branch, and would
+  make the run look scored when it is not. So a score above N counts only if it landed after the run's surviving
+  branch trained to its step again: a new-branch score can't land before its commit was trained. The rollback (N,
+  and the attempt files of the surviving branch) comes from `run_attempts`, written by `watch_jsonl.py` from the
+  tags `g5_adapter.py` puts on each line; when to the step was reached comes from those files' `ingest_batches`.
+  Without a `run_attempts` table (no #847 watcher yet) there are no rollbacks, as before.
 - Batches of blank lines (stored as steps 0..0) are ignored.
 
 When it pages
@@ -307,6 +313,12 @@ class EvalLagMonitor:
         trains = self._newest_batches()
         evals = self._newest_scores()
         groups = self._groups(trains, evals)
+        rollbacks = self._rollbacks()
+        for run, members in groups.items():
+            cuts = [rollbacks[m] for m in members if m in rollbacks]
+            if cuts:  # the newest rollback of the group's training runs: the highest count
+                step, count = max(cuts, key=lambda c: c[1])
+                evals[run] = self._scores_since_rollback(run, members, step, count)
         self.waiting = tuple(sorted(set(self.runs.values()) - set(groups))) if self.runs else ()
 
         base: dict[str, dict] = {}
@@ -415,6 +427,48 @@ class EvalLagMonitor:
             f"WHERE position(run_id, {sql_str(f':{self.label}:')}) > 0 AND checkpoint_run IS NOT NULL "
             f"AND checkpoint_step IS NOT NULL{where} GROUP BY checkpoint_run")
         return {run: (int(step), int(ms)) for run, step, ms in rows}
+
+    def _rollbacks(self) -> dict[str, tuple[int, int]]:
+        """Training run id -> (step, rollback_count) of its newest rollback; {} without a `run_attempts` table."""
+        try:
+            rows = self._select("SELECT run_id, argMax(rollback_step, rollback_count), max(rollback_count) "
+                                "FROM run_attempts WHERE new_rollback = 1 GROUP BY run_id")
+        except EvalLagError as exc:
+            if "run_attempts" in str(exc) and ("UNKNOWN_TABLE" in str(exc) or "Code: 60." in str(exc)):
+                return {}
+            raise
+        return {run: (int(step), int(count)) for run, step, count in rows}
+
+    def _scores_since_rollback(self, run: str, members: tuple[str, ...], cut_step: int,
+                               count: int) -> tuple[int, int] | tuple[None, None]:
+        """(newest Tier A step, its newest loaded_at in ms) counting only the surviving branch's scores: those at or
+        below the rollback step, and those above it that landed after the surviving branch trained to their step."""
+        scores = self._select(
+            "SELECT checkpoint_step, toUnixTimestamp64Milli(loaded_at) FROM eval_mini "
+            f"WHERE position(run_id, {sql_str(f':{self.label}:')}) > 0 AND checkpoint_run = {sql_str(run)} "
+            "AND checkpoint_step IS NOT NULL")
+        batches = self._select(
+            "SELECT toUnixTimestamp64Milli(b.seen_at), b.last_step FROM ingest_batches AS b "
+            f"WHERE b.lines > 0 AND b.run_id IN {_sql_list(members)} AND b.source_file IN (SELECT source_file "
+            f"FROM run_attempts WHERE run_id IN {_sql_list(members)} AND rollback_count >= {int(count)})")
+        reached = sorted((int(step), int(seen)) for seen, step in batches)  # (last_step, seen_ms)
+
+        def reached_ms(step: int) -> int | None:
+            """When the surviving branch first trained to `step`, or None if it hasn't yet."""
+            times = [seen for last, seen in reached if last >= step]
+            return min(times) if times else None
+
+        kept = []
+        for step, loaded in ((int(s), int(ms)) for s, ms in scores):
+            if step <= cut_step:
+                kept.append((step, loaded))
+            else:
+                at = reached_ms(step)
+                if at is not None and loaded >= at:
+                    kept.append((step, loaded))
+        if not kept:
+            return None, None
+        return max(step for step, _ in kept), max(loaded for _, loaded in kept)
 
     def _batches(self, to_read: dict[str, tuple[tuple[str, ...], int]]) -> dict[str, list[Batch]]:
         """Each run's batches at or after its newest Tier A step, in one read, in seen_at order."""

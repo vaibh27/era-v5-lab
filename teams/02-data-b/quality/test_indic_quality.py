@@ -3,8 +3,8 @@
 
   python3 -m unittest test_indic_quality -v        (needs numpy, pyarrow, tokenizers)
 
-The purity test compares with #1061's own letter counting (lang_id.py of c4989164); it is skipped, with a message,
-when that folder is absent. Set IQ_1061_DIR to its teams/02-data-b/audit folder.
+The purity test compares with #1061's own letter counting: lang_id.py in this repository's teams/02-data-b/audit
+folder (merged by #1061). IQ_1061_DIR can name another audit folder.
 """
 import csv
 import hashlib
@@ -27,7 +27,7 @@ sys.path.insert(0, str(HERE))
 import indic_quality as iq  # noqa: E402
 
 CFG = iq.load_config()
-K_DIR = Path(os.environ.get("IQ_1061_DIR", Path.home() / "Workspace/wt-g2-1061/teams/02-data-b/audit"))
+K_DIR = Path(os.environ.get("IQ_1061_DIR", HERE.parent / "audit"))
 ZWJ, ZWNJ = "‍", "‌"
 BN_WORDS = ["আমি", "তুমি", "বই", "পড়ি", "ভাত", "খাই", "স্কুলে", "যাই", "নদী", "গ্রাম", "সুন্দর", "দেশ", "মানুষ", "কাজ",
             "করে", "ভালো", "আজ", "কাল", "সকালে", "বিকেলে"]

@@ -174,8 +174,10 @@ TSAI found two ways for data to reach the wrong place. Both are refused now, and
   `/corpus/private/` (tsai-only); an S3 prefix with an empty, `.` or `..` segment is refused, and a local folder is
   resolved first (symlinks, `..`). Before the store is opened, and before `--dry-run` prints anything, the run is
   refused (exit 2, `refused: …` on stderr) if the store is not the class's, if any queue line has another class or
-  none (a queue made before R9), or if a line's pack has another class in the repository's `source_list_v1.csv` (a
-  queue tag edited by hand, or made with another `--sources`). Part ids must be file names and appear once. The queue
+  none (a queue made before R9), or if a line's pack is not in the repository's `source_list_v1.csv` or has another
+  class there (a queue tag edited by hand, or made with another `--sources`; a part id that names no pack is refused
+  too, Lab 6). A pack of `new_langs_v1.csv` (#1223) that is not in `source_list_v1.csv` is refused until it is added
+  there with its `worker` (make-queue cannot tag it before that either). Part ids must be file names and appear once. The queue
   is checked again each time the loop reads it, so a line added later stops the run before that part is claimed; the
   claims the run holds then are released, and the run exits 2 without running `--on-idle`. TSAI's case: `make-queue
   --pack code-go` writes 24 parts with `worker class: tsai-only 24`, and `run --store s3://…/corpus/shared/
@@ -212,8 +214,7 @@ TSAI found two ways for data to reach the wrong place. Both are refused now, and
 What the guard does not do: it trusts the `worker` column of the repository's source list and the store prefix. `run`
 still goes on, with a warning in the log (`--dry-run` without one), if `stream_v1.py` runs without the repository's
 `supply/source_list_v1.csv` next to its folder (a worker that has only the script is allowed, and `make-queue` has
-already refused to tag a shard from a missing list), and when a part id is of neither form (`<pack>--<file>`,
-`<pack>-<split>-<6 digits>`); then only the queue tag is checked. The pack check reads the part id, not the file URL, so a
+already refused to tag a shard from a missing list); then only the queue tag is checked. The pack check reads the part id, not the file URL, so a
 hand-edited queue line with another source's URL under a shared part id is not caught. A refusal in the middle of a run
 releases the claims, but leaves the raw files of an in-progress part in the work folder, to be resumed or removed by
 the next run. The bucket's own access rules (who may write `/corpus/private/`) are on TSAI's side. A stage that changes
@@ -236,6 +237,14 @@ right after the stages, before the upload: when a pin or count is missing, the p
 what is missing), nothing is uploaded, and no done marker is written. The done marker is still the last write, after
 the last claim renewal (Sourav's note on #1330).
 
+Pins by value (Lab 6, section 4: "A part whose manifest names a different pin is refused"): `pins_v1.json` holds the
+full sha256 of cleaner 1.3 (`cleaner_sha256`, `5136c82d…`) and of the frozen p1536 tokenizer (`tokenizer_sha256`,
+`e6b93a93…`), with where each value comes from in Team 1's files. `run` reads it at the start (exit 2 if a value is
+not 64 hex) and gives it to `done_record()`: a part that records another value, or no cleaner, fails as above, with
+nothing uploaded and no done marker, and the run exits 1. The dictionary (`457fea39`) and the encoder v2 (`f88045b1`)
+are not in the file: no part manifest records them yet. The file's `to_add` line says how to add them.
+`done_record()` called without the expected pins (Team 1's store checks) checks only the format, as before.
+
 `script_commit` is `git rev-parse HEAD` of the checkout that runs. The run is refused (exit 2) when a tracked file has
 changes that are not committed, because the commit would not name the code that runs. `--script-commit <40 hex>` names
 it where there is no `.git` (a copied folder on a worker); anything else is refused.
@@ -252,6 +261,11 @@ the repository root, on a laptop CPU, with Team 1's code on main:
 | clean | `clean_job.py --claim` (#1385) | cleaner v1.3 (`5136c82d`) with the run of record's `cfg/clean.json` (corpus-v1-stream-v13, #1382; config sha256 `fe9534f1…`), MinHash on |
 | f2 (second run only) | `f2_part.py` | G9's fingerprint set v3.2 (`6d579bdf…`) |
 | shards | `run_shards.py` (`--no-f2` in the first run, #1392) | G3's frozen p1536 tokenizer (`teams/03-tokenizer/release/tokenizer.json`, sha256 `e6b93a93…`), the run of record's `pipeline_manifest.json` and pack table; it checks the shards it wrote (`verify_shards.py`, including the first and last document against the part) before it exits 0 |
+
+`hub_to_part_v1.py` now reads the Hub file and writes the part in 10k-row batches (TSAI, 5 Dec, on Sourav's
+measurement): its peak memory stays flat at 0.5 to 0.6 GB, where the whole-file read peaked at 2.6 to 10.3 GB on 0.1
+to 0.5 GB synthetic files (`mem_check_hub_to_part.py`). The part has the same columns, rows and `doc_id` in the same
+order, but more row groups, so a different sha256 from the run below, which used the whole-file read.
 
 ```bash
 python3 -I teams/02-data-b/pipeline/stream_v1.py make-queue --source-list teams/02-data-b/supply/source_list_v1_files.csv \
@@ -317,7 +331,10 @@ The done marker of the no-F2 run (`outputs`: the 16 files, each with key, bytes 
 folder (no network except a server on 127.0.0.1, no AWS). They cover:
 - every part done, every upload verified, the raw files deleted;
 - a second run redoes nothing;
-- a run killed during a download resumes;
+- a run killed during a download resumes; a worker stopped after the claim, during the download, during each stage,
+  during the upload (one object stored half-written) or between the delete of the raw files and the done marker, and
+  run again with the same command, leaves the same output bytes and done markers as a run never stopped (only the done
+  marker's `at`, its time, differs), on a local store and on the S3 stub;
 - a wrong sha256 fails only its part;
 - a failing stage writes no done marker, is not tried again and has its raw files and outputs deleted (its log
   stays);
@@ -353,7 +370,8 @@ folder (no network except a server on 127.0.0.1, no AWS). They cover:
   mixed queue, a queue line without a class, a store with neither or both class folders, and a worker class that is not
   the store's; each class runs on its own store; a tsai-only line added while the run goes on stops it before that part
   is claimed, and the claims held then are released; a queue tag that disagrees with the repository's source list is
-  refused (both id forms); part ids must be file names and unique; S3 prefixes are read after the bucket, with no
+  refused (both id forms), and so is a pack that is not in it, tagged shared or tsai-only (both id forms, and an id of
+  neither form), while without the list only the tag is checked; part ids must be file names and unique; S3 prefixes are read after the bucket, with no
   empty, `.` or `..` segment, and local ones resolved (symlink, `..`, relative); on the real file lists, every pack
   has a class and `--pack code-go` gives 24 tsai-only parts, refused on a shared store; only the outputs on the
   upload list are uploaded, those on the skip list are recorded in `left_out`, and an output on neither list, or a
@@ -364,23 +382,27 @@ folder (no network except a server on 127.0.0.1, no AWS). They cover:
   twice and two workers is refused; the Team 1 template uploads every file of Team 1's streamed part of record and the MinHash
   files; a failed download's raw file is kept for its retries and deleted when the part is given up, also after
   failed claims; a part done elsewhere loses its leftover raw files.
-- T02 R1 condition 2 (`DoneRecord`, 5 tests): the done marker holds the pins and counts read from the manifests of the
+- T02 R1 condition 2 (`DoneRecord`, 6 tests): the done marker holds the pins and counts read from the manifests of the
   last stage; a part whose part manifest lacks the tokenizer pin fails with nothing uploaded and no done marker; an F2
   set that is missing in one shard, an empty set without "not run by decision", a part manifest without its cleaner
   record, a shard without a token count, two different tokenizers, a commit that is not 40 hex, and an output with no
-  manifest are each refused; `main()` refuses `--script-commit abc123` before the store is opened and pins a good one;
+  manifest are each refused; a cleaner or tokenizer other than `pins_v1.json`'s, or no cleaner, is refused by value
+  (the run exits 1, nothing uploaded, no done marker), and a pins file with a value that is not 64 hex stops the run
+  at the start; `main()` refuses `--script-commit abc123` before the store is opened and pins a good one;
   `script_commit_of()` gives HEAD of a clean checkout (an untracked file is allowed) and refuses a changed tracked file
   and a folder that is not a checkout.
 
-`python3 test_hub_to_part_v1.py`: 2 tests of the first stage of a real part: the week-1 columns, the text byte for
+`python3 test_hub_to_part_v1.py`: 3 tests of the first stage of a real part: the week-1 columns, the text byte for
 byte (with a ZWJ and a ZWNJ), the claim's sha256, bytes and rows; a Hub `test` folder becomes `heldout`; a bad part id
-and a row without text stop the stage.
+and a row without text stop the stage and leave no part file; read in batches, with row groups larger and smaller than
+a batch, the part has the columns, rows and `doc_id` of a whole-file read.
 
 ## Files
 
 | File | What |
 |---|---|
 | `stream_v1.py` | the orchestrator (standard library; boto3 only for an `s3://` store) |
+| `pins_v1.json` | the full sha256 of the run's cleaner and tokenizer, which every part must record (Lab 6), and their sources |
 | `check_shard_v1.py` | the rehearsal stage (numpy) |
 | `stages_sample1pct.json` | the rehearsal's stage list and upload list |
 | `stages_team1_template.json` | Team 1's per-part stages and upload list, to fill in and run on TSAI's side |
@@ -388,7 +410,8 @@ and a row without text stop the stage.
 | `stages_fw2_part_f2.json` | the same with Team 1's per-part F2 (set v3.2) between clean and shards |
 | `hub_to_part_v1.py` | the first of those stages: a raw Hub file to one week-1-schema part and its part claim |
 | `test_stream_v1.py` | 181 tests |
-| `test_hub_to_part_v1.py` | 2 tests |
+| `test_hub_to_part_v1.py` | 3 tests |
+| `mem_check_hub_to_part.py` | the peak memory of `hub_to_part_v1.py` before and after the batches, on synthetic files |
 
 
 ## Shard numbers (TSAI decision, 4 Dec; revised 5 Dec after Team 2 and Team 6 review)

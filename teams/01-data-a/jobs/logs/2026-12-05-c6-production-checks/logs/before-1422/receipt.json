@@ -1,0 +1,327 @@
+{
+ "check_local": true,
+ "counts": {
+  "bytes": 1725917,
+  "failed": 0,
+  "objects": 21,
+  "ok": 0,
+  "shards": 3
+ },
+ "dry_run": true,
+ "mode": "store",
+ "parts": {
+  "train--en-fineweb-edu--part-00000": {
+   "check_local": true,
+   "code_sha256": "3a1e9765bad405b3893917717dcaba6cbdd1c70478224960798bf231ed22ce15",
+   "counts": {
+    "bytes": 752709,
+    "failed": 0,
+    "objects": 7,
+    "ok": 0,
+    "shards": 1
+   },
+   "dry_run": true,
+   "layout": "flat",
+   "manifest_list_sha256": "dc32dc4b86f8093d8232f66410c670519c90e3fbe71a82ccec1bc2b0ba6adbe5",
+   "objects": [
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1599,
+     "file": "en-fineweb-edu-train-000000.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/en-fineweb-edu-train-000000.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "6178f6e6bad9d46704f34859b4e62aadb005cde9ba6cd9f8b2e2594877c07fce",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 735968,
+     "file": "en-fineweb-edu-train-000000.bin",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/en-fineweb-edu-train-000000.bin",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "a58297735b6b6f2b938c7b3e732a4b286c208c6d1e36c0baa873ca503e1b664f",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1480,
+     "file": "en-fineweb-edu-train-000000.idx.npy",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/en-fineweb-edu-train-000000.idx.npy",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "53464a8b7733f14ff9b0380ec6a0a45d48bc742855860edf05b82489ce73e29d",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 10202,
+     "file": "en-fineweb-edu-train-000000.docs.parquet",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/en-fineweb-edu-train-000000.docs.parquet",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "5f23fbcdf363360405eb9a3b7acaa29d76ca9f6a0536efde78133c3a1e5d7b2d",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1433,
+     "file": "en-fineweb-edu-train-000000.quality_report.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/en-fineweb-edu-train-000000.quality_report.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "c430ea03e077843b4258ad889e00bd3d3fcdb8cd1abd810622c6b6cf32166217",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1571,
+     "file": "shards_summary.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/shards_summary.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "913f8af56c83c21317cc027651fc6bd11ffa134f545a0ef1cdbf35074826b0fe",
+     "shard_id": null,
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 456,
+     "file": "cleaning_pipeline.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00000/cleaning_pipeline.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "f6648e9448fee6286a0402c11580d221eedb11e8e51b1d3c267d8718fe077388",
+     "shard_id": null,
+     "status": "planned"
+    }
+   ],
+   "problems": [],
+   "raw_deletion_allowed": false,
+   "s3": "s3://not-uploaded/c6-run/out/train--en-fineweb-edu--part-00000",
+   "shards": [
+    "en-fineweb-edu-train-000000"
+   ],
+   "shards_summary_sha256": "913f8af56c83c21317cc027651fc6bd11ffa134f545a0ef1cdbf35074826b0fe",
+   "tool": "s3_readback.py",
+   "verified": false
+  },
+  "train--en-fineweb-edu--part-00001": {
+   "check_local": true,
+   "code_sha256": "3a1e9765bad405b3893917717dcaba6cbdd1c70478224960798bf231ed22ce15",
+   "counts": {
+    "bytes": 571469,
+    "failed": 0,
+    "objects": 7,
+    "ok": 0,
+    "shards": 1
+   },
+   "dry_run": true,
+   "layout": "flat",
+   "manifest_list_sha256": "732a55f640824374dbbc85d526edb820e4fbd1121038e098fbf52f5422cc128a",
+   "objects": [
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1599,
+     "file": "en-fineweb-edu-train-000000.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/en-fineweb-edu-train-000000.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "8c97a058c8dbd1c79fa341fddda6fb222d41da710ead406ce7212cbb3da1ce83",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 555440,
+     "file": "en-fineweb-edu-train-000000.bin",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/en-fineweb-edu-train-000000.bin",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "aa4e3ca275a7b3888409b34abb14847053918b9933315b51cceae20e388ba152",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1368,
+     "file": "en-fineweb-edu-train-000000.idx.npy",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/en-fineweb-edu-train-000000.idx.npy",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "a478876559f32f0e287af8ff976590d47b6d89d506a72cdfd349ff68ffa1481d",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 9604,
+     "file": "en-fineweb-edu-train-000000.docs.parquet",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/en-fineweb-edu-train-000000.docs.parquet",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "301a8d1e8d443b90b607ca9ee631cd3fbec6c885101eca97f0c1f1ec804717ed",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1431,
+     "file": "en-fineweb-edu-train-000000.quality_report.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/en-fineweb-edu-train-000000.quality_report.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "8078ee5a146fcbf0bc6ac1e577ee0bd93ebef90ea27b2589dcdcc356b11c4419",
+     "shard_id": "en-fineweb-edu-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1571,
+     "file": "shards_summary.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/shards_summary.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "aca057161d970252d5d43d589660753b5c6e9c4c8554a8836d3f1524e3431f7e",
+     "shard_id": null,
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 456,
+     "file": "cleaning_pipeline.json",
+     "key": "c6-run/out/train--en-fineweb-edu--part-00001/cleaning_pipeline.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "f6648e9448fee6286a0402c11580d221eedb11e8e51b1d3c267d8718fe077388",
+     "shard_id": null,
+     "status": "planned"
+    }
+   ],
+   "problems": [],
+   "raw_deletion_allowed": false,
+   "s3": "s3://not-uploaded/c6-run/out/train--en-fineweb-edu--part-00001",
+   "shards": [
+    "en-fineweb-edu-train-000000"
+   ],
+   "shards_summary_sha256": "aca057161d970252d5d43d589660753b5c6e9c4c8554a8836d3f1524e3431f7e",
+   "tool": "s3_readback.py",
+   "verified": false
+  },
+  "train--ind-hi-fw2--part-00000": {
+   "check_local": true,
+   "code_sha256": "3a1e9765bad405b3893917717dcaba6cbdd1c70478224960798bf231ed22ce15",
+   "counts": {
+    "bytes": 401739,
+    "failed": 0,
+    "objects": 7,
+    "ok": 0,
+    "shards": 1
+   },
+   "dry_run": true,
+   "layout": "flat",
+   "manifest_list_sha256": "99dc91d0d9a820f42af467bdf10715ac87b6945a5e6e9a80e41cda5466a05bdb",
+   "objects": [
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1570,
+     "file": "ind-hi-fw2-train-000000.json",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/ind-hi-fw2-train-000000.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "651c46885223e6b730a50a74fae45804e6599e50e9cb0b6bdbc85eef397af07f",
+     "shard_id": "ind-hi-fw2-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 386256,
+     "file": "ind-hi-fw2-train-000000.bin",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/ind-hi-fw2-train-000000.bin",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "79c0505b0677cd809172e2d7c721a5efa131d407bbf349e96bf36b0d942c9896",
+     "shard_id": "ind-hi-fw2-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1296,
+     "file": "ind-hi-fw2-train-000000.idx.npy",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/ind-hi-fw2-train-000000.idx.npy",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "8354e9acc8800ba990d0fd99cdce3699fd4d4d415eaa6e0a9ea9a096d34639a8",
+     "shard_id": "ind-hi-fw2-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 9180,
+     "file": "ind-hi-fw2-train-000000.docs.parquet",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/ind-hi-fw2-train-000000.docs.parquet",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "d4caeea10995a6d7d6ff335f116431bc280babcda644ae4a08efdbf189b1a303",
+     "shard_id": "ind-hi-fw2-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1424,
+     "file": "ind-hi-fw2-train-000000.quality_report.json",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/ind-hi-fw2-train-000000.quality_report.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "bb5fecf5513b2198dc9fb4e745ce54de892c409fc1aeaadafab39f4baed7e4da",
+     "shard_id": "ind-hi-fw2-train-000000",
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 1557,
+     "file": "shards_summary.json",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/shards_summary.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "b1f674ef6b305f0d0c103865bb138bb72fab671d243f348fb8fb8e4e0687bf99",
+     "shard_id": null,
+     "status": "planned"
+    },
+    {
+     "bucket": "not-uploaded",
+     "bytes": 456,
+     "file": "cleaning_pipeline.json",
+     "key": "c6-run/out/train--ind-hi-fw2--part-00000/cleaning_pipeline.json",
+     "read_bytes": null,
+     "read_sha256": null,
+     "sha256": "f6648e9448fee6286a0402c11580d221eedb11e8e51b1d3c267d8718fe077388",
+     "shard_id": null,
+     "status": "planned"
+    }
+   ],
+   "problems": [],
+   "raw_deletion_allowed": false,
+   "s3": "s3://not-uploaded/c6-run/out/train--ind-hi-fw2--part-00000",
+   "shards": [
+    "ind-hi-fw2-train-000000"
+   ],
+   "shards_summary_sha256": "b1f674ef6b305f0d0c103865bb138bb72fab671d243f348fb8fb8e4e0687bf99",
+   "tool": "s3_readback.py",
+   "verified": false
+  }
+ },
+ "problems": [],
+ "queue_parts": 3,
+ "queue_sha256": "ce050bdd6825d1444ab41fd55be058197acc8b77f8cc040d07cc0a55f48296e3",
+ "raw_deletion_allowed": false,
+ "s3": "s3://not-uploaded/c6-run",
+ "tool": "s3_readback.py",
+ "verified": false
+}

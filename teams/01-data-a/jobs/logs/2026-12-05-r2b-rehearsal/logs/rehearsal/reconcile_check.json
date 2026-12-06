@@ -1,0 +1,53 @@
+{
+ "code_sha256": "be8f94e81c1fe46a235f0b396aad449ec8f17095b2948a8cd2c8919f3a470547",
+ "counts": {
+  "by_status": {
+   "to name": 2
+  },
+  "drop_list_rows": 0,
+  "parts": 2,
+  "unreadable_json": 0
+ },
+ "drop_list_sha256": "11360cc5839008f45459e87085dcc2983b35a67c807ecaf7d0c47797ae2716b1",
+ "global_dedup_limits": {
+  "mixed_code_text_pairs_unresolved": 0,
+  "same_as_single_machine_path": true,
+  "text_reread": {
+   "documents": 0,
+   "parts": 0
+  }
+ },
+ "global_dedup_summary_sha256": "70f9ddcc9da817206092e3fd378aa93a180c80bc5d4b079aa84197c2077267ed",
+ "ok": true,
+ "parts": [
+  {
+   "cleaned_part_sha256": "b2bf4049a05137e3ce94c27a198a7f03f72407695b500ef529ea8f9e9feb3dd4",
+   "deferred": [
+    "apply",
+    "dedup",
+    "overlap"
+   ],
+   "drop_list_rows": 0,
+   "manifest": "en-fineweb-edu--train--part-00000/parts/train/en-fineweb-edu/part-00000.parquet.json",
+   "part": "train/en-fineweb-edu/part-00000.parquet",
+   "raw_sha256": "b03190e0ce6dee355a7df6ef60f4a4e1e5f4b201b9d36aa773d82f2a797a68b8",
+   "status": "to name"
+  },
+  {
+   "cleaned_part_sha256": "283013a55c1e9bc994c2f6648d4495e463fb6d7f97a4ae371448922519c9b4f8",
+   "deferred": [
+    "apply",
+    "dedup",
+    "overlap"
+   ],
+   "drop_list_rows": 0,
+   "manifest": "ind-hi-fw2--train--part-00000/parts/train/ind-hi-fw2/part-00000.parquet.json",
+   "part": "train/ind-hi-fw2/part-00000.parquet",
+   "raw_sha256": "082df29ba75aee545ba2e1ca7a97ac3da913e51c9aacaf022fbc4217ca82fa19",
+   "status": "to name"
+  }
+ ],
+ "problems": [],
+ "stamped": false,
+ "tool": "reconcile_drop_list.py"
+}

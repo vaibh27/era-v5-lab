@@ -1,6 +1,6 @@
 # eval_watcher GPU test (Colab), branch g9-eval-watcher at dc45483 09-evaluation: score the dry run 1 checkpoint (--team5-run), re-pin to p1536 (week 3, task 1)
-# env: Linux-6.6.159+-x86_64-with-glibc2.39, python 3.13.16, torch 2.14.1+cu130, Tesla T4, lm_eval 0.4.13, datasets 5.1.0, tokenizers 0.23.3
-# Run on a Tesla T4: no native bf16, so the scorer ran fp32 ("lm-eval (Tesla T4, fp32)" below). The lab eval slot
+# env: Linux x86_64 (glibc 2.39), python 3.13.16, torch 2.14.1+cu130, a 16 GB GPU, lm_eval 0.4.13, datasets 5.1.0, tokenizers 0.23.3
+# Run on a 16 GB GPU: no native bf16, so the scorer ran fp32 ("lm-eval (16 GB GPU, fp32)" below). The lab eval slot
 # runs bf16 on a GPU with native bf16, so these times are an upper bound for it.
 # The store is a Team 5 LanguageModel at the dry run 1 shape (exp2_muon, T2, 237M parameters) saved through Team 7's
 # Checkpointer by tests/make_lab_store.py, a few AdamW steps from random: the scores are chance, as expected.
@@ -17,7 +17,7 @@ run folder: <lab>/t2/store/lab-store
 model config: <lab>/t2/model.json
 [exit 0, 1395.4 s wall]
 
-# 2. Tier A, the full freeze set (970 items), on the run's final commit, GPU fp32 (Tesla T4, no native bf16)
+# 2. Tier A, the full freeze set (970 items), on the run's final commit, GPU fp32 (16 GB GPU, no native bf16)
 
 $ python teams/09-evaluation/harness_lab/eval_watcher.py --run-dir <lab>/t2/store/lab-store --label tier-a --every 3 --out-dir <lab>/w/tier-a --scorer lm_eval_lab:team5 --until-final --no-load -- --device cuda --tier A --model-config <lab>/t2/model.json --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --hf-home <lab>/hf --offline
 watching <lab>/t2/store/lab-store (label tier-a, every 3, scorer lm_eval_lab:team5, no load); out <lab>/w/tier-a
@@ -29,7 +29,7 @@ done: {"parsed": 1}; exit 0
 [exit 0, 98.7 s wall]
 tier-a/main__step_00000006-e1.log: checkpoint: lab:lab-store step 6 branch main epoch 1 (main/step_00000006-e1)
 tier-a/main__step_00000006-e1.log: export ok: step 6, probe loss bits equal the saved ones
-tier-a/main__step_00000006-e1.log: lm-eval (Tesla T4, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.9 s, task index 0.6 s, scoring 44.5 s
+tier-a/main__step_00000006-e1.log: lm-eval (16 GB GPU, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.9 s, task index 0.6 s, scoring 44.5 s
 tier-a/main__step_00000006-e1.log: GUARD pooled freeze-set accuracy 24.74 on 970 items, complete True, below the 22.2 floor False
 tier-a/main__step_00000006-e1.log: RESULT mmlu acc/none = 24.21 (n=570) -> <lab>/w/tier-a/main__step_00000006-e1.json
 tier-a/main__step_00000006-e1.log: RESULT milu_Hindi acc/none = 26.0 (n=100) -> <lab>/w/tier-a/main__step_00000006-e1.json
@@ -38,7 +38,7 @@ tier-a/main__step_00000006-e1.log: RESULT milu_Tamil acc/none = 22.0 (n=100) -> 
 tier-a/main__step_00000006-e1.log: RESULT milu_Bengali acc/none = 25.0 (n=100) -> <lab>/w/tier-a/main__step_00000006-e1.json
 tier-a/main__step_00000006-e1.log: TIME export 43.2 s, score 45.7 s, total 95.6 s (lm_eval_lab:team5, cuda)
 
-# 3. Tier B, the labelled diagnostics (1,500 items), on the same commit, GPU fp32 (Tesla T4, no native bf16)
+# 3. Tier B, the labelled diagnostics (1,500 items), on the same commit, GPU fp32 (16 GB GPU, no native bf16)
 
 $ python teams/09-evaluation/harness_lab/eval_watcher.py --run-dir <lab>/t2/store/lab-store --label tier-b --every 3 --out-dir <lab>/w/tier-b --scorer lm_eval_lab:team5 --until-final --no-load -- --device cuda --tier B --model-config <lab>/t2/model.json --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --hf-home <lab>/hf --offline
 watching <lab>/t2/store/lab-store (label tier-b, every 3, scorer lm_eval_lab:team5, no load); out <lab>/w/tier-b
@@ -50,7 +50,7 @@ done: {"parsed": 1}; exit 0
 [exit 0, 136.5 s wall]
 tier-b/main__step_00000006-e1.log: checkpoint: lab:lab-store step 6 branch main epoch 1 (main/step_00000006-e1)
 tier-b/main__step_00000006-e1.log: export ok: step 6, probe loss bits equal the saved ones
-tier-b/main__step_00000006-e1.log: lm-eval (Tesla T4, fp32): 7617 requests in 4043 forward rows, encode fallbacks 155; setup 0.9 s, task index 0.5 s, scoring 73.1 s
+tier-b/main__step_00000006-e1.log: lm-eval (16 GB GPU, fp32): 7617 requests in 4043 forward rows, encode fallbacks 155; setup 0.9 s, task index 0.5 s, scoring 73.1 s
 tier-b/main__step_00000006-e1.log: RESULT arc_challenge acc/none = 23.4 (n=500) -> <lab>/w/tier-b/main__step_00000006-e1.json
 tier-b/main__step_00000006-e1.log: RESULT arc_challenge acc_norm/none = 24.4 (n=500) -> <lab>/w/tier-b/main__step_00000006-e1.json
 tier-b/main__step_00000006-e1.log: RESULT hellaswag acc/none = 25.75 (n=400) -> <lab>/w/tier-b/main__step_00000006-e1.json
@@ -76,7 +76,7 @@ done: {"parsed": 1}; exit 0
 [exit 0, 102.1 s wall]
 tier-a-mbt32768/main__step_00000006-e1.log: checkpoint: lab:lab-store step 6 branch main epoch 1 (main/step_00000006-e1)
 tier-a-mbt32768/main__step_00000006-e1.log: export ok: step 6, probe loss bits equal the saved ones
-tier-a-mbt32768/main__step_00000006-e1.log: lm-eval (Tesla T4, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.9 s, task index 0.7 s, scoring 45.3 s
+tier-a-mbt32768/main__step_00000006-e1.log: lm-eval (16 GB GPU, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.9 s, task index 0.7 s, scoring 45.3 s
 tier-a-mbt32768/main__step_00000006-e1.log: GUARD pooled freeze-set accuracy 24.74 on 970 items, complete True, below the 22.2 floor False
 tier-a-mbt32768/main__step_00000006-e1.log: RESULT mmlu acc/none = 24.21 (n=570) -> <lab>/w/tier-a-mbt32768/main__step_00000006-e1.json
 tier-a-mbt32768/main__step_00000006-e1.log: RESULT milu_Hindi acc/none = 26.0 (n=100) -> <lab>/w/tier-a-mbt32768/main__step_00000006-e1.json
@@ -97,7 +97,7 @@ done: {"parsed": 1}; exit 0
 [exit 0, 108.8 s wall]
 tier-a-mbt65536/main__step_00000006-e1.log: checkpoint: lab:lab-store step 6 branch main epoch 1 (main/step_00000006-e1)
 tier-a-mbt65536/main__step_00000006-e1.log: export ok: step 6, probe loss bits equal the saved ones
-tier-a-mbt65536/main__step_00000006-e1.log: lm-eval (Tesla T4, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.9 s, task index 0.5 s, scoring 47.6 s
+tier-a-mbt65536/main__step_00000006-e1.log: lm-eval (16 GB GPU, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 0.9 s, task index 0.5 s, scoring 47.6 s
 tier-a-mbt65536/main__step_00000006-e1.log: GUARD pooled freeze-set accuracy 24.74 on 970 items, complete True, below the 22.2 floor False
 tier-a-mbt65536/main__step_00000006-e1.log: RESULT mmlu acc/none = 24.21 (n=570) -> <lab>/w/tier-a-mbt65536/main__step_00000006-e1.json
 tier-a-mbt65536/main__step_00000006-e1.log: RESULT milu_Hindi acc/none = 26.0 (n=100) -> <lab>/w/tier-a-mbt65536/main__step_00000006-e1.json
@@ -115,7 +115,7 @@ docs 12 with_canary 0 hits 0
 
 BUDGET Tier A 95.6 s + Tier B 133.5 s / 10 = 108.9 s per checkpoint; save interval 600 s; keeps up: True
 
-# 6. --team5-run end to end (the dry run 1 path), branch g9-eval-watcher at dc45483 09-evaluation: score the dry run 1 checkpoint (--team5-run), re-pin to p1536 (week 3, task 1), Tesla T4
+# 6. --team5-run end to end (the dry run 1 path), branch g9-eval-watcher at dc45483 09-evaluation: score the dry run 1 checkpoint (--team5-run), re-pin to p1536 (week 3, task 1), 16 GB GPU
 # The run folder is in train_week2.py's format (model + AdamW + RNG state), saved by a short script from a T2
 # exp2_muon model one AdamW step from random; "lag after commit" counts from summary.json's time, before the
 # HF-cache fill (2 items per task, not logged); "export" here is the checkpoint.pt load and weights-hash check.
@@ -139,7 +139,7 @@ done: {"parsed": 1}; exit 0
 tier-a/checkpoint.pt.log: checkpoint: lab:dryrun1-test step 1 (Team 5 run folder, checkpoint.pt)
 tier-a/checkpoint.pt.log: model_revision (summary.json final_model_sha256): 3d3e7ea3ea6093419146f1c0851343c21a57105653ef4e7688b14b620237547b
 tier-a/checkpoint.pt.log: load ok: checkpoint.pt state['model'] (strict), weights hash equals summary.json final_model_sha256
-tier-a/checkpoint.pt.log: lm-eval (Tesla T4, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 1.0 s, task index 0.2 s, scoring 42.9 s
+tier-a/checkpoint.pt.log: lm-eval (16 GB GPU, fp32): 3880 requests in 2035 forward rows, encode fallbacks 554; setup 1.0 s, task index 0.2 s, scoring 42.9 s
 tier-a/checkpoint.pt.log: GUARD pooled freeze-set accuracy 24.74 on 970 items, complete True, below the 22.2 floor False
 tier-a/checkpoint.pt.log: RESULT mmlu acc/none = 24.21 (n=570) -> <lab>/w5/tier-a/checkpoint.pt.json
 tier-a/checkpoint.pt.log: RESULT milu_Hindi acc/none = 28.0 (n=100) -> <lab>/w5/tier-a/checkpoint.pt.json
@@ -161,7 +161,7 @@ done: {"parsed": 1}; exit 0
 tier-b/checkpoint.pt.log: checkpoint: lab:dryrun1-test step 1 (Team 5 run folder, checkpoint.pt)
 tier-b/checkpoint.pt.log: model_revision (summary.json final_model_sha256): 3d3e7ea3ea6093419146f1c0851343c21a57105653ef4e7688b14b620237547b
 tier-b/checkpoint.pt.log: load ok: checkpoint.pt state['model'] (strict), weights hash equals summary.json final_model_sha256
-tier-b/checkpoint.pt.log: lm-eval (Tesla T4, fp32): 7617 requests in 4043 forward rows, encode fallbacks 155; setup 0.8 s, task index 0.2 s, scoring 71.0 s
+tier-b/checkpoint.pt.log: lm-eval (16 GB GPU, fp32): 7617 requests in 4043 forward rows, encode fallbacks 155; setup 0.8 s, task index 0.2 s, scoring 71.0 s
 tier-b/checkpoint.pt.log: RESULT arc_challenge acc/none = 21.0 (n=500) -> <lab>/w5/tier-b/checkpoint.pt.json
 tier-b/checkpoint.pt.log: RESULT arc_challenge acc_norm/none = 23.0 (n=500) -> <lab>/w5/tier-b/checkpoint.pt.json
 tier-b/checkpoint.pt.log: RESULT hellaswag acc/none = 26.25 (n=400) -> <lab>/w5/tier-b/checkpoint.pt.json

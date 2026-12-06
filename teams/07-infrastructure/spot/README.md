@@ -19,7 +19,7 @@ the latest committed checkpoint in S3. When the node ends (Spot loss, Spot notic
 | `node_boot.sh` | the Spot node (EC2 user data) | pull the code at `V5_CODE_SHA`, pull `V5_IMAGE`, run `V5_TRAIN_CMD`, upload the record, power off |
 | `node_agent.py` | the Spot node (embedded in the user data) | run the trainer in its own process group; Spot notice → SIGTERM → SIGKILL after `V5_STOP_DEADLINE_S` |
 | `spot.env.example` | | every setting, no secrets |
-| `test_spot_launch.py` | CPU | 24 tests, moto for EC2 and S3, the node script run for real with bash and git |
+| `test_spot_launch.py` | CPU | 27 tests, moto for EC2 and S3, the node script run for real with bash and git |
 | `dry_run_demo.py` | CPU | `launch --dry-run` against an emulated account, for reviewers without AWS |
 
 ## The interfaces it uses
@@ -63,8 +63,12 @@ cp spot/spot.env.example spot/spot.env        # fill in; no keys
 python spot/spot_launch.py plan      --env spot/spot.env
 python spot/spot_launch.py launch    --env spot/spot.env --dry-run
 python spot/spot_launch.py launch    --env spot/spot.env --aws-dry-run    # EC2 checks the request and permissions
-python spot/spot_launch.py supervise --env spot/spot.env                  # start, wait, restart until 0 or 78
+python spot/spot_launch.py launch    --env spot/spot.env --yes            # start one node
+python spot/spot_launch.py supervise --env spot/spot.env --yes            # start, wait, restart until 0 or 78
 ```
+
+A real `launch` or `supervise` needs `--yes`. Without it the command holds (78) before it contacts EC2, so a
+copied command line cannot start a paid node. `plan`, `--dry-run` and `--aws-dry-run` never need it.
 
 On the node: `/var/log/v5/boot.log` (each phase, with seconds since boot for the 3-minute target of R4) and
 `/var/log/v5/attempt.json`, uploaded to `<run>/attempts/<instance>.json`.

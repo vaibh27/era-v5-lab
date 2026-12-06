@@ -24,6 +24,8 @@ def compare(baseline, candidate, allow_device_change=False):
                   "heldout_sources_sha256", "tokenizer_sha256"):
         if baseline.get(field) is None or baseline[field] != candidate.get(field):
             raise ValueError(f"Comparison requires the same {field}")
+    if baseline.get("rule", "lab") != candidate.get("rule", "lab"):   # a sidecar from before --rule used the lab rule
+        raise ValueError("Comparison requires the same rule (production or lab)")
     if baseline["schema_version"] != "minibench_cont_v1":
         raise ValueError("Expected minibench_cont_v1 evidence")
     if set(baseline["items"]) != set(candidate["items"]):

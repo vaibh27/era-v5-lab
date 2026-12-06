@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -63,11 +64,42 @@ class HubToPart(unittest.TestCase):
                 hp.convert(bad, "h", self.tmp / "raw", self.tmp / "o2")
         pq.write_table(pa.table({"text": ["a", None], "url": ["u", "v"]}), self.tmp / "raw" / "000_00000.parquet")
         err = io.StringIO()
-        with contextlib.redirect_stderr(err):
+        with contextlib.redirect_stderr(err), mock.patch.object(hp, "BATCH_ROWS", 1):  # row 0 written, row 1 stops
             self.assertEqual(hp.main(["--part", PART, "--hub-id", "h", "--in", str(self.tmp / "raw"),
                                       "--out", str(self.tmp / "o3")]), 1)
         self.assertIn("row 1 has no text", err.getvalue())
         self.assertFalse((self.tmp / "o3" / "claim.json").exists())
+        self.assertEqual(list((self.tmp / "o3").rglob("*.parquet")), [])  # no half-written part
+
+    def test_batches_give_the_rows_of_a_whole_file_read(self):
+        # 23 rows with Indic text, ZWJ and ZWNJ; batches of 4 rows; row groups of 9 (larger than a batch, as a 400k-row
+        # group is larger than 10k) and of 3 (smaller)
+        words = [f"క్{ZWNJ}ష", f"क्{ZWJ}ष", "తెలుగు", "संस्कृतम्", "plain"]
+        texts = [f"{words[i % 5]} {i}" for i in range(23)]
+        src = pa.table({"text": texts, "id": [f"id{i}" for i in range(23)],
+                        "url": [None if i % 5 == 0 else f"https://x/{i}" for i in range(23)],
+                        "language_score": [i / 23 for i in range(23)], "minhash_cluster_size": list(range(23))})
+        for group in (9, 3):
+            with self.subTest(row_group=group), mock.patch.object(hp, "BATCH_ROWS", 4):
+                pq.write_table(src, self.tmp / "raw" / "000_00000.parquet", row_group_size=group)
+                self.assertEqual(pq.ParquetFile(self.tmp / "raw" / "000_00000.parquet").num_row_groups, -(-23 // group))
+                out = self.tmp / f"out{group}"
+                claim = hp.convert(PART, "HuggingFaceFW/fineweb-2", self.tmp / "raw", out)
+                layout = pq.ParquetFile(out / claim["part"]).metadata
+                self.assertLessEqual(max(layout.row_group(g).num_rows for g in range(layout.num_row_groups)), 4)
+                got = pq.read_table(out / claim["part"])
+                self.assertEqual(got.schema, pa.schema([(c, pa.string()) for c in hp.COLUMNS]))
+                whole = pq.read_table(self.tmp / "raw" / "000_00000.parquet").to_pylist()
+                self.assertEqual(claim["rows"], len(whole))
+                self.assertEqual(got.column("text").to_pylist(), [r["text"] for r in whole])  # byte for byte, in order
+                self.assertEqual(got.column("doc_id").to_pylist(),
+                                 [hashlib.sha256(r["text"].encode()).hexdigest()[:16] for r in whole])
+                self.assertEqual(got.column("url").to_pylist(), [r["url"] for r in whole])
+                hub_path = "data/san_Deva/train/000_00000.parquet"
+                self.assertEqual([json.loads(m) for m in got.column("meta").to_pylist()],
+                                 [dict({k: v for k, v in r.items() if k != "text"}, _part=hub_path) for r in whole])
+                self.assertEqual(set(zip(*(got.column(c).to_pylist() for c in ("pack_id", "source", "lang_label")))),
+                                 {("ind-sa-fw2", "HuggingFaceFW/fineweb-2 | san_Deva", "san_Deva")})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,141 @@
+# Malayalam (ml) RL templates, eval draft. Wording by umeshnmenon; no model or translation tool was used.
+- id: ml_f1_purchase_change
+  author: "umeshnmenon"
+  team2_reviewer: ""
+  eligibility: eval
+  language: ml
+  script: Mlym
+  answer_type: integer
+  difficulty: easy
+  prompt: |
+    ഒരു നോട്ട്ബുക്കിന് {unit_price} രൂപയാണ് വില. മീര {quantity} നോട്ട്ബുക്കുകൾ വാങ്ങി കടക്കാരന് {paid} രൂപയുടെ ഒരു നോട്ട് നൽകി. മീരയ്ക്ക് എത്ര രൂപ ബാക്കി കിട്ടും?
+    നിങ്ങളുടെ ഉത്തരം ഇനിപ്പറയുന്ന രൂപത്തിൽ എഴുതുക: <answer>സംഖ്യ</answer>
+  params:
+    unit_price: {int: [20, 90]}
+    quantity: {int: [2, 19]}
+    paid: {pick: [50, 100, 200, 500]}
+  require: [paid > unit_price * quantity]
+  answer: paid - unit_price * quantity
+  wrong: [unit_price * quantity, paid - unit_price]
+
+- id: ml_f6_duration_minutes
+  author: "umeshnmenon"
+  team2_reviewer: ""
+  eligibility: eval
+  language: ml
+  script: Mlym
+  answer_type: integer
+  difficulty: easy
+  prompt: |
+    ബെംഗളൂരുവിൽ നിന്ന് ഗോവയിലേക്കുള്ള ഞങ്ങളുടെ റോഡ് യാത്രയ്ക്ക് {hours} മണിക്കൂറും {minutes} മിനിറ്റും എടുത്തു. എങ്കിൽ യാത്രയ്ക്ക് ആകെ എത്ര മിനിറ്റ് എടുത്തു?
+    നിങ്ങളുടെ ഉത്തരം ഇനിപ്പറയുന്ന രൂപത്തിൽ എഴുതുക: <answer>സംഖ്യ</answer>
+  params:
+    hours: {int: [8, 12]}
+    minutes: {int: [1, 59]}
+  answer: hours * 60 + minutes
+  wrong: [hours * 100 + minutes, hours + minutes]
+
+- id: ml_f3_weekday_offset
+  author: "umeshnmenon"
+  team2_reviewer: ""
+  eligibility: eval
+  language: ml
+  script: Mlym
+  answer_type: text
+  difficulty: easy
+  prompt: |
+    ഇന്ന് {today}യാണ്. ഇന്നുമുതൽ തുടർച്ചയായി {offset} ദിവസം ഞങ്ങൾ വ്രതം അനുഷ്ഠിക്കും. വ്രതത്തിന്റെ അവസാന ദിവസം ആഴ്ചയിലെ ഏത് ദിവസമായിരിക്കും?
+    ആഴ്ചയിലെ ദിവസത്തിന്റെ പേര് മാത്രം ഇനിപ്പറയുന്ന രൂപത്തിൽ എഴുതുക: <answer>ദിവസത്തിന്റെ പേര്</answer>.
+  params:
+    start: {int: [0, 6]}
+    offset: {int: [1, 42]}
+  lists:
+    days: [തിങ്കളാഴ്ച, ചൊവ്വാഴ്ച, ബുധനാഴ്ച, വ്യാഴാഴ്ച, വെള്ളിയാഴ്ച, ശനിയാഴ്ച, ഞായറാഴ്ച]
+  derive:
+    today: days[start]
+    target: days[(start + offset - 1) % 7]
+  answer: target
+  wrong: ["days[(start + offset - 2) % 7]", "days[(start + offset) % 7]"]
+
+- id: ml_f4_compare_malayalam_digits
+  author: "umeshnmenon"
+  team2_reviewer: ""
+  eligibility: eval
+  language: ml
+  script: Mlym
+  answer_type: choice
+  difficulty: medium
+  prompt: |
+    ഇവയിൽ ഏതാണ് വലിയ സംഖ്യ?
+    അ) {left_digits}
+    ആ) {right_digits}
+    ശരിയായ ഓപ്ഷന്റെ അക്ഷരം മാത്രം ഇനിപ്പറയുന്ന രൂപത്തിൽ എഴുതുക: <answer>അക്ഷരം</answer>
+  params:
+    hundreds: {int: [1, 9]}
+    left_end: {int: [0, 99]}
+    right_end: {int: [0, 99]}
+  require: [left_end != right_end]
+  derive:
+    left_digits: digits(hundreds * 100 + left_end, 'Mlym')
+    right_digits: digits(hundreds * 100 + right_end, 'Mlym')
+  choices: [അ, ആ]
+  answer: "'അ' if left_end > right_end else 'ആ'"
+  wrong: ["'ആ' if left_end > right_end else 'അ'"]
+
+- id: ml_f4_compare_malayalam_numbers
+  author: "umeshnmenon"
+  team2_reviewer: ""
+  eligibility: eval
+  language: ml
+  script: Mlym
+  answer_type: choice
+  difficulty: easy
+  prompt: |
+    ഇവയിൽ ഏതാണ് വലിയ സംഖ്യ?
+    അ) {da}
+    ആ) {db}
+    ശരിയായ ഓപ്ഷന്റെ അക്ഷരം മാത്രം ഇനിപ്പറയുന്ന രൂപത്തിൽ എഴുതുക: <answer>അക്ഷരം</answer>
+  params:
+    a: {int: [1, 12]}
+    b: {int: [1, 12]}
+  lists:
+    # Index 0 is included so words[n] gives the word for n.
+    words: [പൂജ്യം, ഒന്ന്, രണ്ട്, മൂന്ന്, നാല്, അഞ്ച്, ആറ്, ഏഴ്, എട്ട്, ഒമ്പത്, പത്ത്, പതിനൊന്ന്, പന്ത്രണ്ട്]
+  derive:
+    da: words[a]
+    db: words[b]
+  require: [a != b]
+  choices: [അ, ആ]
+  answer: "'അ' if a > b else 'ആ'"
+  wrong: ["'ആ' if a > b else 'അ'"]
+
+- id: ml_f5_passage_negation
+  author: "umeshnmenon"
+  team2_reviewer: ""
+  eligibility: eval
+  language: ml
+  script: Mlym
+  answer_type: text
+  difficulty: medium
+  answer_in_prompt: true
+  prompt: |
+    {first_person} {first_record}.
+    {second_person} {second_record}.
+    {third_person} {third_record}.
+    പുസ്തകം വായിച്ചെങ്കിലും ചിത്രം വരയ്ക്കാത്തത് ആരാണ്? ആ വ്യക്തിയുടെ പേര് മാത്രം ഇനിപ്പറയുന്ന രൂപത്തിൽ എഴുതുക: <answer>പേര്</answer>.
+  params:
+    first_person: {pick: [മീര, ദീപ, ലത]}
+    second_person: {pick: [അനു, മായ, രമ]}
+    third_person: {pick: [ഗീത, സീത, നീന]}
+    rotation: {int: [0, 2]}
+  lists:
+    records: [പുസ്തകം മാത്രം വായിച്ചു, പുസ്തകം വായിക്കുകയും ചിത്രം വരയ്ക്കുകയും ചെയ്തു, ചിത്രം മാത്രം വരച്ചു]
+  derive:
+    first_record: records[(3 - rotation) % 3]
+    second_record: records[(4 - rotation) % 3]
+    third_record: records[(5 - rotation) % 3]
+    target: "first_person if rotation == 0 else (second_person if rotation == 1 else third_person)"
+    distractor_one: "second_person if rotation == 0 else (third_person if rotation == 1 else first_person)"
+    distractor_two: "third_person if rotation == 0 else (first_person if rotation == 1 else second_person)"
+  answer: target
+  wrong: [distractor_one, distractor_two]

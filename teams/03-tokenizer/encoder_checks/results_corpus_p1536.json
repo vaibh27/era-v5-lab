@@ -1,0 +1,55 @@
+{
+  "task": "T03 closure item 1, corpus scale",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "tokenizers": "0.23.3",
+  "python": "3.11.5",
+  "result": "PASS",
+  "inputs": {
+    "sample_1pct": {
+      "docs": 11200,
+      "tokens": 10322352,
+      "seconds": 18.2
+    },
+    "heldout": {
+      "docs": 14459,
+      "tokens": 12504547,
+      "bytes": 58423619,
+      "seconds": 9.6,
+      "id_stream_sha256": "4a089e28217c3ddc9b010a36075ae0227bcde87faeda049d9ee9a02f85f00c16"
+    }
+  },
+  "checks": {
+    "C1a every doc ends in one eos, no special id inside": {
+      "pass": true,
+      "detail": "11,200 docs: 0 without eos, 0 with a special id inside"
+    },
+    "C1b encode(decode(ids)) == shard ids": {
+      "pass": true,
+      "detail": "11,200/11,200 docs, 10,322,352 tokens"
+    },
+    "C1c byte table == decode as UTF-8": {
+      "pass": true,
+      "detail": "11,200/11,200 docs"
+    },
+    "C2a decode(encode(x)) == normalizer(x)": {
+      "pass": true,
+      "detail": "14,459/14,459 docs"
+    },
+    "C2b byte table == normalizer(x) as UTF-8": {
+      "pass": true,
+      "detail": "14,459/14,459 docs"
+    },
+    "C2c special ids inside ordinary text": {
+      "pass": true,
+      "detail": "0 of 14,459 docs"
+    },
+    "N2 NOTE: docs the normalizer changes (decode(encode(x)) != x for them)": {
+      "pass": null,
+      "detail": "419 of 14,459 (2.90%): NFC and p1536's chillu/nukta joins; the round trip is defined against normalizer(x)"
+    },
+    "C3 determinism: encode_batch == encode; fresh process 1 vs 4 threads": {
+      "pass": true,
+      "detail": "id stream sha256 4a089e28217c3ddc…; encode True, 1 thread True, 4 threads True"
+    }
+  }
+}

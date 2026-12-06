@@ -5,4 +5,4 @@ always_on:                           # held at this share of EVERY batch's real 
   - name: indic
     select: {lane: indic}               # or {language: es} or {packs: [..]} (manifest fields)
     share: 0.08                        # native Indic (TSAI, 16 Nov)
-    split_csv: ../../../02-data-b/mix/indic_share_v1.csv   # Team 2 v1; rounded column renormalised to 8%
+    split_csv: ../../../02-data-b/mix/indic_share_v2.csv   # Team 2 corpus-v1 final split; 8% overall

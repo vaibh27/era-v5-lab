@@ -1,0 +1,103 @@
+{
+  "what": "held-out bpb on the same checkpoint: trainer evaluate() vs an independent implementation",
+  "run": {
+    "run_id": "dryrun2-1234",
+    "trainer_step": 1221
+  },
+  "step": 1221,
+  "trainer": {
+    "bpb": 2.056086544775662,
+    "nll_nats": 5380804.251902714,
+    "utf8_bytes": 3775551,
+    "scored_tokens": 549042
+  },
+  "independent": {
+    "nll_nats": 5380592.0879974365,
+    "scored_tokens": 549042,
+    "raw_utf8_bytes": 3775551,
+    "bpb": 2.0560054737441753,
+    "slice_bpb": {
+      "as": 2.232563568643,
+      "bn": 2.157838388912,
+      "code": 3.407382449027,
+      "en": 1.768646279155,
+      "gu": 2.064570120403,
+      "hi": 1.898070233589,
+      "kn": 1.877966168241,
+      "math": 2.482432015425,
+      "ml": 1.714114476712,
+      "mr": 1.862287432087,
+      "or": 1.794359620547,
+      "pa": 2.25509912876,
+      "sci": 1.610740147518,
+      "ta": 1.783237103354,
+      "te": 1.88920153844
+    },
+    "groups": {
+      "val/groups/code_bpb": 3.407382449027,
+      "val/groups/english_bpb": 1.768646279155,
+      "val/groups/indic_mean_bpb": 1.957209798153,
+      "val/three_group_bpb": 2.377746175445
+    },
+    "documents": 1059,
+    "documents_not_nfc": 0,
+    "checkpoint_sha256": "03378a4e11c21182e474cae5332f744dd6b7acf7ba2615f1f8e4ce8c455f93ac",
+    "checkpoint_step": 1221,
+    "final_model_sha256": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47"
+  },
+  "relative_difference": 3.942977580038386e-05,
+  "tolerance": 1e-06,
+  "match": false,
+  "groups": {
+    "val/three_group_bpb": {
+      "trainer": 2.377783495788173,
+      "independent": 2.377746175445,
+      "abs_difference": 3.7320343173163906e-05,
+      "tolerance": 0.002,
+      "match": true
+    },
+    "val/groups/code_bpb": {
+      "trainer": 3.407341603187783,
+      "independent": 3.407382449027,
+      "abs_difference": 4.084583921715179e-05,
+      "tolerance": 0.002,
+      "match": true
+    },
+    "val/groups/indic_mean_bpb": {
+      "trainer": 1.9573107899586375,
+      "independent": 1.957209798153,
+      "abs_difference": 0.0001009918056376069,
+      "tolerance": 0.002,
+      "match": true
+    }
+  },
+  "groups_match": true,
+  "pooled_abs_difference": 8.107103148669026e-05,
+  "pooled_tolerance": 0.001,
+  "checkpoint": {
+    "sha256": "03378a4e11c21182e474cae5332f744dd6b7acf7ba2615f1f8e4ce8c455f93ac",
+    "step": 1221,
+    "trainer_step": 1221,
+    "step_match": true,
+    "trainer_final_model_sha256": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+    "recomputed_final_model_sha256": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+    "weights_match": true,
+    "note": "final_model_sha256 is the trainer's own post-run digest; checkpoint.sha256 is this file. recomputed_final_model_sha256 is compared with the trainer's and weights_match records the result; checkpoint_sha256 is the .pt file, which is a different object."
+  },
+  "nfc": {
+    "documents": 1059,
+    "documents_not_nfc": 0,
+    "note": "the raw-byte denominator assumes stored NFC text; this counts violations"
+  },
+  "provenance": {
+    "repo_commit": "scorer: main 8d8c6683 (teams/09-evaluation); Team 5 code: 85b4f529 (the run's sources)",
+    "repo_commit_is": "the scorer's repository commit, not the trainer's. The trainer's commit is not recorded in its checkpoint; the weights hash is what ties the two together.",
+    "command": "verify_bpb_scorer.py --run <run folder> --config <dryrun2.yaml> --tokenizer <tokenizer.json> --table <raw_table_P32.npz> --heldout <heldout_v1.jsonl> --sources <heldout_v1_sources.jsonl> --out <bpb_proof.json>",
+    "config_sha256": "2e64b1264713fd9136488e30fc308eca237e41233ff7af085c614b9745049b78",
+    "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+    "table_sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+    "heldout_sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb",
+    "heldout_sources_sha256": "95585a25bdccb077130432d49b6427c5ff5f756d5b43b9c7033803326f65e0d6",
+    "devices": "trainer: cuda, bf16 (a 24 GB GPU, torch 2.14.1+cu130); this score: cpu, float32 (a laptop CPU, torch 2.13.0)"
+  }
+}

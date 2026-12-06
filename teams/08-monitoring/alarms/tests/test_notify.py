@@ -276,3 +276,25 @@ def test_demo_cli_runs(capsys):
     out = capsys.readouterr().out
     assert "throughput_drop  warn -> channel  sent 1" in out
     assert "non_finite       stop -> telegram sent 1" in out
+
+
+def test_demo_without_dry_run_never_uses_live_senders(monkeypatch, capsys):
+    """Reproduces code-review #6: --demo without --dry-run must never page the real rota."""
+    def boom(*_args, **_kwargs):
+        raise AssertionError("live sender must not be constructed for --demo")
+
+    for name in ("TelegramSender", "EmailSender", "GmailApiSender", "ChannelSender"):
+        monkeypatch.setattr(notify, name, boom)
+    monkeypatch.setenv("ALARM_TELEGRAM_TOKEN", "LIVE_TOKEN")
+    monkeypatch.setenv("ALARM_CHANNEL_WEBHOOK", "https://hooks.example.invalid/live")
+
+    assert notify.main(["--demo"]) == 0
+    out = capsys.readouterr().out
+    assert "(dry run)" in out
+    assert "non_finite       stop -> telegram sent 1" in out
+    assert "LIVE_TOKEN" not in out
+
+
+def test_demo_and_test_are_mutually_exclusive():
+    with pytest.raises(SystemExit):
+        notify.main(["--demo", "--test"])

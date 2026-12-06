@@ -54,8 +54,9 @@ A doc is left out, counted, and listed by doc_id in the quality report when:
                 counted, not listed).
 A left-out doc is in the report of the shard whose rows it is in. A part with no doc to write (empty, or every row
 left out) gets no shard: main() raises NoShard with its row count and left-out doc_ids.
-Header: G6's write_shard() writes the .bin (magic, version 2, token count, then zeros); the writer then puts the tokenizer
-file's sha256 (the manifest's tokenizer_sha256) into header slots 3-10 (R5, verify_shards.SHA_SLOTS), before the payload's
+Header: write_payload() writes the .bin byte for byte as G6's write_shard() does (magic, version 2, token count, then
+zeros, then the ids as little-endian uint32), but bounded by --vocab-size, not by G6's 131,072 (a top-1M dictionary has ids
+above it; Capstone 6); the writer then puts the tokenizer file's sha256 (the manifest's tokenizer_sha256) into header slots 3-10 (R5, verify_shards.SHA_SLOTS), before the payload's
 sha256 is taken. The version stays 2: G6's loader reads slots 0-2 and the size only.
 Checks after writing: G6's open_shard reads the .bin, sizes and index match the manifest, the header holds the tokenizer's sha256,
 every id < --vocab-size, and the only special ids in the shard are the EOS at the end of each doc.
@@ -88,9 +89,8 @@ sys.path.insert(0, str(REPO / "teams" / "06-performance"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import provenance  # noqa: E402
 from validation_slice import SLICE_RULE, VALIDATION_SEED, in_slice, slice_problem  # noqa: E402,F401  (run_shards.py uses them from here)
-from verify_shards import EOS_NAME, SHA_SLOTS, add_spec_arguments, header_sha, spec_from_args, special_ids  # noqa: E402  (the ShardSpec lives there, with the checks of a finished shard)
-from dataio.loader import HEADER_BYTES, open_shard  # noqa: E402
-from dataio.prepare_fineweb import write_shard  # noqa: E402
+from verify_shards import EOS_NAME, SHA_SLOTS, add_spec_arguments, forced_row_problems, header_sha, spec_from_args, special_ids  # noqa: E402  (the ShardSpec lives there, with the checks of a finished shard)
+from dataio.loader import HEADER_BYTES, MAGIC, VERSION, open_shard  # noqa: E402
 
 BATCH = 256
 LEFT_OUT = ("secret", "empty", "special", "roundtrip", "oversize")
@@ -138,6 +138,9 @@ def load_tokenizer(path, spec, any_tokenizer):
             sys.exit(f"{path}: the token at the EOS id {spec.eos_id} is {tok.id_to_token(spec.eos_id)!r}, not {EOS_NAME!r}. --any-tokenizer is for tests only.")
     if tok.get_vocab_size(with_added_tokens=True) != spec.vocab_size:
         sys.exit(f"{path}: vocab {tok.get_vocab_size(with_added_tokens=True)}, not the {spec.vocab_size} given with --vocab-size")
+    problems = forced_row_problems(tok, spec)
+    if problems:
+        sys.exit(f"{path}: " + "; ".join(problems))
     return tok, got, special_ids(tok, spec)
 
 
@@ -313,7 +316,7 @@ def new_shard(first_row):
 
 
 def stamp_tokenizer_sha(bin_path, tok_sha):
-    """Write the tokenizer's sha256 (32 bytes) into header slots 3-10 of the .bin G6's write_shard() wrote, which leaves them
+    """Write the tokenizer's sha256 (32 bytes) into header slots 3-10 of the .bin write_payload() wrote (G6's layout), which leaves them
     zero (verify_shards.SHA_SLOTS, R5). The header stays version 2: G6's loader reads slots 0-2 and the size only. Called
     before the payload's sha256 is taken, so the manifest's payload_sha256 covers it."""
     with open(bin_path, "r+b") as f:
@@ -379,13 +382,26 @@ def publish_pipeline_record(run_file, pipeline):
     os.replace(tmp, pipeline)
 
 
+def write_payload(path, tokens, vocab_size):
+    """G6's write_shard() layout (dataio/prepare_fineweb.py): a 256 x int32 header (magic, version, count, zeros), then the
+    ids as little-endian uint32. G6's own refuses ids >= 131,072 (its Brahmic vocabulary); this one takes the spec's."""
+    tokens = np.asarray(tokens)
+    if tokens.ndim != 1 or not len(tokens) or len(tokens) >= 2 ** 31 or tokens.dtype.kind not in "ui"             or (tokens < 0).any() or (tokens >= vocab_size).any():
+        raise ValueError(f"expected a nonempty 1-D array of token ids in [0, {vocab_size})")
+    header = np.zeros(HEADER_BYTES // 4, dtype="<i4")
+    header[:3] = [MAGIC, VERSION, len(tokens)]
+    with Path(path).open("wb") as f:
+        header.tofile(f)
+        tokens.astype("<u4", copy=False).tofile(f)
+
+
 def finish(a, ctx, shard_id, cur, rows_end):
     """Write one shard (rows first_row..rows_end-1 of the part), its report, manifest and dump; check it; return the manifest."""
     info, specials, pipeline, part_path = ctx["info"], ctx["specials"], ctx["pipeline"], ctx["part_path"]
     docs, rows, left_out = cur["docs"], cur["rows"], cur["left_out"]
     starts = np.cumsum([0] + [r["n_tokens"] for r in rows]).astype("<i8")  # doc_count + 1 entries; the last is token_count
     bin_path, idx_path, meta_path = (a.out / f"{shard_id}{x}" for x in (".bin", ".idx.npy", ".docs.parquet"))
-    write_shard(bin_path, np.concatenate(docs))
+    write_payload(bin_path, np.concatenate(docs), ctx["spec"].vocab_size)
     stamp_tokenizer_sha(bin_path, ctx["tok_sha"])  # the file's own sha256, as in the manifest (also for --any-tokenizer)
     np.save(idx_path, starts)
     pq.write_table(pa.Table.from_pylist(rows), meta_path)

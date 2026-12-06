@@ -1,0 +1,35 @@
+{
+ "documents_in": 195,
+ "documents_dropped": 0,
+ "documents_kept": 195,
+ "dropped_by_reason": {},
+ "qualifying_pairs_by_rule": {},
+ "mixed_code_text_pairs_unresolved": 0,
+ "buckets": 1,
+ "invariants": {
+  "documents_in_equals_sum_of_part_records": true,
+  "drop_list_rows_equal_dedup_remove_list": true,
+  "documents_in_equal_manifest_rows": true,
+  "no_heldout_dropped": true,
+  "drop_list_unique": true,
+  "no_kept_copy_dropped": true,
+  "h2_pairs_within_one_lane": true
+ },
+ "stage_seconds": {
+  "plan": 0.2,
+  "h1": 0.0,
+  "lsh": 2.0,
+  "verify": 0.0,
+  "dedup": 1.0
+ },
+ "wall_seconds": 3.3,
+ "peak_rss_mb": {
+  "main": 143.3,
+  "largest_worker": 0.0
+ }
+}
+indic-hi: 96 documents in 1 parts, 0 dropped
+web: 99 documents in 1 parts, 0 dropped
+real 3.76
+user 2.00
+sys 0.34

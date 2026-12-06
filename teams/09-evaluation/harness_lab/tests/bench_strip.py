@@ -190,7 +190,7 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", type=Path, required=True, help="an empty folder (the commit and the files go here)")
     ap.add_argument("--scale", type=float, default=1.0, help="model size as a multiple of dry run 2 (1 = 176M)")
-    ap.add_argument("--probe-device", default="cuda:NVIDIA H100 80GB HBM3",
+    ap.add_argument("--probe-device", default="cuda:80 GB GPU",
                     help="device class of the saved probe bits: cpu, or a GPU name (default: a GPU-trained run)")
     ap.add_argument("--variants", default="files,fingerprints,none,files-bf16",
                     help="strip variants: files (sha256 of every file), fingerprints (each weight against MANIFEST.json "

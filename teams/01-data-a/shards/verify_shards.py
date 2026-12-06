@@ -76,14 +76,20 @@ def header_sha(header):
 
 class ShardSpec(NamedTuple):
     """What a shard is written and checked against: the tokenizer's vocabulary size, its EOS id and its sha256, and
-    (optional) special_start, the first id of a block of reserved ids that runs to the end of the vocabulary."""
+    (optional) special_start, the first id of a block of reserved ids, and special_end, the id after its last one (None:
+    the block runs to the end of the vocabulary). A dictionary whose reserved ids sit inside the vocabulary, with ordinary
+    ids above them, gives both. forced_rows: the last forced_rows ids are forced rows, the placeholder text of masked data
+    (TSAI, Lab 6: 12 rows at the end of the 1,131,084-id production vocabulary). They are ordinary ids: a document that
+    holds one is written (forced_row_problems checks the tokenizer agrees)."""
     vocab_size: int
     eos_id: int
     tokenizer_sha256: str
     special_start: Optional[int] = None
+    special_end: Optional[int] = None
+    forced_rows: int = 0
 
 
-def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None):
+def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None, special_end=None, forced_rows=0):
     """A ShardSpec, or ValueError saying what is wrong with the values."""
     if not isinstance(vocab_size, int) or isinstance(vocab_size, bool) or vocab_size < 2:
         raise ValueError(f"vocab size {vocab_size!r} is not an integer of at least 2")
@@ -93,7 +99,16 @@ def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None):
         raise ValueError(f"tokenizer sha256 {tokenizer_sha256!r} is not 64 lowercase hex digits")
     if special_start is not None and (not isinstance(special_start, int) or isinstance(special_start, bool) or not 0 <= special_start < vocab_size):
         raise ValueError(f"special start {special_start!r} is not an id below the vocab size {vocab_size}")
-    return ShardSpec(vocab_size, eos_id, tokenizer_sha256, special_start)
+    if special_end is not None and (special_start is None or not isinstance(special_end, int) or isinstance(special_end, bool)
+                                    or not special_start < special_end <= vocab_size):
+        raise ValueError(f"special end {special_end!r} needs a special start below it and may not pass the vocab size {vocab_size}")
+    if special_end == vocab_size:  # the same block as no special_end: one spelling, so settings and summaries agree
+        special_end = None
+    forced_rows = forced_rows or 0
+    if not isinstance(forced_rows, int) or isinstance(forced_rows, bool) or forced_rows < 0 or             vocab_size - forced_rows <= max(eos_id, (special_end or vocab_size) - 1 if special_start is not None else -1):
+        raise ValueError(f"forced rows {forced_rows!r}: the last ids of the vocabulary {vocab_size} must lie above the EOS and "
+                         "the reserved block (give --special-end below them)")
+    return ShardSpec(vocab_size, eos_id, tokenizer_sha256, special_start, special_end, forced_rows)
 
 
 def add_spec_arguments(ap):
@@ -104,11 +119,17 @@ def add_spec_arguments(ap):
     ap.add_argument("--special-start", type=int, default=None,
                     help="optional: the first id of a block of reserved ids, up to the end of the vocabulary, that may not occur in a "
                          "document (default: only the tokens the tokenizer marks special, and the EOS)")
+    ap.add_argument("--special-end", type=int, default=None,
+                    help="optional, with --special-start: the id after the block's last one, when ordinary ids follow the block "
+                         "(a dictionary with its reserved ids inside the vocabulary); default: the end of the vocabulary")
+    ap.add_argument("--forced-rows", type=int, default=0,
+                    help="optional: the last N ids are forced rows, the placeholder text of masked data (production: 12); each "
+                         "must be an ordinary id that the tokenizer encodes its own text to, so masked documents are written")
 
 
 def spec_from_args(a):
     try:
-        return make_spec(a.vocab_size, a.eos_id, a.tokenizer_sha256, a.special_start)
+        return make_spec(a.vocab_size, a.eos_id, a.tokenizer_sha256, a.special_start, a.special_end, a.forced_rows)
     except ValueError as e:
         sys.exit(f"{Path(sys.argv[0]).name}: {e}")
 
@@ -116,13 +137,32 @@ def spec_from_args(a):
 def spec_argv(spec):
     """The command-line form of a ShardSpec (what add_spec_arguments reads): for a caller that starts the writer."""
     return ["--vocab-size", str(spec.vocab_size), "--eos-id", str(spec.eos_id), "--tokenizer-sha256", spec.tokenizer_sha256,
-            *(["--special-start", str(spec.special_start)] if spec.special_start is not None else [])]
+            *(["--special-start", str(spec.special_start)] if spec.special_start is not None else []),
+            *(["--special-end", str(spec.special_end)] if spec.special_end is not None else []),
+            *(["--forced-rows", str(spec.forced_rows)] if spec.forced_rows else [])]
+
+
+def forced_row_problems(tok, spec):
+    """Problems with the tokenizer's forced rows (the last spec.forced_rows ids): each must not be special (a document that
+    holds one would be left out), must decode to text, and that text must encode back to the row alone (the encoder writes
+    the row for the placeholder, never merged with a neighbour)."""
+    problems, specials = [], {i for i, t in tok.get_added_tokens_decoder().items() if t.special}
+    for i in range(spec.vocab_size - spec.forced_rows, spec.vocab_size):
+        text = tok.decode([i], skip_special_tokens=False)
+        if i in specials:
+            problems.append(f"forced row {i} {text!r} is marked special: documents with masked data would be left out")
+        elif not text:
+            problems.append(f"forced row {i} decodes to no text")
+        elif tok.encode(text, add_special_tokens=False).ids != [i]:
+            problems.append(f"forced row {i} {text!r} does not encode back to itself "
+                            f"({tok.encode(text, add_special_tokens=False).ids[:8]})")
+    return problems
 
 
 def special_ids(tok, spec):
     """Every id that may not occur inside a document: the added tokens marked special, the EOS, and the block from
-    spec.special_start to the end of the vocabulary (when there is one)."""
-    block = range(spec.special_start, spec.vocab_size) if spec.special_start is not None else ()
+    spec.special_start to spec.special_end, or to the end of the vocabulary (when there is one)."""
+    block = range(spec.special_start, spec.special_end or spec.vocab_size) if spec.special_start is not None else ()
     return {i for i, t in tok.get_added_tokens_decoder().items() if t.special} | {spec.eos_id} | set(block)
 
 
@@ -316,6 +356,8 @@ def verify(out, manifest, tokenizer, table=pack_table.TABLE, summary=None, *, sp
         bad(None, f"the tokenizer given has sha256 {tok_sha[:12]}…, the spec says {spec.tokenizer_sha256[:12]}…")
     if tok.get_vocab_size(with_added_tokens=True) != spec.vocab_size:
         bad(None, f"the tokenizer given has a vocabulary of {tok.get_vocab_size(with_added_tokens=True)}, the spec says {spec.vocab_size}")
+    for p in forced_row_problems(tok, spec):
+        bad(None, p)
     special = np.zeros(spec.vocab_size, dtype=bool)
     special[sorted(i for i in special_ids(tok, spec) if i < spec.vocab_size)] = True
     record = out / RECORD

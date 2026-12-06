@@ -149,6 +149,33 @@ After a checkpoint restore, the trainer writes a new `g8/metrics.jsonl` in a new
 
 Start the watcher for the new file after the old file's watcher has caught up and exited.
 
+### Rollbacks (#847)
+
+A rollback (`train_week2.py --resume-committed --from-step N`) also writes a new file, but its steps after N are new training, not repeats. `metrics_logger/g5_adapter.py` tags every line with the attempt that wrote it and the run's rollbacks so far, from the trainer's `manifest.json`:
+
+```json
+{"step": 501, "run_id": "v5main", "attempt": "4188.0", "rollback_count": 1, "rollback_step": 500, "loss_ntp": 2.57}
+```
+
+`attempt` is the attempt folder (`<job>.<restart>` in `<run>/<job>.<restart>/train`), `rollback_count` the length of the manifest's `rollback_events`, `rollback_step` the newest event's step. For a tagged file the watcher:
+
+- adds a row to `run_attempts` (`run_attempts.sql`) before loading. The attempt is a new rollback when its `rollback_count` is higher than any earlier attempt of the run.
+- writes `attempt` and `branch` (= `rollback_count`) on every `metrics_raw` row.
+- skips only the lines the surviving branch already has: this branch's rows, and older branches' rows up to `rollback_step`. So after a rollback to N, steps above N are stored next to the abandoned ones.
+
+The view `metrics_branches` is `metrics_raw` with an `abandoned` flag: 1 for a row that a later rollback cut off (a rollback with a higher count than the row's branch, to a step below the row's step). The private loss panels hide those rows unless the `abandoned` switch says show. Untagged files load as before, with `attempt` '' and `branch` 0. `schema_v1.sql` adds the two columns to an older `metrics_raw`; `load_jsonl.ensure_schema` creates `run_attempts` and the view.
+
+### Attempt lineage (#1479)
+
+When the trainer writes an `attempt` block in `manifest.json` (`id`, `parent_id`, `reason`, `start_step`) and an `attempt_id` on each row, the adapter keeps both. The block goes on every line, with `id` renamed `written_by` and a null `parent_id` left out. Each line keeps the row's own `attempt_id`: the attempt that trained the step. A replayed row keeps its producer's ID, so a line whose `attempt_id` differs from `written_by` is a replay:
+
+```json
+{"step": 500, "attempt": "4188.0", "rollback_count": 1, "rollback_step": 500, "written_by": "a7f3...", "parent_id": "5b91...", "reason": "rollback", "start_step": 500, "attempt_id": "5b91...", "loss_ntp": 2.58}
+{"step": 501, "attempt": "4188.0", "rollback_count": 1, "rollback_step": 500, "written_by": "a7f3...", "parent_id": "5b91...", "reason": "rollback", "start_step": 500, "attempt_id": "a7f3...", "loss_ntp": 2.57}
+```
+
+The watcher copies the block into the attempt's `run_attempts` row (`attempt_id`, `parent_id`, `reason`, `start_step`; '' for an unknown parent, and for the missing `reason` of a growth or puzzle initializer) and each line's `attempt_id` onto its `metrics_raw` rows ('' for a line without one). A line with another block than the first line stops the watcher. Rollback detection still uses `rollback_count`; the five fields are labels, not metrics, for `load_jsonl.py` and the alarms.
+
 ### When it stops
 
 It exits with code 1 and prints the reason and the offset it reached:

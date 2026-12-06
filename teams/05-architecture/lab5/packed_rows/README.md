@@ -63,7 +63,7 @@ One packed row of length `L` carries five arrays, one value per position:
 | Field | Value |
 |---|---|
 | `targets` | the document's tokens as the shard stores them, at most `L` per piece; the last piece ends with EOS |
-| `input_ids` | BOS, then `targets[:-1]`; a later piece of a long document starts with the last target of the piece before |
+| `input_ids` | the start token, then `targets[:-1]`; a later piece of a long document starts with the last target of the piece before. The start token is **EOS (130822)** since Team 6's #1457 (5 Dec, TSAI's rule); it was BOS (130725) before |
 | `byte_lengths` | UTF-8 bytes of each target from Team 4's raw byte table; 0 for EOS |
 | `pos_ids` | 0, 1, 2, ... restarting in every piece |
 
@@ -79,6 +79,8 @@ python teams/05-architecture/lab5/packed_rows/piece_check.py --shard ... --byte-
 # check Team 5's reader: documents rebuilt as text from the byte table and read as the trainer reads them
 python teams/05-architecture/lab5/packed_rows/piece_check.py --shard ... --byte-table ... --tokenizer <p1536 tokenizer.json> --docs 0 1 2 --against-reader
 ```
+
+**Start token.** `piece_check.py` starts each document with EOS (130822), as Team 6's production loader does since #1457 (its config keeps the name `bos_id`, with the EOS id as value). `--start-token 130725` gives the old BOS, to check pieces made before #1457, or a reader that still starts with its tokenizer's BOS. Only the first input of each document changes. Tests: `tests/test_piece_check_start_token.py` (the value equals Team 6's `bos_id` in `stage1_placeholder.yaml`; our pieces equal Team 6's own copy of the rule; `--check` refuses BOS-first pieces at position 0 and accepts them with `--start-token 130725`).
 
 **Shard header.** Slots 0-2 must be magic 20261025, version 2 and the manifest's `token_count`; slots 11-255 must be zero. Slots 3-10 may be all zeros (shards written before Data A's R5: corpus-v1, sample-1pct) or the tokenizer sha256 as 32 raw bytes, equal to the manifest's `tokenizer_sha256` (R5 shards). Tests: `tests/test_piece_check_header.py`. `tests/test_piece_check_r5_writer.py` writes the shard with Data A's own R5 code (#1349: Team 6's `write_shard()`, then Team 1's `stamp_tokenizer_sha()`) and checks that piece_check and Team 1's `verify_shards.header_sha()` read the same sha256, and that the documents and pieces come back. **On a real R5 shard (4 Dec):** Data A's en-fineweb-edu validation shard 000000 of the 1% p1536 run (7 documents, 4,385 tokens; zip shared on #1352), written with R5 and before R5. `piece_check.py` unchanged: the R5 shard reads (slots 0-2 `[20261025, 2, 4385]`, slots 3-10 = the manifest's and Team 4's byte table's p1536 tokenizer sha256 `e6b93a93…`, slots 11-255 zero); `--check` of the pre-R5 shard against the R5 pieces: documents 0 to 6 match, and the two pieces files are byte-identical. Copies of the R5 shard with another sha256 in slots 3-10, or a non-zero slot 11 or 255, are refused (exit 1, the slot named).
 

@@ -71,6 +71,9 @@ def ensure_schema(url: str = DEFAULT_CH_URL) -> None:
         execute_sql_file(schema_path, url=url)
     if rollups_path.exists():
         execute_sql_file(rollups_path, url=url)
+    attempts_path = HERE / "run_attempts.sql"  # after schema_v1.sql: its view reads metrics_raw.branch (#847)
+    if attempts_path.exists():
+        execute_sql_file(attempts_path, url=url)
 
 
 def _format_utc(dt: datetime) -> str:
@@ -317,6 +320,8 @@ def _parse_jsonl_content(
             "step", "time", "timestamp", "run_id", "node_id", "rank", "local_rank",
             "schema_version", "event", "mfu_unavailable_reason", "hfu_unavailable_reason",
             "mfu_method", "mfu_scope",
+            "attempt", "rollback_count", "rollback_step",  # g5_adapter.py's attempt tags (#847), not metrics
+            "attempt_id", "written_by", "parent_id", "reason", "start_step",  # and Team 5's attempt lineage (#1479)
         }
         line_metrics = 0
         for tag_key in ("mfu_method", "mfu_scope"):

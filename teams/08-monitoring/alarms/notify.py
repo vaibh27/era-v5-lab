@@ -372,14 +372,14 @@ DEMO_TIME = datetime(2026, 12, 5, 2, 30, tzinfo=IST).timestamp()   # Saturday 02
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Route alarms to Telegram, email and the G8 channel by severity.")
     ap.add_argument("--dry-run", action="store_true", help="print what each sender would send; send nothing")
-    ap.add_argument("--demo", action="store_true", help="route four sample alarms (Saturday 02:30 IST)")
-    ap.add_argument("--test", action="store_true", help="send one test page through every configured sender")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--demo", action="store_true",
+                      help="print four sample alarms (Saturday 02:30 IST; always dry-run, sends nothing)")
+    mode.add_argument("--test", action="store_true", help="send one test page through every configured sender")
     ap.add_argument("--rota", help="markdown file with the rota table (default: EVIDENCE_W5.md)")
     ap.add_argument("--run-id", default="r1-demo")
     args = ap.parse_args(argv)
-    if not (args.demo or args.test):
-        ap.error("give --demo or --test")
-    router = router_from_env(dry_run=args.dry_run, rota_path=args.rota, out=sys.stdout)
+    router = router_from_env(dry_run=args.dry_run or args.demo, rota_path=args.rota, out=sys.stdout)
     if args.demo:
         router.clock = lambda: DEMO_TIME
         alarms = DEMO

@@ -237,25 +237,13 @@ def find_stream_parts(store, queue, splits):
     return found, want, {"queue_parts": len(ids), "queue_sha256": sha256_file(Path(queue)), "parts": len(found)}
 
 
-def run(cfg):
-    import numpy as np
-    import pyarrow as pa
-    import pyarrow.parquet as pq
-    t0 = time.time()
-    times, rss, now = {}, {}, {}
-    out = REPO / cfg["out"]
-    if cfg["store"]:
-        found, stream_want, stream_checked = find_stream_parts(REPO / cfg["store"], REPO / cfg["queue"], cfg["splits"])
-    else:
-        root = REPO / cfg["signatures"]
-        found = [(*f, root) for f in find_parts(root, cfg["splits"])]
-        stream_want = stream_checked = None
-
-    # 1. Load and check every part's files.
-    t = time.time()
-    records, settings = [], None
-    for split, part, stem, rel, root in found:
-        rec = part_signature.verify(root, rel)
+def check_records(found, verified=None):
+    """(records, settings, library versions) of every part: its files match its .json, it is a part's record in its
+    split, signed in this format with the same settings and library versions as every other part. `verified`: each part's
+    part_signature.verify result, when the caller has checked the files already (in parallel)."""
+    records, settings, lib = [], None, None
+    for n, (split, part, stem, rel, root) in enumerate(found):
+        rec = part_signature.verify(root, rel) if verified is None else verified[n]
         if rec is None:
             try:   # name the usual cause: files signed in an older format (part_signature.py's FORMAT is the only one read)
                 fmt = json.loads(stem.with_suffix(".json").read_text(encoding="utf-8")).get("format")
@@ -278,6 +266,69 @@ def run(cfg):
             raise Fatal(f"{rel}: signed with library versions {rec['versions']}, other parts with {lib} (code tokens "
                         "depend on pygments): sign every part with the same versions")
         records.append(rec)
+    return records, settings, lib
+
+
+def check_stream_records(found, records, stream_want, stream_checked):
+    """A streamed run: every part's signature files match its part manifest (cleaned sha256, rows, files); what was
+    checked, for the summary."""
+    stale = sorted(rec_rel for rec_rel, rec in ((f[3], r) for f, r in zip(found, records))
+                   if rec["cleaned_part_sha256"] != stream_want[rec_rel]["output_sha256"]
+                   or rec["documents"] != stream_want[rec_rel]["output_rows"]
+                   or rec["files"] != stream_want[rec_rel]["files"])
+    if stale:
+        raise Fatal(f"signature files do not match their part manifests (other cleaned sha256, rows or files): "
+                    f"{stale[:5]} ({len(stale)})")
+    return {"part_manifests": stream_checked["parts"], "queue_parts": stream_checked["queue_parts"],
+            "queue_sha256": stream_checked["queue_sha256"], "rows": sum(w["output_rows"] for w in stream_want.values())}
+
+
+def drop_list_from_dedup(out):
+    """Write out/drop_list.csv from dedup.py's remove list and log in out/dedup: one row per dropped document, with why
+    and which copy is kept. Returns (rows, per reason, per pack)."""
+    dd = out / "dedup"
+    log = {}
+    with (dd / "dedup_log.jsonl").open(encoding="utf-8") as f:
+        for line in f:
+            e = json.loads(line)
+            log[(e["removed_pack_id"], e["removed_split"], e["removed_part"], int(e["removed_row_in_part"]))] = e
+    drops, by_reason, by_pack = [], Counter(), Counter()
+    with (dd / "remove_list.csv").open(newline="", encoding="utf-8") as f:
+        for r_ in csv.DictReader(f):
+            k = (r_["pack_id"], r_["split"], r_["part"], int(r_["row_in_part"]))
+            e = log.get(k, {})
+            reason = e.get("rule") or "licence"
+            drops.append([r_["pack_id"], r_["split"], r_["part"], r_["row_in_part"], r_["doc_id"], reason,
+                          e.get("priority_rule", 1), "" if e.get("similarity") is None else e["similarity"], e.get("stage", ""),
+                          *("" if e.get(f) is None else e[f] for f in ("kept_pack_id", "kept_split", "kept_part", "kept_row_in_part",
+                                                                         "kept_id"))])
+            by_reason[reason] += 1; by_pack[r_["pack_id"]] += 1
+    def drop_list(f):
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["pack_id", "split", "part", "row_in_part", "doc_id", "reason", "priority_rule", "similarity", "stage",
+                    "kept_pack_id", "kept_split", "kept_part", "kept_row_in_part", "kept_doc_id"])
+        w.writerows(drops)
+    write_atomic(out / "drop_list.csv", drop_list)
+    return drops, by_reason, by_pack
+
+
+def run(cfg):
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    t0 = time.time()
+    times, rss, now = {}, {}, {}
+    out = REPO / cfg["out"]
+    if cfg["store"]:
+        found, stream_want, stream_checked = find_stream_parts(REPO / cfg["store"], REPO / cfg["queue"], cfg["splits"])
+    else:
+        root = REPO / cfg["signatures"]
+        found = [(*f, root) for f in find_parts(root, cfg["splits"])]
+        stream_want = stream_checked = None
+
+    # 1. Load and check every part's files.
+    t = time.time()
+    records, settings, lib = check_records(found)
     hashes = settings["hashes"]
     r = cfg["rows_per_band"] or hashes // cfg["bands"]
     if cfg["rows_per_band"] is None and hashes % cfg["bands"]:
@@ -312,16 +363,7 @@ def run(cfg):
         manifest_checked = {"parts": len(want), "rows": sum(p["output_rows"] for p in want.values()),
                             "manifest_sha256": sha256_file(REPO / cfg["manifest"])}
     if stream_want is not None:  # a streamed run: the part manifests are what the cleaned manifest is otherwise
-        stale = sorted(rec_rel for rec_rel, rec in ((f[3], r) for f, r in zip(found, records))
-                       if rec["cleaned_part_sha256"] != stream_want[rec_rel]["output_sha256"]
-                       or rec["documents"] != stream_want[rec_rel]["output_rows"]
-                       or rec["files"] != stream_want[rec_rel]["files"])
-        if stale:
-            raise Fatal(f"signature files do not match their part manifests (other cleaned sha256, rows or files): "
-                        f"{stale[:5]} ({len(stale)})")
-        manifest_checked = {"part_manifests": stream_checked["parts"], "queue_parts": stream_checked["queue_parts"],
-                            "queue_sha256": stream_checked["queue_sha256"],
-                            "rows": sum(w["output_rows"] for w in stream_want.values())}
+        manifest_checked = check_stream_records(found, records, stream_want, stream_checked)
     cols = defaultdict(list)
     part_offset, part_docs, code_maps, word_maps, numd, has_url = [], [], [], [], [], []
     code_global, code_lines, code_size, code_part, code_start, word_start = [], [], [], [], [], []
@@ -531,28 +573,7 @@ def run(cfg):
 
     # 6. ONE drop list, with the reason and the kept copy, from dedup.py's remove list and log.
     dd = out / "dedup"
-    log = {}
-    with (dd / "dedup_log.jsonl").open(encoding="utf-8") as f:
-        for line in f:
-            e = json.loads(line)
-            log[(e["removed_pack_id"], e["removed_split"], e["removed_part"], int(e["removed_row_in_part"]))] = e
-    drops, by_reason, by_pack = [], Counter(), Counter()
-    with (dd / "remove_list.csv").open(newline="", encoding="utf-8") as f:
-        for r_ in csv.DictReader(f):
-            k = (r_["pack_id"], r_["split"], r_["part"], int(r_["row_in_part"]))
-            e = log.get(k, {})
-            reason = e.get("rule") or "licence"
-            drops.append([r_["pack_id"], r_["split"], r_["part"], r_["row_in_part"], r_["doc_id"], reason,
-                          e.get("priority_rule", 1), "" if e.get("similarity") is None else e["similarity"], e.get("stage", ""),
-                          *("" if e.get(f) is None else e[f] for f in ("kept_pack_id", "kept_split", "kept_part", "kept_row_in_part",
-                                                                         "kept_id"))])
-            by_reason[reason] += 1; by_pack[r_["pack_id"]] += 1
-    def drop_list(f):
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(["pack_id", "split", "part", "row_in_part", "doc_id", "reason", "priority_rule", "similarity", "stage",
-                    "kept_pack_id", "kept_split", "kept_part", "kept_row_in_part", "kept_doc_id"])
-        w.writerows(drops)
-    write_atomic(out / "drop_list.csv", drop_list)
+    drops, by_reason, by_pack = drop_list_from_dedup(out)
 
     per_pack = Counter(D["pack"].tolist())
     dsum = json.loads((dd / "dedup_summary.json").read_text(encoding="utf-8"))

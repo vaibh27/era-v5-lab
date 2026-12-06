@@ -39,7 +39,8 @@ STAND_IN = textwrap.dedent(f'''
     rows = [{{"id": f"x{{i}}", "gold_nll_nats": nll + i % 3 / 100, "utf8_bytes": 10, "correct": True}} for i in range(40)]
     doc = {{"schema_version": "minibench_cont_v1", "suite": "minibench_v1", "profile": a["--profile"], **{HASHES!r},
            "items": {{"mmlu_x": rows}}, "heldout": {{"val/bpb": 2.0}}, "device": a["--device"], "hardware": "test cpu",
-           "dtype": "float32", "format": "fp32", "model_revision": a["--weights-sha256"], "step": int(a["--step"])}}
+           "dtype": "float32", "format": "fp32", "model_revision": a["--weights-sha256"], "step": int(a["--step"]),
+           "rule": a["--rule"]}}
     Path(a["--out"]).write_text(json.dumps(doc))
     print("scored", role)
 ''')
@@ -257,3 +258,55 @@ def test_a_log_row_without_a_status_is_skipped_at_restart(tmp_path):
         stream.write(json.dumps({k: first[k] for k in ("step", "role", "sha256")}) + "\n")
     assert run(tmp_path, [tmp_path / "run"], scorer) == 1   # no KeyError: the row is skipped, one attempt left
     assert len(scorer.calls) == 2
+
+
+def score_doc(root, step, role):
+    return json.loads((root / f"step_{step:06d}" / f"{role}.score.json").read_text(encoding="utf-8"))
+
+
+def test_the_rule_defaults_to_production_reaches_minibench_and_is_logged(tmp_path):
+    export(tmp_path / "run", 10)
+    assert run(tmp_path, [tmp_path / "run"], stand_in()) == 0
+    assert score_doc(tmp_path / "run", 10, "rollout")["rule"] == "production"
+    assert {row["rule"] for row in log(tmp_path / "run")} == {"production"}
+    lab_dir = export(tmp_path / "lab", 10)
+    assert run(tmp_path, [tmp_path / "lab"], stand_in(), "--rule", "lab") == 0
+    assert score_doc(tmp_path / "lab", 10, "rollout")["rule"] == "lab" and lab_dir.is_dir()
+
+
+def test_a_file_scored_under_the_other_rule_is_scored_again_and_then_skipped(tmp_path):
+    export(tmp_path / "run", 10, learner=False)
+    scorer = stand_in()
+    assert run(tmp_path, [tmp_path / "run"], scorer, "--rule", "lab") == 0 and len(scorer.calls) == 1
+    assert run(tmp_path, [tmp_path / "run"], scorer, "--rule", "lab") == 0 and len(scorer.calls) == 1   # same rule: done
+    assert run(tmp_path, [tmp_path / "run"], scorer) == 0 and len(scorer.calls) == 2                       # production: scored again
+    assert score_doc(tmp_path / "run", 10, "rollout")["rule"] == "production"
+    assert run(tmp_path, [tmp_path / "run"], scorer) == 0 and len(scorer.calls) == 2
+
+
+def test_a_score_file_without_a_rule_counts_as_lab(tmp_path):
+    export(tmp_path / "run", 10, learner=False)
+    scorer = stand_in()
+    run(tmp_path, [tmp_path / "run"], scorer, "--rule", "lab")
+    path = tmp_path / "run" / "step_000010" / "rollout.score.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    del doc["rule"]
+    path.write_text(json.dumps(doc), encoding="utf-8")   # a file from before minibench_lab.py had --rule
+    run(tmp_path, [tmp_path / "run"], scorer, "--rule", "lab")
+    assert len(scorer.calls) == 1
+    run(tmp_path, [tmp_path / "run"], scorer)
+    assert len(scorer.calls) == 2
+
+
+def test_a_step_half_scored_on_lab_ends_on_one_rule_after_the_default_changes(tmp_path):
+    from minibench_compare import compare
+    export(tmp_path / "run", 10)
+    assert run(tmp_path, [tmp_path / "run"], stand_in(), "--rule", "lab") == 0
+    (tmp_path / "run" / "step_000010" / "rollout.score.json").unlink()   # the restart lost one file
+    scorer = stand_in()
+    assert run(tmp_path, [tmp_path / "run"], scorer) == 0                 # the job now runs on the production default
+    assert sorted(call[2] for call in scorer.calls) == ["learner", "rollout"]   # the lab learner is scored again too
+    learner, rollout = (score_doc(tmp_path / "run", 10, role) for role in ("learner", "rollout"))
+    assert learner["rule"] == rollout["rule"] == "production"
+    compare(learner, rollout)   # no "Comparison requires the same rule"
+

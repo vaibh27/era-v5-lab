@@ -496,6 +496,10 @@ def _clean_job(clean_dir, clean_config, record, split, part):
     if not (cleaned.get("minhash") or {}).get("files"):
         raise Stop(f"{job_path}: the clean job recorded no MinHash signature files for {split}/{part}, though "
                    f"{clean_config.name} has minhash on")
+    report = clean_dir / "reports" / split / f"{part}.json"
+    if report.is_file():  # the cleaner's drops by rule, for part_invariants.py --store (every reason named, Capstone 6)
+        rules = read_json(report, "the part's cleaning report").get("rule_counts") or {}
+        cleaned = {**cleaned, "rule_drops": {r: c["drop"] for r, c in sorted(rules.items()) if isinstance(c, dict) and c.get("drop")}}
     return job_path, job, cleaned
 
 
@@ -511,7 +515,7 @@ def _clean_record(job, job_path, cleaned, clean_config, split, part):
         if wrong:
             raise Stop(f"{split}/{part}: the clean job's claim gives {', '.join(f'{k} {claim.get(k)!r}' for k in wrong)}, "
                        f"its part entry {', '.join(f'{k} {want[k]!r}' for k in wrong)}")
-    summary = {k: cleaned[k] for k in ("status", "input_rows", "output_rows", "actions", "drop_reasons", "quarantined", "minhash")
+    summary = {k: cleaned[k] for k in ("status", "input_rows", "output_rows", "actions", "rule_drops", "drop_reasons", "quarantined", "minhash")
                if k in cleaned}
     clean_record = {"clean_py_sha256": job["clean_sha256"], "status": cleaned.get("status"),
                     "config_sha256": job["config_sha256"], "cleaned_part_sha256": cleaned["output_sha256"], "summary": summary,

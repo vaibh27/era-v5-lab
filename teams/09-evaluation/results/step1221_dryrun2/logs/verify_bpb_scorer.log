@@ -1,0 +1,15 @@
+trainer evaluate()   bpb 2.056086544776
+independent scorer   bpb 2.056005473744
+pooled difference        8.107e-05  tol 0.001
+
+group                                       trainer      independent  diff
+val/three_group_bpb                     2.377783496      2.377746175  3.73e-05
+val/groups/code_bpb                     3.407341603      3.407382449  4.08e-05
+val/groups/indic_mean_bpb               1.957310790      1.957209798  1.01e-04
+
+checkpoint step 1221 vs trainer 1221 -> same
+weights 8d1600b278a3d8e1... -> MATCH
+NFC: 1059 documents, 0 not NFC
+      608.72 real      1972.62 user       337.32 sys
+         12309233664  maximum resident set size
+exit 1 (the script's own 1e-6 relative check; see README)

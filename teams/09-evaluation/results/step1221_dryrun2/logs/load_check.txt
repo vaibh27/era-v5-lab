@@ -1,0 +1,17 @@
+weights_only=True load ok; extra globals allowed: numpy array types only
+top-level keys: ['cuda_rng', 'identity_sha256', 'model', 'ntp_trace', 'numpy_rng', 'optimizer', 'python_rng', 'rows', 'run_id', 'step', 'stream', 'torch_rng', 'trace', 'wall_seconds']
+  torch_rng = tensor([210,   4,   0,  ...,   0,   0,   0], dtype=torch.uint8)
+  cuda_rng = [tensor([210,   4,   0,   0,   0,   0,   0,   0, 160, 152,   0,   0,   0,   0,
+          0,   0], dtype=torch.uint8)]
+  python_rng = <tuple, 7342 characters>
+  numpy_rng = <tuple, 8403 characters>
+  step = 1221
+  identity_sha256 = '7e84e3106d8e436841a3ee7b7c859bceb7b60606cd935a7071fbe1a56877cdf0'
+  run_id = 'dryrun2-1234'
+  trace = <list, 23186 characters>
+  ntp_trace = <list, 23186 characters>
+  rows = <list, 682783 characters>
+  wall_seconds = 4788.172799185
+model tensors: 483 elements: 180741793 dtypes: ['torch.float32', 'torch.float64', 'torch.int64', 'torch.uint8']
+state-dict hash: 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 MATCH
+resolved model config equals manifest config.model: True

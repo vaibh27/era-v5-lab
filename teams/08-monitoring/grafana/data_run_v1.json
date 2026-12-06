@@ -1,0 +1,638 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": [],
+      "title": "Data run now (data_run_parts, loaded by data_run/load_data_run.py)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 2,
+      "type": "stat",
+      "title": "Parts in queue",
+      "description": "Parts in the data run's queue file(s), loaded so far.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT count() AS value FROM data_run_parts FINAL WHERE run_id IN ($data_run)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 3,
+      "type": "stat",
+      "title": "Parts claimed",
+      "description": "Parts a worker has claimed (in progress, done or failed). In progress now: see the table below.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT countIf(status != 'waiting') AS value FROM data_run_parts FINAL WHERE run_id IN ($data_run)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 4,
+      "type": "stat",
+      "title": "Parts done",
+      "description": "Parts with a done marker: every output uploaded and verified.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT countIf(status = 'done') AS value FROM data_run_parts FINAL WHERE run_id IN ($data_run)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 5,
+      "type": "stat",
+      "title": "Parts failed",
+      "description": "Parts whose latest attempt failed and that have no done marker. One failed at attempt 2 or later is the R1 alarm data_part_failed (a page).",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT countIf(status = 'failed') AS value FROM data_run_parts FINAL WHERE run_id IN ($data_run)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 6,
+      "type": "stat",
+      "title": "Bytes in",
+      "description": "Raw bytes of the parts whose download finished (queue sizes).",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT sum(bytes_in) AS value FROM data_run_parts FINAL WHERE run_id IN ($data_run)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 7,
+      "type": "stat",
+      "title": "Tokens out",
+      "description": "Tokens in the shards of done parts (done marker counts.tokens).",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT sum(tokens_out) AS value FROM data_run_parts FINAL WHERE run_id IN ($data_run)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 8,
+      "type": "timeseries",
+      "title": "Parts claimed, done and failed (cumulative)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "description": "Running count of parts by the time they were claimed (start of the latest attempt), finished (done marker) or failed. A gap between claimed and done is work in progress; a failed line that rises needs a look (see the failed parts table).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "lineInterpolation": "stepAfter",
+            "showPoints": "never"
+          },
+          "displayName": "${__field.labels.series}",
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT t AS time, series, sum(n) OVER (PARTITION BY series ORDER BY t ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS value FROM (SELECT t, series, sum(n) AS n FROM (SELECT assumeNotNull(claimed_at) AS t, concat(run_id, ' claimed') AS series, 1 AS n FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND claimed_at IS NOT NULL UNION ALL SELECT assumeNotNull(done_at) AS t, concat(run_id, ' done') AS series, 1 AS n FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND done_at IS NOT NULL UNION ALL SELECT assumeNotNull(failed_at) AS t, concat(run_id, ' failed') AS series, 1 AS n FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND failed_at IS NOT NULL) GROUP BY t, series) ORDER BY time",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 9,
+      "type": "timeseries",
+      "title": "Bytes in and tokens out (cumulative)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "description": "Raw bytes downloaded (left, at the end of each part's download) and tokens written to shards (right, at each part's done marker).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "lineInterpolation": "stepAfter",
+            "showPoints": "never"
+          },
+          "displayName": "${__field.labels.series}",
+          "unit": "decbytes",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* tokens out$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT t AS time, series, sum(n) OVER (PARTITION BY series ORDER BY t ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS value FROM (SELECT t, series, sum(n) AS n FROM (SELECT assumeNotNull(coalesce(downloaded_at, done_at)) AS t, concat(run_id, ' bytes in') AS series, bytes_in AS n FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND bytes_in > 0 AND coalesce(downloaded_at, done_at) IS NOT NULL UNION ALL SELECT assumeNotNull(done_at) AS t, concat(run_id, ' tokens out') AS series, tokens_out AS n FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND done_at IS NOT NULL) GROUP BY t, series) ORDER BY time",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 10,
+      "type": "table",
+      "title": "Failed parts (latest attempt failed, no done marker)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "description": "Each failed part with its attempt count. Failed at attempt 2 or later: the part failed twice and its data is missing from the run (R1 alarm data_part_failed). No error text is stored; read the worker's log.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed twice"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "yes": {
+                        "color": "red",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT run_id, part, attempt, if(attempt >= 2, 'yes', 'no') AS `failed twice`, worker, failed_at FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND status = 'failed' ORDER BY failed_at DESC, part",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 11,
+      "type": "table",
+      "title": "Per worker",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "description": "Parts, bytes in and tokens out by stream_v1 worker id (its claim). A worker with parts in progress but no recent progress: see the R1 alarm worker_no_event.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bytes in"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decbytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT run_id, if(worker = '', '(not claimed)', worker) AS worker, countIf(status = 'in_progress') AS `in progress`, countIf(status = 'done') AS done, countIf(status = 'failed') AS failed, countIf(status = 'waiting') AS waiting, sum(bytes_in) AS `bytes in`, sum(tokens_out) AS `tokens out` FROM data_run_parts FINAL WHERE run_id IN ($data_run) GROUP BY run_id, worker ORDER BY run_id, worker",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "id": 12,
+      "type": "table",
+      "title": "Parts in progress",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "description": "Claimed parts without a done marker or a failure: the stream_v1 stage they are at (downloading, downloaded, processed, uploaded), since when, and by which worker.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT run_id, part, stage, attempt, worker, claimed_at, downloaded_at FROM data_run_parts FINAL WHERE run_id IN ($data_run) AND status = 'in_progress' ORDER BY claimed_at",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "era-v5",
+    "team08",
+    "data-run"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "hide": 0,
+        "label": "ClickHouse",
+        "name": "ds",
+        "query": "grafana-clickhouse-datasource",
+        "type": "datasource"
+      },
+      {
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "${ds}"
+        },
+        "definition": "SELECT DISTINCT run_id FROM data_run_parts ORDER BY run_id",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "label": "Data run",
+        "name": "data_run",
+        "query": "SELECT DISTINCT run_id FROM data_run_parts ORDER BY run_id",
+        "refresh": 2,
+        "type": "query",
+        "current": {}
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "ERA V5 Data run v1 (private)",
+  "uid": "era-v5-data-run-v1",
+  "version": 1
+}

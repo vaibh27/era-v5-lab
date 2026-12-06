@@ -143,16 +143,37 @@ def test_dry_run_starts_nothing(aws):
     assert instances(aws["ec2"], states=sl.ALIVE) == []
 
 
-def test_cli_dry_run_prints_the_request(aws, tmp_path, capsys):
+def env_file(tmp_path):
     env = tmp_path / "spot.env"
     env.write_text("\n".join(f"{k}={v}" for k, v in {
         "V5_RUN_ID": RUN, "V5_REMOTE_ROOT": f"s3://{BUCKET}/{PREFIX}", "V5_LAUNCH_TEMPLATE": "v5-spot-test",
         "V5_CODE_URL": "https://example.org/v5.git", "V5_CODE_SHA": SHA,
         "V5_TRAIN_CMD": '"torchrun --nproc_per_node 8 train.py"'}.items()))
+    return env
+
+
+def test_cli_dry_run_prints_the_request(aws, tmp_path, capsys):
+    env = env_file(tmp_path)
     assert sl.main(["launch", "--env", str(env), "--dry-run", "--region", REGION]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["launched"] is None and out["plan"]["train_cmd"] == "torchrun --nproc_per_node 8 train.py --checkpoint-at-start"
     assert instances(aws["ec2"], states=sl.ALIVE) == []
+
+
+@pytest.mark.parametrize("command", ["launch", "supervise"])
+def test_a_real_launch_without_yes_holds_before_ec2(aws, tmp_path, capsys, monkeypatch, command):
+    def no_ec2(region=None):
+        raise AssertionError("EC2 was contacted without --yes")
+    monkeypatch.setattr(sl, "ec2_client", no_ec2)
+    assert sl.main([command, "--env", str(env_file(tmp_path)), "--region", REGION]) == sl.EXIT_HOLD
+    assert "--yes" in capsys.readouterr().err
+    assert instances(aws["ec2"], states=sl.ALIVE) == []
+
+
+def test_cli_launch_with_yes_starts_one_node(aws, tmp_path, capsys):
+    assert sl.main(["launch", "--env", str(env_file(tmp_path)), "--region", REGION, "--yes"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["launched"] and len(instances(aws["ec2"], states=sl.ALIVE)) == 1
 
 
 def test_an_inconsistent_store_holds_and_starts_nothing(aws, capsys):

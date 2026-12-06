@@ -1,0 +1,281 @@
+{
+  "task": "T03 Lab 6: checks on the encoder with the production dictionary",
+  "dictionary_sha256": "54d41fd9f88a0641668d820b7d11d92631067231338d24642bffc024b6e0d304",
+  "stand_in": true,
+  "encoder": "ReferenceEncoder (stand-in)",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "tokenizers": "0.23.3",
+  "python": "3.11.5",
+  "result": "PASS",
+  "id_stream_sha256": "0c0a98d14132dde62e89f182e549c13dc71664ed286f78b7d412b7b9b547ba9d",
+  "packs": {
+    "fixture": {
+      "docs": 23,
+      "p1536_tokens": 360,
+      "tokens": 260,
+      "ratio": 1.385
+    },
+    "cadj-commits": {
+      "docs": 753,
+      "p1536_tokens": 329763,
+      "tokens": 153149,
+      "ratio": 2.153
+    },
+    "cadj-notebooks": {
+      "docs": 157,
+      "p1536_tokens": 340879,
+      "tokens": 156970,
+      "ratio": 2.172
+    },
+    "cadj-stackexchange": {
+      "docs": 416,
+      "p1536_tokens": 361859,
+      "tokens": 184460,
+      "ratio": 1.962
+    },
+    "code-cpp": {
+      "docs": 550,
+      "p1536_tokens": 957943,
+      "tokens": 424491,
+      "ratio": 2.257
+    },
+    "code-go": {
+      "docs": 769,
+      "p1536_tokens": 742584,
+      "tokens": 334371,
+      "ratio": 2.221
+    },
+    "code-java": {
+      "docs": 848,
+      "p1536_tokens": 814265,
+      "tokens": 363475,
+      "ratio": 2.24
+    },
+    "code-js-ts": {
+      "docs": 1179,
+      "p1536_tokens": 910201,
+      "tokens": 419596,
+      "ratio": 2.169
+    },
+    "code-python": {
+      "docs": 733,
+      "p1536_tokens": 830757,
+      "tokens": 392036,
+      "ratio": 2.119
+    },
+    "code-rust": {
+      "docs": 587,
+      "p1536_tokens": 841098,
+      "tokens": 368093,
+      "ratio": 2.285
+    },
+    "en-dclm": {
+      "docs": 606,
+      "p1536_tokens": 749977,
+      "tokens": 435150,
+      "ratio": 1.723
+    },
+    "en-fineweb-edu": {
+      "docs": 718,
+      "p1536_tokens": 729898,
+      "tokens": 424220,
+      "ratio": 1.721
+    },
+    "ind-bn-fw2": {
+      "docs": 108,
+      "p1536_tokens": 55803,
+      "tokens": 36218,
+      "ratio": 1.541
+    },
+    "ind-bn-sangraha-v": {
+      "docs": 100,
+      "p1536_tokens": 74411,
+      "tokens": 49127,
+      "ratio": 1.515
+    },
+    "ind-gu-fw2": {
+      "docs": 231,
+      "p1536_tokens": 174118,
+      "tokens": 108814,
+      "ratio": 1.6
+    },
+    "ind-hi-fw2": {
+      "docs": 139,
+      "p1536_tokens": 81472,
+      "tokens": 46064,
+      "ratio": 1.769
+    },
+    "ind-hi-hplt": {
+      "docs": 86,
+      "p1536_tokens": 79027,
+      "tokens": 44581,
+      "ratio": 1.773
+    },
+    "ind-hi-indiccorp": {
+      "docs": 1111,
+      "p1536_tokens": 98626,
+      "tokens": 57268,
+      "ratio": 1.722
+    },
+    "ind-hi-sangraha-s": {
+      "docs": 75,
+      "p1536_tokens": 43246,
+      "tokens": 23867,
+      "ratio": 1.812
+    },
+    "ind-hi-sangraha-v": {
+      "docs": 146,
+      "p1536_tokens": 77100,
+      "tokens": 44179,
+      "ratio": 1.745
+    },
+    "ind-kn-fw2": {
+      "docs": 78,
+      "p1536_tokens": 45378,
+      "tokens": 31806,
+      "ratio": 1.427
+    },
+    "ind-kn-sangraha-s": {
+      "docs": 53,
+      "p1536_tokens": 42277,
+      "tokens": 26951,
+      "ratio": 1.569
+    },
+    "ind-kn-sangraha-v": {
+      "docs": 87,
+      "p1536_tokens": 56048,
+      "tokens": 39207,
+      "ratio": 1.43
+    },
+    "ind-ml-fw2": {
+      "docs": 191,
+      "p1536_tokens": 153873,
+      "tokens": 106585,
+      "ratio": 1.444
+    },
+    "ind-mr-fw2": {
+      "docs": 115,
+      "p1536_tokens": 76166,
+      "tokens": 50786,
+      "ratio": 1.5
+    },
+    "ind-mr-sangraha-v": {
+      "docs": 123,
+      "p1536_tokens": 64279,
+      "tokens": 42372,
+      "ratio": 1.517
+    },
+    "ind-or-fw2": {
+      "docs": 340,
+      "p1536_tokens": 158212,
+      "tokens": 101991,
+      "ratio": 1.551
+    },
+    "ind-sa-fw2": {
+      "docs": 60,
+      "p1536_tokens": 246181,
+      "tokens": 122949,
+      "ratio": 2.002
+    },
+    "ind-ta-fw2": {
+      "docs": 69,
+      "p1536_tokens": 54887,
+      "tokens": 39192,
+      "ratio": 1.4
+    },
+    "ind-ta-sangraha-s": {
+      "docs": 44,
+      "p1536_tokens": 44996,
+      "tokens": 28841,
+      "ratio": 1.56
+    },
+    "ind-ta-sangraha-v": {
+      "docs": 69,
+      "p1536_tokens": 41128,
+      "tokens": 29067,
+      "ratio": 1.415
+    },
+    "ind-te-fw2": {
+      "docs": 56,
+      "p1536_tokens": 48308,
+      "tokens": 30881,
+      "ratio": 1.564
+    },
+    "ind-te-sangraha-s": {
+      "docs": 45,
+      "p1536_tokens": 123149,
+      "tokens": 67192,
+      "ratio": 1.833
+    },
+    "ind-te-sangraha-v": {
+      "docs": 87,
+      "p1536_tokens": 86743,
+      "tokens": 56494,
+      "ratio": 1.535
+    },
+    "math-finemath": {
+      "docs": 270,
+      "p1536_tokens": 313591,
+      "tokens": 152204,
+      "ratio": 2.06
+    },
+    "math-megamath": {
+      "docs": 143,
+      "p1536_tokens": 162021,
+      "tokens": 82593,
+      "ratio": 1.962
+    },
+    "sci-finepdfs": {
+      "docs": 58,
+      "p1536_tokens": 300888,
+      "tokens": 161650,
+      "ratio": 1.861
+    }
+  },
+  "checks": {
+    "D1 dictionary sha256 starts with 457fea39": {
+      "pass": null,
+      "detail": "54d41fd9f88a0641… (stand-in, not KE2's)"
+    },
+    "D2 ids 131,072.. contiguous; rows == 1,131,084": {
+      "pass": true,
+      "detail": "1,000,000 units + 12 placeholders + 131,072 = 1,131,084 rows"
+    },
+    "D3 specials and EOS: no unit uses a special or non-base id; EOS row unchanged": {
+      "pass": true,
+      "detail": "356 special ids in p1536, 0 units use one"
+    },
+    "D4 every unit >= 2 base ids; no repeated group": {
+      "pass": true,
+      "detail": "0 short, 0 repeated"
+    },
+    "D6 every row is at most 32 bytes (KAS MAX_POS)": {
+      "pass": true,
+      "detail": "longest 32 bytes; 0 rows longer"
+    },
+    "N2 NOTE: placeholder rows": {
+      "pass": null,
+      "detail": "1131072 '<EMAIL>', 1131073 '<PHONE>', 1131074 '<ADDRESS>', 1131075 '<SECRET>', 1131076 'EXAMPLE_SECRET', 1131077 'EXAMPLE_PASSWORD', 1131078 'EXAMPLE_KEY', 1131079 'AUTHOR', 1131080 'user@example.com', 1131081 '<NAME>', 1131082 '<KEY>', 1131083 '<PASSWORD>'"
+    },
+    "D5 byte table row == p1536 / join of base bytes / placeholder text": {
+      "pass": true,
+      "detail": "1,131,084 rows, 0 broken"
+    },
+    "E1 round trip: bytes(encode(x)) == normalizer(x); ids < rows; no special id": {
+      "pass": true,
+      "detail": "11,223 docs in 37 packs: 0 round-trip, 0 out-of-range, 0 special"
+    },
+    "E2 units expanded == p1536 ids": {
+      "pass": true,
+      "detail": "11,223/11,223 docs"
+    },
+    "E3 determinism: encode_batch == encode == fresh process": {
+      "pass": true,
+      "detail": "id stream sha256 0c0a98d14132dde6…"
+    },
+    "N3 NOTE: p1536 tokens / tokens": {
+      "pass": null,
+      "detail": "1.969x overall (briefing: about 1.67x with KE2's dictionary)"
+    }
+  }
+}

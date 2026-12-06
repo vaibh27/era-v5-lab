@@ -18,6 +18,26 @@ A resumed trainer (#606) starts a new G8 file that repeats the old steps. At sta
 `(step, rank)` pairs already stored for the run and skips lines that repeat one; `ingest_batches.skipped_lines`
 counts them. Start the watcher for a new segment after the old segment's watcher has caught up.
 
+Rollbacks (#847). `g5_adapter.py` tags every line with the attempt that wrote the file (`attempt`), the number of
+rollbacks in the run so far (`rollback_count`) and the step of the newest one (`rollback_step`). For a tagged file
+the watcher:
+- records the attempt in `run_attempts` (`run_attempts.sql`) before loading any line. The attempt is a new
+  rollback if its `rollback_count` is higher than any earlier attempt of the run has; a restarted watcher reuses
+  the row it wrote, so it never takes its own rollback for a crash resume.
+- writes `attempt`, and `branch` (= `rollback_count`), on every `metrics_raw` row.
+- skips only the lines the run's surviving branch already has: rows of this branch, and rows of older branches up
+  to `rollback_step`. So after a rollback to N the new steps above N are stored next to the abandoned ones, and a
+  crash resume after a rollback is not blocked by the abandoned branch. The view `metrics_branches` marks
+  the rows a later rollback cut off as `abandoned`; Grafana hides them unless asked.
+A file has one attempt: a line with other tags than the first line stops the watcher. Untagged files load as before.
+
+Attempt lineage (#1479). When the trainer writes an `attempt` block in manifest.json, `g5_adapter.py` puts it on
+every line as `written_by` (the attempt's ID), `parent_id`, `reason` and `start_step`, and keeps the trainer's own
+`attempt_id` on each line: the attempt that trained the step. The watcher copies the block into the attempt's
+`run_attempts` row (as `attempt_id`, `parent_id`, `reason`, `start_step`) and each line's `attempt_id` onto its
+`metrics_raw` rows. A replayed line that is stored, because the run had no row for its step, keeps its producer's
+ID, not this attempt's. The block is part of the file's attempt tags: a line with another block stops the watcher.
+
 Run one watcher per file. A lock in the temp folder stops a second one on the same machine; two watchers
 reading one file would insert its rows twice.
 
@@ -133,6 +153,50 @@ def prepare_schema(url: str = DEFAULT_CH_URL) -> None:
     execute_sql_file(HERE / "ingest_batches.sql", url=url)
 
 
+def attempt_tags(rec: dict) -> tuple[str, int, int | None] | None:
+    """`(attempt, rollback_count, rollback_step)` from a line `g5_adapter.py` tagged, None for an untagged line."""
+    attempt = rec.get("attempt")
+    if attempt is None:
+        return None
+    count, step = rec.get("rollback_count", 0), rec.get("rollback_step")
+    if not isinstance(attempt, str) or not attempt.strip():
+        raise WatchError(f"attempt {attempt!r} is not a name")
+    for name, value in (("rollback_count", count), ("rollback_step", step)):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 0):
+            raise WatchError(f"{name} {value!r} is not a count")
+    if count and step is None:
+        raise WatchError(f"rollback_count {count} with no rollback_step")
+    return attempt, int(count or 0), step
+
+
+def lineage_tags(rec: dict) -> dict:
+    """`run_attempts` columns from #1479's attempt block on a tagged line, {} for a line without it. `parent_id` is
+    '' when the trainer could not tell the parent, `reason` '' when it gave none (a growth or puzzle initializer)."""
+    written_by = rec.get("written_by")
+    if written_by is None:
+        return {}
+    parent, reason, step = rec.get("parent_id"), rec.get("reason"), rec.get("start_step")
+    if not isinstance(written_by, str) or not written_by.strip():
+        raise WatchError(f"written_by {written_by!r} is not an attempt ID")
+    if parent is not None and (not isinstance(parent, str) or not parent.strip()):
+        raise WatchError(f"parent_id {parent!r} is not an attempt ID")
+    if reason is not None and reason not in ("fresh", "resume", "rollback"):
+        raise WatchError(f"reason {reason!r} is not fresh, resume or rollback")
+    if isinstance(step, bool) or not isinstance(step, int) or step < 0:
+        raise WatchError(f"start_step {step!r} is not a step number")
+    return {"attempt_id": written_by, "parent_id": parent or "", "reason": reason or "", "start_step": step}
+
+
+def producer(rec: dict) -> str:
+    """The `attempt_id` that trained a tagged line's step, '' for a line without one."""
+    aid = rec.get("attempt_id")
+    if aid is None:
+        return ""
+    if not isinstance(aid, str) or not aid.strip():
+        raise WatchError(f"attempt_id {aid!r} is not an attempt ID")
+    return aid
+
+
 class Watcher:
     """Loads the complete lines a file has gained since the last batch. `exec_fn(sql, data=None)` runs SQL."""
 
@@ -153,6 +217,9 @@ class Watcher:
         self.offset = 0
         self.line_index = 0
         self.stored: set[tuple[int, int]] = set()
+        self.tags: tuple[str, int, int | None] | None = None  # (attempt, rollback_count, rollback_step) if tagged
+        self.lineage: dict = {}  # #1479's attempt block from the first line, {} without one
+        self.new_rollback = False
         self.started = False
         self.totals = {"batches": 0, "lines": 0, "rows": 0, "skipped_lines": 0}
 
@@ -178,17 +245,20 @@ class Watcher:
             return None
 
     def start(self) -> bool:
-        """Pick the run id and read the resume point. False while the run id still needs a first line."""
+        """Pick the run id and the attempt, and read the resume point. False while the file has no first line."""
+        first = self._first_line()
+        if first is None:
+            return False
+        try:
+            rec = json.loads(first)
+        except ValueError:
+            rec = None
+        rec = rec if isinstance(rec, dict) else {}
         if self.run_id is None:
-            first = self._first_line()
-            if first is None:
-                return False
-            try:
-                rec = json.loads(first)
-            except ValueError:
-                rec = None
-            rid = rec.get("run_id") if isinstance(rec, dict) else None
+            rid = rec.get("run_id")
             self.run_id = rid.strip() if isinstance(rid, str) and rid.strip() else default_run_id(self.path)
+        self.tags = attempt_tags(rec)
+        self.lineage = lineage_tags(rec) if self.tags is not None else {}
 
         run = sql_str(self.run_id)
         resume = self._select(
@@ -196,10 +266,35 @@ class Watcher:
             f"WHERE run_id = {run} AND source_file = {sql_str(self.source_file)}"
         )
         self.offset, self.line_index = (int(resume[0][0]), int(resume[0][1])) if resume else (0, 0)
-        stored = self._select(f"SELECT DISTINCT step, rank FROM metrics_raw WHERE run_id = {run}")
+        where = f"run_id = {run}"
+        if self.tags is not None:
+            self._start_attempt()
+            _, count, step = self.tags
+            # The surviving branch: this branch, and older branches up to the newest rollback's step.
+            if count == 0:
+                where += " AND branch = 0"
+            else:
+                where += f" AND (branch = {count} OR (branch < {count} AND step <= {step}))"
+        stored = self._select(f"SELECT DISTINCT step, rank FROM metrics_raw WHERE {where}")
         self.stored = {(int(step), int(rank)) for step, rank in stored}
         self.started = True
         return True
+
+    def _start_attempt(self) -> None:
+        """Find out whether this file's attempt is a new rollback, and record it in `run_attempts` if it is new."""
+        attempt, count, step = self.tags
+        run, att = sql_str(self.run_id), sql_str(attempt)
+        known = self._select(f"SELECT new_rollback, rollback_step FROM run_attempts "
+                             f"WHERE run_id = {run} AND attempt = {att} LIMIT 1")
+        if known:  # a restarted watcher: keep the answer its first start wrote
+            self.new_rollback = known[0][0] == "1"
+        else:
+            previous = self._select(f"SELECT max(rollback_count) FROM run_attempts WHERE run_id = {run}")
+            self.new_rollback = count > (int(previous[0][0]) if previous else 0)
+            row = {"run_id": self.run_id, "attempt": attempt, "rollback_count": count, "rollback_step": step,
+                   "new_rollback": int(self.new_rollback), "source_file": self.source_file,
+                   "first_seen": self._clock(), **self.lineage}
+            self._exec("INSERT INTO run_attempts FORMAT JSONEachRow", data=(json.dumps(row) + "\n").encode("utf-8"))
 
     def _parse_lines(self, complete: bytes) -> list[tuple[int, int, list[dict]]]:
         """Parse whole lines into `(step, rank, rows)`; any bad line fails the whole batch."""
@@ -218,6 +313,19 @@ class Watcher:
                 raise WatchError(f"{where} holds a line break the writer did not write")
             if parsed["run_id"] != self.run_id:
                 raise WatchError(f"{where} has run_id {parsed['run_id']!r}, expected {self.run_id!r}")
+            if self.tags is not None:
+                rec = json.loads(raw)
+                rec = rec if isinstance(rec, dict) else {}
+                try:
+                    same = attempt_tags(rec) == self.tags and lineage_tags(rec) == self.lineage
+                    trained_by = producer(rec)
+                except WatchError as exc:
+                    raise WatchError(f"{where}: {exc}") from exc
+                if not same:
+                    raise WatchError(f"{where} has other attempt tags than the file's first line: one file is "
+                                     "one attempt")
+                for r in parsed["rows"]:
+                    r["attempt_id"] = trained_by
             # A wide line always gives a row; a Team 6 event line with no metrics gives none.
             first_row = parsed["rows"][0] if parsed["rows"] else {"step": index, "rank": 0}
             parsed_lines.append((first_row["step"], first_row["rank"], parsed["rows"]))
@@ -270,6 +378,9 @@ class Watcher:
                 skipped += 1
             else:
                 rows.extend(line_rows)
+        if self.tags is not None:
+            for r in rows:
+                r["attempt"], r["branch"] = self.tags[0], self.tags[1]
         if rows:
             body = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows).encode("utf-8")
             self._exec("INSERT INTO metrics_raw FORMAT JSONEachRow", data=body)

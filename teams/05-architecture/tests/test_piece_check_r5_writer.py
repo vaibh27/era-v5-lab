@@ -71,7 +71,7 @@ class PieceCheckOnTeam1R5Shard(unittest.TestCase):
             del tokens          # a memmap: release the file before the folder is removed (Windows)
 
     def test_pieces_from_the_r5_shard(self):
-        """The format's pieces of the long document, L = 4: BOS first, the second piece starts with target 4."""
+        """The format's pieces of the long document, L = 4: EOS (the start token) first, the second piece starts with target 4."""
         lengths = np.arange(200)                 # stand-in byte lengths: token t has t bytes
         with TemporaryDirectory() as d:
             tokens, offsets = piece_check.shard_documents(r5_shard(d))
@@ -79,7 +79,7 @@ class PieceCheckOnTeam1R5Shard(unittest.TestCase):
             del tokens
         pieces = piece_check.format_pieces(doc, 4, lengths)
         self.assertEqual([p["targets"] for p in pieces], [[14, 15, 16, 17], [18, EOS]])
-        self.assertEqual([p["input_ids"] for p in pieces], [[piece_check.BOS, 14, 15, 16], [17, 18]])
+        self.assertEqual([p["input_ids"] for p in pieces], [[piece_check.START, 14, 15, 16], [17, 18]])
         self.assertEqual(pieces[1]["byte_lengths"], [18, 0])
         self.assertEqual(pieces[1]["pos_ids"], [0, 1])
 

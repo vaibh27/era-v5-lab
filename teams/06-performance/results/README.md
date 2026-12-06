@@ -21,6 +21,7 @@
 | `v4_1c/README.md` | Lab 5 1(c): fold + fused CE on the 1(b) pin, batch 1 and 2 | RTX 5070 Ti 16 GB | runs `73ba0c4e`, merged `a6a8cc08` ([#1123](https://github.com/theschoolofai/era-v5-lab/pull/1123)) |
 | `v4_1c_kas_v10/README.md` | Lab 5 1(c): fused KAS head kernel (kas_v10) in the V4 step, 3.66x the pin's scored tokens/s | one 16 GB CUDA GPU | runs `3ea41863`, merged via [#1219](https://github.com/theschoolofai/era-v5-lab/pull/1219) |
 | `kas_head/v10.md` | Lab 5 TSAI head-speed task: fused KAS v2 head + softcapped CE (`kas_v10`) alone vs dense/fold/gather arms, d 768 / 4096 | Modal A100-SXM4-80GB | rows run at `779e9c5f` (clean tree), merged via class [#1167](https://github.com/theschoolofai/era-v5-lab/pull/1167) |
+| `prefetch_wait_v1.md` | Mixture loader wait with `runtime.prefetch` 0 vs 1 on corpus-v1, split into next / split / copy (#1265 follow-up) | one cloud GPU | `1e0e03ed` |
 
 The v0 pairs are `baseline_v0` + `baseline_v0-run2` and `mtp_v0` + `mtp_v0-run2` (`model.mtp=true`). Their run JSONs,
 JSONL sidecars, part traces and logs are in the gist https://gist.github.com/vaibh27/574990425455e4a9cb64822f14e3d85b.

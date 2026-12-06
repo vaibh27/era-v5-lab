@@ -12,7 +12,7 @@ Companion report for the general tasks: `compare_v0.md` (PR #21).
 - MILU-avg gemma-2-2b, the 11 scores: Bengali 29.53, English 51.05, Gujarati 30.00, Hindi 32.72, Kannada 29.37, Malayalam 28.67, Marathi 30.99, Odia 24.46, Punjabi 30.67, Tamil 29.76, Telugu 29.34
 - MILU-avg llama-3.2-3b, the 11 scores: Bengali 32.41, English 50.76, Gujarati 31.33, Hindi 35.10, Kannada 31.17, Malayalam 29.18, Marathi 33.46, Odia 28.35, Punjabi 31.74, Tamil 31.59, Telugu 29.45
 - MILU-avg llama-3.2-3b: Bengali, Kannada, Malayalam, Odia, Punjabi, Tamil ran with `--full-logits`. Each has answer options longer than the 512 positions the default path keeps (up to 1,112 tokens), so the guard stops the default run. Same log-likelihoods either way: on milu_Marathi (200 items, both paths) all 800 option log-likelihoods were identical.
-- MILU per-language rows: the five deferred on 25 Oct were run on 29-30 Oct on a second machine (RTX 4060 Ti 16 GB, Windows) with this harness at the pinned revisions; all PASS (largest |Δ| 0.88). As a cross-machine check, gemma-2-2b MILU-en scored 51.16 there against 51.05 in the gate row.
+- MILU per-language rows: the five deferred on 25 Oct were run on 29-30 Oct on a second machine (a 16 GB desktop GPU, Windows) with this harness at the pinned revisions; all PASS (largest |Δ| 0.88). As a cross-machine check, gemma-2-2b MILU-en scored 51.16 there against 51.05 in the gate row.
 - NOT RUN: BBH (optional; MMLU-Pro already covers general ability against the same leaderboard). The three full-set BBH checks were run later as rotation checks and all PASS: Qwen2.5-1.5B +0.04, gemma-2-2b 0.00, Llama-3.2-3B +0.05 ([rotation checks](rotation_checks.md)).
 
 | Model | Benchmark | Published | Ours | Δ | Verdict | Source |
@@ -68,7 +68,7 @@ The Qwen2.5 report ([arXiv 2412.15115](https://arxiv.org/abs/2412.15115), Table 
 ## Consistency with PR #21 (general tasks)
 
 - **Same weights.** Both reports run Qwen/Qwen2.5-1.5B. We pin `e5dfabbc`, the commit the Open LLM Leaderboard evaluated (our MMLU-Pro anchor); PR #21 pins `8faed761` (main). `model.safetensors`, the tokenizer and `generation_config.json` are identical. Only `config.json` (`max_position_embeddings` and `sliding_window`, 32768 → 131072, not reached at these prompt lengths) and `tokenizer_config.json` (`eos_token`) differ.
-- **Same scores.** On PR #21's eval-mini GSM8K items (the first 200, 5-shot), our harness scores 61.0 on an RTX 3070 Laptop (Windows) against PR #21's 61.5 on an M2 Pro (MPS).
+- **Same scores.** On PR #21's eval-mini GSM8K items (the first 200, 5-shot), our harness scores 61.0 on an 8 GB laptop GPU (Windows) against PR #21's 61.5 on a 32 GB Apple-silicon laptop (MPS).
 - So our eval-mini GSM8K for Qwen (100 seeded random items) differs from PR #21's because of which items were drawn, not the harness: one standard error is about 5 points at 100 items.
 - **Units differ.** Our `eval_mini_v0_code_indic.json` is in points (0–100); PR #21's `eval_mini_v0.json` stores fractions (0–1).
 
@@ -88,6 +88,6 @@ The Qwen2.5 report ([arXiv 2412.15115](https://arxiv.org/abs/2412.15115), Table 
 ## Limitations
 
 - Qwen's code anchors come from a table that names no harness; its one code FAIL (HumanEval+ −2.41) may be protocol, not a bug.
-- The leaderboard used a pinned lm-eval fork (commits `d4631ea6` / `121ee91`) on Linux GPUs; we use release 0.4.13 on Windows (RTX 3070 Laptop; MILU per-language rows on an RTX 4060 Ti 16 GB).
+- The leaderboard used a pinned lm-eval fork (commits `d4631ea6` / `121ee91`) on Linux GPUs; we use release 0.4.13 on Windows (an 8 GB laptop GPU; MILU per-language rows on a 16 GB desktop GPU).
 - Small models score close to chance (25%) on MILU's Indic languages, so MILU agreement is a weaker check than MMLU-Pro.
 - The MILU paper's `avg` column does not state its aggregation. We use the simple mean of the 11 languages, which reproduces the paper's 31.43 / 32.85; lm-eval's size-weighted mean would give 33.51 / 34.87. Per-language rows are still the primary check.

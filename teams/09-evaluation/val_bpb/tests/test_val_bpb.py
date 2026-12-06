@@ -70,11 +70,11 @@ def art():
     return StandInArtifacts()
 
 
-def write_packs(root: Path):
+def write_packs(root: Path, texts_by_pack=None):
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    for pack, texts in TEXTS.items():
+    for pack, texts in (texts_by_pack or TEXTS).items():
         d = root / "Cap1-packs" / pack / "Heldout"
         d.mkdir(parents=True)
         pq.write_table(pa.table({"doc_id": [f"{pack}-{k}" for k in range(len(texts))], "text": texts}),

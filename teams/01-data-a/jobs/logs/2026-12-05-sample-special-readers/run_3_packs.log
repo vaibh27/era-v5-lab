@@ -1,0 +1,37 @@
+start 2026-12-05 23:03:46 IST
+$ python3 teams/01-data-a/jobs/logs/2026-12-05-special-tags-reasoning-packs/sample_special.py --out <fresh dir> --field code-swallow-code-v2=text --evidence teams/01-data-a/jobs/logs/2026-12-05-sample-special-readers/special_tags_reasoning_packs_format4.json
+code-opc-annealing: 4 files
+  OpenCoder-LLM/opc-annealing-corpus@078e4bc1d397/algorithmic_corpus/1.jsonl (0.07 GB in full; only the first 2000 documents are read)
+  OpenCoder-LLM/opc-annealing-corpus@078e4bc1d397/synthetic_code_snippet/18.jsonl (0.16 GB in full; only the first 2000 documents are read)
+  OpenCoder-LLM/opc-annealing-corpus@078e4bc1d397/synthetic_qa/41.jsonl (0.16 GB in full; only the first 2000 documents are read)
+  OpenCoder-LLM/opc-annealing-corpus@078e4bc1d397/synthetic_qa/99.jsonl (0.17 GB in full; only the first 2000 documents are read)
+code-swallow-code-v2: 4 files
+  tokyotech-llm/swallow-code-v2@a98c80e3cc41/stage5-auto-format/python/medium/train_0001.jsonl (6.99 GB in full; only the first 2000 documents are read)
+  tokyotech-llm/swallow-code-v2@a98c80e3cc41/stage5-auto-format/python/medium/train_0052.jsonl (6.94 GB in full; only the first 2000 documents are read)
+  tokyotech-llm/swallow-code-v2@a98c80e3cc41/stage5-auto-format/python/medium/train_0102.jsonl (7.11 GB in full; only the first 2000 documents are read)
+  tokyotech-llm/swallow-code-v2@a98c80e3cc41/stage5-auto-format/python/medium/train_0160.jsonl (7.09 GB in full; only the first 2000 documents are read)
+math-swallow-math-v2: 4 files
+  tokyotech-llm/swallow-math-v2@b59a686bca9b/stage3-qa/train-00000-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl (0.39 GB in full; only the first 2000 documents are read)
+  tokyotech-llm/swallow-math-v2@b59a686bca9b/stage3-qa/train-00082-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl (0.39 GB in full; only the first 2000 documents are read)
+  tokyotech-llm/swallow-math-v2@b59a686bca9b/stage3-textbook/train-00023-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl (0.78 GB in full; only the first 2000 documents are read)
+  tokyotech-llm/swallow-math-v2@b59a686bca9b/stage3-textbook/train-00127-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl (0.14 GB in full; only the first 2000 documents are read)
+code-opc-annealing algorithmic_corpus/1.jsonl read 2000 0 {}
+code-opc-annealing synthetic_code_snippet/18.jsonl read 2000 0 {}
+code-opc-annealing synthetic_qa/41.jsonl read 2000 0 {}
+code-opc-annealing synthetic_qa/99.jsonl read 2000 0 {}
+code-swallow-code-v2 stage5-auto-format/python/medium/train_0001.jsonl read 2000 2000 {'</think>': 1997, '<think>': 2000, '<|endoftext|>': 1}
+code-swallow-code-v2 stage5-auto-format/python/medium/train_0052.jsonl read 2000 2000 {'</think>': 1996, '<think>': 2000}
+code-swallow-code-v2 stage5-auto-format/python/medium/train_0102.jsonl read 2000 2000 {'</think>': 1996, '<think>': 2000}
+code-swallow-code-v2 stage5-auto-format/python/medium/train_0160.jsonl read 2000 2000 {'</think>': 1994, '<think>': 2000}
+math-swallow-math-v2 stage3-qa/train-00000-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl read 2000 0 {}
+math-swallow-math-v2 stage3-qa/train-00082-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl read 2000 0 {}
+math-swallow-math-v2 stage3-textbook/train-00023-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl read 2000 0 {}
+math-swallow-math-v2 stage3-textbook/train-00127-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl read 2000 0 {}
+code-opc-annealing: 0 of 8000 documents (0.00%) hold a special text, in 4 of 4 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+code-swallow-code-v2: 8000 of 8000 documents (100.00%) hold a special text, in 4 of 4 files; {'</think>': 7983, '<think>': 8000, '<|endoftext|>': 1}; encoding checked 80, confirmed 80; field text: nonempty 7998, empty/null/missing 2, with a special text 0
+math-swallow-math-v2: 0 of 8000 documents (0.00%) hold a special text, in 4 of 4 files; {}; encoding checked 0, confirmed 0; field text: nonempty 8000, empty/null/missing 0, with a special text 0
+real 128.94
+user 17.59
+sys 9.85
+exit 0
+end 23:05:54 IST

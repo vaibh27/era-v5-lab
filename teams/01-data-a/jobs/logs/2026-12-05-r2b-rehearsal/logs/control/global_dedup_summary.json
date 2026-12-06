@@ -1,0 +1,294 @@
+{
+  "status": "complete",
+  "method": "global_dedup from per-part signature files (text read only for text/code pairs, and only with inputs)",
+  "manifest_checked": {
+    "part_manifests": 3,
+    "queue_parts": 3,
+    "queue_sha256": "0a4733dbd13e04e3d07ae0a6ccfeaebd11a8c43cd8b9453f97c79ef4f0654a86",
+    "rows": 294
+  },
+  "text_reread": {
+    "documents": 0,
+    "parts": 0
+  },
+  "config": {
+    "signatures": null,
+    "store": "out/corpus-v1-stream-v13-control-store",
+    "queue": "out/corpus-v1-stream-v13-control-store/queue.jsonl",
+    "out": "out/pipeline/corpus-v1-stream-v13-control-global-dedup",
+    "splits": [
+      "train",
+      "heldout"
+    ],
+    "bands": 32,
+    "rows_per_band": null,
+    "manifest": "",
+    "allow_no_manifest": false,
+    "max_bucket": 2000,
+    "workers": 0,
+    "expected_packs": [],
+    "inputs": "",
+    "cross_pack": true,
+    "pack_order": [
+      "code-go",
+      "code-js-ts",
+      "code-java",
+      "code-cpp",
+      "code-rust",
+      "code-python",
+      "en-fineweb-edu",
+      "en-dclm",
+      "en-nemotroncc-synth",
+      "en-nemotroncc",
+      "math-megamath",
+      "math-finemath",
+      "sci-finepdfs",
+      "cadj-commits",
+      "cadj-notebooks",
+      "cadj-stackexchange",
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v",
+      "ind-gu-fw2",
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v",
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v",
+      "ind-ml-fw2",
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v",
+      "ind-or-fw2",
+      "ind-sa-fw2",
+      "ind-ta-fw2",
+      "ind-ta-sangraha-s",
+      "ind-ta-sangraha-v",
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "licence_usable": {
+      "code-go": true,
+      "code-js-ts": true,
+      "code-java": true,
+      "code-cpp": true,
+      "code-rust": true,
+      "code-python": true,
+      "en-fineweb-edu": true,
+      "en-dclm": true,
+      "en-nemotroncc-synth": true,
+      "en-nemotroncc": true,
+      "math-megamath": true,
+      "math-finemath": true,
+      "sci-finepdfs": true,
+      "cadj-commits": true,
+      "cadj-notebooks": true,
+      "cadj-stackexchange": true,
+      "ind-bn-fw2": true,
+      "ind-bn-sangraha-v": true,
+      "ind-gu-fw2": true,
+      "ind-hi-fw2": true,
+      "ind-hi-hplt": true,
+      "ind-hi-indiccorp": true,
+      "ind-hi-sangraha-s": true,
+      "ind-hi-sangraha-v": true,
+      "ind-kn-fw2": true,
+      "ind-kn-sangraha-s": true,
+      "ind-kn-sangraha-v": true,
+      "ind-ml-fw2": true,
+      "ind-mr-fw2": true,
+      "ind-mr-sangraha-v": true,
+      "ind-or-fw2": true,
+      "ind-sa-fw2": true,
+      "ind-ta-fw2": true,
+      "ind-ta-sangraha-s": true,
+      "ind-ta-sangraha-v": true,
+      "ind-te-fw2": true,
+      "ind-te-sangraha-s": true,
+      "ind-te-sangraha-v": true
+    },
+    "default_licence_usable": false,
+    "gold_dirs": []
+  },
+  "signature_settings": {
+    "hashes": 128,
+    "k": 5,
+    "seed": 20261122
+  },
+  "documents_in": 294,
+  "documents_dropped": 99,
+  "documents_kept": 195,
+  "dropped_by_reason": {
+    "H1": 99
+  },
+  "per_pack": {
+    "en-fineweb-edu": {
+      "in": 198,
+      "dropped": 99,
+      "kept": 99
+    },
+    "ind-hi-fw2": {
+      "in": 96,
+      "dropped": 0,
+      "kept": 96
+    }
+  },
+  "qualifying_pairs_by_rule": {
+    "H1": 99
+  },
+  "h1_exact_groups": 99,
+  "lsh": {
+    "bands": 32,
+    "rows_per_band": 4,
+    "word": {
+      "buckets_2_or_more": 0,
+      "largest_bucket": 1,
+      "star_buckets": 0,
+      "pairs_before_dedup": 0
+    },
+    "code": {
+      "candidate_pairs": 0,
+      "eligible_documents": 0
+    },
+    "word_candidate_pairs_representatives": 0,
+    "word_candidate_pairs": 0,
+    "p_found_at": {
+      "0.70": 0.9998471708406208,
+      "0.80": 0.9999999525011427,
+      "0.85": 0.9999999999448543,
+      "0.90": 0.9999999999999986
+    }
+  },
+  "mixed_code_text_pairs_unresolved": 0,
+  "not_applied": {
+    "H3": "not applied: H3 (the same text in another language, dedup/h3.py) compares text with an encoder, and this job reads only signature files. TSAI's decision of 4 Dec: the per-document drop list covers H1 (exact) and H2 (near) duplicates only. So corpus-v1's hi-en removal (rule 0: a train document that translates a held-out one, #860) is not in this drop list; h3.py is unchanged and is not run."
+  },
+  "rule2_url_from": "signature files (has-url bytes)",
+  "same_as_single_machine_path": true,
+  "invariants": {
+    "documents_in_equals_sum_of_part_records": true,
+    "drop_list_rows_equal_dedup_remove_list": true,
+    "documents_in_equal_manifest_rows": true,
+    "no_heldout_dropped": true,
+    "drop_list_unique": true,
+    "no_kept_copy_dropped": true
+  },
+  "dedup_summary_sha256": "944253049c0d60b8a6da4ab370fdf6a8f8a4c66b4cea6d1b4912ad870955d6ff",
+  "dedup_clusters_decided_by_rule": {
+    "4": 99
+  },
+  "signature_parts": [
+    {
+      "part": "train/en-fineweb-edu/part-00000.parquet",
+      "documents": 99,
+      "cleaned_part_sha256": "b2bf4049a05137e3ce94c27a198a7f03f72407695b500ef529ea8f9e9feb3dd4",
+      "files": {
+        ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+        ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+        ".docs.npz": "352d6210cb413b921d418ceb3fe975ef357dbd164ea769a0db13e5e5a74f14ed",
+        ".numd.npy": "90a3f5a3b7d543285326607922f5ebcc819db3a97daf7c04aa8b38b1e3fb3976",
+        ".sig.npy": "f6c1bb3ee6041c330597916e12cabfb75cddf89d32648245f35abf5fcfb5b3e2",
+        ".url.npy": "5a92267a656847822b6e9557cb9d146b1d34b77b3bafd1a0d74b89be015a2d59",
+        ".wsh.npy": "5a7fe93c58fe727f1b4a6775e396f8466fb2ac168bbf38f90455e4b5c0715786"
+      }
+    },
+    {
+      "part": "train/en-fineweb-edu/part-00001.parquet",
+      "documents": 99,
+      "cleaned_part_sha256": "b2bf4049a05137e3ce94c27a198a7f03f72407695b500ef529ea8f9e9feb3dd4",
+      "files": {
+        ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+        ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+        ".docs.npz": "352d6210cb413b921d418ceb3fe975ef357dbd164ea769a0db13e5e5a74f14ed",
+        ".numd.npy": "90a3f5a3b7d543285326607922f5ebcc819db3a97daf7c04aa8b38b1e3fb3976",
+        ".sig.npy": "f6c1bb3ee6041c330597916e12cabfb75cddf89d32648245f35abf5fcfb5b3e2",
+        ".url.npy": "5a92267a656847822b6e9557cb9d146b1d34b77b3bafd1a0d74b89be015a2d59",
+        ".wsh.npy": "5a7fe93c58fe727f1b4a6775e396f8466fb2ac168bbf38f90455e4b5c0715786"
+      }
+    },
+    {
+      "part": "train/ind-hi-fw2/part-00000.parquet",
+      "documents": 96,
+      "cleaned_part_sha256": "283013a55c1e9bc994c2f6648d4495e463fb6d7f97a4ae371448922519c9b4f8",
+      "files": {
+        ".code.npy": "cfaedf9c45482660c6a7b24e3bf8cc135dd48706cab446718c3a1e61c0dea999",
+        ".csig.npy": "5a910bc07d427b481cb14d99a658ef75f97b6a4aa8bb5571903f9f79dbb6257d",
+        ".docs.npz": "1e54dd507552d252961ee2435e40f30324a9f52fbe578d800513952504ff680a",
+        ".numd.npy": "e7729d6a31d4cbc39c98af4e4665f1788eed6dad310fe7b3c78b8290c489fad8",
+        ".sig.npy": "91b92fdfd482e5bdae0eb0dc0faea5b97caafbec0173b45df0fb9b80d2b3a577",
+        ".url.npy": "2134ab5a9b782857e4c98f20cf3a692c8269b979657ccaf6905b37655234a19d",
+        ".wsh.npy": "0c8c49caddaaa34b2244bcf9ffb2c62033566f948024142512fa41d08e51c684"
+      }
+    }
+  ],
+  "stage_seconds": {
+    "load": 0.0,
+    "h1": 0.0,
+    "lsh": 0.1,
+    "verify_words": 0.0,
+    "rules": 0.0,
+    "dedup": 1.1
+  },
+  "peak_rss_mb_after_stage": {
+    "load": {
+      "main": 63.4,
+      "largest_worker": 0.0
+    },
+    "lsh": {
+      "main": 64.7,
+      "largest_worker": 0.0
+    },
+    "verify_words": {
+      "main": 64.7,
+      "largest_worker": 0.0
+    },
+    "rules": {
+      "main": 64.7,
+      "largest_worker": 0.0
+    }
+  },
+  "rss_now_mb_after_stage": {
+    "load": {
+      "anon": 25.3,
+      "file": 38.4
+    },
+    "lsh": {
+      "anon": 25.7,
+      "file": 39.2
+    },
+    "verify_words": {
+      "anon": 25.7,
+      "file": 39.2
+    },
+    "rules": {
+      "anon": 25.7,
+      "file": 39.2
+    },
+    "before_dedup": {
+      "anon": 53.2,
+      "file": 59.3
+    },
+    "dedup": {
+      "anon": 70.2,
+      "file": 75.5
+    }
+  },
+  "wall_seconds": 1.2,
+  "peak_rss_mb": {
+    "main": 145.1,
+    "largest_worker": 0.0
+  },
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.4.3",
+    "pyarrow": "23.0.1"
+  },
+  "outputs": {
+    "drop_list.csv": {
+      "rows": 99,
+      "sha256": "073a4833d0e76ddc6e87614cf328066f9eb1a1ee15e8c1d047496203db92effd"
+    }
+  }
+}

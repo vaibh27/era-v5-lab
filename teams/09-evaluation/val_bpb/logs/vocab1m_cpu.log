@@ -1,0 +1,124 @@
+# val_bpb.py at the production vocabulary size (Lab 6: 1,131,084 ids) with TSAI's 12 forced rows. Sun 6 Dec 2026, IST.
+# 8-core laptop CPU, 15 GB RAM; Python 3.12, torch 2.14.1 (CPU), tokenizers 0.23.3, numpy 2.5.4, pyarrow 26.0.1.
+# Lab main 558fd744 plus this branch. KE2's top-1M dictionary and encoder are not public, so the inputs are synthetic:
+# p1536's 131,072 ids, then 1,000,000 dictionary units (joined units from the test texts, then filler), then the 12 forced
+# rows TSAI gave in lab G (6 Dec 03:27): ids 1,131,072-1,131,083 = <EMAIL>, <PHONE>, <ADDRESS>, <NAME>, <ID>, <SECRET>,
+# then the same six with one leading space. Each row's bytes are its text (" <EMAIL>" is 8 bytes); in the tokenizer.json
+# they are added tokens. The stand-in encoder matches them first, leftmost, with an optional single leading space, never
+# merged with neighbours (TSAI's rule); placeholder text is in the code and English test docs, so forced ids are scored.
+# Written by: python teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py <folder>
+# tokenizer.json sha256 bb8f1f32cde7d6449d26db9ed609391bbda342029e315f4e764af8cdc70bd939 (the same on every build).
+
+## 1. Before this change: the new tests against val_bpb.py as on main (558fd744)
+# 11 passed, 1 failed. Text mode with placeholder text in a pack: the tokenizer.json gives the forced rows (added tokens,
+# matched first), so the check "an id above p1536" passed and the pack was scored in a segmentation the model never saw:
+- vocabulary 1,131,084 ids; scored ids above p1536's 131,072: 5 of 55
+FAILED teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_text_mode_refuses_a_tokenizer_that_gives_no_dictionary_ids[with placeholders]
+E       Failed: DID NOT RAISE SystemExit
+1 failed, 11 passed in 79.89s (0:01:19)
+# After: the check counts only ids above p1536 that are not added tokens of the tokenizer.json, and text mode stops.
+
+## 2. Tests: python -m pytest -v teams/09-evaluation/val_bpb/tests (17 existing + 12 at 1,131,084 ids)
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_find_parts_reads_both_layouts_and_skips_mac_junk PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_pooled_lane_is_bits_over_bytes_with_pack_mean_beside PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_text_and_shard_paths_give_identical_bits PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_outputs_record_no_local_folder_names PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_shard_mode_divides_by_n_raw_bytes PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_shard_mode_rejects_n_bytes_that_do_not_match_the_tokens PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_text_mode_counts_documents_that_are_not_nfc PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_shard_mode_checks_the_lane_of_every_shard PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_shard_mode_refuses_a_shard_without_a_lane PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_shard_mode_scores_only_the_chosen_split PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_reference_mode_passes_and_fails_by_the_limits PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_both_rules_give_identical_bits_on_text_and_shards PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_production_scores_one_eos_per_document_and_adds_no_bytes PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_shard_windows_start_and_end_by_rule PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_text_windows_use_the_eos_as_start_token PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_reference_mode_needs_the_lab_rule PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb.py::test_production_eos_opens_its_own_window_when_the_text_fills_the_last_one PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_the_synthetic_vocabulary_has_the_production_layout PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_the_forced_rows_are_tsais_twelve_and_the_encoder_matches_them_first PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_team5_reads_a_leading_space_row_as_an_added_token_or_a_bytelevel_piece PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_shards_score_dictionary_ids_with_the_stored_bytes PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_lab_rule_scores_one_token_fewer_per_doc_on_the_same_bytes PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_batch_size_does_not_change_the_bits PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_an_id_beyond_the_table_is_named PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_a_wrong_dictionary_or_forced_row_stops_the_run[dictionary unit, one byte changed] PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_a_wrong_dictionary_or_forced_row_stops_the_run[forced row without its leading space] PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_a_model_of_another_vocabulary_needs_its_own_unigram_prior PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_text_mode_refuses_a_tokenizer_that_gives_no_dictionary_ids[plain] PASSED
+teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py::test_text_mode_refuses_a_tokenizer_that_gives_no_dictionary_ids[with placeholders] PASSED
+======================= 29 passed in 104.36s (0:01:44) ========================
+peak working set: 2.15 GiB
+# The same tests with #1445's 1,131,072 ids (no forced rows): VAL_BPB_TEST_EXTRA=0 (the 2 forced-row cases skip)
+10 passed, 2 skipped in 71.38s (0:01:11)
+
+## 3. The leading-space row and Team 5's row check (Artifacts -> raw_token_bytes), p1536 plus the 12 rows
+# How the tokenizer.json stores " <EMAIL>" decides it (a one-off check, not in the repo; the test above checks the three
+# rows). The HF tokenizer's ids are for "<EMAIL> wrote to <NAME> at <EMAIL>, id:<ID>."
+added token (special or not)  : row 131078 = b' <EMAIL>', passes; HF ids [131072, 11949, 317, 131081, 541, 131078, 11, 1212, 25, 131076, 13]
+vocab piece "Ġ<EMAIL>" (U+0120): row 131078 = b' <EMAIL>', passes; HF never gives the forced ids (no merges lead to them)
+vocab piece " <EMAIL>"        : ValueError: Token ID 131078 contains a non-ByteLevel character (the run stops)
+# An added token is also matched first, leftmost and whole by the HF tokenizer, as TSAI's encoder rule says.
+
+## 4. Run by hand (inputs from the command in the header, in one folder)
+python teams/09-evaluation/val_bpb/val_bpb.py --shards shards --model-config config.json --tokenizer tokenizer.json \
+    --tokenizer-sha256 bb8f1f32cde7d6449d26db9ed609391bbda342029e315f4e764af8cdc70bd939 --byte-table raw_table.npz \
+    --random-init --max-batch-tokens 64 --device cpu --out out
+[ 1/3] code-python                  2 docs        19 tokens          78 bytes  bpb 4.8631  (0.4 s)
+[ 2/3] en-dclm                      3 docs        47 tokens         215 bytes  bpb 4.3726  (0.8 s)
+[ 3/3] ind-kn-sangraha-v            1 docs        48 tokens         690 bytes  bpb 1.3943  (0.8 s)
+
+# val_bpb: shards
+
+**RANDOM WEIGHTS: a plumbing test. These numbers mean nothing.**
+
+- tokenizer sha256 `bb8f1f32cde7d6449d26db9ed609391bbda342029e315f4e764af8cdc70bd939`, byte table sha256 `d3e58f9f564119282d35e946a167ed49d38edf09eb6753c328d12561a44b7c22`
+- model config `config.json` (sha256 `b43c1b4d927dc50b…`), weights: `random init`
+- rule: production (metric_v1 (#971): summed -log2 p / UTF-8 bytes as stored, no cross-doc context; production rule: one leading EOS, final EOS scored (0 bytes))
+- vocabulary 1,131,084 ids; scored ids above p1536's 131,072: 59 of 114
+- device cpu, float32, segmentation `bpb@tokwin (16-token windows)`, max docs per pack: all, batch of at most 64 tokens
+- bytes: docs.parquet n_raw_bytes (the text as stored); tokens: the shards' own; lane checked on every shard; NFC: not checked here (shards hold tokens, not text)
+- wall time 3.1 s, 36 scored tokens/s
+
+| pack | lane | docs | UTF-8 bytes | scored tokens | bits | bpb |
+|---|---|---:|---:|---:|---:|---:|
+| code-python | code | 2 | 78 | 19 | 379.3 | 4.8631 |
+| en-dclm | english | 3 | 215 | 47 | 940.1 | 4.3726 |
+| ind-kn-sangraha-v | indic | 1 | 690 | 48 | 962.1 | 1.3943 |
+
+| lane | packs | docs | UTF-8 bytes | scored tokens | bits | bpb pooled (main) | pack mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| code | 1 | 2 | 78 | 19 | 379.3 | 4.8631 | 4.8631 |
+| english | 1 | 3 | 215 | 47 | 940.1 | 4.3726 | 4.3726 |
+| indic | 1 | 1 | 690 | 48 | 962.1 | 1.3943 | 1.3943 |
+| ALL | 3 | 6 | 983 | 114 | 2,281.5 | 2.3209 | 3.5433 |
+
+# Forced ids in these shards, and the bytes their table rows give (val_bpb checks every doc's table bytes against n_bytes):
+code-python        2 forced ids, 14 bytes: '<EMAIL>', '<PHONE>'
+en-dclm            5 forced ids, 35 bytes: '<EMAIL>', ' <NAME>', ' <EMAIL>', '<ID>', ' <SECRET>'
+ind-kn-sangraha-v  0
+
+## 5. Cross-check with the review repo's metric_v1.py (era-v5-review-team-09 f3a2c252, the in-run eval's metric)
+# The same shards and the same random-init model (seed 0), production rule, window 16; metric_v1's score_fn scores as
+# Team 5's evaluate() does. As #1379 compared them on 66 real validation docs. shards3 holds the 7 forced ids above.
+== shards3: vocabulary 1,131,084, scored ids above p1536: 59 of 114
+lane          tokens v/m     bytes v/m     bits val_bpb   bits metric_v1   bpb diff
+code           19/19         78/78           379.319762       379.319762   +0.0e+00  counts same
+english        47/47        215/215          940.107580       940.107580   +0.0e+00  counts same
+indic          48/48        690/690          962.050757       962.050757   +0.0e+00  counts same
+ALL: val_bpb 2.320933976  metric_v1 2.320933976
+== shards_kn40: vocabulary 1,131,084, scored ids above p1536: 960 of 1920
+lane          tokens v/m     bytes v/m     bits val_bpb   bits metric_v1   bpb diff
+indic        1920/1920    27600/27600      38482.030271     38482.030271   +2.2e-16  counts same
+ALL: val_bpb 1.394276459  metric_v1 1.394276459
+largest |bpb difference|: 2.22e-16 (PASS at 1e-6)
+
+## 6. Memory and time by --max-batch-tokens (40 Kannada docs, 1,920 scored tokens, one process each)
+# Team 5's evaluate() scores the head 512 tokens at a time, so the peak stops rising above 512. The bits do not change.
+# The times include loading the 1.13M-row table and building the model.
+batch    16: peak  1.63 GiB,  54.5 s, tokens 1920, ids above p1536 960, bits 38482.030271
+batch    64: peak  2.13 GiB,  44.9 s, tokens 1920, ids above p1536 960, bits 38482.030271
+batch   256: peak  5.35 GiB,  45.0 s, tokens 1920, ids above p1536 960, bits 38482.030271
+batch   512: peak  9.13 GiB,  64.5 s, tokens 1920, ids above p1536 960, bits 38482.030271
+batch  1024: peak  9.37 GiB,  47.7 s, tokens 1920, ids above p1536 960, bits 38482.030271

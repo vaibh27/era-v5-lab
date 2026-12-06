@@ -2,10 +2,10 @@ strip_ckpt.py against Team 7's export_safetensors(), on a commit with dry run 2'
 176,398,881 parameters, 165,740,544 with one optimizer buffer each), saved by Team 7's Checkpointer; --scale 2 doubles
 every tensor count (352,797,762 parameters).
 
-Where: Linux (Docker python:3.11-slim on a 4-CPU, 16 GB VM on an Apple M4 Pro), torch 2.15.0+cpu, 4 threads. The commit
+Where: Linux (Docker python:3.11-slim on a 4-CPU, 16 GB VM on an Apple-silicon laptop), torch 2.15.0+cpu, 4 threads. The commit
 is read right after it is written, so the page cache is warm: the times are CPU and memory times, and "Read" counts
 bytes through read() (rchar), from the cache or the disk. On a network store the read bytes set the time.
-The probe bits are saved for a GPU device class ('cuda:NVIDIA H100 80GB HBM3'), as in a GPU-trained run: the export
+The probe bits are saved for a GPU device class ('cuda:80 GB GPU'), as in a GPU-trained run: the export
 runs the CPU probe but cannot compare it. One SGD-momentum optimizer keeps one buffer per parameter, so the commit is
 about 3% smaller than dry run 2's would be (no second AdamW buffer on 10.7M parameters). The tensor count (192 at
 scale 1) is not the run's. For --verify fingerprints the build adds MANIFEST.json fingerprints of the model.* tensors,
@@ -23,9 +23,9 @@ over 2 ranks). The real Team 5 model check is in check_strip_team5.log.
 The last two lines of each run: run_lab_ckpt.load_stripped() on the --verify files file, after the model is built
 (Linux: the peak is reset with /proc/self/clear_refs after the build), and one thread's sha256 rate on that file.
 safetensors' load_file maps the file: the peak it adds is the file's pages (page cache the kernel can reclaim), and no
-anonymous memory is held after the load. The sha256 rate is for this ARM VM (aarch64, Apple M4 Pro host); the review
+anonymous memory is held after the load. The sha256 rate is for this ARM VM (aarch64, Apple-silicon laptop host); the review
 of #917 measured 1.78 GB/s on an x86 laptop.
-commit: 176,398,881 parameters, 1,412.0 MB on disk (saved in 6.57 s); probe bits for 'cuda:NVIDIA H100 80GB HBM3'
+commit: 176,398,881 parameters, 1,412.0 MB on disk (saved in 6.57 s); probe bits for 'cuda:80 GB GPU'
 
 | Path | Wall time | Peak RSS | Read | Written |
 |---|---:|---:|---:|---:|
@@ -40,7 +40,7 @@ strip --verify files gives the same tensors as export_safetensors, bit for bit: 
 run_lab_ckpt.load_stripped() on the 706 MB file (fp32), in a fresh process after the model is built (RSS then 1,147 MB, anonymous 1,060 MB): 0.26 s (sha256, key checks, strict load); peak RSS added 707 MB, of which anonymous memory still held after the load 0 MB. The rest is the mapped file (page cache the kernel can reclaim), not a second copy.
 
 sha256 of the file, one thread, warm cache: 2.85 GB/s (aarch64, torch 2.15.0+cpu)
-commit: 352,797,762 parameters, 2,823.7 MB on disk (saved in 16.69 s); probe bits for 'cuda:NVIDIA H100 80GB HBM3'
+commit: 352,797,762 parameters, 2,823.7 MB on disk (saved in 16.69 s); probe bits for 'cuda:80 GB GPU'
 
 | Path | Wall time | Peak RSS | Read | Written |
 |---|---:|---:|---:|---:|
@@ -63,7 +63,7 @@ torch 2.15.0+cpu threads 4
 4
 MemTotal:       16341300 kB
 === scale 1 strip new
-commit: 176,398,881 parameters, 1,412.0 MB on disk (saved in 7.54 s); probe bits for 'cuda:NVIDIA H100 80GB HBM3'
+commit: 176,398,881 parameters, 1,412.0 MB on disk (saved in 7.54 s); probe bits for 'cuda:80 GB GPU'
 
 | Path | Wall time | Peak RSS | Read | Written |
 |---|---:|---:|---:|---:|
@@ -77,7 +77,7 @@ strip-files-bf16.safetensors.json files {'load': 0.069, 'total': 0.725, 'verify'
 strip-files.safetensors.json files {'load': 0.092, 'total': 0.871, 'verify': 0.48, 'write': 0.296} 1
 strip-fingerprints.safetensors.json fingerprints {'load': 0.07, 'total': 0.747, 'verify': 0.351, 'write': 0.316} 1
 === scale 1 strip old
-commit: 176,398,881 parameters, 1,412.0 MB on disk (saved in 6.96 s); probe bits for 'cuda:NVIDIA H100 80GB HBM3'
+commit: 176,398,881 parameters, 1,412.0 MB on disk (saved in 6.96 s); probe bits for 'cuda:80 GB GPU'
 
 | Path | Wall time | Peak RSS | Read | Written |
 |---|---:|---:|---:|---:|
@@ -91,7 +91,7 @@ strip-files-bf16.safetensors.json files {'load': 0.072, 'total': 0.747, 'verify'
 strip-files.safetensors.json files {'load': 0.085, 'total': 1.033, 'verify': 0.6, 'write': 0.348} None
 strip-fingerprints.safetensors.json fingerprints {'load': 0.091, 'total': 0.882, 'verify': 0.365, 'write': 0.416} None
 === scale 2 strip new
-commit: 352,797,762 parameters, 2,823.7 MB on disk (saved in 18.55 s); probe bits for 'cuda:NVIDIA H100 80GB HBM3'
+commit: 352,797,762 parameters, 2,823.7 MB on disk (saved in 18.55 s); probe bits for 'cuda:80 GB GPU'
 
 | Path | Wall time | Peak RSS | Read | Written |
 |---|---:|---:|---:|---:|
@@ -105,7 +105,7 @@ strip-files-bf16.safetensors.json files {'load': 0.228, 'total': 2.006, 'verify'
 strip-files.safetensors.json files {'load': 0.201, 'total': 2.384, 'verify': 1.502, 'write': 0.677} 2
 strip-fingerprints.safetensors.json fingerprints {'load': 0.303, 'total': 2.084, 'verify': 0.809, 'write': 0.957} 2
 === scale 2 strip old
-commit: 352,797,762 parameters, 2,823.7 MB on disk (saved in 21.07 s); probe bits for 'cuda:NVIDIA H100 80GB HBM3'
+commit: 352,797,762 parameters, 2,823.7 MB on disk (saved in 21.07 s); probe bits for 'cuda:80 GB GPU'
 
 | Path | Wall time | Peak RSS | Read | Written |
 |---|---:|---:|---:|---:|

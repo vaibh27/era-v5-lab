@@ -54,7 +54,7 @@ for sarvam-1 (#840), Q4_K_M 1.5 to 2.9 points below bf16 on MMLU for sarvam-1, G
 (`teams/12-quantization/eval_wide/results/RESULTS.md`). These are other models, so the 30B rows say "not measured on
 this model".
 
-Earlier Team 9 rows on the same items (`results/eval_mini_v1.json`, bf16, Apple M2 Pro or laptop GPU, Oct 2026) are
+Earlier Team 9 rows on the same items (`results/eval_mini_v1.json`, bf16, Apple-silicon or laptop GPU, Oct 2026) are
 shown in a second table, not rerun: Qwen2.5-0.5B, Qwen2.5-1.5B, SmolLM2-1.7B (MMLU, ARC-C, HellaSwag) and
 Qwen2.5-1.5B, gemma-2-2b, Llama-3.2-3B (MILU, MMLU-Pro, Belebele).
 

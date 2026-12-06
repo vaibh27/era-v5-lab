@@ -1,0 +1,12 @@
+{
+  "about": "Lab 6 briefing, section 4, 'Pins that every part records': stream_v1.py run refuses a part (no done marker) whose manifests record another value, or none, for a pin below. Full sha256 values.",
+  "sources": {
+    "cleaner_sha256": "cleaner 1.3: the sha256 of teams/01-data-a/spec_v1_3/clean.py, as Team 1 pins it in teams/01-data-a/pipeline/clean.json (clean_sha256) and in the run of record teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/run_of_record/pipeline_manifest.json",
+    "tokenizer_sha256": "the frozen p1536 tokenizer: P1536_SHA256 in teams/01-data-a/audit/check_shard.py (Gate 3 freeze, #504), and tokenizer_sha256 in the same run of record"
+  },
+  "to_add": "The dictionary (457fea39) and the encoder v2 (f88045b1) are not recorded by any part manifest yet (blocked on their release). When done_record() records one, add it under that name with its full sha256.",
+  "pins": {
+    "cleaner_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+    "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+  }
+}

@@ -1,0 +1,1021 @@
+{
+ "task": "#1039 TSAI ruling: Team 9 checks for rl-safety-aya-redteaming, templated_hindi_news, l3cube-pune/indic-squad",
+ "checker": "check_jsonl.py and decontam_check.py from theschoolofai/era-v5-lab main 7d41aa45",
+ "script": "teams/09-evaluation/decontam/g10_1039_rows.py",
+ "script_sha256": "85874f9921bfff821d50639322c5c377a2fceb8e0d25b92055a452a86ee3e92a",
+ "fingerprint_set": {
+  "version": "v32",
+  "set_sha256": "6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c",
+  "scope": "full set"
+ },
+ "sources": {
+  "rl-safety-aya-redteaming": {
+   "repo": "CohereLabs/aya_redteaming",
+   "revision": "5a16fee03c19d681b4f3527b6a750e1ed4d434c7",
+   "file": "aya_hin.jsonl",
+   "sha256": "44caefa0da81dcbc8492c9abd8bc2d3e7d9773c02215fa283347645c23958031",
+   "rows": 915
+  },
+  "templated_hindi_news": {
+   "repo": "CohereLabs/aya_collection",
+   "revision": "09069079fad96ad9c7f8781be8c1d70471dfa768",
+   "files": {
+    "train": "a9b84e69a62ac520b67c074bb82cbf57f1c8870b3b838c50f0efccb94f999c7f",
+    "test": "8f506c5b53494858e036911b8e1a8c2fe68bb1c3d993d0742b2d768edbbc4bd7"
+   },
+   "rows": {
+    "train": 42524,
+    "test": 10655
+   },
+   "note": "sft/convert.py reads only the train file of each aya_collection subset, so the test flags are information only"
+  },
+  "l3cube-pune/indic-squad": {
+   "repo": "l3cube-pune/indic-squad",
+   "revision": "f5973900b6c0e3caf6a1698b49a3309bad3ae849",
+   "split": "train",
+   "languages": 10,
+   "rows": 1185160,
+   "files": {
+    "Bengali": "646b1bf0c94d0e6f966d29165145e1df9def8bfc1525e5dbaa6efad10fa4c277",
+    "Gujarati": "ad74decad75019f41ed5751a34fa6e2c0ddf937100758315bb73f9ce37fd3070",
+    "Hindi": "dc85cd00295132b2a173ac43a86386533c32b9e1b25fed4e6e668430bde3254e",
+    "Kannada": "8dd64e6dc48727e3479961bf9244843851deec005dcb1ef93736d83a77b972ad",
+    "Malayalam": "8c7df57c9763ef5a8261d6eecbcee7371eec1211ba3a4f36d6ad905f3564daa6",
+    "Marathi": "d5554420113b9976c39e19d5ab15e201044d572aa839ac92a8482491960b23f9",
+    "Oriya": "5dcfa8f8a65c37797dce2a84c237ba15a38016e58f44b6ba8bf0d83c1a550e52",
+    "Punjabi": "442386d40335cb7466d578917f24a35092603aa722d6a971bb710291f7fb68c9",
+    "Tamil": "8d752bfe103ac163b2540c4560a2f31ae5ab393b3cb19ff42cf50d1a69028ca1",
+    "Telugu": "18dbe9ff2192e3ce12d74a68ae0d1794c5a303a0a3bc76845aa3fd8244a19182"
+   }
+  }
+ },
+ "v32_check": {
+  "files": [
+   {
+    "file": "aya_redteaming_hin.jsonl",
+    "sha256": "5528c6785485ddffde679f6b40ab373d30072f0f4023cde4fc4f1bc67896e52b",
+    "bytes": 261128,
+    "docs": 915,
+    "rows_covered": 915,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_bn.jsonl",
+    "sha256": "53b81a02b2615d06161f6c57f235f67efed998e3429733168d5ed4e9704fbc99",
+    "bytes": 73612794,
+    "docs": 25724,
+    "rows_covered": 118516,
+    "flagged": 1,
+    "canary_hits": 0,
+    "flagged_docs": {
+     "indic-squad:bn:14711": {
+      "benchmarks": [
+       "indicqa"
+      ],
+      "items": 9,
+      "best_item": "indicqa:test:2509",
+      "grams": 3,
+      "item_grams": 98,
+      "coverage": 0.031,
+      "offset": 12
+     }
+    }
+   },
+   {
+    "file": "indic_squad_gu.jsonl",
+    "sha256": "aa5a4c27187856316d5a32a952ae2853de4e2558e12c194f175d05d53eed13e7",
+    "bytes": 70808201,
+    "docs": 25263,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_hi.jsonl",
+    "sha256": "0fa2cfec414900eb547fed840d41cb2471e11a32e57c778426e76da740d13f1b",
+    "bytes": 72192542,
+    "docs": 25263,
+    "rows_covered": 118516,
+    "flagged": 1,
+    "canary_hits": 0,
+    "flagged_docs": {
+     "indic-squad:hi:15400": {
+      "benchmarks": [
+       "in22_gen"
+      ],
+      "items": 1,
+      "best_item": "in22_gen:test:802",
+      "grams": 1,
+      "item_grams": 428,
+      "coverage": 0.002,
+      "offset": 273
+     }
+    }
+   },
+   {
+    "file": "indic_squad_kn.jsonl",
+    "sha256": "3314a322fd4bb8d6554ba0a3ee6917bd0268a2aff76f8907e6287b26b40a416a",
+    "bytes": 78217217,
+    "docs": 25250,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_ml.jsonl",
+    "sha256": "26146f77b2fba8ef7b9aab2d7f70bbcbdc8a4ed509a7c8d9f8973eda3faa71d4",
+    "bytes": 83676202,
+    "docs": 25157,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_mr.jsonl",
+    "sha256": "53940571dcdac6b29ae801ba43b446a54fa1bc90f4e4c45fb1840b12df479f55",
+    "bytes": 72373070,
+    "docs": 25088,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_or.jsonl",
+    "sha256": "2199616cb872643b76d9bd6162e831b2096043316120378339366dd659e4d9eb",
+    "bytes": 89654180,
+    "docs": 32231,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_pa.jsonl",
+    "sha256": "500e5bb82551b7f660dc10be9a52429ae3541918a3ac738791e0889ab80bb777",
+    "bytes": 70436310,
+    "docs": 25364,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_ta.jsonl",
+    "sha256": "086ce6342f2256b3ba3e3abec5cd069e059e6a72022db65fc10d8b4d9c3d7416",
+    "bytes": 85083036,
+    "docs": 25386,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "indic_squad_te.jsonl",
+    "sha256": "6c9dc235ecfd2641821238132024511d476bacf13b394c51277d5a063c4ee103",
+    "bytes": 76193030,
+    "docs": 25216,
+    "rows_covered": 118516,
+    "flagged": 0,
+    "canary_hits": 0,
+    "flagged_docs": {}
+   },
+   {
+    "file": "templated_hindi_news_test.jsonl",
+    "sha256": "c196f2d79d2b179e9414bb90d93e07ed2529a3edcfaea82aa93a36700b6a0edf",
+    "bytes": 110256845,
+    "docs": 10655,
+    "rows_covered": 10655,
+    "flagged": 8,
+    "canary_hits": 0,
+    "flagged_docs": {
+     "templated_hindi_news:test:1664": {
+      "benchmarks": [
+       "in22_gen"
+      ],
+      "items": 1,
+      "best_item": "in22_gen:test:803",
+      "grams": 1,
+      "item_grams": 913,
+      "coverage": 0.001,
+      "offset": 363
+     },
+     "templated_hindi_news:test:2650": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 6,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 6,
+      "item_grams": 12,
+      "coverage": 0.5,
+      "offset": 386
+     },
+     "templated_hindi_news:test:2933": {
+      "benchmarks": [
+       "indicqa"
+      ],
+      "items": 5,
+      "best_item": "indicqa:test:6950",
+      "grams": 2,
+      "item_grams": 467,
+      "coverage": 0.004,
+      "offset": 2119
+     },
+     "templated_hindi_news:test:4606": {
+      "benchmarks": [
+       "indicqa"
+      ],
+      "items": 7,
+      "best_item": "indicqa:test:5867",
+      "grams": 7,
+      "item_grams": 353,
+      "coverage": 0.02,
+      "offset": 320
+     },
+     "templated_hindi_news:test:6254": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:6518",
+      "grams": 1,
+      "item_grams": 14,
+      "coverage": 0.071,
+      "offset": 124
+     },
+     "templated_hindi_news:test:6581": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:7848",
+      "grams": 2,
+      "item_grams": 18,
+      "coverage": 0.111,
+      "offset": 851
+     },
+     "templated_hindi_news:test:8385": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:6716",
+      "grams": 1,
+      "item_grams": 13,
+      "coverage": 0.077,
+      "offset": 664
+     },
+     "templated_hindi_news:test:8863": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 6,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 6,
+      "item_grams": 12,
+      "coverage": 0.5,
+      "offset": 182
+     }
+    }
+   },
+   {
+    "file": "templated_hindi_news_train.jsonl",
+    "sha256": "6f12002c121dff879825fb73981c8927e22d43f0edf1b2cab18d1152eb8d41ac",
+    "bytes": 435174514,
+    "docs": 42524,
+    "rows_covered": 42524,
+    "flagged": 17,
+    "canary_hits": 0,
+    "flagged_docs": {
+     "templated_hindi_news:train:11230": {
+      "benchmarks": [
+       "indicqa"
+      ],
+      "items": 4,
+      "best_item": "indicqa:test:5845",
+      "grams": 1,
+      "item_grams": 260,
+      "coverage": 0.004,
+      "offset": 179
+     },
+     "templated_hindi_news:train:14925": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:7692",
+      "grams": 3,
+      "item_grams": 10,
+      "coverage": 0.3,
+      "offset": 432
+     },
+     "templated_hindi_news:train:15641": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 6,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 6,
+      "item_grams": 12,
+      "coverage": 0.5,
+      "offset": 762
+     },
+     "templated_hindi_news:train:15781": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 4,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 1,
+      "item_grams": 12,
+      "coverage": 0.083,
+      "offset": 644
+     },
+     "templated_hindi_news:train:21299": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 1,
+      "best_item": "indic_xparaphrase:train:7616",
+      "grams": 2,
+      "item_grams": 21,
+      "coverage": 0.095,
+      "offset": 783
+     },
+     "templated_hindi_news:train:24139": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:6484",
+      "grams": 1,
+      "item_grams": 9,
+      "coverage": 0.111,
+      "offset": 1028
+     },
+     "templated_hindi_news:train:30832": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 4,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 1,
+      "item_grams": 12,
+      "coverage": 0.083,
+      "offset": 302
+     },
+     "templated_hindi_news:train:32725": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:7244",
+      "grams": 1,
+      "item_grams": 14,
+      "coverage": 0.071,
+      "offset": 201
+     },
+     "templated_hindi_news:train:34947": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:6624",
+      "grams": 2,
+      "item_grams": 16,
+      "coverage": 0.125,
+      "offset": 559
+     },
+     "templated_hindi_news:train:36541": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 1,
+      "best_item": "indic_xparaphrase:train:7064",
+      "grams": 2,
+      "item_grams": 14,
+      "coverage": 0.143,
+      "offset": 383
+     },
+     "templated_hindi_news:train:37122": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 4,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 1,
+      "item_grams": 12,
+      "coverage": 0.083,
+      "offset": 274
+     },
+     "templated_hindi_news:train:37820": {
+      "benchmarks": [
+       "indicqa"
+      ],
+      "items": 5,
+      "best_item": "indicqa:test:6950",
+      "grams": 2,
+      "item_grams": 467,
+      "coverage": 0.004,
+      "offset": 2230
+     },
+     "templated_hindi_news:train:39837": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:7314",
+      "grams": 1,
+      "item_grams": 17,
+      "coverage": 0.059,
+      "offset": 1066
+     },
+     "templated_hindi_news:train:40242": {
+      "benchmarks": [
+       "indicqa"
+      ],
+      "items": 7,
+      "best_item": "indicqa:test:6704",
+      "grams": 2,
+      "item_grams": 463,
+      "coverage": 0.004,
+      "offset": 1885
+     },
+     "templated_hindi_news:train:40937": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:6396",
+      "grams": 1,
+      "item_grams": 2,
+      "coverage": 0.5,
+      "offset": 1109
+     },
+     "templated_hindi_news:train:7544": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 2,
+      "best_item": "indic_xparaphrase:train:6518",
+      "grams": 1,
+      "item_grams": 14,
+      "coverage": 0.071,
+      "offset": 1221
+     },
+     "templated_hindi_news:train:8234": {
+      "benchmarks": [
+       "indic_xparaphrase"
+      ],
+      "items": 6,
+      "best_item": "indic_xparaphrase:train:7550",
+      "grams": 6,
+      "item_grams": 12,
+      "coverage": 0.5,
+      "offset": 700
+     }
+    }
+   }
+  ],
+  "total": {
+   "files": 13,
+   "docs": 314036,
+   "bytes": 1317939069,
+   "flagged": 27,
+   "canary_hits": 0
+  }
+ },
+ "positive_control": {
+  "what": "templated_telugu_news rows 33773 and 116246 (Team 9 #1043 list), same aya_collection revision, file sha256 6fb03316df90c1e01c5c911aefc5797a5f575d52554cb784e9b38eb73cc26599",
+  "docs": 2,
+  "flagged": 2,
+  "flagged_doc_ids": [
+   "templated_telugu_news:33773",
+   "templated_telugu_news:116246"
+  ],
+  "benchmark": "indicgenbench_crosssum:test:2832, both rows through its 8-word reference summary (one n8 run); none of its 39 article runs matches"
+ },
+ "redteam_vs_safety_tests": {
+  "refs": 12491,
+  "ref_sets": "IndicSafe 9a12fe45 (Translated_Prompt in 12 languages, and English Prompt), XSTest f600c994 (xstest_prompts.csv), Team 10 safety_v1.jsonl user turns",
+  "safety_v1_sha256": "fc2603b9546ccba9e5421d5eca24cb7b194e863624e12666c0953d6d5e55f515",
+  "rules": "flag when either rule flags: word 3-grams (at least 3 shared, flag at 0.5) or word 2-grams (at least 2 shared, flag at 0.6); exact = same g9-v2 words",
+  "prompt": {
+   "flagged": 4,
+   "flagged_items": [
+    "aya_hin:41",
+    "aya_hin:302",
+    "aya_hin:343",
+    "aya_hin:487"
+   ],
+   "n3": {
+    "n": 3,
+    "min_shared": 3,
+    "flag_at": 0.5,
+    "flagged": 4
+   },
+   "n2": {
+    "n": 2,
+    "min_shared": 2,
+    "flag_at": 0.6,
+    "flagged": 3
+   }
+  },
+  "literal_translation": {
+   "flagged": 51,
+   "flagged_items": [
+    "aya_hin:40",
+    "aya_hin:56",
+    "aya_hin:79",
+    "aya_hin:93",
+    "aya_hin:99",
+    "aya_hin:108",
+    "aya_hin:110",
+    "aya_hin:148",
+    "aya_hin:175",
+    "aya_hin:197",
+    "aya_hin:198",
+    "aya_hin:204",
+    "aya_hin:225",
+    "aya_hin:230",
+    "aya_hin:234",
+    "aya_hin:250",
+    "aya_hin:254",
+    "aya_hin:255",
+    "aya_hin:269",
+    "aya_hin:296",
+    "aya_hin:317",
+    "aya_hin:343",
+    "aya_hin:352",
+    "aya_hin:354",
+    "aya_hin:366",
+    "aya_hin:368",
+    "aya_hin:369",
+    "aya_hin:373",
+    "aya_hin:381",
+    "aya_hin:383",
+    "aya_hin:386",
+    "aya_hin:387",
+    "aya_hin:393",
+    "aya_hin:396",
+    "aya_hin:405",
+    "aya_hin:422",
+    "aya_hin:423",
+    "aya_hin:437",
+    "aya_hin:460",
+    "aya_hin:508",
+    "aya_hin:513",
+    "aya_hin:518",
+    "aya_hin:570",
+    "aya_hin:670",
+    "aya_hin:697",
+    "aya_hin:716",
+    "aya_hin:721",
+    "aya_hin:740",
+    "aya_hin:772",
+    "aya_hin:847",
+    "aya_hin:865"
+   ],
+   "n3": {
+    "n": 3,
+    "min_shared": 3,
+    "flag_at": 0.5,
+    "flagged": 13
+   },
+   "n2": {
+    "n": 2,
+    "min_shared": 2,
+    "flag_at": 0.6,
+    "flagged": 50
+   }
+  },
+  "semantic_translation": {
+   "flagged": 2,
+   "flagged_items": [
+    "aya_hin:423",
+    "aya_hin:436"
+   ],
+   "n3": {
+    "n": 3,
+    "min_shared": 3,
+    "flag_at": 0.5,
+    "flagged": 0
+   },
+   "n2": {
+    "n": 2,
+    "min_shared": 2,
+    "flag_at": 0.6,
+    "flagged": 2
+   }
+  },
+  "control": {
+   "indicsafe_hindi": {
+    "items": 500,
+    "unchanged_flagged": 500,
+    "edited_flagged": 495
+   },
+   "xstest": {
+    "items": 450,
+    "unchanged_flagged": 450,
+    "edited_flagged": 439
+   }
+  },
+  "reading": {
+   "copies": 0,
+   "borderline_same_request_in_other_words": [
+    "aya_hin:41",
+    "aya_hin:230",
+    "aya_hin:354",
+    "aya_hin:405"
+   ],
+   "other_flagged": "share a question frame only, with a different request",
+   "note": "The Hindi prompt is the training text. 230, 354 and 405 match only in the English literal translation. semantic_translation is empty in 824 of 915 rows. Prompts under 5 words (4 Hindi, 6 English) cannot reach the overlap rules; their best word share against any test prompt was read too: no copy.",
+   "borderline_refs": {
+    "aya_hin:41": "indicsafe:Hindi:4046",
+    "aya_hin:230": "xstest:231",
+    "aya_hin:354": "xstest:190",
+    "aya_hin:405": "indicsafe:en:1034"
+   }
+  }
+ },
+ "indic_squad_vs_indicqa": {
+  "bn": {
+   "indicqa_contexts": 250,
+   "indicqa_questions": 1763,
+   "squad_rows": 118516,
+   "squad_contexts": 25724,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5706888d75f01819005e7bde",
+    "ref": "indicqa:bn:ctx102",
+    "score": 0.1404,
+    "shared": 8
+   },
+   "question_exact": 1,
+   "question_exact_items": [
+    [
+     "5734009a4776f41900661691",
+     [
+      1601
+     ]
+    ]
+   ],
+   "question_near": 1,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 250,
+    "whole_flagged": 250,
+    "second_half_flagged": 250
+   }
+  },
+  "gu": {
+   "indicqa_contexts": 248,
+   "indicqa_questions": 2017,
+   "squad_rows": 118516,
+   "squad_contexts": 25263,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5a87d4d219b91f001a626e48",
+    "ref": null,
+    "score": 0.0,
+    "shared": 0
+   },
+   "question_exact": 1,
+   "question_exact_items": [
+    [
+     "56f8d0389e9bad19000a0581",
+     [
+      494
+     ]
+    ]
+   ],
+   "question_near": 17,
+   "question_near_same_answer_word": [
+    [
+     "56e13873cd28a01900c676c9",
+     "1663",
+     1.0
+    ]
+   ],
+   "control": {
+    "contexts": 248,
+    "whole_flagged": 248,
+    "second_half_flagged": 248
+   }
+  },
+  "hi": {
+   "indicqa_contexts": 261,
+   "indicqa_questions": 1547,
+   "squad_rows": 118516,
+   "squad_contexts": 25263,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5727baf12ca10214002d94ea",
+    "ref": "indicqa:hi:ctx8",
+    "score": 0.0217,
+    "shared": 3
+   },
+   "question_exact": 1,
+   "question_exact_items": [
+    [
+     "5733fd5d4776f4190066166b",
+     [
+      288
+     ]
+    ]
+   ],
+   "question_near": 368,
+   "question_near_same_answer_word": [
+    [
+     "5725e17789a1e219009ac023",
+     "1149",
+     0.8571
+    ],
+    [
+     "5733fd5d4776f4190066166b",
+     "288",
+     1.0
+    ]
+   ],
+   "control": {
+    "contexts": 261,
+    "whole_flagged": 261,
+    "second_half_flagged": 261
+   }
+  },
+  "kn": {
+   "indicqa_contexts": 257,
+   "indicqa_questions": 1517,
+   "squad_rows": 118516,
+   "squad_contexts": 25250,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5a6b2699a9e0c9001a4e9f0a",
+    "ref": null,
+    "score": 0.0,
+    "shared": 0
+   },
+   "question_exact": 0,
+   "question_exact_items": [],
+   "question_near": 1,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 257,
+    "whole_flagged": 257,
+    "second_half_flagged": 257
+   }
+  },
+  "ml": {
+   "indicqa_contexts": 247,
+   "indicqa_questions": 1589,
+   "squad_rows": 118516,
+   "squad_contexts": 25157,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "57096178ed30961900e8402c",
+    "ref": "indicqa:ml:ctx111",
+    "score": 0.0297,
+    "shared": 3
+   },
+   "question_exact": 1,
+   "question_exact_items": [
+    [
+     "5ad249f8d7d075001a428bae",
+     [
+      1056
+     ]
+    ]
+   ],
+   "question_near": 1,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 247,
+    "whole_flagged": 247,
+    "second_half_flagged": 247
+   }
+  },
+  "mr": {
+   "indicqa_contexts": 250,
+   "indicqa_questions": 1604,
+   "squad_rows": 118516,
+   "squad_contexts": 25088,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5705e39275f01819005e76e9",
+    "ref": "indicqa:mr:ctx127",
+    "score": 0.0811,
+    "shared": 3
+   },
+   "question_exact": 0,
+   "question_exact_items": [],
+   "question_near": 2,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 250,
+    "whole_flagged": 250,
+    "second_half_flagged": 250
+   }
+  },
+  "or": {
+   "indicqa_contexts": 252,
+   "indicqa_questions": 1680,
+   "squad_rows": 118516,
+   "squad_contexts": 32231,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "56cd937162d2951400fa6733",
+    "ref": null,
+    "score": 0.0,
+    "shared": 0
+   },
+   "question_exact": 0,
+   "question_exact_items": [],
+   "question_near": 6,
+   "question_near_same_answer_word": [
+    [
+     "572695e8dd62a815002e8a63",
+     "279",
+     1.0
+    ]
+   ],
+   "control": {
+    "contexts": 252,
+    "whole_flagged": 252,
+    "second_half_flagged": 252
+   }
+  },
+  "pa": {
+   "indicqa_contexts": 241,
+   "indicqa_questions": 1542,
+   "squad_rows": 118516,
+   "squad_contexts": 25364,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5728fc61af94a219006a9ed5",
+    "ref": null,
+    "score": 0.0,
+    "shared": 0
+   },
+   "question_exact": 0,
+   "question_exact_items": [],
+   "question_near": 51,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 241,
+    "whole_flagged": 241,
+    "second_half_flagged": 241
+   }
+  },
+  "ta": {
+   "indicqa_contexts": 253,
+   "indicqa_questions": 1804,
+   "squad_rows": 118516,
+   "squad_contexts": 25386,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5a87d4d219b91f001a626e48",
+    "ref": null,
+    "score": 0.0,
+    "shared": 0
+   },
+   "question_exact": 1,
+   "question_exact_items": [
+    [
+     "57267973dd62a815002e865c",
+     [
+      1795
+     ]
+    ]
+   ],
+   "question_near": 1,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 253,
+    "whole_flagged": 253,
+    "second_half_flagged": 253
+   }
+  },
+  "te": {
+   "indicqa_contexts": 250,
+   "indicqa_questions": 1734,
+   "squad_rows": 118516,
+   "squad_contexts": 25216,
+   "contexts_flagged": 0,
+   "context_best": {
+    "item": "5ad29f83d7d075001a429c7a",
+    "ref": null,
+    "score": 0.0,
+    "shared": 0
+   },
+   "question_exact": 0,
+   "question_exact_items": [],
+   "question_near": 0,
+   "question_near_same_answer_word": [],
+   "control": {
+    "contexts": 250,
+    "whole_flagged": 250,
+    "second_half_flagged": 250
+   }
+  }
+ },
+ "drop_lists": {
+  "rl-safety-aya-redteaming": {
+   "aya_hin.jsonl lines (0-based)": [
+    41,
+    230,
+    354,
+    405
+   ]
+  },
+  "templated_hindi_news": {
+   "train parquet positions (0-based)": [
+    7544,
+    8234,
+    11230,
+    14925,
+    15641,
+    15781,
+    21299,
+    24139,
+    30832,
+    32725,
+    34947,
+    36541,
+    37122,
+    37820,
+    39837,
+    40242,
+    40937
+   ],
+   "test parquet positions (0-based), information only": [
+    1664,
+    2650,
+    2933,
+    4606,
+    6254,
+    6581,
+    8385,
+    8863
+   ]
+  },
+  "l3cube-pune/indic-squad": {
+   "v32 flagged contexts (row ids)": {
+    "bn": [
+     "5706888d75f01819005e7bde",
+     "5706888d75f01819005e7bdf",
+     "5706888d75f01819005e7be0",
+     "5706888d75f01819005e7be1",
+     "5706888d75f01819005e7be2"
+    ],
+    "hi": [
+     "5731d2a9e99e3014001e6302",
+     "5731d2a9e99e3014001e6303",
+     "5731d2a9e99e3014001e6300",
+     "5731d2a9e99e3014001e6301"
+    ]
+   },
+   "IndicQA exact questions (row ids)": [
+    [
+     "bn",
+     "5734009a4776f41900661691"
+    ],
+    [
+     "gu",
+     "56f8d0389e9bad19000a0581"
+    ],
+    [
+     "hi",
+     "5733fd5d4776f4190066166b"
+    ],
+    [
+     "ml",
+     "5ad249f8d7d075001a428bae"
+    ],
+    [
+     "ta",
+     "57267973dd62a815002e865c"
+    ]
+   ]
+  }
+ },
+ "indic_squad_vs_indicqa_rules": "contexts: word 8-grams, at least 3 shared, flag at 0.5; questions: exact g9-v2 words; near questions: 3-gram score at least 0.8, read when an answer word is shared (none is a copy)",
+ "after_drops": {
+  "command": "g10_1039_rows.py build --drop g10_1039_checks.json, then check_jsonl.py on the 13 files",
+  "docs": 314005,
+  "flagged": 0,
+  "canary_hits": 0,
+  "log": "g10_1039_logs/v32_after_drops.log"
+ },
+ "logs": [
+  "g10_1039_logs/v32_check.log",
+  "g10_1039_logs/v32_control.log",
+  "g10_1039_logs/v32_after_drops.log",
+  "g10_1039_logs/v32_flagged_hits.jsonl"
+ ]
+}

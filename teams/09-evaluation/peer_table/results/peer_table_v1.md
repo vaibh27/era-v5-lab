@@ -37,13 +37,13 @@ HellaSwag: TSAI on #909 (wikiHow DMCA): internal scoring is allowed and TSAI dec
 |---|---|---|---|---|---|---:|---|---|
 | `dryrun2-1234.fp32.tier-a.lab.json` | lab:dryrun2-1234 | `8d1600b278a3` | fp32 | lab | arm | – |  | – |
 | `dryrun2-1234.fp32.tier-b.lab.json` | lab:dryrun2-1234 | `8d1600b278a3` | fp32 | lab | arm | – |  | – |
-| `qwen3-30b-a3b-base.Q6_K.check.json` | Qwen/Qwen3-30B-A3B-Base | `1b75feb79f60` | Q6_K | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 175.7 | MMLU 5346.9 | 0 |
-| `qwen3-30b-a3b-base.Q6_K.lab.json` | Qwen/Qwen3-30B-A3B-Base | `1b75feb79f60` | Q6_K | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 74.8 | ARC-C 189.4, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 1411.3, MMLU 211.3 | 0 |
-| `sarvam-1.bf16-gguf.lab.json` | sarvamai/sarvam-1 | `e9607337286d` | bf16 | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 15.5 | ARC-C 193.0, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 562.5, MMLU 278.4 | 0 |
-| `sarvam-1.fp32.lab.json` | sarvamai/sarvam-1 | `e9607337286d` | fp32 | hf | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 49.6 | ARC-C 198.7, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 2317.0, MMLU 232.3 | – |
-| `sarvam-30b.Q4_K_M.lab.json` | sarvamai/sarvam-30b-gguf | `54e15edbbcb1` | Q4_K_M | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 16.5 | ARC-C 214.9, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 570.4, MMLU 210.5 | 0 |
-| `smollm3-3b-base.bf16-gguf.lab.json` | HuggingFaceTB/SmolLM3-3B-Base | `d78a42f79198` | bf16 | llama-cpp-python 0.3.36 (in-process, logits_all) | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 19.0 | ARC-C 251.2, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 1604.6, MMLU 584.1 | 0 |
-| `smollm3-3b-base.fp32.check.json` | HuggingFaceTB/SmolLM3-3B-Base | `d78a42f79198` | fp32 | hf | Tesla T4, 15360 MiB + Tesla T4, 15360 MiB | 54.2 | ARC-C 505.5, ARC-Easy 857.1, PIQA 426.5 | – |
+| `qwen3-30b-a3b-base.Q6_K.check.json` | Qwen/Qwen3-30B-A3B-Base | `1b75feb79f60` | Q6_K | llama-cpp-python 0.3.36 (in-process, logits_all) | 2 x 16 GB GPU | 175.7 | MMLU 5346.9 | 0 |
+| `qwen3-30b-a3b-base.Q6_K.lab.json` | Qwen/Qwen3-30B-A3B-Base | `1b75feb79f60` | Q6_K | llama-cpp-python 0.3.36 (in-process, logits_all) | 2 x 16 GB GPU | 74.8 | ARC-C 189.4, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 1411.3, MMLU 211.3 | 0 |
+| `sarvam-1.bf16-gguf.lab.json` | sarvamai/sarvam-1 | `e9607337286d` | bf16 | llama-cpp-python 0.3.36 (in-process, logits_all) | 2 x 16 GB GPU | 15.5 | ARC-C 193.0, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 562.5, MMLU 278.4 | 0 |
+| `sarvam-1.fp32.lab.json` | sarvamai/sarvam-1 | `e9607337286d` | fp32 | hf | 2 x 16 GB GPU | 49.6 | ARC-C 198.7, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 2317.0, MMLU 232.3 | – |
+| `sarvam-30b.Q4_K_M.lab.json` | sarvamai/sarvam-30b-gguf | `54e15edbbcb1` | Q4_K_M | llama-cpp-python 0.3.36 (in-process, logits_all) | 2 x 16 GB GPU | 16.5 | ARC-C 214.9, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 570.4, MMLU 210.5 | 0 |
+| `smollm3-3b-base.bf16-gguf.lab.json` | HuggingFaceTB/SmolLM3-3B-Base | `d78a42f79198` | bf16 | llama-cpp-python 0.3.36 (in-process, logits_all) | 2 x 16 GB GPU | 19.0 | ARC-C 251.2, Belebele hi+Belebele ta+Belebele te+MILU bn+MILU hi+MILU ta+MILU te+MMLU-Pro 1604.6, MMLU 584.1 | 0 |
+| `smollm3-3b-base.fp32.check.json` | HuggingFaceTB/SmolLM3-3B-Base | `d78a42f79198` | fp32 | hf | 2 x 16 GB GPU | 54.2 | ARC-C 505.5, ARC-Easy 857.1, PIQA 426.5 | – |
 
 Canary scan (`canary_scan.py --lab-only`, `qwen3_sarvam-30b_sarvam-1-gguf_llamacpp.log`): docs 21476 with_canary 0 hits 0
 
@@ -140,10 +140,10 @@ Canary scan (`canary_scan.py --lab-only`, `smollm3_llamacpp_bf16.log`): docs 248
 | Model | dtype | Device | MMLU | MILU hi | MILU te | MILU ta | MILU bn | ARC-C | HellaSwag | MMLU-Pro | Belebele hi | Belebele te | Belebele ta |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Llama-3.2-3B | bfloat16 | Laptop GPU | – | 36.0 | 32.0 | 29.0 | 41.0 | – | held (#909) | 22.0 | 49.0 | 32.0 | 42.0 |
-| Qwen2.5-0.5B | bfloat16 | Apple M2 Pro | 49.5 | – | – | – | – | 32.8 | held (#909) | – | – | – | – |
-| Qwen2.5-1.5B | bfloat16 | Apple M2 Pro | 63.9 | – | – | – | – | 44.0 | held (#909) | – | – | – | – |
+| Qwen2.5-0.5B | bfloat16 | 32 GB Apple-silicon laptop | 49.5 | – | – | – | – | 32.8 | held (#909) | – | – | – | – |
+| Qwen2.5-1.5B | bfloat16 | 32 GB Apple-silicon laptop | 63.9 | – | – | – | – | 44.0 | held (#909) | – | – | – | – |
 | Qwen2.5-1.5B | bfloat16 | Laptop GPU | – | 37.0 | 33.0 | 31.0 | 26.0 | – | held (#909) | 27.7 | 36.0 | 30.0 | 35.0 |
-| SmolLM2-1.7B | bfloat16 | Apple M2 Pro | 53.7 | – | – | – | – | 45.2 | held (#909) | – | – | – | – |
+| SmolLM2-1.7B | bfloat16 | 32 GB Apple-silicon laptop | 53.7 | – | – | – | – | 45.2 | held (#909) | – | – | – | – |
 | gemma-2-2b | bfloat16 | Laptop GPU | – | 31.0 | 28.0 | 30.0 | 34.0 | – | held (#909) | 23.3 | 45.0 | 35.0 | 42.0 |
 
 ## Inputs
