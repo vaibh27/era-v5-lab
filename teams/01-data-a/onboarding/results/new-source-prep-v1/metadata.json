@@ -1,0 +1,287 @@
+{
+  "accepted": false,
+  "method": "Hub API record and raw README at each pinned revision, public endpoints, no login",
+  "note": "Proposals for review, not registry entries (sources.json stays empty) and not source acceptance.",
+  "production_ready": false,
+  "read_on": "2026-12-02",
+  "schema_version": 1,
+  "scope": "the seven eligible additions in inventory-v3/ownership_queue.csv outside the original 35 sources: metadata step only",
+  "sources": [
+    {
+      "blockers": [
+        "question is blank (card line 112); rebuilding it touches Codeforces data that only TSAI's OCR-2 job (#565) may read",
+        "pretraining use of a Team 10 post-training set is TSAI's call",
+        "each file is one 20,000-row group; in two of the six files the sampler would choose, the sampled columns exceed its 256 MiB per-asset cap (ocr2_footers.json)"
+      ],
+      "dataset": "OpenCodeReasoning-2",
+      "gated": false,
+      "generator": "R1 (solutions) and QwQ (critiques) (card line 74)",
+      "hub_id": "nvidia/OpenCodeReasoning-2",
+      "hub_language_tags": null,
+      "hub_license_tags": "cc-by-4.0",
+      "ownership_subset": "train/cpp;train/python",
+      "packs": [
+        {
+          "asset_pattern": "train/python/*.parquet",
+          "assets": 70,
+          "mapping_status": "proposed: r1_generation holds the reasoning and the code; qwq_critique (another model's critique) and solution (the extracted code) are left out",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "python",
+            "license": "cc-by-4.0",
+            "license_source": "https://huggingface.co/datasets/nvidia/OpenCodeReasoning-2/blob/eadf535931451525f3e5621d0f960c240bc62fd9/README.md",
+            "script": "Latn"
+          },
+          "pack_id": "b2-opencodereasoning-2-python",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "r1_generation"
+            ]
+          }
+        },
+        {
+          "asset_pattern": "train/cpp/*.parquet",
+          "assets": 59,
+          "mapping_status": "proposed: r1_generation holds the reasoning and the code; qwq_critique (another model's critique) and solution (the extracted code) are left out",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "cpp",
+            "license": "cc-by-4.0",
+            "license_source": "https://huggingface.co/datasets/nvidia/OpenCodeReasoning-2/blob/eadf535931451525f3e5621d0f960c240bc62fd9/README.md",
+            "script": "Latn"
+          },
+          "pack_id": "b2-opencodereasoning-2-cpp",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "r1_generation"
+            ]
+          }
+        }
+      ],
+      "revision": "eadf535931451525f3e5621d0f960c240bc62fd9",
+      "terms": "no model-terms clause on the card; per-sample license column",
+      "upstream_evidence": {
+        "api_url": "https://huggingface.co/api/datasets/nvidia/OpenCodeReasoning-2/revision/eadf535931451525f3e5621d0f960c240bc62fd9",
+        "card_sha256": "41342603f3f2562dcb9355a59d7bb809c16097fc926e7befc7f05f5d6d9df809",
+        "card_url": "https://huggingface.co/datasets/nvidia/OpenCodeReasoning-2/blob/eadf535931451525f3e5621d0f960c240bc62fd9/README.md",
+        "metadata_sha256": "d518aac43a60af4b666bf490f7a944d12b400ea61440835f1bc459c6471d7ffd"
+      }
+    },
+    {
+      "blockers": [
+        "text is in nested messages; onboarding text_mapping takes flat string fields only, so it needs a messages adapter",
+        "author identity columns username and user_url (card lines 98-99) and url must stay out of the text"
+      ],
+      "dataset": "Nemotron-SFT-Math-v4",
+      "gated": false,
+      "generator": "DeepSeek-V4-Pro (card lines 29, 87)",
+      "hub_id": "nvidia/Nemotron-SFT-Math-v4",
+      "hub_language_tags": [
+        "en"
+      ],
+      "hub_license_tags": [
+        "cc-by-4.0",
+        "cc-by-sa-4.0"
+      ],
+      "ownership_subset": "data",
+      "packs": [
+        {
+          "asset_pattern": "data/*.parquet",
+          "assets": 12,
+          "mapping_status": "needs an adapter: problem, then the assistant turns of messages (content and reasoning_content)",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "en",
+            "license": "cc-by-4.0 (AoPS samples) and cc-by-sa-4.0 (Math StackExchange samples); per-sample license column",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Math-v4/blob/84d42ad0cb960f07f951b9baa9ed2b46a5a18c66/README.md",
+            "script": "Latn"
+          },
+          "pack_id": "b2-nemotron-sft-math-v4",
+          "text_mapping": null
+        }
+      ],
+      "revision": "84d42ad0cb960f07f951b9baa9ed2b46a5a18c66",
+      "terms": "no model-terms clause on the card; CC BY-SA 4.0 for Math StackExchange samples (card line 52)",
+      "upstream_evidence": {
+        "api_url": "https://huggingface.co/api/datasets/nvidia/Nemotron-SFT-Math-v4/revision/84d42ad0cb960f07f951b9baa9ed2b46a5a18c66",
+        "card_sha256": "f979f03a730d021537a6896211d55f6ef2dc2bdc629279720547c72a14de0986",
+        "card_url": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Math-v4/blob/84d42ad0cb960f07f951b9baa9ed2b46a5a18c66/README.md",
+        "metadata_sha256": "0df083219050dd3d9e90d11d86848a0d68fb3b43d43ee05eba67cc2967e36dce"
+      }
+    },
+    {
+      "blockers": [
+        "gated (auto approval with an acknowledgement form)",
+        "the research-only statement conflicts with pretraining use; TSAI decision needed before access is requested",
+        "one JSON file, not Parquet, so the Parquet sampler cannot read it"
+      ],
+      "dataset": "xlam-function-calling-60k",
+      "gated": "auto",
+      "generator": "DeepSeek-V2-Chat and Mixtral-8x22B-Inst (card page, not hashed)",
+      "hub_id": "Salesforce/xlam-function-calling-60k",
+      "hub_language_tags": [
+        "en"
+      ],
+      "hub_license_tags": "cc-by-4.0",
+      "ownership_subset": "xlam_function_calling_60k.json",
+      "packs": [
+        {
+          "asset_pattern": "xlam_function_calling_60k.json",
+          "assets": 1,
+          "mapping_status": "proposed: query and answers are stored as JSON strings; tools left out",
+          "metadata": {
+            "domain": "code-adjacent",
+            "lane": "code-adjacent",
+            "language": "en",
+            "license": "cc-by-4.0 (Hub tag); card: research purposes only",
+            "license_source": "https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k/blob/26d14ebfe18b1f7b524bd39b404b50af5dc97866/README.md",
+            "script": "Latn"
+          },
+          "pack_id": "b2-xlam-function-calling-60k",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "query",
+              "answers"
+            ]
+          }
+        }
+      ],
+      "revision": "26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+      "terms": "the card states 'research purposes only in support of an academic paper' (card page, not hashed)",
+      "upstream_evidence": {
+        "api_url": "https://huggingface.co/api/datasets/Salesforce/xlam-function-calling-60k/revision/26d14ebfe18b1f7b524bd39b404b50af5dc97866",
+        "card_note": "raw README returns 401 without access (gated); card claims read on the Hub page, not hashed",
+        "card_sha256": null,
+        "card_url": "https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k/blob/26d14ebfe18b1f7b524bd39b404b50af5dc97866/README.md",
+        "metadata_sha256": "6bc4e6a5e6c824e17ec3c5adace087c9eb798a3929e4baf2c5835bb6957b588a"
+      }
+    },
+    {
+      "blockers": [
+        "gated (manual approval: company, institutional email, model training purposes only)",
+        "schema and row counts unknown without access",
+        "language and script are not stated for the MATH and General configs (the card mentions multilingual Q&A), so both are recorded as unknown",
+        "model terms pending with Team 10 and TSAI"
+      ],
+      "dataset": "Nemotron-Pretraining-SFT-v1",
+      "gated": "manual",
+      "generator": "DeepSeek-R1(-0528), Qwen2.5/Qwen3, Mixtral-8x22B, DeepSeek-V3 and others (card page, not hashed)",
+      "hub_id": "nvidia/Nemotron-Pretraining-SFT-v1",
+      "hub_language_tags": null,
+      "hub_license_tags": "other",
+      "ownership_subset": "Nemotron-SFT-Code;Nemotron-SFT-MATH;Nemotron-SFT-General",
+      "packs": [
+        {
+          "asset_pattern": "Nemotron-SFT-Code/*.parquet",
+          "assets": 78,
+          "mapping_status": "schema not readable without access (dataset viewer 401)",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "code (languages not stated)",
+            "license": "other: NVIDIA Open Data License Agreement",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-Pretraining-SFT-v1/blob/3f1a5b884d0b890f02ead979ce698dc95debd953/README.md",
+            "script": "Latn"
+          },
+          "pack_id": "b2-nemotron-pretraining-sft-v1-code",
+          "text_mapping": null
+        },
+        {
+          "asset_pattern": "Nemotron-SFT-MATH/*.parquet",
+          "assets": 158,
+          "mapping_status": "schema not readable without access (dataset viewer 401)",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "unknown",
+            "license": "other: NVIDIA Open Data License Agreement",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-Pretraining-SFT-v1/blob/3f1a5b884d0b890f02ead979ce698dc95debd953/README.md",
+            "script": "unknown"
+          },
+          "pack_id": "b2-nemotron-pretraining-sft-v1-math",
+          "text_mapping": null
+        },
+        {
+          "asset_pattern": "Nemotron-SFT-General/*.parquet",
+          "assets": 68,
+          "mapping_status": "schema not readable without access (dataset viewer 401)",
+          "metadata": {
+            "domain": "english",
+            "lane": "english",
+            "language": "unknown",
+            "license": "other: NVIDIA Open Data License Agreement",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-Pretraining-SFT-v1/blob/3f1a5b884d0b890f02ead979ce698dc95debd953/README.md",
+            "script": "unknown"
+          },
+          "pack_id": "b2-nemotron-pretraining-sft-v1-general",
+          "text_mapping": null
+        }
+      ],
+      "revision": "3f1a5b884d0b890f02ead979ce698dc95debd953",
+      "terms": "card: a model trained on it may be subject to redistribution and use requirements in the Qwen License Agreement and the DeepSeek License Agreement; Team 10/TSAI decision pending",
+      "upstream_evidence": {
+        "api_url": "https://huggingface.co/api/datasets/nvidia/Nemotron-Pretraining-SFT-v1/revision/3f1a5b884d0b890f02ead979ce698dc95debd953",
+        "card_note": "raw README returns 401 without access (gated); card claims read on the Hub page, not hashed",
+        "card_sha256": null,
+        "card_url": "https://huggingface.co/datasets/nvidia/Nemotron-Pretraining-SFT-v1/blob/3f1a5b884d0b890f02ead979ce698dc95debd953/README.md",
+        "metadata_sha256": "ed2ebd2dc607621a64486355422b00662a72a471aab9437d7667113f98715678"
+      }
+    },
+    {
+      "blockers": [
+        "no text in the Hub repo: the loader reads books from storage.googleapis.com/deepmind-gutenberg/ (loader line 39), so the Hub adapters cannot read it",
+        "the card advises against training a general-purpose language model (card line 93); inclusion is a decision",
+        "offensive words listed by Ofcom are mapped to placeholder tokens (card line 91)"
+      ],
+      "dataset": "PG-19",
+      "gated": false,
+      "generator": "none (Project Gutenberg books before 1919)",
+      "hub_id": "deepmind/pg19",
+      "hub_language_tags": [
+        "en"
+      ],
+      "hub_license_tags": [
+        "apache-2.0"
+      ],
+      "ownership_subset": "(loading script; books outside the Hub)",
+      "packs": [
+        {
+          "asset_pattern": "books at storage.googleapis.com/deepmind-gutenberg/ (data/train_files.txt)",
+          "assets": null,
+          "mapping_status": "proposed; needs a non-Hub reader",
+          "metadata": {
+            "domain": "english",
+            "lane": "english",
+            "language": "en",
+            "license": "apache-2.0",
+            "license_source": "https://huggingface.co/datasets/deepmind/pg19/blob/4d28bd77e66947ad3835cf78ed7aaeb4dd87ad8b/README.md",
+            "script": "Latn"
+          },
+          "pack_id": "b2-pg19",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "text"
+            ]
+          }
+        }
+      ],
+      "revision": "4d28bd77e66947ad3835cf78ed7aaeb4dd87ad8b",
+      "terms": "apache-2.0; no generator terms",
+      "upstream_evidence": {
+        "api_url": "https://huggingface.co/api/datasets/deepmind/pg19/revision/4d28bd77e66947ad3835cf78ed7aaeb4dd87ad8b",
+        "card_sha256": "eb5b62899a8da306fe41d778dc8e7d4845831d72b677b854efd79cc7e0f4f5e0",
+        "card_url": "https://huggingface.co/datasets/deepmind/pg19/blob/4d28bd77e66947ad3835cf78ed7aaeb4dd87ad8b/README.md",
+        "loader_sha256": "05abf775677301e69935805db4507f7dd4a98beaa69738e4116c2bd1a2f82179",
+        "loader_url": "https://huggingface.co/datasets/deepmind/pg19/blob/4d28bd77e66947ad3835cf78ed7aaeb4dd87ad8b/pg19.py",
+        "metadata_sha256": "05f938b5914e7b95d56fa96b8ee45462072d552b4b4b62b8e89312260a1cf369"
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+# PRD-2 privacy behaviour and representative sampling
+
+Owner: TEJASKUMAR-REDDY-J (privacy behaviour and sampling). Structural helpers stay with smitasasindran.
+Branch `g1-b2-prd2-privacy-sampling`, based on `g1-b2-production-readiness` at `2ff9f929`.
+Nothing here is approved, accepted or admitted to training. Production `pack_table.json`, `clean.json`
+and `sources.json` are unchanged. Gold/harm is not established.
+
+This folder is the record of candidate `7c742493`. Fixes for the review of `cee3d4b3` (colon-ending
+passwords, one-pass CLI replacement), their benchmark and the regenerated real-row evidence are in
+[review-fixes/](review-fixes/README.md).
+On the integrated base (`9dabf2a9`, PRD-1 #100 and cleaner v1.2) the combined candidate and its evidence are in
+[integrated-9dabf2a9/](integrated-9dabf2a9/README.md).
+
+## What changed
+
+**Candidate privacy (`candidate_privacy.py`).** The integrated candidate before this change is
+`7d46f0bb…` (LF). The new one is recorded in [summary.json](summary.json) (`candidate_sha256_lf`).
+
+| Finding | Before (`7d46f0bb`) | Now |
+|---|---|---|
+| A3 command wrappers | logins masked as `<EMAIL>` after `sudo -u …`, `nohup`, `timeout N`, `env VAR=…`, `VAR=… cmd`, `sshpass`, `autossh`, `ssh-copy-id`, make `-cmd`, batch `call`/`start`, CMake `COMMAND` inline after `(` or other arguments | login target kept; the rest of the line keeps its privacy (contacts in the remote command are still masked) |
+| ssh_config | `ProxyJump user@host` lines masked | validated jump logins kept, as for `-J`/`-o ProxyJump` |
+| A2 template passwords | `{self.password}`, `{cfg['pw']}`, `${db.password}`, `$($env:TOKEN)`, `${1}`/`$1` became `<SECRET>` and broke code | kept as templates |
+| lowercase `$name` URL password | masked as `<SECRET>` (shell `$pwd`, Julia `$pw` broke) | kept: the scan found 3 such passwords, all shell variables, and no literal spelled like a variable. A literal `$ecret…` is a documented limit |
+| credentials outside URLs (new) | never masked: `mysql -p<pw>`, `--password=<pw>`, `sshpass -p <pw>`, `curl/wget -u user:<pw>`, `ENV/export/-e/ARG *PASS[WORD]=<pw>`, `ENV *PASSWORD <pw>` | new rule `B2-PROPOSAL-CLI-CREDENTIAL-001` (registered next to the URL rule, on all 26 experiment routes) masks the literal value only. Variables, templates, file paths, empty values, booleans, prompts, code expressions and `*_ASKPASS` helpers stay. Defaults such as `root`/`password` are masked too, as the URL rule already does |
+| B7 HTML entities | `name&#64;domain` / `&#x40;` / `&commat;` seen by no rule | decoded copy judged by the email rule; masked only when that rule masks it (role and example exemptions still apply) |
+
+Both new behaviours run in the built candidate's rule registry (`integration_proposal.py`), the path real
+rows take, not only in the `ExperimentalProfile` expectation helper; `test_built_candidate_applies_prd2_rules_on_the_real_route`
+checks this on the built cleaner.
+
+Still masked on purpose (privacy over preservation, leaks nothing): logins held in data rather than a command
+(`Connection("user@host")`, `host="user@host"`, `TARGET=user@host`), and a command held in a variable (`$(SSH) user@host`).
+
+**Sampling (`prd2_sampling.py`, new).**
+- `language_sample`: Jupyter scripts are one source routed per record by `lang`/`ext`. Row groups are chosen
+  first (seed 974), then rows among the records that `record_routing.record_language` routes to that language.
+  A group with too few rows gives what it has; the shortfall is recorded and never filled from elsewhere.
+- Shell/build: 24 rows per pack across up to three assets and six row groups (single-file sources: six groups
+  of the one file). `tcsh` has five non-empty row groups, so 20 rows.
+- Historical replay: the 2 Dec 168-row OPC/notebook/issues collection, same design (seed 974, 3 assets x 2 groups
+  x 4 rows, 12/32 MiB per asset/pack).
+- Group scan: every row of the selected row groups is cleaned too (64/160 MiB caps), which is where real masking
+  shows up; 24-row samples mostly come back unchanged.
+
+## Reproduce
+
+From `teams/01-data-a/onboarding`, with authenticated Hub access already granted for the gated bigcode
+datasets (no terms are accepted by a tool):
+
+```bash
+python prd2_sampling.py assets --out results/production-readiness/prd2/assets.json   # pinned file lists, metadata only
+python prd2_sampling.py run --work <empty dir outside the repo> --evidence results/production-readiness/prd2 \
+    --baseline <the 7d46f0bb candidate_clean.py>                                       # ~20 min, network-bound
+python prd2_sampling.py report --evidence results/production-readiness/prd2            # the tables below
+```
+
+The work directory receives the built candidate and `review.local.json` (short diff contexts for a human
+reader). Neither is committed. Rows are read with HTTP range requests and kept in memory.
+
+## Results
+
+Final candidate `7c742493…` (LF), compared row by row with `7d46f0bb…`. Generated by `prd2_sampling.py report`.
+
+| Pack | Kind | Assets / groups | Sampled rows (changed, 2nd pass) | Scanned rows | Rows changed | `<EMAIL>` | `<SECRET>` | `<PHONE>`/`<ADDRESS>` | Differs from 2 Dec candidate | Differs from pinned email-only |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `b2-issues-kaggle-notebooks-issues` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 9 | 7 | 5 | 0/0 | 2 | 4 |
+| `b2-opc-fineweb-code-corpus` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 116 | 158 | 6 | 1/1 | 4 | 103 |
+| `b2-starcoder2data-extras-issues-kaggle-issues` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 11 | 16 | 26 | 0/0 | 1 | 7 |
+| `b2-starcoder2data-extras-issues-kaggle-kaggle` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 0 | 0 | 0 | 0/0 | 0 | 0 |
+| `b2-starcoderdata-github-issues` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 15 | 11 | 13 | 0/0 | 1 | 9 |
+| `b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-julia` | notebook-script | 3 / 6 | 24 (0, 0) | 75 | 0 | 0 | 0 | 0/0 | 0 | 0 |
+| `b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-python` | notebook-script | 3 / 6 | 24 (0, 0) | 5,811 | 20 | 14 | 20 | 0/0 | 1 | 14 |
+| `b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-r` | notebook-script | 3 / 6 | 24 (0, 0) | 44 | 0 | 0 | 0 | 0/0 | 0 | 0 |
+| `b2-starcoderdata-jupyter-jupyter-structured-clean-dedup` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 22 | 12 | 34 | 0/0 | 1 | 15 |
+| `b2-starcoderdata-other-languages-awk` | shell/build | 1 / 6 | 24 (0, 0) | 5,289 | 0 | 0 | 0 | 0/0 | 0 | 0 |
+| `b2-starcoderdata-other-languages-batchfile` | shell/build | 1 / 6 | 24 (0, 0) | 6,000 | 18 | 36 | 29 | 0/0 | 7 | 16 |
+| `b2-starcoderdata-other-languages-cmake` | shell/build | 1 / 6 | 24 (0, 0) | 6,000 | 2 | 2 | 0 | 0/0 | 0 | 0 |
+| `b2-starcoderdata-other-languages-dockerfile` | shell/build | 1 / 6 | 24 (0, 0) | 6,000 | 39 | 5 | 40 | 0/0 | 29 | 36 |
+| `b2-starcoderdata-other-languages-makefile` | shell/build | 2 / 6 | 24 (0, 0) | 6,000 | 22 | 1466 | 28 | 0/0 | 5 | 10 |
+| `b2-starcoderdata-other-languages-powershell` | shell/build | 2 / 6 | 24 (0, 0) | 5,814 | 5 | 2 | 3 | 0/0 | 5 | 4 |
+| `b2-starcoderdata-other-languages-shell` | shell/build | 3 / 6 | 24 (0, 0) | 6,000 | 33 | 10 | 59 | 0/0 | 18 | 32 |
+| `b2-starcoderdata-other-languages-tcsh` | shell/build | 1 / 5 | 20 (1, 0) | 4,806 | 12 | 2 | 24 | 0/0 | 9 | 11 |
+| `b2-the-stack-github-issues` | historical-168-replay | 3 / 6 | 24 (0, 0) | 6,000 | 89 | 173 | 5 | 0/0 | 1 | 6 |
+| **total** | | | 428 (1, 0) | 93,839 | 413 | 1914 | 292 | 1/1 | 84 | 267 |
+
+| Credential form left unmasked (scan) | `curl_user_password` | `mysql_p_flag` | `password_env_assignment` | `password_option` | `sshpass_p` |
+|---|---:|---:|---:|---:|---:|
+| matches | 0 | 1 | 49 | 15 | 3 |
+
+The 428 sampled rows: 24 per pack (tcsh 20). Shell/build packs on 1–3 assets, six row groups each; the
+Jupyter languages filtered before rows were chosen; the seven replay packs with their 2 Dec design. Bytes read,
+selected assets, row groups and upstream ordinals are per asset in [pack_reports.json](pack_reports.json).
+
+**168-row replay.** All seven packs select the same assets and read the same bytes as the 2 Dec record
+(`opc_notebook_issues_sampling` in validation.json); all 168 rows stay unchanged under the final candidate, with
+zero second-pass changes. The masking on those packs shows only in their group scans.
+
+## Reviewed differences
+
+All rows of the scan that differ from the 2 Dec candidate were read in the local review file (contexts only,
+not committed). On the final candidate they are:
+- literal command-line passwords now masked: `mysql/mysqldump/mysqladmin -p…` (including a cloud-hosted
+  database and IPython `!mysql`), `curl -u/--user user:…`, `sshpass -p …`, `--password=…`, and `*PASSWORD`/`*PASS`
+  values in `ENV`, `ARG`, `export`, `docker run -e` and plain assignments;
+- template URL users and positional parameters kept again (`https://$($env:TOKEN)@…`, `https://${1}:${2}@…`,
+  `http://w:$pwd@…`);
+- a partly upstream-redacted value (`ENV POSTGRES_PASSWORD abc<PASSWORD>&`) has its visible prefix masked.
+
+One false-positive class found during review and fixed before the final run: `GIT_ASKPASS=echo` (a helper
+program). The 24-row samples now include one changed row (a `tcsh` row with `mysql -u … -p…`); every sampled
+and scanned row is unchanged by a second pass.
+
+Credential spellings still unmasked in the scan are listed in the second table. They were read: empty values,
+booleans, upstream `<PASSWORD>` placeholders, prompts, variables, file paths (`--password password.txt`), the
+space form `--password db` / `wget --password XXX`, escaped quotes (`sshpass -p \"vagrant\"`), and the
+gcc `-pipe` flag after a MySQL include path (which the rule correctly ignores but the counter counts).
+
+## Coordination (privacy decisions for structure owned elsewhere)
+
+- **reStructuredText literal blocks (B2)**, recognising `::` + indent and `.. sourcecode::` is a structural
+  helper (smitasasindran). Privacy behaviour once recognised: treat as code spans (login-safe email-only, the
+  pinned parser for listed languages), the same as `.. code-block::`. No change here.
+- **Unsupported fences (B3)**, `bash`/`sh`/`console`/`shell`/`powershell` fences keep login-safe email-only;
+  the phone/address rules hit IPs, ports and sizes in shell output (PRD-3 part B). `sql`/`yaml`/`json` stay
+  email-only. Phone/address in those fences remains a stated gap, for aneeshads's PRD-3 counts.
+- **HTML (B7)**, entity-encoded emails handled here. `tel:` links in attributes are not masked: a number on
+  its own is not private evidence under the prose F1, which this route uses.
+
+## Outstanding (explicit)
+
+- Secret rules (keys, tokens, private keys) remain PRD-3 part A. The credential proposal here covers only the
+  forms measured above; other spellings (`--password value` with a space, `-p` on other tools,
+  `PGPASSWORD` read from a file, config files) are not claimed.
+- A literal password spelled like a variable (`$ecret`, `${NAME}`) is kept.
+- Logins in data positions are masked (preservation loss only).
+- Jupyter Julia and R are rare: the scan held 75 Julia and 44 R rows in their six selected row groups each. Their 24-row
+  samples meet the design; masking on them is not exercised by real rows.
+- The `.md`/`.py`/`.rs` real-domain fix (B4) also masks a script name that holds an `@` after `python` (1 in the scan; pinned email-only kept it).
+- Bounded seeded strata, not a uniform whole-source sample. Gold/harm, dedup among the four issues packs,
+  B5 (large-document capacity, Smita), cleaner-owner approval and TSAI adoption remain open.
+- Tests: after syncing with `g1-b2-production-readiness` at `ed00a5b0` (which re-pins the inventory snapshot)
+  and installing the declared dependencies, the full onboarding suite passes: 563 passed, 0 failed
+  ([tests.txt](tests.txt)). The candidate hash is unchanged by the sync.

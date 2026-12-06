@@ -1,0 +1,12 @@
+# D6 proxy-run mix B0 (baseline). Token share of every batch per capability lane; Indic fixed at 0.08.
+name: B0
+lanes:
+  english: 0.50
+  code: 0.22
+  code-adjacent: 0.05
+  math: 0.08
+  science: 0.07
+  indic: 0.08
+# Optional: indic_split: <csv> (pack,weight or Data B's indic_share_v1.csv; it must list every Indic pack that is not excluded); without it the Indic packs share by token count.
+# Optional: exclude_packs: [pack ids]. Not used: TSAI's ruling (G1, 29 Nov 14:12Z) is 8% Indic in every batch with the translated
+# sangraha-s packs inside the 8%, so every Indic pack of the shards stays in.

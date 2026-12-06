@@ -1,0 +1,17 @@
+# code: 11bd605605c1c0f062ed0c0e99a0e810bf16d6fa
+# command: python -m pytest teams/04-ke2/tests/test_r6_production_stack.py -v --no-header -p no:cacheprovider
+# python 3.12.16, torch 2.13.0+cpu
+============================= test session starts =============================
+collecting ... collected 8 items
+
+teams/04-ke2/tests/test_r6_production_stack.py::test_the_stand_ins_are_marked_temporary_and_the_production_files_are_named PASSED [ 12%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_make_stack_has_the_reference_signature PASSED [ 25%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_the_force_is_attention_then_swiglu PASSED [ 37%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_the_force_is_causal_inside_the_window PASSED [ 50%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_a_float64_block_computes_in_float64 PASSED [ 62%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_the_two_attention_paths_agree PASSED [ 75%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_the_runner_refuses_a_changed_test_file PASSED [ 87%]
+teams/04-ke2/tests/test_r6_production_stack.py::test_the_runner_keeps_local_paths_out_of_its_logs PASSED [100%]
+
+============================== 8 passed in 0.91s ==============================
+# exit code: 0

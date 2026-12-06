@@ -1,0 +1,66 @@
+{
+  "candidate_pilot": true,
+  "cleaned": false,
+  "columns": [
+    "doc_id",
+    "pack_id",
+    "text",
+    "lang_label"
+  ],
+  "doc_id_scheme": "sha256-source-revision-split-pack-asset-row-v1-provisional",
+  "input_format": "parquet",
+  "input_sha256": "18d7ef70a6ef61f09c020950626d7e6e61d1300f3f85beddbd3b3c6801071a41",
+  "manifest_sha256": "143a2cb376ccba43ce30ac22b19829c4941715c0a1982b18854684b7121557e1",
+  "part_rows": 250,
+  "performance": {
+    "elapsed_seconds": 1.0563904860027833,
+    "input_asset_bytes": 236268485,
+    "output_parquet_bytes": 2673789,
+    "output_text_mib_per_second": 6.272969377783922,
+    "output_text_utf8_bytes": 6948604,
+    "rows_per_second": 946.6196574562537,
+    "timing_scope": "local conversion including two input hashes and output part hashes; excludes download"
+  },
+  "production_ready": false,
+  "pyarrow_version": "23.0.1",
+  "row_limit": 1000,
+  "rows": 1000,
+  "sample_only": true,
+  "source": {
+    "access": "public Hub; review Common Crawl and underlying terms before acceptance",
+    "cleaning": {
+      "notes": "Review shared math and MegaMath-only rules separately; retain LaTeX and compatibility characters, preserve ZWJ/ZWNJ, verify F1 and idempotence; do not automatically alias or activate rules. Overlap with MegaMath/FineMath must be measured.",
+      "reference_pack": "math-megamath",
+      "status": "proposed"
+    },
+    "metadata": {
+      "domain": "math",
+      "lane": "math",
+      "language": "en",
+      "license": "ODC-By 1.0",
+      "license_source": "https://huggingface.co/datasets/open-web-math/open-web-math/blob/2467608a559a4cf3e23b69c8d4e99fb94eb44e09/README.md#license",
+      "script": "Latn"
+    },
+    "pack_id": "math-openwebmath",
+    "pilot_asset": {
+      "evidence_url": "https://huggingface.co/datasets/open-web-math/open-web-math/blob/2467608a559a4cf3e23b69c8d4e99fb94eb44e09/data/train-00000-of-00114-5a023365406cb9c4.parquet",
+      "path": "data/train-00000-of-00114-5a023365406cb9c4.parquet",
+      "sha256": "18d7ef70a6ef61f09c020950626d7e6e61d1300f3f85beddbd3b3c6801071a41"
+    },
+    "review_reference": "#959 MegaMath fallback; pilot proposal only, no acceptance decision",
+    "revision": "2467608a559a4cf3e23b69c8d4e99fb94eb44e09",
+    "source_id": "open-web-math/open-web-math",
+    "stage": "pretraining",
+    "status": "candidate",
+    "text_mapping": {
+      "fields": [
+        "text"
+      ]
+    },
+    "upstream_split": "train"
+  },
+  "split_note": "candidate upstream train prefix only; no training authorization or leakage guarantee",
+  "target_split": "train",
+  "unicode_database_version": "15.0.0",
+  "unicode_normalization": "NFC"
+}

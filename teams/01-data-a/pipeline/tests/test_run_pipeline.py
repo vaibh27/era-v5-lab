@@ -657,7 +657,23 @@ def test_no_clean_job_summary_means_no_shard_stage(tmp_path, shard_config, tsai_
                                              ({"vocab_size": True}, "vocab size True is not an integer"),
                                              ({"eos_id": 1000}, "EOS id 1000 is not an id below the vocab size 1000"),
                                              ({"tokenizer_sha256": "xyz"}, "not 64 lowercase hex digits"),
-                                             ({"special_start": 1000}, "special start 1000 is not an id below the vocab size 1000")])
+                                             ({"special_start": 1000}, "special start 1000 is not an id below the vocab size 1000"),
+                                             ({"forced_rows": 2}, "forced rows 2: they need the first id"),
+                                             ({"forced_rows": 2, "forced_start": 900}, "forced rows 2: they need the first id"),
+                                             ({"forced_start": 900, "forced_placeholders_file": "x.json"}, "given without --forced-rows"),
+                                             ({"forced_rows": 2, "forced_start": 989, "forced_placeholders_file": "x.json"},
+                                              "overlap the EOS 999 or the reserved block 990 to 999"),
+                                             ({"forced_rows": 2, "forced_start": 900, "forced_placeholders_file": 5}, "forced_placeholders_file 5 is not a path"),
+                                             ({"forced_rows": 2, "forced_start": 900, "forced_placeholders_file": "/no/such/spec.json"},
+                                              "forced rows: /no/such/spec.json"),
+                                             ({"forced_rows": 2, "forced_start": 900, "forced_placeholders_file": ""},
+                                              "forced_placeholders_file '' is not a path"),
+                                             ({"forced_rows": 2, "forced_start": 900, "forced_placeholders_file": "   "},
+                                              "forced_placeholders_file '   ' is not a path"),
+                                             ({"forced_rows": None}, "forced rows None is not a whole number"),
+                                             ({"forced_rows": False}, "forced rows False is not a whole number"),
+                                             ({"forced_rows": "2", "forced_start": 900, "forced_placeholders_file": "x.json"},
+                                              "forced rows '2' is not a whole number")])
 def test_the_shards_config_is_checked_before_anything_runs(tmp_path, shard_config, change, message):
     cfg = json.loads(shard_config.read_text(encoding="utf-8"))
     cfg["stages"]["shards"].update(change)
@@ -1522,7 +1538,7 @@ def test_without_the_hash_cache_the_digests_are_the_same(tmp_path, config, tsai_
     assert not (tmp_path / "runs" / "nocache" / "cache").exists()
 
 
-# --- patilvijay23's review of PR #46 (15 Nov) -------------------------------------------------------------------------------
+# --- a review of PR #46 (15 Nov) -------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", ["ledger.partial", "ledger.old", "deduped.lock", "ledger"])
 def test_an_input_in_a_folder_the_run_writes_is_refused(tmp_path, tsai_outputs, name):
     """stages.clean.output at <run>/ledger.partial passed validation, and the ledger then deleted the cleaned parts. The
@@ -2604,7 +2620,7 @@ def test_an_inventory_and_a_drop_go_together(tmp_path, shard_config, monkeypatch
 
 
 
-# --- patilvijay23's review of PR #46 (17 Nov): a drop checks the shards on disk first -------------------------------------
+# --- a review of PR #46 (17 Nov): a drop checks the shards on disk first -------------------------------------
 def remove_payload_and_index(out):
     for f in list(out.glob("*.bin")) + list(out.glob("*.idx.npy")):
         f.unlink()
@@ -2634,7 +2650,7 @@ def bad_header(out):
 
 
 @pytest.mark.parametrize("damage, message", [
-    (remove_payload_and_index, r"\.bin: missing"),  # patilvijay23's reproduction: metadata fine, .bin and .idx.npy gone
+    (remove_payload_and_index, r"\.bin: missing"),  # the review's reproduction: metadata fine, .bin and .idx.npy gone
     (flip_a_payload_byte, r"\.bin: sha256 .*, the manifest has"),
     (cut_the_payload, r"\.bin: sha256"),
     (remove_the_index, r"\.idx\.npy: missing"),
@@ -2751,7 +2767,7 @@ def test_shard_problems_refuses_a_shard_file_that_is_a_link(tmp_path):
     assert rp.shard_problems(out, "s", {}, rp.HashCache()) == ["s.bin: a link, not the file"]
 
 
-# --- TEJASKUMAR-REDDY-J's review of PR #46 (18 Nov): dataset_version, truncated parts ----------------------------------------
+# --- a review of PR #46 (18 Nov): dataset_version, truncated parts ----------------------------------------
 def test_the_shard_stage_passes_the_dataset_version_and_any_tokenizer_runs_stay_test(tmp_path, shard_config):
     """stages.shards.dataset_version goes to run_shards.py as --dataset-version (shard_writer writes it into every
     manifest); an any_tokenizer run passes none, so its shards are "test". --plan names the version."""
@@ -2784,6 +2800,28 @@ def test_the_shard_stage_gives_the_tokenizer_values_to_run_shards(tmp_path, shar
     rp.run(shard_config)
     args = json.loads((tmp_path / "runs" / "test-run-2" / "shards" / "args.json").read_text(encoding="utf-8"))
     assert args["special_start"] is None
+
+
+def test_the_shard_stage_gives_the_forced_row_range_to_run_shards(tmp_path, shard_config):
+    """forced_rows, forced_start and forced_placeholders_file of stages.shards are run_shards.py's --forced-rows, --forced-start and
+    --forced-placeholders: the range is explicit (not the last ids) and its strings are the dictionary's own list. Without them none is passed."""
+    placeholders = tmp_path / "spec.json"
+    placeholders.write_text(json.dumps({"forced_placeholders": ["<EMAIL>", " <EMAIL>"]}), encoding="utf-8")
+    cfg = json.loads(shard_config.read_text(encoding="utf-8"))
+    cfg["stages"]["shards"].update({"forced_rows": 2, "forced_start": 800, "forced_placeholders_file": str(placeholders)})
+    shard_config.write_text(json.dumps(cfg), encoding="utf-8")
+    m = rp.run(shard_config)
+    args = json.loads((tmp_path / "runs" / "test-run" / "shards" / "args.json").read_text(encoding="utf-8"))
+    assert (args["forced_rows"], args["forced_start"], args["forced_placeholders"]) == (2, 800, str(placeholders))
+    command = next(s for s in m["stages"] if s["stage"] == "shards")["command"]
+    assert command[command.index("--forced-start") + 1] == "800" and command[command.index("--forced-rows") + 1] == "2"
+    cfg["run_id"] = "test-run-2"
+    for key in ("forced_rows", "forced_start", "forced_placeholders_file"):
+        del cfg["stages"]["shards"][key]
+    shard_config.write_text(json.dumps(cfg), encoding="utf-8")
+    rp.run(shard_config)
+    args = json.loads((tmp_path / "runs" / "test-run-2" / "shards" / "args.json").read_text(encoding="utf-8"))
+    assert (args["forced_rows"], args["forced_start"], args["forced_placeholders"]) == (0, None, None)
 
 
 def test_a_part_cut_short_by_the_shard_writer_stops_the_shard_stage(tmp_path, shard_config, monkeypatch):

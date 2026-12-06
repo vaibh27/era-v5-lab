@@ -1,0 +1,4 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/src/bench_arch_step.py --review-root <review> --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --config-json <out>\w2048_s2048_r4\arch_config.json --warmup 40 --repeats 20 --components layer_attention
+# code: 6999221eac0bbd4f18cddd2db5426a25bb5428f3
+# exit code 0, 5.9 s
+run_capped {"cap_fraction": 0.9, "device_total_gib": 15.99, "peak_allocated_gib": 6.01, "peak_reserved_gib": 6.32}

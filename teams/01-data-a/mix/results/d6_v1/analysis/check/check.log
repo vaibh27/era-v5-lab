@@ -1,0 +1,14 @@
+d6_v1_check 2026-12-01T08:03:32+05:30  python 3.13.18 numpy 2.4.3 pandas 2.3.3
+args: {"runs_dir": "~/Workspace/era-v5-data/d6-runs", "weights_dir": "~/Workspace/wt-g1-d6/teams/01-data-a/mix/weights", "proxy_dir": "~/Workspace/wt-g1-d6/teams/01-data-a/mix/proxy", "out": "teams/01-data-a/mix/results/d6_v1/analysis/check", "baseline": "B0", "b0_seeds": "1234,1235,1236", "w1_arm": "W1", "w1_seeds": "1234,1235,1236", "sswap_arm": "Sswap", "sswap_seeds": "1234,1235", "boot_mean": "10000", "boot_seed": "5000", "rng_seed": "20261130", "standin": "False", "existing_summary": "None"}
+runs used: ['B0/s1234', 'B0/s1235', 'B0/s1236', 'W1/s1234', 'W1/s1235', 'W1/s1236', 'Sswap/s1234', 'Sswap/s1235']  (22 run folders found)
+run checks: 184 checks, 0 failed
+max |per-document value - summary json value| over the objective lanes and H1 pooled: 2.22e-16
+bootstrap:
+  compare_level means: 186 rows, 10000 resamples, 1 s
+  compare_level per seed: 372 rows, 5000 resamples, 1 s
+objective W1: per-seed [-0.0095, -0.0096, -0.0080], mean -0.0090 [-0.0117, -0.0063]; max gap lane CI vs analyze.compare_level 0.00e+00
+objective Sswap: per-seed [+0.0164, +0.0089], mean +0.0127 [0.0096, 0.0151]; max gap lane CI vs analyze.compare_level 0.00e+00
+W1 decision: confirmed  conditions {'refuted': False, 'confirmed': True, 'larger gain than predicted': False, 'smaller gain than predicted': False, 'inconclusive': True}  
+flags: ['indic (pooled): abs(t) >= 3', 'indic_mean (11 slices): abs(t) >= 3', 'indic: mr: abs(t) >= 3', 'indic: pa: Indic regression (rule)', 'H2 english: unexpected regression (H2 counterpart of an expected lane)', 'H2 science: unexpected regression (H2 counterpart of an expected lane)']
+Sswap outcome: science tokens help
+wrote teams/01-data-a/mix/results/d6_v1/analysis/check/check_report.md, check.json, check.log (1.8 s)

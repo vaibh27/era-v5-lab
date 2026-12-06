@@ -1,0 +1,73 @@
+# val_bpb.py at TSAI's final dictionary size, indic3 (G3, 6 Dec 13:42): V = 1,287,967. Sun 6 Dec 2026, IST.
+# A CPU machine.
+# Lab main ef65033c plus this branch. The dictionary files are not public yet, so the inputs are synthetic, in indic3's layout:
+# p1536's 131,072 ids (0-131,071), 1,000,000 learned units (131,072-1,131,071), the 12 forced rows (1,131,072-1,131,083:
+# <EMAIL> <PHONE> <ADDRESS> <NAME> <ID> <SECRET>, then the same six with one leading space), 156,883 extra Indic rows
+# (1,131,084-1,287,966; the first 62 are Kannada units from the test document, the rest Kannada filler). The forced rows are
+# vocab pieces of the tokenizer.json at their ids (" <EMAIL>" as "Ġ<EMAIL>"), and the six without a space are also
+# added tokens; see section 3 for why added tokens alone do not fit indic3's layout.
+# Written by: python teams/09-evaluation/val_bpb/tests/test_val_bpb_vocab1m.py <folder>
+# tokenizer.json sha256 9dca89f61d61eb47c8ea989572bbd37faa95fe0c3b9f46837ef7e517a1ca942d (the same on every build).
+# #1503's runs at 1,131,084 ids are in logs/vocab1m_cpu.log; they are not repeated here.
+
+## 1. Tests: python -m pytest -q teams/09-evaluation/val_bpb/tests, three layouts
+indic3 (default)                                               : 30 passed
+VAL_BPB_TEST_VOCAB=1131084 VAL_BPB_TEST_INDIC=0 (#1503's layout) : 29 passed, 1 skipped (the Indic-layout test)
+VAL_BPB_TEST_VOCAB=1131072 VAL_BPB_TEST_INDIC=0 VAL_BPB_TEST_EXTRA=0 (#1445's layout): 27 passed, 3 skipped (forced and Indic tests)
+
+## 2. Run by hand (inputs from the command in the header, in one folder)
+python teams/09-evaluation/val_bpb/val_bpb.py --shards shards --model-config config.json --tokenizer tokenizer.json \
+    --tokenizer-sha256 9dca89f61d61eb47c8ea989572bbd37faa95fe0c3b9f46837ef7e517a1ca942d --byte-table raw_table.npz \
+    --random-init --max-batch-tokens 64 --device cpu --out out
+[ 1/3] code-python                  2 docs        19 tokens          78 bytes  bpb 4.9125  (0.1 s)
+[ 2/3] en-dclm                      3 docs        47 tokens         215 bytes  bpb 4.4178  (0.3 s)
+[ 3/3] ind-kn-sangraha-v            1 docs        43 tokens         690 bytes  bpb 1.2600  (0.2 s)
+
+# val_bpb: shards
+
+**RANDOM WEIGHTS: a plumbing test. These numbers mean nothing.**
+
+- tokenizer sha256 `9dca89f61d61eb47c8ea989572bbd37faa95fe0c3b9f46837ef7e517a1ca942d`, byte table sha256 `0c606f26c7f1a538d7622d13c125f21a2bd682397bc3e3bb09e40612933748a6`
+- model config `config.json` (sha256 `ea72cb9e417ee83a…`), weights: `random init`
+- rule: production (metric_v1 (#971): summed -log2 p / UTF-8 bytes as stored, no cross-doc context; production rule: one leading EOS, final EOS scored (0 bytes))
+- vocabulary 1,287,967 ids; scored ids above p1536's 131,072: 64 of 109
+- device cpu, float32, segmentation `bpb@tokwin (16-token windows)`, max docs per pack: all, batch of at most 64 tokens
+- bytes: docs.parquet n_raw_bytes (the text as stored); tokens: the shards' own; lane checked on every shard; NFC: not checked here (shards hold tokens, not text)
+- wall time 0.9 s, 118 scored tokens/s
+
+| pack | lane | docs | UTF-8 bytes | scored tokens | bits | bpb |
+|---|---|---:|---:|---:|---:|---:|
+| code-python | code | 2 | 78 | 19 | 383.2 | 4.9125 |
+| en-dclm | english | 3 | 215 | 47 | 949.8 | 4.4178 |
+| ind-kn-sangraha-v | indic | 1 | 690 | 43 | 869.4 | 1.2600 |
+
+| lane | packs | docs | UTF-8 bytes | scored tokens | bits | bpb pooled (main) | pack mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| code | 1 | 2 | 78 | 19 | 383.2 | 4.9125 | 4.9125 |
+| english | 1 | 3 | 215 | 47 | 949.8 | 4.4178 | 4.4178 |
+| indic | 1 | 1 | 690 | 43 | 869.4 | 1.2600 | 1.2600 |
+| ALL | 3 | 6 | 983 | 109 | 2,202.4 | 2.2405 | 3.5301 |
+
+
+# Ids above p1536 in these shards (scored ones, from the encoder):
+en-dclm            learned  23   forced 5   Indic   0   (of 44 text ids)
+code-python        learned   5   forced 2   Indic   0   (of 17 text ids)
+ind-kn-sangraha-v  learned  24   forced 0   Indic   5   (of 42 text ids)
+
+## 3. Why the forced rows are vocab pieces here (the HF tokenizer and Team 5's row check, made-up rows)
+(a) added token <EMAIL> with id 131072, a vocab entry at 131073 (a gap): HF encodes <EMAIL> as [131073]
+(b) the same, and <EMAIL> also a vocab piece at 131072: HF encodes <EMAIL> as [131072]
+(c) Team 5's row bytes: vocab piece 'Ġ<EMAIL>' -> b' <EMAIL>'; added token 'Ġ<EMAIL>' -> b'\xc4\xa0<EMAIL>'
+# So in indic3's layout a forced row that is only an added token gets an Indic row's id from HF (a), and an added
+# token whose text is 'Ġ<EMAIL>' is read by Team 5 as its literal 10 bytes, not the 8-byte forced row (c).
+
+## 4. Memory and time by --max-batch-tokens (40 Kannada docs, one process each)
+# Team 5's evaluate() scores the head 512 tokens at a time, so the peak stops rising above 512. The times include loading
+# the 1.29M-row table and building the model. The same docs gave 1,920 scored tokens and 960 ids above p1536 at 1,131,084
+# (#1503); the Indic rows encode them in 1,720, with 1,160 ids above p1536. The bits agree to 3e-9 relative across batch
+# sizes (float summation order); the test's limit is 1e-6.
+batch    16: peak  1.79 GiB,   16.8 s, tokens 1720, ids above p1536 1160, bits 34776.729825
+batch    64: peak  2.73 GiB,   15.0 s, tokens 1720, ids above p1536 1160, bits 34776.729825
+batch   256: peak  5.71 GiB,   16.7 s, tokens 1720, ids above p1536 1160, bits 34776.729715
+batch   512: peak  9.87 GiB,   27.1 s, tokens 1720, ids above p1536 1160, bits 34776.729715
+batch  1024: peak 10.01 GiB,   20.0 s, tokens 1720, ids above p1536 1160, bits 34776.729770

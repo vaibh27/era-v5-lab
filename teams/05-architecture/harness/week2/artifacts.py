@@ -1,4 +1,8 @@
-"""Strict tokenizer-release and G4 v2 raw-table integrity checks."""
+"""Strict tokenizer-release and raw-table integrity checks.
+
+The table is either Team 4's format-v2 RAW .npz, or a folder holding a dictionary's plain
+byte table (#1510's package/export_byte_table.py) read with its duplicate_rows.tsv.
+"""
 
 from pathlib import Path
 import hashlib
@@ -28,6 +32,70 @@ TOKENIZER_RELEASES = {"v0": V0_SHA256, "frozen-c3": C3_SHA256, "frozen-p1536": P
 # table bytes reconstruct the normalized text; BPB still divides by the original UTF-8 bytes.
 NORMALIZING_TOKENIZER_SHAS = frozenset({C3_SHA256, P1536_SHA256})
 
+# A dictionary's plain byte table (#1510's package/export_byte_table.py): V lengths (uint8), the rows'
+# bytes one after another, and V + 1 little-endian uint32 offsets; row i is bytes[offsets[i]:offsets[i + 1]].
+PLAIN_TABLE_FILES = ("byte_table_lengths.u8", "byte_table_bytes.bin", "byte_table_offsets.u32")
+# #1510's package/export_tokenizer_json.py: a header, then one "id<TAB>first id with the same bytes" per line.
+DUPLICATE_ROWS_HEADER = "id\tfirst_id_with_same_bytes"
+
+
+def read_plain_byte_table(folder):
+    """Return (lengths, bytes, offsets) of a plain byte table, read with numpy only (no pickle)."""
+    folder = Path(folder)
+    missing = [name for name in PLAIN_TABLE_FILES if not (folder / name).is_file()]
+    if missing:
+        raise ValueError(f"Plain byte table {folder.name} is missing {', '.join(missing)}")
+    lengths = np.fromfile(folder / PLAIN_TABLE_FILES[0], dtype=np.uint8)
+    data = (folder / PLAIN_TABLE_FILES[1]).read_bytes()
+    offsets = np.fromfile(folder / PLAIN_TABLE_FILES[2], dtype="<u4").astype(np.int64)
+    if (
+        len(offsets) != len(lengths) + 1
+        or offsets[0] != 0
+        or offsets[-1] != len(data)
+        or not np.array_equal(np.diff(offsets), lengths)
+    ):
+        raise ValueError(
+            "Plain byte table offsets do not agree with its lengths and bytes"
+        )
+    return lengths, data, offsets
+
+
+def format_table_listing(rows, file_sha256):
+    """The text of a byte_table.sha256 (#1510's docs/byte_table.sha256): the row count, then each file's sha256."""
+    return f"rows {rows}\n" + "".join(f"{file_sha256[name]}  {name}\n" for name in PLAIN_TABLE_FILES)
+
+
+def plain_table_listing(folder, rows):
+    """The byte_table.sha256 text of these files; its sha256 names the table in identity()."""
+    return format_table_listing(rows, {name: sha256(Path(folder) / name) for name in PLAIN_TABLE_FILES})
+
+
+def read_duplicate_rows(path):
+    """The (id, first id with the same bytes) pairs of a duplicate_rows.tsv, in file order."""
+    path = Path(path)
+    lines = path.read_text(encoding="ascii").splitlines()
+    if not lines or lines[0] != DUPLICATE_ROWS_HEADER:
+        raise ValueError(f"{path.name} is not a duplicate_rows.tsv (header {DUPLICATE_ROWS_HEADER!r})")
+    pairs = []
+    for number, line in enumerate(lines[1:], start=2):
+        parts = line.split("\t")
+        if len(parts) != 2 or not all(part.isdigit() for part in parts):
+            raise ValueError(f"{path.name} line {number}: expected two ids separated by a tab")
+        pairs.append((int(parts[0]), int(parts[1])))
+    return pairs
+
+
+def repeated_rows(data, offsets):
+    """The (id, first id) pairs of the rows whose bytes repeat an earlier row's, in id order."""
+    bounds = offsets.tolist()
+    first = {}
+    pairs = []
+    for i in range(len(bounds) - 1):
+        j = first.setdefault(data[bounds[i] : bounds[i + 1]], i)
+        if j != i:
+            pairs.append((i, j))
+    return pairs
+
 
 class Artifacts:
     def __init__(
@@ -36,6 +104,9 @@ class Artifacts:
         table_path,
         expected_tokenizer_sha=V0_SHA256,
         expected_vocab=131072,
+        *,
+        duplicate_rows=None,
+        pos_dim=None,
     ):
         # Check the tokenizer identity before using its token IDs to index the table.
         self.tokenizer_sha = sha256(tokenizer_path)
@@ -47,6 +118,78 @@ class Artifacts:
         self.tokenizer = Tokenizer.from_file(str(tokenizer_path))
         self.tokenizer.no_padding()
         self.tokenizer.no_truncation()
+        self.duplicate_rows_sha = None
+        duplicates = {}
+        if Path(table_path).is_dir():
+            duplicates = self._load_plain_table(table_path, duplicate_rows, pos_dim, expected_vocab)
+        elif duplicate_rows is not None or pos_dim is not None:
+            raise ValueError(
+                "duplicate_rows and pos_dim are inputs of a plain byte table folder; a .npz table records its own"
+            )
+        else:
+            self._load_npz_table(table_path, expected_vocab)
+        # Independently check all rows against the tokenizer JSON, not just sample text.
+        spec = json.loads(Path(tokenizer_path).read_text(encoding="utf8"))
+        raw_rows = raw_token_bytes(spec, expected_vocab, max_bytes=self.pos_dim, duplicates=duplicates)
+        # A tokenizer.json has one id per distinct string: the repeated rows are not in it.
+        if self.tokenizer.get_vocab_size(with_added_tokens=True) != expected_vocab - len(duplicates):
+            raise ValueError("Vocabulary mismatch")
+        for i, expected in enumerate(raw_rows):
+            actual = self.bytes[i, : int(self.lengths[i])].tobytes()
+            if expected != actual:
+                raise ValueError(f"Raw table/tokenizer row mismatch at ID {i}")
+        self.bos_id = self.tokenizer.token_to_id("<|begin_of_text|>")
+        self.pad_id = self.tokenizer.token_to_id("<|pad|>")
+        # End of document, as the G1 shards store it (130822 in p1536); used only by packed rows.
+        self.eos_id = self.tokenizer.token_to_id("<|endoftext|>")
+        if self.bos_id is None or self.pad_id is None:
+            raise ValueError("Missing actual BOS/PAD IDs")
+
+    def _load_plain_table(self, folder, duplicate_rows, pos_dim, expected_vocab):
+        """Rows from a plain byte table; returns {id: first id} of its repeated rows."""
+        if duplicate_rows is None or pos_dim is None:
+            raise ValueError(
+                "A plain byte table needs duplicate_rows (its duplicate_rows.tsv) and pos_dim (the head's bytes per row)"
+            )
+        if not isinstance(pos_dim, int) or isinstance(pos_dim, bool) or pos_dim < 1:
+            raise ValueError("pos_dim must be a positive integer")
+        lengths, data, offsets = read_plain_byte_table(folder)
+        if len(lengths) != expected_vocab:
+            raise ValueError("Invalid table shape")
+        if np.any(lengths == 0):
+            tid = int(np.flatnonzero(lengths == 0)[0])
+            raise VocabHoleError(f"token id {tid} yields an empty byte string in the plain byte table")
+        if np.any(lengths > pos_dim):
+            tid = int(np.flatnonzero(lengths > pos_dim)[0])
+            raise ValueError(f"Token ID {tid} has {int(lengths[tid])} bytes, exceeding pos_dim {pos_dim}")
+        listed = read_duplicate_rows(duplicate_rows)
+        repeats = repeated_rows(data, offsets)
+        if listed != repeats:
+            k = next((k for k, (a, b) in enumerate(zip(listed, repeats)) if a != b), min(len(listed), len(repeats)))
+            raise ValueError(
+                f"{Path(duplicate_rows).name} lists {len(listed):,} repeated rows, the table has "
+                f"{len(repeats):,}; first difference at entry {k:,}"
+            )
+        # The same (V, pos_dim) uint8 rows and int16 lengths as Team 4's raw .npz of this table.
+        self.pos_dim = pos_dim
+        self.lengths = lengths.astype(np.int16)
+        self.bytes = np.zeros((len(lengths), pos_dim), dtype=np.uint8)
+        flat = np.frombuffer(data, dtype=np.uint8)
+        starts = offsets[:-1]
+        for j in range(int(lengths.max())):
+            rows = np.flatnonzero(lengths > j)
+            self.bytes[rows, j] = flat[starts[rows] + j]
+        h = hashlib.sha256(f"ke2-table-v2|raw|{pos_dim}|".encode())
+        h.update(self.bytes.tobytes())
+        h.update(self.lengths.tobytes())
+        self.table_content_sha = h.hexdigest()
+        self.table_file_sha = hashlib.sha256(
+            plain_table_listing(folder, len(lengths)).encode("ascii")
+        ).hexdigest()
+        self.duplicate_rows_sha = sha256(duplicate_rows)
+        return dict(listed)
+
+    def _load_npz_table(self, table_path, expected_vocab):
         with np.load(table_path, allow_pickle=False) as z:
             if int(z["format_version"]) != 2 or str(z["kind"]) != "raw":
                 raise ValueError(
@@ -78,23 +221,8 @@ class Artifacts:
         h.update(np.ascontiguousarray(self.lengths).tobytes())
         if h.hexdigest() != recorded:
             raise ValueError("Table content hash mismatch")
-        # Independently check all rows against the tokenizer JSON, not just sample text.
-        spec = json.loads(Path(tokenizer_path).read_text(encoding="utf8"))
-        raw_rows = raw_token_bytes(spec, expected_vocab, max_bytes=self.pos_dim)
-        if self.tokenizer.get_vocab_size(with_added_tokens=True) != expected_vocab:
-            raise ValueError("Vocabulary mismatch")
-        for i, expected in enumerate(raw_rows):
-            actual = self.bytes[i, : int(self.lengths[i])].tobytes()
-            if expected != actual:
-                raise ValueError(f"Raw table/tokenizer row mismatch at ID {i}")
         self.table_content_sha = recorded
         self.table_file_sha = sha256(table_path)
-        self.bos_id = self.tokenizer.token_to_id("<|begin_of_text|>")
-        self.pad_id = self.tokenizer.token_to_id("<|pad|>")
-        # End of document, as the G1 shards store it (130822 in p1536); used only by packed rows.
-        self.eos_id = self.tokenizer.token_to_id("<|endoftext|>")
-        if self.bos_id is None or self.pad_id is None:
-            raise ValueError("Missing actual BOS/PAD IDs")
 
     def encode(self, text):
         if not isinstance(text, str):
@@ -109,7 +237,7 @@ class Artifacts:
         return ids
 
     def identity(self):
-        return dict(
+        identity = dict(
             tokenizer_sha256=self.tokenizer_sha,
             table_file_sha256=self.table_file_sha,
             table_content_sha256=self.table_content_sha,
@@ -118,3 +246,6 @@ class Artifacts:
             bos_id=self.bos_id,
             pad_id=self.pad_id,
         )
+        if self.duplicate_rows_sha is not None:
+            identity["duplicate_rows_sha256"] = self.duplicate_rows_sha
+        return identity

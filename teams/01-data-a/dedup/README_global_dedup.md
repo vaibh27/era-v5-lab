@@ -113,8 +113,11 @@ removed once. Same signature files, same `drop_list.csv` and `global_dedup_summa
 its `--stamp` work unchanged.
 
 - **Lanes come from the queue.** Every queue entry needs `"lane"` (and may carry `"lane_cap_b"`, billions of tokens,
-  the same for a lane's entries), because the lane shares are not final; a queue without them is refused. `expected_lanes`
-  pins the set when wanted.
+  the same for a lane's entries), because the lane shares are not final; a queue without them is refused. With
+  `lanes_file` (the job configs set #1406's `teams/02-data-b/supply/source_list_v1_caps_1t.csv`), every queued part's
+  pack must be in that table with the queue's lane, and each lane's cap must be the table's: a one-lane `indic` queue, a
+  misspelled lane or a queue made from another caps table is refused; a queue holding only some of its lanes runs. A
+  NaN, infinite or negative cap is refused. `expected_lanes` pins the exact set when wanted.
 - **Steps, each a list of resumable jobs** (a `.done` file per job; a stopped run starts where it stopped; another run's
   work folder is refused): plan (the store and every part's files, checked in parallel), H1 by sha bucket, LSH band by
   band per lane by key bucket (a band's files are deleted once its pairs are out), verify per lane and row range, then

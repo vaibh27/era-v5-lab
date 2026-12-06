@@ -1,0 +1,12 @@
+# D6 proxy-run mix W1: the fitted best mix of the 16-run grid (8 mixes x seeds 1234, 1235), to be run to check the prediction.
+# Fit: bpb = alpha + sum beta_l ln w_l per lane; objective = equal-weight mean of English, code, math, science (heldout_v1)
+# and code-adjacent (our validation shards), Indic left out (fixed share, seed noise only); each free lane held to the range
+# tried and the caps (math <= 0.20, english <= 0.70). Predicted gain on that objective: -0.021 [-0.027, -0.015] bpb vs B0.
+name: W1
+lanes:
+  english: .335
+  code: .292
+  code-adjacent: .100
+  math: .148
+  science: .045
+  indic: .08

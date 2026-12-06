@@ -1,0 +1,10 @@
+{
+  "_note": "T04 (6 Dec): the stages of one .txt piece of IndicCorpV2, for teams/02-data-b/pipeline/stream_v1.py run, from the repository root. part: the piece to a week-1-schema part and its part-claim-v1 (teams/04-ke2/txt_pieces/txt_to_part.py; its own bytes come by HTTP range requests at the pinned URL, or from {in} when stream_v1 downloaded the whole file). clean and shards: as teams/02-data-b/pipeline/stages_fw2_part_nof2.json (Team 1's cleaner v1.3 with the run of record's config, one claimed part; run_shards.py with --no-f2, G3's frozen p1536 tokenizer, the run of record's pipeline manifest and pack table). upload and skip: as stages_team1_template.json. The queue line of a piece names no file to download (\"files\": []): teams/04-ke2/txt_pieces/stream_check.py writes one.",
+  "upload": ["*.bin", "*.idx.npy", "*.docs.parquet", "*.json", "*.sig.npy", "*.csig.npy", "*.docs.npz", "*.code.npy", "*.wsh.npy", "*.numd.npy", "*.url.npy"],
+  "skip": ["*.dump.md"],
+  "stages": [
+    {"name": "part", "cmd": ["{python}", "-I", "teams/04-ke2/txt_pieces/txt_to_part.py", "--part", "{part}", "--in", "{in}", "--out", "{out}"]},
+    {"name": "clean", "cmd": ["{python}", "-I", "teams/01-data-a/pipeline/clean_job.py", "--config", "teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/run_of_record/cfg/clean.json", "--claim", "{in}/claim.json", "--input-root", "{in}", "--out", "{out}"]},
+    {"name": "shards", "cmd": ["{python}", "-I", "teams/01-data-a/shards/run_shards.py", "--input", "{in}", "--first-shard", "{first_shard}", "--max-shards", "{max_shards}", "--manifest", "teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/run_of_record/pipeline_manifest.json", "--no-f2", "--tokenizer", "teams/03-tokenizer/release/tokenizer.json", "--tokenizer-sha256", "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b", "--vocab-size", "131072", "--eos-id", "130822", "--special-start", "130725", "--dataset-version", "corpus-v1", "--pack-table", "teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/inputs/pack_metadata.json", "--out", "{out}"]}
+  ]
+}

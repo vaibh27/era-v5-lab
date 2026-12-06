@@ -1,0 +1,7 @@
+# Supply caps and search settings for analyze.py (read by default). Weights are token shares of a batch.
+# Caps are for 100M-token runs: the train shards hold math 20.8M tokens and english 70.7M tokens (D6 shards d6-sample33-noh3),
+# so math above 0.20 or english above 0.70 would repeat those packs more than about once at 100M tokens.
+floor: 0.02
+fixed: {indic: 0.08}
+caps: {math: 0.20, english: 0.70}
+# objective: {english: 1, code: 1, math: 1, science: 1, indic: 1, code-adjacent: 1}   # default: all six lanes equal

@@ -240,10 +240,21 @@ the last claim renewal (Sourav's note on #1330).
 Pins by value (Lab 6, section 4: "A part whose manifest names a different pin is refused"): `pins_v1.json` holds the
 full sha256 of cleaner 1.3 (`cleaner_sha256`, `5136c82d…`) and of the frozen p1536 tokenizer (`tokenizer_sha256`,
 `e6b93a93…`), with where each value comes from in Team 1's files. `run` reads it at the start (exit 2 if a value is
-not 64 hex) and gives it to `done_record()`: a part that records another value, or no cleaner, fails as above, with
+not 64 hex, or if `cleaner_sha256` or `tokenizer_sha256` is not there: an empty or partial file cannot switch the check
+off) and gives it to `done_record()`: a part that records another value, or no cleaner, fails as above, with
 nothing uploaded and no done marker, and the run exits 1. The dictionary (`457fea39`) and the encoder v2 (`f88045b1`)
 are not in the file: no part manifest records them yet. The file's `to_add` line says how to add them.
 `done_record()` called without the expected pins (Team 1's store checks) checks only the format, as before.
+A part that already has a done marker is skipped only when the marker records the same two pins. A marker with another
+value, or none (a store of a rehearsal before Lab 6), stops the run with exit 2 before it claims anything: a store
+holds one pinned configuration, so a run with cleaner v1.4 (#1450) needs a new store (patilvijay23 on #1502).
+
+The piece's sha256 of a `.txt` part (TSAI on #1511): Team 4's converter (`teams/04-ke2/txt_pieces/txt_to_part.py`) writes
+`piece_sha256`, the sha256 of the byte-range piece's own bytes as downloaded, into its claim; `clean_job.py` keeps it in
+the claim it records, Team 1's `shards/provenance.py` copies it into the part manifest's `clean.claim`; and
+`done_record()` puts it in the done marker as
+`piece_sha256`, so the hash can be checked after download. Every part manifest of the part must give the same 64 hex, or
+the part fails like a bad pin. A part whose claim has none (a parquet Hub file) gets no such key.
 
 `script_commit` is `git rev-parse HEAD` of the checkout that runs. The run is refused (exit 2) when a tracked file has
 changes that are not committed, because the commit would not name the code that runs. `--script-commit <40 hex>` names
@@ -327,7 +338,7 @@ The done marker of the no-F2 run (`outputs`: the 16 files, each with key, bytes 
 
 ## Tests
 
-`cd teams/02-data-b/pipeline && python3 test_stream_v1.py`: 181 CPU tests on tiny shards in a temporary
+`cd teams/02-data-b/pipeline && python3 test_stream_v1.py`: 191 CPU tests on tiny shards in a temporary
 folder (no network except a server on 127.0.0.1, no AWS). They cover:
 - every part done, every upload verified, the raw files deleted;
 - a second run redoes nothing;
@@ -382,7 +393,8 @@ folder (no network except a server on 127.0.0.1, no AWS). They cover:
   twice and two workers is refused; the Team 1 template uploads every file of Team 1's streamed part of record and the MinHash
   files; a failed download's raw file is kept for its retries and deleted when the part is given up, also after
   failed claims; a part done elsewhere loses its leftover raw files.
-- T02 R1 condition 2 (`DoneRecord`, 6 tests): the done marker holds the pins and counts read from the manifests of the
+- T02 R1 condition 2 (`DoneRecord`, 7 tests): a `.txt` piece's `piece_sha256` from the recorded claim goes into the done
+  marker, a malformed one fails the part, and a parquet part gets none (#1511); the done marker holds the pins and counts read from the manifests of the
   last stage; a part whose part manifest lacks the tokenizer pin fails with nothing uploaded and no done marker; an F2
   set that is missing in one shard, an empty set without "not run by decision", a part manifest without its cleaner
   record, a shard without a token count, two different tokenizers, a commit that is not 40 hex, and an output with no
@@ -391,6 +403,14 @@ folder (no network except a server on 127.0.0.1, no AWS). They cover:
   at the start; `main()` refuses `--script-commit abc123` before the store is opened and pins a good one;
   `script_commit_of()` gives HEAD of a clean checkout (an untracked file is allowed) and refuses a changed tracked file
   and a folder that is not a checkout.
+- #1502 follow-up (`PinsFollowUp`, 3 tests): a pins file with no pins, one pin, an empty value or no `pins` object is
+  refused (exit 2, before the store is opened); done markers with another cleaner, or with no pins, stop the run
+  (exit 2) with no claim, state or upload; done markers with the run's pins are skipped as before.
+
+- Lanes (`Lanes`, 5 tests): `make-queue --lanes` gives every entry its pack's `lane` and the lane's `lane_cap_b`
+  (none without the flag); a pack with no lane, two caps for one lane, a negative or `nan` cap, a lane with a `/`,
+  and a pack in two lanes are refused, with no queue written; the queue passes the sharded global dedup's own
+  `read_lanes` (#1456), which refuses a queue made without `--lanes`.
 
 `python3 test_hub_to_part_v1.py`: 3 tests of the first stage of a real part: the week-1 columns, the text byte for
 byte (with a ZWJ and a ZWNJ), the claim's sha256, bytes and rows; a Hub `test` folder becomes `heldout`; a bad part id
@@ -409,7 +429,7 @@ a batch, the part has the columns, rows and `doc_id` of a whole-file read.
 | `stages_fw2_part_nof2.json` | the stages of the real `ind-sa-fw2` part run (T02 R1 condition 1): part, clean, shards with `--no-f2` |
 | `stages_fw2_part_f2.json` | the same with Team 1's per-part F2 (set v3.2) between clean and shards |
 | `hub_to_part_v1.py` | the first of those stages: a raw Hub file to one week-1-schema part and its part claim |
-| `test_stream_v1.py` | 181 tests |
+| `test_stream_v1.py` | 198 tests |
 | `test_hub_to_part_v1.py` | 3 tests |
 | `mem_check_hub_to_part.py` | the peak memory of `hub_to_part_v1.py` before and after the batches, on synthetic files |
 
@@ -423,3 +443,17 @@ Streamed parts of one pack must not number their shards from 000000 (two parts w
 - A queue made with `--sha256sums` numbers a pack in the order of that one queue. A pack's parts must come from one `make-queue` run.
 - `--max-shards` is checked for each part file. One queue part is one Hub file, so this is exact for streaming.
 - A stage that uses `{first_shard}` refuses a queue entry that has none (a queue made before the blocks). Make the queue again.
+
+## Lanes in the queue (TSAI's follow-up on #1456, 5 Dec)
+
+The sharded global dedup (#1456) removes near duplicates within each lane, and reads each part's lane, and the lane's cap, from the queue. It refuses a queue entry without a lane. `make-queue --lanes <caps file>` copies them in:
+
+- `--lanes` takes a source list with the columns `pack_id`, `lane` and `lane_cap_b`: the first-1T caps file of #1406 (`../supply/source_list_v1_caps_1t.csv`). Every queue entry gets its pack's `"lane"`, and `"lane_cap_b"` (billions of tokens, a number) when the lane has a cap.
+- The lanes come only from the file given with `--lanes`. `source_list_v1.csv` also has a `lane` column, but it holds one `indic` lane for all languages, and the dedup works per Indic language (`indic-hi`, `indic-pa`, ...). So nothing is copied from it by default.
+- Refused, with no queue written: a queued pack with no lane in the file; one lane with two caps (a blank cap and a number count as two); a cap that is not a number >= 0; a lane name with `/` or `\`; a pack in two lanes. So a queue made with `--lanes` has a lane on every entry, as the dedup needs.
+- Without `--lanes` the entries have no lane, as before. The dedup refuses such a queue, so a missing flag stops at the dedup's first check, not later.
+
+```
+python3 -I stream_v1.py make-queue --source-list ../supply/source_list_v1_files.csv \
+    --lanes ../supply/source_list_v1_caps_1t.csv --out queue.jsonl
+```

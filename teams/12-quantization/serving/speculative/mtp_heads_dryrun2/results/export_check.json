@@ -1,0 +1,30 @@
+{
+ "transformers": "4.57.6",
+ "torch": "2.15.0",
+ "lm_head_bias_max_abs": 10.689827919006348,
+ "router_bias_max_abs": 0.3309992849826813,
+ "tolerance": 0.001,
+ "H1_random_ids": {
+  "max_abs_hidden_diff": 3.814697265625e-06,
+  "max_abs_logit_diff": 4.57763671875e-05,
+  "positions": 256,
+  "same_top1_or_tie": 256,
+  "hidden_scale_max_abs": 10.765751838684082
+ },
+ "H1_heldout_rows_512": {
+  "max_abs_hidden_diff": 5.4836273193359375e-06,
+  "max_abs_logit_diff": 5.340576171875e-05,
+  "positions": 2048,
+  "same_top1_or_tie": 2048,
+  "hidden_scale_max_abs": 9.660152435302734
+ },
+ "H1_padded_row": {
+  "max_abs_hidden_diff": 5.4836273193359375e-06,
+  "max_abs_logit_diff": 6.103515625e-05,
+  "positions": 375,
+  "same_top1_or_tie": 375,
+  "hidden_scale_max_abs": 9.39120864868164,
+  "real_length": 375
+ },
+ "passed": true
+}

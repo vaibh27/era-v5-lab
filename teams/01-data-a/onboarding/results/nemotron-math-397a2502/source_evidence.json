@@ -1,0 +1,498 @@
+{
+  "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+  "production_ready": false,
+  "sample_only": true,
+  "sources": [
+    {
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "dataset": "Nemotron-CC-Math-v1",
+      "generator": "Phi-4 (14B), according to pinned dataset card; model-related obligations require review",
+      "hub_id": "nvidia/Nemotron-CC-Math-v1",
+      "inventory_generator": "LLM cleanup step; model to confirm on card",
+      "packs": [
+        {
+          "acquisition": {
+            "asset_path": "3/part_000056.parquet",
+            "cache_reused": true,
+            "full_upstream_asset_sha256": null,
+            "hub_id": "nvidia/Nemotron-CC-Math-v1",
+            "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+            "original_remote_bytes_read": 30537284,
+            "original_text_mapping": {
+              "adapter": "text",
+              "allow_blank": true,
+              "fields": [
+                "text"
+              ]
+            },
+            "remote_asset_bytes": 533256634,
+            "remote_bytes_read": 0,
+            "revision": "397a2502f2028c659ba411a6c4935b464a7f03aa",
+            "row_group": 1,
+            "rows": 64,
+            "sample_sha256": "80a60ea03051dd3307eb97f6fee7a5d992b578e4c67cffaa1b4a5d412397d5a1",
+            "selection": "prefix of selected row group; not representative",
+            "upstream_metadata_sha256": "1baf2a01a55853d0b568c4c88c208bd1b605b47d99db4136c58afae01fa62aef",
+            "upstream_row_offset": 262144,
+            "upstream_row_ordinals": [
+              262144,
+              262145,
+              262146,
+              262147,
+              262148,
+              262149,
+              262150,
+              262151,
+              262152,
+              262153,
+              262154,
+              262155,
+              262156,
+              262157,
+              262158,
+              262159,
+              262160,
+              262161,
+              262162,
+              262163,
+              262164,
+              262165,
+              262166,
+              262167,
+              262168,
+              262169,
+              262170,
+              262171,
+              262172,
+              262173,
+              262174,
+              262175,
+              262176,
+              262177,
+              262178,
+              262179,
+              262180,
+              262181,
+              262182,
+              262183,
+              262184,
+              262185,
+              262186,
+              262187,
+              262188,
+              262189,
+              262190,
+              262191,
+              262192,
+              262193,
+              262194,
+              262195,
+              262196,
+              262197,
+              262198,
+              262199,
+              262200,
+              262201,
+              262202,
+              262203,
+              262204,
+              262205,
+              262206,
+              262207
+            ],
+            "upstream_split": "train"
+          },
+          "candidate_only": true,
+          "cleaned_manifest_sha256": "34b686738f493549ded1a8982237f95edc52b333f2b2c88d0f4b490a8ff959a2",
+          "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+          "cleaning": {
+            "actions": {
+              "drop": 0,
+              "fix": 3,
+              "keep": 61
+            },
+            "alert_trace": [],
+            "approved": false,
+            "execution_mode": "candidate profile with explicit reference-rule adapters",
+            "gold_harm_status": "NOT_TESTABLE",
+            "notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+            "profile": "math-shared-v1",
+            "retained_alerts": {},
+            "rule_actions": {
+              "B2-BLANK-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "B2-NFC-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-A3-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-A8-001": {
+                "drop": 0,
+                "fix": 1,
+                "keep": 63
+              },
+              "DA-B2-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-B4-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-B5-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C5-006": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C7-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C8-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C8-002": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C9-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C9-003": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-D3-005": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "f1_rule.py": {
+                "drop": 0,
+                "fix": 2,
+                "keep": 62
+              }
+            },
+            "rule_ids": [
+              "B2-NFC-001",
+              "B2-BLANK-001",
+              "DA-A3-001",
+              "DA-B2-001",
+              "DA-B4-001",
+              "DA-B5-001",
+              "DA-D3-005",
+              "DA-C5-006",
+              "DA-A8-001",
+              "DA-C9-003",
+              "DA-C9-001",
+              "DA-C7-001",
+              "DA-C8-001",
+              "DA-C8-002",
+              "f1_rule.py"
+            ],
+            "second_pass_changes": 0,
+            "timing_note": "Second pass is diagnostic only; output is written from first pass."
+          },
+          "conversion": {
+            "manifest_sha256": "34b40fc4ba5bd33f1451bce220692114f075b5acf17dc3766e7ba22da90870af",
+            "parts": 1,
+            "rows": 64
+          },
+          "converted_manifest_sha256": "34b40fc4ba5bd33f1451bce220692114f075b5acf17dc3766e7ba22da90870af",
+          "dataset": "Nemotron-CC-Math-v1",
+          "elapsed_seconds": 2.9761755899962736,
+          "hub_id": "nvidia/Nemotron-CC-Math-v1",
+          "input_rows": 64,
+          "input_rows_per_second": 21.504107558411945,
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "en",
+            "license": "NVIDIA Data Agreement for Model Training; pinned card flags Phi-4 model-related obligations for review",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-CC-Math-v1/blob/397a2502f2028c659ba411a6c4935b464a7f03aa/LICENSE.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; pinned NVIDIA agreement and Phi-4 notice recorded; terms and rule transfer not approved",
+          "pack_id": "b2-nemotron-cc-math-v1-3",
+          "part_hash_schema_id_validation": "PASS",
+          "production_ready": false,
+          "profile": "math-shared-v1",
+          "retained_rows": 64,
+          "revision": "397a2502f2028c659ba411a6c4935b464a7f03aa",
+          "sample_only": true,
+          "source_key": "b57f9bbbb8387331",
+          "staging_alerts": {},
+          "status": "executed_candidate",
+          "subset": "3",
+          "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+        },
+        {
+          "acquisition": {
+            "asset_path": "4plus/part_000045.parquet",
+            "cache_reused": true,
+            "full_upstream_asset_sha256": null,
+            "hub_id": "nvidia/Nemotron-CC-Math-v1",
+            "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+            "original_remote_bytes_read": 159803246,
+            "original_text_mapping": {
+              "adapter": "text",
+              "allow_blank": true,
+              "fields": [
+                "text"
+              ]
+            },
+            "remote_asset_bytes": 494752960,
+            "remote_bytes_read": 0,
+            "revision": "397a2502f2028c659ba411a6c4935b464a7f03aa",
+            "row_group": 1,
+            "rows": 64,
+            "sample_sha256": "e1f783a13a5da83e25471a20774140e43a893ef6fa9e7d71b308aeb4e622daad",
+            "selection": "prefix of selected row group; not representative",
+            "upstream_metadata_sha256": "30632a1d3cf756f23d1693bbfd60fe6c56d2828e051dc4ffea97d8c9f989e4f4",
+            "upstream_row_offset": 262144,
+            "upstream_row_ordinals": [
+              262144,
+              262145,
+              262146,
+              262147,
+              262148,
+              262149,
+              262150,
+              262151,
+              262152,
+              262153,
+              262154,
+              262155,
+              262156,
+              262157,
+              262158,
+              262159,
+              262160,
+              262161,
+              262162,
+              262163,
+              262164,
+              262165,
+              262166,
+              262167,
+              262168,
+              262169,
+              262170,
+              262171,
+              262172,
+              262173,
+              262174,
+              262175,
+              262176,
+              262177,
+              262178,
+              262179,
+              262180,
+              262181,
+              262182,
+              262183,
+              262184,
+              262185,
+              262186,
+              262187,
+              262188,
+              262189,
+              262190,
+              262191,
+              262192,
+              262193,
+              262194,
+              262195,
+              262196,
+              262197,
+              262198,
+              262199,
+              262200,
+              262201,
+              262202,
+              262203,
+              262204,
+              262205,
+              262206,
+              262207
+            ],
+            "upstream_split": "train"
+          },
+          "candidate_only": true,
+          "cleaned_manifest_sha256": "98f784f32130d84270654c104635ea4a522474745721289eb4d75920da9823eb",
+          "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+          "cleaning": {
+            "actions": {
+              "drop": 1,
+              "fix": 0,
+              "keep": 63
+            },
+            "alert_trace": [],
+            "approved": false,
+            "execution_mode": "candidate profile with explicit reference-rule adapters",
+            "gold_harm_status": "NOT_TESTABLE",
+            "notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+            "profile": "math-shared-v1",
+            "retained_alerts": {},
+            "rule_actions": {
+              "B2-BLANK-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "B2-NFC-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-A3-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-A8-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-B2-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-B4-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-B5-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C5-006": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "DA-C7-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 63
+              },
+              "DA-C8-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 63
+              },
+              "DA-C8-002": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 63
+              },
+              "DA-C9-001": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 63
+              },
+              "DA-C9-003": {
+                "drop": 1,
+                "fix": 0,
+                "keep": 63
+              },
+              "DA-D3-005": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 64
+              },
+              "f1_rule.py": {
+                "drop": 0,
+                "fix": 0,
+                "keep": 63
+              }
+            },
+            "rule_ids": [
+              "B2-NFC-001",
+              "B2-BLANK-001",
+              "DA-A3-001",
+              "DA-B2-001",
+              "DA-B4-001",
+              "DA-B5-001",
+              "DA-D3-005",
+              "DA-C5-006",
+              "DA-A8-001",
+              "DA-C9-003",
+              "DA-C9-001",
+              "DA-C7-001",
+              "DA-C8-001",
+              "DA-C8-002",
+              "f1_rule.py"
+            ],
+            "second_pass_changes": 0,
+            "timing_note": "Second pass is diagnostic only; output is written from first pass."
+          },
+          "conversion": {
+            "manifest_sha256": "6b8f0d745e32c136f1fe41aad17d1355e589fdde595d44a0c9abe4beae32cdfb",
+            "parts": 1,
+            "rows": 64
+          },
+          "converted_manifest_sha256": "6b8f0d745e32c136f1fe41aad17d1355e589fdde595d44a0c9abe4beae32cdfb",
+          "dataset": "Nemotron-CC-Math-v1",
+          "elapsed_seconds": 2.203028970005107,
+          "hub_id": "nvidia/Nemotron-CC-Math-v1",
+          "input_rows": 64,
+          "input_rows_per_second": 29.05091166361359,
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "en",
+            "license": "NVIDIA Data Agreement for Model Training; pinned card flags Phi-4 model-related obligations for review",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-CC-Math-v1/blob/397a2502f2028c659ba411a6c4935b464a7f03aa/LICENSE.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; pinned NVIDIA agreement and Phi-4 notice recorded; terms and rule transfer not approved",
+          "pack_id": "b2-nemotron-cc-math-v1-4plus",
+          "part_hash_schema_id_validation": "PASS",
+          "production_ready": false,
+          "profile": "math-shared-v1",
+          "retained_rows": 63,
+          "revision": "397a2502f2028c659ba411a6c4935b464a7f03aa",
+          "sample_only": true,
+          "source_key": "b57f9bbbb8387331",
+          "staging_alerts": {},
+          "status": "executed_candidate",
+          "subset": "4plus",
+          "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+        }
+      ],
+      "revision": "397a2502f2028c659ba411a6c4935b464a7f03aa",
+      "source_key": "b57f9bbbb8387331",
+      "upstream_evidence": {
+        "card_sha256": "e34457ea97edceb31d0385759ecc88d9cac38db11e704878243c6039b6e23a3f",
+        "metadata_sha256": "a4269c82f76c6b9b7c3cd4c1f51a7b229f6c168d68406f4769e07394bb23dbac"
+      }
+    }
+  ]
+}

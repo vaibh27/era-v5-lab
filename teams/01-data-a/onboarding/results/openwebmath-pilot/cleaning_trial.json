@@ -1,0 +1,532 @@
+{
+  "candidate_dispatch_changes": 0,
+  "candidate_pack": "math-openwebmath",
+  "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+  "diagnostic_only": true,
+  "gold_note": "Caller attests both named readers marked each listed doc clean; no automatic gold selection.",
+  "gold_sha256": null,
+  "manifest_sha256": "143a2cb376ccba43ce30ac22b19829c4941715c0a1982b18854684b7121557e1",
+  "manifest_validation": "PASS",
+  "part_hash_validation": "PASS",
+  "production_ready": false,
+  "profile_output_differences": {
+    "megamath_vs_finemath": 193,
+    "shared_vs_finemath": 142,
+    "shared_vs_megamath": 69
+  },
+  "profiles": {
+    "finemath": {
+      "actions": {
+        "drop": 21,
+        "fix": 203,
+        "keep": 776
+      },
+      "elapsed_seconds": 4.430322561842331,
+      "gold_changed": 0,
+      "gold_harm_status": "NOT_TESTABLE",
+      "gold_n": 0,
+      "gold_per_rule_changed": {
+        "DA-A1-005": 0,
+        "DA-A3-001": 0,
+        "DA-A6-003": 0,
+        "DA-A8-001": 0,
+        "DA-B2-001": 0,
+        "DA-B4-001": 0,
+        "DA-B5-001": 0,
+        "DA-C1-001": 0,
+        "DA-C2-001": 0,
+        "DA-C3-004": 0,
+        "DA-C3-005": 0,
+        "DA-C5-006": 0,
+        "DA-C7-001": 0,
+        "DA-C8-001": 0,
+        "DA-C8-002": 0,
+        "DA-C9-001": 0,
+        "DA-C9-003": 0,
+        "DA-D3-005": 0,
+        "DA-D6-001": 0,
+        "f1_rule.py": 0
+      },
+      "gold_rule_status": {
+        "DA-A1-005": "NOT_TESTABLE",
+        "DA-A3-001": "NOT_TESTABLE",
+        "DA-A6-003": "NOT_TESTABLE",
+        "DA-A8-001": "NOT_TESTABLE",
+        "DA-B2-001": "NOT_TESTABLE",
+        "DA-B4-001": "NOT_TESTABLE",
+        "DA-B5-001": "NOT_TESTABLE",
+        "DA-C1-001": "NOT_TESTABLE",
+        "DA-C2-001": "NOT_TESTABLE",
+        "DA-C3-004": "NOT_TESTABLE",
+        "DA-C3-005": "NOT_TESTABLE",
+        "DA-C5-006": "NOT_TESTABLE",
+        "DA-C7-001": "NOT_TESTABLE",
+        "DA-C8-001": "NOT_TESTABLE",
+        "DA-C8-002": "NOT_TESTABLE",
+        "DA-C9-001": "NOT_TESTABLE",
+        "DA-C9-003": "NOT_TESTABLE",
+        "DA-D3-005": "NOT_TESTABLE",
+        "DA-D6-001": "NOT_TESTABLE",
+        "f1_rule.py": "NOT_TESTABLE"
+      },
+      "reference_equivalence_mismatches": 0,
+      "reference_pack": "math-finemath",
+      "retained_alerts": {
+        "blank_retained_output": 1,
+        "compatibility_character_loss": 24,
+        "latex_backslash_count_changed": 8
+      },
+      "rows_per_second_first_pass": 225.71719915223377,
+      "rule_ids": [
+        "DA-A3-001",
+        "DA-A1-005",
+        "DA-A6-003",
+        "DA-B2-001",
+        "DA-B4-001",
+        "DA-B5-001",
+        "DA-D3-005",
+        "DA-C3-004",
+        "DA-C1-001",
+        "DA-C2-001",
+        "DA-C5-006",
+        "DA-C3-005",
+        "DA-A8-001",
+        "DA-C9-003",
+        "DA-C9-001",
+        "DA-D6-001",
+        "DA-C7-001",
+        "DA-C8-001",
+        "DA-C8-002",
+        "f1_rule.py"
+      ],
+      "rules": {
+        "DA-A1-005": {
+          "drop": 0,
+          "fix": 25,
+          "keep": 975
+        },
+        "DA-A3-001": {
+          "drop": 0,
+          "fix": 8,
+          "keep": 992
+        },
+        "DA-A6-003": {
+          "drop": 0,
+          "fix": 1,
+          "keep": 999
+        },
+        "DA-A8-001": {
+          "drop": 0,
+          "fix": 32,
+          "keep": 967
+        },
+        "DA-B2-001": {
+          "drop": 0,
+          "fix": 10,
+          "keep": 990
+        },
+        "DA-B4-001": {
+          "drop": 0,
+          "fix": 1,
+          "keep": 999
+        },
+        "DA-B5-001": {
+          "drop": 0,
+          "fix": 7,
+          "keep": 993
+        },
+        "DA-C1-001": {
+          "drop": 0,
+          "fix": 40,
+          "keep": 959
+        },
+        "DA-C2-001": {
+          "drop": 0,
+          "fix": 83,
+          "keep": 916
+        },
+        "DA-C3-004": {
+          "drop": 1,
+          "fix": 0,
+          "keep": 999
+        },
+        "DA-C3-005": {
+          "drop": 0,
+          "fix": 14,
+          "keep": 985
+        },
+        "DA-C5-006": {
+          "drop": 0,
+          "fix": 4,
+          "keep": 995
+        },
+        "DA-C7-001": {
+          "drop": 14,
+          "fix": 0,
+          "keep": 985
+        },
+        "DA-C8-001": {
+          "drop": 2,
+          "fix": 0,
+          "keep": 983
+        },
+        "DA-C8-002": {
+          "drop": 4,
+          "fix": 0,
+          "keep": 979
+        },
+        "DA-C9-001": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 999
+        },
+        "DA-C9-003": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 999
+        },
+        "DA-D3-005": {
+          "drop": 0,
+          "fix": 12,
+          "keep": 988
+        },
+        "DA-D6-001": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 999
+        },
+        "f1_rule.py": {
+          "drop": 0,
+          "fix": 19,
+          "keep": 960
+        }
+      },
+      "second_pass_changes": 2
+    },
+    "megamath": {
+      "actions": {
+        "drop": 90,
+        "fix": 71,
+        "keep": 839
+      },
+      "elapsed_seconds": 2.7377680299978238,
+      "gold_changed": 0,
+      "gold_harm_status": "NOT_TESTABLE",
+      "gold_n": 0,
+      "gold_per_rule_changed": {
+        "DA-A3-001": 0,
+        "DA-A8-001": 0,
+        "DA-B2-001": 0,
+        "DA-B4-001": 0,
+        "DA-B5-001": 0,
+        "DA-C5-001": 0,
+        "DA-C5-006": 0,
+        "DA-C7-001": 0,
+        "DA-C7-002": 0,
+        "DA-C8-001": 0,
+        "DA-C8-002": 0,
+        "DA-C9-001": 0,
+        "DA-C9-003": 0,
+        "DA-D3-005": 0,
+        "f1_rule.py": 0
+      },
+      "gold_rule_status": {
+        "DA-A3-001": "NOT_TESTABLE",
+        "DA-A8-001": "NOT_TESTABLE",
+        "DA-B2-001": "NOT_TESTABLE",
+        "DA-B4-001": "NOT_TESTABLE",
+        "DA-B5-001": "NOT_TESTABLE",
+        "DA-C5-001": "NOT_TESTABLE",
+        "DA-C5-006": "NOT_TESTABLE",
+        "DA-C7-001": "NOT_TESTABLE",
+        "DA-C7-002": "NOT_TESTABLE",
+        "DA-C8-001": "NOT_TESTABLE",
+        "DA-C8-002": "NOT_TESTABLE",
+        "DA-C9-001": "NOT_TESTABLE",
+        "DA-C9-003": "NOT_TESTABLE",
+        "DA-D3-005": "NOT_TESTABLE",
+        "f1_rule.py": "NOT_TESTABLE"
+      },
+      "reference_equivalence_mismatches": 0,
+      "reference_pack": "math-megamath",
+      "retained_alerts": {
+        "compatibility_character_loss": 8
+      },
+      "rows_per_second_first_pass": 365.26104076129303,
+      "rule_ids": [
+        "DA-A3-001",
+        "DA-B2-001",
+        "DA-B4-001",
+        "DA-B5-001",
+        "DA-C5-001",
+        "DA-D3-005",
+        "DA-C5-006",
+        "DA-A8-001",
+        "DA-C9-003",
+        "DA-C9-001",
+        "DA-C7-001",
+        "DA-C7-002",
+        "DA-C8-001",
+        "DA-C8-002",
+        "f1_rule.py"
+      ],
+      "rules": {
+        "DA-A3-001": {
+          "drop": 0,
+          "fix": 8,
+          "keep": 992
+        },
+        "DA-A8-001": {
+          "drop": 0,
+          "fix": 32,
+          "keep": 968
+        },
+        "DA-B2-001": {
+          "drop": 0,
+          "fix": 10,
+          "keep": 990
+        },
+        "DA-B4-001": {
+          "drop": 0,
+          "fix": 1,
+          "keep": 999
+        },
+        "DA-B5-001": {
+          "drop": 0,
+          "fix": 7,
+          "keep": 993
+        },
+        "DA-C5-001": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 1000
+        },
+        "DA-C5-006": {
+          "drop": 0,
+          "fix": 4,
+          "keep": 996
+        },
+        "DA-C7-001": {
+          "drop": 15,
+          "fix": 0,
+          "keep": 985
+        },
+        "DA-C7-002": {
+          "drop": 70,
+          "fix": 0,
+          "keep": 915
+        },
+        "DA-C8-001": {
+          "drop": 2,
+          "fix": 0,
+          "keep": 913
+        },
+        "DA-C8-002": {
+          "drop": 3,
+          "fix": 0,
+          "keep": 910
+        },
+        "DA-C9-001": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 1000
+        },
+        "DA-C9-003": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 1000
+        },
+        "DA-D3-005": {
+          "drop": 0,
+          "fix": 12,
+          "keep": 988
+        },
+        "f1_rule.py": {
+          "drop": 0,
+          "fix": 17,
+          "keep": 893
+        }
+      },
+      "second_pass_changes": 1
+    },
+    "shared": {
+      "actions": {
+        "drop": 21,
+        "fix": 79,
+        "keep": 900
+      },
+      "elapsed_seconds": 2.5176602048959467,
+      "gold_changed": 0,
+      "gold_harm_status": "NOT_TESTABLE",
+      "gold_n": 0,
+      "gold_per_rule_changed": {
+        "DA-A3-001": 0,
+        "DA-A8-001": 0,
+        "DA-B2-001": 0,
+        "DA-B4-001": 0,
+        "DA-B5-001": 0,
+        "DA-C5-006": 0,
+        "DA-C7-001": 0,
+        "DA-C8-001": 0,
+        "DA-C8-002": 0,
+        "DA-C9-001": 0,
+        "DA-C9-003": 0,
+        "DA-D3-005": 0,
+        "f1_rule.py": 0
+      },
+      "gold_rule_status": {
+        "DA-A3-001": "NOT_TESTABLE",
+        "DA-A8-001": "NOT_TESTABLE",
+        "DA-B2-001": "NOT_TESTABLE",
+        "DA-B4-001": "NOT_TESTABLE",
+        "DA-B5-001": "NOT_TESTABLE",
+        "DA-C5-006": "NOT_TESTABLE",
+        "DA-C7-001": "NOT_TESTABLE",
+        "DA-C8-001": "NOT_TESTABLE",
+        "DA-C8-002": "NOT_TESTABLE",
+        "DA-C9-001": "NOT_TESTABLE",
+        "DA-C9-003": "NOT_TESTABLE",
+        "DA-D3-005": "NOT_TESTABLE",
+        "f1_rule.py": "NOT_TESTABLE"
+      },
+      "reference_equivalence_mismatches": 0,
+      "reference_pack": "math-megamath",
+      "retained_alerts": {
+        "compatibility_character_loss": 9
+      },
+      "rows_per_second_first_pass": 397.1941877046626,
+      "rule_ids": [
+        "DA-A3-001",
+        "DA-B2-001",
+        "DA-B4-001",
+        "DA-B5-001",
+        "DA-D3-005",
+        "DA-C5-006",
+        "DA-A8-001",
+        "DA-C9-003",
+        "DA-C9-001",
+        "DA-C7-001",
+        "DA-C8-001",
+        "DA-C8-002",
+        "f1_rule.py"
+      ],
+      "rules": {
+        "DA-A3-001": {
+          "drop": 0,
+          "fix": 8,
+          "keep": 992
+        },
+        "DA-A8-001": {
+          "drop": 0,
+          "fix": 32,
+          "keep": 968
+        },
+        "DA-B2-001": {
+          "drop": 0,
+          "fix": 10,
+          "keep": 990
+        },
+        "DA-B4-001": {
+          "drop": 0,
+          "fix": 1,
+          "keep": 999
+        },
+        "DA-B5-001": {
+          "drop": 0,
+          "fix": 7,
+          "keep": 993
+        },
+        "DA-C5-006": {
+          "drop": 0,
+          "fix": 4,
+          "keep": 996
+        },
+        "DA-C7-001": {
+          "drop": 15,
+          "fix": 0,
+          "keep": 985
+        },
+        "DA-C8-001": {
+          "drop": 2,
+          "fix": 0,
+          "keep": 983
+        },
+        "DA-C8-002": {
+          "drop": 4,
+          "fix": 0,
+          "keep": 979
+        },
+        "DA-C9-001": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 1000
+        },
+        "DA-C9-003": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 1000
+        },
+        "DA-D3-005": {
+          "drop": 0,
+          "fix": 12,
+          "keep": 988
+        },
+        "f1_rule.py": {
+          "drop": 0,
+          "fix": 19,
+          "keep": 960
+        }
+      },
+      "second_pass_changes": 1
+    }
+  },
+  "sample_rows": 1000,
+  "synthetic_f1_probe": {
+    "math-finemath": {
+      "action": "keep",
+      "email_placeholder_present": false,
+      "synthetic_address_removed_or_dropped": false
+    },
+    "math-megamath": {
+      "action": "keep",
+      "email_placeholder_present": false,
+      "synthetic_address_removed_or_dropped": false
+    }
+  },
+  "synthetic_unicode_probe": {
+    "finemath": {
+      "action": "keep",
+      "retained_alerts": {
+        "blank_retained_output": false,
+        "compatibility_character_loss": false,
+        "latex_backslash_count_changed": false,
+        "non_nfc_output": false,
+        "zwj_count_changed": false,
+        "zwnj_count_changed": false
+      }
+    },
+    "megamath": {
+      "action": "keep",
+      "retained_alerts": {
+        "blank_retained_output": false,
+        "compatibility_character_loss": false,
+        "latex_backslash_count_changed": false,
+        "non_nfc_output": false,
+        "zwj_count_changed": false,
+        "zwnj_count_changed": false
+      }
+    },
+    "shared": {
+      "action": "keep",
+      "retained_alerts": {
+        "blank_retained_output": false,
+        "compatibility_character_loss": false,
+        "latex_backslash_count_changed": false,
+        "non_nfc_output": false,
+        "zwj_count_changed": false,
+        "zwnj_count_changed": false
+      }
+    }
+  },
+  "timing_scope": "first diagnostic profile pass only; excludes manifest, second pass and comparisons"
+}

@@ -1,0 +1,335 @@
+{
+  "catalog_derivation": {
+    "input_catalog_sha256": "761ef6cb0c5457833729845f026c90247467e795d3deb1e48bdc86fd2f0dad8f",
+    "note": "Exact source/pack objects selected from the fresh full catalog; other packs omitted. Replay uses the scoped equivalent; per-asset manifests must match.",
+    "scoped_catalog_sha256": "1ed48852c759948e81c6b5e5cc6c95ca926aedbcec0b5c2fd938be3763407c6c",
+    "selected_pack_ids": [
+      "b2-finemath-3plus",
+      "b2-starcoder2data-extras-issues-kaggle-kaggle"
+    ]
+  },
+  "footer_inspection": {
+    "metadata_transfer_reservations": 4214770,
+    "reports": [
+      {
+        "asset_bytes": 421705580,
+        "asset_path": "ir_rust/train-00000-of-00003.parquet",
+        "footer_remote_bytes": 65537,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-compiler-ir-ir-rust",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 11,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 38355182,
+            "row_group": 1,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 39603812,
+            "row_group": 4,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 38664065,
+            "row_group": 7,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 419178638,
+        "asset_path": "ir_rust/train-00001-of-00003.parquet",
+        "footer_remote_bytes": 65537,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-compiler-ir-ir-rust",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 11,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 38817263,
+            "row_group": 2,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 38407950,
+            "row_group": 5,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 38837817,
+            "row_group": 8,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 413901981,
+        "asset_path": "ir_rust/train-00002-of-00003.parquet",
+        "footer_remote_bytes": 65537,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-compiler-ir-ir-rust",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 11,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 38473969,
+            "row_group": 0,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 38861123,
+            "row_group": 6,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 37416559,
+            "row_group": 9,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 747238939,
+        "asset_path": "kaggle/train-00000-of-00003.parquet",
+        "footer_remote_bytes": 334819,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-issues-kaggle-kaggle",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 194,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 3741921,
+            "row_group": 52,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3963803,
+            "row_group": 74,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3725466,
+            "row_group": 174,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 742336370,
+        "asset_path": "kaggle/train-00001-of-00003.parquet",
+        "footer_remote_bytes": 368556,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-issues-kaggle-kaggle",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 194,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 3874725,
+            "row_group": 21,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3770037,
+            "row_group": 106,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3922512,
+            "row_group": 154,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 744864698,
+        "asset_path": "kaggle/train-00002-of-00003.parquet",
+        "footer_remote_bytes": 381107,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-issues-kaggle-kaggle",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 194,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 3937118,
+            "row_group": 5,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3651083,
+            "row_group": 102,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3986497,
+            "row_group": 168,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 509331460,
+        "asset_path": "finemath-3plus/train-00036-of-00128.parquet",
+        "footer_remote_bytes": 877420,
+        "hub_id": "HuggingFaceTB/finemath",
+        "pack_id": "b2-finemath-3plus",
+        "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+        "row_groups": 168,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 2990790,
+            "row_group": 2,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3394269,
+            "row_group": 88,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 2821585,
+            "row_group": 151,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 510788265,
+        "asset_path": "finemath-3plus/train-00047-of-00128.parquet",
+        "footer_remote_bytes": 928152,
+        "hub_id": "HuggingFaceTB/finemath",
+        "pack_id": "b2-finemath-3plus",
+        "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+        "row_groups": 168,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 3018106,
+            "row_group": 20,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 2767094,
+            "row_group": 99,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 3220261,
+            "row_group": 161,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 509798272,
+        "asset_path": "finemath-3plus/train-00097-of-00128.parquet",
+        "footer_remote_bytes": 931494,
+        "hub_id": "HuggingFaceTB/finemath",
+        "pack_id": "b2-finemath-3plus",
+        "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+        "row_groups": 168,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 2997276,
+            "row_group": 10,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 2788089,
+            "row_group": 106,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 2871864,
+            "row_group": 122,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 919304470,
+        "asset_path": "arxiv/train-00008-of-00044.parquet",
+        "footer_remote_bytes": 65537,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-arxiv",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 36,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 26241452,
+            "row_group": 2,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 23918964,
+            "row_group": 19,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 26998513,
+            "row_group": 24,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 944073443,
+        "asset_path": "arxiv/train-00019-of-00044.parquet",
+        "footer_remote_bytes": 65537,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-arxiv",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 36,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 27325832,
+            "row_group": 7,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 27427211,
+            "row_group": 22,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 27830979,
+            "row_group": 30,
+            "rows": 1000
+          }
+        ]
+      },
+      {
+        "asset_bytes": 920426711,
+        "asset_path": "arxiv/train-00033-of-00044.parquet",
+        "footer_remote_bytes": 65537,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "pack_id": "b2-starcoder2data-extras-arxiv",
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_groups": 36,
+        "selected_group_costs": [
+          {
+            "all_column_compressed_bytes": 25984182,
+            "row_group": 0,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 24459006,
+            "row_group": 20,
+            "rows": 1000
+          },
+          {
+            "all_column_compressed_bytes": 27594784,
+            "row_group": 29,
+            "rows": 1000
+          }
+        ]
+      }
+    ],
+    "seed": 974
+  },
+  "runtime": {
+    "pyarrow": "23.0.1",
+    "pytest": "9.2.0",
+    "python": "3.12.12",
+    "unicode_database": "15.0.0"
+  }
+}

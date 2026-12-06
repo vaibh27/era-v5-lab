@@ -1,0 +1,80 @@
+| # | shard_id | payload_sha256 | docs | tokens | flagged | canary hits |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | `cadj-commits-train-000000` | `3d99c2731b9306a73c35909aa608bc69ee1c9996e6411b8593a054d40da4f617` | 73,545 | 33,268,365 | 0 | 0 |
+| 2 | `cadj-commits-validation-000000` | `45b5861f5b11f42118b1b425c4d655f5501044f67b55203a6f004b013c040306` | 823 | 377,524 | 0 | 0 |
+| 3 | `cadj-notebooks-train-000000` | `26370436dca2d7ea75040c7b1cc34f687291c9ae87d8359921447ae6e56f8b4b` | 15,482 | 37,130,664 | 0 | 0 |
+| 4 | `cadj-notebooks-validation-000000` | `548df2e93e1c5883ccafa3d0c0650baa244342b9ba33572a49a6e9e20b637469` | 168 | 369,291 | 0 | 0 |
+| 5 | `cadj-stackexchange-train-000000` | `1f7564e1d16e2714264d599361e02c9f79231501b1762f9c2de46adfc4279529` | 41,091 | 36,295,685 | 0 | 0 |
+| 6 | `cadj-stackexchange-validation-000000` | `e48ce2662330e0412a0f2275f6087c1ddff7fd6319b0690eac35ea226e74c544` | 407 | 354,824 | 0 | 0 |
+| 7 | `code-cpp-train-000000` | `c26fa92daf6bfa63f98f5034ba61745a882ba2a0bda2989a5ec210cabc769cba` | 40,358 | 66,928,989 | 0 | 0 |
+| 8 | `code-cpp-train-000001` | `a38d8a492cd6e733d24d9a00a3b90014719414871458056095211108c85a1071` | 14,147 | 23,638,895 | 0 | 0 |
+| 9 | `code-cpp-validation-000000` | `fe557ab2742eff8bf1257ebdfad70412615f1aba3c2b8418c378c8035a4f07bd` | 606 | 1,030,737 | 0 | 0 |
+| 10 | `code-go-train-000000` | `f9744043255f2de143fc13d0ca3a6a1f5b388046e0958693f326f625b2635805` | 56,606 | 56,759,266 | 0 | 0 |
+| 11 | `code-go-train-000001` | `2529fbb5bb4a0f7fb2579e34b8e48cb7ed8ec838a3b9d8ff5e8b7d016a6d068a` | 20,217 | 20,266,739 | 0 | 0 |
+| 12 | `code-go-validation-000000` | `7da56e1ddc36f6775cc5b39d88edd79e39c7593e069f44a17a39d6bb75414bd9` | 807 | 812,275 | 0 | 0 |
+| 13 | `code-java-train-000000` | `fa3dea050fdbd2b708e75343d0ca38c7c2c15fee1c00a594f414857ea587b710` | 62,425 | 56,010,390 | 0 | 0 |
+| 14 | `code-java-train-000001` | `e4f7c02d567a7fc067412a0b764e9060e4f688e2bc5b114d9eaa47f0f927d036` | 22,230 | 19,878,388 | 0 | 0 |
+| 15 | `code-java-validation-000000` | `74e7c850acf6086338bdc5a541cd2f0e6e095e2c7cc3b58b08ecbe19a725490c` | 839 | 739,843 | 0 | 0 |
+| 16 | `code-js-ts-train-000000` | `5984cdbda1727cb08ac32d279e039d80589972dac3a4eaa49a43e2f873c381e6` | 85,529 | 58,217,452 | 0 | 0 |
+| 17 | `code-js-ts-train-000001` | `193025f8c678b87b50996822b1775a28f84b0e7dfedc3ef6cc0733ef8ec367f7` | 30,447 | 20,656,633 | 0 | 0 |
+| 18 | `code-js-ts-validation-000000` | `f05c85b66219c7837f497d9ffb063da26500f6f3029d71a1205813cfb604f4f5` | 1,142 | 828,071 | 0 | 0 |
+| 19 | `code-python-train-000000` | `d9948749eafbc6c3cb7653c429c1b12f6aa00d2363ff17078b944b467b07d9b5` | 53,233 | 60,568,977 | 0 | 0 |
+| 20 | `code-python-train-000001` | `4bbaa9ab095bd3ecc5d19b580b1e68dc0b86e787b44add09aded42ef36c7b053` | 19,122 | 21,520,905 | 0 | 0 |
+| 21 | `code-python-validation-000000` | `e97a761c96b6efb7edb6552fa67947fab2c073aba48a87b2621c09f051425126` | 700 | 819,837 | 0 | 0 |
+| 22 | `code-rust-train-000000` | `844b80a2b132c592cf8959a85ab0877b26724b2aed6439852ed6745ce55aa880` | 43,081 | 59,503,119 | 0 | 0 |
+| 23 | `code-rust-train-000001` | `5a42ce19c86a8b10dac13eee34b21dbf5c0e6e334ce0909f837112e26e95864e` | 15,013 | 21,030,052 | 0 | 0 |
+| 24 | `code-rust-validation-000000` | `1b78dad84fbc270b2449a0b09d4da3a2654557d1319008b645d8ecb5f89492c5` | 594 | 908,065 | 0 | 0 |
+| 25 | `en-fineweb-edu-train-000000` | `6cf8ec379c041137d89b699a2c95775ab0ada3ae214ab58375986338713eea78` | 53,454 | 53,007,664 | 0 | 0 |
+| 26 | `en-fineweb-edu-train-000001` | `e3024d7ccf61579dfc52322ea9c79d8b5695855e6270439e5a1d80429447e832` | 17,736 | 17,673,729 | 0 | 0 |
+| 27 | `en-fineweb-edu-validation-000000` | `f7813d564fdcbc4cf028b60064087e9e591cf5f27ec676f875efc34412730149` | 725 | 719,839 | 0 | 0 |
+| 28 | `ind-bn-fw2-train-000000` | `ecf0822aca757724ac6b72d06af70c58350caffd848de126798b761a62f845ba` | 10,704 | 7,127,920 | 0 | 0 |
+| 29 | `ind-bn-fw2-validation-000000` | `c5b41e641a329e58b34b38ce408483fee8b859b25c48c06ff023bc66af6e1fa3` | 105 | 81,944 | 0 | 0 |
+| 30 | `ind-bn-sangraha-v-train-000000` | `9791c09805a3f1322753c8ec2c2174a8287234d81323b6e76d39c94d63cc1fce` | 10,111 | 8,014,527 | 0 | 0 |
+| 31 | `ind-bn-sangraha-v-validation-000000` | `879be9bd5c0b6f93a6af110e8599a0d073a0f7515844dbc4f2b703a3687ffe2c` | 101 | 96,108 | 0 | 0 |
+| 32 | `ind-gu-fw2-train-000000` | `d10b573a08bcecf70cc8a8e193fefbcd502a50b9fa3c17c37fb006dbd8d41f5f` | 22,689 | 16,066,252 | 0 | 0 |
+| 33 | `ind-gu-fw2-validation-000000` | `133eb8b1251dbc19620ae1f8f17cfcd02ff08fbe48ed05ef0707b6087af7574b` | 237 | 160,514 | 0 | 0 |
+| 34 | `ind-hi-fw2-train-000000` | `e64b18601f2ffc82cfeaca78c864cead9aab62b0747adf62c38a1d891613a13b` | 13,773 | 8,988,818 | 0 | 0 |
+| 35 | `ind-hi-fw2-validation-000000` | `6f7a74daeecdc420233c054729ae3bd9535ded6ccc6ebbc30a20ae9d255879ca` | 131 | 82,731 | 0 | 0 |
+| 36 | `ind-hi-indiccorp-train-000000` | `b7b8588cca2522500cf1a143e4c8366c0dd7d35b7ccb4431ea5f155dc845cb23` | 109,664 | 9,342,997 | 0 | 0 |
+| 37 | `ind-hi-indiccorp-validation-000000` | `1442de99670a916e63873bd91212eb63cacbdccdcc4a8b656105c3b78f2ad280` | 1,080 | 88,778 | 0 | 0 |
+| 38 | `ind-hi-sangraha-s-train-000000` | `18214899338b746237f7ca100d79362391a77df508ce90f7bf2ca90d82440970` | 7,432 | 5,985,300 | 0 | 0 |
+| 39 | `ind-hi-sangraha-s-validation-000000` | `c48725a7aacd88fe788aefc362105fe167bdf3ef8748db42557e6ce28a85a0f0` | 75 | 62,473 | 0 | 0 |
+| 40 | `ind-hi-sangraha-v-train-000000` | `879c11b1ab71967e40dd5e2ba53c65454608884df55a36dcb08f5db15ddf3d1e` | 14,463 | 9,238,621 | 0 | 0 |
+| 41 | `ind-hi-sangraha-v-validation-000000` | `1411e41163547f919706224f8492fe974f02ee08f5d211b7e5026b9ba63ec695` | 121 | 68,762 | 0 | 0 |
+| 42 | `ind-kn-fw2-train-000000` | `7224b101435879f73f07b17e5156919aa225376d1636bb622cb4ec80540a8126` | 7,735 | 4,737,714 | 0 | 0 |
+| 43 | `ind-kn-fw2-validation-000000` | `f483839e816fef1befb65bf8feff2ef97950d25d7c5beeabc16b43dac1aa12e7` | 81 | 49,532 | 0 | 0 |
+| 44 | `ind-kn-sangraha-s-train-000000` | `41fe68ef433fe8612de02c9b30d846b58597f4e46ee456b806a03355421dce7e` | 5,185 | 5,217,346 | 0 | 0 |
+| 45 | `ind-kn-sangraha-s-validation-000000` | `645a2314179da758e75e4fe2f2b228d4ae758865799a3b118ee70f1e76dabda0` | 53 | 49,210 | 0 | 0 |
+| 46 | `ind-kn-sangraha-v-train-000000` | `707cb567a3cfd17a5caa6dc507ad99d0919959a90702d22298429233b3a05f04` | 8,351 | 4,760,323 | 0 | 0 |
+| 47 | `ind-kn-sangraha-v-validation-000000` | `748a484eb00f8f21a6f2d33e3672079786198c253015502eccbf9cdc4fdb0ac5` | 87 | 44,146 | 0 | 0 |
+| 48 | `ind-ml-fw2-train-000000` | `5a13c2ebe8c514bab610541c143a1dcf1862720ebda092c96188c38e9528a5e2` | 18,822 | 13,560,007 | 0 | 0 |
+| 49 | `ind-ml-fw2-validation-000000` | `ba027f9c7598476d16815ccd0c1c34f80a39d2a2873fcd03f7348e1bc82f9278` | 184 | 115,215 | 0 | 0 |
+| 50 | `ind-mr-fw2-train-000000` | `c6aa0cf3adb8e3f01741ad41cab255d033ac47a802040bd6ce60fe5a61681be4` | 11,250 | 7,146,419 | 0 | 0 |
+| 51 | `ind-mr-fw2-validation-000000` | `f4eb2aa1fb409eec02ea028c37c792ace8b8661714ad6dcd08791587bc714699` | 94 | 51,528 | 0 | 0 |
+| 52 | `ind-mr-sangraha-v-train-000000` | `17d9d4e7ff5d9b6d7acc4df8fa42ffe74e076666f7475a26ee36ef2cdb8c0dc0` | 12,159 | 7,255,524 | 0 | 0 |
+| 53 | `ind-mr-sangraha-v-validation-000000` | `dfaffc4f64fa6ed984a8a6b2fb0d7978906582b4a59430e5440cd7f31f93e6b1` | 127 | 77,526 | 0 | 0 |
+| 54 | `ind-or-fw2-train-000000` | `0aaa8143f2ef8aa35c98cdc6dbe05a91ed23d1f2c0f305f6351fd2e330470c03` | 33,683 | 15,326,730 | 0 | 0 |
+| 55 | `ind-or-fw2-validation-000000` | `2c989de68fd3843c00ce8a6628e074a3dee5366894ad63b849ef9ff700eb6d3a` | 328 | 141,372 | 0 | 0 |
+| 56 | `ind-sa-fw2-train-000000` | `46c7e92af641c9812c72aaf90938bf068452b16302674049ef99ecfe4d82db74` | 5,655 | 13,938,416 | 0 | 0 |
+| 57 | `ind-sa-fw2-validation-000000` | `cdbb483dde9dfbf461740f7319f0c947a10cfa20bb734463de4d3a9a7a3400be` | 54 | 124,047 | 0 | 0 |
+| 58 | `ind-ta-fw2-train-000000` | `a977b1a184c795b5336ff93145c26fa8e685dd9682af26952abab0dd2c19c2af` | 6,760 | 4,369,657 | 0 | 0 |
+| 59 | `ind-ta-fw2-validation-000000` | `ce929de91aa138de03e4a593bbf4788fd570575aa1274eed3c4b1a686488b01a` | 58 | 35,877 | 0 | 0 |
+| 60 | `ind-ta-sangraha-s-train-000000` | `110d364adf3f95c2acbc5f463e8c1bc4fab253114b0b147003b7d9b88052704e` | 4,334 | 4,658,285 | 0 | 0 |
+| 61 | `ind-ta-sangraha-s-validation-000000` | `317b23932fcb7670e7e57c2129a69177b00f94fef472e0076db7c54bdb8e0082` | 36 | 59,579 | 0 | 0 |
+| 62 | `ind-ta-sangraha-v-train-000000` | `418b46986e796f806d520b883091af93be976a068554b81026f7096417b455d7` | 6,795 | 4,497,005 | 0 | 0 |
+| 63 | `ind-ta-sangraha-v-validation-000000` | `2b0a0afef05803cf0fb8d9a0435cbb6bc50da38817e85d586e84fe7dc5aa7421` | 65 | 41,216 | 0 | 0 |
+| 64 | `ind-te-fw2-train-000000` | `5a70a65df7d07063e942df6c9079217fc370cd7042230bfeeba7ed494f2721ed` | 5,670 | 4,758,086 | 0 | 0 |
+| 65 | `ind-te-fw2-validation-000000` | `8e838b0f401aad40e4ceb5cf68c2c75f9a6e9d55fe34261109eddd42e8028788` | 56 | 39,868 | 0 | 0 |
+| 66 | `ind-te-sangraha-s-train-000000` | `fbc93236d63888dd04421090847c98831ae033234908474e97713b87bb33bea9` | 4,419 | 4,781,160 | 0 | 0 |
+| 67 | `ind-te-sangraha-s-validation-000000` | `b4261552b0e061e41fe751bbc99d55a88531e4f90bee7078157f944a5f0ce2de` | 44 | 32,140 | 0 | 0 |
+| 68 | `ind-te-sangraha-v-train-000000` | `974bb3e4a7e3c7779480cf3d0710dd7e52079abfb7c28257f1a3283a3147a212` | 8,591 | 5,312,512 | 0 | 0 |
+| 69 | `ind-te-sangraha-v-validation-000000` | `21dc049e071e9b9387c57f9cbcb349158a4a61465385547ac64784b00c09ac86` | 83 | 46,819 | 0 | 0 |
+| 70 | `math-megamath-train-000000` | `8af728e4f7220baef6dbb1edcd4ae8aa54a91c2110d2239875ad9c46fa0afa6f` | 14,829 | 20,788,337 | 0 | 0 |
+| 71 | `math-megamath-validation-000000` | `6e0bd50b127bfe45524cc432de5b0dce6b60fb04d2f38337f25f140e1fabe2e9` | 148 | 192,352 | 0 | 0 |
+| 72 | `sci-finepdfs-train-000000` | `7ec07da726f7f3f569c1493cbcdaadae91b9b85cd5d313d9e69de6570413e9df` | 5,829 | 39,330,328 | 0 | 0 |
+| 73 | `sci-finepdfs-validation-000000` | `297995fc6fd3dfc0330a2d728bfeacff202d5f480382a5d3774f5679a864a11a` | 60 | 200,082 | 0 | 0 |
+
+Fingerprint set: v2, set_sha256 `2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a`, scope `full set`
+Canaries checked per shard: 4
+Tokenizer sha256: `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`
+Total: 73 shards, 1,022,838 docs, 896,460,321 tokens, 0 flagged, 0 canary hits

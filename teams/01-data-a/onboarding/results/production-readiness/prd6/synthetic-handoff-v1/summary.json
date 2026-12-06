@@ -1,0 +1,35 @@
+{
+  "code_sha256": {
+    "onboarding.py": "1f25aca5ec63f67dc81966822f374200efac9f23c4b80ba1b925c140c3103479",
+    "production_dispatch_bundle.py": "896641408d180b751384c9385ec96515905e37976c53e1140de9f58ffab4acac",
+    "readiness_gate.py": "451092073b17366eed0c9a35dffadd7af079e0b353f5f2332da348cd261569e7",
+    "synthetic_handoff.py": "f52ba7ed057d7d5d3e23713e9f8a47e9c9ebe7fa45abbbc0e777a08e463abf41"
+  },
+  "converted_rows": 4,
+  "decisions_sha256": "efcc8b23284b4fad9d9b47ca83d9a5a8811325225217825d75e60e5b485c706e",
+  "dispatch_gate": "PASS",
+  "existing_pack_controls": 38,
+  "fixture_only": true,
+  "identical_records_across_part_sizes": true,
+  "implementation_revision": "98cb82db92679450d9985559b6bb9d4218539c73",
+  "limitations": [
+    "No source acquisition, gold/harm or production approval.",
+    "No worker/resume, tokenizer, dedup/F2 or final shard-writer validation.",
+    "Implementation revision names supplied commit; code hashes bind working-tree scripts.",
+    "Resource values are test request fields, not enforced limits."
+  ],
+  "negative_cases": [
+    "pending_approval",
+    "missing_evidence",
+    "tampered_report",
+    "production_not_ready"
+  ],
+  "pack_id": "b2-fineweb",
+  "parts_checked": 39,
+  "production_ready": false,
+  "provenance_verified": true,
+  "request_sha256": "30a5b8a8cc6f6ba3aba95ee8639452deb67139f86760f5b0e7cafe1fb954c705",
+  "result": "PASS",
+  "synthetic_acquisition_preflight": "PASS",
+  "training_admission": "BLOCKED"
+}

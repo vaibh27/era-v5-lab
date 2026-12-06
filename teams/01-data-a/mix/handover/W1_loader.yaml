@@ -1,0 +1,11 @@
+# D6 W1 in Team 6's loader format (#991, teams/06-performance/configs/mixture/): the file a training job would use if W1 is
+# handed over (TSAI on #1052: one weights file in the loader's format; the job request names its sha256 and the loader's
+# config_sha256 on the corpus-v1 shards). Same lane shares as ../weights/W1.yaml, which is the proxy runner's input and whose
+# sha256 the D6 run manifests record. W1 is a candidate until the check runs and TSAI's approval; the production mix is not
+# changed by this file. Relative paths are relative to this file.
+lanes: {english: 0.335, code: 0.292, code-adjacent: 0.100, math: 0.148, science: 0.045}   # the other 92% of each batch, by weight
+always_on:                           # held at this share of EVERY batch's real tokens (exact per batch)
+  - name: indic
+    select: {lane: indic}
+    share: 0.08                        # native Indic, with the translated sangraha-s packs inside it (TSAI, 29 Nov)
+    split_csv: ../../../02-data-b/mix/indic_share_v2.csv   # Team 2's split on the corpus-v1 shards (#1094)

@@ -1,0 +1,2483 @@
+{
+ "impl_rev": "d425d76f",
+ "modes": [
+  "email_login_safe:shell",
+  "markup_prose:html",
+  "markup_prose:literate-agda",
+  "markup_prose:literate-coffeescript",
+  "markup_prose:literate-haskell",
+  "markup_prose:markdown",
+  "markup_prose:restructuredtext",
+  "markup_prose:rmarkdown",
+  "markup_prose:tex"
+ ],
+ "packs": 38,
+ "results": {
+  "cadj-commits": {
+   "input_sha256": "ea5af12da2b2797997ebf5cfbfb196d9c483218a137a5c9b83462439fcd174fc",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 40,
+      "keep": 460
+     },
+     "sha256": "9aacb9cd17a6a65acd80668d289e021ccf597591a65dde46359e8b6f379a1694"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 40,
+      "keep": 460
+     },
+     "sha256": "b9d4604bae4b2fd13cb2cdb81cde517e771396ce5cded24f13f9e160bf50af0b"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 40,
+      "keep": 460
+     },
+     "sha256": "b9d4604bae4b2fd13cb2cdb81cde517e771396ce5cded24f13f9e160bf50af0b"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 41,
+      "keep": 459
+     },
+     "sha256": "31038517351390f2a8c285e343b17ddc9c0239579002618e14b778f5252b2f9b"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 40,
+      "keep": 460
+     },
+     "sha256": "b9d4604bae4b2fd13cb2cdb81cde517e771396ce5cded24f13f9e160bf50af0b"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 41,
+      "keep": 459
+     },
+     "sha256": "31038517351390f2a8c285e343b17ddc9c0239579002618e14b778f5252b2f9b"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 40,
+      "keep": 460
+     },
+     "sha256": "b9d4604bae4b2fd13cb2cdb81cde517e771396ce5cded24f13f9e160bf50af0b"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 41,
+      "keep": 459
+     },
+     "sha256": "31038517351390f2a8c285e343b17ddc9c0239579002618e14b778f5252b2f9b"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 40,
+      "keep": 460
+     },
+     "sha256": "b9d4604bae4b2fd13cb2cdb81cde517e771396ce5cded24f13f9e160bf50af0b"
+    }
+   },
+   "rows": 500
+  },
+  "cadj-notebooks": {
+   "input_sha256": "50d0786bfcaac03c589560d1407f7b77b95f5ad66527b5ba7742aa4b40c7d0ea",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "dfff208e4cc5546b0c829e265bc2f71e74084539fbd87b80d3594cccb05f899a"
+    }
+   },
+   "rows": 500
+  },
+  "cadj-stackexchange": {
+   "input_sha256": "a7e6472b4098ebd740f12030ce5bbab1edfa4da719306e76425b982f5dd33a75",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5cc20a31df2d9b88235b3ea18b212b503e53f0828624b4d6672fa5f077c1e4b8"
+    }
+   },
+   "rows": 500
+  },
+  "code-cpp": {
+   "input_sha256": "37a5a3637dedc5b34877d6f8f41837c27288511cd75fd03b2778498e9b5aee69",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b17e8579fe32970d95379bb5f35cfcfb0a8f016875aa9c0c1ed9ae635a8feca8"
+    }
+   },
+   "rows": 500
+  },
+  "code-go": {
+   "input_sha256": "cf4ff4288403aa1cf6a70655f87ece6b9b662429c4e4c5879f8a38f206bca239",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "72f10ac3266a07c914267c75ef0ad060dd42c8eac7052299d3563668548c7858"
+    }
+   },
+   "rows": 500
+  },
+  "code-java": {
+   "input_sha256": "dca54fdf11b98f0807b74d98f51530670c4d8f4105109179d2030db6433cd0ab",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8c40c7145406246b41432e903575ce28d7c2e834697a3d316f99aa6c40a6f866"
+    }
+   },
+   "rows": 500
+  },
+  "code-js-ts": {
+   "input_sha256": "19456e93303f6e6de0f86a496a724168477327ebaebb2f0bbd5de10d9f9bc09b",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "d052a262795fc6f0913dcea59ba483d74d3edffcab9025f049dd4c600227de55"
+    }
+   },
+   "rows": 500
+  },
+  "code-python": {
+   "input_sha256": "bb11d05e451e0ff60ed98e59e202d0ea9644e8615c4373d2cbda957f39a9c3d0",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "282348a4f22b550c7834debeb1fbe79c31893313260411758dc2d0f108d35cc0"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "282348a4f22b550c7834debeb1fbe79c31893313260411758dc2d0f108d35cc0"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "9a17450471c6400186a1f258ecc91fb0881a2d4e0c761dc4ee45921bf708e5b3"
+    }
+   },
+   "rows": 500
+  },
+  "code-rust": {
+   "input_sha256": "ecd67633ca34921f35648d19f3f655d35068bc0a130c400d90a9099817120024",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "5468e0c1973e6c89e8cbfa43760cabfa77f4127452545fedfdaae2d6da0c6355"
+    }
+   },
+   "rows": 500
+  },
+  "en-dclm": {
+   "input_sha256": "071012f2f0b033a81da0053199c8bb2931e10ac320084d7dc27e1843d6c895ee",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 9,
+      "keep": 491
+     },
+     "sha256": "1060a2dcecd4d0f9b0b4067fb0f2822573f97b60a3cac21dd1eabb3e4d5abfff"
+    }
+   },
+   "rows": 500
+  },
+  "en-fineweb-edu": {
+   "input_sha256": "377f5e26b46604c5c3024dca9b5056744a965034ee64e179d51230bdee93d9a5",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "111e2fe5fa611022dc00502bf2c7125c2acd19eadbb34adb24c1532e72201b0e"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "4040688b34b67c9ca936eceb99a824e280aaf20485c4312d637e30a26e09fec8"
+    }
+   },
+   "rows": 500
+  },
+  "en-nemotroncc": {
+   "input_sha256": "86afde0df531ece6679591bd17aba9e5786efd17a88f951eef9ae010d6ab371a",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "263544f8a2d14f467da607495524175e3d1ffec28cd939621e0f456020164330"
+    }
+   },
+   "rows": 500
+  },
+  "en-nemotroncc-synth": {
+   "input_sha256": "2a1041ca9a6340b5a82e9beeeb4185903ff31f9d15c8cc61ea6e3429efbc0ce1",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 2,
+      "keep": 498
+     },
+     "sha256": "c11406acb9cd516824b74b53335481e420397ac12ea90bfb4187f0fff4d9c44e"
+    }
+   },
+   "rows": 500
+  },
+  "ind-bn-fw2": {
+   "input_sha256": "51b0f8a41d6bbc936672bee6dc2f25ddb4dd83272ddf131aad645ae767d708bd",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "657f8299f4d9329e52ec3f6ad8a1a7dfbae22a2554e64c32c2c3e2e445d2d6d7"
+    }
+   },
+   "rows": 500
+  },
+  "ind-bn-sangraha-v": {
+   "input_sha256": "9e71d0375f9f51c2e472f0bb7738594eac9d60613e40c6938673f22f2abd682a",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "cce6a40ea069180da95e25d62b1b7733155b0d8d573186375b4c5533f917f386"
+    }
+   },
+   "rows": 500
+  },
+  "ind-gu-fw2": {
+   "input_sha256": "ec3964476e3b5b39c9b68488b167db640d5249953ad75e0f7f8e4681627b2342",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ef1c69d647c2fd4d26ac610fc6618b97311ca6dddd83fc2bdf02f6bb4f1b2046"
+    }
+   },
+   "rows": 500
+  },
+  "ind-hi-fw2": {
+   "input_sha256": "f2b9a94a37d52732e2dcc6435a6bf6d91ec5addd497c9bbd4e828ba58a673970",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "cc67b7f46e99e57a926262440c766555c9ff324cec1fe5ce621b213ce2944890"
+    }
+   },
+   "rows": 500
+  },
+  "ind-hi-hplt": {
+   "input_sha256": "84b8e430fc254e8ee020fdf11729cdca770d0e74db52199f41e8b3b8536b5700",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 7,
+      "keep": 493
+     },
+     "sha256": "0b941edebfb4ae83fe65f767cda8637399461fb1b56d7616f039170b05ba383f"
+    }
+   },
+   "rows": 500
+  },
+  "ind-hi-indiccorp": {
+   "input_sha256": "de1cf896c8ac2524dd816c2ffdb588971a50d08edb07172eeef2ea4653d72f4f",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 90,
+      "keep": 410
+     },
+     "sha256": "4c4af3b8da789c8892170ad37cf6be47fb2186000e79f5552e9a47ce339076d1"
+    }
+   },
+   "rows": 500
+  },
+  "ind-hi-sangraha-s": {
+   "input_sha256": "09c7c76161f35c2cb8cf2c1e2c79675248e49137d6c2e86158b6967408f8bd01",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44fdf4d17875afe63c749c5b04c98e5d6ed13b2d32af9439e3c43436bc886e14"
+    }
+   },
+   "rows": 500
+  },
+  "ind-hi-sangraha-v": {
+   "input_sha256": "09abfbf6d0acc32609583f5464224ec8785aa42a7e62570ba10f65b22b897540",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "562f3fd03fba75dc94e4bac0993a20366a523253f18f41d8910c06e944517fa3"
+    }
+   },
+   "rows": 500
+  },
+  "ind-kn-fw2": {
+   "input_sha256": "ed7991694d03c40c87d6c7b88e0f58a714a3c4a192cdfbb247c68484d5bbdd72",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "c96fbb3cfa0e480934be7a8b6ffae9f20b6dc7df5aad85e04fde10ca55cf9875"
+    }
+   },
+   "rows": 500
+  },
+  "ind-kn-sangraha-s": {
+   "input_sha256": "ba44fbc2895df12fc1bbdf18e95d62d97ffd32892153e2266f520cf807d87856",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "8df113927b3ba3837afeaadc42c716767f9fc9e8cf2df142f45797e7e19cfa61"
+    }
+   },
+   "rows": 500
+  },
+  "ind-kn-sangraha-v": {
+   "input_sha256": "94d6199abda91204e4cf5700a7799f0a15536c900e668e0d46aeb89cb8633c0e",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "880031567eee7771aa444c88bcdd55c228c3d3ac8d1865dbc896ff7dab325899"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "564fbc1df25736e69c853d969ac8a435d5f79591d430dbd47a1e0e617f760e25"
+    }
+   },
+   "rows": 500
+  },
+  "ind-ml-fw2": {
+   "input_sha256": "9afe0fcc84012a7f950ae8ba535b17e66fba86ceeb065b32afa6c0164336a977",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "1e040655a21d2bc540547048c31a937029792e902451991ccb742b18047046f9"
+    }
+   },
+   "rows": 500
+  },
+  "ind-mr-fw2": {
+   "input_sha256": "3b5f49e48d8ccc2bc20015b6b865b14bbfdd2fe364366bf5b1537e6cf3aaa991",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "36060a890a25438d13f9738f01b84aab20bbb7a3172563ffa6b4b18bd54dd1f6"
+    }
+   },
+   "rows": 500
+  },
+  "ind-mr-sangraha-v": {
+   "input_sha256": "40782b007e7dfb7e2149d75e60ed3f3ca555ac596035cdb0fe05088743fe7966",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 223,
+      "keep": 277
+     },
+     "sha256": "e6d7c7eeca551c1906a2aed07628f54cf81494ff95052b61a5eec939de9ea83d"
+    }
+   },
+   "rows": 500
+  },
+  "ind-or-fw2": {
+   "input_sha256": "12197ba12d748c0dec3559616b8166f35b7811a32f16a9b5034b92e63613b56d",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "44881a313df17620f37e5aa52c08246269da7490d75aead3b048e5d765c28689"
+    }
+   },
+   "rows": 500
+  },
+  "ind-sa-fw2": {
+   "input_sha256": "7112ca7e4106b86985e03180b9112143f2d62197fae772c0be2137b842c7366f",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "4decdd84e8c892637fd82578109206a3d73e3f22e75814d7efe53cf09bd22191"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 1,
+      "keep": 499
+     },
+     "sha256": "fae945c2f98313988b1901146cf3b6ca0b362ba2aa94bf60b93cb8ec07b92014"
+    }
+   },
+   "rows": 500
+  },
+  "ind-ta-fw2": {
+   "input_sha256": "3951d363b7e58e6dfb8304ef21756b9762ee914037f388ac6faa4a6a5cfc1a4f",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "03e0269062f9c4502b0bb3bc1e775b6287958e6fd64ece8681c3d7d60a28e0de"
+    }
+   },
+   "rows": 500
+  },
+  "ind-ta-sangraha-s": {
+   "input_sha256": "be171e90e300cfaab5d399d3d528b714eac08bdf1da6b0295e5eeaa39ad16c31",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "b9fa7399eea243aeb1e8f00dc322fff6f6bcedd315d5e842177c7c0322d36c29"
+    }
+   },
+   "rows": 500
+  },
+  "ind-ta-sangraha-v": {
+   "input_sha256": "c24662cef3089390cd8128d6c9139d2f800bd37b6d727e4f4c827af2c047eafd",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "112b9ff58dc950334f927a3e0754f9eb38c2a481e5c08c59a61d496d1499f4f1"
+    }
+   },
+   "rows": 500
+  },
+  "ind-te-fw2": {
+   "input_sha256": "3e29ac1d8fcd2e10e2294b0876c46b77693e227fe71a382920298b825bd5cb1a",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ea0eafef98ebe7d560606b142a66c3023b6a030feee2246e06d95e1421d96fde"
+    }
+   },
+   "rows": 500
+  },
+  "ind-te-sangraha-s": {
+   "input_sha256": "84e887ef6cfc24562080d813f67f8e16e7002f51c4d4344d9e8ae363e609d139",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "ed8906c17613a3c75205ee59e4200f0a3a4f4fa5f7c170994413dcd00c09d1d1"
+    }
+   },
+   "rows": 500
+  },
+  "ind-te-sangraha-v": {
+   "input_sha256": "3f1374f944648211ab5b8e2bcfddecbf0f116663bf1d1028d04c4cd26d614b44",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "3982a2844884707f7a5eb9b56e51891b39522633d6057c5a105f05dc736652c0"
+    }
+   },
+   "rows": 500
+  },
+  "math-finemath": {
+   "input_sha256": "663b4006cb1bee5b234bbcb28a35015a6bde3b863dc0414c85c9b3d0f3818fcb",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 6,
+      "keep": 494
+     },
+     "sha256": "2104b980bd71fee7781f26933e3cfdb8aab7aa62f2fea3b2a26c2c619a2927f5"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 4,
+      "keep": 496
+     },
+     "sha256": "b9b5fe976ab4106f6b4f0d79e5e28575668d21386075592a8fac39b8d27c25c4"
+    }
+   },
+   "rows": 500
+  },
+  "math-megamath": {
+   "input_sha256": "6d4fc7c7f94aee885e1af5ee0e589c7df4819ecd8f30f7868a1d23a0bfee9169",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "fix": 23,
+      "keep": 477
+     },
+     "sha256": "3fafbb9d18b787030937a777a0960de2920f40cfe08a5a23882cd8055ae1eadc"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "fix": 25,
+      "keep": 475
+     },
+     "sha256": "d8d8d2dd86810d16f0fee12f56d95046ab5b0cb99c92db2303e0891f8e775b60"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "630e2684667e6957a385418d903b658916dd84e7f61fe9a02d77d4d68584e09d"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "630e2684667e6957a385418d903b658916dd84e7f61fe9a02d77d4d68584e09d"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "b05a01ab916aa4e5626c9150d2039c061406433736fe62406a72a131f956b2c2"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "630e2684667e6957a385418d903b658916dd84e7f61fe9a02d77d4d68584e09d"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "630e2684667e6957a385418d903b658916dd84e7f61fe9a02d77d4d68584e09d"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "630e2684667e6957a385418d903b658916dd84e7f61fe9a02d77d4d68584e09d"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "fix": 26,
+      "keep": 474
+     },
+     "sha256": "630e2684667e6957a385418d903b658916dd84e7f61fe9a02d77d4d68584e09d"
+    }
+   },
+   "rows": 500
+  },
+  "sci-finepdfs": {
+   "input_sha256": "12db452fea658f3f45c941e23e9cb1275d0d0bd928cd4fd845bedb049c51acbf",
+   "modes": {
+    "email_login_safe:shell": {
+     "actions": {
+      "keep": 500
+     },
+     "sha256": "f31e9b290d880bf0f43740a645efe33e3fead987050702c0257cd86dc91eb429"
+    },
+    "markup_prose:html": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:literate-agda": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:literate-coffeescript": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:literate-haskell": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:markdown": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:restructuredtext": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:rmarkdown": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    },
+    "markup_prose:tex": {
+     "actions": {
+      "drop": 1,
+      "fix": 19,
+      "keep": 480
+     },
+     "sha256": "4cb6dafa93cd353e219497aac53ec446cf26f57d7b4151687789571fd8f96333"
+    }
+   },
+   "rows": 500
+  }
+ },
+ "rows": 19000
+}

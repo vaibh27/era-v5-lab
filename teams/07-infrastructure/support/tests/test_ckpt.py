@@ -1229,3 +1229,81 @@ def test_t44_probe_loss_is_fp32():
     assert got == fp32.item()
     assert torch.tensor(got).to(torch.bfloat16).item() != got       # more digits than bf16 can hold
     assert m.training                                                # the probe restored train mode
+
+
+# ---- T45-T48: tokenizer and dictionary hashes (Lab 6; TSAI's answer in G7, 6 Dec)
+
+TOK_A, TOK_B = "e6b93a93" + "0" * 56, "e6b93a93" + "1" * 56
+DICT_A, DICT_B = "12940dda" + "0" * 56, "12940dda" + "1" * 56   # stand-ins with the final dictionary's prefix
+
+
+def _fatal(env, run_id):
+    return [e for e in env.events_named("restore.fatal") if e["run_id"] == run_id]
+
+
+def test_t45_tokenizer_change_refused(env):
+    """Another tokenizer hash refuses to resume with exit 78, naming tokenizer_sha; the same hash resumes."""
+    env.run("--run-id", "tk", "--steps", 4, "--interval-s", 999, check=0,
+            env_extra={"TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_A})
+    env.run("--run-id", "tk", "--steps", 6, "--interval-s", 999, check=78,
+            env_extra={"TOKENIZER_SHA": TOK_B, "DICTIONARY_SHA": DICT_A})
+    fatal = _fatal(env, "tk")
+    assert fatal and fatal[-1]["cause"] == "EnvMismatchError" and "tokenizer_sha" in fatal[-1]["detail"]
+    env.run("--run-id", "tk", "--steps", 6, "--interval-s", 999, check=0,
+            env_extra={"TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_A})
+
+
+def test_t46_dictionary_change_refused(env):
+    """Another dictionary hash refuses to resume with exit 78, naming dictionary_sha; the same hash resumes."""
+    env.run("--run-id", "dc", "--steps", 4, "--interval-s", 999, check=0,
+            env_extra={"TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_A})
+    assert env.store("dc").get_json(env.latest("dc")["path"] + "/MANIFEST.json")["env"]["dictionary_sha"] == DICT_A
+    env.run("--run-id", "dc", "--steps", 6, "--interval-s", 999, check=78,
+            env_extra={"TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_B})
+    fatal = _fatal(env, "dc")
+    assert fatal and fatal[-1]["cause"] == "EnvMismatchError" and "dictionary_sha" in fatal[-1]["detail"]
+    env.run("--run-id", "dc", "--steps", 6, "--interval-s", 999, check=0,
+            env_extra={"TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_A})
+
+
+def test_t47_production_refuses_unset_hashes(env):
+    """V5_PRODUCTION=1: an unset tokenizer or dictionary hash stops the run with 78 before anything is
+    claimed or saved; with both set, the run trains and saves."""
+    prod = {"V5_PRODUCTION": "1"}
+    env.run("--run-id", "pu", "--steps", 4, "--interval-s", 999, check=78,
+            env_extra={**prod, "DICTIONARY_SHA": DICT_A})
+    env.run("--run-id", "pu", "--steps", 4, "--interval-s", 999, check=78,
+            env_extra={**prod, "TOKENIZER_SHA": TOK_A})
+    fatal = _fatal(env, "pu")
+    assert [f["cause"] for f in fatal] == ["PinMissingError", "PinMissingError"]
+    assert "tokenizer_sha" in fatal[0]["detail"] and "dictionary_sha" in fatal[1]["detail"]
+    assert not Checkpointer("pu", env.local, env.remote).commits()   # nothing was saved
+    env.run("--run-id", "pu", "--steps", 4, "--interval-s", 999, check=0,
+            env_extra={**prod, "TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_A})
+
+
+def test_t48_checkpoint_from_before_dictionary_sha_restores(env):
+    """A manifest written before dictionary_sha existed reads as "none": it restores without a dictionary,
+    and refuses (78) when the run now names a dictionary."""
+    env.run("--run-id", "od", "--steps", 4, "--interval-s", 999, check=0, env_extra={"TOKENIZER_SHA": TOK_A})
+    st, path = env.store("od"), env.latest("od")["path"] + "/MANIFEST.json"
+    man = st.get_json(path)
+    del man["env"]["dictionary_sha"]          # as written by ckpt.py before this change
+    st.put_json(path, man)
+    env.run("--run-id", "od", "--steps", 6, "--interval-s", 999, check=0, env_extra={"TOKENIZER_SHA": TOK_A})
+    env.run("--run-id", "od", "--steps", 8, "--interval-s", 999, check=78,
+            env_extra={"TOKENIZER_SHA": TOK_A, "DICTIONARY_SHA": DICT_A})
+
+
+def test_t49_check_pins_rules(monkeypatch):
+    """The rule itself, also used at save: production only, and both hashes must be set."""
+    from ckpt.ckpt import PinMissingError, check_pins
+    unset = {"tokenizer_sha": "unknown", "dictionary_sha": "none"}
+    monkeypatch.delenv("V5_PRODUCTION", raising=False)
+    check_pins(unset)                                     # labs and tests: allowed
+    monkeypatch.setenv("V5_PRODUCTION", "1")
+    with pytest.raises(PinMissingError):
+        check_pins(unset)
+    with pytest.raises(PinMissingError):
+        check_pins({"tokenizer_sha": TOK_A})              # a manifest-style dict without the field
+    check_pins({"tokenizer_sha": TOK_A, "dictionary_sha": DICT_A})

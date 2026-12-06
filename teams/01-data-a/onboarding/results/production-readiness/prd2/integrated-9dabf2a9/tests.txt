@@ -1,0 +1,9 @@
+Onboarding suite on the merge of g1-b2-production-readiness 9dabf2a9 into PRD-2, Windows laptop, CPU,
+Python 3.12.7, declared dependencies installed:
+
+    python -m pytest -q -p no:cacheprovider tests
+
+    656 passed, 6 subtests passed in 169.45s (0:02:49)
+
+On Windows the real-job tests start pipeline/clean_job.py with the POSIX-only `resource` module disabled
+(a local test runner; no repository change), as the job itself does when `resource` is absent.

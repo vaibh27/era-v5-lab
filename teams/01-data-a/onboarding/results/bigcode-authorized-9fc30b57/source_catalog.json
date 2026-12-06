@@ -1,0 +1,2227 @@
+{
+  "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+  "production_ready": false,
+  "schema_version": 1,
+  "scope": "all 35 B1 non-Indic source rows; Indic additions require the G2 inventory",
+  "sources": [
+    {
+      "accepted": false,
+      "access": "gated-auto",
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "adds_new_supply": "yes",
+      "authenticated_read": true,
+      "coordination": "G1",
+      "dataset": "starcoderdata other languages",
+      "generator": "none (human-written code)",
+      "hub_gated": "auto",
+      "hub_id": "bigcode/starcoderdata",
+      "inherited_licence_rule_check": "passes: same terms as the 6 in-38 code packs",
+      "inventory_licence": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+      "inventory_licence_source": "Hub licence tag (other); G10 licence_table.md Stage 0 (same repo)",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "ada;agda;alloy;antlr;applescript;assembly;augeas;awk;batchfile;bluespec;c-sharp;c;clojure;cmake;coffeescript;common-lisp;css;cuda;dart;dockerfile;elixir;elm;emacs-lisp;erlang;f-sharp;fortran;glsl;groovy;haskell;html;idris;isabelle;java-server-pages;json;julia;kotlin;lean;literate-agda;literate-coffeescript;literate-haskell;lua;makefile;maple;markdown;mathematica;matlab;ocaml;pascal;perl;php;powershell;prolog;protocol-buffer;r;racket;restructuredtext;rmarkdown;ruby;sas;scala;scheme;shell;smalltalk;solidity;sparql;sql;stan;standard-ml;stata;systemverilog;tcl;tcsh;tex;thrift;verilog;vhdl;visual-basic;xslt;yacc;yaml;zig",
+      "overlaps_with": "the-stack-v2-dedup",
+      "packs": [
+        {
+          "asset_path": "ada/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "ada",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-ada",
+          "profile": "preserve-v1",
+          "subset": "ada",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "agda/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "agda",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-agda",
+          "profile": "preserve-v1",
+          "subset": "agda",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "alloy/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "alloy",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-alloy",
+          "profile": "preserve-v1",
+          "subset": "alloy",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "antlr/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "antlr",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-antlr",
+          "profile": "preserve-v1",
+          "subset": "antlr",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "applescript/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "applescript",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-applescript",
+          "profile": "preserve-v1",
+          "subset": "applescript",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "assembly/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "assembly",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-assembly",
+          "profile": "preserve-v1",
+          "subset": "assembly",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "augeas/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "augeas",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-augeas",
+          "profile": "preserve-v1",
+          "subset": "augeas",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "awk/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "awk",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-awk",
+          "profile": "preserve-v1",
+          "subset": "awk",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "batchfile/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "batchfile",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-batchfile",
+          "profile": "preserve-v1",
+          "subset": "batchfile",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "bluespec/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "bluespec",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-bluespec",
+          "profile": "preserve-v1",
+          "subset": "bluespec",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "c-sharp/train-00000-of-00045.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "c-sharp",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-c-sharp",
+          "profile": "preserve-v1",
+          "subset": "c-sharp",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "c/train-00000-of-00053.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "c",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-c",
+          "profile": "preserve-v1",
+          "subset": "c",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "clojure/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "clojure",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-clojure",
+          "profile": "preserve-v1",
+          "subset": "clojure",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "cmake/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "cmake",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-cmake",
+          "profile": "preserve-v1",
+          "subset": "cmake",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "coffeescript/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "coffeescript",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-coffeescript",
+          "profile": "preserve-v1",
+          "subset": "coffeescript",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "common-lisp/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "common-lisp",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-common-lisp",
+          "profile": "preserve-v1",
+          "subset": "common-lisp",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "css/train-00000-of-00012.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "css",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-css",
+          "profile": "preserve-v1",
+          "subset": "css",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "cuda/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "cuda",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-cuda",
+          "profile": "preserve-v1",
+          "subset": "cuda",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "dart/train-00000-of-00004.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "dart",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-dart",
+          "profile": "preserve-v1",
+          "subset": "dart",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "dockerfile/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "dockerfile",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-dockerfile",
+          "profile": "preserve-v1",
+          "subset": "dockerfile",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "elixir/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "elixir",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-elixir",
+          "profile": "preserve-v1",
+          "subset": "elixir",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "elm/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "elm",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-elm",
+          "profile": "preserve-v1",
+          "subset": "elm",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "emacs-lisp/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "emacs-lisp",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-emacs-lisp",
+          "profile": "preserve-v1",
+          "subset": "emacs-lisp",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "erlang/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "erlang",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-erlang",
+          "profile": "preserve-v1",
+          "subset": "erlang",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "f-sharp/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "f-sharp",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-f-sharp",
+          "profile": "preserve-v1",
+          "subset": "f-sharp",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "fortran/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "fortran",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-fortran",
+          "profile": "preserve-v1",
+          "subset": "fortran",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "glsl/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "glsl",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-glsl",
+          "profile": "preserve-v1",
+          "subset": "glsl",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "groovy/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "groovy",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-groovy",
+          "profile": "preserve-v1",
+          "subset": "groovy",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "haskell/train-00000-of-00003.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "haskell",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-haskell",
+          "profile": "preserve-v1",
+          "subset": "haskell",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "html/train-00000-of-00029.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "html",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-html",
+          "profile": "preserve-v1",
+          "subset": "html",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "idris/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "idris",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-idris",
+          "profile": "preserve-v1",
+          "subset": "idris",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "isabelle/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "isabelle",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-isabelle",
+          "profile": "preserve-v1",
+          "subset": "isabelle",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "java-server-pages/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "java-server-pages",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-java-server-pages",
+          "profile": "preserve-v1",
+          "subset": "java-server-pages",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "json/train-00000-of-00006.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "json",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-json",
+          "profile": "preserve-v1",
+          "subset": "json",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "julia/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "julia",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-julia",
+          "profile": "preserve-v1",
+          "subset": "julia",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "kotlin/train-00000-of-00006.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "kotlin",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-kotlin",
+          "profile": "preserve-v1",
+          "subset": "kotlin",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "lean/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "lean",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-lean",
+          "profile": "preserve-v1",
+          "subset": "lean",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "literate-agda/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "literate-agda",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-literate-agda",
+          "profile": "preserve-v1",
+          "subset": "literate-agda",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "literate-coffeescript/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "literate-coffeescript",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-literate-coffeescript",
+          "profile": "preserve-v1",
+          "subset": "literate-coffeescript",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "literate-haskell/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "literate-haskell",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-literate-haskell",
+          "profile": "preserve-v1",
+          "subset": "literate-haskell",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "lua/train-00000-of-00003.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "lua",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-lua",
+          "profile": "preserve-v1",
+          "subset": "lua",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "makefile/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "makefile",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-makefile",
+          "profile": "preserve-v1",
+          "subset": "makefile",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "maple/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "maple",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-maple",
+          "profile": "preserve-v1",
+          "subset": "maple",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "markdown/train-00000-of-00079.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "markdown",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-markdown",
+          "profile": "preserve-v1",
+          "subset": "markdown",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "mathematica/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "mathematica",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-mathematica",
+          "profile": "preserve-v1",
+          "subset": "mathematica",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "matlab/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "matlab",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-matlab",
+          "profile": "preserve-v1",
+          "subset": "matlab",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "ocaml/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "ocaml",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-ocaml",
+          "profile": "preserve-v1",
+          "subset": "ocaml",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "pascal/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "pascal",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-pascal",
+          "profile": "preserve-v1",
+          "subset": "pascal",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "perl/train-00000-of-00003.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "perl",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-perl",
+          "profile": "preserve-v1",
+          "subset": "perl",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "php/train-00000-of-00061.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "php",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-php",
+          "profile": "preserve-v1",
+          "subset": "php",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "powershell/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "powershell",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-powershell",
+          "profile": "preserve-v1",
+          "subset": "powershell",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "prolog/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "prolog",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-prolog",
+          "profile": "preserve-v1",
+          "subset": "prolog",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "protocol-buffer/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "protocol-buffer",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-protocol-buffer",
+          "profile": "preserve-v1",
+          "subset": "protocol-buffer",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "r/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "r",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-r",
+          "profile": "preserve-v1",
+          "subset": "r",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "racket/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "racket",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-racket",
+          "profile": "preserve-v1",
+          "subset": "racket",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "restructuredtext/train-00000-of-00004.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "restructuredtext",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-restructuredtext",
+          "profile": "preserve-v1",
+          "subset": "restructuredtext",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "rmarkdown/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "rmarkdown",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-rmarkdown",
+          "profile": "preserve-v1",
+          "subset": "rmarkdown",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "ruby/train-00000-of-00007.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "ruby",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-ruby",
+          "profile": "preserve-v1",
+          "subset": "ruby",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "sas/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "sas",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-sas",
+          "profile": "preserve-v1",
+          "subset": "sas",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "scala/train-00000-of-00005.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "scala",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-scala",
+          "profile": "preserve-v1",
+          "subset": "scala",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "scheme/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "scheme",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-scheme",
+          "profile": "preserve-v1",
+          "subset": "scheme",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "shell/train-00000-of-00004.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "shell",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-shell",
+          "profile": "preserve-v1",
+          "subset": "shell",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "smalltalk/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "smalltalk",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-smalltalk",
+          "profile": "preserve-v1",
+          "subset": "smalltalk",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "solidity/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "solidity",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-solidity",
+          "profile": "preserve-v1",
+          "subset": "solidity",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "sparql/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "sparql",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-sparql",
+          "profile": "preserve-v1",
+          "subset": "sparql",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "sql/train-00000-of-00011.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "sql",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-sql",
+          "profile": "preserve-v1",
+          "subset": "sql",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "stan/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "stan",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-stan",
+          "profile": "preserve-v1",
+          "subset": "stan",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "standard-ml/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "standard-ml",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-standard-ml",
+          "profile": "preserve-v1",
+          "subset": "standard-ml",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "stata/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "stata",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-stata",
+          "profile": "preserve-v1",
+          "subset": "stata",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "systemverilog/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "systemverilog",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-systemverilog",
+          "profile": "preserve-v1",
+          "subset": "systemverilog",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "tcl/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "tcl",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-tcl",
+          "profile": "preserve-v1",
+          "subset": "tcl",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "tcsh/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "tcsh",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-tcsh",
+          "profile": "preserve-v1",
+          "subset": "tcsh",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "tex/train-00000-of-00006.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "tex",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-tex",
+          "profile": "preserve-v1",
+          "subset": "tex",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "thrift/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "thrift",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-thrift",
+          "profile": "preserve-v1",
+          "subset": "thrift",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "verilog/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "verilog",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-verilog",
+          "profile": "preserve-v1",
+          "subset": "verilog",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "vhdl/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "vhdl",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-vhdl",
+          "profile": "preserve-v1",
+          "subset": "vhdl",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "visual-basic/train-00000-of-00002.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "visual-basic",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-visual-basic",
+          "profile": "preserve-v1",
+          "subset": "visual-basic",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "xslt/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "xslt",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-xslt",
+          "profile": "preserve-v1",
+          "subset": "xslt",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "yacc/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "yacc",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-yacc",
+          "profile": "preserve-v1",
+          "subset": "yacc",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "yaml/train-00000-of-00004.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "yaml",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-yaml",
+          "profile": "preserve-v1",
+          "subset": "yaml",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "zig/train-00000-of-00001.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code",
+            "lane": "code",
+            "language": "zig",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-other-languages-zig",
+          "profile": "preserve-v1",
+          "subset": "zig",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+      "revision_origin": "B1 inventory",
+      "source_key": "eafab670fd8e680e",
+      "upstream_evidence": {
+        "card_sha256": "7a3e42cc82fb48b6b81f2ef06eab94af33e605eff743c6a4b8a3b1852ced7c0a",
+        "metadata_sha256": "6374cee99231b873c929fb4da06b1fb3f4f3a522b5acf99910ad2a330388baa7"
+      }
+    },
+    {
+      "accepted": false,
+      "access": "gated-auto",
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "adds_new_supply": "yes",
+      "authenticated_read": true,
+      "coordination": "G2 + G1",
+      "dataset": "starcoderdata git commits",
+      "generator": "none",
+      "hub_gated": "auto",
+      "hub_id": "bigcode/starcoderdata",
+      "inherited_licence_rule_check": "passes: same terms as in-38 starcoderdata",
+      "inventory_licence": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+      "inventory_licence_source": "Hub licence tag (other); G10 licence_table.md Stage 0 (same repo)",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "git-commits-cleaned",
+      "overlaps_with": "commitpack",
+      "packs": [
+        {
+          "asset_path": "git-commits-cleaned/train-00000-of-00055.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code-adjacent",
+            "lane": "code-adjacent",
+            "language": "code",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-git-commits",
+          "profile": "preserve-v1",
+          "subset": "git-commits-cleaned",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+      "revision_origin": "B1 inventory",
+      "source_key": "b23277f71a60c36b",
+      "upstream_evidence": {
+        "card_sha256": "7a3e42cc82fb48b6b81f2ef06eab94af33e605eff743c6a4b8a3b1852ced7c0a",
+        "metadata_sha256": "6374cee99231b873c929fb4da06b1fb3f4f3a522b5acf99910ad2a330388baa7"
+      }
+    },
+    {
+      "accepted": false,
+      "access": "gated-auto",
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "adds_new_supply": "yes",
+      "authenticated_read": true,
+      "coordination": "G2 + G1",
+      "dataset": "starcoderdata GitHub issues",
+      "generator": "none",
+      "hub_gated": "auto",
+      "hub_id": "bigcode/starcoderdata",
+      "inherited_licence_rule_check": "passes: same terms as in-38 starcoderdata",
+      "inventory_licence": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+      "inventory_licence_source": "Hub licence tag (other); G10 licence_table.md Stage 0 (same repo)",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "github-issues-filtered-structured",
+      "overlaps_with": "the-stack-github-issues; issues-kaggle-notebooks issues",
+      "packs": [
+        {
+          "asset_path": "github-issues-filtered-structured/train-00000-of-00059.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code-adjacent",
+            "lane": "code-adjacent",
+            "language": "code",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-github-issues",
+          "profile": "preserve-v1",
+          "subset": "github-issues-filtered-structured",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+      "revision_origin": "B1 inventory",
+      "source_key": "fa9c630253aa1ca5",
+      "upstream_evidence": {
+        "card_sha256": "7a3e42cc82fb48b6b81f2ef06eab94af33e605eff743c6a4b8a3b1852ced7c0a",
+        "metadata_sha256": "6374cee99231b873c929fb4da06b1fb3f4f3a522b5acf99910ad2a330388baa7"
+      }
+    },
+    {
+      "accepted": false,
+      "access": "gated-auto",
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "adds_new_supply": "yes",
+      "authenticated_read": true,
+      "coordination": "G2 + G1",
+      "dataset": "starcoderdata Jupyter",
+      "generator": "none",
+      "hub_gated": "auto",
+      "hub_id": "bigcode/starcoderdata",
+      "inherited_licence_rule_check": "passes: same terms as in-38 starcoderdata",
+      "inventory_licence": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+      "inventory_licence_source": "Hub licence tag (other); G10 licence_table.md Stage 0 (same repo)",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "jupyter-scripts-dedup-filtered;jupyter-structured-clean-dedup",
+      "overlaps_with": "issues-kaggle-notebooks kaggle",
+      "packs": [
+        {
+          "asset_path": "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet",
+          "asset_paths": [
+            "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code-adjacent",
+            "lane": "code-adjacent",
+            "language": null,
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "template; per-record language/script populated during routing",
+          "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered",
+          "profile": "preserve-v1",
+          "routing": {
+            "kind": "template",
+            "natural_language_field": null,
+            "note": "Explicit script labels, checked against ext; unknowns remain unresolved.",
+            "policy": "starcoder-notebook-script-language-v1",
+            "programming_language_field": "lang"
+          },
+          "subset": "jupyter-scripts-dedup-filtered",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "jupyter-structured-clean-dedup/train-00000-of-00006.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code-adjacent",
+            "lane": "code-adjacent",
+            "language": "code",
+            "license": "other: per-file permissive licences from The Stack (attribution required); Stack terms of use",
+            "license_source": "https://huggingface.co/datasets/bigcode/starcoderdata/blob/9fc30b578cedaec69e47302df72cf00feed7c8c4/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-starcoderdata-jupyter-jupyter-structured-clean-dedup",
+          "profile": "preserve-v1",
+          "subset": "jupyter-structured-clean-dedup",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+      "revision_origin": "B1 inventory",
+      "source_key": "58b170877b215769",
+      "upstream_evidence": {
+        "card_sha256": "7a3e42cc82fb48b6b81f2ef06eab94af33e605eff743c6a4b8a3b1852ced7c0a",
+        "metadata_sha256": "6374cee99231b873c929fb4da06b1fb3f4f3a522b5acf99910ad2a330388baa7"
+      }
+    },
+    {
+      "accepted": false,
+      "access": "gated-auto",
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "adds_new_supply": "no",
+      "authenticated_read": true,
+      "coordination": "G2 + G1",
+      "dataset": "the-stack-github-issues",
+      "generator": "none",
+      "hub_gated": "auto",
+      "hub_id": "bigcode/the-stack-github-issues",
+      "inherited_licence_rule_check": "check: accept terms on Hub, then read card",
+      "inventory_licence": "not readable (card gated)",
+      "inventory_licence_source": "no Hub tag; gated-auto",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "data",
+      "overlaps_with": "starcoderdata GitHub issues",
+      "packs": [
+        {
+          "asset_path": "data/train-00000-of-00127.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review. Preserve upstream content and special tokens verbatim except NFC and blank guards. No event reconstruction or notebook kernel inference.",
+          "metadata": {
+            "domain": "code-adjacent",
+            "lane": "code-adjacent",
+            "language": "en",
+            "license": "other: The Stack terms of use; original repository licences apply (attribution where required)",
+            "license_source": "https://huggingface.co/datasets/bigcode/the-stack-github-issues/blob/cc9b33d634f468760e05aead182e722ad2242c08/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; prepared upstream content verified; classification and original licence obligations require review",
+          "pack_id": "b2-the-stack-github-issues",
+          "profile": "preserve-v1",
+          "subset": "data",
+          "text_mapping": {
+            "adapter": "text",
+            "fields": [
+              "content"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "cc9b33d634f468760e05aead182e722ad2242c08",
+      "revision_origin": "B1 inventory",
+      "source_key": "64e72f92b194a1d0",
+      "upstream_evidence": {
+        "card_sha256": "859a244735faa137c66a02e8f932e381247525af65bb39e79a541749f7fe1bd2",
+        "metadata_sha256": "f9522a57112bca99858ae3223f6bb17b8ce9c05f8cb87ce9d0515d34492793e0"
+      }
+    }
+  ]
+}

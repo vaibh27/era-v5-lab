@@ -1,0 +1,28 @@
+{
+  "actions": {
+    "drop": 3,
+    "fix": 109,
+    "keep": 7568
+  },
+  "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+  "coverage_sha256": "d9eb3b1ff994bec0241fe266135f7f891e02c808458afe1f04bcb047cdb3b0ca",
+  "gold_harm_status": "NOT_TESTABLE",
+  "implementation_sha256": {
+    "batch_onboarding.py": "fccd9fcab4aaa04e70b997e621c0383cf7f23fc3c3bd205e748568794882f4cc",
+    "privacy_replay.py": "082692b5c030f8f1c94284d2347172bec24af6f1dacc6945bee99ca2974a67d3",
+    "source_profiles.py": "757224345b9ba5797525d6e6f4b39a0d213671a2170ee7ff58d4b4f24b55abe7"
+  },
+  "input_rows": 7680,
+  "packs": 138,
+  "privacy_coverage": {
+    "email only; no phone/address masking or document drops": 118,
+    "reference code parser; comments and strings": 15,
+    "reference prose privacy": 5
+  },
+  "production_ready": false,
+  "profile": "preserve-f1-v2",
+  "remote_bytes_read": 0,
+  "retained_alerts": {},
+  "sampling_note": "Historical cached pilots; this replay does not broaden sampling.",
+  "second_pass_changes": 0
+}

@@ -1,0 +1,13 @@
+# D6 proxy-run mix Aup (code-adjacent up). Token share of every batch per capability lane; Indic fixed at 0.08.
+# Listed shares summed to 0.999; english adjusted to 0.472 so the lanes sum to 1.0.
+name: Aup
+lanes:
+  english: 0.472
+  code: 0.207
+  code-adjacent: 0.10
+  math: 0.075
+  science: 0.066
+  indic: 0.08
+# Optional: indic_split: <csv> (pack,weight or Data B's indic_share_v1.csv; it must list every Indic pack that is not excluded); without it the Indic packs share by token count.
+# Optional: exclude_packs: [pack ids]. Not used: TSAI's ruling (G1, 29 Nov 14:12Z) is 8% Indic in every batch with the translated
+# sangraha-s packs inside the 8%, so every Indic pack of the shards stays in.

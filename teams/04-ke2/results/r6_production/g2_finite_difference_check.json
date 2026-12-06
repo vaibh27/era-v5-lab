@@ -1,0 +1,95 @@
+{
+ "check": "gate 2 every-weight test on the production-shaped stack: C1 to C4 (see the docstring)",
+ "code_commit": "11bd605605c1c0f062ed0c0e99a0e810bf16d6fa",
+ "test_file_sha256": "c2b462de94ea4f9ac74f50b7853677476306958c1de81c6308bd1a7525adf5a7",
+ "torch": "2.13.0+cpu",
+ "test_tolerance": 1e-06,
+ "configs": [
+  {
+   "heads": 1,
+   "per_slice_norm": false,
+   "weights": 27,
+   "C1_reversible_vs_stored_max_abs": 4.263256414560601e-14,
+   "C2_two_point_as_the_test_eps1e-6": {
+    "worst_relative_gap": 6.686510520533638e-06,
+    "weight": "blocks.2.ffn_norm.weight",
+    "difference": 9.061551509148558e-05,
+    "backward": 9.061612099308056e-05
+   },
+   "C2_two_point": {
+    "1e-06": {
+     "worst_relative_gap": 4.56040801702904e-06,
+     "weight": "blocks.2.attn.k_proj.weight",
+     "difference": 4.3732573118404616e-05,
+     "backward": 4.373277255678167e-05
+    },
+    "1e-05": {
+     "worst_relative_gap": 1.4907268603412373e-05,
+     "weight": "blocks.0.attn.v_proj.weight",
+     "difference": 7.166848230610866,
+     "backward": 7.166741392479253
+    },
+    "0.0001": {
+     "worst_relative_gap": 0.001488525389648802,
+     "weight": "blocks.0.attn.v_proj.weight",
+     "difference": 7.1774251720801985,
+     "backward": 7.166741392479253
+    }
+   },
+   "C3_four_point_h1e-4": {
+    "worst_relative_gap": 2.562985418776244e-07,
+    "weight": "blocks.2.ffn_norm.weight",
+    "difference": 9.061614421786619e-05,
+    "backward": 9.061612099308056e-05
+   }
+  },
+  {
+   "heads": 2,
+   "per_slice_norm": true,
+   "weights": 27,
+   "C1_reversible_vs_stored_max_abs": 4.263256414560601e-14,
+   "C2_two_point_as_the_test_eps1e-6": {
+    "worst_relative_gap": 2.575755344292559e-05,
+    "weight": "blocks.2.attn.k_proj.weight",
+    "difference": 2.183275782385863e-05,
+    "backward": 2.1833320182285083e-05
+   },
+   "C2_two_point": {
+    "1e-06": {
+     "worst_relative_gap": 1.4922839420023375e-05,
+     "weight": "blocks.2.attn.k_proj.weight",
+     "difference": 2.183364600227833e-05,
+     "backward": 2.1833320182285083e-05
+    },
+    "1e-05": {
+     "worst_relative_gap": 3.7488686422271316e-06,
+     "weight": "blocks.0.attn.v_proj.weight",
+     "difference": 138.23352209616502,
+     "backward": 138.23300387684873
+    },
+    "0.0001": {
+     "worst_relative_gap": 0.0003741481213302972,
+     "weight": "blocks.0.attn.v_proj.weight",
+     "difference": 138.28474285359604,
+     "backward": 138.23300387684873
+    }
+   },
+   "C3_four_point_h1e-4": {
+    "worst_relative_gap": 2.4239269517041214e-06,
+    "weight": "blocks.0.attn.v_proj.weight",
+    "difference": 138.23333894436462,
+    "backward": 138.23300387684873
+   }
+  }
+ ],
+ "C4_delta_rms_at_init": {
+  "width_8": {
+   "team5_reference_block": 0.07589505359722316,
+   "production_shaped_block": 0.0016135605956476879
+  },
+  "width_64": {
+   "team5_reference_block": 0.10208572598672665,
+   "production_shaped_block": 0.018256560967553286
+  }
+ }
+}

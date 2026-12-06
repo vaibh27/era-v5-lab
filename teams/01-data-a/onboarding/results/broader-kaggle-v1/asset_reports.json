@@ -1,0 +1,400 @@
+{
+  "assets": [
+    {
+      "acquisition": {
+        "asset_path": "kaggle/train-00000-of-00003.parquet",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+        "original_text_mapping": {
+          "adapter": "text",
+          "fields": [
+            "content"
+          ]
+        },
+        "remote_asset_bytes": 747238939,
+        "remote_bytes_read": 8164926,
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_group_selections": [
+          {
+            "compressed_group_bytes": 4025895,
+            "group_rows": 1000,
+            "row_group": 95,
+            "upstream_row_ordinals": [
+              95085,
+              95416,
+              95801,
+              95820
+            ]
+          },
+          {
+            "compressed_group_bytes": 3824418,
+            "group_rows": 1000,
+            "row_group": 165,
+            "upstream_row_ordinals": [
+              165126,
+              165351,
+              165363,
+              165404
+            ]
+          }
+        ],
+        "rows": 8,
+        "sample_sha256": "1e6b94c6bdbc4ec709e854654cefe9684751148a9841d9fa20ec3ad2322f7623",
+        "sampling_design": {
+          "assets": 3,
+          "groups": 2,
+          "policy": "stratified-parquet-v1",
+          "rows_per_group": 4,
+          "seed": 974
+        },
+        "seed": 974,
+        "selected_assets": [
+          "kaggle/train-00000-of-00003.parquet",
+          "kaggle/train-00001-of-00003.parquet",
+          "kaggle/train-00002-of-00003.parquet"
+        ],
+        "selection": "seeded strata across train assets and Parquet groups; not uniform source sampling",
+        "upstream_metadata_sha256": "60d07a65054935bc9aedc87ef254cb8ae51c741cbc6339fe0fbef2fb22fa468a",
+        "upstream_row_ordinals": [
+          95085,
+          95416,
+          95801,
+          95820,
+          165126,
+          165351,
+          165363,
+          165404
+        ],
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "c31fef73d80eace37c20026007e1c54886674adcf9e1574172d32f72d0a453a5",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 8
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC + blank guard + shared F1 with explicit reference scope. Unsupported code and mixed content use a proposed email-only commits transfer; phone/address coverage and gold/harm approval remain pending.",
+        "privacy_reference": {
+          "coverage": "email only; no phone/address masking or document drops",
+          "lang_label": "en",
+          "reference_pack": "cadj-commits",
+          "transfer_status": "proposed commits transfer; reference lacks this language/content coverage"
+        },
+        "profile": "preserve-f1-v2",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "f1_rule.py": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001",
+          "f1_rule.py"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "c31fef73d80eace37c20026007e1c54886674adcf9e1574172d32f72d0a453a5",
+        "parts": 1,
+        "rows": 8
+      },
+      "converted_manifest_sha256": "c31fef73d80eace37c20026007e1c54886674adcf9e1574172d32f72d0a453a5",
+      "elapsed_seconds": 0.041515189994242974,
+      "input_rows": 8,
+      "input_rows_per_second": 192.700551318912,
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "retained_rows": 8,
+      "sample_only": true,
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "kaggle/train-00001-of-00003.parquet",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+        "original_text_mapping": {
+          "adapter": "text",
+          "fields": [
+            "content"
+          ]
+        },
+        "remote_asset_bytes": 742336370,
+        "remote_bytes_read": 7765053,
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_group_selections": [
+          {
+            "compressed_group_bytes": 3655389,
+            "group_rows": 1000,
+            "row_group": 91,
+            "upstream_row_ordinals": [
+              91148,
+              91175,
+              91200,
+              91341
+            ]
+          },
+          {
+            "compressed_group_bytes": 3761266,
+            "group_rows": 1000,
+            "row_group": 180,
+            "upstream_row_ordinals": [
+              180105,
+              180318,
+              180677,
+              180895
+            ]
+          }
+        ],
+        "rows": 8,
+        "sample_sha256": "56c71fa91b42a5793136f787826c74ff8a403c08ed6835ef6e4515f4d13f4d1f",
+        "sampling_design": {
+          "assets": 3,
+          "groups": 2,
+          "policy": "stratified-parquet-v1",
+          "rows_per_group": 4,
+          "seed": 974
+        },
+        "seed": 974,
+        "selected_assets": [
+          "kaggle/train-00000-of-00003.parquet",
+          "kaggle/train-00001-of-00003.parquet",
+          "kaggle/train-00002-of-00003.parquet"
+        ],
+        "selection": "seeded strata across train assets and Parquet groups; not uniform source sampling",
+        "upstream_metadata_sha256": "d780a24b8b42c7fa985d8df4ce68698b5e8409dcf87dcbc655cba21598868056",
+        "upstream_row_ordinals": [
+          91148,
+          91175,
+          91200,
+          91341,
+          180105,
+          180318,
+          180677,
+          180895
+        ],
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "72cc4f93de954e3b0b9667379d4f0d6fb05df44fa3ff6f8df95381551bacd5f8",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 8
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC + blank guard + shared F1 with explicit reference scope. Unsupported code and mixed content use a proposed email-only commits transfer; phone/address coverage and gold/harm approval remain pending.",
+        "privacy_reference": {
+          "coverage": "email only; no phone/address masking or document drops",
+          "lang_label": "en",
+          "reference_pack": "cadj-commits",
+          "transfer_status": "proposed commits transfer; reference lacks this language/content coverage"
+        },
+        "profile": "preserve-f1-v2",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "f1_rule.py": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001",
+          "f1_rule.py"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "72cc4f93de954e3b0b9667379d4f0d6fb05df44fa3ff6f8df95381551bacd5f8",
+        "parts": 1,
+        "rows": 8
+      },
+      "converted_manifest_sha256": "72cc4f93de954e3b0b9667379d4f0d6fb05df44fa3ff6f8df95381551bacd5f8",
+      "elapsed_seconds": 0.04425986300338991,
+      "input_rows": 8,
+      "input_rows_per_second": 180.75067244079068,
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "retained_rows": 8,
+      "sample_only": true,
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "kaggle/train-00002-of-00003.parquet",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "bigcode/starcoder2data-extras",
+        "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+        "original_text_mapping": {
+          "adapter": "text",
+          "fields": [
+            "content"
+          ]
+        },
+        "remote_asset_bytes": 744864698,
+        "remote_bytes_read": 8042449,
+        "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+        "row_group_selections": [
+          {
+            "compressed_group_bytes": 3937118,
+            "group_rows": 1000,
+            "row_group": 5,
+            "upstream_row_ordinals": [
+              5068,
+              5316,
+              5550,
+              5901
+            ]
+          },
+          {
+            "compressed_group_bytes": 3744433,
+            "group_rows": 1000,
+            "row_group": 135,
+            "upstream_row_ordinals": [
+              135077,
+              135641,
+              135723,
+              135804
+            ]
+          }
+        ],
+        "rows": 8,
+        "sample_sha256": "2532b4f0d362ccbe85a2cf772230ee3daaf5f2ed5c12944cc6dab00c8438f9a5",
+        "sampling_design": {
+          "assets": 3,
+          "groups": 2,
+          "policy": "stratified-parquet-v1",
+          "rows_per_group": 4,
+          "seed": 974
+        },
+        "seed": 974,
+        "selected_assets": [
+          "kaggle/train-00000-of-00003.parquet",
+          "kaggle/train-00001-of-00003.parquet",
+          "kaggle/train-00002-of-00003.parquet"
+        ],
+        "selection": "seeded strata across train assets and Parquet groups; not uniform source sampling",
+        "upstream_metadata_sha256": "9693aaea75d3c02e628f93e8b827213aa59d0939cbf060357ad4b5ffdfa53f6c",
+        "upstream_row_ordinals": [
+          5068,
+          5316,
+          5550,
+          5901,
+          135077,
+          135641,
+          135723,
+          135804
+        ],
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "3cd723068bd5ccb4d123b39260db050edc57aa97b78a456f641bd645e67f8700",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 8
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC + blank guard + shared F1 with explicit reference scope. Unsupported code and mixed content use a proposed email-only commits transfer; phone/address coverage and gold/harm approval remain pending.",
+        "privacy_reference": {
+          "coverage": "email only; no phone/address masking or document drops",
+          "lang_label": "en",
+          "reference_pack": "cadj-commits",
+          "transfer_status": "proposed commits transfer; reference lacks this language/content coverage"
+        },
+        "profile": "preserve-f1-v2",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "f1_rule.py": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001",
+          "f1_rule.py"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "3cd723068bd5ccb4d123b39260db050edc57aa97b78a456f641bd645e67f8700",
+        "parts": 1,
+        "rows": 8
+      },
+      "converted_manifest_sha256": "3cd723068bd5ccb4d123b39260db050edc57aa97b78a456f641bd645e67f8700",
+      "elapsed_seconds": 0.04399928101338446,
+      "input_rows": 8,
+      "input_rows_per_second": 181.82115288580334,
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "retained_rows": 8,
+      "sample_only": true,
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    }
+  ]
+}

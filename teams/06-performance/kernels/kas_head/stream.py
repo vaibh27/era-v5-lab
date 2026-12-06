@@ -67,10 +67,14 @@ def _tok_u(head, keep):
 
 
 def _chunk_weight(Q, per_byte, tok_u, tok_c, indices, offsets, v0, v1, b0, b1):
-    return torch.addmm(
-        F.embedding_bag(indices[b0:b1], Q, offsets[v0:v1 + 1] - b0, mode="sum",
-                        per_sample_weights=per_byte[b0:b1], include_last_offset=True),
-        tok_u[v0:v1], tok_c)
+    pw = per_byte[b0:b1]
+    if pw.dtype != Q.dtype:           # embedding_bag needs ONE dtype for the table and the weights (a bf16 table with fp32 weights raised on the CPU path); equal dtypes: untouched
+        pw = pw.to(Q.dtype)
+    bag = F.embedding_bag(indices[b0:b1], Q, offsets[v0:v1 + 1] - b0, mode="sum", per_sample_weights=pw, include_last_offset=True)
+    tu, tc = tok_u[v0:v1], tok_c
+    if tu.dtype != bag.dtype or tc.dtype != bag.dtype:      # no autocast on the CPU path: addmm wants one dtype (what autocast does on the GPU path); equal dtypes: untouched
+        tu, tc = tu.to(bag.dtype), tc.to(bag.dtype)
+    return torch.addmm(bag, tu, tc)
 
 
 def _fwd_tail(z, unigram, m, s, target, y_local, inside, cap: float):

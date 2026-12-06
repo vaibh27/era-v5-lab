@@ -1,0 +1,11 @@
+# T04 .txt converter checks run log, 2026-12-06T15:17:04Z
+# python 3.12.16 | pytest 8.3.4
+# code: 2e122b661a08a036951c93d41da67776fef5cd1c
+# from the lab root:
+$ python -B teams/04-ke2/txt_pieces/sample_check.py --json teams/04-ke2/txt_pieces/results/sample_check_indiccorpv2.json
+# exit code: 0
+# --- stdout and stderr ---
+ind-doi-indiccorp: 22 parts, 6,158 rows, 6,175 blank lines dropped; round trip sha256 19c26b1f47da = source list: True; rows = expected_documents: True; pieces tile the file: True
+data/hi-1.txt | data/hi-2.txt: parts ['ind-hi-indiccorp--data__hi-1.txt--p26661', 'ind-hi-indiccorp--data__hi-2.txt--p00000'], rows [153, 1312]; pieces meet True; round trip = bytes fetched again True; line over the joint {'stream_offset': 26661095955, 'bytes': 2728}
+data/hi-2.txt | data/hi-3.txt: parts ['ind-hi-indiccorp--data__hi-2.txt--p26661', 'ind-hi-indiccorp--data__hi-3.txt--p00000'], rows [121, 1411]; pieces meet True; round trip = bytes fetched again True; line over the joint {'stream_offset': 53322193299, 'bytes': 3034}
+verdict PASS; 78 range requests by the converter, 6,870,702 bytes; 48.9 s

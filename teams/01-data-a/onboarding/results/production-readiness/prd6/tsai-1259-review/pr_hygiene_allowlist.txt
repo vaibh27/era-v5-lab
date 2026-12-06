@@ -1,0 +1,12 @@
+# Exact repository-relative paths. One path, a tab, then a reason.
+# No wildcards and no directory prefixes. A listed path skips content rules only.
+# The oversized-file rule still applies. CI reads this file from the base branch.
+tests/fixtures/pr_hygiene/intentional_email.md	Deliberate email fixture so the allow-list can be tested. Content rules only.
+tools/pr_hygiene_check.py	Checker source names the path prefixes it detects. Content rules only.
+tests/test_pr_hygiene_check.py	Tests quote those prefixes and dummy paths. Content rules only.
+docs/pr-hygiene-examples.md	Examples note names the prefixes. Content rules only.
+teams/01-data-a/onboarding/tests/test_candidate_privacy.py	Synthetic retina image filenames exercising preservation, not email addresses.
+teams/01-data-a/onboarding/results/integration-proposal-v1/README.md	Historical review mentions the synthetic retina image filename.
+teams/01-data-a/onboarding/results/integration-proposal-v1/validation.json	Historical evidence mentions the synthetic retina image filename.
+teams/01-data-a/onboarding/results/production-readiness/prd6/README.md	Portable /tmp output example for offline baseline generation.
+teams/01-data-a/onboarding/tests/test_prd3_count_real_rows.py	Synthetic example.org login URL verifies protected login spans are excluded from prose counting; no personal email.

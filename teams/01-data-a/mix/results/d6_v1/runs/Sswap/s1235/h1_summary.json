@@ -1,0 +1,187 @@
+{
+ "pooled": {
+  "docs": 1059,
+  "bits": 4290463.589205995,
+  "bytes": 3775551,
+  "tokens": 549042,
+  "bpb": 1.1363807797076493
+ },
+ "slices": {
+  "en": {
+   "docs": 140,
+   "bits": 359757.1092067365,
+   "bytes": 247056,
+   "tokens": 52871,
+   "bpb": 1.4561763697572068
+  },
+  "code": {
+   "docs": 338,
+   "bits": 296527.6671790605,
+   "bytes": 250262,
+   "tokens": 64445,
+   "bpb": 1.1848689260817085
+  },
+  "math": {
+   "docs": 55,
+   "bits": 397308.22172426543,
+   "bytes": 259449,
+   "tokens": 71444,
+   "bpb": 1.5313538372638378
+  },
+  "sci": {
+   "docs": 170,
+   "bits": 306929.29714296607,
+   "bytes": 250710,
+   "tokens": 49611,
+   "bpb": 1.2242403459892548
+  },
+  "hi": {
+   "docs": 34,
+   "bits": 202783.48714111093,
+   "bytes": 255134,
+   "tokens": 29410,
+   "bpb": 0.794811695583932
+  },
+  "bn": {
+   "docs": 27,
+   "bits": 236803.8994614042,
+   "bytes": 265042,
+   "tokens": 30311,
+   "bpb": 0.8934580159423947
+  },
+  "ta": {
+   "docs": 37,
+   "bits": 205291.11126849052,
+   "bytes": 256545,
+   "tokens": 24353,
+   "bpb": 0.8002148210586467
+  },
+  "te": {
+   "docs": 21,
+   "bits": 224575.23888279698,
+   "bytes": 255189,
+   "tokens": 28403,
+   "bpb": 0.8800349501067718
+  },
+  "kn": {
+   "docs": 38,
+   "bits": 231580.5540744953,
+   "bytes": 250459,
+   "tokens": 28243,
+   "bpb": 0.9246246055222423
+  },
+  "ml": {
+   "docs": 30,
+   "bits": 201310.21583646795,
+   "bytes": 251018,
+   "tokens": 24389,
+   "bpb": 0.8019752202490178
+  },
+  "mr": {
+   "docs": 38,
+   "bits": 221314.78519139776,
+   "bytes": 250524,
+   "tokens": 26912,
+   "bpb": 0.8834075186065916
+  },
+  "gu": {
+   "docs": 31,
+   "bits": 239709.33386501143,
+   "bytes": 250826,
+   "tokens": 31388,
+   "bpb": 0.9556797695016124
+  },
+  "pa": {
+   "docs": 27,
+   "bits": 579252.1955197934,
+   "bytes": 254686,
+   "tokens": 32329,
+   "bpb": 2.2743778437754467
+  },
+  "or": {
+   "docs": 53,
+   "bits": 174420.1198438442,
+   "bytes": 225421,
+   "tokens": 24704,
+   "bpb": 0.7737527552616846
+  },
+  "as": {
+   "docs": 20,
+   "bits": 412900.3528681538,
+   "bytes": 253230,
+   "tokens": 30229,
+   "bpb": 1.6305349005574132
+  }
+ },
+ "lanes": {
+  "english": {
+   "docs": 140,
+   "bits": 359757.1092067365,
+   "bytes": 247056,
+   "tokens": 52871,
+   "bpb": 1.4561763697572068,
+   "bpb_mean_of_slices": 1.4561763697572068
+  },
+  "code": {
+   "docs": 338,
+   "bits": 296527.6671790605,
+   "bytes": 250262,
+   "tokens": 64445,
+   "bpb": 1.1848689260817085,
+   "bpb_mean_of_slices": 1.1848689260817085
+  },
+  "math": {
+   "docs": 55,
+   "bits": 397308.22172426543,
+   "bytes": 259449,
+   "tokens": 71444,
+   "bpb": 1.5313538372638378,
+   "bpb_mean_of_slices": 1.5313538372638378
+  },
+  "science": {
+   "docs": 170,
+   "bits": 306929.29714296607,
+   "bytes": 250710,
+   "tokens": 49611,
+   "bpb": 1.2242403459892548,
+   "bpb_mean_of_slices": 1.2242403459892548
+  },
+  "indic": {
+   "docs": 356,
+   "bits": 2929941.293952967,
+   "bytes": 2768074,
+   "tokens": 310671,
+   "bpb": 1.0584765053076497,
+   "bpb_mean_of_slices": 1.0557156451059777
+  }
+ },
+ "checkpoint": "/tmp/d6/out/Sswap/s1235/model.pt",
+ "checkpoint_sha256": "54ea40c469fe3e9474bb4ebe7229c16948f6ebd86cba7ca914970a679a5446f9",
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "seq_len": 1024,
+ "metric": "metric_v1: sum -log2 p over scored tokens / stored UTF-8 bytes; no EOS; no context across documents",
+ "segmentation": "bpb@tokwin1024",
+ "torch": "2.15.0+cu132",
+ "device": "cuda",
+ "weights_name": "Sswap",
+ "seed": 1235,
+ "code_files_sha256": {
+  "analyze.py": "e4c3fd8fcc6c95879ff00f0cf950f5c429b177f37024a1eda4de05ee1e4c25b2",
+  "common.py": "a099ba65d260b54ead8767151e246811c5f7c954a880bdd7753ce7e54ed5c1fd",
+  "eval_proxy.py": "a1769e89d9c4c5f3b994452c7a96fd7d23bea1ceca8fe0fc8f8721bde5d0a195",
+  "mixture.py": "0d21a0a80cbd180387625f7cff88545aad03baf7dd7af787f571caa70fd2f301",
+  "modal_app.py": "64fc3f0d914b7d284a94a7d501159baee218a75c385fcfae5150e79b5308bec0",
+  "model.py": "c339030726e82cdfde6f533a7450316c9154dfc2cd3afba65d28093fbe06d4ce",
+  "train_proxy.py": "5712485a71b2b91d743aa99ea9c9479a891e8d6f80080666f1118c236e1c6444",
+  "teams/05-architecture/harness/week2/__init__.py": "efb6f85c6ea25364a24baddf112017ba5522f0006376f91f78ff3ea4c472a8a4",
+  "teams/05-architecture/harness/week2/optim.py": "efd25cbbd194b19c1d29c827c43463eb5bc880b7c784c3c3ba48436a2b40f1fe",
+  "teams/06-performance/dataio/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "teams/06-performance/dataio/loader.py": "39fcc7d4409eb219ac668757a2b1eda9855df27032039bc42c3877c30077112e",
+  "teams/06-performance/dataio/prepare_fineweb.py": "7cd843902bd75cd0294bff0d4146b248b8dbb1bb000b0c2d068d8d88f2676d50",
+  "teams/06-performance/dataio/tokenizer.py": "06fc93d54ac3d68d983e8fb37f5e241efbb9329e73d17b1e941bd2bf86850c3f"
+ },
+ "eval_file": "heldout_v1.jsonl",
+ "eval_file_sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb",
+ "context_resets": 216,
+ "metric_v1_totals_checked": true
+}

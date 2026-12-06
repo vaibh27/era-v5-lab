@@ -1,0 +1,86 @@
+{
+ "built_with_encoder_sha256": "f88045b11fb765172cebb7c0cab4eb6e5d8eb6fd4eb9b3b952010834359b1b44",
+ "dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584",
+ "dictionary_version": "v5p-top1m-indic3-forced6-2026-12-06",
+ "eos_token_id": 130822,
+ "files": {
+  "golden/golden_ids.sha256": {
+   "bytes": 65,
+   "sha256": "9290212047c007c2aabb1f4268d35095ea4aafdb10bbdb29d07afb655a2e9b5b"
+  },
+  "golden/golden_in.jsonl": {
+   "bytes": 21417,
+   "sha256": "b0af9f42711ff109b5931a98c3d5acffa5c178843ebd20af4e9b58a1738435cf"
+  },
+  "spec.json": {
+   "bytes": 1858,
+   "sha256": "473ed9fdfd9bc3ccd5c32797d71bdaf49b4161ba62d299d4d3b54465ceda6d2b"
+  },
+  "tables/atoms.bin": {
+   "bytes": 194323295,
+   "sha256": "98728b20fda7bfec7d9b6d4b093b791118c3b44c2c59fb668b059d9e952038a1"
+  },
+  "tables/inv.u32": {
+   "bytes": 5151868,
+   "sha256": "b1570dab3ce13cd76b311a1196cff5538b2f8c40a3acab37fd0ff965b6526612"
+  },
+  "tables/left.u32": {
+   "bytes": 42563328,
+   "sha256": "fca023e3c89c4790f2be99377057eb432d877cc556c4a964d24568990edfe14e"
+  },
+  "tables/meta.json": {
+   "bytes": 521,
+   "sha256": "6fa351fc3cbab478f30c1d0f61dbf02a090d7ec29a023592b26ec007a34c105a"
+  },
+  "tables/right.u32": {
+   "bytes": 42563328,
+   "sha256": "eb1844a93153c869bb185c27d860be33e00f23e5e27c011ef8bdf88cee4091fd"
+  },
+  "tables/rowpos.u32": {
+   "bytes": 42563328,
+   "sha256": "316a5bf3d522b5befecd47206a484443f33002414054674e7b86b3aafccad35c"
+  },
+  "tables/rules.u32": {
+   "bytes": 28800000,
+   "sha256": "a4c3b6498fafe598bc5dcaa74a2566f911584adbd41443aceaf6c92c6e112aaa"
+  },
+  "tables/uni.txt": {
+   "bytes": 16380,
+   "sha256": "9494a8680359478bcc2bcad4eafd3de82a6936de970b09413fbcf3a63c92907c"
+  },
+  "tables/units_bytes.pkl": {
+   "bytes": 20242291,
+   "sha256": "a7e6aa2d68a3996c10b404808a7de03f13ab7beab205dd71084e936fef195cc6"
+  },
+  "tokenizer_p1536.json": {
+   "bytes": 5999411,
+   "sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+  }
+ },
+ "forced_placeholders": [
+  "<EMAIL>",
+  "<PHONE>",
+  "<ADDRESS>",
+  "<NAME>",
+  "<ID>",
+  "<SECRET>",
+  " <EMAIL>",
+  " <PHONE>",
+  " <ADDRESS>",
+  " <NAME>",
+  " <ID>",
+  " <SECRET>"
+ ],
+ "id_space": "dictionary order: 0..131071 p1536 ids unchanged, then units, then forced rows",
+ "sources": {
+  "merges.npz": {
+   "bytes": 10304331,
+   "sha256": "5d5a9b8d5ae4ed01908b0b854a6f7e09b254864b29b685d9b233e9789cb1d611"
+  },
+  "units.tsv": {
+   "bytes": 286148646,
+   "sha256": "24efcba4fc241dec6e4409133ce9cea6e040d064580de5eb8483800bc00839ea"
+  }
+ },
+ "vocab_size": 1287967
+}

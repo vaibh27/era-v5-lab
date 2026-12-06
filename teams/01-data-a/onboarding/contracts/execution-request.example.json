@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "DRAFT_UNAPPROVED",
+  "run_id": "b2-prd6-draft",
+  "implementation_revision": null,
+  "cleaner_sha256": null,
+  "tokenizer_sha256": null,
+  "source_registry": null,
+  "downstream": null,
+  "sources": [
+    {
+      "source_id": "UNRESOLVED",
+      "pack_id": "UNRESOLVED",
+      "revision": null,
+      "assets": [
+        {
+          "path": "UNRESOLVED",
+          "sha256": null
+        }
+      ],
+      "selection": "pending",
+      "volume": {
+        "unit": "documents",
+        "limit": null
+      },
+      "sampling_seed": 974
+    }
+  ],
+  "resources": {
+    "batch_rows": null,
+    "part_rows": null,
+    "workers": null,
+    "memory_limit_mib": null,
+    "transfer_limit_bytes": null
+  },
+  "outputs": {
+    "root": null,
+    "conversion_manifest": null,
+    "readiness_tracker": "results/production-readiness/prd6/readiness-baseline.json"
+  },
+  "decision_references": {
+    "source_selection": null,
+    "acquisition": null,
+    "cleaner_adoption": null,
+    "production_execution": null,
+    "training_admission": null
+  }
+}

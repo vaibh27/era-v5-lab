@@ -1,0 +1,6 @@
+Sun Dec  6 11:06:21 IST 2026
+cmd: python -I teams/12-quantization/scripts/export_hf.py --checkpoint model.safetensors --out ernie-bf16 --spec manifest.json --tokenizer tokenizer.json --target ernie4_5_moe --dtype bf16 --verify 16   (no --drop-head-bias)
+A1: max logit difference 6.1e-05 (limit 0.001), same top-1 on 1024/1024 positions: PASS
+exported 300,386,944 parameters (bf16) to ~/Workspace/era-v5-data/dryrun2-heads-work/ernie-bf16
+$V -I teams/12-quantization/scripts/export_hf.py --checkpoint  --out  --spec   16.07s user 0.94s system 112% cpu 15.081 total
+exit=0

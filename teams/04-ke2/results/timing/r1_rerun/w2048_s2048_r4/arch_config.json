@@ -1,0 +1,17 @@
+{
+  "batch_size": 4,
+  "sequence_length": 2048,
+  "vocab_size": 131072,
+  "model_width": 2048,
+  "n_layers": 16,
+  "max_token_bytes": 32,
+  "activation_dtype": "float32",
+  "kegram_n": 3,
+  "kegram_layers": [
+    1
+  ],
+  "kegram_join": "pre_spread",
+  "hash_slots": 0,
+  "layer_attention_heads": 1,
+  "layer_attention_per_slice_norm": false
+}

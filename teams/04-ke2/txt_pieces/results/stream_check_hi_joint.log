@@ -1,0 +1,11 @@
+# T04 .txt converter checks run log, 2026-12-06T15:12:43Z
+# python 3.12.16 | pytest 8.3.4
+# code: 2e122b661a08a036951c93d41da67776fef5cd1c
+# from the lab root:
+$ python -B -I teams/04-ke2/txt_pieces/stream_check.py --mode steps --work out/t04-txt --json teams/04-ke2/txt_pieces/results/stream_check_hi_joint.json
+# exit code: 0
+# --- stdout and stderr ---
+stream_v1 steps exited 0 in 182.6 s (log out\t04-txt\stream_v1_steps.log)
+ind-hi-indiccorp--data__hi-1.txt--p00208: done marker True; pins = pins_v1.json True; counts {'docs': 48477, 'rows_clean': 48477, 'rows_raw': 48980, 'shards': 1, 'tokens': 4126828}; same part as the run True; piece sha256 in the part manifest True, in the done marker True
+ind-hi-indiccorp--data__hi-2.txt--p00000: done marker True; pins = pins_v1.json True; counts {'docs': 167588, 'rows_clean': 167588, 'rows_raw': 169327, 'shards': 1, 'tokens': 14250554}; same part as the run True; piece sha256 in the part manifest True, in the done marker True
+verdict PASS; 206.2 s

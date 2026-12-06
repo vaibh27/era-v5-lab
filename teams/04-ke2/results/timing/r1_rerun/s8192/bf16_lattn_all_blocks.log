@@ -1,0 +1,5 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/bench_lattn_step.py --review <review> --device cuda --dtype bf16 --d-model 4096 --n-layer 24 --batch 1 --seq 8192 --warmup 40 --steps 20 --n-heads 1 --all-blocks --json <out>\s8192\bf16_lattn_all_blocks.json
+# code: 6999221eac0bbd4f18cddd2db5426a25bb5428f3
+# exit code 3, 96.7 s
+run_capped: out of memory under the 90% cap (this shape does not fit)
+run_capped {"cap_fraction": 0.9, "device_total_gib": 15.99, "peak_allocated_gib": 12.02, "peak_reserved_gib": 13.96}

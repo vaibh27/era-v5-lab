@@ -12,6 +12,12 @@ writer policy changes until TSAI rules.
 this script on it and posts the count in that PR; Team 1 reviews the counts. A pack with the think or tool-call tags in
 more than 0.1% of its documents goes to TSAI before the run.
 
+For B2, `--file-list` accepts a reviewed file-list CSV and
+`--all-parquet-fields` counts nested and other text fields alongside `text`.
+Format 5 adds `docs_with_think_or_tool_call` to each file and the pack summary.
+It counts each affected document once even if multiple relevant tags occur.
+The checked-in format 4 samples below are records of the original runs.
+
 ## Result
 
 Four files a pack, spread over Team 2's file list at the pinned revision; the first 2,000 documents of each, streamed

@@ -139,14 +139,16 @@ def settings_of(a):
             "validation_fraction": a.validation_fraction, "validation_seed": a.validation_seed,
             "first_shard": a.first_shard, "max_shards": a.max_shards,
             "vocab_size": a.spec.vocab_size, "eos_id": a.spec.eos_id, "special_start": a.spec.special_start,
-            "special_end": a.spec.special_end, "forced_rows": a.spec.forced_rows,
+            "special_end": a.spec.special_end, "forced_rows": a.spec.forced_rows, "forced_start": a.spec.forced_start,
+            "forced_placeholders_sha256": verify_shards.forced_placeholders_sha256(a.spec),
             # R5: the .bin header slots that hold the tokenizer's sha256; a summary without it was written before R5 and is refused
             "header_sha256_slots": [verify_shards.SHA_SLOTS.start, verify_shards.SHA_SLOTS.stop - 1]}
 
 
 # What a summary written before a setting existed was made with: train parts only, and every held-out doc
 OLD_SETTINGS = {"split": "train", "validation_fraction": 1.0, "validation_seed": shard_writer.VALIDATION_SEED, "provenance": "full", "f2": "run", "first_shard": 0, "max_shards": 0,
-                "special_end": None, "forced_rows": 0}  # before special_end existed, a reserved block ran to the end of the vocabulary
+                "special_end": None, "forced_rows": 0,
+                "forced_start": None, "forced_placeholders_sha256": None}  # before special_end existed, a reserved block ran to the end of the vocabulary
 SPEC_SETTINGS = ("vocab_size", "eos_id", "special_start")  # a summary from before these were recorded has none: it is not refused for it
 
 

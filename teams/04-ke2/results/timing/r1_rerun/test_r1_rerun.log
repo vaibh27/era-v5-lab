@@ -1,0 +1,45 @@
+$ python -B -m pytest teams/04-ke2/tests/test_r1_rerun.py -v --no-header -p no:cacheprovider
+# code: 6999221eac0bbd4f18cddd2db5426a25bb5428f3
+# CPU only; Python 3.12.16, torch 2.13.0+cpu, numpy 2.4.3, pytest 8.3.4
+============================= test session starts =============================
+collecting ... collected 36 items
+
+teams/04-ke2/tests/test_r1_rerun.py::test_set_alone_makes_one_stage PASSED [  2%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[width] PASSED [  5%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[seq_len] PASSED [  8%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[rows] PASSED [ 11%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[layers] PASSED [ 13%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[lattn_heads] PASSED [ 16%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[kegram_n] PASSED [ 19%]
+teams/04-ke2/tests/test_r1_rerun.py::test_every_stage_value_is_required[hash_slots] PASSED [ 22%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_other_spellings_of_the_keys_are_taken[given0] PASSED [ 25%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_other_spellings_of_the_keys_are_taken[given1] PASSED [ 27%]
+teams/04-ke2/tests/test_r1_rerun.py::test_set_overrides_every_stage_of_the_list PASSED [ 30%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_committed_stage_list_reads_and_gives_every_value PASSED [ 33%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage0-no value for layers, lattn_heads, kegram_n, hash_slots ] PASSED [ 36%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage1-unknown key 'widht'] PASSED [ 38%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage2-width is given twice] PASSED [ 41%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage3-not a whole number] PASSED [ 44%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage4-not a whole number] PASSED [ 47%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage5-not a whole number] PASSED [ 50%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage6-rows=0 is below 1] PASSED [ 52%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage7-layers=1 is below 2] PASSED [ 55%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage8-lattn_heads=0 is below 1] PASSED [ 58%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage9-kegram_n=0 is below 1] PASSED [ 61%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage10-hash_slots=-1 is below 0] PASSED [ 63%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_bad_stage_is_refused[stage11-stage name] PASSED [ 66%]
+teams/04-ke2/tests/test_r1_rerun.py::test_repeated_stage_names_and_empty_lists_are_refused PASSED [ 69%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_fp32_config_is_1329s_with_the_stage_shape_and_the_tables_size PASSED [ 72%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_byte_tables_rows_set_vocab_size_and_max_token_bytes PASSED [ 75%]
+teams/04-ke2/tests/test_r1_rerun.py::test_commands_in_the_report_carry_no_local_path PASSED [ 77%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_stage_runs_the_timers_with_its_shape PASSED [ 80%]
+teams/04-ke2/tests/test_r1_rerun.py::test_an_out_of_memory_timer_is_recorded_and_the_others_still_run PASSED [ 83%]
+teams/04-ke2/tests/test_r1_rerun.py::test_main_prints_the_values_used_and_writes_the_report PASSED [ 86%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_byte_table_and_the_timer_settings_have_no_default[--byte-table] PASSED [ 88%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_byte_table_and_the_timer_settings_have_no_default[--warmup] PASSED [ 91%]
+teams/04-ke2/tests/test_r1_rerun.py::test_the_byte_table_and_the_timer_settings_have_no_default[--steps] PASSED [ 94%]
+teams/04-ke2/tests/test_r1_rerun.py::test_a_timer_that_fails_for_another_reason_fails_the_run PASSED [ 97%]
+teams/04-ke2/tests/test_r1_rerun.py::test_local_paths_are_scrubbed_from_the_logs_and_the_json PASSED [100%]
+
+============================= 36 passed in 0.53s ==============================
+# exit code 0

@@ -1,0 +1,26 @@
+{
+  "asset_limit_bytes": 12582912,
+  "cache_reused": false,
+  "catalog_sha256": "761ef6cb0c5457833729845f026c90247467e795d3deb1e48bdc86fd2f0dad8f",
+  "input_rows": 24,
+  "note": "New pilots are separate from historical consolidated totals. Large groups can exhaust budgets; no prefix fallback.",
+  "pack_id": "b2-finemath-3plus",
+  "production_ready": false,
+  "remote_byte_reservations": 20993988,
+  "remote_bytes_read": 20993988,
+  "sampler_sha256": "b89f1f09f3d17333eb67b7aae663fe3565a2ee2a9427ac2bc9d4fcea8a3852e3",
+  "sampling_design": {
+    "assets": 3,
+    "groups": 2,
+    "policy": "stratified-parquet-v1",
+    "rows_per_group": 4,
+    "seed": 974
+  },
+  "seed": 974,
+  "selected_assets": [
+    "finemath-3plus/train-00036-of-00128.parquet",
+    "finemath-3plus/train-00047-of-00128.parquet",
+    "finemath-3plus/train-00097-of-00128.parquet"
+  ],
+  "total_limit_bytes": 33554432
+}

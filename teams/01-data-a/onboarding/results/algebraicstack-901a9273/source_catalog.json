@@ -1,0 +1,1160 @@
+{
+  "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+  "production_ready": false,
+  "schema_version": 1,
+  "scope": "AlgebraicStack only: 16 language pack pilots and one unresolved notebook group; other 34 inventory rows not rerun.",
+  "sources": [
+    {
+      "accepted": false,
+      "access": "open",
+      "adds_new_supply": "yes",
+      "coordination": "G1",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "generator": "none",
+      "hub_gated": false,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "inherited_licence_rule_check": "check: per-source licences not listed",
+      "inventory_licence": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+      "inventory_licence_source": "dataset card text (License section); no Hub tag",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "algebraic-stack",
+      "overlaps_with": "",
+      "packs": [
+        {
+          "asset_path": "algebraic-stack/train/agda0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/agda0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "agda",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-agda",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "agda",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/c0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/c0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "c",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-c",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "c",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/github-coq-train-0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/github-coq-train-0000.jsonl.zst",
+            "algebraic-stack/train/github-coq-train-0001.jsonl.zst",
+            "algebraic-stack/train/github-coq-train-0002.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "coq",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-coq",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 3,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "coq",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/cpp0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/cpp0000.jsonl.zst",
+            "algebraic-stack/train/cpp0001.jsonl.zst",
+            "algebraic-stack/train/cpp0002.jsonl.zst",
+            "algebraic-stack/train/cpp0003.jsonl.zst",
+            "algebraic-stack/train/cpp0004.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "cpp",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-cpp",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 5,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "cpp",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/fortran0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/fortran0000.jsonl.zst",
+            "algebraic-stack/train/fortran0001.jsonl.zst",
+            "algebraic-stack/train/fortran0002.jsonl.zst",
+            "algebraic-stack/train/fortran0003.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "fortran",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-fortran",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 4,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "fortran",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/gap0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/gap0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "gap",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-gap",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "gap",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/haskell0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/haskell0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "haskell",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-haskell",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "haskell",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/idris0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/idris0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "idris",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-idris",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "idris",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/isa_proofsteps.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/github-isabelle-train-0000.jsonl.zst",
+            "algebraic-stack/train/isa_proofsteps.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "isabelle",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-isabelle",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 2,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "isabelle",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/julia0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/julia0000.jsonl.zst",
+            "algebraic-stack/train/julia0001.jsonl.zst",
+            "algebraic-stack/train/julia0002.jsonl.zst",
+            "algebraic-stack/train/julia0003.jsonl.zst",
+            "algebraic-stack/train/julia0004.jsonl.zst",
+            "algebraic-stack/train/julia0005.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "julia",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-julia",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 6,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "julia",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/lean_proofsteps.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/github-lean-train-0000.jsonl.zst",
+            "algebraic-stack/train/lean_proofsteps.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "lean",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-lean",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 2,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "lean",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/maple0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/maple0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "maple",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-maple",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "maple",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/github-MATLAB-train-0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/github-MATLAB-train-0000.jsonl.zst",
+            "algebraic-stack/train/github-MATLAB-train-0001.jsonl.zst",
+            "algebraic-stack/train/github-MATLAB-train-0002.jsonl.zst",
+            "algebraic-stack/train/github-MATLAB-train-0003.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "matlab",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-matlab",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 4,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "matlab",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/python0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/python0000.jsonl.zst",
+            "algebraic-stack/train/python0001.jsonl.zst",
+            "algebraic-stack/train/python0002.jsonl.zst",
+            "algebraic-stack/train/python0003.jsonl.zst",
+            "algebraic-stack/train/python0004.jsonl.zst",
+            "algebraic-stack/train/python0005.jsonl.zst",
+            "algebraic-stack/train/python0006.jsonl.zst",
+            "algebraic-stack/train/python0007.jsonl.zst",
+            "algebraic-stack/train/python0008.jsonl.zst",
+            "algebraic-stack/train/python0009.jsonl.zst",
+            "algebraic-stack/train/python0010.jsonl.zst",
+            "algebraic-stack/train/python0011.jsonl.zst",
+            "algebraic-stack/train/python0012.jsonl.zst",
+            "algebraic-stack/train/python0013.jsonl.zst",
+            "algebraic-stack/train/python0014.jsonl.zst",
+            "algebraic-stack/train/python0015.jsonl.zst",
+            "algebraic-stack/train/python0016.jsonl.zst",
+            "algebraic-stack/train/python0017.jsonl.zst",
+            "algebraic-stack/train/python0018.jsonl.zst",
+            "algebraic-stack/train/python0019.jsonl.zst",
+            "algebraic-stack/train/python0020.jsonl.zst",
+            "algebraic-stack/train/python0021.jsonl.zst",
+            "algebraic-stack/train/python0022.jsonl.zst",
+            "algebraic-stack/train/python0023.jsonl.zst",
+            "algebraic-stack/train/python0024.jsonl.zst",
+            "algebraic-stack/train/python0025.jsonl.zst",
+            "algebraic-stack/train/python0026.jsonl.zst",
+            "algebraic-stack/train/python0027.jsonl.zst",
+            "algebraic-stack/train/python0028.jsonl.zst",
+            "algebraic-stack/train/python0029.jsonl.zst",
+            "algebraic-stack/train/python0030.jsonl.zst",
+            "algebraic-stack/train/python0031.jsonl.zst",
+            "algebraic-stack/train/python0032.jsonl.zst",
+            "algebraic-stack/train/python0033.jsonl.zst",
+            "algebraic-stack/train/python0034.jsonl.zst",
+            "algebraic-stack/train/python0035.jsonl.zst",
+            "algebraic-stack/train/python0036.jsonl.zst",
+            "algebraic-stack/train/python0037.jsonl.zst",
+            "algebraic-stack/train/python0038.jsonl.zst",
+            "algebraic-stack/train/python0039.jsonl.zst",
+            "algebraic-stack/train/python0040.jsonl.zst",
+            "algebraic-stack/train/python0041.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "python",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-python",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 42,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "python",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/r0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/r0000.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "r",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-r",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "r",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/tex0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/tex0000.jsonl.zst",
+            "algebraic-stack/train/tex0001.jsonl.zst",
+            "algebraic-stack/train/tex0002.jsonl.zst"
+          ],
+          "blockers": [],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "tex",
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-tex",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 3,
+            "basis": "pinned file names and dataset-card language table",
+            "language": "tex",
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "algebraic-stack/train/jupyter-notebook0000.jsonl.zst",
+          "asset_paths": [
+            "algebraic-stack/train/jupyter-notebook0000.jsonl.zst"
+          ],
+          "blockers": [
+            "notebook kernel/language unresolved; do not assume Python"
+          ],
+          "cleaning_notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": null,
+            "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+            "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; classification and terms not approved",
+          "pack_id": "b2-proof-pile-2-algebraic-stack-unresolved",
+          "profile": "preserve-v1",
+          "routing": {
+            "asset_count": 1,
+            "basis": "pinned file names and dataset-card language table",
+            "language": null,
+            "note": "Language labels describe source assets; no document syntax classifier.",
+            "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+            "policy": "algebraic-stack-path-v1"
+          },
+          "subset": "algebraic-stack",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "revision_origin": "B1 inventory",
+      "routing": {
+        "assignments": [
+          {
+            "asset_path": "algebraic-stack/train/agda0000.jsonl.zst",
+            "language": "agda",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-agda"
+          },
+          {
+            "asset_path": "algebraic-stack/train/c0000.jsonl.zst",
+            "language": "c",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-c"
+          },
+          {
+            "asset_path": "algebraic-stack/train/cpp0000.jsonl.zst",
+            "language": "cpp",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-cpp"
+          },
+          {
+            "asset_path": "algebraic-stack/train/cpp0001.jsonl.zst",
+            "language": "cpp",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-cpp"
+          },
+          {
+            "asset_path": "algebraic-stack/train/cpp0002.jsonl.zst",
+            "language": "cpp",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-cpp"
+          },
+          {
+            "asset_path": "algebraic-stack/train/cpp0003.jsonl.zst",
+            "language": "cpp",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-cpp"
+          },
+          {
+            "asset_path": "algebraic-stack/train/cpp0004.jsonl.zst",
+            "language": "cpp",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-cpp"
+          },
+          {
+            "asset_path": "algebraic-stack/train/fortran0000.jsonl.zst",
+            "language": "fortran",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-fortran"
+          },
+          {
+            "asset_path": "algebraic-stack/train/fortran0001.jsonl.zst",
+            "language": "fortran",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-fortran"
+          },
+          {
+            "asset_path": "algebraic-stack/train/fortran0002.jsonl.zst",
+            "language": "fortran",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-fortran"
+          },
+          {
+            "asset_path": "algebraic-stack/train/fortran0003.jsonl.zst",
+            "language": "fortran",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-fortran"
+          },
+          {
+            "asset_path": "algebraic-stack/train/gap0000.jsonl.zst",
+            "language": "gap",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-gap"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-MATLAB-train-0000.jsonl.zst",
+            "language": "matlab",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-matlab"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-MATLAB-train-0001.jsonl.zst",
+            "language": "matlab",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-matlab"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-MATLAB-train-0002.jsonl.zst",
+            "language": "matlab",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-matlab"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-MATLAB-train-0003.jsonl.zst",
+            "language": "matlab",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-matlab"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-coq-train-0000.jsonl.zst",
+            "language": "coq",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-coq"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-coq-train-0001.jsonl.zst",
+            "language": "coq",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-coq"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-coq-train-0002.jsonl.zst",
+            "language": "coq",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-coq"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-isabelle-train-0000.jsonl.zst",
+            "language": "isabelle",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-isabelle"
+          },
+          {
+            "asset_path": "algebraic-stack/train/github-lean-train-0000.jsonl.zst",
+            "language": "lean",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-lean"
+          },
+          {
+            "asset_path": "algebraic-stack/train/haskell0000.jsonl.zst",
+            "language": "haskell",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-haskell"
+          },
+          {
+            "asset_path": "algebraic-stack/train/idris0000.jsonl.zst",
+            "language": "idris",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-idris"
+          },
+          {
+            "asset_path": "algebraic-stack/train/isa_proofsteps.jsonl.zst",
+            "language": "isabelle",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-isabelle"
+          },
+          {
+            "asset_path": "algebraic-stack/train/julia0000.jsonl.zst",
+            "language": "julia",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-julia"
+          },
+          {
+            "asset_path": "algebraic-stack/train/julia0001.jsonl.zst",
+            "language": "julia",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-julia"
+          },
+          {
+            "asset_path": "algebraic-stack/train/julia0002.jsonl.zst",
+            "language": "julia",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-julia"
+          },
+          {
+            "asset_path": "algebraic-stack/train/julia0003.jsonl.zst",
+            "language": "julia",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-julia"
+          },
+          {
+            "asset_path": "algebraic-stack/train/julia0004.jsonl.zst",
+            "language": "julia",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-julia"
+          },
+          {
+            "asset_path": "algebraic-stack/train/julia0005.jsonl.zst",
+            "language": "julia",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-julia"
+          },
+          {
+            "asset_path": "algebraic-stack/train/jupyter-notebook0000.jsonl.zst",
+            "language": null,
+            "pack_id": "b2-proof-pile-2-algebraic-stack-unresolved",
+            "reason": "notebook kernel/language unresolved; do not assume Python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/lean_proofsteps.jsonl.zst",
+            "language": "lean",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-lean"
+          },
+          {
+            "asset_path": "algebraic-stack/train/maple0000.jsonl.zst",
+            "language": "maple",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-maple"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0000.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0001.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0002.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0003.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0004.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0005.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0006.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0007.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0008.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0009.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0010.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0011.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0012.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0013.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0014.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0015.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0016.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0017.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0018.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0019.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0020.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0021.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0022.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0023.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0024.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0025.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0026.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0027.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0028.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0029.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0030.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0031.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0032.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0033.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0034.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0035.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0036.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0037.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0038.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0039.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0040.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/python0041.jsonl.zst",
+            "language": "python",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-python"
+          },
+          {
+            "asset_path": "algebraic-stack/train/r0000.jsonl.zst",
+            "language": "r",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-r"
+          },
+          {
+            "asset_path": "algebraic-stack/train/tex0000.jsonl.zst",
+            "language": "tex",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-tex"
+          },
+          {
+            "asset_path": "algebraic-stack/train/tex0001.jsonl.zst",
+            "language": "tex",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-tex"
+          },
+          {
+            "asset_path": "algebraic-stack/train/tex0002.jsonl.zst",
+            "language": "tex",
+            "pack_id": "b2-proof-pile-2-algebraic-stack-tex"
+          }
+        ],
+        "basis": "pinned file names and dataset-card language table",
+        "heldout_asset_counts": {
+          "test": 19,
+          "validation": 19
+        },
+        "heldout_assets_excluded": [
+          "algebraic-stack/test/agda-test.jsonl.zst",
+          "algebraic-stack/test/c-test.jsonl.zst",
+          "algebraic-stack/test/cpp-test.jsonl.zst",
+          "algebraic-stack/test/fortran-test.jsonl.zst",
+          "algebraic-stack/test/gap-test.jsonl.zst",
+          "algebraic-stack/test/github-MATLAB-test-0000.jsonl.zst",
+          "algebraic-stack/test/github-coq-test-0000.jsonl.zst",
+          "algebraic-stack/test/github-isabelle-test-0000.jsonl.zst",
+          "algebraic-stack/test/github-lean-test-0000.jsonl.zst",
+          "algebraic-stack/test/haskell-test.jsonl.zst",
+          "algebraic-stack/test/idris-test.jsonl.zst",
+          "algebraic-stack/test/isa_proofsteps.jsonl.zst",
+          "algebraic-stack/test/julia-test.jsonl.zst",
+          "algebraic-stack/test/jupyter-notebook-test.jsonl.zst",
+          "algebraic-stack/test/lean_proofsteps.jsonl.zst",
+          "algebraic-stack/test/maple-test.jsonl.zst",
+          "algebraic-stack/test/python-test.jsonl.zst",
+          "algebraic-stack/test/r-test.jsonl.zst",
+          "algebraic-stack/test/tex-test.jsonl.zst",
+          "algebraic-stack/validation/agda-validation.jsonl.zst",
+          "algebraic-stack/validation/c-validation.jsonl.zst",
+          "algebraic-stack/validation/cpp-validation.jsonl.zst",
+          "algebraic-stack/validation/fortran-validation.jsonl.zst",
+          "algebraic-stack/validation/gap-validation.jsonl.zst",
+          "algebraic-stack/validation/github-MATLAB-validation-0000.jsonl.zst",
+          "algebraic-stack/validation/github-coq-validation-0000.jsonl.zst",
+          "algebraic-stack/validation/github-isabelle-validation-0000.jsonl.zst",
+          "algebraic-stack/validation/github-lean-validation-0000.jsonl.zst",
+          "algebraic-stack/validation/haskell-validation.jsonl.zst",
+          "algebraic-stack/validation/idris-validation.jsonl.zst",
+          "algebraic-stack/validation/isa_proofsteps.jsonl.zst",
+          "algebraic-stack/validation/julia-validation.jsonl.zst",
+          "algebraic-stack/validation/jupyter-notebook-validation.jsonl.zst",
+          "algebraic-stack/validation/lean_proofsteps.jsonl.zst",
+          "algebraic-stack/validation/maple-validation.jsonl.zst",
+          "algebraic-stack/validation/python-validation.jsonl.zst",
+          "algebraic-stack/validation/r-validation.jsonl.zst",
+          "algebraic-stack/validation/tex-validation.jsonl.zst"
+        ],
+        "policy": "algebraic-stack-path-v1",
+        "routed_asset_count": 78,
+        "train_asset_count": 79,
+        "unresolved_asset_count": 1
+      },
+      "source_key": "3204b2a1ea37c0e6",
+      "upstream_evidence": {
+        "card_sha256": "2db677a91d955797ca3db9c95ec9a591a7887e9311cf24e4a23cdad6d74fbc4e",
+        "metadata_sha256": "d7a38fadb3bdebfaaba071ddf19efdd6e944e906bcaf070ce4d2c046e37094da"
+      }
+    }
+  ]
+}

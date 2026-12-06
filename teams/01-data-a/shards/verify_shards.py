@@ -33,7 +33,9 @@ For each shard:
 With a summary (shards_summary.json in --out): the shards it lists as written are the shards in --out, with its docs and
 tokens; a written part's tokenizer_sha256 (R5) is its shards' manifests' and the summary settings'. An entry written
 before R5 has none; in a summary written with R5 (its settings record header_sha256_slots) a written part without one is
-named. Needs numpy, pyarrow and tokenizers (no torch).
+named. The summary's recorded settings (vocab size, EOS id, special start and end, forced rows with their start and strings, tokenizer
+sha256) must be the spec given: a rerun of run_shards.py refuses other settings, and this check does the same later, on its own. A setting
+the summary does not record (a summary from before it existed) is not compared. Needs numpy, pyarrow and tokenizers (no torch).
 """
 import sys
 sys.dont_write_bytecode = True
@@ -78,18 +80,44 @@ class ShardSpec(NamedTuple):
     """What a shard is written and checked against: the tokenizer's vocabulary size, its EOS id and its sha256, and
     (optional) special_start, the first id of a block of reserved ids, and special_end, the id after its last one (None:
     the block runs to the end of the vocabulary). A dictionary whose reserved ids sit inside the vocabulary, with ordinary
-    ids above them, gives both. forced_rows: the last forced_rows ids are forced rows, the placeholder text of masked data
-    (TSAI, Lab 6: 12 rows at the end of the 1,131,084-id production vocabulary). They are ordinary ids: a document that
-    holds one is written (forced_row_problems checks the tokenizer agrees)."""
+    ids above them, gives both. forced_rows ids from forced_start on are forced rows, the placeholder text of masked data
+    (TSAI, Lab 6; on indic3: 12 rows at 1,131,072 to 1,131,083, with Indic rows after them). The range is explicit, with no
+    default: forced_start, forced_rows and forced_file (the dictionary's spec.json or MANIFEST.json, whose
+    forced_placeholders list gives each row's text) are given together or not at all. forced_words is that list, read once
+    by make_spec (a file that changes afterwards changes nothing here). They are ordinary ids: a document that holds one is
+    written (forced_row_problems checks the tokenizer agrees)."""
     vocab_size: int
     eos_id: int
     tokenizer_sha256: str
     special_start: Optional[int] = None
     special_end: Optional[int] = None
     forced_rows: int = 0
+    forced_start: Optional[int] = None
+    forced_file: Optional[str] = None
+    forced_words: tuple = ()
 
 
-def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None, special_end=None, forced_rows=0):
+def forced_placeholders(path):
+    """The strings of a dictionary's spec.json or MANIFEST.json (key forced_placeholders), in id order, or a ValueError."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"forced rows: {path}: {e}") from None
+    words = data.get("forced_placeholders") if isinstance(data, dict) else None
+    if not isinstance(words, list) or not words or not all(isinstance(w, str) and w for w in words) or len(set(words)) != len(words):
+        raise ValueError(f"forced rows: {path}: forced_placeholders is not a list of distinct non-empty strings")
+    return tuple(words)
+
+
+def forced_placeholders_sha256(spec):
+    """The sha256 of the spec's placeholder strings (a list as compact JSON, in order), or None when it has no forced rows. A run
+    records this, not the file's path, so a rerun with other strings is refused."""
+    if not spec.forced_rows:
+        return None
+    return hashlib.sha256(json.dumps(list(spec.forced_words), ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None, special_end=None, forced_rows=0, forced_start=None, forced_file=None):
     """A ShardSpec, or ValueError saying what is wrong with the values."""
     if not isinstance(vocab_size, int) or isinstance(vocab_size, bool) or vocab_size < 2:
         raise ValueError(f"vocab size {vocab_size!r} is not an integer of at least 2")
@@ -104,11 +132,32 @@ def make_spec(vocab_size, eos_id, tokenizer_sha256, special_start=None, special_
         raise ValueError(f"special end {special_end!r} needs a special start below it and may not pass the vocab size {vocab_size}")
     if special_end == vocab_size:  # the same block as no special_end: one spelling, so settings and summaries agree
         special_end = None
-    forced_rows = forced_rows or 0
-    if not isinstance(forced_rows, int) or isinstance(forced_rows, bool) or forced_rows < 0 or             vocab_size - forced_rows <= max(eos_id, (special_end or vocab_size) - 1 if special_start is not None else -1):
-        raise ValueError(f"forced rows {forced_rows!r}: the last ids of the vocabulary {vocab_size} must lie above the EOS and "
-                         "the reserved block (give --special-end below them)")
-    return ShardSpec(vocab_size, eos_id, tokenizer_sha256, special_start, special_end, forced_rows)
+    if not isinstance(forced_rows, int) or isinstance(forced_rows, bool) or forced_rows < 0:  # no `or 0`: False, 0.0, "" or [] are not "none"
+        raise ValueError(f"forced rows {forced_rows!r} is not a whole number, 0 or more")
+    if forced_file is not None and (not isinstance(forced_file, (str, Path)) or not str(forced_file).strip()):
+        raise ValueError(f"forced rows: the placeholders file {forced_file!r} is not a path (a non-empty string)")
+    words = ()
+    if not forced_rows:
+        if forced_start is not None or forced_file is not None:
+            raise ValueError("forced rows: --forced-start and --forced-placeholders are given without --forced-rows")
+        forced_start = None
+    else:
+        if forced_start is None or forced_file is None:
+            raise ValueError(f"forced rows {forced_rows}: they need the first id (--forced-start, in a pipeline config forced_start) and the "
+                             "dictionary's spec.json or MANIFEST.json (--forced-placeholders, in a pipeline config forced_placeholders_file): "
+                             "the range has no default, it is not 'the last ids'")
+        if not isinstance(forced_start, int) or isinstance(forced_start, bool) or forced_start < 0 or forced_start + forced_rows > vocab_size:
+            raise ValueError(f"forced rows {forced_rows}: the range from the start {forced_start!r} is not inside the vocabulary {vocab_size}")
+        end = forced_start + forced_rows  # the id after the range
+        block = (special_start, special_end or vocab_size) if special_start is not None else None
+        if forced_start <= eos_id < end or (block and forced_start < block[1] and block[0] < end):
+            raise ValueError(f"forced rows {forced_start} to {end - 1} overlap the EOS {eos_id} or the reserved block "
+                             f"{block[0] if block else 'none'} to {block[1] - 1 if block else 'none'} (give --special-end below them)")
+        words = forced_placeholders(forced_file)  # read once: the spec keeps these strings, whatever the file does afterwards
+        if len(words) != forced_rows:
+            raise ValueError(f"forced rows {forced_rows}: {forced_file} lists {len(words)} forced_placeholders")
+        forced_file = str(forced_file)
+    return ShardSpec(vocab_size, eos_id, tokenizer_sha256, special_start, special_end, forced_rows, forced_start, forced_file, words)
 
 
 def add_spec_arguments(ap):
@@ -123,13 +172,20 @@ def add_spec_arguments(ap):
                     help="optional, with --special-start: the id after the block's last one, when ordinary ids follow the block "
                          "(a dictionary with its reserved ids inside the vocabulary); default: the end of the vocabulary")
     ap.add_argument("--forced-rows", type=int, default=0,
-                    help="optional: the last N ids are forced rows, the placeholder text of masked data (production: 12); each "
-                         "must be an ordinary id that the tokenizer encodes its own text to, so masked documents are written")
+                    help="optional: how many forced rows there are, the placeholder text of masked data (production: 12); needs "
+                         "--forced-start and --forced-placeholders. Each must be an ordinary id that the tokenizer encodes its own "
+                         "text to, so masked documents are written")
+    ap.add_argument("--forced-start", type=int, default=None,
+                    help="with --forced-rows: the first forced-row id (no default: on indic3 the 12 rows are not the last ids)")
+    ap.add_argument("--forced-placeholders", default=None,
+                    help="with --forced-rows: the dictionary's spec.json or MANIFEST.json, whose forced_placeholders list gives "
+                         "the text of each forced row, in id order")
 
 
 def spec_from_args(a):
     try:
-        return make_spec(a.vocab_size, a.eos_id, a.tokenizer_sha256, a.special_start, a.special_end, a.forced_rows)
+        return make_spec(a.vocab_size, a.eos_id, a.tokenizer_sha256, a.special_start, a.special_end, a.forced_rows,
+                         a.forced_start, a.forced_placeholders)
     except ValueError as e:
         sys.exit(f"{Path(sys.argv[0]).name}: {e}")
 
@@ -139,20 +195,27 @@ def spec_argv(spec):
     return ["--vocab-size", str(spec.vocab_size), "--eos-id", str(spec.eos_id), "--tokenizer-sha256", spec.tokenizer_sha256,
             *(["--special-start", str(spec.special_start)] if spec.special_start is not None else []),
             *(["--special-end", str(spec.special_end)] if spec.special_end is not None else []),
-            *(["--forced-rows", str(spec.forced_rows)] if spec.forced_rows else [])]
+            *(["--forced-rows", str(spec.forced_rows), "--forced-start", str(spec.forced_start),
+               "--forced-placeholders", spec.forced_file] if spec.forced_rows else [])]
 
 
 def forced_row_problems(tok, spec):
-    """Problems with the tokenizer's forced rows (the last spec.forced_rows ids): each must not be special (a document that
-    holds one would be left out), must decode to text, and that text must encode back to the row alone (the encoder writes
-    the row for the placeholder, never merged with a neighbour)."""
+    """Problems with the tokenizer's forced rows (spec.forced_rows ids from spec.forced_start, the strings of spec.forced_file in
+    order): each must not be special (a document that holds one would be left out), must decode to the dictionary's string for
+    that row (so a range that points at other rows, such as Indic rows, is named), and that text must encode back to the row
+    alone (the encoder writes the row for the placeholder, never merged with a neighbour)."""
     problems, specials = [], {i for i, t in tok.get_added_tokens_decoder().items() if t.special}
-    for i in range(spec.vocab_size - spec.forced_rows, spec.vocab_size):
+    words, start = spec.forced_words, spec.forced_start or 0
+    if len(words) != spec.forced_rows:  # make_spec keeps them equal; a spec built another way must not leave rows unchecked
+        return [f"forced rows: the spec has {spec.forced_rows} forced rows and {len(words)} placeholder strings"]
+    for i, want in zip(range(start, start + spec.forced_rows), words, strict=True):
         text = tok.decode([i], skip_special_tokens=False)
         if i in specials:
             problems.append(f"forced row {i} {text!r} is marked special: documents with masked data would be left out")
         elif not text:
             problems.append(f"forced row {i} decodes to no text")
+        elif text != want:
+            problems.append(f"forced row {i} decodes to {text!r}, the dictionary's forced_placeholders has {want!r}")
         elif tok.encode(text, add_special_tokens=False).ids != [i]:
             problems.append(f"forced row {i} {text!r} does not encode back to itself "
                             f"({tok.encode(text, add_special_tokens=False).ids[:8]})")
@@ -164,6 +227,19 @@ def special_ids(tok, spec):
     spec.special_start to spec.special_end, or to the end of the vocabulary (when there is one)."""
     block = range(spec.special_start, spec.special_end or spec.vocab_size) if spec.special_start is not None else ()
     return {i for i, t in tok.get_added_tokens_decoder().items() if t.special} | {spec.eos_id} | set(block)
+
+
+RECORDED_SPEC_FIELDS = ("vocab_size", "eos_id", "special_start", "special_end", "forced_rows", "forced_start", "tokenizer_sha256")  # a ShardSpec's fields that run_shards.py records
+
+
+def settings_problems(summary, spec):
+    """What the summary's recorded settings (run_shards.py's settings_of) say differently from the spec given, one line each. A
+    setting the summary does not record (a summary from before it existed) is not compared; no summary, or no settings: none."""
+    rec = summary.get("settings") if isinstance(summary, dict) else None
+    if not isinstance(rec, dict):
+        return []
+    have = {**{k: getattr(spec, k) for k in RECORDED_SPEC_FIELDS}, "forced_placeholders_sha256": forced_placeholders_sha256(spec)}
+    return [f"the summary's {k} is {rec[k]!r}, the spec given says {have[k]!r}" for k in have if k in rec and rec[k] != have[k]]
 
 
 def summary_shards(summary):
@@ -394,6 +470,8 @@ def verify(out, manifest, tokenizer, table=pack_table.TABLE, summary=None, *, sp
         check_shard(out, sid, m, ctx, bad, hashes)
 
     if summary is not None:
+        for p in settings_problems(summary, spec):
+            bad(None, p)
         listed = summary_shards(summary)
         for sid in sorted(set(listed) - set(manifests)):
             bad(sid, "the summary lists it as written, but there is no shard manifest for it")

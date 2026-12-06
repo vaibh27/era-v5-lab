@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B2 conversion manifest v1 (draft extension of existing shard manifest)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "shards",
+    "total_docs",
+    "document_provenance",
+    "input_manifest_sha256",
+    "implementation_revision",
+    "doc_id_scheme",
+    "candidate_only"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "shards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "split",
+          "pack_id",
+          "rows",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "split": {
+            "const": "train"
+          },
+          "pack_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "total_docs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "document_provenance": {
+      "description": "Hash-pinned provenance index for PRD-4, or the single sidecar used by the initial fixture. The rows field counts all retained documents.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "rows",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "input_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "implementation_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "doc_id_scheme": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_only": {
+      "const": true
+    }
+  }
+}

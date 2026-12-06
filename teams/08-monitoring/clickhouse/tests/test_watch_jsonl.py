@@ -459,7 +459,7 @@ def test_live_rollback_and_abandoned_view(tmp_path):
 
 # --- #1479: Team 5's attempt block (written_by, parent_id, reason, start_step) and each row's attempt_id ---
 
-A, B = "5b91d04a" * 4, "a7f3c2e1" * 4
+A, B, C = "5b91d04a" * 4, "a7f3c2e1" * 4, "c0ffee00" * 4
 
 
 def lineage_file(tmp_path, attempt, count, rollback_step, block, producers):
@@ -564,3 +564,29 @@ def test_initializer_without_reason_is_stored_as_unknown(tmp_path):
     load(lineage_file(tmp_path, "4101.0", 0, None, block, {0: A, 1: A}), ch)
     assert (ch.attempts[0]["attempt_id"], ch.attempts[0]["reason"], ch.attempts[0]["start_step"]) == (A, "", 0)
     assert {r["attempt_id"] for r in ch.metrics} == {A}
+
+
+def test_attempt_killed_before_its_first_commit(tmp_path):
+    """Team 7's case (CAP, 6 Dec): commits every 5 steps. Attempt 1 trains 0..12 and crashes. Attempt 2 resumes from
+    the commit at 10, trains 11..14 and is killed before its first commit at 15, mid-line. Attempt 3 resumes from
+    10 again; its parent is attempt 1, so no attempt names attempt 2. The watcher loads all three and flags nothing."""
+    ch = FakeClickHouse()
+    load(lineage_file(tmp_path, "4101.0", 0, None,
+                      {"written_by": A, "parent_id": None, "reason": "fresh", "start_step": 0},
+                      {s: A for s in range(13)}), ch)
+    killed = lineage_file(tmp_path, "4101.1", 0, None,
+                          {"written_by": B, "parent_id": A, "reason": "resume", "start_step": 10},
+                          {**{s: A for s in range(11)}, **{s: B for s in range(11, 15)}})
+    with killed.open("a") as f:
+        f.write('{"step": 15, "run_id": "v5main", "attempt": "4101.1"')  # SIGKILL mid-write: no newline
+    load(killed, ch)
+    load(lineage_file(tmp_path, "4101.2", 0, None,
+                      {"written_by": C, "parent_id": A, "reason": "resume", "start_step": 10},
+                      {**{s: A for s in range(11)}, **{s: C for s in range(11, 21)}}), ch)
+
+    assert [(a["attempt_id"], a["parent_id"], a["new_rollback"]) for a in ch.attempts] == [
+        (A, "", 0), (B, A, 0), (C, A, 0)]
+    assert B not in {a["parent_id"] for a in ch.attempts}  # no attempt names attempt 2 as parent
+    loss = {r["step"]: r["attempt_id"] for r in ch.metrics if r["name"] == "loss"}
+    assert loss == {**{s: A for s in range(13)}, 13: B, 14: B, **{s: C for s in range(15, 21)}}
+    assert {r["branch"] for r in ch.metrics} == {0}  # no rollback, so metrics_branches hides nothing

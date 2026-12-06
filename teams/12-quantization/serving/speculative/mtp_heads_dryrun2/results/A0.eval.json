@@ -1,0 +1,347 @@
+{
+ "arm": "A",
+ "seed": 1234,
+ "train_tokens": 0,
+ "lr": 0.0001,
+ "draft_dtype": "fp32",
+ "base_dtype": "fp32",
+ "final_train_loss": null,
+ "train_seconds": 0.0,
+ "trainable_params": 67108864,
+ "heldout_positions": 16557,
+ "draft_top1_t2": 0.027903605725674942,
+ "draft_top1_vs_base_greedy_t2": 0.08473757323186568,
+ "base_top1_t1": 0.17874134296898525,
+ "prompts": 32,
+ "new_tokens": 128,
+ "prompt_len": 128,
+ "drafts": 4021,
+ "accepted": 43,
+ "acceptance": 0.010693857249440438,
+ "tokens_per_forward": 1.0106938572494404,
+ "plain_tok_s": 73.69424803440025,
+ "spec_tok_s": 51.498239177637494,
+ "speedup": 0.6988094804033862,
+ "speedup_per_prompt": {
+  "min": 0.660444782360768,
+  "median": 0.6884377431399441,
+  "max": 1.0507060716200918
+ },
+ "check_step_vs_plain_step": 1.4463081649465026,
+ "prompts_differing_from_plain_greedy": 0,
+ "per_prompt": [
+  {
+   "prompt": 0,
+   "plain_s": 1.5687,
+   "spec_s": 2.2564,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 1,
+   "plain_s": 1.5255,
+   "spec_s": 2.2046,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 2,
+   "plain_s": 1.4686,
+   "spec_s": 2.1503,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 3,
+   "plain_s": 1.4817,
+   "spec_s": 2.1871,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 4,
+   "plain_s": 1.4497,
+   "spec_s": 2.1357,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 5,
+   "plain_s": 1.7528,
+   "spec_s": 2.2889,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 6,
+   "plain_s": 1.7687,
+   "spec_s": 2.5734,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 7,
+   "plain_s": 1.8011,
+   "spec_s": 2.6119,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 8,
+   "plain_s": 1.8013,
+   "spec_s": 2.5497,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 9,
+   "plain_s": 1.8235,
+   "spec_s": 2.4886,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 10,
+   "plain_s": 1.7222,
+   "spec_s": 2.547,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 11,
+   "plain_s": 1.7647,
+   "spec_s": 2.5433,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 12,
+   "plain_s": 1.7904,
+   "spec_s": 2.5136,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 13,
+   "plain_s": 1.7644,
+   "spec_s": 2.5728,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 14,
+   "plain_s": 1.7827,
+   "spec_s": 2.6604,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 15,
+   "plain_s": 1.7814,
+   "spec_s": 2.5981,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 16,
+   "plain_s": 1.7546,
+   "spec_s": 2.6529,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 17,
+   "plain_s": 1.7969,
+   "spec_s": 2.5459,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 18,
+   "plain_s": 1.7895,
+   "spec_s": 2.5779,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 19,
+   "plain_s": 1.8149,
+   "spec_s": 2.559,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 20,
+   "plain_s": 1.7881,
+   "spec_s": 2.5823,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 21,
+   "plain_s": 1.7373,
+   "spec_s": 2.6305,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 22,
+   "plain_s": 1.7532,
+   "spec_s": 2.6417,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 23,
+   "plain_s": 1.8203,
+   "spec_s": 2.5436,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 24,
+   "plain_s": 1.7901,
+   "spec_s": 2.6849,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 25,
+   "plain_s": 1.8656,
+   "spec_s": 2.5672,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 26,
+   "plain_s": 1.7634,
+   "spec_s": 1.6783,
+   "forwards": 84,
+   "accepted": 43,
+   "first_difference": null
+  },
+  {
+   "prompt": 27,
+   "plain_s": 1.7688,
+   "spec_s": 2.668,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 28,
+   "plain_s": 1.7518,
+   "spec_s": 2.6426,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 29,
+   "plain_s": 1.8591,
+   "spec_s": 2.5291,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 30,
+   "plain_s": 1.7453,
+   "spec_s": 2.5979,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  },
+  {
+   "prompt": 31,
+   "plain_s": 1.7347,
+   "spec_s": 2.5531,
+   "forwards": 127,
+   "accepted": 0,
+   "first_difference": null
+  }
+ ],
+ "device": "gpu",
+ "torch": "2.15.0",
+ "transformers": "4.57.6",
+ "data": {
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "bos": 130725,
+  "eos": 130822,
+  "pad": 130726,
+  "row_len": 1024,
+  "train_source_sha256": "67b305d60aa0f4091612f6fefe0c7aee867872943017c5ebb598293c19dfeb88",
+  "train_docs": 2473,
+  "train_rows": 4310,
+  "train_scored_tokens_in_file": 3001164,
+  "heldout_jsonl_sha256": "21c6e4b2df8dae9d69e254f4a00fc934d2a3c70f0675065a03724299d94312bb",
+  "heldout_sources_sha256": "95585a25bdccb077130432d49b6427c5ff5f756d5b43b9c7033803326f65e0d6",
+  "heldout_en_docs": 140,
+  "heldout_rows": 155,
+  "prompts": 33,
+  "prompt_docs": [
+   0,
+   1,
+   2,
+   8,
+   9,
+   10,
+   11,
+   12,
+   16,
+   18,
+   20,
+   21,
+   23,
+   28,
+   31,
+   32,
+   33,
+   35,
+   36,
+   38,
+   41,
+   42,
+   43,
+   44,
+   46,
+   47,
+   58,
+   62,
+   63,
+   66,
+   73,
+   76,
+   77
+  ],
+  "prompt_len": 128,
+  "npz_sha256": "b45ea4eaacaa6ae92fa801fb0fcfc3d144e7ec4af4f6c0c398992393ede22ea5",
+  "row_rule": "[BOS 130725 or the previous token] + up to 1,023 document tokens, one document per row, right-padded with <|pad|>; padding is not scored"
+ }
+}

@@ -1,0 +1,13 @@
+Sun Dec  6 11:05:54 IST 2026
+python Python 3.12.16 torch/transformers: 2.15.0 4.57.6
+run_id: dryrun2-1234
+step: 1221
+tensors: 483
+parameters: 180741793
+model_hash_checkpoint: 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47
+model_hash_safetensors: 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47
+expected: 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47
+match: True
+MATCH
+$V -I teams/12-quantization/scripts/export_dryrun2_checkpoint.py --checkpoint  1.15s user 0.31s system 66% cpu 2.224 total
+exit=0

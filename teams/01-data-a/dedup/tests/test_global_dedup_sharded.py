@@ -238,3 +238,57 @@ def test_a_pack_with_an_unusable_licence_loses_every_train_document(tmp_path, mo
     drops = read_csv(tmp_path / "out/gs/drop_list.csv")
     assert {d["doc_id"] for d in drops if d["pack_id"] == "en-c"} == {d for d, _ in parts["train/en-c/part-00000.parquet"]}
     assert s["dropped_by_reason"].get("licence", 0) >= 1
+
+
+def caps_table(root, rows, name="caps.csv"):
+    """A caps table in #1406's layout (pack_id, lane, lane_cap_b), plus a lane the queue does not use."""
+    lines = ["lane,lane_cap_b,pack_id,queued"] + [f"{lane},{cap},{pack},yes" for pack, lane, cap in rows]
+    (root / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return name
+
+
+TABLE = [("en-a", "web", "220.000"), ("en-b", "web", "220.000"), ("math-x", "math", "100.000"),
+         ("code-go", "code", "350.000"), ("en-c", "science", ""), ("sci-y", "science", ""),
+         ("ind-hi-x", "indic-hi", "12.400")]
+
+
+def test_the_queue_is_checked_against_the_approved_caps_table(tmp_path, monkeypatch):
+    parts = lanes_sample()
+    build(tmp_path, parts, caps={"web": 220, "math": 100, "code": 350})
+    s = run_gs(monkeypatch, tmp_path, gs_config(tmp_path, lanes_file=caps_table(tmp_path, TABLE)))
+    # a queue holding only some of the table's lanes (no indic-hi) passes; the summary names the table
+    assert s["lanes_file"]["path"] == "caps.csv" and "indic-hi" in s["lanes_file"]["lanes"]
+    assert len(s["lanes_file"]["sha256"]) == 64 and sorted(s["per_lane"]) == ["code", "math", "science", "web"]
+    refused = [
+        ("a lane missing", [r for r in TABLE if r[1] != "science"], "not in caps"),
+        ("a pack in another lane", [(p, "web" if p == "en-c" else ln, "220.000" if p == "en-c" else c)
+                                    for p, ln, c in TABLE], "is in lane web"),
+        ("another cap", [(p, ln, "200.000" if ln == "web" else c) for p, ln, c in TABLE], "lane_cap_b 220"),
+        ("a blank cap where the queue has one", [(p, ln, "" if ln == "math" else c) for p, ln, c in TABLE],
+         "lane_cap_b 100"),
+    ]
+    for i, (why, rows, match) in enumerate(refused):
+        with pytest.raises(gd.Fatal, match=match):
+            run_gs(monkeypatch, tmp_path, gs_config(tmp_path, out=f"out/gs_r{i}",
+                                                    lanes_file=caps_table(tmp_path, rows, f"caps{i}.csv")))
+
+
+@pytest.mark.parametrize("rows, match", [
+    ([("en-a", "web", "nan")], "finite"),
+    ([("en-a", "web", "-1")], "finite"),
+    ([("en-a", "web", "x")], "finite"),
+    ([("en-a", "web", "220"), ("en-a", "math", "100")], "two lanes"),
+    ([("en-a", "web", "220"), ("en-b", "web", "")], "two caps"),
+    ([("en-a", "a/b", "1")], "without /"),
+])
+def test_a_bad_caps_table_is_refused(tmp_path, rows, match):
+    with pytest.raises(gd.Fatal, match=match):
+        gs.read_lanes_file(tmp_path / caps_table(tmp_path, rows))
+
+
+@pytest.mark.parametrize("cap", [float("nan"), float("inf"), -1])
+def test_a_nan_or_negative_cap_in_the_queue_is_refused(tmp_path, cap):
+    q = tmp_path / "queue.jsonl"
+    q.write_text(json.dumps({"part": "en-a--part-00000", "lane": "web", "lane_cap_b": cap}) + "\n")
+    with pytest.raises(gd.Fatal, match="finite"):
+        gs.read_lanes(q)

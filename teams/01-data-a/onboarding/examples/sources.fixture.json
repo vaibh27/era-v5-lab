@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "pack_id": "en-b2-fixture",
+      "source_id": "local:b2-synthetic-fixture",
+      "revision": "e5c6702463830707993feb9a78a5be5a5dacc1d988f4d47d68643e7a2a3e276e",
+      "upstream_split": "train",
+      "access": "local fixture",
+      "review_reference": "synthetic test only; not a corpus candidate",
+      "status": "fixture",
+      "stage": "pretraining",
+      "metadata": {
+        "language": "en",
+        "script": "Latn",
+        "domain": "english",
+        "lane": "english",
+        "license": "CC0-1.0",
+        "license_source": "B2 synthetic fixture; dedicated to public domain"
+      },
+      "text_mapping": {
+        "fields": [
+          "text"
+        ]
+      },
+      "cleaning": {
+        "reference_pack": "en-fineweb-edu",
+        "status": "proposed",
+        "notes": "Reference only; new pack not in approved cleaner scope."
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "pack_id": "math-openwebmath",
+      "source_id": "open-web-math/open-web-math",
+      "revision": "2467608a559a4cf3e23b69c8d4e99fb94eb44e09",
+      "upstream_split": "train",
+      "access": "public Hub; review Common Crawl and underlying terms before acceptance",
+      "review_reference": "#959 MegaMath fallback; pilot proposal only, no acceptance decision",
+      "status": "candidate",
+      "stage": "pretraining",
+      "metadata": {
+        "language": "en",
+        "script": "Latn",
+        "domain": "math",
+        "lane": "math",
+        "license": "ODC-By 1.0",
+        "license_source": "https://huggingface.co/datasets/open-web-math/open-web-math/blob/2467608a559a4cf3e23b69c8d4e99fb94eb44e09/README.md#license"
+      },
+      "text_mapping": {"fields": ["text"]},
+      "cleaning": {
+        "reference_pack": "math-megamath",
+        "status": "proposed",
+        "notes": "Review shared math and MegaMath-only rules separately; retain LaTeX and compatibility characters, preserve ZWJ/ZWNJ, verify F1 and idempotence; do not automatically alias or activate rules. Overlap with MegaMath/FineMath must be measured."
+      },
+      "pilot_asset": {
+        "path": "data/train-00000-of-00114-5a023365406cb9c4.parquet",
+        "sha256": "18d7ef70a6ef61f09c020950626d7e6e61d1300f3f85beddbd3b3c6801071a41",
+        "evidence_url": "https://huggingface.co/datasets/open-web-math/open-web-math/blob/2467608a559a4cf3e23b69c8d4e99fb94eb44e09/data/train-00000-of-00114-5a023365406cb9c4.parquet"
+      }
+    }
+  ]
+}

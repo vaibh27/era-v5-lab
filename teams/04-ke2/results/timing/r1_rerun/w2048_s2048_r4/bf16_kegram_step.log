@@ -1,0 +1,60 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/bench_kegram_step.py --review <review> --table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --device cuda --dtype bf16 --d-model 2048 --n-layer 16 --batch 4 --seq 2048 --warmup 40 --steps 20 --kegram-n 3 --hash-slots 0 --json <out>\w2048_s2048_r4\bf16_kegram_step.json
+# code: 6999221eac0bbd4f18cddd2db5426a25bb5428f3
+# exit code 0, 6.2 s
+{
+ "hardware_type": "cuda gpu, 16 GiB",
+ "torch": "2.14.1+cu130",
+ "dtype_mode": "bf16",
+ "source": "review checkout",
+ "kegram_sha256": "259c8be85966ed1f03b31a7cd7c00c327a54287e733f094ad547f2f438a4500c",
+ "pin_commit": "f4af28c",
+ "matches_pin": true,
+ "table": "raw_table_P32.npz",
+ "sha256": "e19a6cae8a6e9e5f74c47748f459df4b156bb61b8cec2af485b439c7132a39b0",
+ "V": 131072,
+ "P": 32,
+ "config": {
+  "d_model": 2048,
+  "n_layer": 16,
+  "kegram_n": 3,
+  "kegram_layers": [
+   1
+  ],
+  "join": "pre_spread",
+  "hash_slots": 0,
+  "L": 32,
+  "batch": 4,
+  "seq": 2048,
+  "tokens_per_step": 8192
+ },
+ "ms_per_step_median": 49.10775000007561,
+ "ms_per_step_min": 46.84629999974277,
+ "ms_per_step_all": [
+  51.751400000284775,
+  51.54560000028141,
+  51.51320000004489,
+  50.11000000013155,
+  50.315800000134914,
+  50.25480000040261,
+  50.25870000008581,
+  49.857199999678414,
+  49.27430000043387,
+  49.07679999996617,
+  49.138700000185054,
+  48.239900000226044,
+  48.37580000003072,
+  48.310899999705725,
+  48.13469999953668,
+  47.483500000453205,
+  47.580500000549364,
+  47.88469999948575,
+  47.4091000005501,
+  46.84629999974277
+ ],
+ "cells_build_ms_median": 3.6528000000544125,
+ "scope": "KE-gram memory + gate at one block, forward and backward; not a full model or optimizer step",
+ "warmup": 40,
+ "steps": 20,
+ "peak_memory_mib": 1627.21337890625
+}
+run_capped {"cap_fraction": 0.9, "device_total_gib": 15.99, "peak_allocated_gib": 1.59, "peak_reserved_gib": 1.89}

@@ -1,0 +1,27 @@
+KILLED  head A drops the bias in forward: 1 failed, 2 passed in 1.63s
+KILLED  head A does not keep the bias: 1 failed, 2 passed in 1.56s
+KILLED  head A bias not saved with the head: 1 failed, 22 passed in 2.74s
+KILLED  first row starts with EOS, not BOS: 1 failed, 15 passed in 2.64s
+KILLED  later window does not start with the previous token: 1 failed, 15 passed in 2.67s
+KILLED  window step T, not T-1: 1 failed, 15 passed in 2.56s
+KILLED  padding is scored: 1 failed, 16 passed in 2.61s
+KILLED  mask off by one: 1 failed, 16 passed in 2.59s
+KILLED  teacher-forced counts padding: 1 failed, 17 passed in 2.85s
+KILLED  base top-1 mask off by one: 1 failed, 17 passed in 3.03s
+KILLED  base-greedy agreement misaligned: 1 failed, 17 passed in 3.18s
+KILLED  scored tokens counts padding: 1 failed, 19 passed in 2.91s
+KILLED  optimizer step dropped: 1 failed, 19 passed in 2.60s
+KILLED  head file loads with extra tensors: 1 failed, 25 passed in 2.43s
+KILLED  head file loads with missing tensors: 1 failed, 25 passed in 3.13s
+KILLED  card hash of the wrong file: 1 failed, 27 passed in 2.94s
+KILLED  card without the proxy label: 1 failed, 27 passed in 3.06s
+KILLED  SHA256SUMS lists the wrong digest: 1 failed, 27 passed in 2.80s
+KILLED  prompts shifted in the layout: 1 failed, 18 passed in 2.02s
+KILLED  diverge compares plain with plain: 1 failed, 29 passed in 2.37s
+KILLED  report does not label the base dtype: 1 failed, 30 passed in 2.79s
+KILLED  proxy label loses 'no softcap': 1 failed, 28 passed in 3.49s
+KILLED  target is token t+1, not t+2: 1 failed, 31 passed in 3.02s
+KILLED  head is given token t+2 (leaks its target): 1 failed, 31 passed in 2.95s
+KILLED  head is given h_{t+1} instead of h_t: 1 failed, 31 passed in 2.90s
+KILLED  training loss computed on token t+1: 1 failed, 33 passed in 2.97s
+KILLED  prompts without BOS: 1 failed, 34 passed in 3.04s

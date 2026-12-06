@@ -15,16 +15,16 @@ The public repository is built from the lab repository, `era-v5-lab`, branch `ma
 
 ## What is taken and what is left out
 
-The counts are from main `d36fa467`.
+The counts are from main `4aa9d604`.
 
 | Group | Files | Where the reason is |
 |---|---:|---|
-| Taken: the paths in `layout.json` | 3,450 | What each team folder becomes, below |
-| Left out: a hardware name | 43 | `left_out` in `layout.json`, and What stays out for now, below |
+| Taken: the paths in `layout.json` | 3,656 | What each team folder becomes, below |
+| Left out: a hardware name | 44 | `left_out` in `layout.json`, and What stays out for now, below |
 | Left out: held back until TSAI decides | 88 | The same |
 | Left out: a person's name | 35 | The same |
 | Left out: not needed, as the owner team says | 45 | The same |
-| Not on the take list | the rest of the 9,634 files in `teams/` | They stay in the lab repository |
+| Not on the take list | the rest of the 9,900 files in `teams/` | They stay in the lab repository |
 
 The paths outside `teams/` stay in the lab repository:
 
@@ -68,7 +68,7 @@ The checker fails, and builds nothing, when a file that goes in breaks one of th
 
 | Rule | What the checker looks for | Files left out | They come back when |
 |---|---|---|---|
-| No hardware names | GPU and CPU model names, laptop names and cloud machine types, in every file | 43 | The owner team writes the hardware type only |
+| No hardware names | GPU and CPU model names, laptop names and cloud machine types, in every file | 44 | The owner team writes the hardware type only |
 | The KAS head code is held back | The name in a path, and code that defines or uses the parts of the head | 88 | TSAI decides |
 
 The checker also finds a short GPU name without a word such as GPU next to it. 15 files use the same short word for a test or a task. `layout.json` lists them under `short_words`, and the checker still looks for every other hardware name in them.

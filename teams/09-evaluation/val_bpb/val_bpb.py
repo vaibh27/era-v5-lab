@@ -217,7 +217,8 @@ def ids_above_p1536(ds) -> int:
 
 def dictionary_ids(ds, art) -> int:
     """Scored ids above p1536 that are not added tokens of the tokenizer.json. The forced rows (<EMAIL>, " <EMAIL>", ...,
-    Lab 6) are added tokens: any tokenizer matches them first, so they show nothing about reaching dictionary units."""
+    Lab 6) are added tokens, or vocab pieces the HF tokenizer has no merges for (the leading-space rows in the synthetic
+    indic3 test): an added token is matched first, so it shows nothing about reaching dictionary units."""
     tokenizer = getattr(art, "tokenizer", None)
     added = set(tokenizer.get_added_tokens_decoder()) if tokenizer is not None else set()
     return sum(t >= P1536_VOCAB and t not in added for _, target, _ in ds.windows for t in target)
@@ -647,9 +648,9 @@ def parse(argv=None):
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--max-docs-per-pack", type=int, help="test only: score the first N docs of each pack")
     ap.add_argument("--max-batch-tokens", type=int, help="tokens per scoring batch (default: Team 5's EVAL_BATCH_TOKENS, "
-                    "4096). Team 5 scores the exact head 512 tokens at a time; at the 1,131,084-id production vocabulary "
-                    "that is about 8 GB more (CPU, float32: 9.2 GiB peak at 512, 2.2 GiB at 64), so lower it on a small "
-                    "device. The bits do not change")
+                    "4096). Team 5 scores the exact head 512 tokens at a time; at the 1,287,967-id production "
+                    "vocabulary (indic3) that is about 8 GB more (CPU, float32: 9.9 GiB peak at 512, 2.7 GiB at 64), so "
+                    "lower it on a small device. The bits do not change")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.jsonl and not a.sources:

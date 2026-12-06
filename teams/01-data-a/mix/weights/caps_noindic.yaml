@@ -1,0 +1,10 @@
+# Search settings for analyze.py --caps, objective "no Indic" (the objective of the D6 mix W1; see teams/01-data-a/mix/results/d6_v1/README.md).
+# From the repo root: python teams/01-data-a/mix/proxy/analyze.py --runs-dir <runs> --out <dir> --caps teams/01-data-a/mix/weights/caps_noindic.yaml
+#
+# Objective: the equal-weight mean of FIVE lanes (english, code, math, science from heldout_v1; code-adjacent from the validation
+# shards). Indic is left out of the objective on purpose: its share is fixed at 0.08 in every mix, so the 16 runs only vary it by seed
+# noise, and none of the five lanes predicts it. Floor, fixed share and supply caps are the same as in caps.yaml.
+floor: 0.02
+fixed: {indic: 0.08}
+caps: {math: 0.20, english: 0.70}
+objective: {english: 1, code: 1, math: 1, science: 1, code-adjacent: 1}

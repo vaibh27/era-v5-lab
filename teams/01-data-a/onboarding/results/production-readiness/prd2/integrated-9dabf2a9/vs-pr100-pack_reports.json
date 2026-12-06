@@ -1,0 +1,3574 @@
+{
+ "packs": [
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "issues/train-00013-of-00062.parquet",
+     "remote_bytes_read": 2869054,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1059028,
+       "group_rows": 1000,
+       "row_group": 104,
+       "upstream_row_ordinals": [
+        104126,
+        104366,
+        104774,
+        104954
+       ]
+      },
+      {
+       "compressed_group_bytes": 1086228,
+       "group_rows": 1000,
+       "row_group": 180,
+       "upstream_row_ordinals": [
+        180112,
+        180113,
+        180329,
+        180576
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2805555,
+     "upstream_row_ordinals": [
+      104126,
+      104366,
+      104774,
+      104954,
+      180112,
+      180113,
+      180329,
+      180576
+     ]
+    },
+    {
+     "asset": "issues/train-00039-of-00062.parquet",
+     "remote_bytes_read": 3018969,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1077591,
+       "group_rows": 1000,
+       "row_group": 99,
+       "upstream_row_ordinals": [
+        99154,
+        99168,
+        99614,
+        99723
+       ]
+      },
+      {
+       "compressed_group_bytes": 1233244,
+       "group_rows": 1000,
+       "row_group": 155,
+       "upstream_row_ordinals": [
+        155472,
+        155525,
+        155554,
+        155624
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2956022,
+     "upstream_row_ordinals": [
+      99154,
+      99168,
+      99614,
+      99723,
+      155472,
+      155525,
+      155554,
+      155624
+     ]
+    },
+    {
+     "asset": "issues/train-00057-of-00062.parquet",
+     "remote_bytes_read": 2812912,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1106830,
+       "group_rows": 1000,
+       "row_group": 9,
+       "upstream_row_ordinals": [
+        9183,
+        9255,
+        9339,
+        9784
+       ]
+      },
+      {
+       "compressed_group_bytes": 1010042,
+       "group_rows": 1000,
+       "row_group": 164,
+       "upstream_row_ordinals": [
+        164069,
+        164290,
+        164606,
+        164717
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2749513,
+     "upstream_row_ordinals": [
+      9183,
+      9255,
+      9339,
+      9784,
+      164069,
+      164290,
+      164606,
+      164717
+     ]
+    }
+   ],
+   "available_assets": 62,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 9,
+    "action_keep": 5991,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 7,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 3,
+    "changed": 9,
+    "differs_from_baseline_candidate": 2,
+    "differs_from_pinned_email_only": 4,
+    "masked_address": 0,
+    "masked_email": 7,
+    "masked_phone": 0,
+    "masked_secret": 5,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 7,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 5,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 4,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 1,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "HuggingFaceTB/issues-kaggle-notebooks",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-issues-kaggle-notebooks-issues",
+   "remote_bytes_read": 8700935,
+   "revision": "ef882ad1ed8274340e8fc9bac087c903f2f75396",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 8511090,
+   "selected_assets": [
+    "issues/train-00013-of-00062.parquet",
+    "issues/train-00039-of-00062.parquet",
+    "issues/train-00057-of-00062.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "data/train-00053-of-00510.parquet",
+     "remote_bytes_read": 3475774,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1476075,
+       "group_rows": 1000,
+       "row_group": 16,
+       "upstream_row_ordinals": [
+        16148,
+        16856,
+        16958,
+        16972
+       ]
+      },
+      {
+       "compressed_group_bytes": 1381973,
+       "group_rows": 1000,
+       "row_group": 147,
+       "upstream_row_ordinals": [
+        147286,
+        147304,
+        147831,
+        147874
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3370551,
+     "upstream_row_ordinals": [
+      16148,
+      16856,
+      16958,
+      16972,
+      147286,
+      147304,
+      147831,
+      147874
+     ]
+    },
+    {
+     "asset": "data/train-00309-of-00510.parquet",
+     "remote_bytes_read": 3525732,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1433775,
+       "group_rows": 1000,
+       "row_group": 44,
+       "upstream_row_ordinals": [
+        44257,
+        44281,
+        44525,
+        44958
+       ]
+      },
+      {
+       "compressed_group_bytes": 1487600,
+       "group_rows": 1000,
+       "row_group": 143,
+       "upstream_row_ordinals": [
+        143073,
+        143303,
+        143422,
+        143860
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3419312,
+     "upstream_row_ordinals": [
+      44257,
+      44281,
+      44525,
+      44958,
+      143073,
+      143303,
+      143422,
+      143860
+     ]
+    },
+    {
+     "asset": "data/train-00500-of-00510.parquet",
+     "remote_bytes_read": 3636635,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1494088,
+       "group_rows": 1000,
+       "row_group": 86,
+       "upstream_row_ordinals": [
+        86491,
+        86719,
+        86783,
+        86839
+       ]
+      },
+      {
+       "compressed_group_bytes": 1531904,
+       "group_rows": 1000,
+       "row_group": 149,
+       "upstream_row_ordinals": [
+        149069,
+        149405,
+        149515,
+        149603
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3532173,
+     "upstream_row_ordinals": [
+      86491,
+      86719,
+      86783,
+      86839,
+      149069,
+      149405,
+      149515,
+      149603
+     ]
+    }
+   ],
+   "available_assets": 510,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 117,
+    "action_keep": 5883,
+    "baseline_masked_address": 1,
+    "baseline_masked_email": 161,
+    "baseline_masked_phone": 1,
+    "baseline_masked_secret": 0,
+    "changed": 117,
+    "differs_from_baseline_candidate": 4,
+    "differs_from_pinned_email_only": 100,
+    "masked_address": 1,
+    "masked_email": 161,
+    "masked_phone": 1,
+    "masked_secret": 6,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 32,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 1,
+    "rows_masked_email": 113,
+    "rows_masked_phone": 1,
+    "rows_masked_secret": 4,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "OpenCoder-LLM/opc-fineweb-code-corpus",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-opc-fineweb-code-corpus",
+   "remote_bytes_read": 10638141,
+   "revision": "9e8e48e666c226294d6f9e6c2e13f2c84c1c06f3",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 10322036,
+   "selected_assets": [
+    "data/train-00053-of-00510.parquet",
+    "data/train-00309-of-00510.parquet",
+    "data/train-00500-of-00510.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "issues/train-00003-of-00016.parquet",
+     "remote_bytes_read": 4757250,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1049317,
+       "group_rows": 1000,
+       "row_group": 4,
+       "upstream_row_ordinals": [
+        4093,
+        4307,
+        4527,
+        4960
+       ]
+      },
+      {
+       "compressed_group_bytes": 1080075,
+       "group_rows": 1000,
+       "row_group": 857,
+       "upstream_row_ordinals": [
+        857430,
+        857484,
+        857572,
+        857875
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 4693455,
+     "upstream_row_ordinals": [
+      4093,
+      4307,
+      4527,
+      4960,
+      857430,
+      857484,
+      857572,
+      857875
+     ]
+    },
+    {
+     "asset": "issues/train-00008-of-00016.parquet",
+     "remote_bytes_read": 4712138,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1029533,
+       "group_rows": 1000,
+       "row_group": 196,
+       "upstream_row_ordinals": [
+        196057,
+        196200,
+        196329,
+        196607
+       ]
+      },
+      {
+       "compressed_group_bytes": 1044996,
+       "group_rows": 1000,
+       "row_group": 746,
+       "upstream_row_ordinals": [
+        746072,
+        746555,
+        746703,
+        746997
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 4647742,
+     "upstream_row_ordinals": [
+      196057,
+      196200,
+      196329,
+      196607,
+      746072,
+      746555,
+      746703,
+      746997
+     ]
+    },
+    {
+     "asset": "issues/train-00010-of-00016.parquet",
+     "remote_bytes_read": 4755281,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1058800,
+       "group_rows": 1000,
+       "row_group": 384,
+       "upstream_row_ordinals": [
+        384416,
+        384636,
+        384699,
+        384966
+       ]
+      },
+      {
+       "compressed_group_bytes": 1081760,
+       "group_rows": 1000,
+       "row_group": 536,
+       "upstream_row_ordinals": [
+        536594,
+        536781,
+        536806,
+        536906
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 4691941,
+     "upstream_row_ordinals": [
+      384416,
+      384636,
+      384699,
+      384966,
+      536594,
+      536781,
+      536806,
+      536906
+     ]
+    }
+   ],
+   "available_assets": 16,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 11,
+    "action_keep": 5989,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 16,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 22,
+    "changed": 11,
+    "differs_from_baseline_candidate": 1,
+    "differs_from_pinned_email_only": 7,
+    "masked_address": 0,
+    "masked_email": 16,
+    "masked_phone": 0,
+    "masked_secret": 26,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 22,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 5,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 6,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoder2data-extras",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-starcoder2data-extras-issues-kaggle-issues",
+   "remote_bytes_read": 14224669,
+   "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 14033138,
+   "selected_assets": [
+    "issues/train-00003-of-00016.parquet",
+    "issues/train-00008-of-00016.parquet",
+    "issues/train-00010-of-00016.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "kaggle/train-00000-of-00003.parquet",
+     "remote_bytes_read": 8164926,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 4025895,
+       "group_rows": 1000,
+       "row_group": 95,
+       "upstream_row_ordinals": [
+        95085,
+        95416,
+        95801,
+        95820
+       ]
+      },
+      {
+       "compressed_group_bytes": 3824418,
+       "group_rows": 1000,
+       "row_group": 165,
+       "upstream_row_ordinals": [
+        165126,
+        165351,
+        165363,
+        165404
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 8164926,
+     "upstream_row_ordinals": [
+      95085,
+      95416,
+      95801,
+      95820,
+      165126,
+      165351,
+      165363,
+      165404
+     ]
+    },
+    {
+     "asset": "kaggle/train-00001-of-00003.parquet",
+     "remote_bytes_read": 7765053,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 3655389,
+       "group_rows": 1000,
+       "row_group": 91,
+       "upstream_row_ordinals": [
+        91148,
+        91175,
+        91200,
+        91341
+       ]
+      },
+      {
+       "compressed_group_bytes": 3761266,
+       "group_rows": 1000,
+       "row_group": 180,
+       "upstream_row_ordinals": [
+        180105,
+        180318,
+        180677,
+        180895
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7765053,
+     "upstream_row_ordinals": [
+      91148,
+      91175,
+      91200,
+      91341,
+      180105,
+      180318,
+      180677,
+      180895
+     ]
+    },
+    {
+     "asset": "kaggle/train-00002-of-00003.parquet",
+     "remote_bytes_read": 8042449,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 3937118,
+       "group_rows": 1000,
+       "row_group": 5,
+       "upstream_row_ordinals": [
+        5068,
+        5316,
+        5550,
+        5901
+       ]
+      },
+      {
+       "compressed_group_bytes": 3744433,
+       "group_rows": 1000,
+       "row_group": 135,
+       "upstream_row_ordinals": [
+        135077,
+        135641,
+        135723,
+        135804
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 8042449,
+     "upstream_row_ordinals": [
+      5068,
+      5316,
+      5550,
+      5901,
+      135077,
+      135641,
+      135723,
+      135804
+     ]
+    }
+   ],
+   "available_assets": 3,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_keep": 6000,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 1,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoder2data-extras",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-starcoder2data-extras-issues-kaggle-kaggle",
+   "remote_bytes_read": 23972428,
+   "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 23972428,
+   "selected_assets": [
+    "kaggle/train-00000-of-00003.parquet",
+    "kaggle/train-00001-of-00003.parquet",
+    "kaggle/train-00002-of-00003.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "github-issues-filtered-structured/train-00014-of-00059.parquet",
+     "remote_bytes_read": 3093404,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1010193,
+       "group_rows": 1000,
+       "row_group": 199,
+       "upstream_row_ordinals": [
+        199019,
+        199381,
+        199431,
+        199628
+       ]
+      },
+      {
+       "compressed_group_bytes": 965531,
+       "group_rows": 1000,
+       "row_group": 415,
+       "upstream_row_ordinals": [
+        415040,
+        415072,
+        415521,
+        415946
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3082488,
+     "upstream_row_ordinals": [
+      199019,
+      199381,
+      199431,
+      199628,
+      415040,
+      415072,
+      415521,
+      415946
+     ]
+    },
+    {
+     "asset": "github-issues-filtered-structured/train-00021-of-00059.parquet",
+     "remote_bytes_read": 3060092,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 961537,
+       "group_rows": 1000,
+       "row_group": 28,
+       "upstream_row_ordinals": [
+        28197,
+        28336,
+        28343,
+        28445
+       ]
+      },
+      {
+       "compressed_group_bytes": 988399,
+       "group_rows": 1000,
+       "row_group": 487,
+       "upstream_row_ordinals": [
+        487054,
+        487159,
+        487324,
+        487611
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3049183,
+     "upstream_row_ordinals": [
+      28197,
+      28336,
+      28343,
+      28445,
+      487054,
+      487159,
+      487324,
+      487611
+     ]
+    },
+    {
+     "asset": "github-issues-filtered-structured/train-00045-of-00059.parquet",
+     "remote_bytes_read": 3074389,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 984980,
+       "group_rows": 1000,
+       "row_group": 22,
+       "upstream_row_ordinals": [
+        22358,
+        22582,
+        22824,
+        22996
+       ]
+      },
+      {
+       "compressed_group_bytes": 965176,
+       "group_rows": 1000,
+       "row_group": 412,
+       "upstream_row_ordinals": [
+        412190,
+        412336,
+        412654,
+        412893
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3063479,
+     "upstream_row_ordinals": [
+      22358,
+      22582,
+      22824,
+      22996,
+      412190,
+      412336,
+      412654,
+      412893
+     ]
+    }
+   ],
+   "available_assets": 59,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 15,
+    "action_keep": 5985,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 11,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 12,
+    "changed": 15,
+    "differs_from_baseline_candidate": 1,
+    "differs_from_pinned_email_only": 9,
+    "masked_address": 0,
+    "masked_email": 11,
+    "masked_phone": 0,
+    "masked_secret": 13,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 11,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 6,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 9,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 2,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-starcoderdata-github-issues",
+   "remote_bytes_read": 9227885,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 9195150,
+   "selected_assets": [
+    "github-issues-filtered-structured/train-00014-of-00059.parquet",
+    "github-issues-filtered-structured/train-00021-of-00059.parquet",
+    "github-issues-filtered-structured/train-00045-of-00059.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet",
+     "remote_bytes_read": 7591847,
+     "row_group_selections": [
+      {
+       "eligible_rows": 17,
+       "group_rows": 1000,
+       "row_group": 38,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        38303,
+        38891,
+        38912,
+        38967
+       ]
+      },
+      {
+       "eligible_rows": 12,
+       "group_rows": 1000,
+       "row_group": 100,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        100194,
+        100322,
+        100433,
+        100996
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7466845,
+     "upstream_row_ordinals": [
+      38303,
+      38891,
+      38912,
+      38967,
+      100194,
+      100322,
+      100433,
+      100996
+     ]
+    },
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00004-of-00008.parquet",
+     "remote_bytes_read": 7473072,
+     "row_group_selections": [
+      {
+       "eligible_rows": 7,
+       "group_rows": 1000,
+       "row_group": 49,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        49409,
+        49564,
+        49811,
+        49921
+       ]
+      },
+      {
+       "eligible_rows": 15,
+       "group_rows": 1000,
+       "row_group": 62,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        62026,
+        62294,
+        62590,
+        62813
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7348989,
+     "upstream_row_ordinals": [
+      49409,
+      49564,
+      49811,
+      49921,
+      62026,
+      62294,
+      62590,
+      62813
+     ]
+    },
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00007-of-00008.parquet",
+     "remote_bytes_read": 7623536,
+     "row_group_selections": [
+      {
+       "eligible_rows": 13,
+       "group_rows": 1000,
+       "row_group": 54,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        54229,
+        54645,
+        54688,
+        54693
+       ]
+      },
+      {
+       "eligible_rows": 11,
+       "group_rows": 1000,
+       "row_group": 98,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        98068,
+        98110,
+        98218,
+        98300
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7500075,
+     "upstream_row_ordinals": [
+      54229,
+      54645,
+      54688,
+      54693,
+      98068,
+      98110,
+      98218,
+      98300
+     ]
+    }
+   ],
+   "available_assets": 8,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": "julia",
+    "no_prefix_fallback": true,
+    "per_asset_mib": 24,
+    "per_pack_mib": 64,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_keep": 75,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 75,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "notebook-script",
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-julia",
+   "remote_bytes_read": 22688455,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 22315909,
+   "selected_assets": [
+    "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet",
+    "jupyter-scripts-dedup-filtered/train-00004-of-00008.parquet",
+    "jupyter-scripts-dedup-filtered/train-00007-of-00008.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet",
+     "remote_bytes_read": 7997909,
+     "row_group_selections": [
+      {
+       "eligible_rows": 961,
+       "group_rows": 1000,
+       "row_group": 3,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        3000,
+        3329,
+        3681,
+        3989
+       ]
+      },
+      {
+       "eligible_rows": 965,
+       "group_rows": 1000,
+       "row_group": 98,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        98011,
+        98772,
+        98950,
+        98988
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7870360,
+     "upstream_row_ordinals": [
+      3000,
+      3329,
+      3681,
+      3989,
+      98011,
+      98772,
+      98950,
+      98988
+     ]
+    },
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00002-of-00008.parquet",
+     "remote_bytes_read": 7783756,
+     "row_group_selections": [
+      {
+       "eligible_rows": 972,
+       "group_rows": 1000,
+       "row_group": 1,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        1253,
+        1394,
+        1422,
+        1442
+       ]
+      },
+      {
+       "eligible_rows": 967,
+       "group_rows": 1000,
+       "row_group": 100,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        100375,
+        100569,
+        100923,
+        100985
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7658598,
+     "upstream_row_ordinals": [
+      1253,
+      1394,
+      1422,
+      1442,
+      100375,
+      100569,
+      100923,
+      100985
+     ]
+    },
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00007-of-00008.parquet",
+     "remote_bytes_read": 7538550,
+     "row_group_selections": [
+      {
+       "eligible_rows": 973,
+       "group_rows": 1000,
+       "row_group": 20,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        20308,
+        20523,
+        20869,
+        20887
+       ]
+      },
+      {
+       "eligible_rows": 973,
+       "group_rows": 1000,
+       "row_group": 86,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        86027,
+        86436,
+        86681,
+        86762
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7414293,
+     "upstream_row_ordinals": [
+      20308,
+      20523,
+      20869,
+      20887,
+      86027,
+      86436,
+      86681,
+      86762
+     ]
+    }
+   ],
+   "available_assets": 8,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": "python",
+    "no_prefix_fallback": true,
+    "per_asset_mib": 24,
+    "per_pack_mib": 64,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 20,
+    "action_keep": 5791,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 14,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 19,
+    "changed": 20,
+    "differs_from_baseline_candidate": 1,
+    "differs_from_pinned_email_only": 14,
+    "masked_address": 0,
+    "masked_email": 14,
+    "masked_phone": 0,
+    "masked_secret": 20,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 18,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 5811,
+    "rows_masked_address": 0,
+    "rows_masked_email": 7,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 14,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 1,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "notebook-script",
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-python",
+   "remote_bytes_read": 23320215,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 22943251,
+   "selected_assets": [
+    "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet",
+    "jupyter-scripts-dedup-filtered/train-00002-of-00008.parquet",
+    "jupyter-scripts-dedup-filtered/train-00007-of-00008.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00001-of-00008.parquet",
+     "remote_bytes_read": 7376952,
+     "row_group_selections": [
+      {
+       "eligible_rows": 5,
+       "group_rows": 1000,
+       "row_group": 30,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        30066,
+        30195,
+        30385,
+        30493
+       ]
+      },
+      {
+       "eligible_rows": 8,
+       "group_rows": 1000,
+       "row_group": 88,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        88400,
+        88586,
+        88867,
+        88921
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7251535,
+     "upstream_row_ordinals": [
+      30066,
+      30195,
+      30385,
+      30493,
+      88400,
+      88586,
+      88867,
+      88921
+     ]
+    },
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00002-of-00008.parquet",
+     "remote_bytes_read": 7585354,
+     "row_group_selections": [
+      {
+       "eligible_rows": 7,
+       "group_rows": 1000,
+       "row_group": 37,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        37028,
+        37042,
+        37432,
+        37853
+       ]
+      },
+      {
+       "eligible_rows": 8,
+       "group_rows": 1000,
+       "row_group": 104,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        104201,
+        104352,
+        104590,
+        104922
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7460083,
+     "upstream_row_ordinals": [
+      37028,
+      37042,
+      37432,
+      37853,
+      104201,
+      104352,
+      104590,
+      104922
+     ]
+    },
+    {
+     "asset": "jupyter-scripts-dedup-filtered/train-00005-of-00008.parquet",
+     "remote_bytes_read": 7600315,
+     "row_group_selections": [
+      {
+       "eligible_rows": 10,
+       "group_rows": 1000,
+       "row_group": 5,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        5387,
+        5511,
+        5596,
+        5624
+       ]
+      },
+      {
+       "eligible_rows": 6,
+       "group_rows": 1000,
+       "row_group": 82,
+       "shortfall": 0,
+       "upstream_row_ordinals": [
+        82056,
+        82269,
+        82413,
+        82745
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 7478353,
+     "upstream_row_ordinals": [
+      5387,
+      5511,
+      5596,
+      5624,
+      82056,
+      82269,
+      82413,
+      82745
+     ]
+    }
+   ],
+   "available_assets": 8,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": "r",
+    "no_prefix_fallback": true,
+    "per_asset_mib": 24,
+    "per_pack_mib": 64,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_keep": 44,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 44,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "notebook-script",
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-r",
+   "remote_bytes_read": 22562621,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 22189971,
+   "selected_assets": [
+    "jupyter-scripts-dedup-filtered/train-00001-of-00008.parquet",
+    "jupyter-scripts-dedup-filtered/train-00002-of-00008.parquet",
+    "jupyter-scripts-dedup-filtered/train-00005-of-00008.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "jupyter-structured-clean-dedup/train-00001-of-00006.parquet",
+     "remote_bytes_read": 8791788,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 4227168,
+       "group_rows": 1000,
+       "row_group": 42,
+       "upstream_row_ordinals": [
+        42146,
+        42378,
+        42529,
+        42707
+       ]
+      },
+      {
+       "compressed_group_bytes": 4228108,
+       "group_rows": 1000,
+       "row_group": 85,
+       "upstream_row_ordinals": [
+        85155,
+        85513,
+        85749,
+        85863
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 8667166,
+     "upstream_row_ordinals": [
+      42146,
+      42378,
+      42529,
+      42707,
+      85155,
+      85513,
+      85749,
+      85863
+     ]
+    },
+    {
+     "asset": "jupyter-structured-clean-dedup/train-00002-of-00006.parquet",
+     "remote_bytes_read": 9286299,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 4069317,
+       "group_rows": 1000,
+       "row_group": 14,
+       "upstream_row_ordinals": [
+        14369,
+        14482,
+        14626,
+        14721
+       ]
+      },
+      {
+       "compressed_group_bytes": 4885759,
+       "group_rows": 1000,
+       "row_group": 67,
+       "upstream_row_ordinals": [
+        67216,
+        67753,
+        67936,
+        67974
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 9159052,
+     "upstream_row_ordinals": [
+      14369,
+      14482,
+      14626,
+      14721,
+      67216,
+      67753,
+      67936,
+      67974
+     ]
+    },
+    {
+     "asset": "jupyter-structured-clean-dedup/train-00005-of-00006.parquet",
+     "remote_bytes_read": 9083246,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 4433540,
+       "group_rows": 1000,
+       "row_group": 47,
+       "upstream_row_ordinals": [
+        47003,
+        47692,
+        47744,
+        47817
+       ]
+      },
+      {
+       "compressed_group_bytes": 4324869,
+       "group_rows": 1000,
+       "row_group": 93,
+       "upstream_row_ordinals": [
+        93033,
+        93323,
+        93517,
+        93585
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 8959004,
+     "upstream_row_ordinals": [
+      47003,
+      47692,
+      47744,
+      47817,
+      93033,
+      93323,
+      93517,
+      93585
+     ]
+    }
+   ],
+   "available_assets": 6,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 22,
+    "action_keep": 5978,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 12,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 33,
+    "changed": 22,
+    "differs_from_baseline_candidate": 1,
+    "differs_from_pinned_email_only": 15,
+    "masked_address": 0,
+    "masked_email": 12,
+    "masked_phone": 0,
+    "masked_secret": 34,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 18,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 9,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 13,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-structured-clean-dedup",
+   "remote_bytes_read": 27161333,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 26785222,
+   "selected_assets": [
+    "jupyter-structured-clean-dedup/train-00001-of-00006.parquet",
+    "jupyter-structured-clean-dedup/train-00002-of-00006.parquet",
+    "jupyter-structured-clean-dedup/train-00005-of-00006.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "awk/train-00000-of-00001.parquet",
+     "remote_bytes_read": 5023205,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 903010,
+       "group_rows": 1000,
+       "row_group": 0,
+       "upstream_row_ordinals": [
+        208,
+        217,
+        803,
+        928
+       ]
+      },
+      {
+       "compressed_group_bytes": 967090,
+       "group_rows": 1000,
+       "row_group": 1,
+       "upstream_row_ordinals": [
+        1061,
+        1391,
+        1502,
+        1802
+       ]
+      },
+      {
+       "compressed_group_bytes": 932290,
+       "group_rows": 1000,
+       "row_group": 4,
+       "upstream_row_ordinals": [
+        4056,
+        4321,
+        4532,
+        4565
+       ]
+      },
+      {
+       "compressed_group_bytes": 996306,
+       "group_rows": 1000,
+       "row_group": 6,
+       "upstream_row_ordinals": [
+        6131,
+        6230,
+        6235,
+        6584
+       ]
+      },
+      {
+       "compressed_group_bytes": 909614,
+       "group_rows": 1000,
+       "row_group": 8,
+       "upstream_row_ordinals": [
+        8190,
+        8348,
+        8401,
+        8477
+       ]
+      },
+      {
+       "compressed_group_bytes": 254833,
+       "group_rows": 289,
+       "row_group": 10,
+       "upstream_row_ordinals": [
+        10111,
+        10124,
+        10138,
+        10145
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 4792556,
+     "upstream_row_ordinals": [
+      208,
+      217,
+      803,
+      928,
+      1061,
+      1391,
+      1502,
+      1802,
+      4056,
+      4321,
+      4532,
+      4565,
+      6131,
+      6230,
+      6235,
+      6584,
+      8190,
+      8348,
+      8401,
+      8477,
+      10111,
+      10124,
+      10138,
+      10145
+     ]
+    }
+   ],
+   "available_assets": 1,
+   "design": {
+    "assets": 1,
+    "groups_per_asset": 6,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_keep": 5289,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 5289,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-awk",
+   "remote_bytes_read": 5023205,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 4792556,
+   "selected_assets": [
+    "awk/train-00000-of-00001.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "batchfile/train-00000-of-00001.parquet",
+     "remote_bytes_read": 2987318,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 377104,
+       "group_rows": 1000,
+       "row_group": 24,
+       "upstream_row_ordinals": [
+        24446,
+        24681,
+        24689,
+        24887
+       ]
+      },
+      {
+       "compressed_group_bytes": 449499,
+       "group_rows": 1000,
+       "row_group": 43,
+       "upstream_row_ordinals": [
+        43163,
+        43176,
+        43390,
+        43915
+       ]
+      },
+      {
+       "compressed_group_bytes": 381029,
+       "group_rows": 1000,
+       "row_group": 93,
+       "upstream_row_ordinals": [
+        93260,
+        93592,
+        93700,
+        93978
+       ]
+      },
+      {
+       "compressed_group_bytes": 409655,
+       "group_rows": 1000,
+       "row_group": 154,
+       "upstream_row_ordinals": [
+        154010,
+        154448,
+        154497,
+        154890
+       ]
+      },
+      {
+       "compressed_group_bytes": 515188,
+       "group_rows": 1000,
+       "row_group": 195,
+       "upstream_row_ordinals": [
+        195384,
+        195409,
+        195425,
+        195826
+       ]
+      },
+      {
+       "compressed_group_bytes": 450390,
+       "group_rows": 1000,
+       "row_group": 213,
+       "upstream_row_ordinals": [
+        213365,
+        213448,
+        213798,
+        213913
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2672233,
+     "upstream_row_ordinals": [
+      24446,
+      24681,
+      24689,
+      24887,
+      43163,
+      43176,
+      43390,
+      43915,
+      93260,
+      93592,
+      93700,
+      93978,
+      154010,
+      154448,
+      154497,
+      154890,
+      195384,
+      195409,
+      195425,
+      195826,
+      213365,
+      213448,
+      213798,
+      213913
+     ]
+    }
+   ],
+   "available_assets": 1,
+   "design": {
+    "assets": 1,
+    "groups_per_asset": 6,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 18,
+    "action_keep": 5982,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 36,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 5,
+    "changed": 18,
+    "differs_from_baseline_candidate": 7,
+    "differs_from_pinned_email_only": 16,
+    "masked_address": 0,
+    "masked_email": 36,
+    "masked_phone": 0,
+    "masked_secret": 29,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 43,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 6,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 12,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 4,
+    "unmasked_password_option": 1,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-batchfile",
+   "remote_bytes_read": 2987318,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 2672233,
+   "selected_assets": [
+    "batchfile/train-00000-of-00001.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "cmake/train-00000-of-00001.parquet",
+     "remote_bytes_read": 5507738,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 788706,
+       "group_rows": 1000,
+       "row_group": 25,
+       "upstream_row_ordinals": [
+        25002,
+        25402,
+        25466,
+        25614
+       ]
+      },
+      {
+       "compressed_group_bytes": 842607,
+       "group_rows": 1000,
+       "row_group": 49,
+       "upstream_row_ordinals": [
+        49015,
+        49095,
+        49138,
+        49956
+       ]
+      },
+      {
+       "compressed_group_bytes": 784854,
+       "group_rows": 1000,
+       "row_group": 62,
+       "upstream_row_ordinals": [
+        62140,
+        62387,
+        62389,
+        62754
+       ]
+      },
+      {
+       "compressed_group_bytes": 853971,
+       "group_rows": 1000,
+       "row_group": 93,
+       "upstream_row_ordinals": [
+        93416,
+        93635,
+        93784,
+        93963
+       ]
+      },
+      {
+       "compressed_group_bytes": 880844,
+       "group_rows": 1000,
+       "row_group": 148,
+       "upstream_row_ordinals": [
+        148046,
+        148189,
+        148572,
+        148943
+       ]
+      },
+      {
+       "compressed_group_bytes": 918462,
+       "group_rows": 1000,
+       "row_group": 174,
+       "upstream_row_ordinals": [
+        174010,
+        174219,
+        174795,
+        174979
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 5184269,
+     "upstream_row_ordinals": [
+      25002,
+      25402,
+      25466,
+      25614,
+      49015,
+      49095,
+      49138,
+      49956,
+      62140,
+      62387,
+      62389,
+      62754,
+      93416,
+      93635,
+      93784,
+      93963,
+      148046,
+      148189,
+      148572,
+      148943,
+      174010,
+      174219,
+      174795,
+      174979
+     ]
+    }
+   ],
+   "available_assets": 1,
+   "design": {
+    "assets": 1,
+    "groups_per_asset": 6,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 2,
+    "action_keep": 5998,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 2,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 2,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 2,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 2,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 2,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-cmake",
+   "remote_bytes_read": 5507738,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 5184269,
+   "selected_assets": [
+    "cmake/train-00000-of-00001.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "dockerfile/train-00000-of-00001.parquet",
+     "remote_bytes_read": 3592804,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 393032,
+       "group_rows": 1000,
+       "row_group": 53,
+       "upstream_row_ordinals": [
+        53253,
+        53580,
+        53782,
+        53854
+       ]
+      },
+      {
+       "compressed_group_bytes": 357915,
+       "group_rows": 1000,
+       "row_group": 189,
+       "upstream_row_ordinals": [
+        189221,
+        189400,
+        189544,
+        189685
+       ]
+      },
+      {
+       "compressed_group_bytes": 401078,
+       "group_rows": 1000,
+       "row_group": 212,
+       "upstream_row_ordinals": [
+        212076,
+        212262,
+        212419,
+        212829
+       ]
+      },
+      {
+       "compressed_group_bytes": 426437,
+       "group_rows": 1000,
+       "row_group": 317,
+       "upstream_row_ordinals": [
+        317422,
+        317466,
+        317623,
+        317797
+       ]
+      },
+      {
+       "compressed_group_bytes": 436973,
+       "group_rows": 1000,
+       "row_group": 416,
+       "upstream_row_ordinals": [
+        416052,
+        416139,
+        416186,
+        416407
+       ]
+      },
+      {
+       "compressed_group_bytes": 375068,
+       "group_rows": 1000,
+       "row_group": 483,
+       "upstream_row_ordinals": [
+        483129,
+        483723,
+        483741,
+        483953
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3355745,
+     "upstream_row_ordinals": [
+      53253,
+      53580,
+      53782,
+      53854,
+      189221,
+      189400,
+      189544,
+      189685,
+      212076,
+      212262,
+      212419,
+      212829,
+      317422,
+      317466,
+      317623,
+      317797,
+      416052,
+      416139,
+      416186,
+      416407,
+      483129,
+      483723,
+      483741,
+      483953
+     ]
+    }
+   ],
+   "available_assets": 1,
+   "design": {
+    "assets": 1,
+    "groups_per_asset": 6,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 39,
+    "action_keep": 5961,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 5,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 7,
+    "changed": 39,
+    "differs_from_baseline_candidate": 29,
+    "differs_from_pinned_email_only": 36,
+    "masked_address": 0,
+    "masked_email": 5,
+    "masked_phone": 0,
+    "masked_secret": 40,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 7,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 4,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 35,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 14,
+    "unmasked_password_option": 1,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-dockerfile",
+   "remote_bytes_read": 3592804,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 3355745,
+   "selected_assets": [
+    "dockerfile/train-00000-of-00001.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "makefile/train-00000-of-00002.parquet",
+     "remote_bytes_read": 3203718,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 601296,
+       "group_rows": 1000,
+       "row_group": 8,
+       "upstream_row_ordinals": [
+        8056,
+        8181,
+        8574,
+        8886
+       ]
+      },
+      {
+       "compressed_group_bytes": 998006,
+       "group_rows": 1000,
+       "row_group": 210,
+       "upstream_row_ordinals": [
+        210045,
+        210164,
+        210252,
+        210294
+       ]
+      },
+      {
+       "compressed_group_bytes": 935482,
+       "group_rows": 1000,
+       "row_group": 235,
+       "upstream_row_ordinals": [
+        235226,
+        235233,
+        235289,
+        235873
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3073294,
+     "upstream_row_ordinals": [
+      8056,
+      8181,
+      8574,
+      8886,
+      210045,
+      210164,
+      210252,
+      210294,
+      235226,
+      235233,
+      235289,
+      235873
+     ]
+    },
+    {
+     "asset": "makefile/train-00001-of-00002.parquet",
+     "remote_bytes_read": 2948531,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 793938,
+       "group_rows": 1000,
+       "row_group": 13,
+       "upstream_row_ordinals": [
+        13231,
+        13365,
+        13891,
+        13909
+       ]
+      },
+      {
+       "compressed_group_bytes": 662375,
+       "group_rows": 1000,
+       "row_group": 119,
+       "upstream_row_ordinals": [
+        119009,
+        119028,
+        119091,
+        119777
+       ]
+      },
+      {
+       "compressed_group_bytes": 845811,
+       "group_rows": 1000,
+       "row_group": 251,
+       "upstream_row_ordinals": [
+        251293,
+        251375,
+        251440,
+        251611
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2814944,
+     "upstream_row_ordinals": [
+      13231,
+      13365,
+      13891,
+      13909,
+      119009,
+      119028,
+      119091,
+      119777,
+      251293,
+      251375,
+      251440,
+      251611
+     ]
+    }
+   ],
+   "available_assets": 2,
+   "design": {
+    "assets": 2,
+    "groups_per_asset": 3,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 22,
+    "action_keep": 5978,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 1466,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 7,
+    "changed": 22,
+    "differs_from_baseline_candidate": 5,
+    "differs_from_pinned_email_only": 10,
+    "masked_address": 0,
+    "masked_email": 1466,
+    "masked_phone": 0,
+    "masked_secret": 28,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 1467,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 13,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 9,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 8,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-makefile",
+   "remote_bytes_read": 6152249,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 5888238,
+   "selected_assets": [
+    "makefile/train-00000-of-00002.parquet",
+    "makefile/train-00001-of-00002.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "powershell/train-00000-of-00002.parquet",
+     "remote_bytes_read": 4489116,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1538912,
+       "group_rows": 1000,
+       "row_group": 40,
+       "upstream_row_ordinals": [
+        40123,
+        40384,
+        40597,
+        40918
+       ]
+      },
+      {
+       "compressed_group_bytes": 1477351,
+       "group_rows": 1000,
+       "row_group": 70,
+       "upstream_row_ordinals": [
+        70022,
+        70189,
+        70333,
+        70364
+       ]
+      },
+      {
+       "compressed_group_bytes": 1091962,
+       "group_rows": 814,
+       "row_group": 133,
+       "upstream_row_ordinals": [
+        133228,
+        133350,
+        133388,
+        133654
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 4331269,
+     "upstream_row_ordinals": [
+      40123,
+      40384,
+      40597,
+      40918,
+      70022,
+      70189,
+      70333,
+      70364,
+      133228,
+      133350,
+      133388,
+      133654
+     ]
+    },
+    {
+     "asset": "powershell/train-00001-of-00002.parquet",
+     "remote_bytes_read": 5081851,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1668033,
+       "group_rows": 1000,
+       "row_group": 35,
+       "upstream_row_ordinals": [
+        35093,
+        35119,
+        35638,
+        35704
+       ]
+      },
+      {
+       "compressed_group_bytes": 1487051,
+       "group_rows": 1000,
+       "row_group": 73,
+       "upstream_row_ordinals": [
+        73115,
+        73258,
+        73295,
+        73317
+       ]
+      },
+      {
+       "compressed_group_bytes": 1521818,
+       "group_rows": 1000,
+       "row_group": 92,
+       "upstream_row_ordinals": [
+        92310,
+        92491,
+        92589,
+        92884
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 4915363,
+     "upstream_row_ordinals": [
+      35093,
+      35119,
+      35638,
+      35704,
+      73115,
+      73258,
+      73295,
+      73317,
+      92310,
+      92491,
+      92589,
+      92884
+     ]
+    }
+   ],
+   "available_assets": 2,
+   "design": {
+    "assets": 2,
+    "groups_per_asset": 3,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 5,
+    "action_keep": 5809,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 2,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 2,
+    "changed": 5,
+    "differs_from_baseline_candidate": 5,
+    "differs_from_pinned_email_only": 4,
+    "masked_address": 0,
+    "masked_email": 2,
+    "masked_phone": 0,
+    "masked_secret": 3,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 3,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 5814,
+    "rows_masked_address": 0,
+    "rows_masked_email": 2,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 3,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-powershell",
+   "remote_bytes_read": 9570967,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 9246632,
+   "selected_assets": [
+    "powershell/train-00000-of-00002.parquet",
+    "powershell/train-00001-of-00002.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "shell/train-00000-of-00004.parquet",
+     "remote_bytes_read": 2362922,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 637216,
+       "group_rows": 1000,
+       "row_group": 72,
+       "upstream_row_ordinals": [
+        72135,
+        72390,
+        72488,
+        72749
+       ]
+      },
+      {
+       "compressed_group_bytes": 713890,
+       "group_rows": 1000,
+       "row_group": 436,
+       "upstream_row_ordinals": [
+        436020,
+        436162,
+        436233,
+        436481
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2260518,
+     "upstream_row_ordinals": [
+      72135,
+      72390,
+      72488,
+      72749,
+      436020,
+      436162,
+      436233,
+      436481
+     ]
+    },
+    {
+     "asset": "shell/train-00001-of-00004.parquet",
+     "remote_bytes_read": 2457460,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 727860,
+       "group_rows": 1000,
+       "row_group": 70,
+       "upstream_row_ordinals": [
+        70177,
+        70245,
+        70835,
+        70871
+       ]
+      },
+      {
+       "compressed_group_bytes": 689032,
+       "group_rows": 1000,
+       "row_group": 431,
+       "upstream_row_ordinals": [
+        431027,
+        431134,
+        431368,
+        431870
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2354969,
+     "upstream_row_ordinals": [
+      70177,
+      70245,
+      70835,
+      70871,
+      431027,
+      431134,
+      431368,
+      431870
+     ]
+    },
+    {
+     "asset": "shell/train-00002-of-00004.parquet",
+     "remote_bytes_read": 2198511,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 557277,
+       "group_rows": 1000,
+       "row_group": 92,
+       "upstream_row_ordinals": [
+        92392,
+        92639,
+        92683,
+        92913
+       ]
+      },
+      {
+       "compressed_group_bytes": 589733,
+       "group_rows": 1000,
+       "row_group": 412,
+       "upstream_row_ordinals": [
+        412008,
+        412051,
+        412454,
+        412986
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 2097552,
+     "upstream_row_ordinals": [
+      92392,
+      92639,
+      92683,
+      92913,
+      412008,
+      412051,
+      412454,
+      412986
+     ]
+    }
+   ],
+   "available_assets": 4,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 33,
+    "action_keep": 5967,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 10,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 13,
+    "changed": 33,
+    "differs_from_baseline_candidate": 18,
+    "differs_from_pinned_email_only": 32,
+    "masked_address": 0,
+    "masked_email": 10,
+    "masked_phone": 0,
+    "masked_secret": 59,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 19,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 8,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 25,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 20,
+    "unmasked_password_option": 8,
+    "unmasked_sshpass_p": 3,
+    "url_password_lowercase_variable": 3
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-shell",
+   "remote_bytes_read": 7018893,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 6713039,
+   "selected_assets": [
+    "shell/train-00000-of-00004.parquet",
+    "shell/train-00001-of-00004.parquet",
+    "shell/train-00002-of-00004.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "tcsh/train-00000-of-00001.parquet",
+     "remote_bytes_read": 6241090,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 1353860,
+       "group_rows": 1000,
+       "row_group": 0,
+       "upstream_row_ordinals": [
+        469,
+        475,
+        588,
+        808
+       ]
+      },
+      {
+       "compressed_group_bytes": 1114495,
+       "group_rows": 1000,
+       "row_group": 1,
+       "upstream_row_ordinals": [
+        1650,
+        1708,
+        1752,
+        1941
+       ]
+      },
+      {
+       "compressed_group_bytes": 1316983,
+       "group_rows": 1000,
+       "row_group": 2,
+       "upstream_row_ordinals": [
+        2203,
+        2263,
+        2673,
+        2887
+       ]
+      },
+      {
+       "compressed_group_bytes": 1317348,
+       "group_rows": 1000,
+       "row_group": 3,
+       "upstream_row_ordinals": [
+        3021,
+        3332,
+        3507,
+        3801
+       ]
+      },
+      {
+       "compressed_group_bytes": 1079040,
+       "group_rows": 806,
+       "row_group": 4,
+       "upstream_row_ordinals": [
+        4165,
+        4212,
+        4232,
+        4762
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 6036535,
+     "upstream_row_ordinals": [
+      469,
+      475,
+      588,
+      808,
+      1650,
+      1708,
+      1752,
+      1941,
+      2203,
+      2263,
+      2673,
+      2887,
+      3021,
+      3332,
+      3507,
+      3801,
+      4165,
+      4212,
+      4232,
+      4762
+     ]
+    }
+   ],
+   "available_assets": 1,
+   "design": {
+    "assets": 1,
+    "groups_per_asset": 6,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 12,
+    "action_keep": 4794,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 2,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 2,
+    "changed": 12,
+    "differs_from_baseline_candidate": 9,
+    "differs_from_pinned_email_only": 11,
+    "masked_address": 0,
+    "masked_email": 2,
+    "masked_phone": 0,
+    "masked_secret": 24,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 3,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 4806,
+    "rows_masked_address": 0,
+    "rows_masked_email": 1,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 11,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 1,
+    "unmasked_password_option": 2,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/starcoderdata",
+   "kind": "shell/build",
+   "pack_id": "b2-starcoderdata-other-languages-tcsh",
+   "remote_bytes_read": 6241090,
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "sample": {
+    "action_fix": 1,
+    "action_keep": 19,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 1,
+    "differs_from_baseline_candidate": 1,
+    "differs_from_pinned_email_only": 1,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 3,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 20,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 1,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 6036535,
+   "selected_assets": [
+    "tcsh/train-00000-of-00001.parquet"
+   ]
+  },
+  {
+   "asset_errors": [],
+   "assets_read": [
+    {
+     "asset": "data/train-00002-of-00127.parquet",
+     "remote_bytes_read": 3072086,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 2032941,
+       "group_rows": 1000,
+       "row_group": 44,
+       "upstream_row_ordinals": [
+        44246,
+        44254,
+        44342,
+        44801
+       ]
+      },
+      {
+       "compressed_group_bytes": 2238364,
+       "group_rows": 1000,
+       "row_group": 202,
+       "upstream_row_ordinals": [
+        202075,
+        202672,
+        202837,
+        202965
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3009691,
+     "upstream_row_ordinals": [
+      44246,
+      44254,
+      44342,
+      44801,
+      202075,
+      202672,
+      202837,
+      202965
+     ]
+    },
+    {
+     "asset": "data/train-00048-of-00127.parquet",
+     "remote_bytes_read": 3106615,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 2051420,
+       "group_rows": 1000,
+       "row_group": 61,
+       "upstream_row_ordinals": [
+        61003,
+        61376,
+        61446,
+        61645
+       ]
+      },
+      {
+       "compressed_group_bytes": 2353399,
+       "group_rows": 1000,
+       "row_group": 218,
+       "upstream_row_ordinals": [
+        218093,
+        218441,
+        218475,
+        218540
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3044554,
+     "upstream_row_ordinals": [
+      61003,
+      61376,
+      61446,
+      61645,
+      218093,
+      218441,
+      218475,
+      218540
+     ]
+    },
+    {
+     "asset": "data/train-00100-of-00127.parquet",
+     "remote_bytes_read": 3082940,
+     "row_group_selections": [
+      {
+       "compressed_group_bytes": 2260732,
+       "group_rows": 1000,
+       "row_group": 89,
+       "upstream_row_ordinals": [
+        89002,
+        89259,
+        89334,
+        89825
+       ]
+      },
+      {
+       "compressed_group_bytes": 2009498,
+       "group_rows": 1000,
+       "row_group": 188,
+       "upstream_row_ordinals": [
+        188180,
+        188707,
+        188713,
+        188866
+       ]
+      }
+     ],
+     "scan_remote_bytes_read": 3021245,
+     "upstream_row_ordinals": [
+      89002,
+      89259,
+      89334,
+      89825,
+      188180,
+      188707,
+      188713,
+      188866
+     ]
+    }
+   ],
+   "available_assets": 127,
+   "design": {
+    "assets": 3,
+    "groups_per_asset": 2,
+    "language_filter": null,
+    "no_prefix_fallback": true,
+    "per_asset_mib": 12,
+    "per_pack_mib": 32,
+    "rows_per_group": 4,
+    "seed": 974
+   },
+   "group_scan": {
+    "action_fix": 89,
+    "action_keep": 5911,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 173,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 4,
+    "changed": 89,
+    "differs_from_baseline_candidate": 1,
+    "differs_from_pinned_email_only": 6,
+    "masked_address": 0,
+    "masked_email": 173,
+    "masked_phone": 0,
+    "masked_secret": 5,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 176,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 6000,
+    "rows_masked_address": 0,
+    "rows_masked_email": 84,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 5,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 1,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "hub_id": "bigcode/the-stack-github-issues",
+   "kind": "historical-168-replay",
+   "pack_id": "b2-the-stack-github-issues",
+   "remote_bytes_read": 9261641,
+   "revision": "cc9b33d634f468760e05aead182e722ad2242c08",
+   "sample": {
+    "action_keep": 24,
+    "baseline_masked_address": 0,
+    "baseline_masked_email": 0,
+    "baseline_masked_phone": 0,
+    "baseline_masked_secret": 0,
+    "changed": 0,
+    "differs_from_baseline_candidate": 0,
+    "differs_from_pinned_email_only": 0,
+    "masked_address": 0,
+    "masked_email": 0,
+    "masked_phone": 0,
+    "masked_secret": 0,
+    "pinned_email_only_masked_address": 0,
+    "pinned_email_only_masked_email": 0,
+    "pinned_email_only_masked_phone": 0,
+    "pinned_email_only_masked_secret": 0,
+    "rows": 24,
+    "rows_masked_address": 0,
+    "rows_masked_email": 0,
+    "rows_masked_phone": 0,
+    "rows_masked_secret": 0,
+    "second_pass_changes": 0,
+    "unmasked_curl_user_password": 0,
+    "unmasked_mysql_p_flag": 0,
+    "unmasked_password_env_assignment": 0,
+    "unmasked_password_option": 0,
+    "unmasked_sshpass_p": 0,
+    "url_password_lowercase_variable": 0
+   },
+   "scan_remote_bytes_read": 9075490,
+   "selected_assets": [
+    "data/train-00002-of-00127.parquet",
+    "data/train-00048-of-00127.parquet",
+    "data/train-00100-of-00127.parquet"
+   ]
+  }
+ ]
+}

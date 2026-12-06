@@ -1,0 +1,74 @@
+H2 packs passing arm   Aup Cdn Cup E30C42 Eup Mup Sup
+sum    14  12  10     12  12  11  12
+count  33  33  33     33  33  33  33
+H1 slices passing arm   Aup Cdn Cup E30C42 Eup Mup Sup
+sum     6   5   4      4   4   4   3
+count  15  15  15     15  15  15  15
+h1 lane fails: [('math', 'Aup'), ('math', 'Cup'), ('math', 'E30C42'), ('math', 'Eup'), ('math', 'Sup'), ('science', 'Mup'), ('indic', 'Aup'), ('indic', 'Cdn'), ('indic', 'Cup'), ('indic', 'E30C42'), ('indic', 'Eup'), ('indic', 'Mup'), ('indic', 'Sup'), ('indic_mean', 'Aup'), ('indic_mean', 'Cdn'), ('indic_mean', 'Cup'), ('indic_mean', 'E30C42'), ('indic_mean', 'Eup'), ('indic_mean', 'Mup'), ('indic_mean', 'Sup')]
+h1 pooled fails: [('pooled', 'Aup'), ('pooled', 'Cdn'), ('pooled', 'Cup'), ('pooled', 'E30C42'), ('pooled', 'Eup'), ('pooled', 'Mup'), ('pooled', 'Sup')]
+h2 lane fails: [('indic', 'Aup'), ('indic', 'Cdn'), ('indic', 'Cup'), ('indic', 'E30C42'), ('indic', 'Eup'), ('indic', 'Mup'), ('indic', 'Sup'), ('science', 'Eup')]
+h2 pooled fails: [('pooled', 'Mup')]
+      arm  fit_obj5  obs_obj5  fit_obj6  obs_obj6  fit_cadj  obs_cadj
+0      B0    0.0000    0.0000    0.0000    0.0000    0.0000    0.0000
+1     Cup    0.0058    0.0058    0.0057    0.0063   -0.0138   -0.0148
+2     Mup   -0.0016    0.0005   -0.0015    0.0010    0.0057    0.0107
+3     Sup    0.0101    0.0122    0.0081    0.0105    0.0130    0.0178
+4     Aup   -0.0117   -0.0095   -0.0099   -0.0073   -0.0471   -0.0419
+5     Eup    0.0190    0.0216    0.0156    0.0182    0.0441    0.0507
+6     Cdn    0.0048    0.0053    0.0029    0.0037   -0.0036   -0.0027
+7  E30C42   -0.0016    0.0013   -0.0008    0.0019   -0.0374   -0.0296
+Cup obj5 paired delta per seed [0.0113 0.0004]
+Mup obj5 paired delta per seed [ 0.0056 -0.0046]
+Sup obj5 paired delta per seed [0.0151 0.0093]
+Aup obj5 paired delta per seed [-0.0074 -0.0116]
+Eup obj5 paired delta per seed [0.0252 0.018 ]
+Cdn obj5 paired delta per seed [0.0067 0.0039]
+E30C42 obj5 paired delta per seed [ 0.0052 -0.0026]
+
+B0 per seed: H1 sci 1.223939501251344 1.2298599708768425 H1 en 1.457865832728957 1.458431567628838
+   arm  seed   H1 en  H1 sci  H2 english  H2 science
+4  Sup  1234  0.0072  0.0114      0.0096      0.0079
+5  Sup  1235  0.0117  0.0049      0.0134      0.0055
+H1 sci vs H1 en: n=14 slope 0.929 (se 0.046) intercept +0.0018 r 0.985
+   seed 1234: slope 0.935 (se 0.045) r 0.994
+   seed 1235: slope 0.921 (se 0.058) r 0.990
+H2 science vs H2 english: n=14 slope 0.704 (se 0.068) intercept +0.0047 r 0.948
+   seed 1234: slope 0.683 (se 0.084) r 0.964
+   seed 1235: slope 0.726 (se 0.123) r 0.936
+H1 sci Sup s1234: delta +0.0114 CI [+0.0081,+0.0146] docs worse 0.74 (n=170)
+H1 sci Sup s1235: delta +0.0049 CI [+0.0016,+0.0081] docs worse 0.58 (n=170)
+H1 sci Mup s1234: delta +0.0095 CI [+0.0065,+0.0126] docs worse 0.66 (n=170)
+H1 sci Mup s1235: delta +0.0007 CI [-0.0027,+0.0043] docs worse 0.51 (n=170)
+H1 sci Aup s1234: delta +0.0107 CI [+0.0081,+0.0133] docs worse 0.76 (n=170)
+H1 sci Aup s1235: delta +0.0081 CI [+0.0055,+0.0108] docs worse 0.69 (n=170)
+H2 sci-finepdfs Sup s1234: delta +0.0079 CI [+0.0019,+0.0131] docs worse 0.70 (n=60)
+H2 sci-finepdfs Sup s1235: delta +0.0055 CI [+0.0010,+0.0097] docs worse 0.67 (n=60)
+             target  b_english  se_english  b_science  se_science  b_math  se_math
+3  H1 science (sci)    -0.0973      0.0095    -0.0060      0.0025 -0.0116   0.0026
+9        H2 science    -0.0865      0.0138    -0.0122      0.0036 -0.0098   0.0038
+h1:sci t(beta_science)= -2.4358395419090577 p= 0.035097880950772695
+h2:science t(beta_science)= -3.430434537833455 p= 0.006433794529418938
+Sup H1 sci fitted contributions {'english': np.float64(0.0083), 'code': np.float64(-0.0001), 'code-adjacent': np.float64(0.0), 'math': np.float64(0.0011), 'science': np.float64(-0.0041)} sum 0.0052
+Sup H2 sci fitted contributions {'english': np.float64(0.0074), 'code': np.float64(0.0), 'code-adjacent': np.float64(0.0006), 'math': np.float64(0.0009), 'science': np.float64(-0.0085)} sum 0.0004
+math h1 simple slope delta vs ln ratio: -0.0576 (se 0.0080) r -0.955
+h1 multi-lane fit beta_math -0.0518 0.008
+math h2 simple slope delta vs ln ratio: -0.0460 (se 0.0114) r -0.874
+h2 multi-lane fit beta_math -0.0472 0.0027
+B0 math H1 per seed 1.527709593425447 1.556522831980539 H2 1.4465749948771303 1.4461890945371183
+B0 H1 math 1.5277 1.5565 H2 math 1.4466 1.4462
+Mup H1 math 1.5083 1.5024 H2 math 1.4212 1.417
+Cdn H1 math 1.5068 1.5172 H2 math 1.4244 1.4318
+Sup H1 math 1.542 1.5516 H2 math 1.4582 1.4584
+Aup H1 math 1.5271 1.5329 H2 math 1.4475 1.4495
+Eup H1 math 1.5636 1.5718 H2 math 1.4608 1.4543
+Cup H1 math 1.5682 1.5641 H2 math 1.4829 1.478
+E30C42 H1 math 1.5439 1.5506 H2 math 1.4679 1.4659
+indic_mean (11 slices) SE(mean delta) 0.0026 deltas {'Cup': np.float64(0.0088), 'Mup': np.float64(0.0031), 'Sup': np.float64(0.0024), 'Aup': np.float64(0.0035), 'Eup': np.float64(0.0013), 'Cdn': np.float64(-0.0042), 'E30C42': np.float64(0.005)} t {'Cup': np.float64(3.3), 'Mup': np.float64(1.2), 'Sup': np.float64(0.9), 'Aup': np.float64(1.3), 'Eup': np.float64(0.5), 'Cdn': np.float64(-1.6), 'E30C42': np.float64(1.9)}
+indic pooled SE(mean delta) 0.0026 deltas {'Cup': np.float64(0.009), 'Mup': np.float64(0.0032), 'Sup': np.float64(0.0025), 'Aup': np.float64(0.0036), 'Eup': np.float64(0.0014), 'Cdn': np.float64(-0.0041), 'E30C42': np.float64(0.005)} t {'Cup': np.float64(3.4), 'Mup': np.float64(1.2), 'Sup': np.float64(0.9), 'Aup': np.float64(1.4), 'Eup': np.float64(0.5), 'Cdn': np.float64(-1.6), 'E30C42': np.float64(1.9)}
+H2 indic lane SE(mean delta) 0.0031 deltas {'Cup': np.float64(0.0019), 'Mup': np.float64(-0.002), 'Sup': np.float64(0.0002), 'Aup': np.float64(-0.002), 'Eup': np.float64(-0.0032), 'Cdn': np.float64(-0.0048), 'E30C42': np.float64(0.0024)} t {'Cup': np.float64(0.6), 'Mup': np.float64(-0.6), 'Sup': np.float64(0.1), 'Aup': np.float64(-0.6), 'Eup': np.float64(-1.0), 'Cdn': np.float64(-1.6), 'E30C42': np.float64(0.8)}
+indic_mean s1235-s1234 per arm {'B0': -0.019, 'Cup': -0.0239, 'Mup': -0.0231, 'Sup': -0.0115, 'Aup': -0.0185, 'Eup': -0.0243, 'Cdn': -0.0251, 'E30C42': -0.0242}
+bn s1235-s1234 per arm {'B0': -0.127, 'Cup': -0.153, 'Mup': -0.136, 'Sup': -0.159, 'Aup': -0.13, 'Eup': -0.147, 'Cdn': -0.146, 'E30C42': -0.142}
+H2 indic s1235-s1234 per arm {'B0': -0.0199, 'Cup': -0.0283, 'Mup': -0.0242, 'Sup': -0.0274, 'Aup': -0.0207, 'Eup': -0.0278, 'Cdn': -0.026, 'E30C42': -0.0238}
+indic mean of 8 slices (no bn/as/pa) by arm: {'B0': (np.float64(0.8634), np.float64(0.8547)), 'Cup': (np.float64(0.8658), np.float64(0.8529)), 'Mup': (np.float64(0.8624), np.float64(0.8514)), 'Sup': (np.float64(0.865), np.float64(0.853)), 'Aup': (np.float64(0.8606), np.float64(0.8503)), 'Eup': (np.float64(0.8633), np.float64(0.8482)), 'Cdn': (np.float64(0.8605), np.float64(0.8488)), 'E30C42': (np.float64(0.8665), np.float64(0.8568))}
+8-slice indic mean: delta means {'Cup': np.float64(0.0003), 'Mup': np.float64(-0.0022), 'Sup': np.float64(-0.0), 'Aup': np.float64(-0.0036), 'Eup': np.float64(-0.0033), 'Cdn': np.float64(-0.0044), 'E30C42': np.float64(0.0026)} SE 0.0018 t {'Cup': np.float64(0.2), 'Mup': np.float64(-1.3), 'Sup': np.float64(-0.0), 'Aup': np.float64(-2.1), 'Eup': np.float64(-1.9), 'Cdn': np.float64(-2.5), 'E30C42': np.float64(1.5)}
+done

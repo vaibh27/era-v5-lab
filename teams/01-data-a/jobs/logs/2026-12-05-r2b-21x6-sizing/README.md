@@ -73,6 +73,7 @@ figures; the earlier sizing log (`jobs/logs/2026-12-05-r2-first-1t-sizing/`) is 
 - `first_1t_sizing.txt`: the script's output on main's inputs (the input sha256 are its first lines; the same inputs
   and the same first table as #1456's log, so only the R2b table changes).
 - `measure_dedup_memory.py`, `dedup_memory.txt`: the last step's memory per document in a pair (above). CPU only, x86,
-  Linux, Python 3.12.
+  Linux, Python 3.12. Linux only: it reads `ru_maxrss`, which is KB on Linux and bytes on macOS, and stops elsewhere
+  (TSAI on #1495). A second Linux machine got 3,028 B per document (G1, 6 Dec) against 3,018 B here.
 - `tests.txt`: `test_first_1t_sizing.py` (4, one new: the constants are 21x6, without the copy, and the measured 3 KB) and
   `test_global_dedup_sharded.py` (9, unchanged: 21x6 equivalence included). CPU only, x86, Linux, Python 3.12.

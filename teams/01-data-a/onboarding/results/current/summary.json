@@ -1,0 +1,34 @@
+{
+  "accepted_sources": 0,
+  "aggregation_policy": "whole-source-snapshot-replacement-v1",
+  "candidate_packs": 167,
+  "complete_candidate_metadata_rows": 163,
+  "complete_source_onboarding": false,
+  "converted_input_rows": 8832,
+  "coverage_note": "Candidate counts combine committed bounded pilots; OPC and notebook-script packs are observed label groups, not exhaustive inventories. Nemotron math samples are prefixes of selected train row groups.",
+  "dropped_rows": 21,
+  "executed_packs_with_retained_alerts": 6,
+  "executed_packs_with_second_pass_changes": 0,
+  "fixed_rows": 63,
+  "gold_harm_statuses": {
+    "NOT_TESTABLE": 156
+  },
+  "historical_diagnostic_note": "The separate 1,000-row OpenWebMath pilot is not added to these counts; its idempotence findings remain open.",
+  "incomplete_metadata_rows": 4,
+  "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+  "pack_statuses": {
+    "blocked": 11,
+    "executed_candidate": 156
+  },
+  "production_ready": false,
+  "retained_rows": 8811,
+  "schema_version": 1,
+  "source_rows": 35,
+  "source_statuses": {
+    "blocked": 6,
+    "candidate_pilots_executed": 28,
+    "partial_candidate_pilots": 1
+  },
+  "sources_with_executed_pilots": 29,
+  "superseded_source_snapshots": 9
+}

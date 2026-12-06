@@ -1,0 +1,657 @@
+{
+ "check": "the .txt converter (txt_to_part.py) on a small public sample of IndicCorpV2, with the byte-for-byte round trip",
+ "verdict": "PASS",
+ "source_list": {
+  "path": "teams/02-data-b/supply/source_list_v1_files.csv",
+  "sha256": "3a09ad96da7d0f4879352e6a5696f91d707be100c4c36dea82f867a56d3df45e"
+ },
+ "code_sha256": {
+  "txt_pieces.py": "21b2b105cc971de572c8fa9757be6ae20fa0ad42acbb25319ebbf72ebc2d4ab8",
+  "txt_to_part.py": "0629ecf6dc4fcb6b84a246168eac4804e8634cfc4893e567796e7904f2f8953f",
+  "sample_check.py": "bbf98ffcd79e1092ba972ad2bcb16eb6d12220f3dd567fc818ccf92f80e216dd"
+ },
+ "doi_whole_pack": {
+  "pack": "ind-doi-indiccorp",
+  "file": "data/dg.txt",
+  "file_bytes": 1417459,
+  "file_sha256_source_list": "19c26b1f47dac797be3f94bc1ad7a4252888825400feafbb890fb24c88b093cd",
+  "piece_bytes": 65536,
+  "parts": 22,
+  "rows": 6158,
+  "non_empty_lines": 6167,
+  "repeated_lines": 9,
+  "blank_lines": 6175,
+  "pieces_owning_no_line": 0,
+  "round_trip_sha256": "19c26b1f47dac797be3f94bc1ad7a4252888825400feafbb890fb24c88b093cd",
+  "round_trip_equals_source_list_sha256": true,
+  "downloaded_whole_sha256_equals_source_list": true,
+  "every_line_at_its_place": true,
+  "rows_equal_expected_documents": true,
+  "pieces_tile_the_file": true,
+  "piece_sha256_equals_the_file_bytes": true,
+  "pieces": [
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00000",
+    "range": [
+     0,
+     65536
+    ],
+    "piece_sha256": "5cb054369b5a107e269447c49155d4dd17a6db18c2082614a238e0fede33850a",
+    "owned": [
+     0,
+     65955
+    ],
+    "owned_sha256": "b453118b2e3325e6adb4cada41d1ee80f6a8f0751912031f4198ed0614a098d8",
+    "rows": 309,
+    "lines": 621,
+    "blank_lines": 311,
+    "non_empty_lines": 310,
+    "repeated_lines": 1,
+    "part_sha256": "81ed60ac58768fe2be17b2ff5ca3648e05bec1ffb8e905ffc2312623d7ed51cb",
+    "part_bytes": 42090,
+    "bytes_fetched_around": 65536
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00001",
+    "range": [
+     65536,
+     131072
+    ],
+    "piece_sha256": "d5ca05af51514f10ea277f1852bb61b5c2964407800b1ce3b0986e25d7441108",
+    "owned": [
+     65955,
+     135072
+    ],
+    "owned_sha256": "9767bdb8d3d91ec7eb41991fb12df6de3f7ae6887959e55024f9c1c77958bc86",
+    "rows": 288,
+    "lines": 580,
+    "blank_lines": 290,
+    "non_empty_lines": 290,
+    "repeated_lines": 2,
+    "part_sha256": "f96eacc3fe022d067019d2efc980979736c55ac48f3fa860be60ca52c8d768f5",
+    "part_bytes": 43324,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00002",
+    "range": [
+     131072,
+     196608
+    ],
+    "piece_sha256": "4fa3fc81c9e58086c378f7b6af6f339676c79ee9862ddc3fe3b57ee77aa84d4d",
+    "owned": [
+     135072,
+     198473
+    ],
+    "owned_sha256": "7d4b7bc6f9c66d614575d304f5b4249331def97fc5ce8cfc22f36711d75243e9",
+    "rows": 231,
+    "lines": 462,
+    "blank_lines": 231,
+    "non_empty_lines": 231,
+    "repeated_lines": 0,
+    "part_sha256": "e033454cd6dfe09b995d44cab4273cf63a889a1014210c4dcf7a0030e625ee1e",
+    "part_bytes": 39203,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00003",
+    "range": [
+     196608,
+     262144
+    ],
+    "piece_sha256": "a25b73fd0096125ac9947be1d6969de83e4a01693500af690ff9ea0efc5616fb",
+    "owned": [
+     198473,
+     264363
+    ],
+    "owned_sha256": "51e2c698033776bc20f9b6be59628b26a3325d705ada1461be55c16e2aa75a77",
+    "rows": 298,
+    "lines": 596,
+    "blank_lines": 298,
+    "non_empty_lines": 298,
+    "repeated_lines": 0,
+    "part_sha256": "5956cf1a9bcced9ebc84e84afe40b49c442183a4fd4200f4dd602bc100dfb877",
+    "part_bytes": 41996,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00004",
+    "range": [
+     262144,
+     327680
+    ],
+    "piece_sha256": "b483c9a952a9bb5679f39e020e98c886a4a900eb5a60a71381342c4ff27e2d6a",
+    "owned": [
+     264363,
+     327904
+    ],
+    "owned_sha256": "8fde1db6aa3eb1d7b6ad2e4cc03f3e4ad2c0bca79a42a559cd7ee4f2efe593b7",
+    "rows": 289,
+    "lines": 578,
+    "blank_lines": 289,
+    "non_empty_lines": 289,
+    "repeated_lines": 0,
+    "part_sha256": "0afdc6b5af9cb7287939a5ffa9553a69347bf412ecc3538e71e3479b5aeb52c3",
+    "part_bytes": 40209,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00005",
+    "range": [
+     327680,
+     393216
+    ],
+    "piece_sha256": "705f552ea84069f1ee66c12d2778c3bd95f81d752678e2056d25db2160a0c951",
+    "owned": [
+     327904,
+     393689
+    ],
+    "owned_sha256": "660bd2ee60afe4e3acce9964557c759d0c784a154855269e2cf460b6a26b4e1c",
+    "rows": 277,
+    "lines": 560,
+    "blank_lines": 281,
+    "non_empty_lines": 279,
+    "repeated_lines": 2,
+    "part_sha256": "f0702c88f41575747f4cf0a13cc21f8309e276ce0d9a60770888def228f5ccf3",
+    "part_bytes": 40802,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00006",
+    "range": [
+     393216,
+     458752
+    ],
+    "piece_sha256": "b17ff7a0a5893f80cce4cff68188af303b73e648c4ff12cc835ddbe183b88f0a",
+    "owned": [
+     393689,
+     460165
+    ],
+    "owned_sha256": "2cf5de177733e9f84ccd1e03b305c44af0e191ab6a829d0a68d30fb7f2fd49da",
+    "rows": 284,
+    "lines": 570,
+    "blank_lines": 286,
+    "non_empty_lines": 284,
+    "repeated_lines": 0,
+    "part_sha256": "685e559e33d1b96f8acd69ecc5d5529797057b68ae90567ea6b1520fe422caf5",
+    "part_bytes": 42284,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00007",
+    "range": [
+     458752,
+     524288
+    ],
+    "piece_sha256": "97d84e0dfc0445c5fcbf89fea699d9cca417646a47ad2a77999d267422b8f628",
+    "owned": [
+     460165,
+     524532
+    ],
+    "owned_sha256": "5e1b3b2f047801f1aaa4cf99168af17e671a7b94ebe25d9d3ac7e52e420b2509",
+    "rows": 351,
+    "lines": 706,
+    "blank_lines": 353,
+    "non_empty_lines": 353,
+    "repeated_lines": 2,
+    "part_sha256": "9a03d68473aba9fbd7a61890fa3360fdfd8ec7017dd171566ea1d2b12a88bf76",
+    "part_bytes": 44434,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00008",
+    "range": [
+     524288,
+     589824
+    ],
+    "piece_sha256": "5c5becc4609fee11c4a6cd2e6580ff2abd0bc589be7c40030a2a6c0b756bf135",
+    "owned": [
+     524532,
+     590435
+    ],
+    "owned_sha256": "0e6fac1ff48e5f20eba3945555416ec5f32221b8dd6647f384b010a13a7f6c91",
+    "rows": 355,
+    "lines": 710,
+    "blank_lines": 355,
+    "non_empty_lines": 355,
+    "repeated_lines": 0,
+    "part_sha256": "e3d88fef9b147a1b442d8a10240f901898f71cdc92e790d0bda4f4de2a6e3fca",
+    "part_bytes": 44270,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00009",
+    "range": [
+     589824,
+     655360
+    ],
+    "piece_sha256": "23be6a32d6f1187617a938f48829cce3f4448572361b28611b387cc8c9bcaf6c",
+    "owned": [
+     590435,
+     655391
+    ],
+    "owned_sha256": "42ecf5b43300a074214a72af2d42466893eebbd2bfb38941adf4a71f471fe0cf",
+    "rows": 231,
+    "lines": 462,
+    "blank_lines": 231,
+    "non_empty_lines": 231,
+    "repeated_lines": 0,
+    "part_sha256": "415482c753cce952e8563d8eb2f4bbbc197dc34637b57850d6706d355a26fcff",
+    "part_bytes": 41060,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00010",
+    "range": [
+     655360,
+     720896
+    ],
+    "piece_sha256": "af9bf3a2f36b1112ad68edfccb0510288de281c364ee606ce5be642515a592ca",
+    "owned": [
+     655391,
+     720910
+    ],
+    "owned_sha256": "2163ee0ec849e6adced76acc0e2a908ebf9c3d699672c8d564e19cc51eb36a8d",
+    "rows": 325,
+    "lines": 650,
+    "blank_lines": 325,
+    "non_empty_lines": 325,
+    "repeated_lines": 0,
+    "part_sha256": "7f6b23de045c4b405f8a114c4edeef859a4a1fe65688db100fb48cc8b3d34d4f",
+    "part_bytes": 43441,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00011",
+    "range": [
+     720896,
+     786432
+    ],
+    "piece_sha256": "a4e522cddd5f609d93335ef04a0a62b6a73101978c93c0898342412744880a90",
+    "owned": [
+     720910,
+     787795
+    ],
+    "owned_sha256": "3285d9578a9b4f0b98e2329ec66ff2e67441ca8901545b465be67b3be16548ef",
+    "rows": 232,
+    "lines": 466,
+    "blank_lines": 233,
+    "non_empty_lines": 233,
+    "repeated_lines": 1,
+    "part_sha256": "6932ac18d82384d07f81335dffcba07eccf54335179353c686beac62156b0159",
+    "part_bytes": 39255,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00012",
+    "range": [
+     786432,
+     851968
+    ],
+    "piece_sha256": "9316b463c15938decefaaceeb0949294ecd92a307a5cf21aa772bda5acddcff3",
+    "owned": [
+     787795,
+     851982
+    ],
+    "owned_sha256": "913d537daf8d77769776bd2d2b530b6ab56d7b04fe5b39ad7704b33c95f31675",
+    "rows": 275,
+    "lines": 550,
+    "blank_lines": 275,
+    "non_empty_lines": 275,
+    "repeated_lines": 0,
+    "part_sha256": "9ccff2cde56fb3843223fa9e9fa67f173f374159f43afe01534c6c1cf1ec3f3e",
+    "part_bytes": 41617,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00013",
+    "range": [
+     851968,
+     917504
+    ],
+    "piece_sha256": "d4231fd3d08d124ef680d210b5654533b527cc60d24bf811cda755eded63e973",
+    "owned": [
+     851982,
+     917517
+    ],
+    "owned_sha256": "db31fc3ce23ace5d66153aa9bb32e7728df4b42fdb89e7f9c9b1f84e1f1c2357",
+    "rows": 242,
+    "lines": 484,
+    "blank_lines": 242,
+    "non_empty_lines": 242,
+    "repeated_lines": 0,
+    "part_sha256": "56a157a73ef3f0d2a332763c5c11abc2763883c0b91000aba944c2585fa6b519",
+    "part_bytes": 39565,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00014",
+    "range": [
+     917504,
+     983040
+    ],
+    "piece_sha256": "66959c0e4ce649e15d481ce4c2b2ac5885a1ccc265955d9e202d5790d67474f7",
+    "owned": [
+     917517,
+     983066
+    ],
+    "owned_sha256": "e40f985ed4610dbea2a8d7134f18027683c3720140f6e193a33ec8ca29a5d41b",
+    "rows": 248,
+    "lines": 496,
+    "blank_lines": 248,
+    "non_empty_lines": 248,
+    "repeated_lines": 0,
+    "part_sha256": "73ea72693cf071dfe063f49f3045b8419cbc09c233551d2a73f9f3cd775d12ad",
+    "part_bytes": 39482,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00015",
+    "range": [
+     983040,
+     1048576
+    ],
+    "piece_sha256": "6314c54c267e1bdd608f41f75a950a05d612b0c581be490af9636f9dc3aabd84",
+    "owned": [
+     983066,
+     1049147
+    ],
+    "owned_sha256": "d305e553737f46a6df15bf8ea21c9597f0e05928c4fb5decabd02be999c4a639",
+    "rows": 306,
+    "lines": 612,
+    "blank_lines": 306,
+    "non_empty_lines": 306,
+    "repeated_lines": 0,
+    "part_sha256": "34eb2473eb758a12b19502a65353213165f2315d50d83e00be26d1408ee7b1f0",
+    "part_bytes": 44486,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00016",
+    "range": [
+     1048576,
+     1114112
+    ],
+    "piece_sha256": "794dc6999cbe6f186268eb8aed65c78ea360791e0a8b9ceba4319ad8eb9bbd6b",
+    "owned": [
+     1049147,
+     1114135
+    ],
+    "owned_sha256": "1e45e45e14c9b6fcfb6b1f27a804bc852d08a37b8883ddad8ad4d339b2d31b21",
+    "rows": 314,
+    "lines": 628,
+    "blank_lines": 314,
+    "non_empty_lines": 314,
+    "repeated_lines": 0,
+    "part_sha256": "d9449aa846289034c4ebd32b65b6e2eb20b40cd64ea240d6f7e71c455baae0d5",
+    "part_bytes": 42826,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00017",
+    "range": [
+     1114112,
+     1179648
+    ],
+    "piece_sha256": "9b37b81aa99259c0675c7d2e51ff476aa97cb04f29ca2a80e8c1cf1f6b190f02",
+    "owned": [
+     1114135,
+     1179754
+    ],
+    "owned_sha256": "a4600b6c347f4c00279ab4fc190d0cef1d935b8bc59030d3e0c15838a1915804",
+    "rows": 229,
+    "lines": 458,
+    "blank_lines": 229,
+    "non_empty_lines": 229,
+    "repeated_lines": 0,
+    "part_sha256": "86d355f7b7a6404c205f21db2d4c5042f3681ba9a3e2b7fa4a949a613d050d7b",
+    "part_bytes": 37434,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00018",
+    "range": [
+     1179648,
+     1245184
+    ],
+    "piece_sha256": "5823837474061dd7020a80014a8e5b80aa37f1a304d6d15f5db3b1ad527523c2",
+    "owned": [
+     1179754,
+     1246263
+    ],
+    "owned_sha256": "20d673f3ef22dc2528c5c0ea87c8cdf71fb2a13faf4ea08cf8e9c38eb2ef82d9",
+    "rows": 398,
+    "lines": 796,
+    "blank_lines": 398,
+    "non_empty_lines": 398,
+    "repeated_lines": 0,
+    "part_sha256": "083308efe83f5b5d67042799a51a6d42b4149d895e3de6faaa3ab00102578d47",
+    "part_bytes": 46717,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00019",
+    "range": [
+     1245184,
+     1310720
+    ],
+    "piece_sha256": "44f9ae1a04e7e47b1e48f15352c68a16c080296e43595bb0d256f385287a75d9",
+    "owned": [
+     1246263,
+     1311563
+    ],
+    "owned_sha256": "2572df3c451241d3dd8b5e169919fee6832b80ee2b5393262fdc9fdcea6dcff4",
+    "rows": 279,
+    "lines": 562,
+    "blank_lines": 282,
+    "non_empty_lines": 280,
+    "repeated_lines": 1,
+    "part_sha256": "ee33acebd36e30d2cea93b0ec51a35e8cfe99a5f284a32a2928b6ab37acf6f02",
+    "part_bytes": 40517,
+    "bytes_fetched_around": 131072
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00020",
+    "range": [
+     1310720,
+     1376256
+    ],
+    "piece_sha256": "6c149a4b189bd4255a1f025fee01cbd7a7b262b24b06f7de087828981860b7aa",
+    "owned": [
+     1311563,
+     1376689
+    ],
+    "owned_sha256": "f821c3270329494d8a358a0a08057c18388dd80ddfb01c18a29917ee2cc00994",
+    "rows": 249,
+    "lines": 498,
+    "blank_lines": 249,
+    "non_empty_lines": 249,
+    "repeated_lines": 0,
+    "part_sha256": "d52d4f9375fd72b4c10f8673de682bc530012fc59cf250c976a90f2dc3eabdbf",
+    "part_bytes": 39535,
+    "bytes_fetched_around": 106739
+   },
+   {
+    "part": "ind-doi-indiccorp--data__dg.txt--p00021",
+    "range": [
+     1376256,
+     1417459
+    ],
+    "piece_sha256": "0285eb113bdd84f46860486e5453ae7e49fcb86857a27c24f1362991bcacefd3",
+    "owned": [
+     1376689,
+     1417459
+    ],
+    "owned_sha256": "de55632f7551f0509a4b06e0d19226ec55040da8a0833b788b5e262876e47385",
+    "rows": 148,
+    "lines": 297,
+    "blank_lines": 149,
+    "non_empty_lines": 148,
+    "repeated_lines": 0,
+    "part_sha256": "135c8c2dd3196112ba46bab3d0686f1c040a5c6422157d0e257cf5d49070c29b",
+    "part_bytes": 25770,
+    "bytes_fetched_around": 65536
+   }
+  ],
+  "pass": true
+ },
+ "hi_joints": [
+  {
+   "joint": "data/hi-1.txt | data/hi-2.txt",
+   "joint_stream_offset": 26661096882,
+   "piece_bytes": 1000000,
+   "parts": [
+    "ind-hi-indiccorp--data__hi-1.txt--p26661",
+    "ind-hi-indiccorp--data__hi-2.txt--p00000"
+   ],
+   "owned": [
+    [
+     26661001391,
+     26661098684
+    ],
+    [
+     26661098684,
+     26662097408
+    ]
+   ],
+   "rows": [
+    153,
+    1312
+   ],
+   "pieces_meet": true,
+   "round_trip_equals_bytes_fetched_again": true,
+   "round_trip_sha256": "2380c004fe5bbef0706b48a95e965de19eba3a3b3b5219f9b9ad5397900d6067",
+   "line_over_the_joint": {
+    "stream_offset": 26661095955,
+    "bytes": 2728
+   },
+   "line_over_the_joint_is_one_document_of_1462s_length": true,
+   "next_part_starts_after_it": true,
+   "pieces": [
+    {
+     "part": "ind-hi-indiccorp--data__hi-1.txt--p26661",
+     "range": [
+      26661000000,
+      26661096882
+     ],
+     "piece_sha256": "337b0beb63ccba61a26205a89f1eadfe2f684dfce3cf2800d4fcbb0293d2edda",
+     "owned": [
+      26661001391,
+      26661098684
+     ],
+     "owned_sha256": "006db6c32fa3aec08f163537a50444969180ecd6638f3549d7fb26268ad293b2",
+     "rows": 153,
+     "lines": 306,
+     "blank_lines": 153,
+     "non_empty_lines": 153,
+     "repeated_lines": 0,
+     "part_sha256": "26d26763f7c1ecd9bc3e52914cf0c1b54698afca438e2fa414d17d7a70333243",
+     "part_bytes": 50593,
+     "bytes_fetched_around": 131072
+    },
+    {
+     "part": "ind-hi-indiccorp--data__hi-2.txt--p00000",
+     "range": [
+      0,
+      1000000
+     ],
+     "piece_sha256": "50578c89dd93d005f4d082e6aabcfdf3a7949702cd75f8a5865a2d068a47d68f",
+     "owned": [
+      26661098684,
+      26662097408
+     ],
+     "owned_sha256": "4ee3c33e634d8eb97ec7489579ca8b3e7fa201fd27f0e3fd4794444c24bf70ce",
+     "rows": 1312,
+     "lines": 2624,
+     "blank_lines": 1312,
+     "non_empty_lines": 1312,
+     "repeated_lines": 0,
+     "part_sha256": "98032c9cc2efcd084f0685b13a5804e508053d9ef242aac308d72f4d0f396601",
+     "part_bytes": 461607,
+     "bytes_fetched_around": 134578
+    }
+   ],
+   "pass": true
+  },
+  {
+   "joint": "data/hi-2.txt | data/hi-3.txt",
+   "joint_stream_offset": 53322193764,
+   "piece_bytes": 1000000,
+   "parts": [
+    "ind-hi-indiccorp--data__hi-2.txt--p26661",
+    "ind-hi-indiccorp--data__hi-3.txt--p00000"
+   ],
+   "owned": [
+    [
+     53322096935,
+     53322196334
+    ],
+    [
+     53322196334,
+     53323194508
+    ]
+   ],
+   "rows": [
+    121,
+    1411
+   ],
+   "pieces_meet": true,
+   "round_trip_equals_bytes_fetched_again": true,
+   "round_trip_sha256": "6c085014670c8f74a6a4ea44e7e8de6162cdb3f9f98655960c450e93ad2eb5e4",
+   "line_over_the_joint": {
+    "stream_offset": 53322193299,
+    "bytes": 3034
+   },
+   "line_over_the_joint_is_one_document_of_1462s_length": true,
+   "next_part_starts_after_it": true,
+   "pieces": [
+    {
+     "part": "ind-hi-indiccorp--data__hi-2.txt--p26661",
+     "range": [
+      26661000000,
+      26661096882
+     ],
+     "piece_sha256": "cab184dc56a362d7dc873baa10cc423632199ce84abe244f0efe8fc1be759e4b",
+     "owned": [
+      53322096935,
+      53322196334
+     ],
+     "owned_sha256": "3ed3f71b167a4e0a08b89312bca141927d8b4d2c6be38ef254db7174b81685d0",
+     "rows": 121,
+     "lines": 242,
+     "blank_lines": 121,
+     "non_empty_lines": 121,
+     "repeated_lines": 0,
+     "part_sha256": "da42d43967bb2e7a5c0085b1a8fc77027c62e9c9b9a49a6bd000260b63a96477",
+     "part_bytes": 48627,
+     "bytes_fetched_around": 131072
+    },
+    {
+     "part": "ind-hi-indiccorp--data__hi-3.txt--p00000",
+     "range": [
+      0,
+      1000000
+     ],
+     "piece_sha256": "03bba025f98364612b33e0327b2087dde3541f747e65eb1611c4d9d59c0a74c0",
+     "owned": [
+      53322196334,
+      53323194508
+     ],
+     "owned_sha256": "ac2fee4de2e2e2feae90f237e81daef5b4118b5e290ce1f945fe2818f43fa7c7",
+     "rows": 1411,
+     "lines": 2822,
+     "blank_lines": 1411,
+     "non_empty_lines": 1411,
+     "repeated_lines": 0,
+     "part_sha256": "0d5d79112f156cc602e7e148c62c5465bfb495d92ebf8407ea627077b18fac2e",
+     "part_bytes": 465478,
+     "bytes_fetched_around": 134578
+    }
+   ],
+   "pass": true
+  }
+ ],
+ "range_requests_by_the_converter": 78,
+ "bytes_fetched_by_the_converter": 6870702,
+ "seconds": 48.9
+}

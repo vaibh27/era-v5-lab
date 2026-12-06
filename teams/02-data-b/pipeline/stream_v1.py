@@ -7,8 +7,9 @@ A part is one or more files with known bytes and sha256 (one raw Hub file, or on
             "sha256"}]}. The file is read again whenever the parts in hand are done, so parts can be added while it runs.
             `make_queue` builds it from T02 R2's file list (source_list_v1_files.csv) or from a folder with SHA256SUMS.
             Every line carries its worker class ("worker": shared or tsai-only), taken from the `worker` column of
-            source_list_v1.csv (T02 R9).
-  guard     (T02 R9) `run --worker-class shared|tsai-only` refuses to start, before it reads or writes the store, unless
+            source_list_v1.csv (T02 R9). With --lanes <caps file>, every line also carries its pack's "lane" and the
+            lane's "lane_cap_b" (billions of tokens), which the sharded global dedup (#1456) reads.
+  guard    (T02 R9) `run --worker-class shared|tsai-only` refuses to start, before it reads or writes the store, unless
             the store prefix is the class's (/corpus/shared/ or /corpus/private/), every queue line has that class,
             and every line's pack is in the repository's source_list_v1.csv with that class; the queue is checked again
             each time the loop reads it. --dry-run checks the same.
@@ -54,6 +55,7 @@ Usage:
     python3 -I stream_v1.py make-queue --sha256sums <folder with SHA256SUMS> --worker-class shared --out queue.jsonl
         (only the shards of that class; the other class's shards go in another queue, for a worker of that class)
     python3 -I stream_v1.py make-queue --source-list ../supply/source_list_v1_files.csv --pack ind-pa-fw2 --out q.jsonl
+        [--lanes ../supply/source_list_v1_caps_1t.csv]   (each line gets its pack's lane and lane_cap_b)
     python3 -I stream_v1.py run --queue queue.jsonl --stages stages_sample1pct.json --worker-class shared \
         --store <dir or s3://b/p with /corpus/shared/ in it> --work <scratch dir> [--idle-shutdown 300] [--poll 30] [--on-idle "<command>"] [--dry-run] \
         [--worker-id <id>] [--claim-ttl 240] [--download-attempts 8] [--part-retries 2] [--script-commit <40 hex>]
@@ -510,6 +512,50 @@ def queue_from_source_list(csv_path, packs=None, sources=None):
     return assign_first_shards(out, _pack_places(csv_path))
 
 
+# ---- lanes (TSAI's follow-up on #1456: the sharded global dedup reads each part's lane, and the lane's cap, from the
+# queue, and refuses a queue entry without a lane) ------------------------------------------------------------------
+def source_lanes(csv_path):
+    """{pack_id: (lane, lane_cap_b or None)} from a source list's `lane` and `lane_cap_b` columns (the first-1T caps file
+    of #1406). A row with an empty lane gives its pack no lane. A lane name has no "/" or "\\" (the dedup's rule); a cap is
+    a number >= 0 in billions of tokens, or blank; every row of one lane has the same cap. Anything else is refused."""
+    out, caps = {}, {}
+    with open(csv_path, encoding="utf-8") as f:
+        for n, r in enumerate(csv.DictReader(f), 2):
+            lane, cell = (r.get("lane") or "").strip(), (r.get("lane_cap_b") or "").strip()
+            if not lane:
+                continue
+            if "/" in lane or "\\" in lane:
+                raise QueueRefused(f"{csv_path}: line {n}: lane {lane!r} has a \"/\" or \"\\\"")
+            try:
+                cap = float(cell) if cell else None
+            except ValueError:
+                cap = float("nan")
+            if cap is not None and not 0 <= cap < float("inf"):  # nan fails both comparisons
+                raise QueueRefused(f"{csv_path}: line {n}: lane_cap_b {cell!r} is not a number >= 0 (billions of tokens)")
+            if lane in caps and caps[lane] != cap:
+                raise QueueRefused(f"{csv_path}: lane {lane} has two caps ({caps[lane]} and {cap})")
+            if r["pack_id"] in out and out[r["pack_id"]] != (lane, cap):
+                raise QueueRefused(f"{csv_path}: pack {r['pack_id']} is in two lanes ({out[r['pack_id']][0]} and {lane})")
+            caps[lane] = cap
+            out[r["pack_id"]] = (lane, cap)
+    return out
+
+
+def add_lanes(queue, lanes):
+    """Give every part its pack's "lane", and "lane_cap_b" when the lane has a cap. A part whose pack has no lane is
+    refused (the first one is named), so a queue made with --lanes has a lane on every entry."""
+    missing = [p["part"] for p in queue if _pack_of(p["part"]) not in lanes]
+    if missing:
+        raise QueueRefused(f"{len(missing)} parts have no lane in the --lanes list (first: {missing[0]}); every queue "
+                           "entry needs one")
+    for p in queue:
+        lane, cap = lanes[_pack_of(p["part"])]
+        p["lane"] = lane
+        if cap is not None:
+            p["lane_cap_b"] = cap
+    return queue
+
+
 # ---- one part -----------------------------------------------------------------------------------------------------
 USER_AGENT = "era-v5-data-b-stream"
 
@@ -783,15 +829,37 @@ class ScriptCommitError(ValueError):
 HEX64, HEX40 = re.compile(r"[0-9a-f]{64}"), re.compile(r"[0-9a-f]{40}")
 F2_NOT_RUN = "not run by decision"  # Team 1's provenance.F2_NOT_RUN: no F2 in the production run (TSAI, 4 Dec; #1392)
 PINS_FILE = HERE / "pins_v1.json"  # Lab 6: the value every part must record for these pins (cleaner 1.3, tokenizer p1536)
+REQUIRED_PINS = ("cleaner_sha256", "tokenizer_sha256")  # a pins file without one of them would switch its check off
 
 
 def expected_pins(path):
-    """{pin: sha256} from the "pins" of pins_v1.json. PinsMissing if a value is not a full sha256 (64 lowercase hex)."""
-    pins = json.loads(Path(path).read_text(encoding="utf-8"))["pins"]
-    bad = sorted(k for k, v in pins.items() if not (isinstance(v, str) and HEX64.fullmatch(v)))
+    """{pin: sha256} from the "pins" of pins_v1.json. PinsMissing if a value is not a full sha256 (64 lowercase hex), or
+    if cleaner_sha256 or tokenizer_sha256 is not there: an empty or partial pins file must not turn the check off."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    pins = data.get("pins") if isinstance(data, dict) else None
+    if not isinstance(pins, dict):
+        raise PinsMissing(f'{Path(path).name}: no "pins" object')
+    bad = sorted(k for k in set(pins) | set(REQUIRED_PINS)
+                 if not (isinstance(pins.get(k), str) and HEX64.fullmatch(pins[k])))
     if bad:
-        raise PinsMissing(f"{Path(path).name}: {', '.join(bad)} must be a full sha256 (64 lowercase hex)")
+        raise PinsMissing(f"{Path(path).name}: {', '.join(bad)} must be a full sha256 (64 lowercase hex); "
+                          f"{' and '.join(REQUIRED_PINS)} are required")
     return pins
+
+
+class StorePinsRefused(ValueError):
+    """The store holds a done marker made with other pins than this run's. One store per pinned configuration."""
+
+
+def done_pins_differ(marker, expected):
+    """The pins of `expected` that a done marker records with another value or not at all, as text ("" when none)."""
+    have = (marker.get("pins") if isinstance(marker, dict) else None) or {}
+    bad = []
+    for pin, want in sorted(expected.items()):
+        got = have.get(pin)
+        if got != want:
+            bad.append(f"{pin} {got[:12] if isinstance(got, str) else 'not recorded'}, the run pins {want[:12]}")
+    return "; ".join(bad)
 
 
 def done_record(out, script_commit, expected=None):
@@ -810,9 +878,14 @@ def done_record(out, script_commit, expected=None):
       script_commit             the commit of this repository's code (40 hex), from the caller
     counts: shards, docs and tokens (the shard manifests' doc_count and token_count; 0 when every document of the part
     was dropped) and, from the part manifests, rows_raw (rows into the cleaner) and rows_clean (rows out of it).
+    piece_sha256 (#1511, TSAI): when the part manifests' clean.claim records one (a byte-range piece of a .txt file, from
+    teams/04-ke2/txt_pieces/txt_to_part.py), the sha256 of the piece's own bytes as downloaded; every part manifest must
+    give the key and the same 64 lowercase hex (a null, a number, a list or an object fails the part). A part whose claim has
+    no such key (a parquet Hub file) gets none.
 
     PinsMissing, naming each problem, when the output holds no manifest of either kind, a pin is missing, malformed or
-    not the same in two manifests, a count is not a whole number, or script_commit is not 40 hex. With `expected`
+    not the same in two manifests, a count is not a whole number, a piece_sha256 is malformed or not the same in every
+    part manifest, or script_commit is not 40 hex. With `expected`
     ({pin: value}, main() passes pins_v1.json's), also when the part records another value, or none, for one of them."""
     shards, parts = [], []
     for p in sorted(Path(out).rglob("*.json")):
@@ -869,9 +942,18 @@ def done_record(out, script_commit, expected=None):
             counts[name] = sum(values)
         else:
             bad.append(f"count {name} {values[:5]}")
+    extra = {}  # #1511 (TSAI): a .txt piece's own sha256, from the claim the clean job recorded in the part manifest
+    claims = [(d.get("clean") or {}).get("claim") for d in parts]
+    given = [isinstance(c, dict) and "piece_sha256" in c for c in claims]
+    if any(given):  # a .txt part: every part manifest gives the key, and one well-formed value (types checked first)
+        vals = [c["piece_sha256"] if g else None for c, g in zip(claims, given, strict=True)]
+        if all(isinstance(v, str) and HEX64.fullmatch(v) for v in vals) and len(set(vals)) == 1:
+            extra["piece_sha256"] = vals[0]
+        else:  # null, not a string, not 64 lowercase hex, in one part manifest and not in another, or two values
+            bad.append(f"piece_sha256 {[repr(v)[:20] if g else 'missing' for v, g in zip(vals, given, strict=True)]}")
     if bad:
         raise PinsMissing("no done marker: the last stage's manifests do not give " + "; ".join(bad))
-    return {"pins": pins, "counts": counts}
+    return {"pins": pins, "counts": counts, **extra}
 
 
 def script_commit_of(folder=HERE):
@@ -1077,7 +1159,8 @@ CLAIM_ERROR_LIMIT = 3  # passes in which the claim step of one part may fail bef
 
 def run(queue_path, store, stages, work, *, worker_class, upload, record, skip=None, fetcher=fetch,
         idle_shutdown=DEFAULT_IDLE_SHUTDOWN, poll=30, on_idle=None, clock=time.monotonic, sleep=time.sleep, log=print,
-        worker_id=None, claim_ttl=DEFAULT_CLAIM_TTL, part_retries=2, download_attempts=8, download_opts=None):
+        worker_id=None, claim_ttl=DEFAULT_CLAIM_TTL, part_retries=2, download_attempts=8, download_opts=None,
+        expected=None):
     """Process every part of the queue that has no done marker, then wait for new parts; stop after idle_shutdown
     seconds with nothing to do. A part is claimed (claims/<part>.json) before its download; a part claimed by another
     worker is skipped and looked at again on the next pass. A part whose download fails is put back and tried again
@@ -1096,7 +1179,12 @@ def run(queue_path, store, stages, work, *, worker_class, upload, record, skip=N
 
     T02 R1 condition 2: `record(out)` gives the done marker's {"pins", "counts"} from the last stage's output (main()
     passes done_record with the script commit). It runs right after the stages: when it raises (PinsMissing), the part
-    fails before anything is uploaded, and no done marker is written."""
+    fails before anything is uploaded, and no done marker is written.
+
+    #1502 follow-up: with `expected` ({pin: value}, main() passes pins_v1.json's), a part with a done marker is skipped
+    only when the marker records the same value for each of those pins. A marker with another value, or none, stops the
+    run (StorePinsRefused; main() exits 2) before this pass claims anything, its held claims released: a store holds
+    the parts of one pinned configuration, so a new cleaner or tokenizer needs a new store."""
     work = Path(work)
     missing = [m for m in ("get_json_etag", "put_json_if_absent", "replace_json_if") if not hasattr(store, m)]
     if missing:
@@ -1119,6 +1207,7 @@ def run(queue_path, store, stages, work, *, worker_class, upload, record, skip=N
     counts = Counts(done=0, failed=0, claimed_elsewhere=0,
                     skipped=sum(1 for p in read_queue(queue_path) if store.exists(f"done/{p['part']}.json")))
     failed, tries, claim_errors = set(), {}, {}
+    pins_ok = set()  # parts whose done marker has the expected pins (read once)
     idle_since = None
     with Heartbeat(claims, claims.ttl / 4, log), ThreadPoolExecutor(max_workers=1) as pool:
         while True:
@@ -1129,14 +1218,27 @@ def run(queue_path, store, stages, work, *, worker_class, upload, record, skip=N
                 for held in list(claims.held):  # parts waiting for a download retry: free them for other workers
                     _release(claims, held, log)
                 raise
-            todo = []
+            todo, stale = [], []
             for p in queue:
                 if p["part"] in failed:
                     continue
                 if store.exists(f"done/{p['part']}.json"):
+                    if expected and p["part"] not in pins_ok:  # #1502 follow-up: done with this run's pins?
+                        bad = done_pins_differ(store.get_json(f"done/{p['part']}.json"), expected)
+                        if bad:
+                            stale.append(f"{p['part']} ({bad})")
+                        else:
+                            pins_ok.add(p["part"])
                     shutil.rmtree(work / p["part"], ignore_errors=True)  # done by any worker: a leftover raw goes
                     continue
                 todo.append(p)
+            if stale:
+                for held in list(claims.held):  # parts waiting for a download retry: free them for other workers
+                    _release(claims, held, log)
+                raise StorePinsRefused(
+                    f"{len(stale)} done marker(s) made with other pins than {PINS_FILE.name}: {'; '.join(stale[:3])}"
+                    + (f"; and {len(stale) - 3} more" if len(stale) > 3 else "")
+                    + ". A store holds one pinned configuration: give this run a new store")
             worked = False  # did this pass do any part itself, or was every part left to another worker?
             if todo:
                 nxt = pool.submit(_download_state, todo[0], work, store, fetcher, claims, dl)
@@ -1363,6 +1465,9 @@ def main(argv=None):
                    "--source-list; default: source_list_v1.csv next to it)")
     q.add_argument("--worker-class", choices=sorted(WORKER_CLASSES), help="the parts' worker class (with --sha256sums, "
                    "which has no source list)")
+    q.add_argument("--lanes", help="a source list with `lane` and `lane_cap_b` columns (#1406's first-1T caps file): "
+                   "every part gets its pack's lane and cap, and a pack with no lane there is refused. Without it the "
+                   "entries have no lane (the sharded global dedup refuses such a queue)")
     q.add_argument("--out", required=True)
     r = sub.add_parser("run")
     r.add_argument("--queue", required=True)
@@ -1398,6 +1503,8 @@ def main(argv=None):
             other = []
             parts = (queue_from_sha256sums(a.sha256sums, a.worker_class, other) if a.sha256sums else
                      queue_from_source_list(a.source_list, a.pack, a.sources))
+            if a.lanes:
+                add_lanes(parts, source_lanes(a.lanes))
         except QueueRefused as e:
             print(f"refused: {e}", file=sys.stderr)
             return 2
@@ -1409,7 +1516,8 @@ def main(argv=None):
         print(f"wrote {a.out}: {len(parts)} parts, {sum(len(p['files']) for p in parts)} files; worker class: "
               + (", ".join(f"{k} {v}" for k, v in sorted(by.items())) or "none")
               + (f"; left out {len(other)} shards of the other class (queue them with the other --worker-class)"
-                 if other else ""))
+                 if other else "")
+              + (f"; lanes: {', '.join(sorted({p['lane'] for p in parts}))}" if a.lanes else ""))
         return 0
     if a.claim_ttl <= 0:
         ap.error("--claim-ttl must be more than 0 seconds")
@@ -1442,8 +1550,9 @@ def main(argv=None):
     try:
         c = run(a.queue, open_store(a.store), stages, a.work, worker_class=a.worker_class, upload=upload, skip=skip,
                 record=lambda out: done_record(out, commit, expected), idle_shutdown=a.idle_shutdown, poll=a.poll, on_idle=a.on_idle, worker_id=a.worker_id,
-                claim_ttl=a.claim_ttl, part_retries=a.part_retries, download_attempts=a.download_attempts)
-    except QueueRefused as e:  # a queue line of another class was added while the run went on
+                claim_ttl=a.claim_ttl, part_retries=a.part_retries, download_attempts=a.download_attempts,
+                expected=expected)
+    except (QueueRefused, StorePinsRefused) as e:  # a queue line of another class, or a done marker of other pins
         print(f"refused: {e}", file=sys.stderr)
         return 2
     held = ""

@@ -125,7 +125,9 @@ def test_real_p1536_ids_are_the_same_as_the_default_call(tmp_path, monkeypatch):
     default_ids = [tok.encode(t).ids for t in texts if t]    # what the scorer built before this change
     assert default_ids[1].count(think) == 1 and default_ids[2].count(eos) == 1
 
-    result, seen = run_scorer(tmp_path, monkeypatch, P1536, texts, vocab_size=vocab + 1, start_id=vocab)
+    # vocab_size is p1536's own: a larger one is the production vocabulary, where tokenizer.json ids are not scored
+    # (test_bpb_scorer_vocab1m.py). The start id is only a model input, so the stand-in needs no row for it.
+    result, seen = run_scorer(tmp_path, monkeypatch, P1536, texts, vocab_size=vocab, start_id=vocab)
 
     assert [x[1:] for x in seen] == [ids[:-1] for ids in default_ids]     # same ids as the default call
     assert result["scored_tokens"] == sum(len(ids) for ids in default_ids)

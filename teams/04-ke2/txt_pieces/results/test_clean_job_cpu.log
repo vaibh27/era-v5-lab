@@ -1,0 +1,10 @@
+# T04 .txt converter checks run log, 2026-12-06T15:16:25Z
+# python 3.12.16 | pytest 8.3.4
+# code: 2e122b661a08a036951c93d41da67776fef5cd1c
+# from the lab root:
+$ python -B -m pytest -p no:cacheprovider -q teams/01-data-a/pipeline/tests/test_clean_job.py --deselect teams/01-data-a/pipeline/tests/test_clean_job.py::test_a_failure_with_workers_stops_the_job_and_a_resume_with_another_number_finishes_it --deselect teams/01-data-a/pipeline/tests/test_clean_job.py::test_a_cleaner_error_in_workers_leaves_the_record_of_the_failure_the_job_reports --deselect teams/01-data-a/pipeline/tests/test_clean_job.py::test_a_worker_that_dies_is_named_and_the_job_can_be_resumed --deselect teams/01-data-a/pipeline/tests/test_clean_job.py::test_the_reports_and_the_summary_hold_the_drop_reasons_of_a_cleaner_that_has_them[3]
+# exit code: 0
+# --- stdout and stderr ---
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed, 4 deselected in 22.94s

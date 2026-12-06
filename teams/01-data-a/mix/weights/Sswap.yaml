@@ -1,0 +1,11 @@
+# D6 proxy-run mix Sswap: science doubled (0.07 -> 0.14) with the extra taken from code, English kept at 0.50.
+# Checks why Sup (science 0.14, every other lane rescaled) made science worse: if science improves here, the Sup result
+# came from Sup's English cut (science bpb tracks the English share), not from the science data itself.
+name: Sswap
+lanes:
+  english: .50
+  code: .15
+  code-adjacent: .05
+  math: .08
+  science: .14
+  indic: .08

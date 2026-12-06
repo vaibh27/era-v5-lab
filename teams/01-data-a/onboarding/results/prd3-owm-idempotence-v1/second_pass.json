@@ -1,0 +1,107 @@
+{
+  "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+  "documents": 1000,
+  "manifest_sha256": "143a2cb376ccba43ce30ac22b19829c4941715c0a1982b18854684b7121557e1",
+  "profiles": {
+    "finemath": {
+      "cases": [
+        {
+          "action_pass2": "fix",
+          "char_class_delta": {
+            "digit": -8,
+            "letter": -29,
+            "punctuation": -6,
+            "space": -8
+          },
+          "created_by": null,
+          "doc_id": "c9c130647829aefa6c3af6ec841b7a8fb24ddbe8113672665792f71e5bda33c5",
+          "fired_pass1": "fix",
+          "length_delta": -51,
+          "rule_pass2": "DA-C3-005",
+          "rules_fixing_pass1": [
+            "DA-C3-005"
+          ],
+          "self_idempotent": false,
+          "stable_pass3": true
+        },
+        {
+          "action_pass2": "fix",
+          "char_class_delta": {
+            "letter": -11,
+            "newline": -1,
+            "punctuation": -8,
+            "space": -3,
+            "symbol": -2
+          },
+          "created_by": "f1_rule.py",
+          "doc_id": "2d83133ff4a80095807bb54a463e887e728fd2fae5b22dfe7d335501f786a5a7",
+          "fired_pass1": "fix",
+          "length_delta": -25,
+          "rule_pass2": "DA-D3-005",
+          "rules_fixing_pass1": [
+            "DA-D3-005",
+            "f1_rule.py"
+          ],
+          "self_idempotent": true,
+          "stable_pass3": true
+        }
+      ],
+      "reference_pack": "math-finemath",
+      "second_pass_changes": 2
+    },
+    "megamath": {
+      "cases": [
+        {
+          "action_pass2": "fix",
+          "char_class_delta": {
+            "letter": -11,
+            "newline": -1,
+            "punctuation": -8,
+            "space": -3,
+            "symbol": -2
+          },
+          "created_by": "f1_rule.py",
+          "doc_id": "2d83133ff4a80095807bb54a463e887e728fd2fae5b22dfe7d335501f786a5a7",
+          "fired_pass1": "fix",
+          "length_delta": -25,
+          "rule_pass2": "DA-D3-005",
+          "rules_fixing_pass1": [
+            "DA-D3-005",
+            "f1_rule.py"
+          ],
+          "self_idempotent": true,
+          "stable_pass3": true
+        }
+      ],
+      "reference_pack": "math-megamath",
+      "second_pass_changes": 1
+    },
+    "shared": {
+      "cases": [
+        {
+          "action_pass2": "fix",
+          "char_class_delta": {
+            "letter": -11,
+            "newline": -1,
+            "punctuation": -8,
+            "space": -3,
+            "symbol": -2
+          },
+          "created_by": "f1_rule.py",
+          "doc_id": "2d83133ff4a80095807bb54a463e887e728fd2fae5b22dfe7d335501f786a5a7",
+          "fired_pass1": "fix",
+          "length_delta": -25,
+          "rule_pass2": "DA-D3-005",
+          "rules_fixing_pass1": [
+            "DA-D3-005",
+            "f1_rule.py"
+          ],
+          "self_idempotent": true,
+          "stable_pass3": true
+        }
+      ],
+      "reference_pack": "math-megamath",
+      "second_pass_changes": 1
+    }
+  }
+}

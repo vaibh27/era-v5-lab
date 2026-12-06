@@ -1,0 +1,9 @@
+# T04 .txt converter checks run log, 2026-12-06T15:16:10Z
+# python 3.12.16 | pytest 8.3.4
+# code: 2e122b661a08a036951c93d41da67776fef5cd1c
+# from the lab root:
+$ python -B -m pytest -p no:cacheprovider -q teams/04-ke2/tests/test_txt_to_part.py teams/04-ke2/tests/test_txt_pieces.py
+# exit code: 0
+# --- stdout and stderr ---
+..........................................                               [100%]
+42 passed in 10.59s

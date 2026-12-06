@@ -38,8 +38,10 @@ reconcile reports. Hashes and IDs only, no text.
 
 ## Differences from 4 Dec's run, and why
 
-- **The lanes.** Today's `make-queue` writes no lane, so the script adds `"lane"` to each queue entry before streaming
-  (`add_lanes`); nothing else in the queue changes.
+- **The lanes.** The script adds each queue entry's `"lane"` before streaming (`add_lanes`); nothing else in the queue
+  changes. The run logged here added the lanes by hand (web, indic-hi, no caps). Since #1406 and #1471, `add_lanes`
+  copies each pack's lane and `lane_cap_b` from #1406's caps table, as `make-queue --lanes` does, because the R2b
+  configs now check the queue against that table (`lanes_file`); a rerun gives the same lanes, with caps 220 and 12.4.
 - **The raw parts.** Rebuilt on this machine from the week-1 pack files (`make_raw.py`, 100 rows a split of each of the
   38 packs), which are not the files 4 Dec's run used: the raw sha256 differ from the committed `inputs/`, so the run of
   record's clean ran with this inventory's sha256 (the committed `run_clean.json` with only `manifest_sha256` changed),

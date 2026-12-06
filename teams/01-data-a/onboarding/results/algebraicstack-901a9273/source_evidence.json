@@ -1,0 +1,1804 @@
+{
+  "packs": [
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/agda0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/agda0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "agda",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 23489609,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "06bab2c632afa27bfa48783b3e670673af8d731eb3dd836af21cabc8c511dc43",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "a5e8b93ac19c717d9a380688175920c82a3d6a6dd27f214150be4d04b7692f37",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "47172d1d688a9f7f067bf223145c98d8c5b042788176493423850421bfd30d4f",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "47172d1d688a9f7f067bf223145c98d8c5b042788176493423850421bfd30d4f",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "47172d1d688a9f7f067bf223145c98d8c5b042788176493423850421bfd30d4f",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.1829032319947146,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 29.3187526876844,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "agda",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-agda",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "agda",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/c0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/c0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "c",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 14341007,
+        "remote_bytes_read": 196609,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "f30041056cbc090d20bcb2c93b2103b4022999ea2fcacc9d79c8a6ca22b4549f",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "c30dd327ba16dd87b934c63f257cc18535c00f3097913fa06a198ab5b3d69eb0",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "e411cd763abe737f35e6d881cae14a69e19391f63c3a182bb567b601101b0345",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "e411cd763abe737f35e6d881cae14a69e19391f63c3a182bb567b601101b0345",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "e411cd763abe737f35e6d881cae14a69e19391f63c3a182bb567b601101b0345",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 1.7166173869918566,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 37.282623655671735,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "c",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-c",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "c",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/github-coq-train-0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/github-coq-train-0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "coq",
+          "metadata_label_checked_rows": 0,
+          "path_only_rows": 64,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 159963702,
+        "remote_bytes_read": 262145,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "db775283c95e811648acb8f72c38d0370dfed46dec887f61fbc7926f062a3100",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "37436366dbe319df50fd39c246c93cad4dce5b08e19a9785c0779b7aa79e4d28",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "b1a00c08771b4600feab1074395789a2d80000360d7c7f3826183bc0e8fa6091",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "b1a00c08771b4600feab1074395789a2d80000360d7c7f3826183bc0e8fa6091",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "b1a00c08771b4600feab1074395789a2d80000360d7c7f3826183bc0e8fa6091",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.4305785869946703,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 26.33117906265021,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "coq",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-coq",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 3,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "coq",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/cpp0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/cpp0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "cpp",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 114405443,
+        "remote_bytes_read": 196609,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "d10cccef10c9a3d3d31b84f3212d07fcc07fc5b3d866f00552045eba7e356ec1",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "9e94782139f52e1bd0b61793a557ace243cdd4c8b7da27f081fcc7884a76582d",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "f31d7b2dc292f1d4bb781f3a7000e9b7143f088bfc6a70ad14a0e79d03161190",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "f31d7b2dc292f1d4bb781f3a7000e9b7143f088bfc6a70ad14a0e79d03161190",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "f31d7b2dc292f1d4bb781f3a7000e9b7143f088bfc6a70ad14a0e79d03161190",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 1.1651785379945068,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 54.92720464123561,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "cpp",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-cpp",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 5,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "cpp",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/fortran0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/fortran0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "fortran",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 128540926,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "53f9e3ca2dcd9dcf13034e6f7c0babd6bedab40fc7a48c37ef9fe41772c41662",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "7d48f619ba44b272d212306ec8e4a0e7ada3cee961dbfcac74ad6bf319f3d985",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "b21cb193596b849b837cc1789a791cf7f87b62e442dae6e5841436354ed1f185",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "b21cb193596b849b837cc1789a791cf7f87b62e442dae6e5841436354ed1f185",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "b21cb193596b849b837cc1789a791cf7f87b62e442dae6e5841436354ed1f185",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.187501369000529,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 29.257124547191324,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "fortran",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-fortran",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 4,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "fortran",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/gap0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/gap0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "gap",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 1936287,
+        "remote_bytes_read": 196609,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "bd8bfff22b5f6020a18e3e54481efce52d656ca569aceb170f6e6d5c08b25292",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "9025c97097a608d2bcc848fb80f034c19cefd733ba9d6861f3bc5e966f6fe6c3",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "98a5ae5502e6ac3b5ef72a15bc36cc5bb011449bc9a168e280a9898306e09be8",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "98a5ae5502e6ac3b5ef72a15bc36cc5bb011449bc9a168e280a9898306e09be8",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "98a5ae5502e6ac3b5ef72a15bc36cc5bb011449bc9a168e280a9898306e09be8",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 1.3235207539983094,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 48.35587187179216,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "gap",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-gap",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "gap",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/haskell0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/haskell0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "haskell",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 7342825,
+        "remote_bytes_read": 196609,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "a40eaee2cca6fd2f961ee2f6f21c838518b5babdac736632d5aec792a3d60838",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "52571d234135fcb82a4f80a8c45786761387eca23969dcef4cbfe876edcad9f3",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "517f38d212b4245cb33107cd2967dc7891e6e8c5ff08ce3743fa38a9c9858ceb",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "517f38d212b4245cb33107cd2967dc7891e6e8c5ff08ce3743fa38a9c9858ceb",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "517f38d212b4245cb33107cd2967dc7891e6e8c5ff08ce3743fa38a9c9858ceb",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 1.892674798000371,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 33.81457821893999,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "haskell",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-haskell",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "haskell",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/idris0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/idris0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "idris",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 8656552,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "a958a950c103dc6b84371259bf423abb99cbfc2a4a898f7899cec89bdca3bae5",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "17c30850433a60ffa24e6341bff36effba172063453f2c393db16eb7d59834f5",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "af14ca91a2d2719fc99664ce4a1e7a3be19e3854f403452e5dcab1a6840d5469",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "af14ca91a2d2719fc99664ce4a1e7a3be19e3854f403452e5dcab1a6840d5469",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "af14ca91a2d2719fc99664ce4a1e7a3be19e3854f403452e5dcab1a6840d5469",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 1.3000141759985127,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 49.230232394076005,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "idris",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-idris",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "idris",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/isa_proofsteps.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/isa_proofsteps.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "isabelle",
+          "metadata_label_checked_rows": 0,
+          "path_only_rows": 64,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 93217201,
+        "remote_bytes_read": 65537,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "dffd6082dfb8e56ae3b055bb99a14059ea997c80c350af29b45279e70dd93b70",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "9d547004fdf27b06696ad707f28ba21a9914a890e048b106bae66e463463d3cb",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "d61f5cec4a1dbad6e7798794d841c09017b22c8bd2e4571bed410fe87a3f0023",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "d61f5cec4a1dbad6e7798794d841c09017b22c8bd2e4571bed410fe87a3f0023",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "d61f5cec4a1dbad6e7798794d841c09017b22c8bd2e4571bed410fe87a3f0023",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.41249441500986,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 26.528558823518946,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "isabelle",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-isabelle",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 2,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "isabelle",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/julia0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/julia0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "julia",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 69439299,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "6073c209190c587e2cbdfd508a6bcccf8b0c1cf369c11689d7c6c072a868b6a2",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "e468f03c72ea7c8f8db0ac291269a17db58fbdf18241be68285338c52f3996c4",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "76531d1ba349e3a84556472dd4dfa23e47702a501c784cb42e6b4d845d96e7e0",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "76531d1ba349e3a84556472dd4dfa23e47702a501c784cb42e6b4d845d96e7e0",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "76531d1ba349e3a84556472dd4dfa23e47702a501c784cb42e6b4d845d96e7e0",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.198440639011096,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 29.11154336593255,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "julia",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-julia",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 6,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "julia",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/lean_proofsteps.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/lean_proofsteps.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "lean",
+          "metadata_label_checked_rows": 0,
+          "path_only_rows": 64,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 12699102,
+        "remote_bytes_read": 262145,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "89381a5f6ac3349a5cc8566b52830ae89db74df5aaeee2e3dd5a72de3040623e",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "f042e8610c97318dbe031ef577f6ba202c8a98971e004e7582fb6d5d35d666b7",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "c9c7a1840f6c214338b4da0fe31b245ffb7140e38e2b952da6a49274a7fd31fd",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 3,
+          "fix": 0,
+          "keep": 61
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 3,
+            "fix": 0,
+            "keep": 61
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "bdfab7b71d79381226f10d77c29289359385167e15ec1f77854984f257a50765",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "bdfab7b71d79381226f10d77c29289359385167e15ec1f77854984f257a50765",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 4.596665517005022,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 13.923136187141912,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "lean",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-lean",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 61,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 2,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "lean",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {
+        "blank_retained_output": 3
+      },
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/maple0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/maple0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "maple",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 1274918,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "1f26ef5c8075cae2adc10112f1afc961f4c12d7416afd26f5ed6606e67a31565",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "20acaa1459c299a6d137ea86f90a2705e24ee42a05abfb8c3b0d5cc3c7c7fd77",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "96822f14efb3f8652e31a1dc4f13aee3df971026bb1545781bd4ec63cddbc141",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "96822f14efb3f8652e31a1dc4f13aee3df971026bb1545781bd4ec63cddbc141",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "96822f14efb3f8652e31a1dc4f13aee3df971026bb1545781bd4ec63cddbc141",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.0076918480044696,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 31.87740193477018,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "maple",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-maple",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "maple",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/github-MATLAB-train-0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/github-MATLAB-train-0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "matlab",
+          "metadata_label_checked_rows": 0,
+          "path_only_rows": 64,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 50744800,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "4e7a8abbd1ebcc39b550ca42493ad95d0ecb71870386cdb0fd1b46bc9ffc8acf",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "0d410fd66302bbf425e0901c4c77d780553c884dfe9e0ccb2ee03a6d5a634891",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "54bb7843f7a0b7554ef95c46d8ea7a9dad7054f83d860658a203d52bf17419eb",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "54bb7843f7a0b7554ef95c46d8ea7a9dad7054f83d860658a203d52bf17419eb",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "54bb7843f7a0b7554ef95c46d8ea7a9dad7054f83d860658a203d52bf17419eb",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 1.777875400002813,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 35.99802325849086,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "matlab",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-matlab",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 4,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "matlab",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/python0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/python0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "python",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 115687724,
+        "remote_bytes_read": 196609,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "374d07efc452f5d148760cef1cea5525850881cdffd3fb80ed3fcf40dc7b396f",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "810eb4e9a4ef58b9dd8c0d2d03b1ad703129ec6eeae561720c5b16e07eae0553",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "63c4c129de54acbc36c191f40513717c8ef96f385dc7087ad95d03f38052d9f5",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "63c4c129de54acbc36c191f40513717c8ef96f385dc7087ad95d03f38052d9f5",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "63c4c129de54acbc36c191f40513717c8ef96f385dc7087ad95d03f38052d9f5",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 2.367480111992336,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 27.032962040868533,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "python",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-python",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 42,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "python",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/r0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/r0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "r",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 54474201,
+        "remote_bytes_read": 131073,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "fc620a43be1ef45ee8e8e8910005cbbeeec50235f3837a9082fc86b62d267430",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "00a7bc1c2e3d7cc3ce9020ac839e0797a84f56c5a3a394eb197b75c777231546",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "76257afa76b31ca82822067cd83f960963bf796a7b2ea38707c6b8f5ce7a36b0",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "76257afa76b31ca82822067cd83f960963bf796a7b2ea38707c6b8f5ce7a36b0",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "76257afa76b31ca82822067cd83f960963bf796a7b2ea38707c6b8f5ce7a36b0",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 3.3309375079988968,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 19.213809879744282,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "r",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-r",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "r",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "algebraic-stack/train/tex0000.jsonl.zst",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "EleutherAI/proof-pile-2",
+        "identity_note": "Sample hash is not a whole-asset checksum; IDs remain provisional.",
+        "language_routing_validation": {
+          "asset_path": "algebraic-stack/train/tex0000.jsonl.zst",
+          "conflicting_rows": 0,
+          "input_rows": 64,
+          "language": "tex",
+          "metadata_label_checked_rows": 64,
+          "path_only_rows": 0,
+          "policy": "algebraic-stack-path-v1",
+          "routed_rows": 64,
+          "status": "PASS",
+          "unresolved_rows": 0
+        },
+        "original_text_mapping": {
+          "adapter": "text",
+          "allow_blank": true,
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 262218789,
+        "remote_bytes_read": 393217,
+        "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+        "rows": 64,
+        "sample_sha256": "488bc3e01cd6fc1b09f5405578974dc85b07e9662b319d19e8c591a3a0cefaec",
+        "selection": "prefix; not representative",
+        "upstream_metadata_sha256": "d1d231c8ddaf4af5a7f72dd9fbc63c427e04bd7b439f981d2ce04abc041c1c73",
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "766ff9e1e55f3b0f3d5de48758d26cc8d450a5451ebedb91586f586b5d62a9cd",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 64
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC only; drop blank text; preserve code, IR, markup, indentation and joiners. Source-specific disease rules and privacy coverage remain under review.",
+        "profile": "preserve-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 64
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "766ff9e1e55f3b0f3d5de48758d26cc8d450a5451ebedb91586f586b5d62a9cd",
+        "parts": 1,
+        "rows": 64
+      },
+      "converted_manifest_sha256": "766ff9e1e55f3b0f3d5de48758d26cc8d450a5451ebedb91586f586b5d62a9cd",
+      "dataset": "proof-pile-2 algebraic-stack",
+      "elapsed_seconds": 3.0568771270045545,
+      "hub_id": "EleutherAI/proof-pile-2",
+      "input_rows": 64,
+      "input_rows_per_second": 20.936399253546,
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": "tex",
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-tex",
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "retained_rows": 64,
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 3,
+        "basis": "pinned file names and dataset-card language table",
+        "language": "tex",
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "sample_only": true,
+      "source_key": "3204b2a1ea37c0e6",
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "subset": "algebraic-stack",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "blockers": [
+        "notebook kernel/language unresolved; do not assume Python"
+      ],
+      "dataset": "proof-pile-2 algebraic-stack",
+      "hub_id": "EleutherAI/proof-pile-2",
+      "metadata": {
+        "domain": "math",
+        "lane": "math",
+        "language": null,
+        "license": "not set by the repo: each source keeps its licence (code from The Stack and others)",
+        "license_source": "https://huggingface.co/datasets/EleutherAI/proof-pile-2/blob/901a9273a770e9d4138c5ddd91802f9c5c6cdc4b/README.md",
+        "script": "Latn"
+      },
+      "metadata_status": "proposed; classification and terms not approved",
+      "pack_id": "b2-proof-pile-2-algebraic-stack-unresolved",
+      "production_ready": false,
+      "profile": "preserve-v1",
+      "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+      "routing": {
+        "asset_count": 1,
+        "basis": "pinned file names and dataset-card language table",
+        "language": null,
+        "note": "Language labels describe source assets; no document syntax classifier.",
+        "pilot_selection": "proofsteps when available, otherwise lexicographic first asset",
+        "policy": "algebraic-stack-path-v1"
+      },
+      "source_key": "3204b2a1ea37c0e6",
+      "status": "blocked",
+      "subset": "algebraic-stack"
+    }
+  ],
+  "production_ready": false,
+  "revision": "901a9273a770e9d4138c5ddd91802f9c5c6cdc4b",
+  "source_key": "3204b2a1ea37c0e6",
+  "upstream_evidence": {
+    "card_sha256": "2db677a91d955797ca3db9c95ec9a591a7887e9311cf24e4a23cdad6d74fbc4e",
+    "metadata_sha256": "d7a38fadb3bdebfaaba071ddf19efdd6e944e906bcaf070ce4d2c046e37094da"
+  }
+}

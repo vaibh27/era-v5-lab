@@ -1,0 +1,601 @@
+{
+  "assets": [
+    {
+      "acquisition": {
+        "asset_path": "finemath-3plus/train-00036-of-00128.parquet",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "HuggingFaceTB/finemath",
+        "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+        "original_text_mapping": {
+          "adapter": "text",
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 509331460,
+        "remote_bytes_read": 7001739,
+        "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+        "row_group_selections": [
+          {
+            "compressed_group_bytes": 3194231,
+            "group_rows": 1000,
+            "row_group": 5,
+            "upstream_row_ordinals": [
+              5091,
+              5390,
+              5629,
+              5969
+            ]
+          },
+          {
+            "compressed_group_bytes": 3091571,
+            "group_rows": 1000,
+            "row_group": 148,
+            "upstream_row_ordinals": [
+              148119,
+              148187,
+              148472,
+              148666
+            ]
+          }
+        ],
+        "rows": 8,
+        "sample_sha256": "5f07996270544bdaa6303d2abae7ef359f43ad4a815281d1d60762db11108904",
+        "sampling_design": {
+          "assets": 3,
+          "groups": 2,
+          "policy": "stratified-parquet-v1",
+          "rows_per_group": 4,
+          "seed": 974
+        },
+        "seed": 974,
+        "selected_assets": [
+          "finemath-3plus/train-00036-of-00128.parquet",
+          "finemath-3plus/train-00047-of-00128.parquet",
+          "finemath-3plus/train-00097-of-00128.parquet"
+        ],
+        "selection": "seeded strata across train assets and Parquet groups; not uniform source sampling",
+        "upstream_metadata_sha256": "9ab38dedf2e1bc98f52e8d2f29eace8335505daaf783956eb2254657cc28b1b8",
+        "upstream_row_ordinals": [
+          5091,
+          5390,
+          5629,
+          5969,
+          148119,
+          148187,
+          148472,
+          148666
+        ],
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "6dd13760350a49186f2b214eb6ffeacb89ef634a35d151f60289a5fc3f1cce5c",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 1,
+          "fix": 0,
+          "keep": 7
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+        "privacy_reference": null,
+        "profile": "math-shared-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-A3-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-A8-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B2-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B4-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B5-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C5-006": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C7-001": {
+            "drop": 1,
+            "fix": 0,
+            "keep": 7
+          },
+          "DA-C8-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 7
+          },
+          "DA-C8-002": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 7
+          },
+          "DA-C9-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C9-003": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-D3-005": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "f1_rule.py": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 7
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001",
+          "DA-A3-001",
+          "DA-B2-001",
+          "DA-B4-001",
+          "DA-B5-001",
+          "DA-D3-005",
+          "DA-C5-006",
+          "DA-A8-001",
+          "DA-C9-003",
+          "DA-C9-001",
+          "DA-C7-001",
+          "DA-C8-001",
+          "DA-C8-002",
+          "f1_rule.py"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "3fe759eaf7c1d9356b99b589a99261b8dc4afc98ad90ec5ccc17059c3cb82bba",
+        "parts": 1,
+        "rows": 8
+      },
+      "converted_manifest_sha256": "3fe759eaf7c1d9356b99b589a99261b8dc4afc98ad90ec5ccc17059c3cb82bba",
+      "elapsed_seconds": 0.07555830999626778,
+      "input_rows": 8,
+      "input_rows_per_second": 105.87849305252013,
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "retained_rows": 7,
+      "sample_only": true,
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "finemath-3plus/train-00047-of-00128.parquet",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "HuggingFaceTB/finemath",
+        "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+        "original_text_mapping": {
+          "adapter": "text",
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 510788265,
+        "remote_bytes_read": 7068044,
+        "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+        "row_group_selections": [
+          {
+            "compressed_group_bytes": 3229893,
+            "group_rows": 1000,
+            "row_group": 41,
+            "upstream_row_ordinals": [
+              41143,
+              41178,
+              41209,
+              41368
+            ]
+          },
+          {
+            "compressed_group_bytes": 3071252,
+            "group_rows": 1000,
+            "row_group": 116,
+            "upstream_row_ordinals": [
+              116095,
+              116286,
+              116530,
+              116621
+            ]
+          }
+        ],
+        "rows": 8,
+        "sample_sha256": "ff8b166084461c41db33a430a567e9cdee54c49a2946879c631daf5a52ffff5e",
+        "sampling_design": {
+          "assets": 3,
+          "groups": 2,
+          "policy": "stratified-parquet-v1",
+          "rows_per_group": 4,
+          "seed": 974
+        },
+        "seed": 974,
+        "selected_assets": [
+          "finemath-3plus/train-00036-of-00128.parquet",
+          "finemath-3plus/train-00047-of-00128.parquet",
+          "finemath-3plus/train-00097-of-00128.parquet"
+        ],
+        "selection": "seeded strata across train assets and Parquet groups; not uniform source sampling",
+        "upstream_metadata_sha256": "c44b693cbf6cb68e581b34dad098a1d3c1ce85d019c66815ca6173326e5e5926",
+        "upstream_row_ordinals": [
+          41143,
+          41178,
+          41209,
+          41368,
+          116095,
+          116286,
+          116530,
+          116621
+        ],
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "8a571e14fdeb9921752384b67183e1f27e0af23dd059169219932bb71570b1c2",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 3,
+          "keep": 5
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+        "privacy_reference": null,
+        "profile": "math-shared-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-A3-001": {
+            "drop": 0,
+            "fix": 1,
+            "keep": 7
+          },
+          "DA-A8-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B2-001": {
+            "drop": 0,
+            "fix": 2,
+            "keep": 6
+          },
+          "DA-B4-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B5-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C5-006": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C7-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C8-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C8-002": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C9-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C9-003": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-D3-005": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "f1_rule.py": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001",
+          "DA-A3-001",
+          "DA-B2-001",
+          "DA-B4-001",
+          "DA-B5-001",
+          "DA-D3-005",
+          "DA-C5-006",
+          "DA-A8-001",
+          "DA-C9-003",
+          "DA-C9-001",
+          "DA-C7-001",
+          "DA-C8-001",
+          "DA-C8-002",
+          "f1_rule.py"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "a354a22fc02a3a5ebf67c1e1112013e3dbb69c6abcb84a9f49cd2e355a7f9db7",
+        "parts": 1,
+        "rows": 8
+      },
+      "converted_manifest_sha256": "a354a22fc02a3a5ebf67c1e1112013e3dbb69c6abcb84a9f49cd2e355a7f9db7",
+      "elapsed_seconds": 0.05521444800251629,
+      "input_rows": 8,
+      "input_rows_per_second": 144.88961294397828,
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "retained_rows": 8,
+      "sample_only": true,
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    },
+    {
+      "acquisition": {
+        "asset_path": "finemath-3plus/train-00097-of-00128.parquet",
+        "full_upstream_asset_sha256": null,
+        "hub_id": "HuggingFaceTB/finemath",
+        "identity_note": "Candidate IDs use immutable upstream path and original row ordinal; staged checksum verifies data separately.",
+        "original_text_mapping": {
+          "adapter": "text",
+          "fields": [
+            "text"
+          ]
+        },
+        "remote_asset_bytes": 509798272,
+        "remote_bytes_read": 6924205,
+        "revision": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+        "row_group_selections": [
+          {
+            "compressed_group_bytes": 3641041,
+            "group_rows": 1000,
+            "row_group": 20,
+            "upstream_row_ordinals": [
+              20229,
+              20335,
+              20710,
+              20816
+            ]
+          },
+          {
+            "compressed_group_bytes": 2513062,
+            "group_rows": 1000,
+            "row_group": 104,
+            "upstream_row_ordinals": [
+              104027,
+              104275,
+              104349,
+              104402
+            ]
+          }
+        ],
+        "rows": 8,
+        "sample_sha256": "c385e0b33f291411cd0faaa06e84151302af0021729e20b8e8dccc063982724c",
+        "sampling_design": {
+          "assets": 3,
+          "groups": 2,
+          "policy": "stratified-parquet-v1",
+          "rows_per_group": 4,
+          "seed": 974
+        },
+        "seed": 974,
+        "selected_assets": [
+          "finemath-3plus/train-00036-of-00128.parquet",
+          "finemath-3plus/train-00047-of-00128.parquet",
+          "finemath-3plus/train-00097-of-00128.parquet"
+        ],
+        "selection": "seeded strata across train assets and Parquet groups; not uniform source sampling",
+        "upstream_metadata_sha256": "165a216dfc8329e5d35bae27c8ebdb64e44f896dadec143a64f9d23d3faee287",
+        "upstream_row_ordinals": [
+          20229,
+          20335,
+          20710,
+          20816,
+          104027,
+          104275,
+          104349,
+          104402
+        ],
+        "upstream_split": "train"
+      },
+      "candidate_only": true,
+      "cleaned_manifest_sha256": "0178f87c5e1ea33f77681e3a1f8e651749ba3b83e037fa6d1707e0315c3f3896",
+      "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+      "cleaning": {
+        "actions": {
+          "drop": 0,
+          "fix": 0,
+          "keep": 8
+        },
+        "alert_trace": [],
+        "approved": false,
+        "execution_mode": "candidate profile with explicit reference-rule adapters",
+        "gold_harm_status": "NOT_TESTABLE",
+        "notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+        "privacy_reference": null,
+        "profile": "math-shared-v1",
+        "retained_alerts": {},
+        "rule_actions": {
+          "B2-BLANK-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "B2-NFC-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-A3-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-A8-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B2-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B4-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-B5-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C5-006": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C7-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C8-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C8-002": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C9-001": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-C9-003": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "DA-D3-005": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          },
+          "f1_rule.py": {
+            "drop": 0,
+            "fix": 0,
+            "keep": 8
+          }
+        },
+        "rule_ids": [
+          "B2-NFC-001",
+          "B2-BLANK-001",
+          "DA-A3-001",
+          "DA-B2-001",
+          "DA-B4-001",
+          "DA-B5-001",
+          "DA-D3-005",
+          "DA-C5-006",
+          "DA-A8-001",
+          "DA-C9-003",
+          "DA-C9-001",
+          "DA-C7-001",
+          "DA-C8-001",
+          "DA-C8-002",
+          "f1_rule.py"
+        ],
+        "second_pass_changes": 0,
+        "timing_note": "Second pass is diagnostic only; output is written from first pass."
+      },
+      "conversion": {
+        "manifest_sha256": "0178f87c5e1ea33f77681e3a1f8e651749ba3b83e037fa6d1707e0315c3f3896",
+        "parts": 1,
+        "rows": 8
+      },
+      "converted_manifest_sha256": "0178f87c5e1ea33f77681e3a1f8e651749ba3b83e037fa6d1707e0315c3f3896",
+      "elapsed_seconds": 0.052267082006437704,
+      "input_rows": 8,
+      "input_rows_per_second": 153.06000819052124,
+      "part_hash_schema_id_validation": "PASS",
+      "production_ready": false,
+      "retained_rows": 8,
+      "sample_only": true,
+      "staging_alerts": {},
+      "status": "executed_candidate",
+      "timing_scope": "remote prefix read, staging, conversion, profile, diagnostic second pass and verification"
+    }
+  ]
+}

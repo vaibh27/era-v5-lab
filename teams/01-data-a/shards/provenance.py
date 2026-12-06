@@ -522,6 +522,11 @@ def _clean_record(job, job_path, cleaned, clean_config, split, part):
                     "scope": scope}
     if claim is not None:  # the part manifest records the clean mode and the claim the raw part was checked against
         clean_record["claim"] = {k: claim.get(k) for k in ("schema", "part", "sha256", "bytes", "rows")}
+        if "piece_sha256" in claim:  # a .txt piece's own bytes as downloaded (teams/04-ke2/txt_pieces, TSAI on #1511)
+            piece = claim["piece_sha256"]  # optional; when the key is there it must be 64 lowercase hex (null and lists too)
+            if not (isinstance(piece, str) and len(piece) == 64 and all(c in "0123456789abcdef" for c in piece)):
+                raise Stop(f"{split}/{part}: the clean job's claim has a piece_sha256 that is not a lowercase hex sha256")
+            clean_record["claim"]["piece_sha256"] = piece  # stream_v1's done_record() reads it from here
     return clean_record
 
 

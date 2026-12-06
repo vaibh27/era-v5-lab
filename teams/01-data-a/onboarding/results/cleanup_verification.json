@@ -1,0 +1,47 @@
+{
+  "asset_report_original_hashes_preserved": 6,
+  "candidate_cleaner_sha256": "2c6101bd7e071201a3382d4af7ba8dcebd995a41a37f15867ac42cee70be97df",
+  "consolidated_records_value_identical": 174,
+  "coverage_inputs_byte_identical": 10,
+  "coverage_outputs_byte_identical": 4,
+  "critical_files_unchanged_sha256": {
+    "results/cleaning-decisions-v2/pack_cleaning_decisions.csv": "5d446d05c96930252c6140a5f03d1f8921f1d00f299727b2feb726d052306239",
+    "results/review-import-v1/review_ledger.json": "478335452a62c566b30dcff991b331e64f31512aec1a086e28a603cd03dddd02",
+    "reviews/import_manifest.json": "6881a02504c989bb507363dc0fbeca516e82b57609c8ec5924535aa9acf6631e",
+    "reviews/snapshots/pr93_2a9a4725.csv": "445c9bfdf1582b8e259070bcdcbcfa8811b8883632e8742348e4acd07523202f",
+    "reviews/snapshots/pr94_3b436d18.csv": "614f98e9e9858a399ffb0cdccf59347ab47574372d39a37c6450c6e9da8febd7",
+    "sources.json": "a22dedf6efbb8e2882d0ef055b93d2eb07d25119af346ef2379ec9d0349471ad"
+  },
+  "existing_controls_unchanged": 38,
+  "historical_commit": "4d21a5124b6a66b85e23b737d89a1ee3dbc9a42f",
+  "implementation_sha256": {
+    "evidence_files.py": "a1b97a9355103e0bcabc80c8e81b63c5c6337583b9605d44b5f78090a13440f4",
+    "inventory_handoff.py": "8ede126491151a01dbe416cd64e6d979e75353d445e3884524edf2cebabb1394",
+    "privacy_replay.py": "2be4533eddb2d118d4bcb56c075539c57cb29659df81ffc33e10629240284f39",
+    "production_dispatch_bundle.py": "2df22cfed683e0ecbf5c5ced483e2b2e150b89779a535f455036ade69f8d348d",
+    "stratified_sampling.py": "675331914d2ece6c7c5386918f7d071e8f355d5ff5c3ff4e16c225762500fcda",
+    "tests/test_evidence_cleanup.py": "eb0d56c2e47000baade92d47de254c7fa44cf48afc39e8814b6304e3d3f874ff",
+    "tests/test_privacy_replay.py": "47b68235622f61b85844abfba54b7f6adf77e9b1ec6c1224fb2ebf0e973dddae",
+    "tests/test_stratified_sampling.py": "cd0e7595dac78223ae19aeddb300952dc97f3a4848abf587d3f3b6737eb995a4"
+  },
+  "integration_part_checks_identical_to_pre_cleanup": 211,
+  "local_guard_pattern_personal_path_and_size_scan": "PASS",
+  "original_result_bytes": 5526589,
+  "privacy_report_original_hashes_preserved": 138,
+  "production_files_unchanged_sha256": {
+    "pipeline/clean.json": "c0c6389f88c9375f4c63f4689dbca77d0446ab135bc72999aff21a954b2564e7",
+    "shards/pack_table.json": "586828dd4d8b88ae8fcc8affa086ce10f2d8423a1a9e5188889170b265f00e3d",
+    "spec_v1_1/clean.py": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10"
+  },
+  "projected_pr_files_after": 106,
+  "projected_pr_files_before": 351,
+  "raw_source_acquisition_performed": false,
+  "removed_files_indexed": 257,
+  "result_files_after": 50,
+  "result_files_before": 297,
+  "retained_result_bytes_excluding_this_manifest": 3208408,
+  "selected_integration_parts_verified": 29,
+  "test_result": "233 passed, zero skipped",
+  "training_admission": "BLOCKED",
+  "whole_inventory_dispatch_gate": "FAIL (withheld candidates; unchanged)"
+}

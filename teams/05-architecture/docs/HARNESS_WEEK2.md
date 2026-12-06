@@ -27,6 +27,17 @@ Smoke mode still applies its requested step/shape/CPU-precision reductions and a
 
 On Windows use explicit test filenames or unittest discovery if the shell does not expand wildcards. Data is materialized in RAM: start with bounded text slices.
 
+## A dictionary's plain byte table (final dictionary indic3, #1510)
+
+`Artifacts` also takes a folder holding a dictionary's plain byte table (`byte_table_lengths.u8`, `byte_table_bytes.bin`, `byte_table_offsets.u32`, as #1510's `package/export_byte_table.py` writes them). Two more inputs are then required, with no default: `duplicate_rows`, the dictionary's `duplicate_rows.tsv`, and `pos_dim`, the bytes per row of the head's table (Team 4's table uses 32).
+
+```python
+art = Artifacts(tokenizer_json, byte_table_folder, expected_tokenizer_sha=TOKENIZER_SHA256,
+                expected_vocab=ROWS, duplicate_rows=DUPLICATE_ROWS_TSV, pos_dim=POS_DIM)
+```
+
+The rows come from the byte table. The tokenizer.json is still checked: every id it holds must have the table's bytes, and the ids it does not hold must be exactly the rows `duplicate_rows.tsv` lists, since a tokenizer.json has one id per string (the final dictionary has 85,488 such rows, so its tokenizer.json holds 1,202,479 strings for 1,287,967 rows). `art.bytes` and `art.lengths` are the same `(V, pos_dim)` uint8 and int16 arrays as Team 4's `raw_table_P{pos_dim}.npz` of the same table, with the same content sha256. `identity()` names the table by the sha256 of its `byte_table.sha256` listing and adds `duplicate_rows_sha256`. `encode()` still uses the tokenizer.json, which encodes with p1536's merges: the dictionary's encoder, not that file, gives a text its production ids (#1510). The real files wait for the licence check; `tests/test_week2_artifacts_plain_table.py` runs on Team 4's stand-ins (#1515), the full size included.
+
 ## Evaluation and metrics
 
 UTF-8 JSONL uses id/text. Heldout IDs must be unique for quality runs. Every text-token target is scored once; padding and artificial BOS are excluded. BPB = summed FP32 next-token NLL / ln(2) / original UTF-8 bytes. Byte-table target lengths must conserve original bytes. Evaluation restores RNG and model mode.

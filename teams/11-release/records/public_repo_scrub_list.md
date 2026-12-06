@@ -1,9 +1,9 @@
 # Scrub list of the public repository
 
-**Date:** 5 Dec 2026
+**Date:** 6 Dec 2026
 **Owner of this file:** Release
 
-`public_repo.py --scrub` wrote this list from main `d36fa467`. Run it again for the current list.
+`public_repo.py --scrub` wrote this list from main `c488f903`. Run it again for the current list.
 
 ## What to clean, and how
 
@@ -37,19 +37,19 @@ file. The rule:
 
 | Team folder | Hardware names | Names of people | Machine names | Account ids or ARNs | IST time stamps | Home folder names | Run results | Held back, TSAI decides |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `01-data-a` | 1 | 70 | 4 | 0 | 3 | 0 | 50 | 0 |
-| `02-data-b` | 6 | 60 | 0 | 0 | 7 | 0 | 0 | 0 |
+| `01-data-a` | 2 | 70 | 4 | 0 | 5 | 0 | 191 | 0 |
+| `02-data-b` | 6 | 62 | 0 | 0 | 10 | 0 | 0 | 0 |
 | `03-tokenizer` | 4 | 11 | 2 | 0 | 0 | 0 | 39 | 0 |
 | `04-ke2` | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 31 |
 | `05-architecture` | 4 | 18 | 0 | 0 | 2 | 0 | 1 | 19 |
 | `06-performance` | 5 | 4 | 1 | 0 | 1 | 0 | 0 | 21 |
 | `07-infrastructure` | 0 | 12 | 9 | 1 | 0 | 0 | 1 | 0 |
 | `08-monitoring` | 6 | 15 | 3 | 0 | 3 | 0 | 3 | 0 |
-| `09-evaluation` | 0 | 0 | 0 | 0 | 0 | 0 | 49 | 1 |
-| `10-post-training` | 11 | 68 | 0 | 0 | 5 | 0 | 80 | 11 |
+| `09-evaluation` | 0 | 0 | 0 | 0 | 0 | 0 | 51 | 1 |
+| `10-post-training` | 11 | 69 | 0 | 0 | 5 | 0 | 80 | 11 |
 | `11-release` | 0 | 8 | 1 | 0 | 2 | 0 | 0 | 0 |
 | `12-quantization` | 3 | 0 | 0 | 0 | 0 | 1 | 2 | 5 |
-| **All** | 43 | 267 | 20 | 1 | 23 | 1 | 225 | 88 |
+| **All** | 44 | 270 | 20 | 1 | 28 | 1 | 368 | 88 |
 
 Each count is a number of files. The line in the lists below is the first one found, so check the whole file.
 Held-back files wait for TSAI's decision, not for a clean-up, so they are only counted here.
@@ -77,7 +77,10 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `mix/check/d6_bootstrap_check.py` | a person's name | 3 |
 | `mix/check/d6_check_plan_runs.py` | a person's name | 22 |
 | `mix/check/mixes_d6_v1.json` | a person's name | 2 |
+| `mix/d6_mix_v1.md` | an IST time stamp | 9 |
 | `mix/first_1t_supply_gap.md` | a person's name | 55 |
+| `mix/proxy/README.md` | a hardware name | 263 |
+| `mix/results/d6_v1/analysis/check/prelaunch.md` | an IST time stamp | 3 |
 | `pipeline/README.md` | a person's name | 48 |
 | `pipeline/assets/review-map.svg` | a person's name | 3 |
 | `pipeline/attribution_v1_task.md` | a person's name | 3 |
@@ -210,7 +213,12 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `mix/test_ke2_misspell_bn.py` | a person's name | 31 |
 | `mix/test_ke2_misspell_bn.py` | an IST time stamp | 29 |
 | `mix/test_ke2_names_bn.py` | a person's name | 122 |
+| `pipeline/stream_v1.md` | a person's name | 250 |
+| `pipeline/test_stream_v1.py` | a person's name | 2341 |
 | `quality/indic_quality_v1.md` | a person's name | 3 |
+| `supply/caps_1t_v1.md` | an IST time stamp | 3 |
+| `supply/caps_1t_v1.py` | an IST time stamp | 1 |
+| `supply/lane_shares_1t_v1.csv` | an IST time stamp | 2 |
 | `supply/non_parquet_v1.md` | an IST time stamp | 3 |
 | `supply/non_parquet_v1.py` | an IST time stamp | 1 |
 | `waste/indic_path_v1.md` | a person's name | 101 |
@@ -341,7 +349,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `alarms/test_alert_injection_s9k96.py` | a person's name | 201 |
 | `alarms/test_alert_injection_sohamniyogi.py` | a person's name | 255 |
 | `alarms/test_alert_injection_swatibansal.py` | a person's name | 221 |
-| `alarms/tests/test_r1_alarms.py` | a machine name | 302 |
+| `alarms/tests/test_r1_alarms.py` | a machine name | 338 |
 | `clickhouse/check_rows.py` | a hardware name | 179 |
 | `clickhouse/load_node_logs.py` | a hardware name | 455 |
 | `clickhouse/tests/test_clickhouse.py` | a hardware name | 54 |
@@ -395,6 +403,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `rl/indic/tasks/ta_class_present/task.json` | a person's name | 8 |
 | `rl/indic/tasks/te_passage_who/task.json` | a person's name | 9 |
 | `rl/indic/templates/drafts/kn_templates_draft.yaml` | a person's name | 1 |
+| `rl/indic/templates/drafts/ml_templates_draft.yaml` | a person's name | 1 |
 | `rl/indic/templates/drafts/ta_templates_draft.yaml` | a person's name | 4 |
 | `rl/indic/templates/drafts/te_templates_draft.yaml` | a person's name | 2 |
 | `rl/indic/templates/drafts/te_templates_v2_draft.yaml` | a person's name | 1 |

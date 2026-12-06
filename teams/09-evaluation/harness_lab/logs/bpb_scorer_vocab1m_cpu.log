@@ -1,0 +1,15 @@
+# verify_bpb_scorer.py at 1,131,084 ids (synthetic dictionary, TSAI's 12 forced rows), CPU, 6 Dec 2026
+# laptop CPU, float32, torch 2.13.0; peak memory 4.0 GiB
+
+## before the change (scorer of main ef65033c): the two text tests fail, the scorer does not stop
+2 failed (DID NOT RAISE SystemExit): test_text_from_the_tokenizer_json_is_not_scored_at_a_larger_vocabulary[plain], [with placeholders]
+1 failed (TypeError: unexpected keyword argument 'encode'): test_production_ids_give_the_same_bits_as_val_bpb_under_the_lab_rule
+
+## after
+$ python -m pytest -q -s teams/09-evaluation/harness_lab/tests/test_bpb_scorer_vocab1m.py
+vocab1m: independent 2.208328698 bpb, val_bpb 2.208328695 bpb, relative difference 1.3e-09, 108 tokens, 59 above p1536
+4 passed
+
+$ python -m pytest -q teams/09-evaluation/harness_lab/tests
+1 failed, 204 passed, 11 skipped
+the 1 failure is test_eval_watcher.py::test_load_over_http_sends_rows_with_the_eval_mini_columns, which fails the same way on main ef65033c without this change

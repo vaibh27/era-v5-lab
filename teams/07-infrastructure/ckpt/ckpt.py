@@ -109,6 +109,11 @@ class DataManifestError(CheckpointError):
     would continue on other data without anyone noticing: hold the job."""
 
 
+class PinMissingError(EnvMismatchError):
+    """Production run (V5_PRODUCTION=1) with the tokenizer or dictionary hash unset. Saving or restoring
+    would record or accept a checkpoint whose tokenizer cannot be checked later (TSAI, 6 Dec)."""
+
+
 class FencedError(CheckpointError):
     """A newer attempt of this run has claimed `latest.json`. This attempt must not commit: stop."""
 
@@ -450,6 +455,9 @@ def env_manifest(config_path: str = None, code_paths=()) -> dict:
         if torch.cuda.is_available() and torch.distributed.is_available() and torch.distributed.is_nccl_available()
         else "none",  # CUDA also exists on single-process Windows builds without NCCL.
         "tokenizer_sha": os.environ.get("TOKENIZER_SHA", "unknown"),
+        # The supertokenizer dictionary on top of the base tokenizer (Lab 6): a second file, so a second hash.
+        # "none" = no dictionary (base tokenizer only), and the value read for manifests written before it.
+        "dictionary_sha": os.environ.get("DICTIONARY_SHA", "none"),
         "config_sha256": sha256_file(config_path) if config_path and os.path.exists(config_path) else "none",
         # Found in the Docker test: OMP_NUM_THREADS changes the last bits of the loss on CPU even with
         # torch.set_num_threads(1). Thread count is part of the environment for a bit-equal resume.
@@ -463,10 +471,23 @@ def env_manifest(config_path: str = None, code_paths=()) -> dict:
 
 # Fields that must match to resume. A change in any of them changes the numbers training produces.
 # git_sha is not here (issue #298): a docs-only commit must not hold the run; code_sha256 checks the code itself.
-ENV_MUST_MATCH = ("image_digest", "torch", "cuda", "nccl", "config_sha256", "tokenizer_sha", "code_sha256",
-                  "omp_num_threads", "embedding_policy_id")
+ENV_MUST_MATCH = ("image_digest", "torch", "cuda", "nccl", "config_sha256", "tokenizer_sha", "dictionary_sha",
+                  "code_sha256", "omp_num_threads", "embedding_policy_id")
 # What a field means in a manifest written before the field existed.
-ENV_DEFAULTS = {"embedding_policy_id": "none"}
+ENV_DEFAULTS = {"embedding_policy_id": "none", "dictionary_sha": "none"}
+# Values that mean "not set". A production run (V5_PRODUCTION=1) refuses to save or restore with them.
+PIN_UNSET = {"tokenizer_sha": ("unknown", ""), "dictionary_sha": ("none", "")}
+
+
+def check_pins(env: dict) -> None:
+    """In production, refuse an unset tokenizer or dictionary hash (TSAI, 6 Dec). Tests and labs leave
+    V5_PRODUCTION unset, so their defaults still work."""
+    if os.environ.get("V5_PRODUCTION") != "1":
+        return
+    unset = [k for k, bad in PIN_UNSET.items() if env.get(k, "") in bad]
+    if unset:
+        raise PinMissingError(f"production run with unset hashes: {unset}; set TOKENIZER_SHA and "
+                              f"DICTIONARY_SHA to the pinned sha256 values")
 # Fields not checked against a manifest written before they existed (we cannot know the old value).
 ENV_NOT_CHECKED_IF_MISSING = ("code_sha256",)
 
@@ -640,6 +661,7 @@ class Checkpointer:
         """Blocking part of a save (the stall). The upload and commit run in a background thread.
         Returns False if the save was skipped (no disk space). Raises NonFiniteError on NaN/Inf."""
         t = Timer()
+        check_pins(env_manifest(self.config_path, self.code_paths))
         self.claim()             # a no-op after restore(); a save without a restore claims here
         if rank() == 0:
             emit("checkpoint.started", step=step, reason=reason, branch=self.branch)
@@ -851,6 +873,7 @@ class Checkpointer:
     def restore(self, model, optim, loader, probe_fn, from_step: int = None, skip: int = 0,
                 new_branch: str = None, allow_env_change: bool = False):
         """Load the newest good checkpoint. Returns a dict about the restore, or None for a fresh start."""
+        check_pins(env_manifest(self.config_path, self.code_paths))  # before the claim: a refusal changes nothing
         self.claim()             # before reading anything: from here on an older attempt cannot commit
         cands = self.candidates(from_step)
         if not cands:

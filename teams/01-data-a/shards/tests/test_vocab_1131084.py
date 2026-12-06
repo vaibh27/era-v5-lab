@@ -64,7 +64,13 @@ def build(path, forced_special=False):
         else tok.add_special_tokens([AddedToken(t, special=True, normalized=False) for t in FORCED])
     assert added == FORCED_N and tok.get_vocab_size(with_added_tokens=True) == VOCAB
     tok.save(str(path))
+    placeholders(path).write_text(json.dumps({"forced_placeholders": FORCED}), encoding="utf-8")  # a dictionary's spec.json has this key
     return path
+
+
+def placeholders(tok):
+    """The file with the forced rows' strings (the dictionary's spec.json or MANIFEST.json) next to a stand-in tokenizer."""
+    return Path(tok).with_name("spec.json")
 
 
 @pytest.fixture(scope="module")
@@ -74,11 +80,13 @@ def dictionary(tmp_path_factory):
 
 def spec_argv(tok, forced=FORCED_N, special_end=BASE_VOCAB):
     return ["--vocab-size", str(VOCAB), "--eos-id", str(EOS_ID), "--tokenizer-sha256", sha(tok), "--special-start", str(SPECIAL_START),
-            *(["--special-end", str(special_end)] if special_end else []), *(["--forced-rows", str(forced)] if forced else [])]
+            *(["--special-end", str(special_end)] if special_end else []), *(["--forced-rows", str(forced), "--forced-start", str(VOCAB - FORCED_N), "--forced-placeholders", str(placeholders(tok))]
+                                                      if forced else [])]
 
 
 def the_spec(tok, forced=FORCED_N):
-    return vs.make_spec(VOCAB, EOS_ID, sha(tok), SPECIAL_START, BASE_VOCAB, forced)
+    return vs.make_spec(VOCAB, EOS_ID, sha(tok), SPECIAL_START, BASE_VOCAB, forced, VOCAB - FORCED_N if forced else None,
+                        str(placeholders(tok)) if forced else None)
 
 
 def rows_of(docs):
@@ -158,21 +166,27 @@ class FakeTok:
     (FakeTok({1131082: "<ID>", 1131083: " <SECRET>"}, encode={" <SECRET>": [131071, 1131080]}), "does not encode back to itself"),
     (FakeTok({1131082: "<ID>", 1131083: " <SECRET>"}, special={1131082}), "forced row 1131082 '<ID>' is marked special"),
 ])
-def test_forced_row_problems_names_each_broken_row(fake, message):
-    s = vs.make_spec(VOCAB, EOS_ID, "0" * 64, SPECIAL_START, BASE_VOCAB, 2)
+def test_forced_row_problems_names_each_broken_row(fake, message, tmp_path):
+    (tmp_path / "spec.json").write_text(json.dumps({"forced_placeholders": ["<ID>", " <SECRET>"]}), encoding="utf-8")
+    s = vs.make_spec(VOCAB, EOS_ID, "0" * 64, SPECIAL_START, BASE_VOCAB, 2, VOCAB - 2, str(tmp_path / "spec.json"))
     assert any(message in p for p in vs.forced_row_problems(fake, s))
 
 
-@pytest.mark.parametrize("forced, special_end", [(12, None), (-1, BASE_VOCAB), (True, BASE_VOCAB), (VOCAB - EOS_ID, BASE_VOCAB),
-                                                 (VOCAB - BASE_VOCAB + 1, BASE_VOCAB)])
-def test_forced_rows_must_lie_above_the_eos_and_the_reserved_block(forced, special_end):
+@pytest.mark.parametrize("start, forced, special_end", [(VOCAB - 12, 12, None), (EOS_ID - 5, 12, BASE_VOCAB), (SPECIAL_START - 3, 12, BASE_VOCAB),
+                                                       (BASE_VOCAB - 1, 12, BASE_VOCAB), (-1, 12, BASE_VOCAB), (True, 12, BASE_VOCAB),
+                                                       (VOCAB - 11, 12, BASE_VOCAB), (VOCAB, 1, BASE_VOCAB), (VOCAB - 12, -1, BASE_VOCAB),
+                                                       (VOCAB - 12, True, BASE_VOCAB)])
+def test_forced_rows_may_not_overlap_the_eos_or_the_reserved_block_or_leave_the_vocabulary(start, forced, special_end):
+    """Without a special_end the reserved block runs to the end of the vocabulary, so it holds the last ids."""
     with pytest.raises(ValueError, match="forced rows"):
-        vs.make_spec(VOCAB, EOS_ID, "0" * 64, SPECIAL_START, special_end, forced)
+        vs.make_spec(VOCAB, EOS_ID, "0" * 64, SPECIAL_START, special_end, forced, start, "never-read.json")
 
 
-def test_spec_argv_carries_forced_rows():
-    s = vs.make_spec(VOCAB, EOS_ID, "0" * 64, SPECIAL_START, BASE_VOCAB, FORCED_N)
-    assert vs.spec_argv(s)[-2:] == ["--forced-rows", "12"] and "--forced-rows" not in vs.spec_argv(s._replace(forced_rows=0))
+def test_spec_argv_carries_forced_rows(dictionary):
+    s = the_spec(dictionary)
+    assert vs.spec_argv(s)[-6:] == ["--forced-rows", "12", "--forced-start", str(VOCAB - 12), "--forced-placeholders", str(placeholders(dictionary))]
+    argv = vs.spec_argv(s._replace(forced_rows=0, forced_start=None, forced_file=None))
+    assert not {"--forced-rows", "--forced-start", "--forced-placeholders"} & set(argv)
     assert vs.make_spec(VOCAB, EOS_ID, "0" * 64, SPECIAL_START, BASE_VOCAB).forced_rows == 0
 
 
@@ -193,6 +207,7 @@ def test_run_shards_records_forced_rows_and_refuses_another_count_on_resume(tmp_
     path = tmp_path / "shards" / "shards_summary.json"
     s = json.loads(path.read_text(encoding="utf-8"))
     assert s["verified"] is True and s["settings"]["forced_rows"] == 12 and s["settings"]["vocab_size"] == VOCAB
+    assert s["settings"]["forced_start"] == VOCAB - 12 and s["settings"]["forced_placeholders_sha256"] == vs.forced_placeholders_sha256(the_spec(dictionary))
     assert s["parts"][f"train/{part}"]["docs"] == len(DOCS) and sum(s["parts"][f"train/{part}"]["left_out"].values()) == 0
     del s["settings"]["forced_rows"]  # a summary from before forced rows: written with none
     path.write_text(json.dumps(s), encoding="utf-8")

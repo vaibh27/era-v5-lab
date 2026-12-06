@@ -1,0 +1,29 @@
+{
+ "run_id": "dryrun2-1234",
+ "step": 1221,
+ "mtp": false,
+ "final_model_sha256": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+ "checkpoint_pt_sha256": "03378a4e11c21182e474cae5332f744dd6b7acf7ba2615f1f8e4ce8c455f93ac",
+ "manifest_json_sha256": "b9a9baa4b648add6bfdb1b294e52004abd2dd5f3fae8bd3247b66df9cd964124",
+ "summary_json_sha256": "be354857da34af3566e2080b007a65cbddce7e01b692e610bf332ab4aeae08a0",
+ "g5_model_safetensors_sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+ "tokenizer_json_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "export_fp32_sha256": "521caf61c2ebb97677c9c355e4f54afdfea562bf9f7c30c0072abb64f3b50fa7",
+ "export_bf16_sha256": "d1ac963480d0bce46f732fccc4089bd1c0915b5d07af48f66121bbc79b589e21",
+ "export_report_fp32_sha256": "dbfaef22732a8e4db8ade5138105898e59ec4f811f5912c0aa3fc1d5ff6915e5",
+ "export_report_bf16_sha256": "2a8baecd54a77b4a79dfb3f0a0126e57bcf1d449938ede76287ea0b4f6cae6f6",
+ "export_config_fp32_sha256": "132a4a40a61cc2fb96739e7961d707728530436df3d1f015002db2e2e327f33f",
+ "export_command": "python -I teams/12-quantization/scripts/export_dryrun2_checkpoint.py --checkpoint checkpoint.pt --out model.safetensors --expect-sha 8d1600b2...; python -I teams/12-quantization/scripts/export_hf.py --checkpoint model.safetensors --out <dir> --spec manifest.json --tokenizer tokenizer.json --target ernie4_5_moe --dtype fp32|bf16 --verify 16   (no --drop-head-bias; router bias kept)",
+ "export_repo_commit": "e39f70930f3f539e3e305b653e15f8e6a4db3a8a",
+ "checks": "export_check.json (A1 6.1e-05 over 16 random prompts; H1 hidden-state and logit differences against G5, fp32 CPU)",
+ "transformers": "4.57.6",
+ "torch": "2.15.0",
+ "provenance": {
+  "adapter_mtp_heads_dryrun2_py_sha256": "8172158a2722f3d06b01a1c27eba2ed974a80d6554a1e5724502f422de79578d",
+  "mtp_heads_py_1076_sha256": "d169f9669d6814420709266199d9e33d06c9577f1966c7fd08a1738af97141a8",
+  "base_model_safetensors_sha256": "10e2f017defc7a41228604f87f86b10a616ad709c31651d7e24a8e9aef9e5cd9",
+  "base_export_fp32_model_safetensors_sha256": "521caf61c2ebb97677c9c355e4f54afdfea562bf9f7c30c0072abb64f3b50fa7",
+  "base_export_bf16_model_safetensors_sha256": "d1ac963480d0bce46f732fccc4089bd1c0915b5d07af48f66121bbc79b589e21",
+  "note": "sha256 of the adapter and of #1076's mtp_heads.py in the repository folder when these cards were finalised (the adapter was edited once after the logs in results/ were written; see the README); base_model_safetensors is G5's model.safetensors made from checkpoint.pt (model hash 8d1600b2...), the exports are the Hugging Face ERNIE folders the heads were trained and evaluated on"
+ }
+}

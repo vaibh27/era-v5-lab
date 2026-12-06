@@ -26,16 +26,21 @@ done
 { echo "git $(git rev-parse HEAD)"
   python3 -I -c 'import platform, numpy, pyarrow; print("python", platform.python_version(), "numpy", numpy.__version__, "pyarrow", pyarrow.__version__)'
   echo "cpus $(nproc 2>/dev/null || sysctl -n hw.ncpu)"; } | tee "$LOG/00_env.txt"
-add_lanes() {   # every queue entry gets its lane (R2b reads it); nothing else changes
+add_lanes() {   # every queue entry gets its pack's lane and lane_cap_b from #1406's caps table, as make-queue --lanes
+    # (#1471) writes them; R2b checks both against the same table (lanes_file). Nothing else changes
     python3 -I - "$1" <<'EOF'
-import json, sys
-lane = {"en-fineweb-edu": "web", "ind-hi-fw2": "indic-hi"}
+import csv, json, sys
+rows = {r["pack_id"]: r for r in csv.DictReader(open("teams/02-data-b/supply/source_list_v1_caps_1t.csv", newline="",
+                                                      encoding="utf-8"))}
 p = sys.argv[1]
 es = [json.loads(x) for x in open(p, encoding="utf-8") if x.strip()]
 for e in es:
-    e["lane"] = lane[e["part"].split("--")[0]]
+    r = rows[e["part"].split("--")[0]]
+    e["lane"] = r["lane"]
+    if r["lane_cap_b"].strip():
+        e["lane_cap_b"] = float(r["lane_cap_b"])
 open(p, "w", encoding="utf-8").write("".join(json.dumps(e) + "\n" for e in es))
-print("\n".join(f"{e['part']}: lane {e['lane']}" for e in es))
+print("\n".join(f"{e['part']}: lane {e['lane']}, lane_cap_b {e.get('lane_cap_b')}" for e in es))
 EOF
 }
 timed() { local name=$1; shift; echo "== $name"; /usr/bin/time -p "$@" > "$LOG/$name.log" 2>&1; local rc=$?; tail -3 "$LOG/$name.log"; return $rc; }

@@ -1,0 +1,66 @@
+{
+ "b4": {
+  "empty_h1_keys": {
+   "train": 3,
+   "validation": 0
+  },
+  "leaks": {
+   "by_level": {
+    "doc_id": {
+     "pairs": 0,
+     "train_docs": 0,
+     "validation_docs": 0
+    },
+    "h1": {
+     "pairs": 0,
+     "train_docs": 0,
+     "validation_docs": 0
+    },
+    "tokens": {
+     "pairs": 0,
+     "train_docs": 0,
+     "validation_docs": 0
+    }
+   },
+   "pairs": 0,
+   "train_docs": 0,
+   "validation_docs": 0
+  },
+  "passed": true,
+  "shard_list_sha256": {
+   "train": "17da7cf692d3e5aecefd941590381de15e6f31801c9009a59dceb85d0d9e93f1",
+   "validation": "d4fc1aad40f6260caa4a00c255dd09415c1ee68de88859c0c01c59e915f973dd"
+  }
+ },
+ "g9_canary": {
+  "canaries_checked_per_shard": [
+   4
+  ],
+  "docs_scanned": 1022838,
+  "hits": 0
+ },
+ "g9_f2": {
+  "docs_checked": 1022838,
+  "flagged": 0,
+  "flagged_doc_ids": [],
+  "scope": [
+   "full set"
+  ],
+  "set_sha256": [
+   "2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a"
+  ]
+ },
+ "result_vs_manifest_mismatch": [],
+ "run": "d6-sample33-noh3",
+ "shards": {
+  "docs_train": 1012619,
+  "docs_validation": 10219,
+  "tokens_train": 887558196,
+  "tokens_validation": 8902125,
+  "total": 73,
+  "train": 40,
+  "validation": 33
+ },
+ "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+ "tools_commit": "b270a4f29c92dfd40639cc8b150a93d583b45418"
+}

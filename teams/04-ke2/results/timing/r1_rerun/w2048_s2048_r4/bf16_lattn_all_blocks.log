@@ -1,0 +1,59 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/bench_lattn_step.py --review <review> --device cuda --dtype bf16 --d-model 2048 --n-layer 16 --batch 4 --seq 2048 --warmup 40 --steps 20 --n-heads 1 --all-blocks --json <out>\w2048_s2048_r4\bf16_lattn_all_blocks.json
+# code: 6999221eac0bbd4f18cddd2db5426a25bb5428f3
+# exit code 0, 43.5 s
+{
+ "hardware_type": "cuda gpu, 16 GiB",
+ "torch": "2.14.1+cu130",
+ "dtype": "bf16",
+ "source": "review checkout",
+ "lattn_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+ "matches_pin": true,
+ "config": {
+  "d_model": 2048,
+  "n_layer": 16,
+  "n_heads": 1,
+  "batch": 4,
+  "seq": 2048,
+  "tokens": 8192
+ },
+ "ms_per_block_median": {
+  "1": 13.090999999803898,
+  "2": 20.873849999588856,
+  "3": 24.138100000072882,
+  "4": 26.112349999948492,
+  "5": 31.156499999724474,
+  "6": 33.97640000002866,
+  "7": 39.11119999975199,
+  "8": 43.14825000028577,
+  "9": 47.084000000268134,
+  "10": 49.85980000037671,
+  "11": 55.016400000567955,
+  "12": 57.684899999912886,
+  "13": 62.81454999998459,
+  "14": 65.71309999981167,
+  "15": 70.98389999964638
+ },
+ "ms_per_step_sum_over_timed_blocks": 640.7642999997734,
+ "blocks_timed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "scope": "layer attention only (forward and backward); the block's own compute is not included",
+ "warmup": 40,
+ "steps": 20,
+ "peak_memory_mib": 5584.7509765625
+}
+run_capped {"cap_fraction": 0.9, "device_total_gib": 15.99, "peak_allocated_gib": 5.45, "peak_reserved_gib": 14.18}

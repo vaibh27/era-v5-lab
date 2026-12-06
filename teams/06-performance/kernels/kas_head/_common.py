@@ -64,7 +64,8 @@ def vocab_meta(head, *, block_v: int = 128, order: str = "length_bytes") -> Voca
     key = (str(dev), block_v, order)
     # F7: the entry is valid only for the byte-table tensors it was built from. Holding them keeps their storage
     # alive (no address reuse), and _version moves on every in-place write, so a replaced or edited table rebuilds.
-    src = (head.lengths, head.indices, head.offsets)
+    src = ((head.lengths, head.row_bytes, head._off) if hasattr(head, "row_bytes")
+           else (head.lengths, head.indices, head.offsets))
     stamp = tuple(t._version for t in src)
     hit = cache.get(key)
     if hit is not None and all(a is b for a, b in zip(hit[0], src)) and hit[1] == stamp:

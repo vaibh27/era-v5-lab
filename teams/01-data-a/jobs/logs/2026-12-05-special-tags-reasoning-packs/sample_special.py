@@ -47,7 +47,9 @@ PACKS = ["code-opc-annealing", "code-swallow-code-v2", "math-swallow-math-v2"]
 GATED = ["code-nemotron-code-v2", "code-nemotron-cc-code", "math-nemotron-cc-math"]
 SUPPLY = Path("teams/02-data-b/supply")
 TOKENIZER = Path("teams/03-tokenizer/release/tokenizer.json")
-FORMAT = 4          # per-file result format; older results are read again (4: .txt, .gz, .zst readers, loud errors)
+FORMAT = 5          # format 4 readers plus exact document counts for think/tool-call text
+REASONING_TAGS = {"<think>", "</think>", "<|think_begin|>", "<|think_end|>", "<|think|>", "<|/think|>",
+                  "<tool_call>", "</tool_call>", "<|tool_call|>", "<|/tool_call|>"}
 TXT_WINDOWS = 4     # a .txt file is read in this many windows, spread evenly over it
 OFF_HUB = {}        # (hub_id, path) -> URL, for the files the file lists place outside the Hub (filled by plan)
 
@@ -56,12 +58,14 @@ class ParseError(ValueError):
     """A line a reader cannot parse, or a file it has no reader for: the file fails at once, without a retry."""
 
 
-def plan(packs, per_pack):
+def plan(packs, per_pack, file_list=None):
     """{pack: [(hub_id, revision, path, bytes)]}: per pack, per_pack files spread evenly over its file list (sorted by
     path, so over its subsets in proportion), first and last included. A file whose URL in the list is not on the Hub
     is noted in OFF_HUB, to be read from that URL."""
     files = defaultdict(set)
-    for f in sorted(SUPPLY.glob("source_list_v1_files*.csv")):
+    OFF_HUB.clear()
+    lists = [file_list] if file_list else sorted(SUPPLY.glob("source_list_v1_files*.csv"))
+    for f in lists:
         with open(f, encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 if r["pack_id"] in packs:
@@ -90,17 +94,16 @@ def strings(v):
             yield from strings(x)
 
 
-def docs_of_parquet(fh, limit):
+def docs_of_parquet(fh, limit, *, all_fields=False):
     """Yields {field: str or None} a document (None: null)."""
     import pyarrow.parquet as pq
     pf = pq.ParquetFile(fh)
     names = [f.name for f in pf.schema_arrow if str(f.type) in ("string", "large_string")]
-    cols = ["text"] if "text" in names else names
+    cols = pf.schema_arrow.names if all_fields else ["text"] if "text" in names else names
     n = 0
-    for g in range(pf.num_row_groups):
-        t = pf.read_row_group(g, columns=cols)
-        for row in zip(*(t.column(c).to_pylist() for c in cols)):
-            yield dict(zip(cols, row))
+    for batch in pf.iter_batches(batch_size=min(limit, 256), columns=cols):
+        for row in batch.to_pylist():
+            yield {k: (None if v is None else "\n".join(strings(v))) for k, v in row.items()}
             n += 1
             if n >= limit:
                 return
@@ -209,7 +212,7 @@ def measure(fh, reader, docs, pattern, special, tok, encode_max):
     first encode_max affected documents."""
     ids_of = set(special.values())
     n, per_tag, state, with_special = 0, Counter(), defaultdict(Counter), Counter()
-    affected, encoded = [], []
+    affected, encoded, reasoning = [], [], 0
     for fields in reader(fh, docs):
         n += 1
         for k, v in fields.items():
@@ -218,7 +221,9 @@ def measure(fh, reader, docs, pattern, special, tok, encode_max):
         if not hits:
             continue
         with_special.update(hits.keys())
-        per_tag.update(set().union(*map(set, hits.values())))
+        tags = set().union(*map(set, hits.values()))
+        per_tag.update(tags)
+        reasoning += bool(tags & REASONING_TAGS)
         affected.append(n)
         if len(encoded) < encode_max:
             encoded.append({"doc": n, "tags": hits,
@@ -227,7 +232,7 @@ def measure(fh, reader, docs, pattern, special, tok, encode_max):
     fields = {k: {"nonempty": c["nonempty"], "empty": c["empty"], "null": c["null"],
                   "missing": n - sum(c.values()), "docs_with_special": with_special[k]} for k, c in sorted(state.items())}
     return {"status": "read", "docs": n, "docs_with_special": len(affected), "per_tag": dict(sorted(per_tag.items())),
-            "fields": fields, "affected_docs": affected, "encoding_checked": len(encoded),
+            "docs_with_think_or_tool_call": reasoning, "fields": fields, "affected_docs": affected, "encoding_checked": len(encoded),
             "encoding_confirmed": sum(1 for e in encoded if any(e["special_ids"].values())), "encoded": encoded}
 
 
@@ -244,12 +249,15 @@ def open_url(url, size):
     return r
 
 
-def read_file(fs, hub, rev, path, args, size=0):
+def read_file(fs, hub, rev, path, args, size=0, *, all_parquet_fields=False):
     """Opens and measures one file, one retry after a network error; access refusals and lines a reader cannot parse
     are not retried in the run. A file in OFF_HUB is opened from its URL, every other file on the Hub."""
     for attempt in (1, 2):
         try:
             reader = reader_of(path)
+            if reader is docs_of_parquet and all_parquet_fields:
+                from functools import partial
+                reader = partial(reader, all_fields=True)
             url = OFF_HUB.get((hub, path))
             opened = open_url(url, size) if url else fs.open(f"datasets/{hub}@{rev}/{path}", "rb", block_size=4 << 20)
             with opened as fh:
@@ -275,6 +283,7 @@ def pack_summary(rs, field):
         fields[k]["missing"] += sum(r["docs"] for r in read if k not in r["fields"])
     s = {"files": len(rs), "files_read": len(read), "not_read": {r["path"]: r["status"] for r in rs if r["status"] != "read"},
          "docs": docs, "docs_with_special": sum(r["docs_with_special"] for r in read), "per_tag": dict(sorted(tags.items())),
+         "docs_with_think_or_tool_call": sum(r["docs_with_think_or_tool_call"] for r in read),
          "encoding_checked": sum(r["encoding_checked"] for r in read),
          "encoding_confirmed": sum(r["encoding_confirmed"] for r in read),
          "fields": {k: dict(c) for k, c in sorted(fields.items())}, "converter_field": field}
@@ -286,21 +295,25 @@ def pack_summary(rs, field):
     return s
 
 
-def main(argv=None, fs=None):
+def main(argv=None, fs=None, *, tokenizer_path=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--packs", nargs="+", default=PACKS)
+    ap.add_argument("--file-list", type=Path, help="reviewed file-list CSV for a pack outside the supply lists")
     ap.add_argument("--files-per-pack", type=int, default=4)
     ap.add_argument("--docs", type=int, default=2000, help="documents read from the start of each file")
     ap.add_argument("--encode-max", type=int, default=20, help="affected documents a file that are encoded")
     ap.add_argument("--field", action="append", default=[], metavar="PACK=FIELD",
                     help="the field the pack's converter takes (default text)")
+    ap.add_argument("--all-parquet-fields", action="store_true", help="scan all Parquet fields, including nested fields")
     ap.add_argument("--evidence", help="also write the complete evidence JSON here")
     ap.add_argument("--plan", action="store_true", help="print the files and read nothing")
     a = ap.parse_args(argv)
+    if a.docs <= 0 or a.files_per_pack <= 0 or a.encode_max < 0:
+        ap.error("positive --docs and --files-per-pack and nonnegative --encode-max required")
     conv = {p: "text" for p in a.packs}
     conv.update(dict(f.split("=", 1) for f in a.field))
-    files = plan(a.packs, a.files_per_pack)
+    files = plan(a.packs, a.files_per_pack, a.file_list) if a.file_list else plan(a.packs, a.files_per_pack)
     for p in a.packs:
         print(f"{p}: {len(files[p])} files")
         for hub, rev, path, size in files[p]:
@@ -314,8 +327,9 @@ def main(argv=None, fs=None):
     if fs is None:
         from huggingface_hub import HfFileSystem
         fs = HfFileSystem()
-    tok_sha = hashlib.sha256(TOKENIZER.read_bytes()).hexdigest()
-    tok = Tokenizer.from_file(str(TOKENIZER))
+    tokenizer_path = tokenizer_path or TOKENIZER
+    tok_sha = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
+    tok = Tokenizer.from_file(str(tokenizer_path))
     special = {t.content: i for i, t in tok.get_added_tokens_decoder().items() if t.special}
     pattern = re.compile("|".join(re.escape(c) for c in sorted(special, key=len, reverse=True)))
     out = Path(a.out)
@@ -326,14 +340,21 @@ def main(argv=None, fs=None):
             key = {"format": FORMAT, "revision": rev, "tokenizer_sha256": tok_sha, "docs": a.docs, "encode_max": a.encode_max}
             if path.endswith(".txt"):
                 key["txt_windows"] = TXT_WINDOWS        # documents a window: --docs; windows a file: this
+            if a.all_parquet_fields and path.lower().endswith(".parquet"):
+                key["all_parquet_fields"] = True
+            url = OFF_HUB.get((hub, path))
+            if url:
+                key["off_hub_url_sha256"] = hashlib.sha256(url.encode("utf-8")).hexdigest()
             res = out / f"{p}__{path.replace('/', '__')}.json"
             old = json.loads(res.read_text(encoding="utf-8")) if res.exists() else None
-            if old and old.get("status") == "read" and old.get("key") == key:
+            if (old and old.get("status") == "read" and old.get("key") == key
+                    and (old.get("hub_id"), old.get("path"), old.get("file_bytes")) == (hub, path, size)):
                 rows[p].append(old)
                 continue
             t0 = time.time()
             rec = {"pack": p, "hub_id": hub, "revision": rev, "path": path, "file_bytes": size, "key": key}
-            rec.update(read_file(fs, hub, rev, path, (a.docs, pattern, special, tok, a.encode_max), size))
+            rec.update(read_file(fs, hub, rev, path, (a.docs, pattern, special, tok, a.encode_max), size,
+                                 all_parquet_fields=a.all_parquet_fields))
             rec["seconds"] = round(time.time() - t0, 1)
             res.write_text(json.dumps(rec), encoding="utf-8")
             rows[p].append(rec)
@@ -351,6 +372,7 @@ def main(argv=None, fs=None):
         line = (f"{p}: {s['docs_with_special']} of {s['docs']} documents ({share}) hold a special text, in "
                 f"{s['files_read']} of {s['files']} files; {s['per_tag']}; encoding checked {s['encoding_checked']}, "
                 f"confirmed {s['encoding_confirmed']}")
+        line += f"; think/tool-call {s['docs_with_think_or_tool_call']} documents"
         if "converter_field_counts" in s:
             c = s["converter_field_counts"]
             line += (f"; field {s['converter_field']}: nonempty {c['nonempty']}, empty/null/missing "

@@ -58,14 +58,18 @@ HERE = Path(__file__).resolve().parent
 TEAM5 = HERE.parents[1] / "05-architecture"
 WEEK2 = TEAM5 / "harness" / "week2"
 REPO = HERE.parents[2]
+P1536_VOCAB = 131072  # ids at or above this are the Lab 6 dictionary and forced rows
 
 
 def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="cpu",
-                    config_path=None, tokenizer_path=None, table_path=None):
+                    config_path=None, tokenizer_path=None, table_path=None, encode=None):
     """Recompute the held-out bpb from the definition, per slice and pooled.
 
     No Team 5 evaluation code is imported. The slice assignment comes from `sources_path`, the same
     sidecar the trainer uses, so the group numbers are comparable line for line.
+
+    `encode` (text -> list of ids) replaces the tokenizer.json encoding. A model with a vocabulary above
+    p1536 needs it: the tokenizer.json reaches no dictionary unit, so its ids are not what that model saw.
     """
     import torch
     import unicodedata
@@ -99,6 +103,12 @@ def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="c
     tok.no_truncation()
 
     docs = [json.loads(l) for l in Path(heldout_path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    if encode is None:
+        def encode(text):
+            return tok.encode(text, add_special_tokens=False).ids
+    doc_ids = [list(encode(d["text"])) for d in docs]
+    vocab_size = int(cfg["model"]["vocab_size"])
+    above_p1536 = _check_ids(doc_ids, vocab_size, _added_token_ids(tokenizer_path))
     slices = source_slices(sources_path, docs) if sources_path and Path(sources_path).is_file() else [None] * len(docs)
 
     pooled = {"nats": 0.0, "bytes": 0, "scored": 0}
@@ -106,13 +116,12 @@ def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="c
     non_nfc = 0
 
     with torch.no_grad():
-        for d, slice_name in zip(docs, slices):
+        for d, ids, slice_name in zip(docs, doc_ids, slices):
             text = d["text"]
             # Point 3: the denominator must be the *stored* text, so audit that it is NFC as promised.
             if unicodedata.normalize("NFC", text) != text:
                 non_nfc += 1
             nbytes = len(text.encode("utf-8"))
-            ids = tok.encode(text, add_special_tokens=False).ids
             if not ids:
                 continue
             doc_nats = 0.0
@@ -157,6 +166,8 @@ def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="c
         "groups": {k: round(v, 12) if isinstance(v, float) else v for k, v in sorted(groups.items())},
         "documents": len(docs),
         "documents_not_nfc": non_nfc,
+        "vocab_size": vocab_size,
+        "ids_above_p1536": above_p1536,
         "checkpoint_sha256": _sha256(ckpt_path),
         "checkpoint_step": ckpt.get("step"),
         "final_model_sha256": _trainer_model_hash(model),
@@ -305,6 +316,34 @@ def main():
     print(f"wrote {out}")
     return 0 if (ok and groups_ok and result["checkpoint"]["step_match"]
                   and result["checkpoint"].get("weights_match")) else 1
+
+
+def _added_token_ids(tokenizer_path):
+    spec = json.loads(Path(tokenizer_path).read_text(encoding="utf-8"))
+    return {int(t["id"]) for t in spec.get("added_tokens", [])}
+
+
+def _check_ids(doc_ids, vocab_size, added):
+    """Stop before scoring ids the model cannot have seen; return the number of ids above p1536.
+
+    An id outside the vocabulary is named. At a vocabulary above p1536 the ids must reach the dictionary:
+    at least one id above p1536 that is not an added token of the tokenizer.json. The Lab 6 forced rows
+    (<EMAIL>, " <EMAIL>", ...) are added tokens, which any tokenizer matches, so they do not count.
+    This is the rule of val_bpb.py's text modes (#1503).
+    """
+    above = dictionary = 0
+    for n, ids in enumerate(doc_ids):
+        for i in ids:
+            if not 0 <= i < vocab_size:
+                raise SystemExit(f"document {n}: id {i} is outside the model's vocabulary of {vocab_size:,} ids; not scored")
+            if i >= P1536_VOCAB:
+                above += 1
+                dictionary += i not in added
+    if vocab_size > P1536_VOCAB and dictionary == 0 and any(doc_ids):
+        raise SystemExit(f"the model has {vocab_size:,} ids but the text encodes to no id above p1536's {P1536_VOCAB:,} "
+                         "other than added tokens, so it is not encoded as the production encoder would encode it; "
+                         "not scored. Pass production-encoded ids (independent_bpb(encode=...))")
+    return above
 
 
 def _block_size(config_path):

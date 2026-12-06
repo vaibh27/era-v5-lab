@@ -670,6 +670,21 @@ def test_a_part_cleaned_by_claim_records_the_mode_and_the_claim(work, cfg, table
     assert m["clean"]["config_sha256"] == sha(cfg)  # the config of record, unchanged by the claim
 
 
+def test_a_txt_pieces_claim_keeps_its_piece_sha256_in_the_part_manifest(work, cfg, table, tmp_path, dictionary):
+    """TSAI on #1511: the sha256 of a .txt piece's own bytes, which the clean job keeps in its claim, is in the part
+    manifest's clean.claim (stream_v1's done_record() reads it from there); a malformed one stops the part."""
+    edit_json(work / "00-clean/job_summary.json", scope="streaming (claim)", claim={**claim_of(work), "piece_sha256": "a" * 64})
+    assert load(work, cfg)["clean"]["claim"]["piece_sha256"] == "a" * 64
+    out = tmp_path / "02-shards"
+    assert shards(work, cfg, table, out, dictionary) == 0
+    m = json.loads((out / "parts/train/pk-a/part-00000.parquet.json").read_text(encoding="utf-8"))
+    assert m["clean"]["claim"]["piece_sha256"] == "a" * 64
+    for value in ("A" * 64, None, ["a" * 64], {"sha256": "a" * 64}, 7):  # given means validated (Data A on #1511)
+        edit_json(work / "00-clean/job_summary.json", scope="streaming (claim)", claim={**claim_of(work), "piece_sha256": value})
+        with pytest.raises(provenance.Stop, match="piece_sha256 that is not a lowercase hex"):
+            load(work, cfg)
+
+
 def test_a_part_cleaned_from_the_manifest_records_its_scope_and_no_claim(work, cfg):
     edit_json(work / "00-clean/job_summary.json", scope="partial (--only)")
     p = load(work, cfg)

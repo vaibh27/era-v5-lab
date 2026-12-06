@@ -1,0 +1,46 @@
+{
+  "all_input_ids_unique": true,
+  "candidate_packs": 19,
+  "catalog_sha256": "914751f3623437067ac8d19a972902a3fd65f2743b97e41e24c698bbe1183a0a",
+  "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+  "complete_source_onboarding": false,
+  "completion_note": "Executed candidate prefixes are not full-source conversion, gold approval or B2 closure.",
+  "converted_input_rows": 192,
+  "coverage_note": "All observed prefix groups executed; full-file and other-asset language coverage not measured.",
+  "executed_assets": 3,
+  "fully_executed_source_rows": 2,
+  "input_rows": 192,
+  "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+  "observed_programming_languages": [
+    "cpp",
+    "csharp",
+    "groovy",
+    "java",
+    "javascript",
+    "kotlin",
+    "php",
+    "python",
+    "shell",
+    "typescript"
+  ],
+  "pack_statuses": {
+    "executed_candidate": 19
+  },
+  "per_asset_byte_limit": 8388608,
+  "production_ready": false,
+  "qa_natural_language_rows": {
+    "en": 53,
+    "ko": 2,
+    "zh": 9
+  },
+  "record_routing_input_rows": 192,
+  "record_routing_routed_rows": 192,
+  "record_routing_unresolved_rows": 0,
+  "remote_byte_reservations": 327683,
+  "remote_total_byte_limit": 25165824,
+  "retained_rows": 192,
+  "sample_rows_per_pack_limit": 64,
+  "scope": "OPC annealing only: three 64-row asset prefixes, explicit per-record language routing; other 33 inventory rows not rerun.",
+  "source_rows": 2,
+  "template_count": 3
+}

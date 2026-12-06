@@ -1,0 +1,370 @@
+Python 3.12.10
+{"rows": 28, "by_item": {"metadata gap": 5, "revision": 2, "attribution": 2, "licence": 10, "licence_source": 1, "addition": 8}}
+real 0.10
+user 0.03
+sys 0.01
+{"rows": 37, "packs": 175, "generator_named": {"named": 9, "not model-made": 26, "not named": 2}, "with_g10_table_row": 10}
+real 0.07
+user 0.04
+sys 0.01
+773f2c361798d815442db2cc3841c072ef0df978dfbdd5521239a0d7878092e6  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f7899ea910f6e4f6abeb7a8b01b80abf33da98fb3b9507cec3ec012db08cea8d  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+
+# B1 refresh (3 Dec, after merging g1-b2-production-readiness 2ff9f929)
+## B1 refresh, run 1 (after merging g1-b2-production-readiness 2ff9f929; B1 new_sources_preliminary.csv blob cc839f9e)
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-metadata-v1/build_reconciliation.py
+{"rows": 26, "by_item": {"metadata gap": 5, "attribution": 2, "licence": 10, "licence_source": 1, "addition": 8}}
+real 0.43
+user 0.04
+sys 0.02
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-terms-v1/build_terms.py
+{"rows": 37, "packs": 175, "generator_named": {"named": 9, "not model-made": 26, "not named": 2}, "with_g10_table_row": 10}
+real 0.05
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_plan.py
+{"groups": 42, "packs": 175, "tiers": {"1": {"groups": 17, "packs": 104, "reads_own_gold_at_least": 17805, "reads_pooled_at_least": 11048, "packs_with_no_reference_yield": 81}, "2": {"groups": 16, "packs": 54, "reads_own_gold_at_least": 16344, "reads_pooled_at_least": 6666, "packs_with_no_reference_yield": 28}, "3": {"groups": 9, "packs": 17, "reads_own_gold_at_least": 3798, "reads_pooled_at_least": 633, "packs_with_no_reference_yield": 0}}}
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_coverage.py
+{
+ "packs": 175,
+ "class": {
+  "unchanged transfer": 137,
+  "new profile": 26,
+  "no route": 11,
+  "modified rules": 1
+ },
+ "tier": {
+  "R+T": 131,
+  "R+N": 27,
+  "blocked": 17
+ },
+ "unchanged_transfers_with_a_rule_failing_or_untested_on_reference_gold": 0,
+ "T": {
+  "packs": 131,
+  "groups": 26,
+  "documents": 1621,
+  "reviews": 3242,
+  "reviewers_at_100": 33
+ },
+ "N": {
+  "sets": {
+   "email-login-safe-v1": {
+    "packs": 17,
+    "yield_used": 0.282,
+    "documents": 710
+   },
+   "markup-prose-login-v1": {
+    "packs": 9,
+    "yield_used": 0.444,
+    "documents": 451
+   },
+   "nemotron-sft-math-v4-v1": {
+    "packs": 1,
+    "yield_used": 0.172,
+    "documents": 1163
+   }
+  },
+  "documents": 2324,
+  "reviews": 4648,
+  "reviewers_at_100": 47
+ },
+ "all": {
+  "documents": 3945,
+  "reviewers_at_100": 79
+ },
+ "median_yield_data_a": 0.282
+}
+real 0.14
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-readiness-v1/build_readiness.py
+{"packs": 175, "ready": 0, "packs_with_a_blocked_gate": 18, "blocked_by_gate": {"metadata_terms": 5, "representative_sampling": 14, "cleaner_reliability": 11, "gold_harm": 17, "conversion": 18, "dispatch_downstream": 0}, "first_blocked_gate": {"cleaner_reliability": 4, "metadata_terms": 5, "none blocked": 157, "representative_sampling": 9}}
+real 0.07
+user 0.04
+sys 0.01
+shasum: teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv: No such file or directory
+
+## B1 refresh, run 2 (outputs must hash the same)
+real 0.05
+user 0.03
+sys 0.01
+real 0.05
+user 0.04
+sys 0.01
+real 0.05
+user 0.04
+sys 0.00
+real 0.05
+user 0.04
+sys 0.01
+real 0.05
+user 0.04
+sys 0.01
+shasum: teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv: No such file or directory
+
+(the shasum lines above failed: the shell did not split the file list; hashes follow, after run 2 and after run 3)
+## B1 refresh, hashes after run 2
+ca055bee0a0c75215a8d774e24039c074702f0bb0f0b7908996f0b3becb2dc0a  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+f85d02c2ce1dd507cc38d3e54dc4bbe38a27ceaf3681ab27b6dcbe0739da9d52  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## B1 refresh, run 3 (outputs must hash the same)
+real 0.04
+user 0.03
+sys 0.00
+real 0.05
+user 0.04
+sys 0.00
+real 0.05
+user 0.04
+sys 0.01
+real 0.06
+user 0.04
+sys 0.01
+real 0.06
+user 0.04
+sys 0.01
+ca055bee0a0c75215a8d774e24039c074702f0bb0f0b7908996f0b3becb2dc0a  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+f85d02c2ce1dd507cc38d3e54dc4bbe38a27ceaf3681ab27b6dcbe0739da9d52  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+
+## B1 refresh, run 4, after the item 1 note fix (B1's licence source now names the card; the D8 note is a cross-reference)
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-metadata-v1/build_reconciliation.py
+{"rows": 26, "by_item": {"metadata gap": 5, "attribution": 2, "licence": 10, "licence_source": 1, "addition": 8}}
+real 0.08
+user 0.03
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-terms-v1/build_terms.py
+{"rows": 37, "packs": 175, "generator_named": {"named": 9, "not model-made": 26, "not named": 2}, "with_g10_table_row": 10}
+real 0.05
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_plan.py
+{"groups": 42, "packs": 175, "tiers": {"1": {"groups": 17, "packs": 104, "reads_own_gold_at_least": 17805, "reads_pooled_at_least": 11048, "packs_with_no_reference_yield": 81}, "2": {"groups": 16, "packs": 54, "reads_own_gold_at_least": 16344, "reads_pooled_at_least": 6666, "packs_with_no_reference_yield": 28}, "3": {"groups": 9, "packs": 17, "reads_own_gold_at_least": 3798, "reads_pooled_at_least": 633, "packs_with_no_reference_yield": 0}}}
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_coverage.py
+{
+ "packs": 175,
+ "class": {
+  "unchanged transfer": 137,
+  "new profile": 26,
+  "no route": 11,
+  "modified rules": 1
+ },
+ "tier": {
+  "R+T": 131,
+  "R+N": 27,
+  "blocked": 17
+ },
+ "unchanged_transfers_with_a_rule_failing_or_untested_on_reference_gold": 0,
+ "T": {
+  "packs": 131,
+  "groups": 26,
+  "documents": 1621,
+  "reviews": 3242,
+  "reviewers_at_100": 33
+ },
+ "N": {
+  "sets": {
+   "email-login-safe-v1": {
+    "packs": 17,
+    "yield_used": 0.282,
+    "documents": 710
+   },
+   "markup-prose-login-v1": {
+    "packs": 9,
+    "yield_used": 0.444,
+    "documents": 451
+   },
+   "nemotron-sft-math-v4-v1": {
+    "packs": 1,
+    "yield_used": 0.172,
+    "documents": 1163
+   }
+  },
+  "documents": 2324,
+  "reviews": 4648,
+  "reviewers_at_100": 47
+ },
+ "all": {
+  "documents": 3945,
+  "reviewers_at_100": 79
+ },
+ "median_yield_data_a": 0.282
+}
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-readiness-v1/build_readiness.py
+{"packs": 175, "ready": 0, "packs_with_a_blocked_gate": 18, "blocked_by_gate": {"metadata_terms": 5, "representative_sampling": 14, "cleaner_reliability": 11, "gold_harm": 17, "conversion": 18, "dispatch_downstream": 0}, "first_blocked_gate": {"cleaner_reliability": 4, "metadata_terms": 5, "none blocked": 157, "representative_sampling": 9}}
+real 0.07
+user 0.04
+sys 0.01
+3258b8c9ca89c23bb36e75716b5d9e1c9637541b1a2385f8dad2276b6166ba66  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+f85d02c2ce1dd507cc38d3e54dc4bbe38a27ceaf3681ab27b6dcbe0739da9d52  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## B1 refresh, run 5 (outputs must hash the same)
+real 0.04
+user 0.03
+sys 0.01
+real 0.05
+user 0.04
+sys 0.01
+real 0.05
+user 0.04
+sys 0.01
+real 0.06
+user 0.04
+sys 0.01
+real 0.05
+user 0.04
+sys 0.01
+3258b8c9ca89c23bb36e75716b5d9e1c9637541b1a2385f8dad2276b6166ba66  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+f85d02c2ce1dd507cc38d3e54dc4bbe38a27ceaf3681ab27b6dcbe0739da9d52  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+
+## B1 refresh, run 6, after the readiness fix (B1 attribution values that give a reason, such as 'unclear: ...', still count as unclear)
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-metadata-v1/build_reconciliation.py
+{"rows": 26, "by_item": {"metadata gap": 5, "attribution": 2, "licence": 10, "licence_source": 1, "addition": 8}}
+real 0.09
+user 0.03
+sys 0.02
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-terms-v1/build_terms.py
+{"rows": 37, "packs": 175, "generator_named": {"named": 9, "not model-made": 26, "not named": 2}, "with_g10_table_row": 10}
+real 0.05
+user 0.04
+sys 0.00
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_plan.py
+{"groups": 42, "packs": 175, "tiers": {"1": {"groups": 17, "packs": 104, "reads_own_gold_at_least": 17805, "reads_pooled_at_least": 11048, "packs_with_no_reference_yield": 81}, "2": {"groups": 16, "packs": 54, "reads_own_gold_at_least": 16344, "reads_pooled_at_least": 6666, "packs_with_no_reference_yield": 28}, "3": {"groups": 9, "packs": 17, "reads_own_gold_at_least": 3798, "reads_pooled_at_least": 633, "packs_with_no_reference_yield": 0}}}
+real 0.05
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_coverage.py
+{
+ "packs": 175,
+ "class": {
+  "unchanged transfer": 137,
+  "new profile": 26,
+  "no route": 11,
+  "modified rules": 1
+ },
+ "tier": {
+  "R+T": 131,
+  "R+N": 27,
+  "blocked": 17
+ },
+ "unchanged_transfers_with_a_rule_failing_or_untested_on_reference_gold": 0,
+ "T": {
+  "packs": 131,
+  "groups": 26,
+  "documents": 1621,
+  "reviews": 3242,
+  "reviewers_at_100": 33
+ },
+ "N": {
+  "sets": {
+   "email-login-safe-v1": {
+    "packs": 17,
+    "yield_used": 0.282,
+    "documents": 710
+   },
+   "markup-prose-login-v1": {
+    "packs": 9,
+    "yield_used": 0.444,
+    "documents": 451
+   },
+   "nemotron-sft-math-v4-v1": {
+    "packs": 1,
+    "yield_used": 0.172,
+    "documents": 1163
+   }
+  },
+  "documents": 2324,
+  "reviews": 4648,
+  "reviewers_at_100": 47
+ },
+ "all": {
+  "documents": 3945,
+  "reviewers_at_100": 79
+ },
+ "median_yield_data_a": 0.282
+}
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-readiness-v1/build_readiness.py
+{"packs": 175, "ready": 0, "packs_with_a_blocked_gate": 18, "blocked_by_gate": {"metadata_terms": 5, "representative_sampling": 14, "cleaner_reliability": 11, "gold_harm": 17, "conversion": 18, "dispatch_downstream": 0}, "first_blocked_gate": {"cleaner_reliability": 4, "metadata_terms": 5, "none blocked": 157, "representative_sampling": 9}}
+real 0.07
+user 0.04
+sys 0.01
+3258b8c9ca89c23bb36e75716b5d9e1c9637541b1a2385f8dad2276b6166ba66  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+bfca1d4d736f60f8f7ed9a25b383ed54b20b18905c8ede8b63e8e0865e2580de  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## B1 refresh, run 7 (outputs must hash the same)
+real 0.04
+user 0.03
+sys 0.01
+real 0.05
+user 0.03
+sys 0.00
+real 0.05
+user 0.04
+sys 0.00
+real 0.05
+user 0.04
+sys 0.01
+real 0.05
+user 0.04
+sys 0.00
+3258b8c9ca89c23bb36e75716b5d9e1c9637541b1a2385f8dad2276b6166ba66  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+bfca1d4d736f60f8f7ed9a25b383ed54b20b18905c8ede8b63e8e0865e2580de  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## B1 refresh, run 8, with the final code (item 1 builder docstring updated; outputs must hash as in runs 6 and 7)
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-metadata-v1/build_reconciliation.py
+{"rows": 26, "by_item": {"metadata gap": 5, "attribution": 2, "licence": 10, "licence_source": 1, "addition": 8}}
+real 0.09
+user 0.03
+sys 0.02
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-terms-v1/build_terms.py
+real 0.05
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_plan.py
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_coverage.py
+real 0.07
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-readiness-v1/build_readiness.py
+real 0.08
+user 0.04
+sys 0.01
+3258b8c9ca89c23bb36e75716b5d9e1c9637541b1a2385f8dad2276b6166ba66  teams/01-data-a/onboarding/results/prd3-metadata-v1/reconciliation.csv
+f26a446968a9998367367fabf06cc4ab789eff45ca291f2ea68717b4077ed97f  teams/01-data-a/onboarding/results/prd3-terms-v1/terms_attribution.csv
+5246e3982c5e563b2fa061730daf3f8d18f07a236720dd5debb1977a1228aefe  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+bfca1d4d736f60f8f7ed9a25b383ed54b20b18905c8ede8b63e8e0865e2580de  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv

@@ -1,0 +1,78 @@
+{
+  "accepted_sources": 0,
+  "actions": {
+    "drop": 1,
+    "fix": 3,
+    "keep": 44
+  },
+  "combined_data_transfer_cap_bytes": 67108864,
+  "footer_inspection_remote_reservations": 4214770,
+  "gold_harm_status": "NOT_TESTABLE",
+  "input_evidence_sha256": {
+    "broader-finemath-v1/asset-00.json": "6e6b42d869f769d6e97ea8667aa6d95db2a2f8e20d21eb42aef226ff06ad3ff5",
+    "broader-finemath-v1/asset-01.json": "bfa46708b8836d43dbcb16d4ba301093e1c51b5d3830cda7b1590614cd29a767",
+    "broader-finemath-v1/asset-02.json": "2d2c1c7582588e191c17c980def6ca933cc83b94e207df1faf6107f5c2ca8ef9",
+    "broader-kaggle-v1/asset-00.json": "35d715c15c05be38ca3852a77cb6317ccee27f5e6b3e67a40ea4b75047844060",
+    "broader-kaggle-v1/asset-01.json": "23cf321017d6db6b1584043904d4a5eebc03989acba7ddea8ec6588405dea639",
+    "broader-kaggle-v1/asset-02.json": "224b7f05d4ff4c42e8bb42ee90086c747b178b2cf4ebe5293651b8870e27accb"
+  },
+  "input_rows": 48,
+  "limitations": [
+    "Stratified bounded pilots; not a uniform or representative source sample.",
+    "Kaggle uses proposed cadj-commits email-only F1 transfer; phone/address coverage absent.",
+    "IR and arXiv deferred: inspected groups exceed the small per-asset cap.",
+    "Historical 156/11 and 8,832-input coverage remains unchanged; these pilots are separate.",
+    "No F2 or full-source execution; no cleaner/source/gold approval implied."
+  ],
+  "metadata_inspection_cap_bytes": 8388608,
+  "per_asset_cap_bytes": 12582912,
+  "pilot_data_remote_bytes_read": 44966416,
+  "pilots": [
+    {
+      "actions": {
+        "drop": 0,
+        "fix": 0,
+        "keep": 24
+      },
+      "assets": 3,
+      "cached_replay_summary_sha256": "58a4f1f7e840d5b70ffbf416ba0541259f98f384169695d3f52c1a7ffaec7154",
+      "identical_converted_and_cleaned_manifest_pairs": 6,
+      "input_rows": 24,
+      "matching_selections_and_cleaning_diagnostics": true,
+      "original_summary_sha256": "80afa967d34f288020df5863f629a1f09db649230aa3d0619ad68aed974a72df",
+      "pack_id": "b2-starcoder2data-extras-issues-kaggle-kaggle",
+      "pilot": "kaggle",
+      "remote_bytes_read": 23972428,
+      "replay_remote_bytes_read": 0,
+      "row_groups": 6
+    },
+    {
+      "actions": {
+        "drop": 1,
+        "fix": 3,
+        "keep": 20
+      },
+      "assets": 3,
+      "cached_replay_summary_sha256": "dde0d2ba205c5dd9d8f820877c2dbee79e5a8b5a781c102b28bb00ccf2015b50",
+      "identical_converted_and_cleaned_manifest_pairs": 6,
+      "input_rows": 24,
+      "matching_selections_and_cleaning_diagnostics": true,
+      "original_summary_sha256": "cb2e866c882fa1ce1624bcee028333b56ea487af0c80284c36e24914d11d9aa1",
+      "pack_id": "b2-finemath-3plus",
+      "pilot": "finemath",
+      "remote_bytes_read": 20993988,
+      "replay_remote_bytes_read": 0,
+      "row_groups": 6
+    }
+  ],
+  "production_ready": false,
+  "replay_remote_bytes_read": 0,
+  "replay_verification": "PASS",
+  "retained_preservation_alerts": {},
+  "sampled_row_groups": 12,
+  "second_pass_changes": 0,
+  "seed": 974,
+  "source_pack_pilots": 2,
+  "training_assets": 6,
+  "unique_candidate_ids": 48
+}

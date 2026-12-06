@@ -57,6 +57,7 @@ def test_literal_counts_fields_and_converter_field(setup):
     s = ev["packs"]["p"]
     assert (s["docs"], s["docs_with_special"]) == (6, 5)
     assert s["per_tag"] == {"</think>": 3, "<think>": 5, "<|endoftext|>": 1}
+    assert s["docs_with_think_or_tool_call"] == 5
     assert s["fields"]["text"] == {"nonempty": 3, "empty": 1, "null": 1, "missing": 1, "docs_with_special": 0}
     assert s["fields"]["size"] == {"nonempty": 1, "empty": 0, "null": 0, "missing": 5, "docs_with_special": 0}
     assert s["fields"]["evaluation"]["docs_with_special"] == 5 and s["fields"]["old_text"]["docs_with_special"] == 1
@@ -117,6 +118,25 @@ def test_parquet_nulls_and_empty(setup, monkeypatch):
 
 def use(monkeypatch, *names):
     monkeypatch.setattr(ss, "plan", lambda packs, k: {"p": [(HUB, REV, n, 1) for n in names]})
+
+
+def test_parquet_all_fields_counts_nested_reasoning_once(setup, monkeypatch):
+    import pyarrow as pa, pyarrow.parquet as pq
+    d = setup / "hub" / "datasets" / f"{HUB}@{REV}"
+    pq.write_table(pa.table({"text": ["plain", "<think>"],
+                             "messages": [[{"content": "<tool_call>"}], [{"content": "</think>"}]]}),
+                   d / "multi.parquet")
+    monkeypatch.setattr(ss, "plan", lambda packs, k: {"p": [(HUB, REV, "multi.parquet", 1)]})
+    fs = FakeFS(setup / "hub")
+    default = run(setup, fs)["packs"]["p"]
+    assert default["docs_with_think_or_tool_call"] == 1
+    assert "messages" not in default["fields"]
+    evidence = run(setup, fs, "--all-parquet-fields")
+    assert len(fs.opens) == 2  # The field selection is part of the cache key.
+    assert evidence["files"][0]["key"]["all_parquet_fields"] is True
+    counted = evidence["packs"]["p"]
+    assert counted["docs_with_think_or_tool_call"] == counted["docs_with_special"] == 2
+    assert counted["fields"]["messages"]["docs_with_special"] == 2
 
 
 def run_rc(tmp, fs, *extra):
@@ -219,7 +239,10 @@ def test_a_file_off_the_hub_is_opened_by_its_url(setup, monkeypatch):
     monkeypatch.setattr(ss, "open_url", lambda url, size: calls.append((url, size)) or open(d / "a.jsonl", "rb"))
     monkeypatch.setattr(ss, "plan", lambda packs, k: {"p": [(HUB, REV, "h.jsonl", 123)]})
     fs = FakeFS(setup / "hub")
-    s = run(setup, fs)["packs"]["p"]
+    evidence = run(setup, fs)
+    s = evidence["packs"]["p"]
+    assert len(evidence["files"][0]["key"]["off_hub_url_sha256"]) == 64
+    assert "https://example.org/h.jsonl" not in json.dumps(evidence)
     assert calls == [("https://example.org/h.jsonl", 123)] and fs.opens == []   # the URL, with the list's bytes
     assert (s["docs"], s["docs_with_special"]) == (5, 4)
 
@@ -235,12 +258,12 @@ def test_the_plan_sends_hplt_to_its_url_and_hub_packs_to_the_hub(monkeypatch):
 
 
 def test_results_of_the_old_format_are_read_again(setup):
-    assert ss.FORMAT == 4
+    assert ss.FORMAT == 5
     fs = FakeFS(setup / "hub")
     run(setup, fs)
     f = setup / "out" / "p__a.jsonl.json"
     rec = json.loads(f.read_text(encoding="utf-8"))
-    rec["key"]["format"] = 3
+    rec["key"]["format"] = 4
     f.write_text(json.dumps(rec), encoding="utf-8")
     run(setup, fs)
     assert len(fs.opens) == 3                                   # a.jsonl read again, b.jsonl reused

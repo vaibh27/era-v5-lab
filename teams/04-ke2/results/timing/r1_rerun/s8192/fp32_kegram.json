@@ -1,0 +1,82 @@
+{
+  "hardware_type": "CUDA GPU (17 GB VRAM)",
+  "torch": "2.14.1+cu130",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "byte_table_sha256": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+  "kegram_source_sha256": "259c8be85966ed1f03b31a7cd7c00c327a54287e733f094ad547f2f438a4500c",
+  "layer_attention_source_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+  "config": {
+    "batch_size": 1,
+    "sequence_length": 8192,
+    "vocab_size": 131072,
+    "model_width": 4096,
+    "n_layers": 24,
+    "max_token_bytes": 32,
+    "activation_dtype": "float32",
+    "kegram_n": 3,
+    "kegram_layers": [
+      1
+    ],
+    "kegram_join": "pre_spread",
+    "hash_slots": 0,
+    "layer_attention_heads": 1,
+    "layer_attention_per_slice_norm": false
+  },
+  "timing_scope": "component forward plus backward; excludes model and optimizer",
+  "warmup": 40,
+  "repeats": 20,
+  "results": [
+    {
+      "component": "kegram_g2",
+      "median_ms_per_forward_backward_step": 123.37490000027174,
+      "samples_ms": [
+        122.94909999945958,
+        123.41340000057244,
+        123.85699999958888,
+        124.10069999987172,
+        123.27869999990071,
+        122.95150000045396,
+        123.33639999997104,
+        123.95269999979064,
+        123.96129999979166,
+        123.78309999985504,
+        122.51829999968322,
+        123.31670000003214,
+        123.77310000010766,
+        123.08149999989837,
+        123.53650000022753,
+        123.7516000001051,
+        122.4406999999701,
+        122.45509999956994,
+        123.17149999944377,
+        123.86349999997037
+      ]
+    },
+    {
+      "component": "kegram_g3",
+      "median_ms_per_forward_backward_step": 140.03150000007736,
+      "samples_ms": [
+        140.5324000006658,
+        140.4036999992968,
+        140.60739999968064,
+        139.28349999969214,
+        141.08699999997043,
+        139.9904999998398,
+        139.64450000003126,
+        140.13919999979407,
+        139.4345999997313,
+        140.0725000003149,
+        139.87919999999576,
+        139.638599999671,
+        139.81240000066464,
+        140.35270000022138,
+        139.97139999992214,
+        140.95349999934115,
+        140.1053999998112,
+        139.79769999968994,
+        139.25939999990078,
+        140.24160000008123
+      ]
+    }
+  ]
+}

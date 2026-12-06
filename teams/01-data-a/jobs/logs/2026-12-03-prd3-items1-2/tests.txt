@@ -1,0 +1,42 @@
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 48%]
+........................................................................ [ 64%]
+........................................................................ [ 80%]
+...................................................................... [ 95%]
+...................                                                      [100%]
+449 passed, 2 subtests passed in 26.64s
+real 27.28
+user 21.60
+sys 3.89
+
+# B1 refresh
+## Onboarding tests, full suite, after the merge of 2ff9f929 and the B1 refresh
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests -q --disable-warnings -p no:cacheprovider
+        for snapshot, merged in [(intake.INVENTORY_FILE, 'new_sources_preliminary.csv'),
+                                 (intake.RANKING_FILE, 'b2_candidates.csv')]:
+>           assert snapshot.read_bytes().replace(b'\r\n', b'\n') == (supply / merged).read_bytes().replace(b'\r\n', b'\n')
+E           AssertionError: assert b'in_38_or_ne...b4dd87ad8b,\n' == b'in_38_or_ne...b4dd87ad8b,\n'
+E
+E             At index 1851 diff: b';' != b' '
+E             Use -v to get more diff
+
+teams/01-data-a/onboarding/tests/test_inventory_handoff.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED teams/01-data-a/onboarding/tests/test_inventory_handoff.py::test_intake_matches_merged_supply
+1 failed, 464 passed, 2 subtests passed in 26.38s
+real 27.09
+user 22.02
+sys 3.52
+
+# Merge of ed00a5b0
+## Onboarding tests, full suite, after the merge of ed00a5b0 (5f908a18)
+$ python3 -m pytest teams/01-data-a/onboarding/tests -q --disable-warnings -p no:cacheprovider
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 77%]
+...................................................................... [ 92%]
+....................................                                     [100%]
+466 passed, 2 subtests passed in 43.28s

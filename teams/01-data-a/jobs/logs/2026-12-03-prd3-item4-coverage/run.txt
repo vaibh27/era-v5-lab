@@ -1,0 +1,233 @@
+Python 3.12.10
+
+## 1. Builders, run 1
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_coverage.py
+{
+ "packs": 175,
+ "class": {
+  "unchanged transfer": 137,
+  "new profile": 26,
+  "no route": 11,
+  "modified rules": 1
+ },
+ "tier": {
+  "R+T": 131,
+  "R+N": 27,
+  "blocked": 17
+ },
+ "unchanged_transfers_with_a_rule_failing_or_untested_on_reference_gold": 0,
+ "T": {
+  "packs": 131,
+  "groups": 26,
+  "documents": 1621,
+  "reviews": 3242,
+  "reviewers_at_100": 33
+ },
+ "N": {
+  "sets": {
+   "email-login-safe-v1": {
+    "packs": 17,
+    "yield_used": 0.282,
+    "documents": 710
+   },
+   "markup-prose-login-v1": {
+    "packs": 9,
+    "yield_used": 0.444,
+    "documents": 451
+   },
+   "nemotron-sft-math-v4-v1": {
+    "packs": 1,
+    "yield_used": 0.172,
+    "documents": 1163
+   }
+  },
+  "documents": 2324,
+  "reviews": 4648,
+  "reviewers_at_100": 47
+ },
+ "all": {
+  "documents": 3945,
+  "reviewers_at_100": 79
+ },
+ "median_yield_data_a": 0.282
+}
+real 0.10
+user 0.05
+sys 0.02
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-readiness-v1/build_readiness.py
+{"packs": 175, "ready": 0, "packs_with_a_blocked_gate": 18, "blocked_by_gate": {"metadata_terms": 5, "representative_sampling": 14, "cleaner_reliability": 11, "gold_harm": 17, "conversion": 18, "dispatch_downstream": 0}, "first_blocked_gate": {"cleaner_reliability": 4, "metadata_terms": 5, "none blocked": 157, "representative_sampling": 9}}
+real 0.23
+user 0.04
+sys 0.01
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+96e406f0cf11e420e287edb5a22978706ad5925d265c7f78b04601ddd68c150a  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## 2. Run 2 (outputs must hash the same)
+real 0.06
+user 0.04
+sys 0.01
+real 0.06
+user 0.04
+sys 0.01
+b9b12600890c8f43b6bfd2062c7f96064ee4a13670544ff93857a32dd9e65003  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+96e406f0cf11e420e287edb5a22978706ad5925d265c7f78b04601ddd68c150a  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## 3. The three tools' tests
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests/test_b2_gold.py teams/01-data-a/onboarding/tests/test_b2_harm.py teams/01-data-a/onboarding/tests/test_b2_reading_list.py -q --disable-warnings -p no:cacheprovider
+................                                                         [100%]
+16 passed in 2.71s
+real 3.53
+user 2.10
+sys 0.35
+
+# Review findings 1 and 2, and the rule owner's ruling (4 Dec)
+
+## Onboarding tests after merging g1-b2-production-readiness at b922d888 (a62239ac), before the findings
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests -q --disable-warnings -p no:cacheprovider
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 60%]
+........................................................................ [ 75%]
+.................................................................... [ 89%]
+...................................................                      [100%]
+479 passed, 4 subtests passed in 28.19s
+real 29.02
+user 23.55
+sys 3.56
+
+## Findings 1 and 2: b2_harm tests, then the full suite, then the speed audit
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests/test_b2_harm.py -q --disable-warnings -p no:cacheprovider
+.............                                                            [100%]
+13 passed in 2.51s
+real 2.96
+user 2.51
+sys 0.25
+
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests -q --disable-warnings -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+.................................................................... [ 88%]
+........................................................                 [100%]
+484 passed, 4 subtests passed in 24.43s
+real 24.85
+user 21.99
+sys 3.00
+
+$ grep -nE '\.item\(\)|\.cpu\(\)|\.tolist\(\)|\.numpy\(\)|nonzero|torch\.unique|masked_select|synchronize|empty_cache|import torch|cuda' teams/01-data-a/onboarding/b2_harm.py teams/01-data-a/onboarding/tests/test_b2_harm.py
+(no output means no hit)
+
+## b2_harm tests after the overall-pending field
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests/test_b2_harm.py -q --disable-warnings -p no:cacheprovider
+.............                                                            [100%]
+13 passed in 2.39s
+real 2.79
+user 2.48
+sys 0.21
+
+## Kunal's ruling: the four builders, run 1
+hashes before:
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-transfers-v1/build_transfers.py
+{"rows": 175, "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10", "route": {"email-login-safe-v1": 17, "english-shared-v1": 18, "markup-prose-login-v1": 9, "math-shared-v1": 8, "none proposed": 11, "preserve-f1-v2": 112}, "phone_address": {"as the reference packs' F1 (not recorded; part B measures it)": 46, "no route": 11, "not covered (recorded)": 109, "prose F1 outside markup only (recorded); math and unknown code email-only": 9}, "recompute_check": {"matches": 163, "no rules recorded": 4, "not in v2": 8}, "rows_missing_reference_rules": 55, "rows_missing_secret_rules_DA-E3": 15, "rule_owner_ruling": {"secret rules transfer": 15, "DA-E3-003 transfers, DA-E3-004 evidence first": 11, "DA-E3-004 evidence first only": 107, "web math candidates": 3, "English DA-A8-003/004": 18, "DA-C8-002 stays on": 1, "none": 20}}
+real 0.26
+user 0.22
+sys 0.02
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_plan.py
+{"groups": 42, "packs": 175, "tiers": {"1": {"groups": 17, "packs": 104, "reads_own_gold_at_least": 17805, "reads_pooled_at_least": 11048, "packs_with_no_reference_yield": 81}, "2": {"groups": 16, "packs": 54, "reads_own_gold_at_least": 16344, "reads_pooled_at_least": 6666, "packs_with_no_reference_yield": 28}, "3": {"groups": 9, "packs": 17, "reads_own_gold_at_least": 3798, "reads_pooled_at_least": 633, "packs_with_no_reference_yield": 0}}}
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-gold-harm-v1/build_gold_coverage.py
+{
+ "packs": 175,
+ "class": {
+  "unchanged transfer": 138,
+  "new profile": 26,
+  "no route": 11
+ },
+ "tier": {
+  "R+T": 132,
+  "R+N": 26,
+  "blocked": 17
+ },
+ "unchanged_transfers_with_a_rule_failing_or_untested_on_reference_gold": 0,
+ "T": {
+  "packs": 132,
+  "groups": 27,
+  "documents": 1691,
+  "reviews": 3382,
+  "reviewers_at_100": 34
+ },
+ "N": {
+  "sets": {
+   "email-login-safe-v1": {
+    "packs": 17,
+    "yield_used": 0.282,
+    "documents": 710
+   },
+   "markup-prose-login-v1": {
+    "packs": 9,
+    "yield_used": 0.444,
+    "documents": 451
+   }
+  },
+  "documents": 1161,
+  "reviews": 2322,
+  "reviewers_at_100": 24
+ },
+ "all": {
+  "documents": 2852,
+  "reviewers_at_100": 58
+ },
+ "median_yield_data_a": 0.282
+}
+real 0.06
+user 0.04
+sys 0.01
+$ python3 -I -B teams/01-data-a/onboarding/results/prd3-readiness-v1/build_readiness.py
+{"packs": 175, "ready": 0, "packs_with_a_blocked_gate": 18, "blocked_by_gate": {"metadata_terms": 5, "representative_sampling": 14, "cleaner_reliability": 11, "gold_harm": 17, "conversion": 18, "dispatch_downstream": 0}, "first_blocked_gate": {"cleaner_reliability": 4, "metadata_terms": 5, "none blocked": 157, "representative_sampling": 9}}
+real 0.06
+user 0.04
+sys 0.01
+hashes after run 1:
+hashes after run 1 (the hash line above failed: zsh did not split the file list):
+eae37d033a6539ff61761e709b3ad0698fd36a28b7e41a9c0cb92cba1c4d70f7  teams/01-data-a/onboarding/results/prd3-transfers-v1/rule_transfers.csv
+631c4f532fcb18f2c98bd0b5d1eb514e9efdfd1c90d82a660263843f7687a837  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+c0dec2ffb2e136fdaefa04ed2f3300a7b3de15b348b39a98663dc0590fd784df  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+6f85c3c5196d723725c64b1e3335c2f842b3311b0ca26d9f22b446a3d439ec0d  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## the four builders, run 2
+real 0.27
+user 0.23
+sys 0.03
+real 0.06
+user 0.04
+sys 0.01
+real 0.06
+user 0.04
+sys 0.01
+real 0.05
+user 0.04
+sys 0.01
+hashes after run 2:
+eae37d033a6539ff61761e709b3ad0698fd36a28b7e41a9c0cb92cba1c4d70f7  teams/01-data-a/onboarding/results/prd3-transfers-v1/rule_transfers.csv
+631c4f532fcb18f2c98bd0b5d1eb514e9efdfd1c90d82a660263843f7687a837  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_plan.csv
+c0dec2ffb2e136fdaefa04ed2f3300a7b3de15b348b39a98663dc0590fd784df  teams/01-data-a/onboarding/results/prd3-gold-harm-v1/gold_coverage.csv
+6f85c3c5196d723725c64b1e3335c2f842b3311b0ca26d9f22b446a3d439ec0d  teams/01-data-a/onboarding/results/prd3-readiness-v1/pack_readiness.csv
+
+## full onboarding suite
+$ python3 -B -m pytest teams/01-data-a/onboarding/tests -q --disable-warnings -p no:cacheprovider
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+.................................................................... [ 88%]
+........................................................                 [100%]
+484 passed, 4 subtests passed in 26.26s
+real 26.71
+user 23.49
+sys 3.20

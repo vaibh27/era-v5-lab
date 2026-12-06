@@ -1,0 +1,111 @@
+# code: 11bd605605c1c0f062ed0c0e99a0e810bf16d6fa
+# command: python -B teams/04-ke2/r6_production/run_r6_production.py --paths sdpa
+# attention path: sdpa
+# exit code: 1
+[R6 on the production-shaped stack, KE2] the test file is #1327's, unchanged (sha256 c2b462de); make_stack() is teams/04-ke2/r6_production/production_stack.py
+  midpoint machinery: TEMPORARY: Team 5's r6_reference_stack.py (#1327), sha256 34bd4dd1
+  attention: production SlidingWindowGQA, teams/05-architecture/tests/r3_pin/mtp.py (lab) (sha256 dff59bba)
+  norms: production RMSNorm, era-v5-review-team-04/v5/model/norms.py (clone beside the lab) (sha256 b4a0ee3d)
+  block.py SwiGLUMLP, rope.py RotaryEmbedding, gsa.py use_sdpa: TEMPORARY stand-ins: teams/05-architecture/tests/r3_pin/standins.py (#1291), sha256 512fbc3e; missing from the release: block.py, rope.py, gsa.py
+  attention path: F.scaled_dot_product_attention (stand-in use_sdpa; R6_USE_SDPA=1 selects SDPA)
+  block layout: KE2's choice: pre-norm attention then SwiGLU, f(x) = block(x) - x; delta = f(p_cur) (#1327)
+============================= test session starts =============================
+collecting ... collected 41 items
+
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_source_is_the_production_file 
+  lattn.py from pinned copy (lattn.py), sha256 7d32fb36..., torch 2.13.0+cpu
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_layer_attention_adds_no_parameters PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[1-False-4] 
+  g1 fp32 L=4 heads=1 slice=False: reversible vs stored 2.1e-07; vs float64: stored 5.8e-07, reversible 5.7e-07
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[1-False-8] 
+  g1 fp32 L=8 heads=1 slice=False: reversible vs stored 2.7e-07; vs float64: stored 1.5e-06, reversible 1.6e-06
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[1-False-16] 
+  g1 fp32 L=16 heads=1 slice=False: reversible vs stored 3.6e-07; vs float64: stored 6.9e-06, reversible 6.9e-06
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[4-False-4] 
+  g1 fp32 L=4 heads=4 slice=False: reversible vs stored 2.1e-07; vs float64: stored 4.8e-07, reversible 4.8e-07
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[4-False-8] 
+  g1 fp32 L=8 heads=4 slice=False: reversible vs stored 2.5e-07; vs float64: stored 6.1e-07, reversible 5.6e-07
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[4-False-16] 
+  g1 fp32 L=16 heads=4 slice=False: reversible vs stored 3.6e-07; vs float64: stored 1.4e-06, reversible 1.4e-06
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[4-True-4] 
+  g1 fp32 L=4 heads=4 slice=True: reversible vs stored 2.1e-07; vs float64: stored 5.3e-07, reversible 5.3e-07
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[4-True-8] 
+  g1 fp32 L=8 heads=4 slice=True: reversible vs stored 2.6e-07; vs float64: stored 9.1e-07, reversible 9.1e-07
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_fp32[4-True-16] 
+  g1 fp32 L=16 heads=4 slice=True: reversible vs stored 3.4e-07; vs float64: stored 1.2e-06, reversible 1.2e-06
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_float64[1-False] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_float64[4-False] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_stored_vs_reversible_float64[4-True] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g1_layer_attention_changes_the_gradients PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_input_gradcheck[1-False] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_input_gradcheck[2-False] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_input_gradcheck[2-True] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_every_weight[1-False] 
+  g2 float64 heads=1 slice=False: worst relative gap, finite difference vs reversible backward, over 27 weights: 6.7e-06
+FAILED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_every_weight[2-True] 
+  g2 float64 heads=2 slice=True: worst relative gap, finite difference vs reversible backward, over 27 weights: 1.5e-05
+FAILED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g3_off_equals_the_current_stack_both_modes[off0] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g3_off_equals_the_current_stack_both_modes[off1] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g4_resume_in_the_middle_is_bit_identical[reversible] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g4_resume_in_the_middle_is_bit_identical[stored] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g5_saved_memory_is_l_minus_1_extra_tensors[1] 
+  g5 L=1: reversible keeps 1 states without layer attention, 1 with it (+0 = L - 1 deltas, 0 B)
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g5_saved_memory_is_l_minus_1_extra_tensors[2] 
+  g5 L=2: reversible keeps 2 states without layer attention, 3 with it (+1 = L - 1 deltas, 8,192 B)
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g5_saved_memory_is_l_minus_1_extra_tensors[4] 
+  g5 L=4: reversible keeps 4 states without layer attention, 7 with it (+3 = L - 1 deltas, 24,576 B)
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g5_saved_memory_is_l_minus_1_extra_tensors[8] 
+  g5 L=8: reversible keeps 8 states without layer attention, 15 with it (+7 = L - 1 deltas, 57,344 B)
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g5_stored_keeps_far_more 
+  g5 L=8: tensors saved, stored mode 296, reversible mode 15 ([B, T, d] states)
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g6_layer0_is_unchanged_by_layer_attention PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g6_layer1_takes_its_one_delta_whole PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g6_heads_matter_and_bad_width_is_refused PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g7_recompute_bit_identical_plain[1-False] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g7_recompute_bit_identical_plain[4-False] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g7_recompute_bit_identical_plain[4-True] PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g7_recompute_bit_identical_with_dropout_rng PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g7_recompute_bit_identical_under_bf16_autocast PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g8_masked_per_layer_gradients[float64] 
+  g8 torch.float64: 10 paths (k, j<k), each reaches layer j; worst reversible vs stored 1.5e-14
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g8_masked_per_layer_gradients[fp32] 
+  g8 torch.float32: 10 paths (k, j<k), each reaches layer j; worst reversible vs stored 8.7e-06
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_bf16_reversible_as_close_to_float64_as_stored[1-False] 
+  bf16 heads=1 slice=False: gradient error vs float64, stored 1.7e-02, reversible 1.9e-02
+PASSED
+teams/05-architecture/tests/test_r6_lattn_reversible.py::test_bf16_reversible_as_close_to_float64_as_stored[4-True] 
+  bf16 heads=4 slice=True: gradient error vs float64, stored 1.9e-02, reversible 1.8e-02
+PASSED
+
+================================== FAILURES ===================================
+______________ test_g2_finite_differences_every_weight[1-False] _______________
+teams\05-architecture\tests\test_r6_lattn_reversible.py:199: in test_g2_finite_differences_every_weight
+    assert worst < 1e-6
+E   assert 6.686510519187591e-06 < 1e-06
+_______________ test_g2_finite_differences_every_weight[2-True] _______________
+teams\05-architecture\tests\test_r6_lattn_reversible.py:199: in test_g2_finite_differences_every_weight
+    assert worst < 1e-6
+E   assert 1.492283942623055e-05 < 1e-06
+=========================== short test summary info ===========================
+FAILED teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_every_weight[1-False]
+FAILED teams/05-architecture/tests/test_r6_lattn_reversible.py::test_g2_finite_differences_every_weight[2-True]
+======================== 2 failed, 39 passed in 8.15s =========================

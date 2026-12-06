@@ -538,6 +538,43 @@ def kas_head_ce_multi(head, pairs, *, softcap: float | None = 15.0, keep=None, i
         return _KASCE.apply(ST, hc, u_s, uni_s, head.beta, torch.cat(ys), torch.cat(scales), meta, cfg, report)
 
 
+def kas_head_bag_ce(head, h, targets, w, *, softcap: float | None = 15.0, keep=None, ignore_index: int = -100, cfg: Config | None = None):
+    """TST bag loss in ONE vocabulary pass. h [N, d] (one hidden state per bag position), targets [N, s] (ignore_index = padding), w [N, s] float the weight of
+    each (position, slot): valid / (s * valid count of the slot), i.e. the paper's Eq. 3 with each slot's mean over its valid rows. The s slots of a position share
+    the SAME logits, so lse is the same for all of them: loss = sum_j W_j lse_j - sum_ji w_ji z_ji, W_j = sum_i w_ji. The kernel pass gives W_j (lse_j - z_j,y*) with y*
+    the first valid target of the row (its own backward); the rest, sum_ji w_ji (z_j,y* - z_ji), is a few row gathers by torch (target_logit), differentiable. Equal to
+    kas_head_ce_multi with s pairs (s lse passes) up to float rounding."""
+    if triton is None or h.device.type != "cuda":
+        raise RuntimeError("kas_head v10 needs CUDA and Triton")
+    cfg = _fit(cfg or Config(softcap=softcap))
+    if cfg.softcap is not None and cfg.softcap < 0:
+        raise ValueError(f"softcap must be > 0 (or None / 0 for no softcap), got {cfg.softcap}")
+    d = head.in_features
+    N, S = targets.shape
+    with torch.autocast(device_type=h.device.type, enabled=False):
+        meta = vocab_meta(head, block_v=cfg.block_v, order=cfg.order)
+        ST, hc = cell_scores_t(head, h.reshape(-1, d), cfg.cell_dtype)
+        u_s = effective_tok_u(head, keep)[meta.perm].to(cfg.cell_dtype)
+        uni_s = head.unigram[meta.perm]
+        valid = targets != ignore_index
+        _check_targets(targets.reshape(-1), valid.reshape(-1), head.out_features, cfg.check_targets)
+        ys = torch.where(valid, meta.inv[torch.where(valid, targets, 0)], -1).to(torch.int32)          # [N, S] ids in the kernel's vocabulary order
+        first = valid.to(torch.int32).argmax(1, keepdim=True)
+        ystar = torch.where(valid.any(1), ys.gather(1, first)[:, 0], -1).to(torch.int32)
+        f = _acc(cfg.cell_dtype)
+        wj = w.to(f)
+        main = _KASCE.apply(ST, hc, u_s, uni_s, head.beta, ystar, wj.sum(1), meta, cfg, None)
+        rsqrt = meta.rsqrt if f == torch.float32 else meta.lengths.to(f).rsqrt()
+        w_s = head.beta.to(f)[meta.lengths.long()] * rsqrt
+        uni_f = uni_s.to(f)
+        zstar = target_logit(ST, hc, u_s, uni_f, w_s, ystar, meta, cfg.softcap)
+        corr = zstar.new_zeros(())
+        for i in range(S):
+            zi = target_logit(ST, hc, u_s, uni_f, w_s, ys[:, i], meta, cfg.softcap)
+            corr = corr + (wj[:, i] * (zstar - zi)).sum()
+        return main + corr
+
+
 def kas_head_ce(head, h, y, *, softcap: float | None = 15.0, keep=None, ignore_index: int = -100,
                 cfg: Config | None = None):
     """Mean softcapped CE of the KAS head on h [N, d] (or [..., d]) and targets y; autograd to h and the head."""

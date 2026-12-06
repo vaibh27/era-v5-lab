@@ -1,0 +1,92 @@
+{
+  "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+  "production_ready": false,
+  "schema_version": 1,
+  "scope": "all 35 B1 non-Indic source rows; Indic additions require the G2 inventory",
+  "sources": [
+    {
+      "accepted": false,
+      "access": "gated-auto",
+      "access_verification": "Hub dataset auth_check passed; no terms accepted by this tool",
+      "adds_new_supply": "yes",
+      "authenticated_read": true,
+      "coordination": "G1",
+      "dataset": "Nemotron-CC-Math-v1",
+      "generator": "Phi-4 (14B), according to pinned dataset card; model-related obligations require review",
+      "hub_gated": "auto",
+      "hub_id": "nvidia/Nemotron-CC-Math-v1",
+      "inherited_licence_rule_check": "check: accept terms on Hub, read licence and model",
+      "inventory_generator": "LLM cleanup step; model to confirm on card",
+      "inventory_licence": "other: NVIDIA licence; card is gated, terms readable only after access is granted",
+      "inventory_licence_source": "Hub licence tag (other); gated-auto",
+      "inventory_record_url": "https://github.com/TEJASKUMAR-REDDY-J/era-v5-lab/blob/43854e40a974206bf458c011f8e01bde809f4e00/teams/01-data-a/supply/new_sources_preliminary.csv",
+      "inventory_revision": "43854e40a974206bf458c011f8e01bde809f4e00",
+      "inventory_subset": "3;4plus",
+      "overlaps_with": "megamath-web; finemath",
+      "packs": [
+        {
+          "asset_path": "3/part_000056.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "en",
+            "license": "NVIDIA Data Agreement for Model Training; pinned card flags Phi-4 model-related obligations for review",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-CC-Math-v1/blob/397a2502f2028c659ba411a6c4935b464a7f03aa/LICENSE.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; pinned NVIDIA agreement and Phi-4 notice recorded; terms and rule transfer not approved",
+          "pack_id": "b2-nemotron-cc-math-v1-3",
+          "profile": "math-shared-v1",
+          "row_group": 1,
+          "selection_note": "Prefix of an explicitly selected smaller train row group; runner sets the row limit; not a source prefix or representative sample",
+          "subset": "3",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        },
+        {
+          "asset_path": "4plus/part_000045.parquet",
+          "blockers": [],
+          "cleaning_notes": "NFC + blank guard + intersection of both pinned math scopes, including F1. Source-specific MegaMath/FineMath rules excluded; transfer approval pending.",
+          "metadata": {
+            "domain": "math",
+            "lane": "math",
+            "language": "en",
+            "license": "NVIDIA Data Agreement for Model Training; pinned card flags Phi-4 model-related obligations for review",
+            "license_source": "https://huggingface.co/datasets/nvidia/Nemotron-CC-Math-v1/blob/397a2502f2028c659ba411a6c4935b464a7f03aa/LICENSE.md",
+            "script": "Latn"
+          },
+          "metadata_status": "proposed; pinned NVIDIA agreement and Phi-4 notice recorded; terms and rule transfer not approved",
+          "pack_id": "b2-nemotron-cc-math-v1-4plus",
+          "profile": "math-shared-v1",
+          "row_group": 1,
+          "selection_note": "Prefix of an explicitly selected smaller train row group; runner sets the row limit; not a source prefix or representative sample",
+          "subset": "4plus",
+          "text_mapping": {
+            "adapter": "text",
+            "allow_blank": true,
+            "fields": [
+              "text"
+            ]
+          },
+          "upstream_split": "train"
+        }
+      ],
+      "policy_note": "Inventory licence_rule_check is inherited, not an acceptance gate: TSAI allows NC, ND and unstated licences; retain actual terms/source. Generator/model restrictions require separate review.",
+      "revision": "397a2502f2028c659ba411a6c4935b464a7f03aa",
+      "revision_origin": "B1 inventory",
+      "source_key": "b57f9bbbb8387331",
+      "upstream_evidence": {
+        "card_sha256": "e34457ea97edceb31d0385759ecc88d9cac38db11e704878243c6039b6e23a3f",
+        "metadata_sha256": "a4269c82f76c6b9b7c3cd4c1f51a7b229f6c168d68406f4769e07394bb23dbac"
+      }
+    }
+  ]
+}

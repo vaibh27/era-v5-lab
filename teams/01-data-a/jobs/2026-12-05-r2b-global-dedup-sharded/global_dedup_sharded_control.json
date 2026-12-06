@@ -9,6 +9,8 @@
   ],
   "bands": 21,
   "rows_per_band": 6,
+  "lanes_file": "teams/02-data-b/supply/source_list_v1_caps_1t.csv",
+  "_lanes_file": "the approved caps table (#1406): every queued part's pack must be in it with the queue's lane, and each lane's lane_cap_b must be the table's (make-queue --lanes copies both, #1471)",
   "_bands": "21 x 6 (TSAI, 5 Dec): on the Linux full-sample run (#1487) the same drop list as 32 x 4 with 14x fewer candidates",
   "buckets": 0,
   "_buckets": "0: one bucket per 20 M documents (each job holds about one bucket); set it higher to bound a job's memory",

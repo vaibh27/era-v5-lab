@@ -1,0 +1,1067 @@
+{
+ "seed": 974,
+ "rows_per_group": 500,
+ "cleaner_sha256": "b9e78f73ec5b4a892d978e7bfc1759fa05e9386054a626e5645e6dce49b58d10",
+ "caps_mib": {
+  "asset": 32,
+  "pack": 32,
+  "total": 400
+ },
+ "remote_bytes_read": 841789024,
+ "packs_read": 29,
+ "rows": 77697,
+ "reading_sheet_items": {
+  "markup": 407,
+  "issues-notebooks": 183
+ },
+ "labels": "private contact / public or business contact / not contact data",
+ "packs": [
+  {
+   "pack_id": "b2-opc-fineweb-code-corpus",
+   "group": "markup",
+   "read": true,
+   "hub_id": "OpenCoder-LLM/opc-fineweb-code-corpus",
+   "revision": "9e8e48e666c226294d6f9e6c2e13f2c84c1c06f3",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 510",
+   "row_groups": {
+    "data/train-00053-of-00510.parquet": [
+     16,
+     147
+    ],
+    "data/train-00309-of-00510.parquet": [
+     44,
+     143
+    ],
+    "data/train-00500-of-00510.parquet": [
+     86,
+     149
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 10638141,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "88029d8b1ba3be1fb5d4c0b9a6c26ae65a55a59d0d45b1f9d56ec70a06b37ea0"
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-html",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 29",
+   "row_groups": {
+    "html/train-00005-of-00029.parquet": [
+     32,
+     91
+    ],
+    "html/train-00018-of-00029.parquet": [
+     39,
+     86
+    ],
+    "html/train-00027-of-00029.parquet": [
+     13,
+     73
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 19753816,
+   "rows_file_sha256": "f1d30f07ba079b2184a628fc163a732dfce14296647b2bba6a188ac770bddecf",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-literate-agda",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 1",
+   "row_groups": {
+    "literate-agda/train-00000-of-00001.parquet": [
+     0
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 500,
+   "remote_bytes_read": 2323419,
+   "rows_file_sha256": "881e45f87ae76f819977e0daef716c72855b639f20e8ec91a5a622e166cbd53d",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-literate-coffeescript",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 1",
+   "row_groups": {
+    "literate-coffeescript/train-00000-of-00001.parquet": [
+     0,
+     1
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 633,
+   "remote_bytes_read": 2138065,
+   "rows_file_sha256": "e0ec42a1ece3cdbc1a98cb93055599c76836529f664cd18ed07d86921277c4af",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-literate-haskell",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 1",
+   "row_groups": {
+    "literate-haskell/train-00000-of-00001.parquet": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 2604,
+   "remote_bytes_read": 20593924,
+   "rows_file_sha256": "af651caf089836eb3a2974dbb083c0ed7aa6bf33b3d62bd19487e007634c2be4",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-markdown",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 79",
+   "row_groups": {
+    "markdown/train-00018-of-00079.parquet": [
+     126,
+     240
+    ],
+    "markdown/train-00039-of-00079.parquet": [
+     2,
+     170
+    ],
+    "markdown/train-00077-of-00079.parquet": [
+     27,
+     150
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 13028355,
+   "rows_file_sha256": "48bac95c0da3167d42a8021de826ec7c527e4d04793939b1842f1b1ab526bd1c",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-restructuredtext",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 4",
+   "row_groups": {
+    "restructuredtext/train-00000-of-00004.parquet": [
+     58,
+     132
+    ],
+    "restructuredtext/train-00001-of-00004.parquet": [
+     36,
+     200
+    ],
+    "restructuredtext/train-00002-of-00004.parquet": [
+     61,
+     199
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 13853624,
+   "rows_file_sha256": "623500efb89be7eaf14c71631ba8e71731b2b5c78b17792ee1f0a80be93d3804",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-rmarkdown",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 1",
+   "row_groups": {
+    "rmarkdown/train-00000-of-00001.parquet": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 2886,
+   "remote_bytes_read": 26078223,
+   "rows_file_sha256": "58a8f4500e4d0a1b8d714f5f160749efb9973b36770709a4c7befe8d41122131",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-other-languages-tex",
+   "group": "markup",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 6",
+   "row_groups": {
+    "tex/train-00000-of-00006.parquet": [
+     43,
+     50
+    ],
+    "tex/train-00002-of-00006.parquet": [
+     13,
+     71
+    ],
+    "tex/train-00005-of-00006.parquet": [
+     18,
+     56
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 26831520,
+   "rows_file_sha256": "b6addcb45b37d72a3a547fd2d41ac9a74d6e192fb3bb0f2b5b9f2ff42375a561",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-github-issues",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 59",
+   "row_groups": {
+    "github-issues-filtered-structured/train-00014-of-00059.parquet": [
+     199,
+     415
+    ],
+    "github-issues-filtered-structured/train-00021-of-00059.parquet": [
+     28,
+     487
+    ],
+    "github-issues-filtered-structured/train-00045-of-00059.parquet": [
+     22,
+     412
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 9227885,
+   "rows_file_sha256": "67963bb2376a8ecd62a62b313130df4a2a27f5e9d5047926d095d343564ba05f",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-structured-clean-dedup",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 6",
+   "row_groups": {
+    "jupyter-structured-clean-dedup/train-00001-of-00006.parquet": [
+     42,
+     85
+    ],
+    "jupyter-structured-clean-dedup/train-00002-of-00006.parquet": [
+     14,
+     67
+    ],
+    "jupyter-structured-clean-dedup/train-00005-of-00006.parquet": [
+     47,
+     93
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 27161333,
+   "rows_file_sha256": "426c8c691df6a7d180b3554e5a73ecb0e5e2c53c698d86fe2b5f95d52c88f809",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoder2data-extras-issues-kaggle-issues",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoder2data-extras",
+   "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 16",
+   "row_groups": {
+    "issues/train-00003-of-00016.parquet": [
+     4,
+     857
+    ],
+    "issues/train-00008-of-00016.parquet": [
+     196,
+     746
+    ],
+    "issues/train-00010-of-00016.parquet": [
+     384,
+     536
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 14224669,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "c806c26bccdc33cf39c2ef4e2918e6de739240b4318bd79cbdaf5886680ba18f"
+  },
+  {
+   "pack_id": "b2-starcoder2data-extras-issues-kaggle-kaggle",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoder2data-extras",
+   "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 3",
+   "row_groups": {
+    "kaggle/train-00000-of-00003.parquet": [
+     95,
+     165
+    ],
+    "kaggle/train-00001-of-00003.parquet": [
+     91,
+     180
+    ],
+    "kaggle/train-00002-of-00003.parquet": [
+     5,
+     135
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 23972428,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "bba474368a7aca40a5235de41f81b3e830b8616ce423af770fd21754b0be7b19"
+  },
+  {
+   "pack_id": "b2-issues-kaggle-notebooks-issues",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "HuggingFaceTB/issues-kaggle-notebooks",
+   "revision": "ef882ad1ed8274340e8fc9bac087c903f2f75396",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 62",
+   "row_groups": {
+    "issues/train-00013-of-00062.parquet": [
+     104,
+     180
+    ],
+    "issues/train-00039-of-00062.parquet": [
+     99,
+     155
+    ],
+    "issues/train-00057-of-00062.parquet": [
+     9,
+     164
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 8700935,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "4d9ebfd12de992ad39858d45b433eae6e2b2be0e395c10bb4f4482fdc8199bbb"
+  },
+  {
+   "pack_id": "b2-the-stack-github-issues",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/the-stack-github-issues",
+   "revision": "cc9b33d634f468760e05aead182e722ad2242c08",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "numbered set of 127",
+   "row_groups": {
+    "data/train-00002-of-00127.parquet": [
+     44,
+     202
+    ],
+    "data/train-00048-of-00127.parquet": [
+     61,
+     218
+    ],
+    "data/train-00100-of-00127.parquet": [
+     89,
+     188
+    ]
+   },
+   "matches_b2_record": true,
+   "rows": 3000,
+   "remote_bytes_read": 9261641,
+   "rows_file_sha256": "2f520a14fd84cac3b9bb46d2c95a72e8338c6bab271d30548b1fcbf1fcda5651",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-julia",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "catalog list (one pinned asset)",
+   "row_groups": {
+    "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet": [
+     13,
+     23,
+     50,
+     63,
+     83,
+     107,
+     75,
+     54,
+     9,
+     101,
+     93,
+     97,
+     56,
+     51,
+     38,
+     27,
+     86,
+     111,
+     74,
+     62,
+     44,
+     72,
+     105,
+     34,
+     85,
+     28,
+     30,
+     46,
+     35,
+     59,
+     104,
+     96,
+     67,
+     24,
+     4,
+     1,
+     90,
+     41,
+     52,
+     89,
+     10,
+     106,
+     42,
+     31,
+     37,
+     99,
+     61,
+     57,
+     39,
+     5,
+     109,
+     16,
+     17,
+     8,
+     68,
+     81,
+     87,
+     22,
+     49,
+     66,
+     65,
+     114,
+     80,
+     15,
+     82,
+     0,
+     20,
+     113,
+     21,
+     103,
+     100,
+     58,
+     98,
+     95,
+     110,
+     69,
+     2,
+     73,
+     94,
+     7,
+     88,
+     92,
+     26,
+     84,
+     60,
+     78,
+     29,
+     43,
+     102,
+     53,
+     32,
+     11,
+     79,
+     55,
+     112,
+     47,
+     25,
+     36,
+     33,
+     91,
+     40,
+     3,
+     19,
+     70,
+     14,
+     48,
+     71,
+     76,
+     64,
+     45,
+     6,
+     77,
+     108,
+     12,
+     18
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 1536,
+   "lang_value": "julia",
+   "design": "python: up to 500 seeded rows from each picked group; julia and r: every row in the asset",
+   "remote_bytes_read": 0,
+   "shared_read_bytes": 437836771,
+   "rows_file_sha256": "220bcbf328e76c25086a516187ff33477f2559ece2e8d31d266fdc8260f44103",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-python",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "catalog list (one pinned asset)",
+   "row_groups": {
+    "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet": [
+     13,
+     23,
+     50,
+     63,
+     83,
+     107
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "lang_value": "python",
+   "design": "python: up to 500 seeded rows from each picked group; julia and r: every row in the asset",
+   "remote_bytes_read": 437836771,
+   "shared_read_bytes": 437836771,
+   "rows_file_sha256": "1b904ad65e0a70d7d04190d1ef1f17da98b4ba1e4f4b8f09aaafe523af3f9700",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-starcoderdata-jupyter-jupyter-scripts-dedup-filtered-r",
+   "group": "issues-notebooks",
+   "read": true,
+   "hub_id": "bigcode/starcoderdata",
+   "revision": "9fc30b578cedaec69e47302df72cf00feed7c8c4",
+   "catalog": "bigcode-authorized-9fc30b57",
+   "listing": "catalog list (one pinned asset)",
+   "row_groups": {
+    "jupyter-scripts-dedup-filtered/train-00000-of-00008.parquet": [
+     13,
+     23,
+     50,
+     63,
+     83,
+     107,
+     75,
+     54,
+     9,
+     101,
+     93,
+     97,
+     56,
+     51,
+     38,
+     27,
+     86,
+     111,
+     74,
+     62,
+     44,
+     72,
+     105,
+     34,
+     85,
+     28,
+     30,
+     46,
+     35,
+     59,
+     104,
+     96,
+     67,
+     24,
+     4,
+     1,
+     90,
+     41,
+     52,
+     89,
+     10,
+     106,
+     42,
+     31,
+     37,
+     99,
+     61,
+     57,
+     39,
+     5,
+     109,
+     16,
+     17,
+     8,
+     68,
+     81,
+     87,
+     22,
+     49,
+     66,
+     65,
+     114,
+     80,
+     15,
+     82,
+     0,
+     20,
+     113,
+     21,
+     103,
+     100,
+     58,
+     98,
+     95,
+     110,
+     69,
+     2,
+     73,
+     94,
+     7,
+     88,
+     92,
+     26,
+     84,
+     60,
+     78,
+     29,
+     43,
+     102,
+     53,
+     32,
+     11,
+     79,
+     55,
+     112,
+     47,
+     25,
+     36,
+     33,
+     91,
+     40,
+     3,
+     19,
+     70,
+     14,
+     48,
+     71,
+     76,
+     64,
+     45,
+     6,
+     77,
+     108,
+     12,
+     18
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 915,
+   "lang_value": "R",
+   "design": "python: up to 500 seeded rows from each picked group; julia and r: every row in the asset",
+   "remote_bytes_read": 0,
+   "shared_read_bytes": 437836771,
+   "rows_file_sha256": "500df2067446fa642d54b7a24f7a8cda0b98fc27ed5ec670ed23f33ffed6af47",
+   "recounted_from_saved_rows": true
+  },
+  {
+   "pack_id": "b2-fineweb",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceFW/fineweb",
+   "revision": "9bb295ddab0e05d785b879661af7260fed5140fc",
+   "catalog": "batch-43854e40",
+   "listing": "single pinned asset",
+   "row_groups": {
+    "data/CC-MAIN-2013-20/000_00000.parquet": [
+     23,
+     189,
+     409,
+     650,
+     851,
+     939
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 15242717,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "579a76cf9144cc5c8ce1d62ce92d5ef8bfbaefeba2eab56aa841daa168566731"
+  },
+  {
+   "pack_id": "b2-dolma",
+   "group": "english",
+   "read": false,
+   "reason": "no Hub file"
+  },
+  {
+   "pack_id": "b2-nemotron-cc-v2-real-high-quality",
+   "group": "english",
+   "read": false,
+   "reason": "gated source, access pending"
+  },
+  {
+   "pack_id": "b2-nemotron-cc-v2-real-medium-high-quality",
+   "group": "english",
+   "read": false,
+   "reason": "gated source, access pending"
+  },
+  {
+   "pack_id": "b2-nemotron-cc-v2-real-medium-quality",
+   "group": "english",
+   "read": false,
+   "reason": "gated source, access pending"
+  },
+  {
+   "pack_id": "b2-starcoder2data-extras-wikipedia",
+   "group": "english",
+   "read": true,
+   "hub_id": "bigcode/starcoder2data-extras",
+   "revision": "1ba0d4f31e4c3b6d8586505669841432a19b8c16",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 11",
+   "row_groups": {
+    "wikipedia/train-00000-of-00011.parquet": [
+     253,
+     390
+    ],
+    "wikipedia/train-00006-of-00011.parquet": [
+     70,
+     586
+    ],
+    "wikipedia/train-00008-of-00011.parquet": [
+     139,
+     422
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 16428496,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "3b02eb0847649751a919758886e24d287ae54b33f9807f06f308208c961ae179"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-auto-math-text",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 18",
+   "row_groups": {
+    "data/auto_math_text/train-00003-of-00018.parquet": [
+     53,
+     59
+    ],
+    "data/auto_math_text/train-00007-of-00018.parquet": [
+     40,
+     92
+    ],
+    "data/auto_math_text/train-00016-of-00018.parquet": [
+     50,
+     62
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 12652755,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "1d88eb7f1e3c3fc87c37c1b7f4abbd5d06914002f1e7222b859b50660cb7a913"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-khanacademy",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 1",
+   "row_groups": {
+    "data/khanacademy/train-00000-of-00001.parquet": [
+     3,
+     5,
+     8,
+     14,
+     17,
+     24
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 2623,
+   "remote_bytes_read": 9604752,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "7779c9201380e4ffc16988ec5bea70b4fc2d7db599df700c264b48ddd4b41609"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-openstax",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 2",
+   "row_groups": {
+    "data/openstax/train-00000-of-00002.parquet": [
+     5,
+     25,
+     42
+    ],
+    "data/openstax/train-00001-of-00002.parquet": [
+     7,
+     30,
+     43
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 14934927,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "efa41e216161ae7b774ca9827b9194e3b823be6a6c1096b731db1868cb5a60bd"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-stanford",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 13",
+   "row_groups": {
+    "data/stanford/train-00002-of-00013.parquet": [
+     27,
+     57
+    ],
+    "data/stanford/train-00004-of-00013.parquet": [
+     24,
+     43
+    ],
+    "data/stanford/train-00009-of-00013.parquet": [
+     33,
+     50
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 19932381,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "fec747f537be6e6a779cc501b57636a99adc510a3474cbc00f48c075662c2027"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-stories",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 43",
+   "row_groups": {
+    "data/stories/train-00003-of-00043.parquet": [
+     57,
+     109
+    ],
+    "data/stories/train-00017-of-00043.parquet": [
+     22,
+     110
+    ],
+    "data/stories/train-00034-of-00043.parquet": [
+     0,
+     82
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 13894781,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "0271c1ba34e8bb97c9b8ea2b8a9f378a974ef73d48b9d0a6f45d7d1e81671454"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-web-samples-v1",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 139",
+   "row_groups": {
+    "data/web_samples_v1/train-00011-of-00139.parquet": [
+     17,
+     45
+    ],
+    "data/web_samples_v1/train-00047-of-00139.parquet": [
+     34,
+     85
+    ],
+    "data/web_samples_v1/train-00116-of-00139.parquet": [
+     35,
+     58
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 16324569,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "0576ae3edccd2915a476791ea61b98172e4db15ef847461eafb27f79a9635635"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-web-samples-v2",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 118",
+   "row_groups": {
+    "data/web_samples_v2/train-00026-of-00118.parquet": [
+     24,
+     45
+    ],
+    "data/web_samples_v2/train-00040-of-00118.parquet": [
+     34,
+     79
+    ],
+    "data/web_samples_v2/train-00103-of-00118.parquet": [
+     32,
+     81
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 16801228,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "3e18e201eb250243c789bc22ba9aa0d5157815fe4c86d5f6aca3140ba90d160b"
+  },
+  {
+   "pack_id": "b2-cosmopedia-data-wikihow",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 2",
+   "row_groups": {
+    "data/wikihow/train-00000-of-00002.parquet": [
+     13,
+     32,
+     82
+    ],
+    "data/wikihow/train-00001-of-00002.parquet": [
+     16,
+     30,
+     74
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 17244267,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "07d6761c79af5b74d23f21c8dd409ea45af2f6c0ad933bf096eaa4ba2afb29d5"
+  },
+  {
+   "pack_id": "b2-smollm-corpus-cosmopedia-v2",
+   "group": "english",
+   "read": true,
+   "hub_id": "HuggingFaceTB/smollm-corpus",
+   "revision": "3ba9d605774198c5868892d7a8deda78031a781f",
+   "catalog": "batch-43854e40",
+   "listing": "numbered set of 104",
+   "row_groups": {
+    "cosmopedia-v2/train-00030-of-00104.parquet": [
+     5,
+     373
+    ],
+    "cosmopedia-v2/train-00058-of-00104.parquet": [
+     46,
+     365
+    ],
+    "cosmopedia-v2/train-00102-of-00104.parquet": [
+     59,
+     197
+    ]
+   },
+   "matches_b2_record": null,
+   "rows": 3000,
+   "remote_bytes_read": 23103402,
+   "recounted_from_saved_rows": true,
+   "reused_from_earlier_read": true,
+   "rows_file_sha256": "0f0ad09bc1d8f86a0e870b036e52c492f63f6c45e0172ca632ddf857cd3fc6c2"
+  },
+  {
+   "pack_id": "b2-nemotron-cc-v2-synthetic-diverse-qa",
+   "group": "english",
+   "read": false,
+   "reason": "gated source, access pending"
+  },
+  {
+   "pack_id": "b2-nemotron-cc-v2-synthetic-high-quality-synthetic",
+   "group": "english",
+   "read": false,
+   "reason": "gated source, access pending"
+  },
+  {
+   "pack_id": "b2-nemotron-cc-v2-synthetic-translated-diverse-qa",
+   "group": "english",
+   "read": false,
+   "reason": "gated source, access pending"
+  }
+ ]
+}

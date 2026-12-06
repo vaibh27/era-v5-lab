@@ -1,0 +1,10 @@
+# T04 byte-table builder checks run log, 2026-12-06T11:37:51Z
+# python 3.12.16 | pytest 8.3.4
+# code: e4ec502b1c2a3d70cb8d1a717158de52b10e2800
+# from the lab root:
+$ python -B teams/04-ke2/dictionary_table/stand_in_check.py --json teams/04-ke2/dictionary_table/results/stand_in_check.json
+# exit code: 0
+# --- stdout and stderr ---
+plain: 1,287,967 rows (head 1,288,064), final layout True; p1536 rows equal to the frozen table 131,072, differ 0 (0 special); EOS row <|endoftext|> True, shared with 0 other ids; table a1f73f3922e1; build 4.9 s, peak 332 MiB
+zero_specials: 1,287,967 rows (head 1,288,064), final layout True; p1536 rows equal to the frozen table 130,716, differ 356 (356 special); EOS row <|endoftext|> False, shared with 356 other ids; table 4e35f915ba49; build 4.9 s, peak 331 MiB
+verdict PASS; 15.3 s

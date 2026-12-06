@@ -1,0 +1,81 @@
+# prd4 test log
+# base: integration branch ed00a5b0 merged into the prd4 branch + the prd4 changes of this delivery
+# python: Python 3.12.11; pyarrow 23.0.1; pytest 9.1.1; platform: Darwin arm64
+# date: 2026-12-03T17:12Z
+
+## 1. Whole onboarding suite: python -m pytest teams/01-data-a/onboarding/tests -q
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 71%]
+...................................................................... [ 84%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+506 passed, 2 subtests passed in 41.38s
+
+## 2. prd4 tests: python -m pytest teams/01-data-a/onboarding/tests/test_production_conversion.py -v
+============================= test session starts ==============================
+platform darwin -- Python 3.12.11, pytest-9.1.1, pluggy-1.7.0 -- ~/era5/capstone/B2-Production/era-v5-lab/../.venv-prd4/bin/python
+rootdir: ~/era5/capstone/B2-Production/era-v5-lab
+plugins: anyio-4.16.0
+collecting ... collected 56 items
+
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_fixture_conversion_meets_contracts PASSED [  1%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_ids_records_and_bytes_stable_across_batches_and_workers[batch1-w1] PASSED [  3%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_ids_records_and_bytes_stable_across_batches_and_workers[batch7-w3] PASSED [  5%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_ids_records_and_bytes_stable_across_batches_and_workers[batch1000-w2] PASSED [  7%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_part_size_changes_bytes_not_ids_or_records PASSED [  8%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_large_row_group_streamed_read_gives_identical_output PASSED [ 10%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_interrupted_run_resumes_without_duplicates PASSED [ 12%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_sigkill_then_resume_matches_uninterrupted_run PASSED [ 14%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_sigkill_of_pool_parent_stops_orphaned_workers PASSED [ 16%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_corrupted_committed_part_is_redone_on_resume PASSED [ 17%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_finished_run_is_idempotent_and_refuses_other_configuration PASSED [ 19%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_resume_refuses_changed_configuration_but_allows_new_workers PASSED [ 21%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_quarantine_accounts_for_every_row_and_fails_closed PASSED [ 23%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_volume_limit_takes_assets_in_order_and_reports_shortfall PASSED [ 25%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_compressed_jsonl_assets_and_bad_lines PASSED [ 26%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_messages_adapter_reuses_existing_renderer PASSED [ 28%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_memory_guard_fails_closed PASSED [ 30%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_verify_detects_tampering PASSED [ 32%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_fixture_and_candidate_need_their_explicit_modes PASSED [ 33%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_held_source_refused_before_any_read PASSED [ 35%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_candidate_test_volume_is_bounded PASSED [ 37%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_production_mode_stays_blocked_with_a_draft_request PASSED [ 39%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-resources pending] PASSED [ 41%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-unresolved] PASSED [ 42%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-volume limit pending] PASSED [ 44%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-only proposed] PASSED [ 46%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-unsafe path] PASSED [ 48%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-differ from the registry] PASSED [ 50%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-outputs.root is pending] PASSED [ 51%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_pending_or_inconsistent_request_refused[<lambda>-schema] PASSED [ 53%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_output_safety PASSED [ 55%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_asset_hash_mismatch_refused PASSED [ 57%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_plan_local_folder PASSED [ 58%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_plan_remote_lists_lfs_hashes_with_pagination PASSED [ 60%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_acquire_verifies_resumes_and_feeds_a_candidate_test_run PASSED [ 62%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_converted_parts_pass_the_real_clean_job_through_dispatch PASSED [ 64%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_input_keeps_original_ordinals_and_upstream_path PASSED [ 66%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_conversion_matches_the_existing_converter PASSED [ 67%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_input_with_invalid_ordinals_is_refused[decreasing] PASSED [ 69%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_input_with_invalid_ordinals_is_refused[duplicate] PASSED [ 71%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_input_with_invalid_ordinals_is_refused[missing] PASSED [ 73%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_input_with_invalid_ordinals_is_refused[negative] PASSED [ 75%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_routed_input_with_several_assets_is_refused_before_reading PASSED [ 76%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_completed_output_is_reverified_before_a_rerun_succeeds[truncate_part] PASSED [ 78%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_completed_output_is_reverified_before_a_rerun_succeeds[delete_report] PASSED [ 80%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_completed_output_is_reverified_before_a_rerun_succeeds[delete_sidecar] PASSED [ 82%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_wholly_quarantined_part_is_listed_and_accounted_for PASSED [ 83%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_verify_binds_rejection_evidence_and_report[delete_quarantine-quarantine list missing] PASSED [ 85%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_verify_binds_rejection_evidence_and_report[edit_quarantine-quarantine list missing] PASSED [ 87%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_verify_binds_rejection_evidence_and_report[delete_report-report missing] PASSED [ 89%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_verify_binds_rejection_evidence_and_report[edit_report-report missing] PASSED [ 91%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_compressed_jsonl_is_decoded_once_whatever_the_part_count PASSED [ 92%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_url_and_source_columns_satisfy_the_corpus_v2_clean_job PASSED [ 94%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_parts_carry_the_production_lang_label_and_keep_the_selector_separate PASSED [ 96%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_explicit_registry_lang_label_wins_and_must_be_a_production_label PASSED [ 98%]
+teams/01-data-a/onboarding/tests/test_production_conversion.py::test_drop_list_keys_are_stable_across_reruns_workers_batches_and_resume PASSED [100%]
+
+============================= 56 passed in 23.42s ==============================

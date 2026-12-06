@@ -1,0 +1,8 @@
+Onboarding suite after the review fixes, Windows laptop, CPU, Python 3.12.7, declared dependencies installed:
+
+    python -m pytest -q -p no:cacheprovider tests
+
+    573 passed, 2 subtests passed in 79.97s (0:01:19)
+
+On Windows the real-job tests start pipeline/clean_job.py with the POSIX-only `resource` module disabled
+(a local test runner; no repository change), as the job itself does when `resource` is absent.

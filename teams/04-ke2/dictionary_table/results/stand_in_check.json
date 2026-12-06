@@ -1,0 +1,194 @@
+{
+ "check": "build_dictionary_table.py at the final dictionary's size (1,287,967 rows), on two stand-ins",
+ "verdict": "PASS",
+ "code_sha256": {
+  "build_dictionary_table.py": "c3e0bdb5c35f04fd5cd2fc43dc6fb91e2d8cfe2cdb5fa55f851ab862259cc6c6",
+  "make_stand_in_dictionary.py": "a2434dbb41e5bb9f4442805a4dc48db4063ba15523c8cdc6483f846a5eb810b4",
+  "stand_in_check.py": "f372f694d2b32ad79d2477e3ab11b7bb595a17a4ea34e42904ce3a9dc7824fc6"
+ },
+ "python": "3.12.16",
+ "runs": [
+  {
+   "stand_in": "plain",
+   "options": {},
+   "dictionary_sha256": "c3ec4abbd6916b1a92b17fa044fc2c9fc864e65caa219693ec7ea1dbf7714d66",
+   "seconds_to_make": 2.5,
+   "vocab_size": 1287967,
+   "head_rows": 1288064,
+   "layout": {
+    "p1536_rows": [
+     0,
+     131071
+    ],
+    "unit_rows": [
+     131072,
+     1131071
+    ],
+    "forced_rows": [
+     1131072,
+     1131083
+    ],
+    "extra_rows": [
+     1131084,
+     1287966
+    ],
+    "extra_row_count": 156883
+   },
+   "checks": {
+    "B1 the byte table's files have the sha256 asked for": true,
+    "B2 offsets, lengths and bytes agree": true,
+    "P1 dictionary_sha256 is the sha256 of the manifest body": true,
+    "P2 every listed file has its bytes and sha256": 13,
+    "P3 tokenizer_p1536.json is the frozen p1536": true,
+    "P4 meta.json V, NG and forced rows; inv.u32 is the identity": true,
+    "P5 units_bytes.pkl is a list of byte strings (no class or function)": true,
+    "B3 the byte table and the package give the same rows": true,
+    "R1 every row is 1 to 32 bytes": true,
+    "R2 the forced rows are the placeholders' UTF-8": true,
+    "D1 the repeated rows are the duplicate_rows.tsv's": true
+   },
+   "p1536_rows_against_the_frozen_table": {
+    "frozen_table": "raw_table_P32.npz",
+    "frozen_table_sha256": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+    "equal": 131072,
+    "differ": 0,
+    "differ_special": 0
+   },
+   "first_differences": [],
+   "shared_rows": {
+    "repeats": 25,
+    "repeats_of_a_p1536_row": 25,
+    "repeats_of_a_dictionary_row": 0,
+    "forced_rows_repeating_an_earlier_row": [],
+    "unique_rows": 1287942,
+    "zero_byte_rows": 1,
+    "eos_row": {
+     "id": 130822,
+     "bytes": "3c 7c 65 6e 64 6f 66 74 65 78 74 7c 3e",
+     "is_endoftext": true,
+     "other_ids_with_the_same_row": 0
+    }
+   },
+   "longest_row": 32,
+   "table": {
+    "file": "raw_table_P32.npz",
+    "kind": "raw",
+    "pos_dim": 32,
+    "shape": [
+     1287967,
+     32
+    ],
+    "content_sha256": "a1f73f3922e16f497285dbda8b9c49da5a645b8b075b71d8f489f37001f4dbe5",
+    "file_sha256": "faae03330fd19cea60a95f3837c3a1c6ac89fda3044312a7026a300b88da6c1d",
+    "bound_to": "dictionary_sha256"
+   },
+   "build": {
+    "seconds": 4.9,
+    "peak_memory_bytes": 347910144
+   },
+   "layout_is_the_final_dictionarys": true
+  },
+  {
+   "stand_in": "zero_specials",
+   "options": {
+    "zero_specials": true
+   },
+   "dictionary_sha256": "447dca3c5a0748311bf844793b877e5f42defdc9a9803ea12c67792e74f4c534",
+   "seconds_to_make": 2.5,
+   "vocab_size": 1287967,
+   "head_rows": 1288064,
+   "layout": {
+    "p1536_rows": [
+     0,
+     131071
+    ],
+    "unit_rows": [
+     131072,
+     1131071
+    ],
+    "forced_rows": [
+     1131072,
+     1131083
+    ],
+    "extra_rows": [
+     1131084,
+     1287966
+    ],
+    "extra_row_count": 156883
+   },
+   "checks": {
+    "B1 the byte table's files have the sha256 asked for": true,
+    "B2 offsets, lengths and bytes agree": true,
+    "P1 dictionary_sha256 is the sha256 of the manifest body": true,
+    "P2 every listed file has its bytes and sha256": 13,
+    "P3 tokenizer_p1536.json is the frozen p1536": true,
+    "P4 meta.json V, NG and forced rows; inv.u32 is the identity": true,
+    "P5 units_bytes.pkl is a list of byte strings (no class or function)": true,
+    "B3 the byte table and the package give the same rows": true,
+    "R1 every row is 1 to 32 bytes": true,
+    "R2 the forced rows are the placeholders' UTF-8": true,
+    "D1 the repeated rows are the duplicate_rows.tsv's": true
+   },
+   "p1536_rows_against_the_frozen_table": {
+    "frozen_table": "raw_table_P32.npz",
+    "frozen_table_sha256": "21072027b19ef6f05d57ead7a2fc9fb4c52129e491186bf38d0ba079e8d5168a",
+    "equal": 130716,
+    "differ": 356,
+    "differ_special": 356
+   },
+   "first_differences": [
+    {
+     "id": 36,
+     "row": "00",
+     "frozen": "3c 7c 65 6e 64 5f 6f 66 5f 74 65 78 74 7c 3e",
+     "special": true
+    },
+    {
+     "id": 128512,
+     "row": "00",
+     "frozen": "3c 74 68 69 6e 6b 3e",
+     "special": true
+    },
+    {
+     "id": 128601,
+     "row": "00",
+     "frozen": "3c 2f 74 68 69 6e 6b 3e",
+     "special": true
+    }
+   ],
+   "shared_rows": {
+    "repeats": 381,
+    "repeats_of_a_p1536_row": 381,
+    "repeats_of_a_dictionary_row": 0,
+    "forced_rows_repeating_an_earlier_row": [],
+    "unique_rows": 1287586,
+    "zero_byte_rows": 357,
+    "eos_row": {
+     "id": 130822,
+     "bytes": "00",
+     "is_endoftext": false,
+     "other_ids_with_the_same_row": 356
+    }
+   },
+   "longest_row": 32,
+   "table": {
+    "file": "raw_table_P32.npz",
+    "kind": "raw",
+    "pos_dim": 32,
+    "shape": [
+     1287967,
+     32
+    ],
+    "content_sha256": "4e35f915ba49d35858b2ecd5fdbd2b36de7a166a6feb2ba6b660a82e4c95ff31",
+    "file_sha256": "0ac5b4f4e98d23fb4c07cd84da5e7e6a12076c61b36496028e9a2839592956d8",
+    "bound_to": "dictionary_sha256"
+   },
+   "build": {
+    "seconds": 4.9,
+    "peak_memory_bytes": 347217920
+   },
+   "layout_is_the_final_dictionarys": true
+  }
+ ],
+ "seconds": 15.3
+}

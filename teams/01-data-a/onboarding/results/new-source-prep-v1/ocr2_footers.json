@@ -1,0 +1,138 @@
+{
+  "assets_per_pack": 3,
+  "files": [
+    {
+      "asset_bytes": 282344205,
+      "asset_path": "train/python/train-00016-of-00070.parquet",
+      "footer_bytes_read": 65537,
+      "pack_id": "b2-opencodereasoning-2-python",
+      "row_groups": 1,
+      "rows": 20000,
+      "rows_per_group": [
+        20000
+      ],
+      "sampled_column_bytes_per_group": [
+        173641009
+      ],
+      "sampled_columns": [
+        "id",
+        "license",
+        "r1_generation",
+        "source"
+      ]
+    },
+    {
+      "asset_bytes": 573042774,
+      "asset_path": "train/python/train-00027-of-00070.parquet",
+      "footer_bytes_read": 65537,
+      "pack_id": "b2-opencodereasoning-2-python",
+      "row_groups": 1,
+      "rows": 20000,
+      "rows_per_group": [
+        20000
+      ],
+      "sampled_column_bytes_per_group": [
+        381586706
+      ],
+      "sampled_columns": [
+        "id",
+        "license",
+        "r1_generation",
+        "source"
+      ]
+    },
+    {
+      "asset_bytes": 509990219,
+      "asset_path": "train/python/train-00061-of-00070.parquet",
+      "footer_bytes_read": 65537,
+      "pack_id": "b2-opencodereasoning-2-python",
+      "row_groups": 1,
+      "rows": 20000,
+      "rows_per_group": [
+        20000
+      ],
+      "sampled_column_bytes_per_group": [
+        328923018
+      ],
+      "sampled_columns": [
+        "id",
+        "license",
+        "r1_generation",
+        "source"
+      ]
+    },
+    {
+      "asset_bytes": 383864973,
+      "asset_path": "train/cpp/train-00011-of-00059.parquet",
+      "footer_bytes_read": 65537,
+      "pack_id": "b2-opencodereasoning-2-cpp",
+      "row_groups": 1,
+      "rows": 20000,
+      "rows_per_group": [
+        20000
+      ],
+      "sampled_column_bytes_per_group": [
+        244337228
+      ],
+      "sampled_columns": [
+        "id",
+        "license",
+        "r1_generation",
+        "source"
+      ]
+    },
+    {
+      "asset_bytes": 299170750,
+      "asset_path": "train/cpp/train-00035-of-00059.parquet",
+      "footer_bytes_read": 65537,
+      "pack_id": "b2-opencodereasoning-2-cpp",
+      "row_groups": 1,
+      "rows": 20000,
+      "rows_per_group": [
+        20000
+      ],
+      "sampled_column_bytes_per_group": [
+        187169350
+      ],
+      "sampled_columns": [
+        "id",
+        "license",
+        "r1_generation",
+        "source"
+      ]
+    },
+    {
+      "asset_bytes": 303214261,
+      "asset_path": "train/cpp/train-00050-of-00059.parquet",
+      "footer_bytes_read": 65537,
+      "pack_id": "b2-opencodereasoning-2-cpp",
+      "row_groups": 1,
+      "rows": 20000,
+      "rows_per_group": [
+        20000
+      ],
+      "sampled_column_bytes_per_group": [
+        190352716
+      ],
+      "sampled_columns": [
+        "id",
+        "license",
+        "r1_generation",
+        "source"
+      ]
+    }
+  ],
+  "files_over_sampler_cap": [
+    "train/python/train-00027-of-00070.parquet",
+    "train/python/train-00061-of-00070.parquet"
+  ],
+  "finding": "each file is one row group of 20,000 rows; pyarrow reads a row group's column chunks whole, so a 4-row sample would read each file's chunk (inferred from the footers; the sampler was not run); no Parquet evidence was produced",
+  "footer_bytes_read": 393222,
+  "hub_id": "nvidia/OpenCodeReasoning-2",
+  "method": "pyarrow ParquetFile(...).metadata through adapters.RangeFile (8 MiB cap per file); footers only, no rows read",
+  "revision": "eadf535931451525f3e5621d0f960c240bc62fd9",
+  "sampled_column_bytes_total": 1506010027,
+  "sampler_max_asset_bytes": 268435456,
+  "seed": 974,
+  "selection": "stratified_sampling.spread with rng_for(974, hub_id + revision + pack_id), as the sampler chooses"
+}

@@ -45,6 +45,9 @@ CONFIG (JSON; keys starting with "_" are comments; paths relative to the reposit
   splits, bands, rows_per_band, max_bucket, expected_packs, cross_pack, pack_order, licence_usable,
   default_licence_usable   as global_dedup.py
   expected_lanes  if not empty, the queue's lanes must be exactly these                        (default [])
+  lanes_file      if set, the approved caps table (#1406: teams/02-data-b/supply/source_list_v1_caps_1t.csv, columns
+                  pack_id, lane, lane_cap_b): every queued part's pack must be in it with the queue's lane, and each
+                  lane's cap in the queue must be the table's. A queue may hold only some of its lanes   (default "")
   buckets         files per step (memory per job is about one bucket); 0 = one per 20 M documents  (default 0)
   parts_per_job   parts read by one job of steps 1 and 2                                       (default 16)
   workers         jobs run at once, in that many processes (1: in this process)                      (default 1)
@@ -75,7 +78,7 @@ REPO = HERE.parents[2]
 Fatal = gd.Fatal
 DEFAULTS = {"store": "", "queue": "", "out": "out/global_dedup_sharded", "work": "", "splits": ["train", "heldout"],
             "bands": 32, "rows_per_band": None, "max_bucket": 2000, "expected_packs": [], "expected_lanes": [],
-            "buckets": 0, "parts_per_job": 16, "workers": 1, "keep_work": False,
+            "lanes_file": "", "buckets": 0, "parts_per_job": 16, "workers": 1, "keep_work": False,
             "cross_pack": True, "pack_order": None, "licence_usable": {}, "default_licence_usable": True}
 DEDUP_KEYS = ("cross_pack", "pack_order", "licence_usable", "default_licence_usable")
 DOCS_PER_BUCKET = 20_000_000
@@ -92,7 +95,7 @@ def load_config(path):
     if not cfg["store"] or not cfg["queue"]:
         raise Fatal("store and queue are required: the lanes come from the streamed run's queue")
     cfg["work"] = cfg["work"] or str(Path(cfg["out"]) / "work")
-    for k in ("store", "queue", "out", "work"):
+    for k in ("store", "queue", "out", "work", "lanes_file"):
         if Path(cfg[k]).is_absolute():
             raise Fatal(f"{k} must be relative to the repository root")
     for k in ("out", "work"):
@@ -129,13 +132,62 @@ def read_lanes(queue):
             raise Fatal(f"{queue}: line {n} ({e.get('part')}) has no lane: every queue entry needs \"lane\" (TSAI, 5 Dec: "
                         "the lanes and caps come from the queue)")
         cap = e.get("lane_cap_b")
-        if cap is not None and (isinstance(cap, bool) or not isinstance(cap, (int, float)) or cap < 0):
-            raise Fatal(f"{queue}: line {n}: lane_cap_b must be a number >= 0 (billions of tokens)")
+        if cap is not None and (isinstance(cap, bool) or not isinstance(cap, (int, float)) or not math.isfinite(cap)
+                                or cap < 0):
+            raise Fatal(f"{queue}: line {n}: lane_cap_b must be a finite number >= 0 (billions of tokens), not {cap}")
         if lane in caps and caps[lane] != cap:
             raise Fatal(f"{queue}: lane {lane} has two caps ({caps[lane]} and {cap})")
         caps[lane] = cap
         lanes[e["part"]] = lane
     return lanes, caps
+
+
+def read_lanes_file(path):
+    """{pack: lane} and {lane: cap or None} from the approved caps table (#1406), checked: one lane per pack, one cap
+    per lane (a blank and a number count as two), caps finite numbers >= 0, lane names without a slash or backslash."""
+    import csv
+    lane_of, caps = {}, {}
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows or not {"pack_id", "lane", "lane_cap_b"} <= set(rows[0]):
+        raise Fatal(f"{path}: needs the columns pack_id, lane and lane_cap_b (#1406's caps table)")
+    for n, r in enumerate(rows, 2):
+        pack, lane, raw = r["pack_id"].strip(), r["lane"].strip(), r["lane_cap_b"].strip()
+        if not pack or not lane or "/" in lane or "\\" in lane:
+            raise Fatal(f"{path}: line {n}: a row needs a pack_id and a lane name without / or \\")
+        try:
+            cap = None if raw == "" else float(raw)
+        except ValueError:
+            cap = math.nan
+        if cap is not None and (not math.isfinite(cap) or cap < 0):
+            raise Fatal(f"{path}: line {n}: lane_cap_b must be blank or a finite number >= 0, not {raw!r}")
+        if lane_of.setdefault(pack, lane) != lane:
+            raise Fatal(f"{path}: pack {pack} is in two lanes ({lane_of[pack]} and {lane})")
+        if lane in caps and caps[lane] != cap:
+            raise Fatal(f"{path}: lane {lane} has two caps ({caps[lane]} and {cap})")
+        caps[lane] = cap
+    return lane_of, caps
+
+
+def check_lanes_file(cfg, parts, caps):
+    """The queue's lanes and caps against the approved table: (path, sha256) for the summary, or None."""
+    if not cfg["lanes_file"]:
+        return None
+    path = REPO / cfg["lanes_file"]
+    lane_of, table_caps = read_lanes_file(path)
+    unknown = sorted({p["lane"] for p in parts} - set(table_caps))
+    if unknown:
+        raise Fatal(f"queue lanes {unknown} are not in {cfg['lanes_file']} (its lanes: {sorted(table_caps)})")
+    for p in parts:
+        if lane_of.get(p["pack"]) != p["lane"]:
+            raise Fatal(f"{p['rel']}: pack {p['pack']} is in lane {lane_of.get(p['pack'])} in {cfg['lanes_file']}, "
+                        f"not {p['lane']} as in the queue")
+    for lane in sorted({p["lane"] for p in parts}):
+        q, t = caps.get(lane), table_caps[lane]
+        if (q is None) != (t is None) or (q is not None and abs(q - t) > 1e-9):
+            raise Fatal(f"lane {lane}: lane_cap_b {q} in the queue, {t} in {cfg['lanes_file']} (a queue made from "
+                        "another caps table?)")
+    return {"path": cfg["lanes_file"], "sha256": sha256_file(path), "lanes": sorted(table_caps)}
 
 
 # ------------------------------------------------------------------------------------------------- job running
@@ -507,6 +559,7 @@ def plan(cfg, pool=None):
                       "lane_id": lanes.index(lane), "docs": rec["documents"], "offset": offset, "pack": rec["pack_id"],
                       "url_column": rec["url_column"], "upload": want[rel]["upload"]})
         offset += rec["documents"]
+    lanes_file = check_lanes_file(cfg, parts, caps)
     hashes = settings["hashes"]
     r = cfg["rows_per_band"] or hashes // cfg["bands"]
     if cfg["rows_per_band"] is None and hashes % cfg["bands"]:
@@ -519,10 +572,11 @@ def plan(cfg, pool=None):
     fingerprint = hashlib.sha256(json.dumps({
         "queue": sha256_file(queue), "parts": [(p["rel"], p["lane"], rec["cleaned_part_sha256"], rec["files"])
                                                for p, rec in zip(parts, records)],
-        "cfg": {k: cfg[k] for k in ("splits", "bands", "rows_per_band", "max_bucket", "parts_per_job")}, "buckets": P},
+        "cfg": {k: cfg[k] for k in ("splits", "bands", "rows_per_band", "max_bucket", "parts_per_job")}, "buckets": P,
+        "lanes_file": lanes_file and lanes_file["sha256"]},
         sort_keys=True).encode()).hexdigest()
     return {"parts": parts, "records": records, "settings": settings, "versions": lib, "lanes": lanes, "caps": caps,
-            "N": offset, "rows_per_band": r, "buckets": P, "fingerprint": fingerprint,
+            "lanes_file": lanes_file, "N": offset, "rows_per_band": r, "buckets": P, "fingerprint": fingerprint,
             "manifest_checked": manifest_checked}
 
 
@@ -755,6 +809,7 @@ def _run(cfg, pl, pool, t0, t, out, work, seconds):
         "dropped_by_reason": dict(by_reason),
         "per_pack": {pk: {"in": per_pack[pk], "dropped": by_pack[pk], "kept": per_pack[pk] - by_pack[pk]} for pk in packs},
         "per_lane": per_lane,
+        "lanes_file": pl["lanes_file"],
         "jobs": {step: v["all"] for step, v in jobs_report.items() if "all" in v},
         "qualifying_pairs_by_rule": dict(Counter(x[2] for x in rule_rows)),
         "h1_exact_groups": int(h1["groups"][0]),

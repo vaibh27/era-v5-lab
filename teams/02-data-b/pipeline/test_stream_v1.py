@@ -49,6 +49,8 @@ _run, _sources = sv.run, sv.DEFAULT_SOURCES
 # T02 R1 condition 2: the done marker's pins come from the manifests that the last stage writes. The test stages above
 # (check, rev, copy) write none, so their runs record no pins (NO_PINS), and main() gets the same stub and a fixed commit
 # (setUpModule): the test checkout may have changes. DoneRecord tests the real done_record and script_commit_of.
+# The stub records the pins main() expects, as a real part's manifests give them, so that the run's own done markers
+# pass the done-marker pin check (#1502 follow-up) on its next pass.
 _done_record, _script_commit_of = sv.done_record, sv.script_commit_of
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
@@ -58,7 +60,7 @@ def NO_PINS(out):
 
 
 def setUpModule():
-    sv.done_record = lambda out, script_commit, expected=None: {}
+    sv.done_record = lambda out, script_commit, expected=None: {"pins": dict(expected or {})}
     sv.script_commit_of = lambda folder=sv.HERE: COMMIT
     sv.DEFAULT_SOURCES = write_sources(tempfile.mkdtemp(), {**sv.source_workers(_sources), **KNOWN})
 
@@ -2228,6 +2230,33 @@ class DoneRecord(Base):
         with self.assertRaisesRegex(sv.PinsMissing, "no shard manifest"):
             _done_record(self.tmp / "empty", COMMIT)
 
+    def test_a_txt_pieces_sha256_from_the_recorded_claim_goes_into_the_done_marker(self):
+        """#1511 (TSAI): the sha256 of a .txt piece's own bytes, which the clean job keeps in the claim it records (the
+        part manifest's clean.claim), is in the done marker; a malformed one fails the part; a parquet part has none."""
+        m = write_manifests(self.tmp / "m")
+        p = m / self.PART
+        part = json.loads(p.read_text())
+        part["clean"]["claim"] = {"schema": "part-claim-v1", "part": "train/ind-sa-fw2/part-00000.parquet",
+                                  "sha256": "1" * 64, "bytes": 9, "rows": 7, "piece_sha256": "a" * 64}
+        p.write_text(json.dumps(part))
+        self.assertEqual(_done_record(m, COMMIT)["piece_sha256"], "a" * 64)
+        c = self.run_once(stages=self.copy_stage(m), upload=["*.json"], skip=[],
+                          record=lambda out: _done_record(out, COMMIT))
+        self.assertEqual((c["done"], c["failed"]), (3, 0))
+        self.assertEqual(self.store.get_json(f"done/{self.parts[0]['part']}.json")["piece_sha256"], "a" * 64)
+        for value in ("A" * 64, None, ["a" * 64], {"sha256": "a" * 64}, 7):  # given means validated, never a TypeError
+            part["clean"]["claim"]["piece_sha256"] = value
+            p.write_text(json.dumps(part))
+            with self.assertRaisesRegex(sv.PinsMissing, "piece_sha256", msg=repr(value)):
+                _done_record(m, COMMIT)
+        part["clean"]["claim"]["piece_sha256"] = "a" * 64  # in one part manifest and not in another
+        p.write_text(json.dumps(part))
+        claim = {k: v for k, v in part["clean"]["claim"].items() if k != "piece_sha256"}
+        (m / "parts/train/ind-sa-fw2/part-00001.parquet.json").write_text(json.dumps(dict(part, clean=dict(part["clean"], claim=claim))))
+        with self.assertRaisesRegex(sv.PinsMissing, "piece_sha256 .*missing"):
+            _done_record(m, COMMIT)
+        self.assertNotIn("piece_sha256", _done_record(write_manifests(self.tmp / "m2"), COMMIT))
+
     def test_main_pins_the_given_commit_and_refuses_one_that_is_not_40_hex(self):
         st = self.tmp / "stages.json"
         st.write_text(json.dumps({"stages": self.copy_stage(write_manifests(self.tmp / "m")), "upload": ["*.json"]}))
@@ -2308,6 +2337,64 @@ class DoneRecord(Base):
             _script_commit_of(self.tmp / "plain")
 
 
+class PinsFollowUp(Base):
+    """#1502 follow-up (patilvijay23): pins_v1.json must hold both pins, and a store's done markers must have the run's
+    pins, so that parts made with cleaner 1.3 are not skipped as done by a run pinned to another cleaner."""
+
+    def args(self):
+        st = self.tmp / "stages.json"
+        st.write_text(json.dumps({"stages": CHECK, "upload": UP, "skip": SKIP}))
+        return ["run", "--queue", str(self.queue), "--stages", str(st), "--store", str(self.tmp / "corpus" / "shared"),
+                "--worker-class", "shared", "--work", str(self.work), "--idle-shutdown", "0", "--poll", "0",
+                "--script-commit", COMMIT]
+
+    def mark_done(self, pins):  # a done marker for every part of the queue, as an earlier run wrote it
+        for p in self.parts:
+            self.store.put_json(f"done/{p['part']}.json", {"part": p["part"], "outputs": [], "pins": pins})
+
+    def test_a_pins_file_without_both_pins_is_refused(self):
+        bad_file = self.tmp / "bad" / "pins_v1.json"
+        bad_file.parent.mkdir()
+        cases = [({"pins": {}}, "cleaner_sha256, tokenizer_sha256 must be"),
+                 ({"pins": {"cleaner_sha256": CLEANER}}, "tokenizer_sha256 must be"),
+                 ({"pins": dict(PINS, tokenizer_sha256="")}, "tokenizer_sha256 must be"),
+                 ({"about": "no pins"}, 'no "pins" object')]
+        for data, what in cases:
+            bad_file.write_text(json.dumps(data))
+            with self.assertRaisesRegex(sv.PinsMissing, what, msg=data):
+                sv.expected_pins(bad_file)
+            err = io.StringIO()
+            with unittest.mock.patch.object(sv, "PINS_FILE", bad_file), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                self.assertEqual(sv.main(self.args()), 2, msg=data)
+            self.assertIn("refused: pins_v1.json: ", err.getvalue())
+            self.assertFalse((self.tmp / "corpus").exists())  # refused before the store is opened
+        self.assertEqual(sv.expected_pins(sv.PINS_FILE), PINS)  # the repository's file has both
+
+    def test_a_done_marker_with_other_pins_stops_the_run_before_any_claim(self):
+        self.mark_done(dict(PINS, cleaner_sha256="c" * 64))  # done under another cleaner (say v1.3, the run pins v1.4)
+        with self.assertRaisesRegex(sv.StorePinsRefused, r"3 done marker\(s\) made with other pins than pins_v1.json: "
+                                    r"ind-xx-fw2.* \(cleaner_sha256 cccccccccccc, the run pins 5136c82d1fdd\).*new store"):
+            self.run_once(expected=PINS)
+        self.mark_done({})  # a marker without pins (a rehearsal before Lab 6)
+        with self.assertRaisesRegex(sv.StorePinsRefused, "cleaner_sha256 not recorded, the run pins 5136c82d1fdd; "
+                                    "tokenizer_sha256 not recorded"):
+            self.run_once(expected=PINS)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(sv.main(self.args()), 2)  # main() passes pins_v1.json's pins to run()
+        self.assertIn("refused: 3 done marker(s) made with other pins", err.getvalue())
+        store = self.tmp / "corpus" / "shared"
+        self.assertEqual(sorted(p.name for p in store.iterdir()), ["done"])  # no claim, state or upload
+        self.assertEqual(self.run_once()["skipped"], 3)  # without `expected` (Team 1's store checks): skipped as before
+
+    def test_a_done_marker_with_the_run_pins_is_skipped_as_before(self):
+        self.mark_done(dict(PINS, script_commit=COMMIT))
+        c = self.run_once(expected=PINS)
+        self.assertEqual(c, {"done": 0, "failed": 0, "skipped": 3, "claimed_elsewhere": 0})
+        self.assertFalse((self.tmp / "corpus" / "shared" / "claims").exists())
+
+
 class ShardBlocks(unittest.TestCase):
     """TSAI, 5 Dec: every queue part gets a block of shard numbers (64, or a power of two below it for a very big pack)."""
 
@@ -2362,6 +2449,81 @@ class ShardBlocks(unittest.TestCase):
             stages = json.loads((Path(sv.__file__).parent / name).read_text())["stages"]
             cmd = next(st["cmd"] for st in stages if st["name"] == "shards")
             self.assertEqual((cmd[cmd.index("--first-shard") + 1], cmd[cmd.index("--max-shards") + 1]), ("{first_shard}", "{max_shards}"), name)
+
+
+def write_lanes(folder, rows, name="caps.csv"):
+    """A caps file with the columns make-queue --lanes reads: pack_id, lane, lane_cap_b."""
+    p = Path(folder) / name
+    with open(p, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["pack_id", "lane", "lane_cap_b"])
+        w.writerows(rows)
+    return p
+
+
+class Lanes(unittest.TestCase):
+    """TSAI's follow-up on #1456: make-queue copies each pack's lane and lane cap into its queue entries."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        write_sources(self.tmp, {"code-go": "shared", "ind-pa-fw2": "shared", "ind-hi-fw2": "shared"})
+        self.files = write_files(self.tmp, ["code-go", "ind-pa-fw2", "ind-hi-fw2"])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def make_queue(self, lanes):
+        q, err = self.tmp / "q.jsonl", io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            rc = sv.main(["make-queue", "--source-list", str(self.files), "--lanes", str(lanes), "--out", str(q)])
+        return rc, q, err.getvalue()
+
+    def test_every_entry_gets_its_pack_lane_and_cap(self):
+        rc, q, _ = self.make_queue(write_lanes(self.tmp, [("code-go", "code", "350"), ("ind-pa-fw2", "indic-pa", ""),
+                                                          ("ind-hi-fw2", "indic-hi", "9.9")]))
+        self.assertEqual(rc, 0)
+        got = {p["part"].split("--")[0]: (p["lane"], p.get("lane_cap_b")) for p in sv.read_queue(q)}
+        self.assertEqual(got, {"code-go": ("code", 350.0), "ind-pa-fw2": ("indic-pa", None),
+                               "ind-hi-fw2": ("indic-hi", 9.9)})
+
+    def test_without_lanes_the_entries_have_none(self):
+        self.assertTrue(all("lane" not in p for p in sv.queue_from_source_list(self.files)))
+
+    def test_a_pack_without_a_lane_is_refused_and_nothing_is_written(self):
+        rc, q, err = self.make_queue(write_lanes(self.tmp, [("code-go", "code", "350"), ("ind-pa-fw2", "", ""),
+                                                            ("ind-hi-fw2", "indic-hi", "9.9")]))
+        self.assertEqual(rc, 2)
+        self.assertIn("ind-pa-fw2--ind-pa-fw2__rawfile.txt", err)
+        self.assertFalse(q.exists())
+
+    def test_two_caps_for_one_lane_or_a_bad_cap_are_refused(self):
+        for rows, msg in [([("code-go", "code", "350"), ("ind-pa-fw2", "code", "300")], "two caps"),
+                          ([("code-go", "code", "350"), ("ind-pa-fw2", "code", "")], "two caps"),
+                          ([("code-go", "code", "-1")], "not a number >= 0"),
+                          ([("code-go", "code", "nan")], "not a number >= 0"),
+                          ([("code-go", "co/de", "1")], "has a"),
+                          ([("code-go", "code", "1"), ("code-go", "web", "1")], "two lanes")]:
+            with self.assertRaisesRegex(sv.QueueRefused, msg):
+                sv.source_lanes(write_lanes(self.tmp, rows))
+
+    def test_the_queue_passes_the_sharded_global_dedup_lane_check(self):
+        """read_lanes of teams/01-data-a/dedup/global_dedup_sharded.py (#1456) is the reader of these fields."""
+        sys.path.insert(0, str(HERE.parent.parent / "01-data-a" / "dedup"))
+        try:
+            import global_dedup_sharded as gds
+        except ImportError as e:
+            self.skipTest(f"global_dedup_sharded is not importable here: {e}")
+        finally:
+            sys.path.pop(0)
+        _, q, _ = self.make_queue(write_lanes(self.tmp, [("code-go", "code", "350"), ("ind-pa-fw2", "indic-pa", ""),
+                                                         ("ind-hi-fw2", "indic-hi", "9.9")]))
+        lanes, caps = gds.read_lanes(q)
+        self.assertEqual(sorted(set(lanes.values())), ["code", "indic-hi", "indic-pa"])
+        self.assertEqual(caps, {"code": 350.0, "indic-pa": None, "indic-hi": 9.9})
+        with self.assertRaises(gds.Fatal):  # and the same check refuses a queue made without --lanes
+            q2 = self.tmp / "q2.jsonl"
+            q2.write_text("".join(json.dumps(p) + "\n" for p in sv.queue_from_source_list(self.files)), encoding="utf-8")
+            gds.read_lanes(q2)
 
 
 if __name__ == "__main__":

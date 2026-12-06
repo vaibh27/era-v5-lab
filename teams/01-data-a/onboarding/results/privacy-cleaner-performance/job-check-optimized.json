@@ -1,0 +1,46 @@
+{
+ "actions": {
+  "fix": 37
+ },
+ "drop_reasons": {},
+ "exit_code": 0,
+ "input_docs": 37,
+ "last_console_line": "{\"actions\": {\"fix\": 37}, \"completed_parts\": 3, \"errors\": 0, \"event\": \"complete\", \"input_rows\": 37, \"output_rows\": 37, \"peak_rss_mib\": 266.242, \"wall_seconds\": 4.637}",
+ "output_rows": 37,
+ "parts": [
+  {
+   "actions": {
+    "fix": 11
+   },
+   "drop_reasons": {},
+   "input_rows": 11,
+   "output_rows": 11,
+   "part": "train/b2-starcoderdata-other-languages-html/part-000000.parquet",
+   "quarantined": 0,
+   "status": "cleaned"
+  },
+  {
+   "actions": {
+    "fix": 13
+   },
+   "drop_reasons": {},
+   "input_rows": 13,
+   "output_rows": 13,
+   "part": "train/b2-starcoderdata-other-languages-markdown/part-000000.parquet",
+   "quarantined": 0,
+   "status": "cleaned"
+  },
+  {
+   "actions": {
+    "fix": 13
+   },
+   "drop_reasons": {},
+   "input_rows": 13,
+   "output_rows": 13,
+   "part": "train/b2-starcoderdata-other-languages-shell/part-000000.parquet",
+   "quarantined": 0,
+   "status": "cleaned"
+  }
+ ],
+ "seconds": 4.888368199999604
+}

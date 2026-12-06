@@ -10,6 +10,9 @@ Clusters: 80% of documents in triangles (3 pairs) and 20% in groups of four (6 p
 the full sample (2,683 qualifying pairs over 2,420 documents, #1487); 5% of pairs H1, the rest H2.
 
     python3 -B teams/01-data-a/jobs/logs/2026-12-05-r2b-21x6-sizing/measure_dedup_memory.py 50000 100000 200000 400000
+
+Linux only: it reads peak memory from ru_maxrss, which Linux gives in KB and macOS in bytes (TSAI on #1495), and
+Windows has no resource module. On anything else it stops before measuring.
 """
 import json, os, resource, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -79,6 +82,8 @@ def one(k, work):
 
 
 def main(argv):
+    if not sys.platform.startswith("linux"):
+        sys.exit(f"measure_dedup_memory.py: Linux only (ru_maxrss is KB on Linux, bytes on macOS); this is {sys.platform}")
     if argv and argv[0] == "--one":
         return one(int(argv[1]), argv[2])
     rows = []

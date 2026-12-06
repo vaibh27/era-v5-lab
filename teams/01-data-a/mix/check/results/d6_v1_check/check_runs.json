@@ -1,0 +1,42 @@
+{
+ "inputs": {
+  "W1": {
+   "h1_docs": 1059,
+   "h1_sha256": "7098a7905168ac2c55b7f41e4dd124405c032f63923c3c3d66c9b7e61404f0c0",
+   "h2_docs": 10219,
+   "h2_sha256": "a1f710b67554d1e3b2ab28d0925df9e2faa30db42193c302c139c3e315f3881f"
+  },
+  "Sswap": {
+   "h1_docs": 1059,
+   "h1_sha256": "7098a7905168ac2c55b7f41e4dd124405c032f63923c3c3d66c9b7e61404f0c0",
+   "h2_docs": 10219,
+   "h2_sha256": "a1f710b67554d1e3b2ab28d0925df9e2faa30db42193c302c139c3e315f3881f"
+  }
+ },
+ "resamples": 10000,
+ "bootstrap_seed": 20261130,
+ "comparisons": {
+  "W1": [
+   1234,
+   1235,
+   1236
+  ],
+  "Sswap": [
+   1234,
+   1235
+  ]
+ },
+ "comparison_with_d6": {
+  "checked": 161,
+  "outside": [
+   {
+    "what": "Sswap h2 english counts under the rule",
+    "mine": "*",
+    "d6": false,
+    "note": "threshold here 0.0012 (B0 range on seeds 1234, 1235); D6 0.0039"
+   }
+  ],
+  "point_tolerance": 1e-09,
+  "ci_tolerance": 0.001
+ }
+}
