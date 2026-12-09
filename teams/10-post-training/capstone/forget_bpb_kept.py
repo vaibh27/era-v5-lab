@@ -8,7 +8,7 @@ under the watcher's dtype rule (bfloat16 autocast on a native-bf16 GPU, float32 
 
     python capstone/forget_bpb_kept.py --adapter-config adapter.yaml --heldout <heldout.jsonl> \\
         --heldout-sources <sources.jsonl> --kept keep_t7/g10-dr2-full --kept keep_t7/g10-dr2-lora \\
-        --kept keep_t7/g10-dr2-dt --device cuda --dtype auto --out-dir out/forget
+        --kept keep_t7/g10-dr2-dt --eval-batch-tokens <n> --device cuda --dtype auto --out-dir out/forget
 
 It writes forget_base.json and one forget_<run id>.json per kept folder. Then, per arm, with Team 9's rows:
 
@@ -170,9 +170,12 @@ def heldout_windows(bundle, heldout: Path, sources: Path | None):
         raise KeptError(f"held-out files refused: {type(e).__name__}: {e}") from e
 
 
-def heldout_bpb(bundle, heldout: Path, sources: Path | None, device: str, use_bf16: bool) -> dict:
+def heldout_bpb(bundle, heldout: Path, sources: Path | None, device: str, use_bf16: bool,
+                max_batch_tokens: int) -> dict:
     """Team 5's evaluate() on Team 5's DocumentWindows (as sft_g5.forgetting_bpb), under the given autocast, with the
     key names forgetting.py reads."""
+    if max_batch_tokens < 1:
+        raise ValueError("max_batch_tokens must be at least 1; there is no default")
     evaluation = importlib.import_module("week2.evaluation")
     be = _bench_eval()
     if device == "mps":
@@ -182,7 +185,7 @@ def heldout_bpb(bundle, heldout: Path, sources: Path | None, device: str, use_bf
     val = heldout_windows(bundle, heldout, sources)
     res = evaluation.evaluate(bundle.model, val, 1, __import__("torch").device(device),
                               lambda: be._autocast_ctx(device, use_bf16),
-                              max_batch_tokens=evaluation.EVAL_BATCH_TOKENS)
+                              max_batch_tokens=max_batch_tokens)
     return {"heldout_sha256": sha256_file(heldout),
             "heldout_sources_sha256": sha256_file(sources) if sources else None,
             "documents": val.document_count, "tokens": res["val/scored_tokens"], "windows": len(val.windows),
@@ -220,11 +223,14 @@ def base_revisions(bundle, adapter_config: Path | None, store_record: Path | Non
 
 
 def run(bundle, heldout: Path, sources: Path | None, kept: list[Path], device: str, dtype: str, out_dir: Path,
-        adapter_config: Path | None = None, base_store_record: Path | None = None) -> dict[str, Path]:
+        adapter_config: Path | None = None, base_store_record: Path | None = None,
+        max_batch_tokens: int | None = None) -> dict[str, Path]:
     """Check every input, then measure the base (the bundle as built) and every kept folder.
     Returns {name: report path}. Reports of the same names from an earlier run are removed before measuring."""
     import torch  # noqa: PLC0415
 
+    if max_batch_tokens is None or max_batch_tokens < 1:
+        raise KeptError("eval_batch_tokens / max_batch_tokens is required and must be at least 1; there is no default")
     try:
         compute_dtype, use_bf16 = _bench_eval().resolve_compute_dtype(device, dtype)
     except (RuntimeError, ValueError) as e:
@@ -249,14 +255,15 @@ def run(bundle, heldout: Path, sources: Path | None, kept: list[Path], device: s
               "model_spec_sha256": bundle.manifest.get("model_spec_sha256"),
               # of the base: a rehearsal (stand-in) run folder says so here, so its numbers are not read as dry run 2's
               "base_adapter_status": bundle.manifest.get("status"),
-              "base_adapter_origin": bundle.manifest.get("origin")}
+              "base_adapter_origin": bundle.manifest.get("origin"),
+              "eval_batch_tokens": max_batch_tokens}
     written: dict[str, Path] = {}
     for name in names:  # a run that stops half way must not leave an older report beside its new ones
         (out_dir / f"forget_{name}.json").unlink(missing_ok=True)
 
     def write(name: str, extra: dict) -> None:
         report = {**common, **extra,
-                  "forgetting": heldout_bpb(bundle, heldout, sources, device, use_bf16)}
+                  "forgetting": heldout_bpb(bundle, heldout, sources, device, use_bf16, max_batch_tokens)}
         path = out_dir / f"forget_{name}.json"
         path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         written[name] = path
@@ -279,8 +286,16 @@ def main(argv=None) -> int:
     ap.add_argument("--kept", action="append", default=[], type=Path, help="a keep_weights run folder; repeat per arm")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dtype", default="auto", choices=("float32", "bfloat16", "auto"))
+    ap.add_argument(
+        "--eval-batch-tokens",
+        type=int,
+        required=True,
+        help="Token budget for Team 5 evaluate() batches (no default)",
+    )
     ap.add_argument("--out-dir", required=True, type=Path)
     a = ap.parse_args(argv)
+    if a.eval_batch_tokens < 1:
+        ap.error("--eval-batch-tokens must be at least 1; there is no default")
     import team5_adapter as ta  # noqa: PLC0415
 
     try:
@@ -288,7 +303,7 @@ def main(argv=None) -> int:
         if result.bundle is None:
             raise KeptError(f"the adapter built no model: {result.status} ({'; '.join(result.reasons)})")
         run(result.bundle, a.heldout, a.heldout_sources, a.kept, a.device, a.dtype, a.out_dir, a.adapter_config,
-            a.base_store_record)
+            a.base_store_record, a.eval_batch_tokens)
     except (KeptError, ta.ArtifactError) as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1

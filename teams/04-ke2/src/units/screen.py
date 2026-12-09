@@ -144,6 +144,8 @@ def main(argv=None):
     p.add_argument("--train-data", type=Path, required=True)
     p.add_argument("--heldout-data", type=Path, required=True)
     p.add_argument("--heldout-sources", type=Path, help="heldout_v1_sources.jsonl, for per-slice bits per byte")
+    p.add_argument("--eval-batch-tokens", type=int, required=True,
+                   help="token budget for train_week2 held-out scoring (no default)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--a0-steps", type=int, default=3663, help="3,663 x 8,192 positions = 30.0M p1536 tokens")
     p.add_argument("--kill", type=float, default=0.004)
@@ -158,6 +160,8 @@ def main(argv=None):
     )
     p.add_argument("--trainer-arg", action="append", default=[], help="extra train_week2.py argument (testing)")
     a = p.parse_args(argv)
+    if a.eval_batch_tokens < 1:
+        p.error("--eval-batch-tokens must be at least 1; there is no default")
     if a.a0_steps % POINTS:
         raise SystemExit(f"--a0-steps must be a multiple of {POINTS}")
     out = a.out.resolve()
@@ -235,6 +239,8 @@ def main(argv=None):
             "--heldout-data",
             a.heldout_data,
             *(["--heldout-sources", a.heldout_sources] if a.heldout_sources else []),
+            "--eval-batch-tokens",
+            a.eval_batch_tokens,
             "--device",
             a.device,
             "--seed",

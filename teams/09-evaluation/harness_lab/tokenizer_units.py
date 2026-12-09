@@ -1,12 +1,14 @@
 """Compare how tokenizers cut the same held-out bytes, and build the fixed segmentation (Lab 5 design 4, metric_v1.md).
 
-    # measure p1536 and C3 on heldout_v1, and write the segmentation file fitted to both
-    python teams/09-evaluation/harness_lab/tokenizer_units.py \
+    # measure p1536 and C3 on heldout_v1 at a 2048-token window (dry run 2's block_size), and write the segmentation file
+    # fitted to both. --window has no default: give the sequence length of the run you measure for.
+    python teams/09-evaluation/harness_lab/tokenizer_units.py --window 2048 \
         --tokenizer p1536=<p1536>/tokenizer.json --tokenizer C3=<c3>/tokenizer.json \
         --out teams/09-evaluation/results/metric_v1/tokenizer_units.json \
         --write-segmentation teams/09-evaluation/results/metric_v1/segmentation_heldout_v1.jsonl
 
-    # check that a (new) tokenizer fits an existing segmentation file; exit 1 if any piece does not fit
+    # check that a (new) tokenizer fits an existing segmentation file; exit 1 if any piece does not fit (the window is
+    # the one in the file's header)
     python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer new=<new>/tokenizer.json \
         --check-segmentation teams/09-evaluation/results/metric_v1/segmentation_heldout_v1.jsonl
 
@@ -227,7 +229,8 @@ def main(argv=None):
     ap.add_argument("--tokenizer", action="append", required=True, metavar="NAME=PATH")
     ap.add_argument("--heldout", type=Path, default=HELDOUT / "heldout_v1.jsonl")
     ap.add_argument("--sources", type=Path, default=HELDOUT / "heldout_v1_sources.jsonl")
-    ap.add_argument("--window", type=int, default=2048, help="token window (dry run 2 block_size)")
+    ap.add_argument("--window", type=int, help="token window: the sequence length of the run measured for (no default; "
+                    "dry run 2 used 2048). Not used with --check-segmentation, which takes the window from the file")
     ap.add_argument("--margin", type=float, default=0.8,
                     help="fitted pieces hold at most margin x window tokens, so a later tokenizer up to 1/margin times "
                          "less efficient still fits (metric_v1 section 2)")
@@ -238,7 +241,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not 0 < a.margin <= 1:
         ap.error("--margin must be in (0, 1]")
-    if a.window < 1:
+    if a.window is None and not a.check_segmentation:
+        ap.error("--window is required: the sequence length of the run measured for (no default)")
+    if a.window is not None and a.window < 1:
         ap.error("--window must be positive")
 
     tokenizers, tok_sha, tok_path = {}, {}, {}

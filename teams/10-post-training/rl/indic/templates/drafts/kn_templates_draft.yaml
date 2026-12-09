@@ -3,8 +3,8 @@
 # Check: python teams/10-post-training/rl/indic/generate.py --templates <this file> --check
 # Team 2 Kannada read: theschoolofai/era-v5-lab#1306 (keshavamurali, 3 Dec): OK on kn_f1_change, kn_f6_minutes,
 # kn_f4_compare_choice and kn_f4_add (team2_reviewer set; still eval); fix on kn_f5_passage_who (joined case forms, see
-# teams/02-data-b/post_training/kn_rl_review_v1.md), so it has no team2_reviewer until the fix is read again.
-# The reader's joined forms are now applied to kn_f5_passage_who; the reader's second read of its 5 items is open.
+# teams/02-data-b/post_training/kn_rl_review_v1.md). The joined forms were applied, and keshavamurali OKed
+# kn_f5_passage_who on theschoolofai/era-v5-review-team-10#5 (team2_reviewer set; still eval).
 
 - id: kn_f1_change
   author: RaviNaik
@@ -91,7 +91,7 @@
 
 - id: kn_f5_passage_who
   author: RaviNaik
-  team2_reviewer: ""
+  team2_reviewer: "keshavamurali"
   eligibility: eval
   language: kn
   script: Knda

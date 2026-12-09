@@ -51,7 +51,7 @@ class ConsolidatedChecksTests(unittest.TestCase):
             with (
                 patch.object(sys, "argv", ["train_week2.py", "--config", "fixture.yaml",
                     "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                    "--train-data", str(train), "--heldout-data", str(heldout),
+                    "--train-data", str(train), "--heldout-data", str(heldout), "--eval-batch-tokens", "64",
                     "--smoke", "--smoke-steps", "1", "--device", device, "--no-checkpoint", "--out", str(root / "out")]),
                 patch.object(train_week2, "load_runtime", return_value=deepcopy(cfg)),
                 patch.object(train_week2, "Artifacts", return_value=artifacts),
@@ -183,7 +183,7 @@ class ConsolidatedChecksTests(unittest.TestCase):
             common = [
                 "train_week2.py", "--config", "fixture.yaml",
                 "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                "--train-data", str(train), "--heldout-data", str(heldout),
+                "--train-data", str(train), "--heldout-data", str(heldout), "--eval-batch-tokens", "64",
                 "--smoke", "--smoke-steps", "3", "--smoke-batch-size", "2",
                 "--seed", "1234",
             ]

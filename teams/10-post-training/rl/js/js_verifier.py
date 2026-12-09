@@ -25,7 +25,9 @@ Sandboxes:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
+from functools import lru_cache
 import math
 import os
 import re
@@ -153,6 +155,15 @@ def _run_process(workdir: Path, task_time_s: float) -> str | None:
     return None if proc.returncode == 0 else f"runner exited with {proc.returncode}"
 
 
+@lru_cache(maxsize=1)
+def _rl_verifier():
+    """rl/verifier.py, loaded by path (this file is standalone): the swap probe lives there."""
+    spec = importlib.util.spec_from_file_location("g10_rl_verifier_swap", str(Path(__file__).resolve().parents[1] / "verifier.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _run_docker(workdir: Path, task_time_s: float) -> str | None:
     if not shutil.which("docker"):
         raise RuntimeError("docker is not on PATH; install Docker and ensure the daemon is running")
@@ -164,13 +175,13 @@ def _run_docker(workdir: Path, task_time_s: float) -> str | None:
         "node /work/runner.js /work %s %s >/dev/null 2>&1 </dev/null || exit %d"
         % (entry, case_timeout_s, _RC_CHILD)
     )
+    limits = ["--network=none", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+              "--pids-limit", "128", "--memory", "768m", "--memory-swap", "768m",
+              "--cpus", "1", "--ulimit", "fsize=67108864:67108864", "--ulimit", "core=0",
+              "--tmpfs", "/tmp:rw,nosuid,size=64m"]
     cmd = [
         "docker", "run", "--rm", "--name", name,
-        "--network=none", "--read-only", "--cap-drop", "ALL",
-        "--security-opt", "no-new-privileges",
-        "--pids-limit", "128", "--memory", "768m", "--memory-swap", "768m",
-        "--cpus", "1", "--ulimit", "fsize=67108864:67108864", "--ulimit", "core=0",
-        "--tmpfs", "/tmp:rw,nosuid,size=64m",
+        *_rl_verifier().without_swap_if_refused(limits, JS_IMAGE),
         "--user", "65534:65534", "-e", "HOME=/tmp",
         "-v", f"{workdir}:/work", "-w", "/work", JS_IMAGE,
         "sh", "-c", script,

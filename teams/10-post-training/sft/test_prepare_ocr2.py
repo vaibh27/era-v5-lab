@@ -15,6 +15,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import convert as g10  # noqa: E402
+g10.REVISIONS.update({g10.licence_row(s)["source"]: "1" * 40 for s in g10.ADAPTERS})  # PT-009: every source is pinned explicitly (no default to main)
 import prepare_ocr2 as join  # noqa: E402
 import source_index as si  # noqa: E402
 from ocr2_fixtures import SET_ID, SHARED, World, allow_everything, ocr_row, read_jsonl, statement, write_jsonl  # noqa: E402

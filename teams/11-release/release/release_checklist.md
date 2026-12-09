@@ -80,7 +80,9 @@ Data B's source list has one row per source, by lane: Indic, code-adjacent, code
 | `source_list_v1_sources.csv` | One row per source |
 | `source_list_v1_files*.csv` | One row per file, with its bytes, its sha256 and its link |
 
-The release credits the sources that the main run reads. The run record of the data run names them, and Release checks each one against the source list.
+Data B's source registry, `teams/02-data-b/registry/source_registry_v1.csv` ([#1594](https://github.com/theschoolofai/era-v5-lab/pull/1594)), says which sources are enabled, in the column `active`. It gives each one its revision pin, packs, adapter and stage. A source that is not enabled is not queued.
+
+The release credits the sources that the main run reads. The run record of the data run names them, and Release checks each one against the source list and the registry.
 
 ### Hashes
 

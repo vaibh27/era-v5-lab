@@ -1,0 +1,1241 @@
+{
+ "_note": "One row per pack of PACK_COVERAGE_7Dec.md that needed a converter or a cleaner registration (TSAI, 7 Dec 2026), made by hand from the columns read in a real file of each pack (evidence: the file, its size, the columns found; parquet footer or the first rows of a jsonl by HTTP range at the pinned revision; nothing is guessed). make_pack_stages.py turns each row into stages_packs/stages_top1m_<pack>.json. A row with blocked has no stages file. lang_label follows the week-1 packs (the pack table's language: bn, hi, code, en).",
+ "packs": {
+  "cadj-commits": {
+   "lane": "code-adjacent",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "bigcode/commitpackft",
+    "split": "train",
+    "text_column": "@commit",
+    "id_column": "commit",
+    "lang_label": "code",
+    "meta_drop": [
+     "old_contents",
+     "new_contents"
+    ],
+    "max_text_bytes": 65536
+   },
+   "evidence": {
+    "file": "data/pure-data/data.jsonl",
+    "bytes": 478,
+    "files_in_pack": 277,
+    "columns": [
+     "commit:str",
+     "old_file:str",
+     "new_file:str",
+     "old_contents:str",
+     "new_contents:str",
+     "subject:str",
+     "message:str",
+     "lang:str",
+     "license:str",
+     "repos:str"
+    ],
+    "note": "no single text column: the named mode @commit builds one document per row (TSAI, 7 Dec 2026): the message, then \"--- old_file -> new_file\" and the unified diff of old_contents to new_contents, up to 64 KB; a longer commit is left out and counted. In 1,466 rows of data/batchfile no commit has more than one row."
+   }
+  },
+  "cadj-notebooks": {
+   "lane": "code-adjacent",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceTB/issues-kaggle-notebooks",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "file_id",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "kaggle/train-00004-of-00011.parquet",
+    "bytes": 199639390,
+    "files_in_pack": 11,
+    "columns": [
+     "file_id:string",
+     "text:string"
+    ],
+    "rows": 52745
+   }
+  },
+  "cadj-stackexchange": {
+   "lane": "code-adjacent",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "bigcode/starcoder2data-extras",
+    "split": "train",
+    "text_column": "content",
+    "id_column": "-",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "stackoverflow/train-00016-of-00018.parquet",
+    "bytes": 856477293,
+    "files_in_pack": 18,
+    "columns": [
+     "date:string",
+     "nb_tokens:int64",
+     "text_size:int64",
+     "content:string"
+    ],
+    "rows": 578034
+   }
+  },
+  "code-ling-coder-sqa": {
+   "lane": "code",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "inclusionAI/Ling-Coder-SyntheticQA",
+    "split": "train",
+    "text_column": "content",
+    "id_column": "mid",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "data/train_00120_of_00121.parquet",
+    "bytes": 180381824,
+    "files_in_pack": 121,
+    "columns": [
+     "content:string",
+     "mid:string"
+    ],
+    "rows": 180732
+   }
+  },
+  "code-opc-annealing": {
+   "lane": "code",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "OpenCoder-LLM/opc-annealing-corpus",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "-",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "algorithmic_corpus/54.jsonl",
+    "bytes": 14971846,
+    "files_in_pack": 191,
+    "columns": [
+     "type:str",
+     "lang:str",
+     "text:str"
+    ],
+    "rows_read": 20,
+    "note": "the three folders: algorithmic_corpus and synthetic_code_snippet have type, lang, text; synthetic_qa has text, file_name, file_ext, file_size_in_byte, lang, program_lang (jsonl, first 15 rows of each folder smallest file)"
+   }
+  },
+  "code-stack-v3": {
+   "lane": "code",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceCode/stack-v3-train",
+    "split": "train",
+    "text_column": "files[].content",
+    "id_column": "files[].content_id",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "data/part-01304-a08337a2-8e25-436f-9a16-557790332614-c000.snappy.parquet",
+    "bytes": 272393747,
+    "files_in_pack": 8192,
+    "columns": [
+     "repo_path:string",
+     "repo_id:int64",
+     "commit_id:string",
+     "github_metadata:struct<branch: string, commit_count: int32, repo_created_at: string, is_fork: bool, is_org_owned: bool, forked_from: string, stars: int32, forks: int32, issues: int32, pull_requests: int32>",
+     "num_files:int64",
+     "files:list<element: struct<content_id: string, content: string, size_bytes: int32, file_path: string, file_timestamp: int64, language: string, is_vendor: bool, license_type: string, detected_licenses: list<element: string>>>"
+    ],
+    "rows": 21014
+   }
+  },
+  "code-swallow-code-v2": {
+   "lane": "code",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "tokyotech-llm/swallow-code-v2",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "content_id",
+    "lang_label": "python",
+    "meta_drop": [
+     "improved_text",
+     "improved_code",
+     "old_text",
+     "Qwen3-14B_evaluation"
+    ]
+   },
+   "evidence": {
+    "file": "stage5-auto-format/python/medium/train_0030.jsonl",
+    "bytes": 2151617730,
+    "files_in_pack": 150,
+    "columns": [
+     "blob_id:str",
+     "directory_id:str",
+     "path:str",
+     "content_id:str",
+     "detected_licenses:list",
+     "license_type:str",
+     "repo_name:str",
+     "snapshot_id:str",
+     "revision_id:str",
+     "branch_name:str",
+     "visit_date:str",
+     "revision_date:str",
+     "committer_date:str",
+     "github_id:int",
+     "star_events_count:int",
+     "fork_events_count:int",
+     "gha_license_id:NoneType",
+     "gha_event_created_at:NoneType",
+     "gha_created_at:NoneType",
+     "gha_language:NoneType",
+     "src_encoding:str",
+     "language:str",
+     "is_vendor:bool",
+     "is_generated:bool",
+     "length_bytes:int",
+     "extension:str",
+     "lint_report:list",
+     "auto_fix_output:str",
+     "score:int",
+     "Qwen3-14B_evaluation:str",
+     "improved_text:str",
+     "improved_code:str",
+     "old_text:str",
+     "text:str"
+    ],
+    "rows_read": 20,
+    "note": "text is the stage 5 output: it matches improved_code at 0.99 similarity in the first 30 rows of the smallest file, and old_text (the source code) at 0.31"
+   }
+  },
+  "en-finephrase": {
+   "lane": "english",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/finephrase",
+    "split": "train",
+    "text_column": "rollout_results[].text",
+    "id_column": "id",
+    "lang_label": "en",
+    "url_column": "url",
+    "meta_drop": [
+     "text"
+    ]
+   },
+   "evidence": {
+    "file": "table/001_00009_33.parquet",
+    "bytes": 55816707,
+    "files_in_pack": 27104,
+    "columns": [
+     "text:string",
+     "id:string",
+     "dump:string",
+     "url:string",
+     "file_path:string",
+     "language:string",
+     "language_score:double",
+     "token_count:int64",
+     "score:double",
+     "int_score:int64",
+     "dataset:string",
+     "rollout_results:list<element: struct<finish_reason: string, text: string, usage: struct<completion_tokens: int64, prompt_tokens: int64, prompt_tokens_details: null, total_tokens: int64>>>"
+    ],
+    "rows": 15466,
+    "note": "the card (HuggingFaceFW/finephrase, Data Schema): text is the FineWeb-Edu SOURCE text, the generated output is rollout_results[].text; so the text path is rollout_results[].text and the source text goes out of meta"
+   }
+  },
+  "en-fineweb-edu": {
+   "lane": "english",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-edu",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "id",
+    "lang_label": "en",
+    "url_column": "url"
+   },
+   "evidence": {
+    "file": "data/CC-MAIN-2024-51/000_00049.parquet",
+    "bytes": 574780318,
+    "files_in_pack": 2410,
+    "columns": [
+     "text:string",
+     "id:string",
+     "dump:string",
+     "url:string",
+     "date:string",
+     "file_path:string",
+     "language:string",
+     "language_score:double",
+     "token_count:int64",
+     "score:double",
+     "int_score:int64"
+    ],
+    "rows": 194748
+   }
+  },
+  "en-smollm-cosmopedia-v2": {
+   "lane": "english",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceTB/smollm-corpus",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "-",
+    "lang_label": "en"
+   },
+   "evidence": {
+    "file": "cosmopedia-v2/train-00000-of-00104.parquet",
+    "bytes": 1174424341,
+    "files_in_pack": 104,
+    "columns": [
+     "prompt:string",
+     "text:string",
+     "token_length:int64",
+     "audience:string",
+     "format:string",
+     "seed_data:string"
+    ],
+    "rows": 376289
+   }
+  },
+  "ind-as-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-as-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "as"
+   }
+  },
+  "ind-as-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "as"
+   },
+   "evidence": {
+    "file": "synthetic/asm_Beng/wiki_asm_Beng_0043_of_0063.parquet",
+    "bytes": 265523546,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 87914
+   }
+  },
+  "ind-as-sangraha-u": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "as"
+   },
+   "evidence": {
+    "file": "unverified/asm/data-0.parquet",
+    "bytes": 55022004,
+    "files_in_pack": 1,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string"
+    ],
+    "rows": 18713
+   }
+  },
+  "ind-as-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "as"
+   },
+   "evidence": {
+    "file": "verified/asm/data-2.parquet",
+    "bytes": 325164324,
+    "files_in_pack": 3,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 110238
+   }
+  },
+  "ind-bn-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "bn"
+   },
+   "evidence": {
+    "file": "verified/ben/data-67.parquet",
+    "bytes": 373387112,
+    "files_in_pack": 77,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 144466
+   }
+  },
+  "ind-brx-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-brx-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "brx"
+   }
+  },
+  "ind-brx-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "brx"
+   },
+   "evidence": {
+    "file": "verified/brx/data-0.parquet",
+    "bytes": 4517574,
+    "files_in_pack": 1,
+    "columns": [
+     "doc_id:string",
+     "text:string",
+     "type:string"
+    ],
+    "rows": 2956
+   }
+  },
+  "ind-doi-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-doi-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "doi"
+   }
+  },
+  "ind-doi-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "doi"
+   },
+   "evidence": {
+    "file": "verified/doi/data-0.parquet",
+    "bytes": 106101,
+    "files_in_pack": 1,
+    "columns": [
+     "doc_id:string",
+     "text:string",
+     "type:string"
+    ],
+    "rows": 54
+   }
+  },
+  "ind-gom-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-gom-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "gom"
+   }
+  },
+  "ind-gom-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "gom"
+   },
+   "evidence": {
+    "file": "verified/gom/data-0.parquet",
+    "bytes": 32496312,
+    "files_in_pack": 1,
+    "columns": [
+     "doc_id:string",
+     "text:string",
+     "type:string"
+    ],
+    "rows": 14491
+   }
+  },
+  "ind-hi-hplt": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HPLT 3.0 (data.hplt-project.org/three/sorted)",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "id",
+    "lang_label": "hi",
+    "url_column": "u",
+    "meta_drop": [
+     "xml"
+    ]
+   },
+   "evidence": {
+    "file": "hin_Deva/10_1.jsonl.zst",
+    "bytes": 41269608,
+    "files_in_pack": 6,
+    "columns": [
+     "f:str",
+     "o:int",
+     "s:int",
+     "rs:int",
+     "u:str",
+     "c:str",
+     "ts:str",
+     "de:str",
+     "crawl_id:str",
+     "lang:list",
+     "prob:list",
+     "text:str",
+     "xml:str",
+     "html_lang:list",
+     "cluster_size:int",
+     "seg_langs:list",
+     "id:str",
+     "filter:str",
+     "pii:list",
+     "doc_scores:list",
+     "web-register:dict"
+    ],
+    "rows_read": 20
+   }
+  },
+  "ind-hi-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "hi"
+   },
+   "evidence": {
+    "file": "synthetic/hin_Deva/wiki_hin_Deva_0043_of_0063.parquet",
+    "bytes": 253769790,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 90236
+   }
+  },
+  "ind-hi-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "hi"
+   },
+   "evidence": {
+    "file": "verified/hin/data-31.parquet",
+    "bytes": 344059658,
+    "files_in_pack": 100,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 160929
+   }
+  },
+  "ind-kn-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "kn"
+   },
+   "evidence": {
+    "file": "synthetic/kan_Knda/wiki_kan_Knda_0033_of_0063.parquet",
+    "bytes": 272892459,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 87781
+   }
+  },
+  "ind-kn-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "kn"
+   },
+   "evidence": {
+    "file": "verified/kan/data-1.parquet",
+    "bytes": 341509493,
+    "files_in_pack": 21,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 162206
+   }
+  },
+  "ind-mai-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-mai-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "mai"
+   }
+  },
+  "ind-mai-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "mai"
+   },
+   "evidence": {
+    "file": "verified/mai/data-0.parquet",
+    "bytes": 46936024,
+    "files_in_pack": 1,
+    "columns": [
+     "doc_id:string",
+     "text:string",
+     "type:string"
+    ],
+    "rows": 20153
+   }
+  },
+  "ind-mni-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-mni-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "mni"
+   },
+   "evidence": {
+    "file": "verified/mni/data-0.parquet",
+    "bytes": 4620611,
+    "files_in_pack": 1,
+    "columns": [
+     "doc_id:string",
+     "text:string",
+     "type:string"
+    ],
+    "rows": 1128
+   }
+  },
+  "ind-mr-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "mr"
+   },
+   "evidence": {
+    "file": "verified/mar/data-25.parquet",
+    "bytes": 337297852,
+    "files_in_pack": 34,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 155684
+   }
+  },
+  "ind-ne-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-ne-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "ne"
+   }
+  },
+  "ind-ne-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "ne"
+   },
+   "evidence": {
+    "file": "synthetic/npi_Deva/wiki_npi_Deva_0050_of_0063.parquet",
+    "bytes": 232743407,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 76256
+   }
+  },
+  "ind-ne-sangraha-u": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "ne"
+   },
+   "evidence": {
+    "file": "unverified/nep/data-2.parquet",
+    "bytes": 375144280,
+    "files_in_pack": 5,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string"
+    ],
+    "rows": 193346
+   }
+  },
+  "ind-ne-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "ne"
+   },
+   "evidence": {
+    "file": "verified/nep/data-11.parquet",
+    "bytes": 340478742,
+    "files_in_pack": 25,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 174763
+   }
+  },
+  "ind-pa-fw2": {
+   "lane": "indic",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "ind-pa-indiccorp": {
+   "lane": "indic",
+   "converter": "text_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/IndicCorpV2",
+    "lang": "pa"
+   }
+  },
+  "ind-pa-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "pa"
+   },
+   "evidence": {
+    "file": "synthetic/pan_Guru/wiki_pan_Guru_0031_of_0063.parquet",
+    "bytes": 257382787,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 91014
+   }
+  },
+  "ind-pa-sangraha-u": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "pa"
+   },
+   "evidence": {
+    "file": "unverified/pan/data-1.parquet",
+    "bytes": 227507541,
+    "files_in_pack": 2,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string"
+    ],
+    "rows": 97677
+   }
+  },
+  "ind-pa-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "pa"
+   },
+   "evidence": {
+    "file": "verified/pan/data-9.parquet",
+    "bytes": 326969085,
+    "files_in_pack": 12,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 138004
+   }
+  },
+  "ind-ta-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "ta"
+   },
+   "evidence": {
+    "file": "synthetic/tam_Taml/wiki_tam_Taml_0029_of_0063.parquet",
+    "bytes": 285722134,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 86455
+   }
+  },
+  "ind-ta-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "ta"
+   },
+   "evidence": {
+    "file": "verified/tam/data-41.parquet",
+    "bytes": 290641267,
+    "files_in_pack": 53,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 122120
+   }
+  },
+  "ind-te-sangraha-s": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "te"
+   },
+   "evidence": {
+    "file": "synthetic/tel_Telu/wiki_tel_Telu_0028_of_0063.parquet",
+    "bytes": 268723774,
+    "files_in_pack": 64,
+    "columns": [
+     "doc_id:string",
+     "text:string"
+    ],
+    "rows": 84910
+   }
+  },
+  "ind-te-sangraha-v": {
+   "lane": "indic",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "ai4bharat/sangraha",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "doc_id",
+    "lang_label": "te"
+   },
+   "evidence": {
+    "file": "verified/tel/data-1.parquet",
+    "bytes": 336511785,
+    "files_in_pack": 41,
+    "columns": [
+     "doc_id:large_string",
+     "text:large_string",
+     "type:large_string"
+    ],
+    "rows": 158055
+   }
+  },
+  "math-finemath": {
+   "lane": "math",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceTB/finemath",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "-",
+    "lang_label": "en",
+    "url_column": "url"
+   },
+   "evidence": {
+    "file": "finemath-4plus/train-00060-of-00064.parquet",
+    "bytes": 284239808,
+    "files_in_pack": 64,
+    "columns": [
+     "url:string",
+     "fetch_time:int64",
+     "content_mime_type:string",
+     "warc_filename:string",
+     "warc_record_offset:int32",
+     "warc_record_length:int32",
+     "text:string",
+     "token_count:int32",
+     "char_count:int32",
+     "metadata:string",
+     "score:double",
+     "int_score:int64",
+     "crawl:string",
+     "snapshot_type:string",
+     "language:string",
+     "language_score:double"
+    ],
+    "rows": 104679
+   }
+  },
+  "math-megamath": {
+   "lane": "math",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "IFM/MegaMath",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "id",
+    "lang_label": "en",
+    "url_column": "url"
+   },
+   "evidence": {
+    "file": "megamath-web/CC-MAIN-2022-33/000_00049.parquet",
+    "bytes": 88102703,
+    "files_in_pack": 4950,
+    "columns": [
+     "text:string",
+     "id:string",
+     "lang:string",
+     "lang_score:double",
+     "url:string",
+     "timestamp:string",
+     "cc-path:string",
+     "domain:string",
+     "math_score:double"
+    ],
+    "rows": 9629
+   }
+  },
+  "math-open-web-math": {
+   "lane": "math",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "open-web-math/open-web-math",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "-",
+    "lang_label": "en",
+    "url_column": "url"
+   },
+   "evidence": {
+    "file": "data/train-00046-of-00114-aae2216d332a8bb9.parquet",
+    "bytes": 234882973,
+    "files_in_pack": 114,
+    "columns": [
+     "url:string",
+     "text:string",
+     "date:string",
+     "metadata:string"
+    ],
+    "rows": 55397
+   }
+  },
+  "math-swallow-math-v2": {
+   "lane": "math",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "tokyotech-llm/swallow-math-v2",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "-",
+    "lang_label": "en"
+   },
+   "evidence": {
+    "file": "stage3-qa/train-00124-Qwen3-235B-A22B-Thinking-2507-FP8.jsonl",
+    "bytes": 64749538,
+    "files_in_pack": 208,
+    "columns": [
+     "text:str"
+    ],
+    "rows_read": 20,
+    "note": "stage3-qa and stage3-textbook files both have the one column text (first 15 rows of each folder smallest file)"
+   }
+  },
+  "sci-pes2o": {
+   "lane": "science",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "allenai/peS2o",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "id",
+    "lang_label": "en",
+    "heldout_names": [
+     "validation"
+    ]
+   },
+   "evidence": {
+    "file": "data/v2/validation-00000-of-00002.json.gz",
+    "bytes": 62400020,
+    "files_in_pack": 22,
+    "columns": [
+     "id:str",
+     "source:str",
+     "version:str",
+     "added:str",
+     "created:str",
+     "text:str"
+    ],
+    "rows_read": 20
+   }
+  },
+  "math-nemotron-cc-math": {
+   "lane": "math",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "nvidia/Nemotron-CC-Math-v1",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "id",
+    "lang_label": "en"
+   },
+   "evidence": {
+    "file": "4plus/part_000000.parquet",
+    "columns": [
+     "id:string",
+     "text:string",
+     "metadata:struct(warc_filename,warc_id,finemath_scores,nemocurator_scores,category,models_used)"
+    ],
+    "note": "schema read with DuckDB on the Hub parquet footer, 7 Dec 2026; no url column, warc_id is in metadata",
+    "bytes": 1899869110,
+    "files_in_pack": 103
+   }
+  },
+  "en-finepdfs-edu": {
+   "lane": "english",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/finepdfs-edu",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "id",
+    "lang_label": "en",
+    "url_column": "url"
+   },
+   "evidence": {
+    "file": "data/eng_Latn/train/000_00000.parquet",
+    "columns": [
+     "text",
+     "id",
+     "dump",
+     "url",
+     "date",
+     "file_path",
+     "offset",
+     "token_count",
+     "language",
+     "page_average_lid",
+     "full_doc_lid",
+     "is_truncated",
+     "extractor",
+     "page_ends",
+     "fw_edu_scores",
+     "minhash_cluster_size",
+     "duplicate_count"
+    ],
+    "note": "English subset only (eng_Latn); other languages are not registered",
+    "bytes": 3081370704,
+    "files_in_pack": 100
+   }
+  },
+  "code-nemotron-code-v2": {
+   "lane": "code",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "nvidia/Nemotron-Pretraining-Code-v2",
+    "split": "train",
+    "text_column": "content",
+    "id_column": "nemotron_pretraining_id",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "Synthetic-Code/synthetic-code-review/part_00000.parquet",
+    "columns": [
+     "content:string",
+     "language:string",
+     "seed_source:string",
+     "nemotron_pretraining_id:string"
+    ],
+    "note": "schema read with DuckDB on the Hub parquet footer at the pinned revision; the five Synthetic-Code subsets share content, language, seed_source and nemotron_pretraining_id (rewriting adds prompts, transpilation adds seed_language)",
+    "bytes": 2390692279,
+    "files_in_pack": 320
+   }
+  },
+  "code-nemotron-cc-code": {
+   "lane": "code",
+   "converter": "general_to_part_v1",
+   "args": {
+    "hub_id": "nvidia/Nemotron-CC-Code-v1",
+    "split": "train",
+    "text_column": "text",
+    "id_column": "uuid",
+    "lang_label": "code"
+   },
+   "evidence": {
+    "file": "data/part_000000.parquet",
+    "columns": [
+     "text:string",
+     "metadata:struct(warc_filename,warc_id,category,models_used)",
+     "uuid:string"
+    ],
+    "note": "schema read with DuckDB on the Hub parquet footer at the pinned revision",
+    "bytes": 3375595531,
+    "files_in_pack": 167
+   }
+  },
+  "fr-fw2": {
+   "lane": "english",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "de-fw2": {
+   "lane": "english",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  },
+  "es-fw2": {
+   "lane": "english",
+   "converter": "hub_to_part_v1",
+   "args": {
+    "hub_id": "HuggingFaceFW/fineweb-2"
+   }
+  }
+ }
+}

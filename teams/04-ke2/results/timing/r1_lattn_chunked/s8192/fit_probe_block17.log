@@ -1,0 +1,41 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/src/timing/bench_lattn_chunked.py time --review <review> --device cuda --dtype bf16 --d-model 4096 --n-layer 24 --batch 1 --seq 8192 --n-heads 1 --per-slice-norm off --seed 0 --arm unchunked --block 17 --warmup 0 --steps 1 --json <out>/s8192/fit_probe_block17.json
+# code: 26458f6306aee826763b89c4ff25e70394e5d3c6
+# exit code 0, 8.1 s
+{
+ "hardware_type": "cuda gpu",
+ "torch": "2.14.1+cu130",
+ "dtype": "bf16",
+ "device": "cuda",
+ "lattn_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+ "matches_pin": true,
+ "chunked_lattn_sha256": "10e9e904d599c34166a44535efc4143e4a1ee5cc875657fb7b6fe391234917cd",
+ "config": {
+  "d_model": 4096,
+  "n_layer": 24,
+  "n_heads": 1,
+  "per_slice_norm": false,
+  "batch": 1,
+  "seq": 8192,
+  "tokens": 8192,
+  "chunk_size": null,
+  "seed": 0
+ },
+ "mode": "time",
+ "arm": "unchunked",
+ "recompute": false,
+ "ms_per_block_median": {
+  "17": 639.1049999947427
+ },
+ "ms_per_step_sum_over_timed_blocks": 639.1049999947427,
+ "blocks_timed": [
+  17
+ ],
+ "scope": "layer attention only (forward and backward); the block's own compute is not included",
+ "warmup": 0,
+ "steps": 1,
+ "peak_memory_mib_per_block": {
+  "17": 13008.8134765625
+ },
+ "peak_memory_mib": 13008.8134765625
+}
+run_capped {"cap_fraction": 0.9, "device_total_gib": "not stated", "peak_allocated_gib": 12.7, "peak_reserved_gib": 13.71}

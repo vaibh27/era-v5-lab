@@ -348,7 +348,7 @@ def run_program(code: str, inputs: list[str], time_limit_s: float,
                 return "output file has the wrong shape"
             return results
         name = f"g10stdio-{uuid.uuid4().hex[:12]}"
-        cmd = ["docker", "run", "--rm", "--name", name, *DOCKER_FLAGS, "-v", f"{w}:/work", "-w", "/work", IMAGE,
+        cmd = ["docker", "run", "--rm", "--name", name, *_verifier.without_swap_if_refused(DOCKER_FLAGS, IMAGE), "-v", f"{w}:/work", "-w", "/work", IMAGE,
                "python", "-B", "-s", "/work/run.py", str(time_limit_s)]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=time_limit_s * len(inputs) + 30)

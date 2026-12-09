@@ -6,6 +6,8 @@ shards:
   roots: [$G6_SHARD_ROOT]            # PLACEHOLDER: Team 3's shard-v1 release (or synthetic shards for the proofs)
   split: train
   tokenizer_sha256: e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b   # p1536
+  dictionary_sha256: e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b  # PLACEHOLDER: p1536, as the
+                                     # synthetic proof shards use; the run sets the final dictionary's sha (indic3)
   eos_id: 130822
   bos_id: 130822                     # first input of each doc: EOS (TSAI 3 Dec rule; old p1536 BOS was 130725)
   pad_id: 130726                     # p1536 pad: input on padding positions
@@ -13,7 +15,8 @@ shards:
   missing: error                     # error | renormalise (renormalise only for partial sample sets; logged)
 
 stages:                              # one stage; seq_len from config (V4: 4096 x 32; 8k planned)
-  - {from_batch: 0, seq_len: 4096, rows: 32}
+  - {from_batch: 0, seq_len: 4096, rows: 32, mtp_depths: 3}   # mtp_depths: the model's MTP depths D (Trainer batch
+                                     # [rows, seq_len + 1 + D], KE2 #1543); on every stage or none
 
 total_batches: null                  # set for a real run: start-up warns from an estimate (no replay) if a cap may
                                      # stop it sooner; exact check before a long run: python -m dataio.mixture ... caps
@@ -22,6 +25,9 @@ weights:
   file: weights_equal.yaml           # PLACEHOLDER until the 5 Dec decisions; weights_skewed.yaml is the second test set
 
 byte_table: ../../../04-ke2/results/tables/p1536-s0/raw_table_P32.npz   # Team 4: bytes per token (byte_lengths)
+# The final dictionary's form (indic3; sha256 of #1510's byte_table.sha256 when the folder's copy is byte-identical):
+# byte_table: {folder: <plain byte table folder>, sha256: 5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb,
+#              dictionary_manifest: <dictionary package>/MANIFEST.json}
 packing:                             # changes the batches (in config_sha256): a resume needs the same values
   pool: 16                           # windows a row can choose from for the rest (Team 5's run.pack_pool)
   always_on:                         # per always-on entry (weights file)

@@ -1,0 +1,6 @@
+start 2026-12-05 18:20:18 IST
+self_check: PASS {"txt": {"docs": 5, "docs_without_text": 0, "docs_with_special": 3, "docs_with_think_or_tool_tags": 2, "per_tag": {"<think>": 1, "</think>": 1, "<tool_call>": 1, "<|pad|>": 1, "<|endoftext|>": 1}, "affected": [{"doc": 1, "special_ids_in_encoding": [128512, 128601]}, {"doc": 2, "special_ids_in_encoding": [130174]}, {"doc": 3, "special_ids_in_encoding": [130726, 130822]}]}, "json": {"docs": 5, "docs_without_text": 0, "docs_with_special": 3, "docs_with_think_or_tool_tags": 2, "per_tag": {"<think>": 1, "</think>": 1, "<tool_call>": 1, "<|pad|>": 1, "<|endoftext|>": 1}, "affected": [{"doc": 1, "spe
+sample_v0: PASS {"files": 86, "docs": 1444766, "docs_with_special": 10, "docs_with_think_or_tool_tags": 0, "by_pack": {"cadj-notebooks": 1, "code-python": 9}, "per_tag": {"<|pad|>": 2, "<|endoftext|>": 10}}
+11.3 s wall
+exit 0
+end 18:20:30 IST

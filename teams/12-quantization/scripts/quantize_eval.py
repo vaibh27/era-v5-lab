@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """G12: bf16 baseline + llama.cpp quantization ladder + eval, one command.
 
-    python teams/12-quantization/scripts/quantize_eval.py --eval <eval_mini_v0.json>                 # a Hub model (week 1)
+    python teams/12-quantization/scripts/quantize_eval.py --eval <eval_mini_v0.json> --ctx <tokens>  # a Hub model (week 1)
     python teams/12-quantization/scripts/quantize_eval.py --checkpoint <run dir> \\
-        --tokenizer teams/03-tokenizer/release/tokenizer.json --eval <items.json>                    # our checkpoint (week 3)
+        --tokenizer teams/03-tokenizer/release/tokenizer.json --eval <items.json> --ctx <tokens>     # our checkpoint (week 3)
 
 Steps (each one is skipped when its output already exists, so a rerun resumes):
   1. get the Hugging Face model folder:
@@ -489,7 +489,8 @@ def main():
     ap.add_argument('--runs-csv', default=str(DEFAULT_RUNS))
     ap.add_argument('--llama-bin', help='directory with llama-quantize / llama-server (default: PATH)')
     ap.add_argument('--ngl', type=int, default=99, help='layers on GPU')
-    ap.add_argument('--ctx', type=int, default=4096)
+    ap.add_argument('--ctx', type=int, required=True,
+                    help="serving context in tokens: the run's sequence length (no default, TSAI's stage-value rule; capped at the model's trained length)")
     ap.add_argument('--max-tokens', type=int, default=512)
     ap.add_argument('--max-tokens-mcq', type=int, default=16)
     ap.add_argument('--delete-hf', action='store_true', help='delete the HF download after the bf16 GGUF exists')

@@ -72,4 +72,4 @@ The technical phrase `magic number` is allowed. The word `magic` on its own is n
    pull request.
 4. The G11 lead reviews the pull request. A pull request from the lead also needs a comment from a team member.
 5. TSAI approves the text in the pull request.
-6. The G11 lead merges it only after TSAI approves. Then the text may be published.
+6. TSAI merges the pull request. Then the text may be published.

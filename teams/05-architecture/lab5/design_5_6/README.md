@@ -1,6 +1,6 @@
 # Lab 5, design tasks 5, 5b, 6, and lead addition 9
 
-Name: Shivanshu Thapliyal. GitHub: shivman. Team: 05 Architecture.
+shivman, Team 5.
 
 The production scale is the one TSAI sets. This note does not name one. `config_v1.yaml` is not edited. `data.seq_len` stays empty there. A run passes the sequence length in, and the code does not fill one in. The finished dry run is not edited. The block on main is unchanged.
 

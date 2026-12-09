@@ -235,15 +235,17 @@ so that its own unit does not depend on the tokenizer. Rows come from the mini-b
 ## Reproduce
 
 ```bash
-# counts, and the segmentation file fitted to p1536 and C3 (margin 0.8)
-python teams/09-evaluation/harness_lab/tokenizer_units.py \
+# counts, and the segmentation file fitted to p1536 and C3 (margin 0.8). --window has no default (TSAI's rule, 6 Dec):
+# 2048 is dry run 2's block_size, the window of every number in this file
+python teams/09-evaluation/harness_lab/tokenizer_units.py --window 2048 \
   --tokenizer p1536=<p1536>/tokenizer.json --tokenizer C3=<c3>/tokenizer.json \
   --out teams/09-evaluation/results/metric_v1/tokenizer_units.json \
   --write-segmentation teams/09-evaluation/results/metric_v1/segmentation_heldout_v1.jsonl
 # other rows of the table in section 2
-python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer p1536=... --tokenizer C3=... --margin 1.0
-python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer p1536=... --tokenizer C3=... --segment-bytes 5632
-# check a tokenizer against the file (exit 1 if a piece is over the window; pieces over the budget are warnings)
+python teams/09-evaluation/harness_lab/tokenizer_units.py --window 2048 --tokenizer p1536=... --tokenizer C3=... --margin 1.0
+python teams/09-evaluation/harness_lab/tokenizer_units.py --window 2048 --tokenizer p1536=... --tokenizer C3=... --segment-bytes 5632
+# check a tokenizer against the file (exit 1 if a piece is over the window; pieces over the budget are warnings);
+# the window is the one in the file's header
 python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer new=<new>/tokenizer.json \
   --check-segmentation teams/09-evaluation/results/metric_v1/segmentation_heldout_v1.jsonl
 pytest teams/09-evaluation/harness_lab/tests/test_tokenizer_units.py -q

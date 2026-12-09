@@ -37,9 +37,10 @@ The RL sets use the same tools. Their report is `rl/decontam_report.md`.
 ## Convert a set
 
 ```bash
-python teams/10-post-training/sft/convert.py --set sft-code-codeforces-cots --hf-rows 1000 --out out/codeforces.jsonl
+python teams/10-post-training/sft/convert.py --set sft-code-codeforces-cots --hf-file 1000 --out out/codeforces.jsonl \
+    --revisions-json teams/10-post-training/sft/results/sft_v1_hf_pins.json
 python teams/10-post-training/sft/convert.py --set sft-indic-aya-dataset --input aya_train.parquet --limit 1000 \
-    --out out/aya.jsonl --tokenizer tokenizer.json
+    --out out/aya.jsonl --tokenizer tokenizer.json --max-len N --revisions-json teams/10-post-training/sft/results/sft_v1_hf_pins.json
 ```
 
 It writes `<out>` and `<out>.manifest.json`.
@@ -47,7 +48,9 @@ It writes `<out>` and `<out>.manifest.json`.
 - The set must have a Stage 1 row in `licences/licence_table.md`. A set marked `excluded`, or missing from the table, is refused. The licence, source, generator model and decision in the manifest come from that row.
 - A row that does not fit the chat format is skipped and counted by reason. It is never patched.
 - The effort level is the smallest budget (1k, 4k, 16k, 64k) that holds the row's trace. Without `--tokenizer` the token count is an estimate (UTF-8 bytes / 4), and the manifest says so. With `--tokenizer`, each row also gets `input_ids` and a per-token `loss_mask`.
-- Source options: `--input` (a local `.parquet` or `.jsonl`), `--hf-rows N` (from the Hugging Face datasets-server) or `--hf-file N` (N rows read from the set's own file in the Hub repo by ranged download; `--file-spec`, `--index-base` and `--roll-mb` are what `decontam_pipeline.py` uses for parallel runs).
+- Source options: `--input` (a local `.parquet` or `.jsonl`) or `--hf-file N` (N rows read from the set's own file in the Hub repo by ranged download; `--file-spec`, `--index-base` and `--roll-mb` are what `decontam_pipeline.py` uses for parallel runs). `--hf-rows N` (the Hugging Face datasets-server) is refused at parse time: the datasets-server serves `main`, not a pinned commit.
+- Every set needs a pinned Hub revision, also with `--input` (the manifest records it as `hub_revision`): pass `--revisions-json`. `results/sft_v1_hf_pins.json` pins every registered source except Chat-v4. A set without a pin stops with `UnpinnedSourceError`; there is no default to `main`.
+- With `--tokenizer` (or the native route) give the profile length, `--max-len N` (a longer row is refused whole), or `--no-length-gate` to declare that none applies; without either the command refuses.
 
 ### Token records for the SFT v1 mix (C3)
 
@@ -61,6 +64,33 @@ python teams/10-post-training/sft/sft_v1_records.py full --set sft-dolly-15k --t
 - The checks in `sft_v1_records.py` accept a decode that differs from the text only by the C3 normaliser (NFC, Malayalam chillu rewrite) and count those rows. They do not claim raw-byte-exact decoding.
 - A full output is **converted, not decontaminated, and not a pack**: it can hold rows over 32,768 tokens, it has not been through the decontamination run at the pinned revision, and a held-out id list, if one exists, has not been applied. `TSAI reserves` sets are measurements only.
 - `full` keeps no source copy, gzips each finished part and checks that it decompresses to the same bytes, and stops if one set passes `--budget-gb` or everything under `--out-dir` passes `--global-budget-gb` (default 80). `--local-root` reads a staged copy of the Hub repo (`<root>/<dataset id>/<file>`; check it with `verify-local`) and uses no network.
+
+## Training from persisted records
+
+Persisted SFT records (`sft-record-v1`, written by `native_codec.write_records`, one JSON line per example) hold `input_ids`, `loss_mask`, `turns` (token boundaries with original source turn indices) and `provenance` (dictionary, encoder and tokenizer pins, segmentation contract). The route to a trainer is the persisted-record collator in the small-model bench trainer (`sft/bench/train.py`):
+
+1. The production command is `convert.py` with the native route. The dictionary is verified in full (manifest digest, then size and sha256 of every payload file) before a single row is read, and a heldout registry is required:
+
+   ```bash
+   python teams/10-post-training/sft/convert.py --set <set> --input rows.jsonl --out out/<set>.jsonl --max-len N \
+     --revisions-json teams/10-post-training/sft/results/sft_v1_hf_pins.json \
+     --dictionary-dir <final dictionary dir> --encoder <encoder binary> --expect-dictionary-sha <pinned sha256> \
+     --heldout-families heldout_keys.txt
+   ```
+
+   `--heldout-families` takes one key per line, either `pf:<20 hex>` (`post_adapters.problem_family`) or `sha256:<64 hex>` (the OCR2 handoff's `problem_family_key`); every row is checked against both forms of its own key. `--no-heldout-registry` declares that none applies and is written into the manifest (`heldout_registry.opt_out`). Without either flag the command refuses. A key match is exact: paraphrases and near duplicates are not found by a hash and need a reviewed mapping. The output rows ARE `sft-record-v1` records (`schema`, `provenance.codec`, `content_sha256`, `turns` with `body` offsets); the manifest holds `route`, `codec`, and `heldout_registry` (keys, sha256 of the registry, rows excluded). `--tokenizer` is the legacy route (a `tokenizers` file, no record contract); it is kept for the old wrappers and cannot be combined with the native flags. A conversion needs `max_len` (or `--no-length-gate`); without one it refuses. Rows are encoded one chunk (`CHUNK_ROWS`) at a time with one encoder call per chunk, and the adapted messages of a chunk are dropped after it, so memory does not grow with the source.
+2. `native_codec.read_records(path, expect_codec=codec.expectation())` reads them back. Validation needs no re-tokenising: ids are integers inside the valid vocabulary (1,287,967 for the final dictionary, never the 1,288,064 padded head), every turn starts with `<|im_start|>` and ends with `<|im_end|>`, a trained turn is an assistant turn with a source turn, the mask is exactly the body of the trained turns (not the header, not the opening marker, not user, system or tool text), `train_turns` equals the turn table, and `content_sha256` matches. `expect_codec` pins the dictionary, encoder and tokenizer digests of the consuming run.
+3. `sft/bench/train.py` `load_train_rows` validates native records the same way (`--expect-dictionary-sha`, `--expect-encoder-sha`), `collate(rows, pad_id)` builds the batch: labels are `input_ids[t + 1]` where `loss_mask[t + 1] == 1`, else the ignore index; `accumulate` runs the token-weighted loss and `optimizer.step()` updates (tested end to end on a tiny model in `test_native_path.py`; the command and read-back in `test_audit_v2_native.py`).
+
+Wrappers on the native route: `run_ocr2.py` takes `conversion.native` {`dictionary_dir`, `encoder`, `dictionary_sha256`, `encoder_sha256`} in the source manifest (the legacy `conversion.tokenizer` is the separate, marked route; naming both is refused). The config check verifies the dictionary payload files and the encoder file before any shard work, an admission run needs the pair listed in the policy's `pack.approved_native_codec`, the run id reads `nat<dictionary sha>`, the coverage file and the pack report say `route: native`, and `pack_admission.py` recomputes every kept row with the codec (valid `sft-record-v1`, ids and mask equal to a re-encode). A missing encoder is a refusal, never a fallback to the legacy tokenizer.
+
+`sft_v1_records.py` `run`, `full` and `check` take the native route with `--dictionary-dir D --encoder E --expect-dictionary-sha S --expect-encoder-sha S2` (all four; a partial set, or both routes, or neither, is refused, and nothing falls back to `--tokenizer`). The record says `route: native` with `dictionary_sha256` and `encoder_sha256`, and keeps `tokenizer_sha256` as the dictionary's p1536 tokenizer file hash so its readers work as before. The native row check requires each row to be a valid `sft-record-v1` record of that codec equal to a fresh encode of its text and train spans, then applies the render, span and tool-block rules of the legacy check with token positions from the splicer's segment edges. `check-parts` and `finalize` stay legacy-route only. Both routes now pass `--no-length-gate` to `convert.py` (the length is reported in the record; without a gate declaration `convert.py` refuses, which the old wrapper command ran into).
+
+The G5 job (`capstone/sft_job_v1.py`, `sft_slice_v1.py`, `sft_rows.py`) has a native data route: `--native-dictionary-dir --native-encoder --native-dictionary-sha --native-encoder-sha` (all four). The slice then makes its A2, A4 and dev rows with `sft_rows.NativeRetok`: each row is a valid `sft-record-v1` record (plus the G5 fields `prompt_len`, `n_tokens`, `n_trained`) whose text decodes exactly from its ids, the adapter config gets its `native` block, and the pins step refuses a run folder whose model head is narrower than the dictionary. The trainer (`sft_g5.py`) reads those rows with the bundle's native pins: every row must be a valid `sft-record-v1` record of that dictionary and encoder with ids below the valid vocabulary (a legacy row in a native run, or a native record in a legacy run, stops it before training), the SFT loss cuts the head's padded-only columns, `--slice-receipt slice.json` binds the codec pins, the length profile and the row files' bytes (the report keeps a `consumer_receipt`), and a saved state of another dictionary is refused on resume. `--origin g5_delivery` on the legacy route prints a warning, since the adapter refuses a delivered model without the native block. The legacy route (`--tokenizer`, `--byte-table`, KE2 table check) stays, marked `route: legacy-tokenizer`; a native pack's firewall record is passed with `--firewall-record`.
+
+The production SFT jobs (`sft_job_v1`, `sft_g5`) and the production architecture trainer do not read persisted records yet; this route is the bench trainer's only.
+
+The `MixtureLoader` (`teams/06-performance/dataio/mixture`) is the pretraining loader: every real token of a document is a target and its batch format has no loss-mask field, so it does not read these records. A config that points it at them (an `sft_records` key, `shards.format: sft-record-v1`, or a shard root holding `sft-record-v1` jsonl files) is refused with an error that names this route (`config.refuse_sft_records`, `correctness/test_mixture_sft_refusal.py`). Packing or mixing SFT data through the loader would need a per-token mask in the shard format and in the window plan; that is not built.
 
 ## Recover a completed conversion
 

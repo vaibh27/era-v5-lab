@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "_comment": "Settings of the clean stage (stages.clean.settings): which cleaner the pipeline runs and how. Paths and the input set come from the run config.",
-  "clean": "teams/01-data-a/spec_v1_3/clean.py",
-  "clean_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+  "clean": "teams/01-data-a/spec_v1_5/clean.py",
+  "clean_sha256": "caabce2574781dcaf3ddf14bbb0fa5c4d6429ae05706677be90279818c5a26f5",
   "batch_size": 128,
   "workers": 4,
   "_workers": "parts cleaned at once, one process each (default 1 when the key is missing); the output is the same for any number. About 250 MB of memory per worker (measured on 38 real parts).",
   "audit_samples": 5,
   "unsupported_policy": "refuse",
   "minhash": true,
-  "_minhash": "R2: the clean job writes each part's MinHash signature files (dedup/part_signature.py), the only input of dedup/global_dedup.py's drop list. The streaming shards stage (R7) refuses a config without it and keeps the files next to the shards, so they are uploaded before the worker deletes its folder.",
+  "_minhash": "R2: the clean job writes each part's MinHash signature files (dedup/part_signature.py), the only input of dedup/global_dedup.py's drop list; the streaming shards stage (R7) keeps them next to the shards, so they are uploaded before the worker deletes its folder. The streaming stage refuses a config without the key; false is accepted. This template stays on; the v1.4 run of record (jobs/2026-12-07-corpus-v1-stream-v14/run_of_record/cfg/clean.json), which the production stages files clean with, has it off by the decision of 7 Dec 2026 (#1582): no signature files, no global dedup, no drop list.",
   "_unsupported_policy": "refuse: the job stops before it writes anything when a part's pack is not in the cleaner's table (cleaner v1.3 also raises on it); the older value passthrough_with_explicit_status is still accepted"
 }

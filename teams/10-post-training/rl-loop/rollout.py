@@ -22,6 +22,7 @@ temperature 1 with top_p 1 and no top_k, so use those settings when the correcti
 """
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from typing import Iterable
@@ -30,6 +31,7 @@ import torch
 
 import grpo
 from policy import neutral_generate_kwargs
+from rl_guards import RolloutIntegrityError, finish_rollout
 
 
 @dataclass
@@ -37,6 +39,35 @@ class Rollout:
     seq: torch.Tensor
     cmask: torch.Tensor
     rollout_lp: torch.Tensor | None = None
+    reasons: list | None = None   # per row: why the completion ended (rl_guards.finish_rollout): stop or length
+
+
+def stop_set(stop) -> tuple:
+    """The declared stop set as a tuple of ids: None -> (), one id -> (id,), several -> all of them."""
+    if stop is None:
+        return ()
+    if isinstance(stop, (list, tuple, set, frozenset)):
+        return tuple(int(s) for s in stop)
+    return (int(stop),)
+
+
+def policy_stops(policy) -> tuple:
+    """Every id at which this policy's sampler stops: policy.stop_ids when the policy declares several (Team 5's
+    end_of_turn AND end_of_sequence), else its single eos_id. Reason accounting must use the same set the sampler used."""
+    declared = getattr(policy, "stop_ids", None)
+    return stop_set(declared if declared else policy.eos_id)
+
+
+def tag_reasons(rolls: list, prompts, eos_id, max_new: int) -> list:
+    """Store the termination reason of every completion on its Rollout (RL-10). A row that sampled a stop id ends
+    with reason 'stop'; one that used all max_new ids without it ends with 'length'. eos_id is the whole declared stop
+    set: None, one id, or several ids."""
+    stops = stop_set(eos_id)
+    for r, p in zip(rolls, prompts):
+        plen = len(p)
+        r.reasons = [finish_rollout(row[plen:][m].tolist(), stop_ids=stops, max_new=max_new)["reason"]
+                     for row, m in zip(r.seq, r.cmask)]
+    return rolls
 
 
 def completion_mask(comp: torch.Tensor, eos_id: int | None) -> torch.Tensor:
@@ -47,7 +78,7 @@ def completion_mask(comp: torch.Tensor, eos_id: int | None) -> torch.Tensor:
     return ~((torch.cumsum(is_eos, 1) - is_eos) > 0)
 
 
-def completion_length_stats(rollouts: list[Rollout], max_new: int, eos_id: int | None = None) -> dict:
+def completion_length_stats(rollouts: list[Rollout], max_new: int, eos_id=None) -> dict:
     """Completion lengths (real tokens per row, EOS included) over every row of every rollout: n, mean, median, p95
     (linear interpolation, numpy's default), and at_cap_share, the share of rows that used all max_new tokens without
     ending. A row whose EOS lands exactly on the last slot ended, so it is not at the cap; with eos_id None nothing
@@ -58,9 +89,10 @@ def completion_length_stats(rollouts: list[Rollout], max_new: int, eos_id: int |
     comp = torch.cat([r.seq[:, r.seq.shape[1] - r.cmask.shape[1]:] for r in rollouts])
     lens = cm.sum(1)
     hit = lens == max_new
-    if eos_id is not None:
+    stops = stop_set(eos_id)             # every declared stop id: a row that ends on any of them ended (V3-PT-008)
+    if stops:
         last = comp.gather(1, (lens.clamp_min(1) - 1)[:, None]).squeeze(1)
-        hit = hit & (last != eos_id)
+        hit = hit & ~torch.isin(last, torch.tensor(stops, dtype=last.dtype, device=last.device))
     x = grpo.f64(lens)
     q = torch.quantile(x, torch.tensor([0.5, 0.95], dtype=x.dtype, device=x.device))
     mean, med, p95, cap = torch.stack([x.mean(), q[0], q[1], grpo.f64(hit).mean()]).tolist()
@@ -74,7 +106,8 @@ class PolicySampler:
         self.policy = policy
 
     def sample(self, prompts, k, max_new, temperature, generator=None) -> list[Rollout]:
-        return [Rollout(*self.policy.sample(p, k, max_new, temperature, generator)) for p in prompts]
+        return tag_reasons([Rollout(*self.policy.sample(p, k, max_new, temperature, generator)) for p in prompts],
+                           prompts, policy_stops(self.policy), max_new)
 
 
 class G5BatchSampler:
@@ -92,7 +125,7 @@ class G5BatchSampler:
         out = []
         for i in range(0, len(prompts), per):
             out += [Rollout(s, m) for s, m in self.policy.sample_many(prompts[i:i + per], k, max_new, temperature, generator)]
-        return out
+        return tag_reasons(out, prompts, policy_stops(self.policy), max_new)
 
 
 class HFBatchSampler:
@@ -147,7 +180,7 @@ class HFBatchSampler:
             c, m = comp[i * k:(i + 1) * k], cmask[i * k:(i + 1) * k]
             prompt = torch.tensor([list(p)] * k, dtype=torch.long, device=dev)
             result.append(Rollout(torch.cat([prompt, c], 1), m))
-        return result
+        return tag_reasons(result, prompts, policy_stops(pol), max_new)
 
 
 class VLLMSampler:
@@ -164,6 +197,7 @@ class VLLMSampler:
                        max_model_len=max_model_len, seed=seed, enable_sleep_mode=enable_sleep_mode,
                        enforce_eager=enforce_eager)
         self.sleep_mode = enable_sleep_mode
+        self.max_model_len = int(max_model_len)
         self.eos_id: int | None = None
         self.pad_id = 0
         self.device = "cuda"
@@ -176,26 +210,91 @@ class VLLMSampler:
 
     @torch.no_grad()
     def sample(self, prompts, k, max_new, temperature, generator=None) -> list[Rollout]:
+        """k completions per prompt from the engine. The stop id (policy.eos_id, e.g. <|im_end|>) is passed to the engine as
+        stop_token_ids; with no stop id the engine's default EOS is switched off. Everything the engine returns is checked against
+        what was asked (prompt count and order, k completions each, one finite log-probability per sampled id, no empty
+        completion): a violation raises RolloutIntegrityError for the whole call, nothing is padded or truncated. The action
+        extent ends at the first stop id (kept once); ids returned after it are not actions."""
         from vllm import SamplingParams  # noqa: PLC0415
         seed = int(torch.randint(0, 2**31 - 1, (1,), generator=generator)) if generator is not None else None
+        stop = [] if self.eos_id is None else [int(self.eos_id)]
+        # One explicit stop set: the configured stop id and nothing else. The engine's own default EOS is switched off
+        # (ignore_eos) so that it cannot end a completion outside the declared contract; stop_token_ids still stop.
         sp = SamplingParams(n=k, max_tokens=max_new, temperature=temperature, top_p=1.0, logprobs=0, seed=seed,
-                            ignore_eos=self.eos_id is None, detokenize=False)
-        outs = self.llm.generate([{"prompt_token_ids": list(p)} for p in prompts], sp, use_tqdm=False)
-        result = []
-        for p, o in zip(prompts, outs):
+                            stop_token_ids=stop, ignore_eos=True, detokenize=False)
+        outs = list(self.llm.generate([{"prompt_token_ids": list(p)} for p in prompts], sp, use_tqdm=False))
+        if len(outs) != len(prompts):
+            raise RolloutIntegrityError(f"engine returned {len(outs)} results for {len(prompts)} prompts")
+        result, backend_reasons = [], []
+        for pi, (p, o) in enumerate(zip(prompts, outs)):
+            echoed = getattr(o, "prompt_token_ids", None)
+            if echoed is not None and list(echoed) != list(p):
+                raise RolloutIntegrityError(f"result {pi} is for another prompt than the request (results reordered or substituted)")
+            if len(o.outputs) != k:
+                raise RolloutIntegrityError(f"prompt {pi}: engine returned {len(o.outputs)} completions, {k} were requested")
             comp = torch.full((k, max_new), self.pad_id, dtype=torch.long)
             lp = torch.zeros(k, max_new)
             cmask = torch.zeros(k, max_new, dtype=torch.bool)
+            row_reasons = []
             for j, c in enumerate(o.outputs):
-                ids = list(c.token_ids)[:max_new]
-                comp[j, :len(ids)] = torch.tensor(ids, dtype=torch.long)
-                cmask[j, :len(ids)] = True
-                for t, (tok, d) in enumerate(zip(ids, c.logprobs or [])):
-                    lp[j, t] = d[tok].logprob
+                ids = [int(t) for t in c.token_ids]
+                if not ids:
+                    raise RolloutIntegrityError(f"prompt {pi} completion {j}: empty output")
+                if len(ids) > max_new:
+                    raise RolloutIntegrityError(f"prompt {pi} completion {j}: {len(ids)} ids exceed max_new {max_new}")
+                lps = c.logprobs
+                if lps is None or len(lps) != len(ids):
+                    raise RolloutIntegrityError(f"prompt {pi} completion {j}: {None if lps is None else len(lps)} log-probabilities "
+                                                f"for {len(ids)} sampled ids")
+                vals = []
+                for t, (tok, d) in enumerate(zip(ids, lps)):
+                    if tok not in d:
+                        raise RolloutIntegrityError(f"prompt {pi} completion {j} position {t}: no log-probability entry for sampled id {tok}")
+                    v = float(d[tok].logprob)
+                    if not math.isfinite(v):
+                        raise RolloutIntegrityError(f"prompt {pi} completion {j} position {t}: non-finite log-probability {v}")
+                    vals.append(v)
+                row_reasons.append(self._backend_reason(pi, j, c, ids, stop, max_new, len(p)))
+                n = len(ids)
+                if stop and stop[0] in ids:
+                    n = ids.index(stop[0]) + 1                       # the stop id once; later ids are not actions
+                comp[j, :n] = torch.tensor(ids[:n], dtype=torch.long)
+                cmask[j, :n] = True
+                lp[j, :n] = torch.tensor(vals[:n])
             prompt = torch.tensor([list(p)] * k, dtype=torch.long)
             result.append(Rollout(torch.cat([prompt, comp], 1).to(self.device), cmask.to(self.device),
                                   lp.to(self.device)))
+            backend_reasons.append(row_reasons)
+        tag_reasons(result, prompts, self.eos_id, max_new)
+        for r, br in zip(result, backend_reasons):  # the validated backend reason must agree with the id-derived one
+            for j, (mine, theirs) in enumerate(zip(r.reasons, br)):
+                if theirs == "context":  # a genuine context-limit cut: its own declared reason, not "length"
+                    r.reasons[j] = "context"
+                elif mine != theirs:
+                    raise RolloutIntegrityError(f"completion {j}: backend reason {theirs!r} but the sampled ids say {mine!r}")
         return result
+
+    def _backend_reason(self, pi, j, c, ids, stop, max_new, prompt_len) -> str:
+        """Validate the engine's own termination report against the declared stop set and return 'stop', 'length' or
+        'context'. Anything else (abort, error, a missing report, an id outside the stop set, a short output with no
+        reason) is an infrastructure failure of the whole call."""
+        fin = getattr(c, "finish_reason", None)
+        where = f"prompt {pi} completion {j}"
+        if fin == "stop":
+            if not stop or stop[0] not in ids or getattr(c, "stop_reason", stop[0]) not in (None, stop[0]):
+                raise RolloutIntegrityError(f"{where}: engine stopped on {getattr(c, 'stop_reason', None)!r} without the declared stop id "
+                                            f"in {stop}")
+            return "stop"
+        if fin == "length":
+            if stop and stop[0] in ids:
+                raise RolloutIntegrityError(f"{where}: engine reports length although the stop id {stop[0]} was sampled")
+            if len(ids) == max_new:
+                return "length"
+            if getattr(self, "max_model_len", 0) and prompt_len + len(ids) >= self.max_model_len:
+                return "context"
+            raise RolloutIntegrityError(f"{where}: {len(ids)} ids under max_new {max_new} with finish_reason length and no "
+                                        f"context limit reached (short unexplained output)")
+        raise RolloutIntegrityError(f"{where}: engine finish_reason {fin!r} (abort, error or missing); not a sampled outcome")
 
     def _load(self, weights: list[tuple[str, torch.Tensor]]) -> None:
         def load_on_worker(worker, w):  # runs inside the vLLM worker (same process here)

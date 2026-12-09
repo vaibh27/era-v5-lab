@@ -179,7 +179,7 @@ class RunEvidenceTests(unittest.TestCase):
         args = [
             "train_week2.py", "--config", "fixture.yaml",
             "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-            "--train-data", str(train), "--heldout-data", str(heldout),
+            "--train-data", str(train), "--heldout-data", str(heldout), "--eval-batch-tokens", "64",
             "--out", str(out), "--smoke", "--smoke-steps", "2",
             "--smoke-batch-size", "1", "--device", "cpu", "--watchdog-s", "0",
         ]

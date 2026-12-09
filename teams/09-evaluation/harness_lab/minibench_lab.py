@@ -18,7 +18,7 @@ import torch
 import yaml
 
 from lm_eval_lab import (HERE, RULES, TEAM, LabLM, StartToken, build_model, load_model_config, probe_loss, split_pair,
-                         start_token, text_bytes, week2)
+                         start_token, table_args, text_bytes, week2)
 from minibench_items import item_identity, json_bytes, load_items, sha256
 
 HELDOUT = TEAM.parent / "05-architecture" / "heldout_v1" / "data"
@@ -226,7 +226,7 @@ class MiniBenchmark:
         self.m = load_model_config(args.model_config, args.runtime, args.resolution)
         Artifacts, _ = week2()
         self.art = Artifacts(args.tokenizer, args.byte_table, expected_tokenizer_sha=args.tokenizer_sha256,
-                             expected_vocab=self.m["vocab_size"])
+                             expected_vocab=self.m["vocab_size"], **table_args().table_kwargs(args))
         if self.art.pos_dim != self.m["ke_max_pos"]:
             raise ValueError("Tokenizer byte table dimensions disagree with the checkpoint model")
         self.rule = getattr(args, "rule", "production")
@@ -246,9 +246,13 @@ class MiniBenchmark:
         recorded_tokenizer = pins.get("tokenizer_sha256") or (manifest.get("env") or {}).get("tokenizer_sha")
         if recorded_tokenizer not in (None, "unknown", self.a.tokenizer_sha256):
             raise ValueError("Checkpoint manifest tokenizer checksum mismatch")
+        # Team 5's table_file_sha256: a .npz file's sha256, or a plain byte table folder's byte_table.sha256 text (#1528)
         table_hash = pins.get("table_file_sha256")
-        if table_hash and sha256(self.a.byte_table.read_bytes()) != table_hash:
+        if table_hash and self.art.table_file_sha != table_hash:
             raise ValueError("Checkpoint manifest byte table checksum mismatch")
+        duplicates_hash = pins.get("duplicate_rows_sha256")
+        if duplicates_hash and getattr(self.art, "duplicate_rows_sha", None) != duplicates_hash:
+            raise ValueError("Checkpoint manifest duplicate_rows.tsv checksum mismatch")
         manifest_model = (manifest.get("config") or {}).get("model")
         if manifest_model is not None and self.m != manifest_model:
             raise ValueError("Checkpoint manifest and scorer model config disagree")
@@ -286,8 +290,11 @@ class MiniBenchmark:
         model.to(dev).eval()
         hardware = torch.cuda.get_device_name(dev) if gpu else platform.processor() or platform.machine()
         torch.manual_seed(self.seed)
-        lm = LabLM(model, self.art, self.m["block_size"], dev, bf16, self.a.max_batch_tokens, start=self.start)
-        heldout = evaluate(model, self.heldout_dataset(), 1, dev, lm.autocast, max_batch_tokens=self.a.max_batch_tokens)
+        batch = int(self.a.max_batch_tokens)   # given at run time (TSAI's stage-value rule, 6 Dec)
+        print(f"stage values: block_size {self.m['block_size']} (model config), at most {batch:,} tokens per forward pass",
+              flush=True)
+        lm = LabLM(model, self.art, self.m["block_size"], dev, bf16, batch, start=self.start)
+        heldout = evaluate(model, self.heldout_dataset(), 1, dev, lm.autocast, max_batch_tokens=batch)
         t_heldout = time.perf_counter()
         per_item = score_items(lm, self.tasks)
         summaries = {name: summarize(rows) for name, rows in per_item.items()}
@@ -295,6 +302,7 @@ class MiniBenchmark:
         self.evidence = {
             **self.evidence_identity(), "heldout": heldout, "tasks": summaries, "items": per_item,
             "format": fmt, "dtype": dtype, "hardware": hardware, "device": dev.type,
+            "block_size": int(self.m["block_size"]), "max_batch_tokens": batch,   # the stage values this score used
             "timing_seconds": {"setup": self.setup_seconds, "heldout": t_heldout - start,
                                "tasks": time.perf_counter() - t_heldout},
             "cpu_threads": torch.get_num_threads(), "peak_gpu_bytes": torch.cuda.max_memory_allocated(dev) if gpu else None,
@@ -329,6 +337,10 @@ class MiniBenchmark:
             "profile": self.a.profile, "rule": self.rule, "items_sha256": self.items_sha, "tokenizer_sha256": self.a.tokenizer_sha256,
             "heldout_sha256": sha256(self.heldout_text), "heldout_sources_sha256": sha256(self.heldout_sources),
             "heldout_documents": self.doc_counts,
+            # A plain byte table folder (#1528) is named by Team 5's table_file_sha256 and its duplicate_rows.tsv; a .npz
+            # score keeps the fields it always had.
+            **({"table_file_sha256": self.art.table_file_sha, "duplicate_rows_sha256": self.art.duplicate_rows_sha}
+               if getattr(self.art, "duplicate_rows_sha", None) else {}),
             # Labels travel with the evidence, so every copy of a score (dashboard rows, gap reports) can keep them.
             "diagnostic_tasks": sorted(UNCLEARED),
             "awaiting_approval_tasks": sorted(AWAITING_APPROVAL),
@@ -342,14 +354,17 @@ class MiniBenchmark:
         atomic_write(path, raw)
 
 
-def scorer_parser():
+def scorer_parser(batch_required=False):
+    """The scorer's arguments. --max-batch-tokens is a stage value with no default: required where the score runs Team 5's
+    model (team5(), main()); minibench_gguf.py and minibench_vllm.py share this parser and never use it."""
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--model-config", type=Path, required=True)
     parser.add_argument("--runtime", type=Path)
     parser.add_argument("--resolution", type=Path)
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument("--tokenizer-sha256", required=True)
-    parser.add_argument("--byte-table", type=Path, required=True)
+    parser.add_argument("--byte-table", type=Path, required=True, help=table_args().BYTE_TABLE_HELP)
+    table_args().add_table_args(parser)
     parser.add_argument("--profile", choices=("full", "quick", "smoke"), required=True)
     parser.add_argument("--cache", type=Path, action="append", required=True,
                         help="staged Hugging Face hub cache, repeatable")
@@ -357,16 +372,18 @@ def scorer_parser():
     parser.add_argument("--rule", choices=RULES, default="production",
                         help="start of every scored sequence: production (default; EOS 130822, as val_bpb.py #1379) or lab "
                              "(the BOS; the rule of #1296 and #1413, for old comparisons)")
-    parser.add_argument("--max-batch-tokens", type=int, default=4096)
+    parser.add_argument("--max-batch-tokens", type=int, required=batch_required,
+                        help="padded tokens per forward pass (no default: a stage value, TSAI's rule of 6 Dec). It must "
+                             "hold one held-out window, the model's block_size: Team 5's evaluate() stops on a wider one")
     return parser
 
 
 def team5(argv):
-    return MiniBenchmark(scorer_parser().parse_args(argv[1:] if argv[:1] == ["--"] else argv))
+    return MiniBenchmark(scorer_parser(batch_required=True).parse_args(argv[1:] if argv[:1] == ["--"] else argv))
 
 
 def main():
-    parser = scorer_parser()
+    parser = scorer_parser(batch_required=True)
     model_source = parser.add_mutually_exclusive_group(required=True)
     model_source.add_argument("--init-only", action="store_true",
                               help="build an untrained seed replay for timing, never a checkpoint score")

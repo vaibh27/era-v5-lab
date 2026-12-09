@@ -41,6 +41,9 @@ BASE_KEYS = {"algo", "k", "max_new", "temperature", "lr", "prompts_per_step", "p
              "micro_rows", "weight_decay", "fp32_master", "sampler", "clip_eps", "kl_coef", "grad_clip", "screen"}
 
 
+PROTOCOL = {"test_fixture": True}  # state_identity needs the resolved protocol (PT-013)
+
+
 def _params(opt):
     return [p.detach().clone() for p in opt.params()]
 
@@ -511,14 +514,14 @@ def test_route_replay_refusals(monkeypatch, tmp_path):
 def test_state_identity_unchanged_unless_an_option_is_set():
     cfg = {"seed": 1, "model": {"kind": "tiny_olmoe", "config": dict(_TINY)}, "task": {"kind": "toy"},
            "train": {"algo": "grpo", "steps": 1, "k": 2, "max_new": 2, "temperature": 1.0, "lr": 0.01}}
-    base = train.state_identity(cfg, [])
+    base = train.state_identity(cfg, [], protocol=PROTOCOL)
     assert set(base["train"]) == BASE_KEYS
     for extra in ({"route_replay": False}, {"tis_clip": None}):
-        assert train.state_identity({**cfg, "train": {**cfg["train"], **extra}}, []) == base
-    on = train.state_identity({**cfg, "train": {**cfg["train"], "route_replay": True}}, [])
+        assert train.state_identity({**cfg, "train": {**cfg["train"], **extra}}, [], protocol=PROTOCOL) == base
+    on = train.state_identity({**cfg, "train": {**cfg["train"], "route_replay": True}}, [], protocol=PROTOCOL)
     assert set(on["train"]) == BASE_KEYS | {"route_replay"} and on["train"]["route_replay"] is True
     dec = train.state_identity({**cfg, "train": {**cfg["train"], "algo": DEC, "tis_clip": 2.0, "tis_mode": "truncate"}},
-                               [])
+                               [], protocol=PROTOCOL)
     assert set(dec["train"]) == BASE_KEYS | {"tis_clip", "tis_mode"}
 
 

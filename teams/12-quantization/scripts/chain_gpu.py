@@ -2,7 +2,7 @@
 """G12 production readiness: the full GGUF quantization chain on our checkpoint, on one GPU, as one command.
 
     python teams/12-quantization/scripts/chain_gpu.py --checkpoint ./inputs/dryrun2-1234/model.safetensors \\
-        --tokenizer ./inputs/tokenizer.json --work ./work --out ./out [--dry-run] \\
+        --tokenizer ./inputs/tokenizer.json --work ./work --out ./out --ctx <tokens> [--dry-run] \\
         --fold-texts ./inputs/texts --gap-python <python with llama-cpp-python> \\
         --mini-checkout <era-v5-lab main checkout> --mini-python <python> --mini-cache <hf hub cache> \\
         --qe-args --llama-bin <llama.cpp>/build/bin --drop-router-bias
@@ -26,7 +26,8 @@ W8A16 (vLLM) is not part of this script: it needs a CUDA GPU and its own run, an
 
 Hardware is reported by type only ("1 GPU, 15 GB"); the machine column of runs.csv and scores.json is rewritten the same way.
 Without a GPU the script stops with exit code 3 ("needs GPU run"); --dry-run prints the commands and checks the inputs on any machine.
-The numbers depend on the production model size and sequence length (set 5 Dec): --ctx and --eval are inputs, nothing is fixed here.
+The numbers depend on the production model size and sequence length: --ctx (required, no default) and --eval are inputs, nothing
+is fixed here (TSAI's rule: every stage value is passed in at run time).
 """
 from __future__ import annotations
 
@@ -174,7 +175,7 @@ def main(argv=None, runner=subprocess.run, gpu=gpu_type) -> int:
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", default="out")
     ap.add_argument("--formats", type=lambda s: s.split(","), default=FORMATS)
-    ap.add_argument("--ctx", type=int, default=4096, help="sequence length; set to the production value when it is known")
+    ap.add_argument("--ctx", type=int, required=True, help="sequence length in tokens (no default): the run's value, passed to quantize_eval.py")
     ap.add_argument("--fold-texts", help="folder of <lang>.txt files: keep the head bias by folding it into lm_head.weight (fitted on these texts)")
     ap.add_argument("--fold-tokens", type=int, default=8000, help="ids per language; the same value is used for the fit and for the measurement")
     ap.add_argument("--fold-device", choices=("cpu", "cuda"), default="cpu", help="device of the forward passes that fit the fold (cuda is much faster)")

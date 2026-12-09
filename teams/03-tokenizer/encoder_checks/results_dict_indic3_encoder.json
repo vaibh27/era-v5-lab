@@ -1,0 +1,117 @@
+{
+  "task": "T03 Lab 6: checks on encoder v2 with the final dictionary",
+  "pinned_dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584",
+  "pinned_version": "v5p-top1m-indic3-forced6-2026-12-06",
+  "package_dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584",
+  "stand_in": false,
+  "encoder": "encoder v2 (--encoder-cmd)",
+  "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+  "tokenizers": "0.23.3",
+  "python": "3.13.18",
+  "result": "PASS",
+  "id_stream_sha256": "ad78198ad09be7594f665d713a563e18d0fd10eabdbcf22f7bfb40817714540f",
+  "packs": {
+    "fixture": {
+      "docs": 23,
+      "p1536_tokens": 360,
+      "tokens": 234,
+      "ratio": 1.538
+    },
+    "golden": {
+      "docs": 38,
+      "p1536_tokens": 4332,
+      "tokens": 4166,
+      "ratio": 1.04
+    }
+  },
+  "checks": {
+    "D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed": {
+      "pass": true,
+      "detail": "12940ddad79d98e0…"
+    },
+    "D1 dictionary_sha256 and version are the pins": {
+      "pass": true,
+      "detail": "12940ddad79d98e0…, v5p-top1m-indic3-forced6-2026-12-06"
+    },
+    "D1 built with encoder v2": {
+      "pass": true,
+      "detail": "f88045b1…1b44"
+    },
+    "D1 every file MANIFEST lists has its sha256 and size": {
+      "pass": true,
+      "detail": "13 files, 0 differ"
+    },
+    "D2 vocab_size == meta V == rows == 1,287,967; EOS 130,822": {
+      "pass": true,
+      "detail": "MANIFEST 1,287,967, meta 1,287,967, rows 1,287,967, EOS 130822; the head pads to 1,288,064"
+    },
+    "D3 rows 0..131,071 are p1536's (EOS and the 356 specials did not move)": {
+      "pass": true,
+      "detail": "0 rows differ; 356 specials"
+    },
+    "D6 every row above 131,071 is 1 to 32 bytes (KAS MAX_POS)": {
+      "pass": true,
+      "detail": "longest 32 bytes; 0 rows empty or longer"
+    },
+    "D7 rows 1,131,072..1,131,083 are the 12 forced strings, in order": {
+      "pass": true,
+      "detail": "rows, MANIFEST and meta.json match"
+    },
+    "D8 rows 1,131,084.. are the extra Indic rows, per script as variant_rule.json": {
+      "pass": true,
+      "detail": "156,883 rows; Devanagari 40,000/40,000, Bengali/Assamese 20,000/20,000, Gurmukhi 13,742/13,742, Gujarati 13,606/13,606, Odia 15,022/15,022, Tamil 13,517/13,517, Telugu 14,607/14,607, Kannada 14,506/14,506, Malayalam 11,883/11,883"
+    },
+    "D10 duplicate rows computed from the rows == duplicate_rows.tsv": {
+      "pass": true,
+      "detail": "85,488 computed, 85,488 listed"
+    },
+    "D10 duplicate_rows.tsv sha256 == the pin": {
+      "pass": true,
+      "detail": "adf36a81e97edbc4…"
+    },
+    "D10 85,488 duplicate ids, 1,202,479 distinct row strings (TSAI)": {
+      "pass": true,
+      "detail": "85,488 duplicate ids, 1,202,479 distinct"
+    },
+    "D9 plain byte table: files consistent, sha256 == the pins": {
+      "pass": true,
+      "detail": "byte_table_lengths.u8 41559201fd0e…; byte_table_bytes.bin fec73056a9c9…; byte_table_offsets.u32 b3c8fc191bf4…"
+    },
+    "D5 plain byte table row == units_bytes.pkl row": {
+      "pass": true,
+      "detail": "1,287,967 vs 1,287,967 rows, 0 differ"
+    },
+    "D1 encoder binary sha256 == encoder v2's": {
+      "pass": true,
+      "detail": "f88045b1…1b44"
+    },
+    "E1 round trip: bytes(encode(x)) == normalizer(x); ids < V; no special id": {
+      "pass": true,
+      "detail": "61 docs in 2 packs: 0 round-trip, 0 out-of-range, 0 special"
+    },
+    "E1 encoder v2's own counts: n_bytes_nfc == normalizer(x) bytes; its round-trip flag": {
+      "pass": true,
+      "detail": "0 byte counts differ, 0 docs flagged"
+    },
+    "E4 each forced string is its one forced id, in order; no other forced id": {
+      "pass": true,
+      "detail": "55 forced strings in the text; 0 docs wrong"
+    },
+    "E3 determinism: encode_batch == encode == fresh process": {
+      "pass": true,
+      "detail": "id stream sha256 ad78198ad09be759…"
+    },
+    "N2 NOTE: p1536 tokens / tokens": {
+      "pass": null,
+      "detail": "1.066x overall (briefing: about 1.67x)"
+    },
+    "E5 golden ids: sha256 of the ids of golden_in.jsonl == golden_ids.sha256": {
+      "pass": true,
+      "detail": "18 docs, 5aeabfd252834098… (want 5aeabfd252834098…)"
+    },
+    "E6 serve check: every round-trip flag 1; ids sha256 == golden_serve_check.json": {
+      "pass": true,
+      "detail": "20 docs, 357 ids, flags 20/20 are 1, efdf967d96099255… (want efdf967d96099255…)"
+    }
+  }
+}

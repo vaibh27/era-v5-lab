@@ -237,6 +237,7 @@ REQUIRED_ARGS = (
     "--heldout-sources=heldout-sources.json",
     "--heldout-sha256=heldout.sha256",
     "--heldout-report=heldout-report.json",
+    "--eval-batch-tokens=64",
     "--seed=7",
 )
 
@@ -525,6 +526,9 @@ def test_mainrun_rejects_incomplete_or_unsafe_commands(tmp_path):
         ({"V5_TRAIN_ARGS_FILE": "/tmp/missing.args"}, None, "readable main-run argument file"),
         ({"V5_OUT_ROOT": "relative/out"}, None, "must be absolute"),
         ({}, REQUIRED_ARGS[:-1], "needs explicit values for: --seed"),
+        ({}, tuple(a for a in REQUIRED_ARGS if not a.startswith("--eval-batch-tokens=")),
+         "needs explicit values for: --eval-batch-tokens"),
+        ({}, REQUIRED_ARGS + ("--eval-batch-tokens=128",), "sets --eval-batch-tokens more than once"),
         ({}, REQUIRED_ARGS + ("--seed=8",), "sets --seed more than once"),
         ({}, REQUIRED_ARGS + ("--seed",), "sets --seed more than once"),
         ({}, REQUIRED_ARGS + ("--seed=",), "sets --seed more than once"),

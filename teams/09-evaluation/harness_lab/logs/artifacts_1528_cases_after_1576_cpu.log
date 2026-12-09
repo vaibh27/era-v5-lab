@@ -1,0 +1,45 @@
+Team 9's 40 plain-byte-table loader cases after Team 5's #1576, with the 9 xfail markers removed
+==============================================================================================
+
+Checkout: era-v5-lab main 34a56e22, Team 5's #1576 head 165fd69c merged on top (TSAI approved it at that head), and this
+branch. Machine: a CPU machine.
+Python 3.14.5, numpy 2.5.5, tokenizers 0.23.3, torch 2.15.0, pytest 9.2.0.
+
+#1576 fixes the 9 cases that artifacts_1528_cases_cpu.log lists as XFAIL (byte_table.sha256 is read, a missing
+duplicate_rows.tsv stops with ValueError, and the stops name the id or row). This branch removes their xfail(strict=True)
+markers, so every case must pass. artifacts_1528_cases_cpu.log is kept as the record of Artifacts before #1576.
+
+Commands
+--------
+
+python -B -m pytest -p no:cacheprovider -q -rxX teams/09-evaluation/harness_lab/tests/test_artifacts_1528_cases.py teams/09-evaluation/val_bpb/tests/test_val_bpb_artifacts_1528.py
+python -B teams/09-evaluation/harness_lab/tests/test_artifacts_1528_cases.py
+
+Result
+------
+
+With #1576:     53 passed in 9.99s
+Without #1576:  9 failed, 44 passed in 10.26s   (the 9 cases #1576 fixes; so #1576 merges first)
+
+Each bad-input case through Artifacts with #1576 (the second command; temp paths shortened to <tmp>)
+-------------------------------------------------------------------------------------------------
+
+case                                             | Artifacts
+a forced repeat listed twice                     | ValueError: duplicate_rows.tsv lists 9 repeated rows, the table has 8; extra id 271
+a repeated forced row also in tokenizer.json     | ValueError: token id 271 is listed as a duplicate row but has its own tokenizer entry
+a row of 0 bytes                                 | VocabHoleError: token id 5 yields an empty byte string in the plain byte table
+a table file is missing                          | ValueError: Plain byte table table is missing byte_table_offsets.u32
+an id beyond the table in tokenizer.json         | ValueError: Vocabulary mismatch: tokenizer.json has 281 ids, the table needs 280 (288 rows minus 8 duplicates)
+an id in neither file                            | VocabHoleError: token id 268 has no vocabulary entry (hole in id space)
+another tokenizer.json                           | ValueError: Tokenizer identity mismatch: the file is not the selected tokenizer release
+bytes file cut short                             | ValueError: Plain byte table offsets do not agree with its lengths and bytes
+duplicate list has a wrong first id              | ValueError: duplicate_rows.tsv lists 8 repeated rows, the table has 8; it disagrees with the table at id 264 (listed first_id 1, table first_id 97)
+duplicate list has an extra line                 | ValueError: duplicate_rows.tsv lists 9 repeated rows, the table has 8; extra id 268
+duplicate list header                            | ValueError: duplicate_rows.tsv is not a duplicate_rows.tsv (header 'id	first_id_with_same_bytes')
+duplicate list line is not two ids               | ValueError: duplicate_rows.tsv line 10: expected two ids separated by a tab
+duplicate list misses a line                     | ValueError: duplicate_rows.tsv lists 7 repeated rows, the table has 8; it lists id 265 where the table's next repeated row is id 264
+offsets do not match lengths                     | ValueError: Plain byte table offsets do not agree with its lengths and bytes at row 270
+one table byte changed                           | ValueError: Raw table/tokenizer row mismatch at ID 287
+one table byte changed, hashes rewritten         | ValueError: Raw table/tokenizer row mismatch at ID 268
+rows in the sha file differ from the vocabulary  | ValueError: byte_table.sha256: rows 289, the table has 288
+sha file names another file                      | ValueError: <tmp>/sha_file_names_another_file/table/byte_table.sha256: '4870faf38d21401c36090aa71c5b6f988a90cd39d0ea6585baef1ac17c7abe42  bytes.bin' is not '<sha256>  <file>' for one of ['byte_table_lengths.u8', 'byte_table_bytes.bin', 'byte_table_offsets.u32'], once each

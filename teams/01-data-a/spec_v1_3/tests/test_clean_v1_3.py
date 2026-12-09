@@ -20,6 +20,7 @@ V13 = TEAM / "spec_v1_3"
 V12 = TEAM / "spec_v1_1"
 SIX = ["cadj-notebooks", "cadj-stackexchange", "ind-ml-fw2", "ind-or-fw2", "ind-ta-fw2", "ind-ta-sangraha-s"]
 V12_PIN = "d2fc1ee5182a92e124e340a35e6dac136f46a35211a3090a0a558c35be11e6b0"
+V13_PIN = "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a"  # frozen R6 cleaner v1.3; pin of the corpus-v1 v1.3 run of record
 
 
 def load(path, name):
@@ -88,10 +89,9 @@ def test_clean_py_is_what_the_builder_makes_from_the_sheet(tmp_path):
     assert out.read_bytes() == (V13 / "clean.py").read_bytes(), "spec_v1_3/clean.py is out of date: rebuild it from sheets/specv1_3.md"
 
 
-def test_the_pipeline_settings_pin_this_cleaner():
-    settings = json.loads((TEAM / "pipeline" / "clean.json").read_text(encoding="utf-8"))
-    assert (REPO / settings["clean"]).resolve() == (V13 / "clean.py").resolve()
-    assert settings["clean_sha256"] == sha256(V13 / "clean.py")
+def test_spec_v1_3_cleaner_is_frozen():
+    # pipeline/clean.json pins cleaner v1.4 since the pin move (#1557, #1558); cleaner v1.3 is checked by its own frozen sha256
+    assert sha256(V13 / "clean.py") == V13_PIN
 
 
 def test_spec_v1_1_and_its_cleaner_are_untouched():

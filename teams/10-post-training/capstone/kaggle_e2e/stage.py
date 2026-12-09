@@ -121,6 +121,14 @@ def download(work: Path) -> dict:
     return {"model": model_dir, "dolly": dolly, "gsm_train": gsm["train"], "gsm_test": gsm["test"]}
 
 
+def convert_cmd(kept: Path, tokjson: str, conv: Path) -> list[str]:
+    """sft/convert.py on the kept Dolly rows (also run by rehearsal_20261130/prep_public.py). The Hub pin comes from the
+    committed sft_v1_hf_pins.json (convert has no default to main); no length gate here, because retok.py --max-tokens
+    applies it to the surrogate ids that train (convert's input_ids are dropped there)."""
+    return [PY, str(TEAM / "sft" / "convert.py"), "--set", "sft-dolly-15k", "--input", str(kept), "--tokenizer", tokjson,
+            "--revisions-json", str(TEAM / "sft" / "results" / "sft_v1_hf_pins.json"), "--no-length-gate", "--out", str(conv)]
+
+
 def decontam(docs: list[dict], tmp: Path, log: Path) -> set[str]:
     """Team 9 fingerprints v2 (decontam_check.py) and the canary scan; returns the flagged ids."""
     tmp.write_text("".join(json.dumps(d, ensure_ascii=False) + "\n" for d in docs), encoding="utf-8")
@@ -201,8 +209,7 @@ def stage_prep(args) -> dict:
                             if f"dolly/{i}" not in flagged_dolly), encoding="utf-8")
     conv, tok = sd / "dolly.conv.jsonl", sd / "dolly.tok.jsonl"
     tokjson = str(src["model"] / "tokenizer.json")
-    run([PY, str(TEAM / "sft" / "convert.py"), "--set", "sft-dolly-15k", "--input", str(kept), "--tokenizer", tokjson,
-         "--out", str(conv)], log)
+    run(convert_cmd(kept, tokjson, conv), log)
     run([PY, str(TEAM / "sft" / "bench" / "retok.py"), "--tokenizer", tokjson, "--in", str(conv), "--out", str(tok),
          "--max-tokens", "2048"], log)
     rows = [json.loads(x) for x in tok.read_text(encoding="utf-8").splitlines() if x.strip()]

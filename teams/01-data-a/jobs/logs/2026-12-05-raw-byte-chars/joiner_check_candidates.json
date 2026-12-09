@@ -1,0 +1,532 @@
+{
+ "meta": {
+  "clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+  "candidate_rules_sha256": "7e2b3ede3b9567946e3d207790a38df28873074eb1d08d81af56aa3c05fca08f",
+  "joiner_trace_sha256": "53ba9a315588324af24e2f653a4299fd86ca38b0b27eadb4b211db6ccc303426",
+  "seconds": 19.4,
+  "strips": 0
+ },
+ "rules": {
+  "C1R": {
+   "en-dclm": {
+    "rule_alone": {
+     "docs": 221,
+     "changed": 92,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 92,
+     "action_changes": {
+      "fix->keep": 21,
+      "drop->fix": 1
+     },
+     "kept_by_both": 86,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "en-nemotroncc": {
+    "rule_alone": {
+     "docs": 28,
+     "changed": 1,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 1,
+     "action_changes": {},
+     "kept_by_both": 1,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "en-nemotroncc-synth": {
+    "rule_alone": {
+     "docs": 7,
+     "changed": 0,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 0,
+     "action_changes": {},
+     "kept_by_both": 0,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "math-finemath": {
+    "rule_alone": {
+     "docs": 261,
+     "changed": 172,
+     "changed_with_a_joiner": 4,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 5,
+     "added": [
+      {
+       "doc_id": "f48370564db990c9",
+       "joiner": "zwj",
+       "offset": 6078,
+       "left": "U+1F471",
+       "right": "U+2640"
+      },
+      {
+       "doc_id": "f48370564db990c9",
+       "joiner": "zwj",
+       "offset": 6115,
+       "left": "U+1F9D4",
+       "right": "U+2642"
+      },
+      {
+       "doc_id": "f48370564db990c9",
+       "joiner": "zwj",
+       "offset": 6151,
+       "left": "U+1F471",
+       "right": "U+2640"
+      },
+      {
+       "doc_id": "8f850300392a7640",
+       "joiner": "zwj",
+       "offset": 1361,
+       "left": "U+1F468",
+       "right": "U+1F3EB"
+      },
+      {
+       "doc_id": "f3c45da0f958646b",
+       "joiner": "zwj",
+       "offset": 432,
+       "left": "U+1F9D1",
+       "right": "U+1F3ED"
+      }
+     ]
+    },
+    "after_clean": {
+     "docs": 172,
+     "action_changes": {
+      "keep->fix": 2
+     },
+     "kept_by_both": 160,
+     "v13_zwnj": 0,
+     "v13_zwj": 2,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 7,
+     "docs_where_joiners_differ": [
+      {
+       "doc_id": "f48370564db990c9",
+       "v13": {
+        "zwnj": 0,
+        "zwj": 0
+       },
+       "rule_then_v13": {
+        "zwnj": 0,
+        "zwj": 3
+       }
+      },
+      {
+       "doc_id": "8f850300392a7640",
+       "v13": {
+        "zwnj": 0,
+        "zwj": 1
+       },
+       "rule_then_v13": {
+        "zwnj": 0,
+        "zwj": 2
+       }
+      },
+      {
+       "doc_id": "f3c45da0f958646b",
+       "v13": {
+        "zwnj": 0,
+        "zwj": 0
+       },
+       "rule_then_v13": {
+        "zwnj": 0,
+        "zwj": 1
+       }
+      }
+     ],
+     "trace_on_rule_output": {
+      "docs": 4,
+      "match_clean": 4,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 7,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 7,
+      "rules": {}
+     }
+    }
+   }
+  },
+  "C1R2": {
+   "en-dclm": {
+    "rule_alone": {
+     "docs": 221,
+     "changed": 92,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 92,
+     "action_changes": {
+      "fix->keep": 63,
+      "drop->fix": 1
+     },
+     "kept_by_both": 86,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "en-nemotroncc": {
+    "rule_alone": {
+     "docs": 28,
+     "changed": 1,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 1,
+     "action_changes": {},
+     "kept_by_both": 1,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "en-nemotroncc-synth": {
+    "rule_alone": {
+     "docs": 7,
+     "changed": 0,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 0,
+     "action_changes": {},
+     "kept_by_both": 0,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "math-finemath": {
+    "rule_alone": {
+     "docs": 261,
+     "changed": 172,
+     "changed_with_a_joiner": 4,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 5,
+     "added": [
+      {
+       "doc_id": "f48370564db990c9",
+       "joiner": "zwj",
+       "offset": 6078,
+       "left": "U+1F471",
+       "right": "U+2640"
+      },
+      {
+       "doc_id": "f48370564db990c9",
+       "joiner": "zwj",
+       "offset": 6115,
+       "left": "U+1F9D4",
+       "right": "U+2642"
+      },
+      {
+       "doc_id": "f48370564db990c9",
+       "joiner": "zwj",
+       "offset": 6151,
+       "left": "U+1F471",
+       "right": "U+2640"
+      },
+      {
+       "doc_id": "8f850300392a7640",
+       "joiner": "zwj",
+       "offset": 1361,
+       "left": "U+1F468",
+       "right": "U+1F3EB"
+      },
+      {
+       "doc_id": "f3c45da0f958646b",
+       "joiner": "zwj",
+       "offset": 432,
+       "left": "U+1F9D1",
+       "right": "U+1F3ED"
+      }
+     ]
+    },
+    "after_clean": {
+     "docs": 172,
+     "action_changes": {
+      "fix->keep": 9,
+      "keep->fix": 3
+     },
+     "kept_by_both": 160,
+     "v13_zwnj": 0,
+     "v13_zwj": 2,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 7,
+     "docs_where_joiners_differ": [
+      {
+       "doc_id": "f48370564db990c9",
+       "v13": {
+        "zwnj": 0,
+        "zwj": 0
+       },
+       "rule_then_v13": {
+        "zwnj": 0,
+        "zwj": 3
+       }
+      },
+      {
+       "doc_id": "8f850300392a7640",
+       "v13": {
+        "zwnj": 0,
+        "zwj": 1
+       },
+       "rule_then_v13": {
+        "zwnj": 0,
+        "zwj": 2
+       }
+      },
+      {
+       "doc_id": "f3c45da0f958646b",
+       "v13": {
+        "zwnj": 0,
+        "zwj": 0
+       },
+       "rule_then_v13": {
+        "zwnj": 0,
+        "zwj": 1
+       }
+      }
+     ],
+     "trace_on_rule_output": {
+      "docs": 4,
+      "match_clean": 4,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 7,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 7,
+      "rules": {}
+     }
+    }
+   }
+  },
+  "NNBSP": {
+   "en-dclm": {
+    "rule_alone": {
+     "docs": 34,
+     "changed": 34,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 34,
+     "action_changes": {},
+     "kept_by_both": 34,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "math-finemath": {
+    "rule_alone": {
+     "docs": 11,
+     "changed": 11,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 11,
+     "action_changes": {},
+     "kept_by_both": 7,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   },
+   "sci-finepdfs": {
+    "rule_alone": {
+     "docs": 16,
+     "changed": 16,
+     "changed_with_a_joiner": 0,
+     "strip_zwnj": 0,
+     "strip_zwj": 0,
+     "span_zwnj": 0,
+     "span_zwj": 0,
+     "added_zwnj": 0,
+     "added_zwj": 0,
+     "added": []
+    },
+    "after_clean": {
+     "docs": 16,
+     "action_changes": {},
+     "kept_by_both": 16,
+     "v13_zwnj": 0,
+     "v13_zwj": 0,
+     "rule_then_v13_zwnj": 0,
+     "rule_then_v13_zwj": 0,
+     "docs_where_joiners_differ": [],
+     "trace_on_rule_output": {
+      "docs": 0,
+      "match_clean": 0,
+      "kept_before_zwnj": 0,
+      "kept_before_zwj": 0,
+      "kept_after_zwnj": 0,
+      "kept_after_zwj": 0,
+      "rules": {}
+     }
+    }
+   }
+  }
+ },
+ "strips": []
+}

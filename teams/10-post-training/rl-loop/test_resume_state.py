@@ -19,6 +19,9 @@ TIMING = {"times_s", "step_s", "seconds", "rollout_tokens_per_s", "peak_torch_gb
           "optim_step_s", "quant_refresh_s"}
 
 
+PROTOCOL = {"test_fixture": True}  # state_identity needs the resolved protocol (PT-013)
+
+
 def base_cfg(out: Path, steps: int) -> dict:
     cfg = yaml.safe_load((HERE / "config" / "smoke_objective_v1.yaml").read_text())
     cfg["out_dir"] = str(out)
@@ -136,11 +139,11 @@ def test_vllm_objective_v1_needs_temperature_one(tmp_path):
 
 def test_unset_autocast_preserves_pre_option_identity(tmp_path):
     cfg = base_cfg(tmp_path, 4)
-    identity = train.state_identity(cfg, [])
+    identity = train.state_identity(cfg, [], protocol=PROTOCOL)
     assert "autocast" not in identity["train"]
     cfg["train"]["autocast"] = None
-    assert train.state_identity(cfg, []) == identity
+    assert train.state_identity(cfg, [], protocol=PROTOCOL) == identity
     cfg["train"]["autocast"] = "bf16"
-    active = train.state_identity(cfg, [])
+    active = train.state_identity(cfg, [], protocol=PROTOCOL)
     assert active["train"].pop("autocast") == "bf16"
     assert active == identity

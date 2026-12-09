@@ -44,23 +44,24 @@ class FakeClickHouse:
         if "FROM run_attempts" in sql:
             run_id = re.search(r"run_id = '([^']*)'", sql).group(1)
             mine = [a for a in self.attempts if a["run_id"] == run_id]
+            null = "\\N"  # TabSeparated NULL
+            if "attempt_id = " in sql:
+                parent = re.search(r"attempt_id = '([^']*)'", sql).group(1)
+                hit = [a for a in mine if a.get("attempt_id") == parent][:1]
+                return "".join(f"{a['rollback_count']}\n" for a in hit)
+            if "new_rollback = 1" in sql:
+                return "".join(f"{a['rollback_count']}\t{null if a['rollback_step'] is None else a['rollback_step']}\n"
+                               for a in mine if a["new_rollback"])
             if "attempt = " in sql:
                 attempt = re.search(r"attempt = '([^']*)'", sql).group(1)
                 hit = [a for a in mine if a["attempt"] == attempt][:1]
-                null = "\\N"  # TabSeparated NULL
-                return "".join(f"{a['new_rollback']}\t{null if a['rollback_step'] is None else a['rollback_step']}\n"
-                               for a in hit)
+                return "".join(f"{a['new_rollback']}\t{null if a['rollback_step'] is None else a['rollback_step']}"
+                               f"\t{a['rollback_count']}\n" for a in hit)
             return f"{max((a['rollback_count'] for a in mine), default=0)}\n"
         if "FROM metrics_raw" in sql and "branch" in sql:
             run_id = re.search(r"run_id = '([^']*)'", sql).group(1)
-            m = re.search(r"branch = (\d+) OR \(branch < \d+ AND step <= (\d+)\)", sql)
-            if m:
-                count, step = int(m.group(1)), int(m.group(2))
-                keep = lambda r: r.get("branch", 0) == count or (r.get("branch", 0) < count and r["step"] <= step)
-            else:
-                keep = lambda r: r.get("branch", 0) == 0
-            pairs = {(r["step"], r["rank"]) for r in self.metrics if r["run_id"] == run_id and keep(r)}
-            return "".join(f"{s}\t{r}\n" for s, r in sorted(pairs))
+            triples = {(r["step"], r["rank"], r.get("branch", 0)) for r in self.metrics if r["run_id"] == run_id}
+            return "".join(f"{s}\t{r}\t{b}\n" for s, r, b in sorted(triples))
         run_id = re.search(r"run_id = '([^']*)'", sql).group(1)
         if "FROM ingest_batches" in sql:
             source = re.search(r"source_file = '([^']*)'", sql).group(1)
@@ -590,3 +591,108 @@ def test_attempt_killed_before_its_first_commit(tmp_path):
     loss = {r["step"]: r["attempt_id"] for r in ch.metrics if r["name"] == "loss"}
     assert loss == {**{s: A for s in range(13)}, 13: B, 14: B, **{s: C for s in range(15, 21)}}
     assert {r["branch"] for r in ch.metrics} == {0}  # no rollback, so metrics_branches hides nothing
+
+
+# --- #1480 review item 3: a second rollback to a checkpoint saved before the first one ---------------------------
+
+D = "d00dfeed" * 4
+
+
+def second_rollback_files(tmp_path):
+    """Attempt A trains 0..20. B rolls back to 10 and trains 11..18. C rolls back to 10 again: it restores A's
+    checkpoint, whose history has no rollback event, so its manifest holds 1 event, as B's does. D is a crash resume
+    of C from C's checkpoint at 15, trains 16..25. Count 1 on B, C and D."""
+    a = lineage_file(tmp_path, "4101.0", 0, None, {"written_by": A, "parent_id": None, "reason": "fresh",
+                                                   "start_step": 0}, {s: A for s in range(21)})
+    b = lineage_file(tmp_path, "4188.0", 1, 10, {"written_by": B, "parent_id": A, "reason": "rollback",
+                                                 "start_step": 10}, {**{s: A for s in range(11)},
+                                                                     **{s: B for s in range(11, 19)}})
+    c = lineage_file(tmp_path, "4190.0", 1, 10, {"written_by": C, "parent_id": A, "reason": "rollback",
+                                                 "start_step": 10}, {**{s: A for s in range(11)},
+                                                                     **{s: C for s in range(11, 21)}})
+    d = lineage_file(tmp_path, "4190.1", 1, 10, {"written_by": D, "parent_id": C, "reason": "resume",
+                                                 "start_step": 15}, {**{s: A for s in range(11)},
+                                                                     **{s: C for s in range(11, 16)},
+                                                                     **{s: D for s in range(16, 26)}})
+    return a, b, c, d
+
+
+def surviving(ch, name="loss"):
+    """The `metrics_branches` view in Python: {step: attempt} of the rows no later rollback cut off."""
+    cuts: dict[int, int] = {}
+    for a in ch.attempts:
+        if a["new_rollback"]:
+            for b in range(a["rollback_count"]):
+                cuts[b] = min(cuts.get(b, a["rollback_step"]), a["rollback_step"])
+    rows = [r for r in ch.metrics if r["name"] == name and r["step"] <= cuts.get(r["branch"], 10**9)]
+    assert len({r["step"] for r in rows}) == len(rows), "two surviving rows for one step"
+    return {r["step"]: r["attempt"] for r in rows}
+
+
+def test_second_rollback_to_an_earlier_checkpoint_is_a_new_branch(tmp_path):
+    ch = FakeClickHouse()
+    a, b, c, _ = second_rollback_files(tmp_path)
+    for path in (a, b, c):
+        load(path, ch)
+    assert [(x["attempt"], x["new_rollback"], x["rollback_count"]) for x in ch.attempts] == [
+        ("4101.0", 0, 0), ("4188.0", 1, 1), ("4190.0", 1, 2)]
+    assert stored(ch, "4190.0") == list(range(11, 21))  # before the fix: none, all taken for repeats of B's
+    assert {r["branch"] for r in ch.metrics if r["attempt"] == "4190.0"} == {2}
+    assert surviving(ch) == {**{s: "4101.0" for s in range(11)}, **{s: "4190.0" for s in range(11, 21)}}
+
+
+def test_crash_resume_after_the_second_rollback_stays_on_its_branch(tmp_path):
+    ch = FakeClickHouse()
+    for path in second_rollback_files(tmp_path):
+        load(path, ch)
+    assert (ch.attempts[-1]["new_rollback"], ch.attempts[-1]["rollback_count"]) == (0, 2)  # C's branch, by parent_id
+    assert stored(ch, "4190.1") == list(range(21, 26))  # 16..20 repeat C's rows
+    assert surviving(ch) == {**{s: "4101.0" for s in range(11)}, **{s: "4190.0" for s in range(11, 21)},
+                             **{s: "4190.1" for s in range(21, 26)}}
+
+
+def test_restarted_watcher_keeps_the_branch_it_chose(tmp_path):
+    ch = FakeClickHouse()
+    a, b, c, _ = second_rollback_files(tmp_path)
+    for path in (a, b, c):
+        load(path, ch)
+    rows = len(ch.metrics)
+    w = load(c, ch)  # the watcher for C restarts: it reads its run_attempts row, not the count on the line
+    assert (w.branch, w.new_rollback, len(ch.attempts), len(ch.metrics)) == (2, True, 3, rows)
+
+
+def test_resume_with_unknown_parent_goes_on_the_newest_branch(tmp_path):
+    ch = FakeClickHouse()
+    a, b, c, _ = second_rollback_files(tmp_path)
+    for path in (a, b, c):
+        load(path, ch)
+    load(lineage_file(tmp_path, "4190.2", 1, 10, {"written_by": D, "parent_id": None, "reason": "resume",
+                                                  "start_step": 20}, {s: D for s in range(21, 23)}), ch)
+    assert ch.attempts[-1]["rollback_count"] == 2
+
+
+@pytest.mark.skipif(not os.environ.get("CLICKHOUSE_URL"),
+                    reason="set CLICKHOUSE_URL to run the live second-rollback load (needs a running server)")
+def test_live_second_rollback_view(tmp_path):
+    """The same four attempts through a real ClickHouse: `metrics_branches` hides all of B and A above 10."""
+    run_id = f"pytest_rollback2_{os.getpid()}"
+
+    def one(sql):
+        return ch_Exec(f"{sql} FORMAT TabSeparated").strip()
+
+    prepare_schema()
+    try:
+        for path in second_rollback_files(tmp_path):
+            path.write_text(path.read_text().replace('"v5main"', f'"{run_id}"'))
+            Watcher(path).run(poll=0.1, idle_exit=0.2)
+        where = f"run_id = '{run_id}' AND name = 'loss'"
+        assert one(f"SELECT attempt, rollback_count, new_rollback FROM run_attempts WHERE run_id = '{run_id}' "
+                   "ORDER BY attempt") == "4101.0\t0\t0\n4188.0\t1\t1\n4190.0\t2\t1\n4190.1\t2\t0"
+        assert one(f"SELECT attempt, min(step), max(step), count() FROM metrics_branches WHERE {where} "
+                   "AND abandoned = 0 GROUP BY attempt ORDER BY attempt") == (
+            "4101.0\t0\t10\t11\n4190.0\t11\t20\t10\n4190.1\t21\t25\t5")
+        assert one(f"SELECT attempt, min(step), max(step) FROM metrics_branches WHERE {where} AND abandoned = 1 "
+                   "GROUP BY attempt ORDER BY attempt") == "4101.0\t11\t20\n4188.0\t11\t18"
+    finally:
+        for table in ("metrics_raw", "ingest_batches", "run_attempts"):
+            ch_Exec(f"ALTER TABLE {table} DELETE WHERE run_id = '{run_id}' SETTINGS mutations_sync = 2")

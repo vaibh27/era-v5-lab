@@ -50,6 +50,31 @@ def test_paths_that_text_names():
                       pr.index(FILES[:1]), pr.index(FILES)) == ["teams/01-a/jobs"]
 
 
+IMPORTING = {
+    "user.py": "import os, json\nimport gone, kept_mod\ntry:\n    import gone2\nexcept (ImportError, OSError):\n    pass\n"
+               "try:\n    import gone3\nexcept ValueError:\n    pass\nfrom .sub import x\nimport numpy\nimport other\n"
+               "def f():\n    import gone.deep\n",
+    "user2.py": "# needs teams/02-b on the path\nimport other\n",
+    "user3.py": "try:\n    import gone\nexcept:\n    pass\nfrom . import kept_mod, sub\n",
+    "pkg_user.py": "from pkg.inner import y\n", "kept_mod.py": "", "broken.py": "def (", "R.md": "import gone\n"}
+STAYS_OUT = ["teams/01-a/jobs/gone.py", "teams/01-a/jobs/gone2.py", "teams/01-a/jobs/gone3.py", "teams/01-a/code/sub.py",
+             "teams/01-a/lib/pkg/__init__.py", "teams/02-b/other.py", "teams/01-a/jobs/json.py", "teams/01-a/jobs/kept_mod.py"]
+
+
+def test_kept_code_that_imports_a_module_that_stays_out():
+    with tempfile.TemporaryDirectory() as d:
+        kept = sorted("teams/01-a/code/" + f for f in IMPORTING)
+        for f in kept:
+            os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
+            with open(os.path.join(d, f), "w") as h:
+                h.write(IMPORTING[f.rsplit("/", 1)[1]])
+        assert pr.imports_out(d, kept, kept + STAYS_OUT) == [
+            "teams/01-a/code/pkg_user.py line 1 imports pkg", "teams/01-a/code/user.py line 2 imports .sub, gone, gone3",
+            "teams/01-a/code/user2.py line 2 imports other", "teams/01-a/code/user3.py line 5 imports .sub"]
+        assert pr.imports_out(d, kept, kept) == [] and pr.imports_out(d, [], STAYS_OUT) == []
+        assert pr.imports("def (") == [] and pr.imports("") == []
+
+
 def test_scan_finds_each_kind():
     with tempfile.TemporaryDirectory() as d:
         bad = {"mail.txt": "a.person" + "@" + "mail.com", "key.txt": "one\n" + "AKIA" + "A" * 16,
@@ -185,6 +210,16 @@ def test_the_exit_code_and_no_build_on_a_planted_file():
         make_repo(d, {"kas_x.py": "x = 1"}, left_out=["kas_x.py"])
         code, text = run_tool(d, "--out", out)
         assert code == 0 and "PASS" in text and os.path.exists(os.path.join(out, "SHA256SUMS"))
+
+
+def test_a_kept_file_that_imports_a_left_out_file_is_listed_and_does_not_fail_the_check():
+    with tempfile.TemporaryDirectory() as d:
+        make_repo(d, {"x.py": "import gone\n", "gone.py": ""}, left_out=["gone.py"])
+        code, text = run_tool(d, "--list")
+        assert code == 0 and "kept Python files that import a module that stays out: 1\n" in text, text
+        assert "teams/01-a/code/x.py line 1 imports gone" in text
+        make_repo(d, {"x.py": "import gone\n", "gone.py": ""})
+        assert "kept Python files that import a module that stays out: 0\n" in run_tool(d, "--list")[1]
 
 
 def test_the_scrub_list_names_each_file_with_what_to_clean_and_its_line():

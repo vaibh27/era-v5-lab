@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))
 import day_one_probe as probe  # noqa: E402
 import sft_job_v1 as job  # noqa: E402
 
-BASE = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--heldout", "h", "--packs", "p",
+BASE = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--heldout", "h", "--eval-batch-tokens", "64", "--packs", "p",
         "--steps", "300", "--device", "cpu"]
 CFG, ROWS, DEV, OUT = Path("c.yaml"), Path("rows.jsonl"), Path("dev.jsonl"), Path("o")
 

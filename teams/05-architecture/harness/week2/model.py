@@ -29,6 +29,30 @@ def codec(rows, lengths):
     return centered / (centered.std(-1, keepdim=True, correction=1) + 1e-6)
 
 
+
+PACKED_QUERY_BLOCK = 2048      # V2-LD-008: query rows per block; the mask is B x 1 x block x T, never B x 1 x T x T
+PACKED_MAX_T = 65536           # a packed row longer than this is refused until a long-context profile is qualified (memory, dispatch, throughput)
+
+
+def packed_sdpa(q, k, v, doc_ids, enable_gqa=False, block=None):
+    """Exact causal, document-isolated attention for packed rows. Keys after a query block's last row are never
+    visible, so each block of queries is masked against keys [0, block end) only: peak mask memory is B x block x T
+    bool, not B x T x T. The result equals the dense T x T mask (test_packed_sdpa_blocked.py)."""
+    t = q.shape[2]
+    if t > PACKED_MAX_T:
+        raise ValueError(f"packed attention row length {t} is above PACKED_MAX_T={PACKED_MAX_T}: this profile is not qualified "
+                         "(V2-LD-008); qualify its memory, kernel dispatch and throughput, then raise the limit on purpose")
+    block = block or PACKED_QUERY_BLOCK
+    outs = []
+    for s in range(0, t, block):
+        e = min(s + block, t)
+        rows = torch.arange(s, e, device=q.device)[:, None]
+        cols = torch.arange(0, e, device=q.device)[None, :]
+        allowed = (cols <= rows)[None, None] & (doc_ids[:, None, s:e, None] == doc_ids[:, None, None, :e])
+        outs.append(F.scaled_dot_product_attention(q[:, :, s:e], k[:, :, :e], v[:, :, :e], attn_mask=allowed, enable_gqa=enable_gqa))
+    return torch.cat(outs, dim=2)
+
+
 class KE2(nn.Module):
     def __init__(self, rows, lengths, width):
         super().__init__()
@@ -182,11 +206,7 @@ class GQA(nn.Module):
             # Packed rows on SDPA: pass the causal document mask (True = may attend) explicitly.
             # A custom mask rules out the flash kernel, so PyTorch picks another fused kernel or
             # the math path; the speed is measured in lab5/packed_rows/measure_attention.py.
-            causal = torch.ones(t, t, dtype=torch.bool, device=q.device).tril()
-            allowed = causal & (doc_ids[:, None, :, None] == doc_ids[:, None, None, :])
-            heads = F.scaled_dot_product_attention(
-                q, k, v, attn_mask=allowed, enable_gqa=self.nh != self.nkv
-            )
+            heads = packed_sdpa(q, k, v, doc_ids, enable_gqa=self.nh != self.nkv)
         elif segments is not None:
             heads = self.eager_attention(q, k, v, doc_ids)
         elif self.sdpa:

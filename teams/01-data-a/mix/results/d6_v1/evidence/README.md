@@ -2,7 +2,7 @@
 
 These checks answer point 3 of the review on #1046. They cover the exact shards the 16 proxy runs trained and were evaluated on: run `d6-sample33-noh3`, 73 shards (40 train, 33 validation), `shards_summary.json` sha256 `3fdc822a…`, tokenizer p1536 `e6b93a93…`.
 
-- **Tools:** Team 1's and Team 9's tools at main `b270a4f2`, run unchanged on the Mac on 30 Nov 2026.
+- **Tools:** Team 1's and Team 9's tools at main `b270a4f2`, run unchanged on a local machine on 30 Nov 2026.
 - **Outputs:** ids, counts and hashes only, never text.
 
 **Same shards as the 16 runs.** The 40 train shards give `e4dc2639…`: the sha256 of the sorted `<shard_id> <manifest sha256>` lines, as `train_proxy.py` computes it. That is the `train_shard_set_sha256` of all 16 `runs/*/s*/run_manifest.json`. The D6 eval did not record hashes of the validation shards. The 33 here match every run's `h2_summary.json` in packs, docs and tokens (H2 counts tokens without the EOS).
@@ -49,7 +49,7 @@ H3 is the cross-language level of Team 1's dedup (`teams/01-data-a/dedup/h3.py`)
 - **What it removes:** only a train document that is a translation of a held-out document. In production that is hi-en only, by TSAI's ruling; sa-en and sa-hi are report-only.
 
 **Why this build has no H3 stage.**
-- The first build (`d6-sample33`) ran H3 on the Mac (MPS) and stopped at its 180-minute limit while still encoding the English train documents: 69,994 heads encoded, 71,402 English train rows read. It had not reached the English held-out part or the Hindi and Sanskrit packs, so it compared nothing, and `h3.py` marks such a run as not to be used.
+- The first build (`d6-sample33`) ran H3 on a local GPU and stopped at its 180-minute limit while still encoding the English train documents: 69,994 heads encoded, 71,402 English train rows read. It had not reached the English held-out part or the Hindi and Sanskrit packs, so it compared nothing, and `h3.py` marks such a run as not to be used.
 - The rebuild `d6-sample33-noh3` skips it: its run config lists the stages clean, overlap, dedup, f2, ledger, shards and reconcile, with no h3. The first build's config, which follows production, has an h3 stage between overlap and dedup with hi-en removal on.
 
 **What this means.** The shards may keep a train document of `ind-hi-fw2` or `en-fineweb-edu` that translates a held-out document of the other pack. That covers 13,773 Hindi and 71,190 English train docs (8.99M and 70.68M train tokens).

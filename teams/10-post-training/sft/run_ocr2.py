@@ -6,13 +6,15 @@
 Per shard it runs five stages and reuses the existing tools unchanged:
 
     joined      prepare_ocr2.py   question join from the pinned original splits, sidecar, exclusions
-    rendered    convert.py        --set sft-code-opencodereasoning-2 --input joined.jsonl --index-base B --tokenizer T
+    rendered    convert.py        --set sft-code-opencodereasoning-2 --input joined.jsonl --index-base B
+                                  --dictionary-dir D --encoder E --expect-dictionary-sha S --no-heldout-registry   (native route)
+                                  or --tokenizer T   (legacy route)
     screened    decontam_run.py   Team 9 full set + canary scan, clean file, second pass over the clean file
     rechecked   (this file)       the second pass has zero hits; every retained id maps to its original row
     pack        pack_admission.py report in a diagnostic run; the admitted pack in an admission run
 
 and one run-wide stage, `indexed` (source_index.py). Paths, hashes and ids come from the source manifest
-(`conversion.tokenizer`, `screening.tools_dir`, `screening.set_sha256`); an unset one stops the run. No
+(`conversion.native` {dictionary_dir, encoder, dictionary_sha256, encoder_sha256}, or for the legacy route `conversion.tokenizer`; never both; `screening.tools_dir`, `screening.set_sha256`); an unset one stops the run. No
 benchmark or tag filter, no --no-recheck, no --drop-clean and no empty expected hash is ever passed.
 The tokenizer file must hash to the manifest's pin, and an admission run stops at once when that pin is not the
 frozen tokenizer the policy approves (p1536 since 15 Nov 2026). The run id names the tokenizer:
@@ -55,6 +57,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import convert as g10  # noqa: E402
 import decontam_run  # noqa: E402
+import native_route  # noqa: E402
 import pack_admission  # noqa: E402
 import prepare_ocr2 as join  # noqa: E402
 import source_index as si  # noqa: E402
@@ -67,7 +70,7 @@ STAGES = ("joined", "rendered", "screened", "rechecked", "pack")
 STAGE_DIR = {"joined": "join", "rendered": "rendered", "screened": "screen", "rechecked": "recheck", "pack": "pack"}
 VOLATILE = {"screened": (f"{SET_ID}.record.json",)}  # the record carries run_at
 CODE_FILES = ("sft/run_ocr2.py", "sft/prepare_ocr2.py", "sft/source_index.py", "sft/pack_admission.py",
-              "sft/convert.py", "sft/decontam_run.py", "chat-format/render.py")
+              "sft/convert.py", "sft/decontam_run.py", "sft/native_route.py", "sft/native_codec.py", "chat-format/render.py")
 FAULT_POINTS = ("before_publish", "before_marker")
 
 
@@ -142,12 +145,12 @@ def _quarantine(root: Path, victims: list[Path]) -> list[str]:
 
 # --- configuration -----------------------------------------------------------------------------
 
-def run_id(mode: str, tokenizer_sha256: str, config_sha256: str) -> str:
+def run_id(mode: str, tokenizer_sha256: str, config_sha256: str, route: str = "legacy-tokenizer") -> str:
     """`<mode>-tok<first 8 of the tokenizer sha256>-<first 12 of the config sha256>`.
 
     The config hash already covers the tokenizer; the explicit prefix lets a reader tell a C3 run from a p1536 run
     by its id alone (C3 runs before 16 Nov 2026 have the older `<mode>-<config12>` form)."""
-    return f"{mode}-tok{tokenizer_sha256[:8]}-{config_sha256[:12]}"
+    return f"{mode}-{'nat' if route == native_route.ROUTE else 'tok'}{tokenizer_sha256[:8]}-{config_sha256[:12]}"
 
 
 def load_config(manifest_path, policy_path, out_dir, mode: str) -> dict:
@@ -163,17 +166,32 @@ def load_config(manifest_path, policy_path, out_dir, mode: str) -> dict:
     def at(value):
         return Path(value) if Path(value).is_absolute() else base / value
 
-    tokenizer = (manifest.get("conversion") or {}).get("tokenizer") or {}
-    if not isinstance(tokenizer.get("path"), str) or not isinstance(tokenizer.get("sha256"), str):
-        raise RunError("conversion.tokenizer {path, sha256} is unset in the source manifest")
-    tokenizer_path = at(tokenizer["path"])
-    if not tokenizer_path.is_file() or si.sha256_file(tokenizer_path) != tokenizer["sha256"]:
-        raise RunError(f"{tokenizer_path} is missing or is not the pinned tokenizer {tokenizer['sha256'][:12]}...")
-    approved = (policy.get("pack") or {}).get("approved_tokenizer_sha256", [])
-    if mode == "admission" and not fixture and tokenizer["sha256"] not in approved:
-        # pack_admission.py would refuse at the last stage; stop before any shard work instead
-        raise RunError(f"tokenizer {tokenizer['sha256'][:12]}... is not the frozen tokenizer the policy approves "
-                       f"({', '.join(s[:12] + '...' for s in approved) or 'none'})")
+    conversion = manifest.get("conversion") or {}
+    tokenizer, native_block = conversion.get("tokenizer") or {}, conversion.get("native")
+    if tokenizer and native_block:
+        raise RunError("conversion names both a native codec and a legacy tokenizer: pick one route (the legacy one is conversion.tokenizer)")
+    if native_block:
+        route = native_route.ROUTE
+        try:
+            native = native_route.check_block(native_block, at)
+        except native_route.NativeRouteError as exc:
+            raise RunError(f"conversion.native: {exc}") from exc
+        tokenizer_path, identity = None, native["dictionary_sha256"]
+        if mode == "admission" and not fixture and not native_route.approved(native, policy.get("pack") or {}):
+            raise RunError(f"dictionary {native['dictionary_sha256'][:12]}... with encoder {native['encoder_sha256'][:12]}... is not a native codec "
+                           "the policy approves (pack.approved_native_codec)")
+    else:
+        route, native = native_route.LEGACY_ROUTE, None
+        if not isinstance(tokenizer.get("path"), str) or not isinstance(tokenizer.get("sha256"), str):
+            raise RunError("conversion.native {dictionary_dir, encoder, dictionary_sha256, encoder_sha256} (or, for the legacy route, conversion.tokenizer {path, sha256}) is unset in the source manifest")
+        tokenizer_path, identity = at(tokenizer["path"]), tokenizer["sha256"]
+        if not tokenizer_path.is_file() or si.sha256_file(tokenizer_path) != tokenizer["sha256"]:
+            raise RunError(f"{tokenizer_path} is missing or is not the pinned tokenizer {tokenizer['sha256'][:12]}...")
+        approved = (policy.get("pack") or {}).get("approved_tokenizer_sha256", [])
+        if mode == "admission" and not fixture and tokenizer["sha256"] not in approved:
+            # pack_admission.py would refuse at the last stage; stop before any shard work instead
+            raise RunError(f"tokenizer {tokenizer['sha256'][:12]}... is not the frozen tokenizer the policy approves "
+                           f"({', '.join(s[:12] + '...' for s in approved) or 'none'})")
     limit = (manifest.get("conversion") or {}).get("max_sequence_tokens")
 
     screening = manifest.get("screening") or {}
@@ -218,18 +236,22 @@ def load_config(manifest_path, policy_path, out_dir, mode: str) -> dict:
 
     tuple_ = {
         "mode": mode, "test_fixture": fixture, "policy_sha256": policy_sha, "source_manifest_sha256": manifest_sha,
-        "tokenizer_sha256": tokenizer["sha256"], "max_sequence_tokens": limit, "fingerprint_set_sha256": expect,
+        "max_sequence_tokens": limit, "fingerprint_set_sha256": expect,
         "tools_sha256": tool_hashes, "licence_row_sha256": si.sha256_json(licence),
         "code_sha256": {name: si.sha256_file(g10.TEAM / name) for name in CODE_FILES},
     }
+    if route == native_route.ROUTE:   # the legacy tuple is unchanged: a legacy run keeps its config hash
+        tuple_.update(route=route, dictionary_sha256=native["dictionary_sha256"], encoder_sha256=native["encoder_sha256"])
+    else:
+        tuple_["tokenizer_sha256"] = tokenizer["sha256"]
     if fp_version is not None:
         tuple_["fingerprints_version"] = fp_version
     config_sha = si.sha256_json(tuple_)
     return {
-        "mode": mode, "test_fixture": fixture, "tuple": tuple_, "config_sha256": config_sha,
-        "run_id": run_id(mode, tokenizer["sha256"], config_sha), "manifest_path": str(manifest_path), "policy_path": str(policy_path),
+        "mode": mode, "test_fixture": fixture, "tuple": tuple_, "config_sha256": config_sha, "route": route, "native": native,
+        "run_id": run_id(mode, identity, config_sha, route), "manifest_path": str(manifest_path), "policy_path": str(policy_path),
         "out_dir": str(out_dir), "index_path": str(out_dir / "index" / "source_index.sqlite"),
-        "tokenizer_path": str(tokenizer_path), "tools": str(tools), "expect_sha": expect,
+        "tokenizer_path": str(tokenizer_path) if tokenizer_path else None, "tools": str(tools), "expect_sha": expect,
         "fingerprints": fingerprints_path, "fingerprints_version": fp_version, "max_sequence_tokens": limit,
         "manifest_sha256": manifest_sha, "fault": None,
     }
@@ -301,11 +323,22 @@ def _work_joined(cfg, shard_id, shard_dir, tmp, entry_path, done):
             "input_coverage": result["input"]["coverage"]}
 
 
+def convert_command(cfg: dict, joined, index_base, pins, out) -> list:
+    """The convert.py command of the run's route. Native: the dictionary and encoder pinned in the manifest, and the explicit opt-out of the
+    converter's heldout registry (the join already excluded the policy's heldout families before this stage). Legacy: --tokenizer."""
+    head = [sys.executable, HERE / "convert.py", "--set", SET_ID, "--input", joined, "--index-base", index_base]
+    route = native_route.native_args(cfg["native"]) if cfg["route"] == native_route.ROUTE else ["--tokenizer", cfg["tokenizer_path"]]
+    return head + route + ["--no-length-gate", "--revisions-json", pins, "--out", out]
+
+
 def _work_rendered(cfg, shard_id, shard_dir, tmp, entry_path, done):
     joined = shard_dir / "join" / "joined.jsonl"
     out = tmp / "rendered.jsonl"
-    _tool([sys.executable, HERE / "convert.py", "--set", SET_ID, "--input", joined, "--index-base",
-           done["joined"]["counts"]["index_base"], "--tokenizer", cfg["tokenizer_path"], "--out", out], "convert.py")
+    ocr2, _, _ = si.load_manifest(cfg["manifest_path"])
+    ocr2 = ocr2["ocr2"]
+    pins = tmp / "revisions.json"        # PT-009: convert reads no source without a pinned revision; the manifest pins the OCR2 repo
+    pins.write_text(json.dumps({"datasets": {ocr2["repo"]: {"sha": ocr2["revision"]}}}), encoding="utf-8")
+    _tool(convert_command(cfg, joined, done["joined"]["counts"]["index_base"], pins, out), "convert.py")
     manifest = json.loads(Path(f"{out}.manifest.json").read_text(encoding="utf-8"))
     eligible = done["joined"]["counts"]["eligible_joined"]
     ids = _ids(out, _sidecar(shard_dir / "join" / "joined.sidecar.jsonl"), "rendered file")
@@ -391,7 +424,11 @@ def _work_pack(cfg, shard_id, shard_dir, tmp, entry_path, done):
             "rendered": "../rendered/rendered.jsonl",
             "retained": f"../screen/{SET_ID}.clean.jsonl" if scanned else None,
             "decontam_record": f"../screen/{SET_ID}.record.json" if scanned else None,
-            "tokenizer": cfg["tokenizer_path"], "max_sequence_tokens": cfg["max_sequence_tokens"]}
+            "max_sequence_tokens": cfg["max_sequence_tokens"]}
+    if cfg["route"] == native_route.ROUTE:
+        pack["native"] = cfg["native"]
+    else:
+        pack["tokenizer"] = cfg["tokenizer_path"]
     _write_json_atomic(tmp / "pack_manifest.json", pack)
     training = cfg["mode"] == "admission"
     report = pack_admission.evaluate(tmp / "pack_manifest.json", "training" if training else "report",
@@ -410,19 +447,26 @@ WORK = {"joined": _work_joined, "rendered": _work_rendered, "screened": _work_sc
         "rechecked": _work_rechecked, "pack": _work_pack}
 
 
+def _codec_input(cfg: dict) -> dict:
+    """The files that make the converter: the tokenizer file (legacy) or the encoder and the dictionary manifest (native)."""
+    if cfg["route"] == native_route.ROUTE:
+        return {"encoder": Path(cfg["native"]["encoder"]), "dictionary_manifest": Path(cfg["native"]["dictionary_dir"]) / "MANIFEST.json"}
+    return {"tokenizer": Path(cfg["tokenizer_path"])}
+
+
 def _inputs(cfg: dict, shard_dir: Path, stage: str, entry_path: Path) -> dict:
     j, r, s = shard_dir / "join", shard_dir / "rendered", shard_dir / "screen"
     clean, record = s / f"{SET_ID}.clean.jsonl", s / f"{SET_ID}.record.json"
     return {
         "joined": {"ocr_input": entry_path, "policy": Path(cfg["policy_path"]), "source_manifest": Path(cfg["manifest_path"]),
                    "source_index": Path(cfg["index_path"])},
-        "rendered": {"joined": j / "joined.jsonl", "sidecar": j / "joined.sidecar.jsonl", "tokenizer": Path(cfg["tokenizer_path"])},
+        "rendered": {"joined": j / "joined.jsonl", "sidecar": j / "joined.sidecar.jsonl", **_codec_input(cfg)},
         "screened": {"rendered": r / "rendered.jsonl"},
         "rechecked": {"rendered": r / "rendered.jsonl", "sidecar": j / "joined.sidecar.jsonl", "scan": s / "scan.json",
                       "clean": clean, "record": record},
         "pack": {"join_manifest": j / "join_manifest.json", "sidecar": j / "joined.sidecar.jsonl", "rendered": r / "rendered.jsonl",
                  "scan": s / "scan.json", "clean": clean, "record": record, "recheck": shard_dir / "recheck" / "recheck.json",
-                 "policy": Path(cfg["policy_path"]), "tokenizer": Path(cfg["tokenizer_path"])},
+                 "policy": Path(cfg["policy_path"]), **_codec_input(cfg)},
     }[stage]
 
 
@@ -678,6 +722,7 @@ def run(manifest_path, policy_path, shards: str, workers: int, out_dir, resume: 
     full = sum(1 for r in complete if r["input_coverage"] == "full")
     coverage = {
         "schema": "g10-ocr2-coverage/1", "set": SET_ID, "run_id": cfg["run_id"], "mode": mode, "test_fixture": cfg["test_fixture"],
+        "route": cfg["route"],
         "config_sha256": cfg["config_sha256"], "ocr_revision": manifest["ocr2"]["revision"],
         "index_content_sha256": indexed["content_sha256"],
         "accounting": {"expected_shards": expected, "requested": len(ids), "not_requested": expected - len(ids),

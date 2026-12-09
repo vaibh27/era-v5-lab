@@ -58,7 +58,7 @@ class CheckpointPathTests(unittest.TestCase):
     def test_wrong_tokenizer_hash_stops_before_any_work(self):
         tok = tokenizer(self.dir / 'tokenizer.json', 10)
         r = subprocess.run([sys.executable, str(HERE / 'quantize_eval.py'), '--checkpoint', str(self.dir), '--tokenizer', str(tok),
-                            '--work', str(self.dir / 'work'), '--llama-bin', str(self.dir / 'no-such-dir')],
+                            '--work', str(self.dir / 'work'), '--llama-bin', str(self.dir / 'no-such-dir'), '--ctx', '2048'],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)
         self.assertIn('refusing', r.stderr)
@@ -128,7 +128,7 @@ class TargetTests(unittest.TestCase):
 
     def refused(self, *extra, checkpoint=None):
         r = subprocess.run([sys.executable, str(HERE / 'quantize_eval.py'), '--checkpoint', str(checkpoint or self.dir / 'run'),
-                            '--target', 'ernie4_5_moe', *extra, '--work', str(self.dir / 'work'), '--llama-bin', str(self.dir / 'no-such-dir')],
+                            '--target', 'ernie4_5_moe', *extra, '--work', str(self.dir / 'work'), '--llama-bin', str(self.dir / 'no-such-dir'), '--ctx', '2048'],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 2, r.stderr)
         self.assertFalse((self.dir / 'work' / 'hf').exists())

@@ -153,6 +153,12 @@ def main(argv=None):
     p.add_argument("--canonical-table", type=Path, required=True)
     p.add_argument("--canonical-counts", type=Path, required=True)
     p.add_argument("--device", default="cpu")
+    p.add_argument(
+        "--eval-batch-tokens",
+        type=int,
+        required=True,
+        help="Token budget for Team 5 evaluate() batches (no default)",
+    )
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
     device = torch.device(a.device)
@@ -168,11 +174,13 @@ def main(argv=None):
     model, art, cfg = build_model(settings, a.config, a.table, a.run_dir / "checkpoint.pt", device)
 
     from week2.data import DocumentWindows, read_texts
-    from week2.evaluation import EVAL_BATCH_TOKENS, evaluate
+    from week2.evaluation import evaluate
 
+    if a.eval_batch_tokens < 1:
+        raise SystemExit("--eval-batch-tokens must be at least 1; there is no default")
     val = DocumentWindows(a.heldout_data, art, cfg["model"]["block_size"])
     # Same call as the trainer's own held-out pass (bounded head workspace).
-    bpb = evaluate(model, val, 1, device, autocast, max_batch_tokens=EVAL_BATCH_TOKENS)
+    bpb = evaluate(model, val, 1, device, autocast, max_batch_tokens=a.eval_batch_tokens)
     docs = list(read_texts(a.heldout_data))
     block = cfg["model"]["block_size"]
     result = {
@@ -181,6 +189,7 @@ def main(argv=None):
         "heldout": {"docs": len(docs), "utf8_bytes": val.raw_bytes, "tokens": val.tokens,
                     "bytes_per_token": val.raw_bytes / val.tokens},
         "val_bpb": bpb["val/bpb"],
+        "eval_batch_tokens": a.eval_batch_tokens,
     }
     groups = [("unseen", canon_settings.unseen), ("rare", canon_settings.rare)]
     if canon_settings.holdout.any():

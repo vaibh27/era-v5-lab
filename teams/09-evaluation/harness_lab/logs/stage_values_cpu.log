@@ -1,0 +1,147 @@
+No hard-coded stage values in Team 9 code (TSAI's rule, 6 Dec): checks on a CPU machine
+Python 3.12, torch 2.14.1+cpu, lm_eval 0.4.13. Branch on main b69440c9 (with #1512). <p1536> is the p1536 tokenizer folder.
+
+== 1. Test counts: main vs this branch (pytest -q, each folder or file on its own)
+
+suite                                                    main                            this branch
+teams/09-evaluation/val_bpb/tests                        30 passed                       35 passed
+teams/09-evaluation/harness_lab/tests                    1 failed, 239 passed, 14 skip   1 failed, 273 passed, 14 skip
+teams/09-evaluation/in_run_eval/tests (V5_REVIEW_REPO)   15 passed, 1 skip               30 passed, 1 skip
+  same, with MODEL_CONFIG and TOKENIZER set too           -                               31 passed
+teams/09-evaluation/decontam/tests                       242 passed, 2 skip              242 passed, 2 skip
+teams/09-evaluation/data_plan/tests                      24 passed                       24 passed
+teams/09-evaluation/peer_table/tests                     17 passed, 1 skip               17 passed, 1 skip
+teams/09-evaluation/harness_code_indic/tests             1 failed, 31 passed             1 failed, 31 passed
+teams/09-evaluation/prompts_heldout                      13 passed                       13 passed
+teams/09-evaluation/results/step1221_dryrun2             5 passed                        5 passed
+teams/10-post-training/capstone/test_keep_weights.py     4 failed, 4 passed              4 failed, 4 passed
+teams/10-post-training/capstone/test_forget_bpb_kept.py  1 collection error              1 collection error
+teams/10-post-training/capstone/test_watcher_rows_to_report.py  19 passed                19 passed
+teams/05-architecture/tests/test_week2_kas_v2.py         9 passed                        9 passed
+teams/12-quantization/scripts/test_run_loop.py           9 passed                        9 passed
+
+The failures are the same on main and fail on this machine only (Windows): test_eval_watcher.py::
+test_load_over_http_sends_rows_with_the_eval_mini_columns, test_code_eval_docker.py (a Windows "\" in the docker
+mount path), test_keep_weights.py 2a/2b/2d/2e, and test_forget_bpb_kept.py (No module named 'resource').
+main's val_bpb and in_run_eval counts are on b69440c9; the others are on a410cb78 (no change in those folders since).
+in_run_eval: the skip on main and on this branch is test_lab_factory, which needs MODEL_CONFIG and TOKENIZER.
+
+== 2. The break this fixes: a window wider than Team 5's EVAL_BATCH_TOKENS
+
+$ pytest teams/09-evaluation/val_bpb/tests/test_val_bpb.py -q -k full_window      # main's val_bpb.py
+E               ValueError: Evaluation window exceeds token budget      (x3)
+3 failed, 19 deselected
+$ pytest teams/09-evaluation/val_bpb/tests/test_val_bpb.py -q -k full_window      # this branch
+3 passed
+(block_size 16, 24 and 32 with EVAL_BATCH_TOKENS set to 8: the default batch is now block_size, and the bits equal a
+run with --max-batch-tokens 4096.)
+
+== 3. Each command without its required value, then with it
+
+$ python teams/09-evaluation/in_run_eval/in_run_eval.py --stream x.jsonl --step 1 --checkpoint c.pt --factory m:f --device cpu
+in_run_eval.py: error: the following arguments are required: --window, --batch
+exit 2
+$ python teams/09-evaluation/in_run_eval/in_run_eval.py ... --window 0 --batch 16
+in_run_eval.py: error: in_run_eval: window must be a positive integer given by the trainer (the run's own value), got 0
+exit 2
+
+$ python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer p1536=<p1536>/tokenizer.json
+tokenizer_units.py: error: --window is required: the sequence length of the run measured for (no default)
+exit 2
+$ PYTHONIOENCODING=utf-8 python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer p1536=<p1536>/tokenizer.json --window 2048
+p1536: 1059 docs, 3775551 raw bytes, 3762753 normalized, 549042 tokens, 66 token-window resets, 0 round-trip failures; fixed 4096-byte pieces 1709 (largest 1471 tokens, 0 over the window); fitted (budget 1638) pieces 1169, 110 resets, largest 1638 tokens, 549042 tokens in pieces, 0 byte-conservation failures
+exit 0 (output byte-identical to main's tokenizer_units.py, whose default was 2048)
+$ PYTHONIOENCODING=utf-8 python teams/09-evaluation/harness_lab/tokenizer_units.py --tokenizer p1536=<p1536>/tokenizer.json --window 4096
+p1536: 1059 docs, 3775551 raw bytes, 3762753 normalized, 549042 tokens, 17 token-window resets, 0 round-trip failures; fixed 4096-byte pieces 1709 (largest 1471 tokens, 0 over the window); fitted (budget 3276) pieces 1084, 25 resets, largest 3274 tokens, 549042 tokens in pieces, 0 byte-conservation failures
+exit 0
+(PYTHONIOENCODING: the Windows console cannot print the table's "Δ"; the same on main.)
+
+$ python teams/09-evaluation/harness_lab/heldout_lengths.py --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93...
+heldout_lengths.py: error: the following arguments are required: --lengths
+exit 2
+$ python teams/09-evaluation/harness_lab/heldout_lengths.py --tokenizer <p1536>/tokenizer.json --tokenizer-sha256 e6b93a93... --lengths 2048 4096 8192 16384
+documents  1059
+longest    11641 tokens
+lengths    2048 4096 8192 16384
+>=   2048    43  (as 3, bn 4, en 2, gu 5, hi 3, kn 3, math 10, ml 2, mr 3, or 1, pa 3, ta 2, te 2)
+>=   4096    15  (as 2, bn 2, hi 2, math 5, pa 2, te 2)
+>=   8192     2  (pa 1, te 1)
+>=  16384     0
+exit 0 (the same counts as logs/heldout_lengths_p1536.log)
+
+$ python teams/09-evaluation/val_bpb/val_bpb.py --jsonl a.jsonl --sources s.jsonl --reference-metrics m.jsonl --model-config c.json --tokenizer t --random-init --out o
+val_bpb.py: error: --reference-metrics needs --reference-step: the step of the trainer's held-out row (no default)
+exit 2
+
+$ python teams/09-evaluation/harness_lab/minibench_lab.py --help      (rollout_scorer.py the same: no default, passed on only when given)
+  --max-batch-tokens MAX_BATCH_TOKENS
+                        padded tokens per forward pass (default: Team 5's
+                        EVAL_BATCH_TOKENS, 4096, or the model's block_size if
+                        that is larger, so a full held-out window always fits)
+
+== 4. minibench smoke on dry run 2's untrained seed replay: main vs this branch
+
+$ HF_HUB_OFFLINE=1 python teams/09-evaluation/harness_lab/minibench_lab.py --init-only --device cpu --profile smoke \
+    --model-config teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer <p1536>/tokenizer.json \
+    --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b \
+    --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --cache <hf cache> --out <out>.json
+this branch prints: stage values: block_size 2048 (model config), at most 4,096 tokens per forward pass
+evidence keys only in this branch: {'max_batch_tokens': 4096, 'block_size': 2048}
+evidence keys only on main:        none
+changed values:                    timing_seconds.heldout, timing_seconds.setup, timing_seconds.tasks, total_seconds
+heldout val/bpb 1.8451481764233177 on both; every held-out, item and task value is the same.
+
+== 5. Other checks
+
+$ python -m compileall -q teams/09-evaluation          exit 0
+$ git diff --name-only origin/main | grep -v '^teams/09-evaluation/'      (nothing: every change is in Team 9's folder)
+
+== 6. Review follow-up: --max-batch-tokens required (no 4096 floor), same-bits check at rel 1e-7
+
+The default batch (Team 5's EVAL_BATCH_TOKENS 4096 or block_size; 16384 in lm_eval_lab.py) was itself a fixed value.
+Now val_bpb.py, minibench_lab.py (and run_lab_ckpt.py --scorer minibench_lab:team5), rollout_scorer.py and
+run_lab_ckpt.py --scorer lm_eval_lab:team5 need --max-batch-tokens; minibench_gguf.py and minibench_vllm.py share the
+minibench parser and never use it, so it stays optional there. The same-bits test (block sizes 16, 24, 32) failed on
+a CPU run at 16 and 24 with rel 1e-9; it compares a one-window batch with 4096 at rel 1e-7. Sections 2 and 3 above
+show the earlier default; this section replaces them.
+
+suite                                                    this branch, after the follow-up
+teams/09-evaluation/val_bpb/tests                        36 passed  (35 + test_the_batch_has_no_default)
+teams/09-evaluation/harness_lab/tests                    1 failed, 258 passed, 14 skip  (273 - 19 parametrized
+                                                         default-batch cases + 4 required-batch tests)
+teams/09-evaluation/in_run_eval/tests (V5_REVIEW_REPO)   30 passed, 1 skip
+teams/09-evaluation/decontam/tests                       242 passed, 2 skip
+teams/09-evaluation/data_plan/tests                      24 passed
+teams/09-evaluation/peer_table/tests                     17 passed, 1 skip
+teams/09-evaluation/harness_code_indic/tests             1 failed, 31 passed
+teams/09-evaluation/prompts_heldout                      13 passed
+teams/09-evaluation/results/step1221_dryrun2             5 passed
+teams/10-post-training/capstone/test_keep_weights.py     4 failed, 4 passed
+teams/10-post-training/capstone/test_forget_bpb_kept.py  1 collection error
+teams/10-post-training/capstone/test_watcher_rows_to_report.py  19 passed
+teams/05-architecture/tests/test_week2_kas_v2.py         9 passed
+teams/12-quantization/scripts/test_run_loop.py           9 passed
+The failures are the Windows-only ones listed in section 1, the same on main.
+
+$ python teams/09-evaluation/val_bpb/val_bpb.py --packs p --model-config c.json --tokenizer t --random-init --out o
+val_bpb.py: error: the following arguments are required: --max-batch-tokens
+exit 2
+$ python teams/09-evaluation/harness_lab/minibench_lab.py --init-only --profile smoke --model-config m --tokenizer t --tokenizer-sha256 s --byte-table b --cache c --out o
+minibench_lab.py: error: the following arguments are required: --max-batch-tokens
+exit 2
+$ python teams/09-evaluation/harness_lab/rollout_scorer.py --check-dir d --profile quick --device cpu --tokenizer t --tokenizer-sha256 s --byte-table b --cache c
+rollout_scorer.py: error: the following arguments are required: --max-batch-tokens
+exit 2
+$ python teams/09-evaluation/harness_lab/run_lab_ckpt.py --run-dir r --scorer lm_eval_lab:team5 --out o --model-config m --tokenizer t --tokenizer-sha256 s --byte-table b
+run_lab_ckpt.py --scorer lm_eval_lab:team5: error: the following arguments are required: --max-batch-tokens
+exit 2
+
+$ HF_HUB_OFFLINE=1 python teams/09-evaluation/harness_lab/minibench_lab.py --init-only --device cpu --profile smoke \
+    <the inputs of section 4> --max-batch-tokens 4096 --out <out>.json
+stage values: block_size 2048 (model config), at most 4,096 tokens per forward pass
+heldout val/bpb 1.8451481764233177, max_batch_tokens 4096, block_size 2048: the same as section 4.
+
+$ python -m compileall -q teams/09-evaluation          exit 0
+$ git diff --name-only origin/main...HEAD | grep -v '^teams/09-evaluation/'      (nothing)
+Team 12's scripts/run_loop.py calls minibench_lab.py (and passes its own arguments to run_lab_ckpt.py) without
+--max-batch-tokens: its runs need the flag added in Team 12's folder.

@@ -2,14 +2,14 @@
   "task": "T03 Lab 6: checks on encoder v2 with the final dictionary",
   "pinned_dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584",
   "pinned_version": "v5p-top1m-indic3-forced6-2026-12-06",
-  "package_dictionary_sha256": "40194409a4a0e6bff02c0fae63682a7fabf3bea0efaaf41711ca825bc85c1524",
+  "package_dictionary_sha256": "7b7b72101b3fa68a68e165f818ec9d4cb38d397d7ba30645eee44895008f2444",
   "stand_in": true,
   "encoder": "ReferenceEncoder (stand-in)",
   "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
   "tokenizers": "0.23.3",
   "python": "3.11.5",
   "result": "PASS",
-  "id_stream_sha256": "a96cf8ab6f3c0a89cfdd162afcdd8dcd76447000166e12c4d91f2556e843f497",
+  "id_stream_sha256": "b2c5b2386c48511abdc4f967fa41a5222e389ec16829f73aa6b3fe23e822258e",
   "packs": {
     "fixture": {
       "docs": 23,
@@ -234,16 +234,20 @@
       "ratio": 1.87
     },
     "golden": {
-      "docs": 18,
-      "p1536_tokens": 3932,
-      "tokens": 3811,
-      "ratio": 1.032
+      "docs": 38,
+      "p1536_tokens": 4332,
+      "tokens": 4160,
+      "ratio": 1.041
     }
   },
   "checks": {
+    "D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed": {
+      "pass": true,
+      "detail": "7b7b72101b3fa68a…"
+    },
     "D1 dictionary_sha256 and version are the pins": {
       "pass": null,
-      "detail": "40194409a4a0e6bf…, Team 3 stand-in (ours, not KE2's)"
+      "detail": "7b7b72101b3fa68a…, Team 3 stand-in (ours, not KE2's)"
     },
     "D1 every file MANIFEST lists has its sha256 and size": {
       "pass": true,
@@ -291,15 +295,15 @@
     },
     "E1 round trip: bytes(encode(x)) == normalizer(x); ids < V; no special id": {
       "pass": true,
-      "detail": "11,241 docs in 38 packs: 0 round-trip, 0 out-of-range, 0 special"
+      "detail": "11,261 docs in 38 packs: 0 round-trip, 0 out-of-range, 0 special"
     },
     "E4 each forced string is its one forced id, in order; no other forced id": {
       "pass": true,
-      "detail": "616 forced strings in the text; 0 docs wrong"
+      "detail": "622 forced strings in the text; 0 docs wrong"
     },
     "E3 determinism: encode_batch == encode == fresh process": {
       "pass": true,
-      "detail": "id stream sha256 a96cf8ab6f3c0a89…"
+      "detail": "id stream sha256 b2c5b2386c48511a…"
     },
     "N2 NOTE: p1536 tokens / tokens": {
       "pass": null,
@@ -308,6 +312,10 @@
     "E5 NOTE: golden ids": {
       "pass": null,
       "detail": "runs with encoder v2 only (--encoder-cmd and --golden)"
+    },
+    "E6 NOTE: serve check golden": {
+      "pass": null,
+      "detail": "runs with encoder v2 only (--encoder-cmd ... check and --golden)"
     }
   }
 }

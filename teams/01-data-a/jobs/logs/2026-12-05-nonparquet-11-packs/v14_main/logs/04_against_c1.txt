@@ -1,0 +1,6 @@
+run_c1.sh: cleaner 82346075 runner 09ef7970 manifest c3de2a55 workers 4 in 1444766 out 1410277 {'drop': 34489, 'fix': 370565, 'keep': 1039712} errors 0 parts 86 wall 1915.4 s, peak RSS 830.6 MiB
+this run: cleaner 5589d8f4 runner a8930a2a manifest c3de2a55 workers 4 in 1444766 out 1410276 {'drop': 34490, 'fix': 370561, 'keep': 1039715} errors 0 parts 86 wall 1959.2 s, peak RSS 787.6 MiB
+83 of 86 cleaned parts byte-identical; parts that differ: 3
+  train/en-dclm/part-00000.parquet actions before {'drop': 865, 'fix': 6561, 'keep': 38819} now {'drop': 866, 'fix': 6560, 'keep': 38819}
+  train/en-dclm/part-00001.parquet actions before {'drop': 276, 'fix': 2185, 'keep': 12661} now {'drop': 276, 'fix': 2185, 'keep': 12661}
+  train/math-finemath/part-00000.parquet actions before {'drop': 2609, 'fix': 8304, 'keep': 18209} now {'drop': 2609, 'fix': 8301, 'keep': 18212}

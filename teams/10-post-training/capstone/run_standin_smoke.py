@@ -86,10 +86,13 @@ def main(argv=None):
     parser.add_argument("--keep-canary-state-dir", type=Path, default=None, help="Canary directory")
     parser.add_argument("--keep-weights-dir", type=Path, default=None, help="Team 7 weights directory")
     parser.add_argument("--steps", type=int, default=42, help="Stand-in matched steps per arm")
+    parser.add_argument("--eval-batch-tokens", type=int, help="passed to dryrun2_dt_compare.py (required with --allow-mock; no default)")
     args = parser.parse_args(argv)
     if not args.allow_mock:
         print(REFUSAL, file=sys.stderr)
         return 2
+    if args.eval_batch_tokens is None or args.eval_batch_tokens < 1:
+        parser.error("--eval-batch-tokens is required with --allow-mock (at least 1; there is no default)")
     for flag, folder in (("--out", args.out), ("--keep-canary-state-dir", args.keep_canary_state_dir)):
         if folder and folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
             parser.error(f"{flag} {folder} is not an empty folder; the mock never writes over existing files")
@@ -178,6 +181,7 @@ def main(argv=None):
         "--tokenizer", str(TEAM10 / "chat-format" / "chat_format_v0.md"),
         "--byte-table", str(TEAM10 / "chat-format" / "render.py"),
         "--heldout", str(TEAM10.parent / "05-architecture" / "heldout_v1"),
+        "--eval-batch-tokens", str(args.eval_batch_tokens),
         "--packs", str(TEAM10 / "results" / "swe_e2e.md"),
         "--steps", str(args.steps),
         "--marker-lr", "1e-2",

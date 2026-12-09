@@ -2,6 +2,7 @@
 
   python -m pytest teams/01-data-a/shards/tests/test_pack_table.py
 """
+import csv
 import json
 import re
 import sys
@@ -15,7 +16,15 @@ sys.path.insert(0, str(SHARDS.parent / "spec_v1"))
 import pack_table  # noqa: E402
 
 SCRIPT = {"bn": "Beng", "gu": "Gujr", "hi": "Deva", "kn": "Knda", "ml": "Mlym", "mr": "Deva", "or": "Orya", "sa": "Deva",
-          "ta": "Taml", "te": "Telu"}
+          "ta": "Taml", "te": "Telu", "pa": "Guru", "as": "Beng", "ne": "Deva", "mai": "Deva", "gom": "Deva", "doi": "Deva",
+          "brx": "Deva", "mni": "Beng"}
+# The 11 non-parquet packs added on 5 Dec 2026 (TSAI; teams/02-data-b/supply/non_parquet_v1.csv, #1402), with their family
+# The five registered packs outside the new Indic languages (7 Dec 2026, the registration PR): licence columns of the source list too
+SOURCE_LIST_PACKS = {"code-ling-coder-sqa", "code-stack-v3", "en-finephrase", "en-smollm-cosmopedia-v2", "math-open-web-math", "math-nemotron-cc-math", "en-finepdfs-edu", "code-nemotron-code-v2", "code-nemotron-cc-code", "fr-fw2", "de-fw2", "es-fw2"}
+NEW_LANGS_SOURCE = re.compile(r"https://huggingface\.co/datasets/[\w./-]+@[0-9a-f]{40} \(card license: [\w.-]+\); same dataset as .*")
+NON_PARQUET = {"ind-pa-indiccorp": "indic", "ind-as-indiccorp": "indic", "ind-ne-indiccorp": "indic", "ind-mai-indiccorp": "indic",
+               "ind-gom-indiccorp": "indic", "ind-doi-indiccorp": "indic", "ind-brx-indiccorp": "indic",
+               "code-swallow-code-v2": "code", "code-opc-annealing": "code", "math-swallow-math-v2": "math", "sci-pes2o": "sci"}
 
 
 @pytest.fixture(scope="module")
@@ -23,10 +32,11 @@ def table():
     return pack_table.load()
 
 
-def test_table_has_the_38_week2_packs(table):
-    kinds = {k: sorted(p for p in table if p.startswith(k + "-")) for k in ("cadj", "code", "en", "ind", "math", "sci")}
-    assert [len(v) for v in kinds.values()] == [3, 6, 4, 22, 2, 1]
-    assert sum(len(v) for v in kinds.values()) == len(table) == 38
+def test_table_has_the_38_week2_packs_the_11_non_parquet_packs_and_the_27_registered(table):
+    kinds = {k: sorted(p for p in table if p.startswith(k + "-")) for k in ("cadj", "code", "en", "ind", "math", "sci", "fr", "de", "es")}
+    assert [len(v) for v in kinds.values()] == [3, 12, 7, 51, 5, 2, 1, 1, 1]
+    assert sum(len(v) for v in kinds.values()) == len(table) == 83
+    assert set(NON_PARQUET) <= set(table) and {p: table[p]["domain"] for p in NON_PARQUET} == NON_PARQUET
 
 
 def test_domain_agrees_with_clean_py(table):
@@ -43,10 +53,13 @@ def test_indic_rows_follow_the_pack_name(table):
 
 
 def test_code_rows_follow_the_pack_name(table):
+    # the two non-parquet code packs are not named after a language: swallow-code-v2 is Python only, opc-annealing mixes them
+    language = {"code-swallow-code-v2": "python", "code-opc-annealing": "code", "code-ling-coder-sqa": "code", "code-stack-v3": "code",
+                "code-nemotron-code-v2": "code", "code-nemotron-cc-code": "code"}
     for pack, r in table.items():
         if pack.startswith("code-"):
-            assert {k: r[k] for k in pack_table.FIELDS} == {"language": pack[5:], "script": "Latn", "domain": "code",
-                                                             "lane": "code"}, pack
+            assert {k: r[k] for k in pack_table.FIELDS} == {"language": language.get(pack, pack[5:]), "script": "Latn",
+                                                             "domain": "code", "lane": "code"}, pack
 
 
 def test_row_matches_the_committed_sample():
@@ -58,15 +71,27 @@ def test_row_matches_the_committed_sample():
 
 
 LICENCE_SOURCE = re.compile(r"teams/10-post-training/licences/licence_table\.md@[0-9a-f]{40} \(Stage 0\)")
+SOURCE_LIST = SHARDS.parents[1] / "02-data-b" / "supply" / "source_list_v1.csv"
+SOURCE_LIST_SOURCE = re.compile(r"teams/02-data-b/supply/source_list_v1\.csv@[0-9a-f]{40} \(licence_source: (.*)\)")
 
 
 def test_every_pack_has_a_licence_and_where_it_is_recorded(table):
     """Lab rule 1 (TSAI, 28 Nov 2026): the licence and its source are kept for every pack; the source is the Stage 0 row of
-    Team 10's licence table at a pinned revision. row() gives both, so every shard manifest records them."""
+    Team 10's licence table at a pinned revision. row() gives both, so every shard manifest records them. The 11 non-parquet
+    packs have no row in Team 10's table yet: their source is the pack's licence columns in the source list at a commit."""
+    with SOURCE_LIST.open(encoding="utf-8", newline="") as f:
+        source_list = {r["pack_id"]: r for r in csv.DictReader(f)}
     for pack, r in table.items():
         assert set(pack_table.LICENCE) <= set(r), pack
         assert isinstance(r["license"], str) and r["license"].strip(), pack
-        assert LICENCE_SOURCE.fullmatch(r["license_source"]), (pack, r["license_source"])
+        if pack in SOURCE_LIST_PACKS or pack in NON_PARQUET:
+            match = SOURCE_LIST_SOURCE.fullmatch(r["license_source"])
+            assert match and match.group(1) == source_list[pack]["licence_source"], (pack, r["license_source"])
+            assert r["license"] == source_list[pack]["licence"], pack
+        elif NEW_LANGS_SOURCE.fullmatch(r["license_source"]):  # the new Indic languages (new_langs_v1_pack_table.json): the card at a revision
+            assert pack.startswith("ind-"), pack
+        else:
+            assert LICENCE_SOURCE.fullmatch(r["license_source"]), (pack, r["license_source"])
         assert pack_table.row(pack, table)["license"] == r["license"], pack
 
 
@@ -76,11 +101,11 @@ def test_every_pack_has_a_lane_from_the_agreed_six(table):
 
 
 def test_lane_counts_and_rule(table):
-    lane_of = {"cadj": "code-adjacent", "code": "code", "en": "english", "ind": "indic", "math": "math", "sci": "science"}
+    lane_of = {"cadj": "code-adjacent", "code": "code", "en": "english", "ind": "indic", "math": "math", "sci": "science", "fr": "english", "de": "english", "es": "english"}
     for pack, r in table.items():
         assert r["lane"] == lane_of[pack.split("-")[0]], pack
     counts = {lane: sum(r["lane"] == lane for r in table.values()) for lane in pack_table.LANES}
-    assert counts == {"code": 6, "code-adjacent": 3, "english": 4, "indic": 22, "math": 2, "science": 1}
+    assert counts == {"code": 12, "code-adjacent": 3, "english": 10, "indic": 51, "math": 5, "science": 2}
 
 
 def test_a_null_lane_is_refused(tmp_path):

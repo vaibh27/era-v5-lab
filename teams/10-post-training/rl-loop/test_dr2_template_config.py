@@ -143,6 +143,8 @@ def refusals(cfg: dict, algos: tuple[str, ...], schemes: tuple[str, ...]) -> lis
     if v1 and t.get("tis_clip"):
         why.append("objective_v1 with tis_clip")
     sampler = t.get("sampler")
+    if float(t["temperature"]) != 1.0:
+        why.append("train.temperature must be 1.0")
     if v1 and sampler == "vllm" and float(t["temperature"]) != 1.0:
         why.append("objective_v1 + vllm needs temperature 1.0")
     if (sampler == "quant") != (t.get("quant") is not None):

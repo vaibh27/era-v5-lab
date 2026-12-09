@@ -261,7 +261,7 @@ class QuantRolloutSampler:
             s = slice(i * k, (i + 1) * k)
             prompt = torch.tensor([list(p)] * k, dtype=torch.long, device=dev)
             result.append(rollout.Rollout(torch.cat([prompt, comp[s]], 1), cmask[s], lp[s]))
-        return result
+        return rollout.tag_reasons(result, prompts, eos, max_new)
 
     def summary(self) -> dict:
         return {**(self.info or {"scheme": self.scheme}), "refreshes": self.refreshes,

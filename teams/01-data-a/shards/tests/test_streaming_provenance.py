@@ -179,6 +179,45 @@ def test_a_streamed_part_passes_with_dedup_deferred(work, cfg):
                                      "apply": provenance.DEFERRED, "drop_list_sha256": ""}}
 
 
+@pytest.fixture
+def work_off(tmp_path, cfg):
+    """Like work, with the run's cleaner config set to "minhash": false first (the clean job's summary pins the config's sha256)."""
+    edit_json(cfg, minhash=False)
+    work = tmp_path / "work" / "pk-a-00000"
+    stream_part(work, cfg, "train", "pk-a/part-00000.parquet", rows("pk-a", "a"), f2_drop=("a1",), minhash=False)
+    return work
+
+
+def test_minhash_off_says_disabled_by_decision_and_never_deferred(work_off, cfg):
+    """PA-006: with "minhash": false nothing is pending. The record and the part say so, in a field value of its own."""
+    p = load(work_off, cfg)
+    off = provenance.MINHASH_DISABLED
+    assert off == "minhash_disabled"
+    assert p["record"]["dedup"] == {"overlap": off, "dedup": off, "apply": off, "drop_list_sha256": ""}
+    assert p["dedup"]["status"] == off and p["dedup"]["drop_list_sha256"] == ""
+    assert p["deferred"] == {"overlap": off, "dedup": off, "apply": off}
+    assert "deferred" not in json.dumps(p["record"]) and provenance.DEFERRED not in json.dumps(p["record"])
+
+
+def test_minhash_on_still_says_deferred(work, cfg):
+    p = load(work, cfg)
+    assert p["dedup"]["status"] == provenance.DEFERRED
+    assert set(p["record"]["dedup"].values()) == {provenance.DEFERRED, ""}
+
+
+def test_minhash_off_part_manifest_and_shard_say_disabled(work_off, cfg, table, tmp_path, dictionary):
+    out = tmp_path / "02-shards"
+    assert shards(work_off, cfg, table, out, dictionary) == 0
+    record = json.loads((out / "cleaning_pipeline.json").read_text(encoding="utf-8"))
+    assert record["dedup"]["dedup"] == provenance.MINHASH_DISABLED
+    part = json.loads((out / "parts/train/pk-a/part-00000.parquet.json").read_text(encoding="utf-8"))
+    assert part["dedup"] == provenance.MINHASH_DISABLED
+    assert part["drop_list"] == {"sha256": "", "status": provenance.MINHASH_DISABLED}
+    assert part["deferred"] == {s: provenance.MINHASH_DISABLED for s in ("overlap", "dedup", "apply")}
+    for f in out.glob("*.md"):
+        assert "deferred to the global drop list" not in f.read_text(encoding="utf-8")
+
+
 def test_a_streamed_part_needs_its_f2_report(work, cfg):
     (work / "01-f2/train/pk-a/part-00000.parquet.f2.json").unlink()
     with pytest.raises(provenance.Stop, match="the F2 report of train/pk-a/part-00000.parquet not found"):
@@ -570,6 +609,39 @@ def test_the_stage_template_runs_f2_part_not_run_f2_v3():
     assert "teams/01-data-a/pipeline/f2_part.py" in f2["cmd"] and not any("run_f2_v3" in a for a in f2["cmd"])
 
 
+def test_the_stage_template_passes_every_shard_spec_value_as_a_variable(monkeypatch):
+    """TSAI's priority list (6 Dec), item 3: the stage files pass --forced-rows, --forced-start and --forced-placeholders
+    (#1522), and stage values stay variables. The template's shards command must use only run_shards.py's own options, give
+    every required one, and pass every ShardSpec value (verify_shards.add_spec_arguments) as a <...> placeholder that TSAI
+    fills at run time, never a literal."""
+    import argparse
+    import verify_shards
+    template = json.loads((HERE.parents[2] / "02-data-b/pipeline/stages_team1_template.json").read_text(encoding="utf-8"))
+    cmd = next(s for s in template["stages"] if s["name"] == "shards")["cmd"]
+
+    class Parser(Exception):
+        pass
+
+    def capture(self, *args, **kwargs):
+        raise Parser(self)
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", capture)
+    with pytest.raises(Parser) as got:
+        rs.main([])
+    actions = got.value.args[0]._actions
+    known = {s for act in actions for s in act.option_strings}
+    required = {act.option_strings[0] for act in actions if act.required}
+    flags = [x for x in cmd if x.startswith("--")]
+    assert set(flags) <= known, sorted(set(flags) - known)
+    assert required <= set(flags), sorted(required - set(flags))
+    spec = argparse.ArgumentParser(add_help=False)
+    verify_shards.add_spec_arguments(spec)
+    spec_flags = {s for act in spec._actions for s in act.option_strings}
+    assert {"--forced-rows", "--forced-start", "--forced-placeholders"} <= spec_flags <= set(flags)
+    for flag in sorted(spec_flags):
+        value = cmd[cmd.index(flag) + 1]
+        assert value.startswith("<") and value.endswith(">"), (flag, value)
+
+
 # --- TSAI, second note on #1373: the config of record, and dictionary mode --------------------------------------------------
 
 def test_a_streamed_part_made_with_the_config_of_record_keeps_its_signatures(tmp_path, run, table, dictionary):
@@ -593,8 +665,17 @@ def test_a_config_without_minhash_is_refused_for_streaming(work, cfg):
     data = json.loads(cfg.read_text(encoding="utf-8"))
     data.pop("minhash")
     cfg.write_text(json.dumps(data), encoding="utf-8")
-    with pytest.raises(provenance.Stop, match=r'no "minhash": true \(R2\)'):
+    with pytest.raises(provenance.Stop, match=r'no "minhash" key \(R2\)'):
         load(work, cfg)
+
+
+def test_minhash_off_by_decision_needs_no_signature_files(tmp_path, cfg):
+    data = json.loads(cfg.read_text(encoding="utf-8"))
+    data["minhash"] = False
+    cfg.write_text(json.dumps(data), encoding="utf-8")
+    work = tmp_path / "work" / "pk-a-00000"
+    stream_part(work, cfg, "train", "pk-a/part-00000.parquet", rows("pk-a", "a"), minhash=False)
+    load(work, cfg)  # no Stop: the config says minhash is off
 
 
 def test_a_part_whose_clean_job_signed_nothing_is_refused(tmp_path, cfg):
@@ -814,3 +895,402 @@ def test_a_claimed_part_sharded_with_no_f2_records_its_claim(work, cfg, table, t
     job_path.write_text(json.dumps(job), encoding="utf-8")
     with pytest.raises(provenance.Stop, match="the clean job's claim gives rows 1"):
         provenance.load(work / "00-clean/train/pk-a/part-00000.parquet", cfg.parent.parent / "pipeline_manifest.json", no_f2=True)
+
+
+# --- dictionary mode: tokenizer, dictionary and encoder are three pins in separate fields; the runner's own summary verifies ---------
+
+def _fake_dictionary(root, tok_json, vocab, eos):
+    """A real Dictionary directory (MANIFEST.json with its dictionary_sha256, tokenizer_p1536.json, tables/) around the small test BPE.
+    Only the encoder process is replaced, by StandInEncoder below."""
+    import tokenize_stage as ts
+    root.mkdir()
+    shutil.copy(tok_json, root / "tokenizer_p1536.json")
+    (root / "tables").mkdir()
+    (root / "tables" / "inv.u32").write_bytes(b"\0" * 8)
+    files = {rel: {"bytes": (root / rel).stat().st_size, "sha256": sha(root / rel)} for rel in ("tokenizer_p1536.json", "tables/inv.u32")}
+    m = {"dictionary_version": "test-dictionary", "vocab_size": vocab, "eos_token_id": eos, "files": files}
+    m["dictionary_sha256"] = ts.manifest_digest(m)
+    (root / "MANIFEST.json").write_text(json.dumps(m), encoding="utf-8")
+    return m["dictionary_sha256"]
+
+
+class StandInEncoder:
+    """tokenize_stage.UnitTokenizer without the Rust process: the ids of the test BPE and the EOS, the same call surface the writer and the verifier use."""
+    def __init__(self, dictionary, threads=8, binary=None, eos=True, log_path=None, max_batch_bytes=64 << 20, selfcheck=True, rt_check=False, max_doc_bytes=None):
+        from tokenizers import Tokenizer
+        self.d, self.binary, self.eos = dictionary, str(binary), eos
+        self.tok = Tokenizer.from_file(str(dictionary.tokenizer_path))
+
+    def encode_batch(self, texts):
+        import numpy as np
+        from tokenize_stage import Doc
+        out = []
+        for t in texts:
+            normed = self.tok.normalizer.normalize_str(t) if self.tok.normalizer is not None else t
+            ids = self.tok.encode(normed).ids + ([self.d.eos_id] if self.eos else [])
+            out.append(Doc(ids=np.array(ids, dtype=np.uint32), n_bytes_nfc=len(normed.encode("utf-8")), n_bytes_raw=len(t.encode("utf-8")), rt_ok=True))
+        return out
+
+    def roundtrip_ok(self, ids, text, doc=None):
+        return True
+
+    def close(self):
+        pass
+
+
+def _byte_table_of(tok_json, folder):
+    """The plain byte table of the test BPE (the files and pin of #1510's export_byte_table.py): row i = the bytes of token i under GPT-2's byte-to-character map; the EOS gets its text."""
+    from tokenizers import Tokenizer
+    import dictionary_stand_in as si
+    to_char = {}   # byte -> the character the byte-level pre-tokenizer shows it as: ByteLevel.alphabet() is those 256 characters in byte order of GPT-2's map
+    printable = list(range(33, 127)) + list(range(161, 173)) + list(range(174, 256))
+    n = 0
+    for b in range(256):
+        to_char[b] = chr(b) if b in printable else chr(256 + n)
+        n += 0 if b in printable else 1
+    from_char = {c: b for b, c in to_char.items()}
+    tok = Tokenizer.from_file(str(tok_json))
+    vocab = tok.get_vocab(with_added_tokens=True)
+    rows = [b""] * len(vocab)
+    for token, i in vocab.items():
+        rows[i] = token.encode("utf-8") if token == "<|endoftext|>" else bytes(from_char[c] for c in token)
+    return folder, si.write_byte_table(folder, rows)
+
+
+def _dictionary_run(monkeypatch, work, cfg, table, tmp_path, tok_json, *extra):
+    import shard_writer
+    import tokenize_stage
+    from tokenizers import Tokenizer
+    monkeypatch.setattr(tokenize_stage, "UnitTokenizer", StandInEncoder)
+    monkeypatch.setattr(shard_writer, "UnitTokenizer", StandInEncoder)
+    tok = Tokenizer.from_file(str(tok_json))
+    vocab, eos = tok.get_vocab_size(with_added_tokens=True), tok.token_to_id("<|endoftext|>")
+    droot = tmp_path / "dictionary_dir"
+    dsha = _fake_dictionary(droot, tok_json, vocab, eos)
+    encoder = tmp_path / "supertok_enc"
+    encoder.write_bytes(b"stand-in for the encoder binary")
+    out = tmp_path / "02-shards-dictionary"
+    btable, bpin = _byte_table_of(tok_json, tmp_path / "byte_table")   # #1536: the ids are decoded through the pinned plain byte table, never the encoder's word
+    code = rs.main(["--input", str(work / "01-f2"), "--manifest", str(cfg.parent.parent / "pipeline_manifest.json"), "--dictionary", str(droot), "--encoder", str(encoder),
+                    "--byte-table", str(btable), "--byte-table-sha256", bpin, "--threads", "1", "--vocab-size", str(vocab), "--eos-id", str(eos), "--tokenizer-sha256", dsha, "--dataset-version", "corpus-v1",
+                    "--pack-table", str(table), "--out", str(out), "--in-process", *extra])
+    return code, out, droot, dsha, sha(encoder), encoder, btable, bpin
+
+
+def test_a_dictionary_mode_summary_verifies_and_keeps_the_three_pins_apart(work, cfg, table, tmp_path, dictionary, monkeypatch):
+    import verify_shards
+    code, out, droot, dsha, esha, encoder, btable, bpin = _dictionary_run(monkeypatch, work, cfg, table, tmp_path, dictionary)
+    assert code == 0
+    summary = json.loads((out / "shards_summary.json").read_text(encoding="utf-8"))
+    assert summary["verified"] is True and summary["problems"] == []          # the runner verified its own summary
+    settings = summary["settings"]
+    assert settings["tokenizer_sha256"] == sha(dictionary)                      # the p1536 file inside the dictionary
+    assert settings["dictionary_sha256"] == dsha and settings["encoder_sha256"] == esha
+    assert len({settings["tokenizer_sha256"], settings["dictionary_sha256"], settings["encoder_sha256"]}) == 3
+    manifest = json.loads((out / "pk-a-train-000000.json").read_text(encoding="utf-8"))
+    part = json.loads((out / "parts/train/pk-a/part-00000.parquet.json").read_text(encoding="utf-8"))
+    assert manifest["tokenizer_sha256"] == sha(dictionary) and manifest["dictionary_sha256"] == dsha
+    assert part["tokenizer_sha256"] == sha(dictionary) and part["dictionary_sha256"] == dsha and part["encoder_sha256"] == esha
+    import numpy as np
+    header = np.fromfile(out / "pk-a-train-000000.bin", dtype="<i4", count=256)
+    assert header[3:11].astype("<i4").tobytes().hex() == dsha and not header[11:].any()   # header slots 3-10: the dictionary
+    # the verifier on the finished folder, from the summary file, as verify_shards.py's command line does
+    spec = rs.verify_shards.make_spec(summary["settings"]["vocab_size"], summary["settings"]["eos_id"], dsha, summary["settings"]["special_start"])
+    problems, _ = verify_shards.verify(out, None, None, table, summary, spec=spec, final=work / "01-f2", f2_set=provenance.f2_pin(), dictionary=droot, encoder=encoder, threads=1, byte_table_folder=btable, byte_table_sha256=bpin)
+    assert problems == []
+    # one pin changed in the summary: named, with its field
+    for key, other in (("tokenizer_sha256", "1" * 64), ("dictionary_sha256", "2" * 64), ("encoder_sha256", "3" * 64)):
+        bad = json.loads(json.dumps(summary))
+        bad["settings"][key] = other
+        problems, _ = verify_shards.verify(out, None, None, table, bad, spec=spec, final=work / "01-f2", f2_set=provenance.f2_pin(), dictionary=droot, encoder=encoder, threads=1, byte_table_folder=btable, byte_table_sha256=bpin)
+        assert any(f"summary's {key} is {other!r}" in p for p in problems), (key, problems)
+
+
+# --- PA-005: a kept document traces back to its source file and row after the scratch folder is gone -------------------------
+def traced_rows():
+    metas = [{"_id": "x7", "_row": 7, "_part": "data/en/train/000.parquet"}, {"_id": "x11", "_row": 11, "_part": "data/en/train/000.parquet"},
+             {"_id": "x13", "_row": 13, "_part": "data/en/train/000.parquet"}]
+    return [dict(d, source="hub/set | en", meta=json.dumps(m)) for d, m in zip(rows("pk-a", "a"), metas)]
+
+
+def test_a_kept_doc_traces_to_its_source_row_and_the_part_manifest_keeps_the_extraction(cfg, table, tmp_path, dictionary):
+    work = tmp_path / "work" / "pk-a-00000"
+    stream_part(work, cfg, "train", "pk-a/part-00000.parquet", traced_rows(), f2_drop=("a1",))
+    settings = {"format": ".jsonl", "split": "train", "filters": ["lang=en"], "max_text_bytes": 0}
+    claim = {**claim_of(work), "hub_id": "hub/set", "revision": "r" * 40, "settings": settings,
+             "source_rows": 20, "filtered_rows": 5, "repeated_rows": 1, "too_long_rows": 0}
+    edit_json(work / "00-clean/job_summary.json", scope="streaming (claim)", claim=claim)
+    out = tmp_path / "02-shards"
+    assert shards(work, cfg, table, out, dictionary) == 0
+    shutil.rmtree(tmp_path / "work")  # the scratch folder is gone
+    manifest = json.loads((out / "pk-a-train-000000.json").read_text(encoding="utf-8"))
+    docs = pq.read_table(out / manifest["sample_metadata_uri"]).to_pylist()
+    assert [(d["doc_id"], d["source_file"], d["source_row"]) for d in docs] == [
+        ("a0", "data/en/train/000.parquet", 7), ("a2", "data/en/train/000.parquet", 13)]  # a1 was dropped by F2, so input_row is not the source row
+    assert set(pq.read_table(out / manifest["sample_metadata_uri"]).column_names) >= {"source_file", "source_row"}
+    assert "water" not in json.dumps(docs)
+    part = json.loads((out / "parts/train/pk-a/part-00000.parquet.json").read_text(encoding="utf-8"))
+    assert part["source"] == {"hub_id": "hub/set", "revision": "r" * 40}
+    assert part["extraction_settings"] == settings
+    want = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert part["extraction_settings_sha256"] == want
+    assert part["filter_counters"] == {"source_rows": 20, "rows": claim["rows"], "filtered_rows": 5, "repeated_rows": 1, "too_long_rows": 0}
+    assert manifest["programming_language"] == "go" and manifest["translation_provenance"] == "native"
+
+
+def test_a_part_without_source_columns_has_a_null_source_row(work, cfg, table, tmp_path, dictionary):
+    out = tmp_path / "02-shards"
+    assert shards(work, cfg, table, out, dictionary) == 0
+    docs = pq.read_table(out / "pk-a-train-000000.docs.parquet").to_pylist()
+    assert [d["source_row"] for d in docs] == [None, None] and docs[0]["source_file"] == "train/pk-a/part-00000.parquet"
+
+
+def test_programming_language_and_translation_provenance_come_from_the_pack():
+    import pack_table
+    assert pack_table.programming_language("code-go") == "go" and pack_table.programming_language("code-stack-v3") is None
+    assert pack_table.programming_language("en-dclm") is None
+    assert pack_table.translation_provenance("ind-hi-sangraha-s") == "translated"
+    assert pack_table.translation_provenance("ind-hi-hplt") == "native" and pack_table.translation_provenance("x", "corpus v1 (translated)") == "translated"
+
+
+# --- audit V2, PA-004: a peS2o validation file goes through the shards stage and gets a done record ---------------------------------
+def stage_split(pack):
+    """The --split the pack's generated shards stage passes to run_shards.py (None: the stage gives none, so the default train)."""
+    stage = json.loads((HERE.parents[2] / "02-data-b/pipeline/stages_packs" / f"stages_top1m_{pack}.json").read_text(encoding="utf-8"))
+    cmd = next(s["cmd"] for s in stage["stages"] if s["name"] == "shards")
+    return cmd[cmd.index("--split") + 1] if "--split" in cmd else None
+
+
+def done_record(out):
+    sys.path.insert(0, str(HERE.parents[2] / "02-data-b/pipeline"))
+    import stream_v1 as sv
+    return sv.done_record(out, "a" * 40)
+
+
+def one_part(tmp_path, cfg, folder):
+    work = tmp_path / f"work-{folder}"
+    stream_part(work, cfg, folder, "pk-b/part-00000.parquet", rows("pk-b", f"{folder}_"))
+    return work
+
+
+def test_pes2o_stage_shards_the_heldout_folder_its_converter_writes():
+    from run_shards import SPLITS
+    split = stage_split("sci-pes2o")
+    assert split is not None and {"train", "heldout"} <= set(SPLITS[split])
+    assert stage_split("cadj-notebooks") is None   # a pack with no heldout file keeps the train default
+
+
+def test_pes2o_train_and_validation_parts_both_reach_a_done_record(tmp_path, cfg, table, dictionary):
+    split = stage_split("sci-pes2o")
+    for folder, kind in (("train", "train"), ("heldout", "validation")):
+        work, out = one_part(tmp_path, cfg, folder), tmp_path / f"out-{folder}"
+        assert shards(work, cfg, table, out, dictionary, "--split", split) == 0
+        entry = json.loads((out / "shards_summary.json").read_text(encoding="utf-8"))["parts"][f"{folder}/pk-b/part-00000.parquet"]
+        assert entry["status"] == "written" and entry["shards"][0]["shard_id"] == f"pk-b-{kind}-000000"
+        assert (out / f"parts/{folder}/pk-b/part-00000.parquet.json").is_file()
+        record = done_record(out)
+        assert record["counts"]["shards"] == 1 and record["counts"]["docs"] == 3 and record["pins"]["tokenizer_sha256"] == sha(dictionary)
+
+
+def test_a_validation_part_with_the_train_default_is_the_failure_the_audit_found(tmp_path, cfg, table, dictionary):
+    work, out = one_part(tmp_path, cfg, "heldout"), tmp_path / "out"
+    assert shards(work, cfg, table, out, dictionary) == 0   # exit 0, nothing written
+    assert not list(out.glob("*.bin")) and not (out / "parts").exists()
+    with pytest.raises(Exception, match="no shard manifest"):
+        done_record(out)
+
+
+# --- audit V2, PA-003: the sidecar names the source element of every doc, for sub-parts and list rows ------------------------------------
+def convert_pieces(tmp_path):
+    """The real general_to_part_v1 on two row-group sub-parts of one file; each source row holds a list of two files (two elements)."""
+    sys.path.insert(0, str(HERE.parents[2] / "02-data-b/pipeline"))
+    import general_to_part_v1 as gp
+    raw, out = tmp_path / "raw", tmp_path / "conv"
+    raw.mkdir()
+    docs = []
+    for piece, tag in (("rg0000-0000", "p0"), ("rg0001-0001", "p1")):
+        src = [{"repo_id": 7, "files": [{"content_id": f"{tag}c{e}", "content": f"print('{tag} {e}')\n", "file_path": f"{e}.py", "language": "Python",
+                                         "license": "mit"} for e in (0, 1)]}]
+        pq.write_table(pa.Table.from_pylist(src), raw / f"s__{piece}.parquet")
+        gp.convert(f"pk-b--data__s.parquet--{piece}", "o/stack", raw, out / piece, split="train", text_column="files[].content",
+                   id_column="files[].content_id", lang_label="en", revision="r" * 40)
+        docs += [d for f in sorted((out / piece / "train/pk-b").glob("*.parquet")) for d in pq.read_table(f).to_pylist()]
+    return docs
+
+
+def test_two_subparts_and_two_elements_are_all_recovered_from_the_sidecar_alone(cfg, table, tmp_path, dictionary):
+    docs = convert_pieces(tmp_path)
+    assert len(docs) == 4
+    work = tmp_path / "work" / "pk-b-00000"
+    stream_part(work, cfg, "train", "pk-b/part-00000.parquet", docs)
+    out = tmp_path / "02-shards"
+    assert shards(work, cfg, table, out, dictionary, "--require-lineage") == 0
+    shutil.rmtree(tmp_path / "work"); shutil.rmtree(tmp_path / "conv"); shutil.rmtree(tmp_path / "raw")   # every temporary folder is gone
+    side = pq.read_table(out / "pk-b-train-000000.docs.parquet").to_pylist()
+    got = sorted((r["source_file"], r["source_row"], r["source_element"], r["source_id"]) for r in side)
+    want = sorted((f"data/s.parquet#{p}", 0, e, f"{t}c{e}") for p, t in (("rg0000-0000", "p0"), ("rg0001-0001", "p1")) for e in (0, 1))
+    assert got == want
+    assert all(r["lineage_version"] == 1 and r["source_family"] == "o/stack" for r in side)
+    assert {json.loads(r["source_attrs"])["file_path"] for r in side} == {"0.py", "1.py"}
+    assert {json.loads(r["source_attrs"])["license"] for r in side} == {"mit"} and {json.loads(r["source_attrs"])["language"] for r in side} == {"Python"}
+
+
+def sidecar_with(tmp_path, **change):
+    import verify_shards as vs
+    base = {"doc_id": ["a"], "input_part": ["p"], "input_row": [0], "n_tokens": [3], "n_chars": [2], "lang_label": ["en"], "source_file": ["f#rg0000-0000"],
+            "source_row": [0], "source_element": [1], "source_id": ["x"], "source_attrs": ['{"license": "mit"}'], "source_family": ["o/d"], "lineage_version": [1]}
+    base.update(change)
+    return vs, pa.table({k: pa.array(v) for k, v in base.items()})
+
+
+def test_verify_accepts_good_lineage_and_a_legacy_sidecar_unless_the_release_profile_asks(tmp_path):
+    vs, good = sidecar_with(tmp_path)
+    assert vs.lineage_problems(good, True) == []
+    legacy = good.select(["doc_id", "input_part", "input_row", "n_tokens", "n_chars", "lang_label"])
+    assert vs.lineage_problems(legacy) == []
+    assert "legacy" in vs.lineage_problems(legacy, True)[0]
+
+
+@pytest.mark.parametrize("change,text", [({"lineage_version": [2]}, "lineage_version 2"), ({"source_file": [""]}, "source_file"),
+                                         ({"source_row": [-1]}, "source_row"), ({"source_element": [-3]}, "source_element"),
+                                         ({"source_attrs": ["[1]"]}, "source_attrs"), ({"source_attrs": ["{nope"]}, "source_attrs"),
+                                         ({"source_id": [5]}, "source_id")])
+def test_verify_names_a_malformed_lineage_field(tmp_path, change, text):
+    vs, bad = sidecar_with(tmp_path, **change)
+    assert any(text in p for p in vs.lineage_problems(bad)), vs.lineage_problems(bad)
+
+
+def test_the_release_profile_needs_row_and_family_and_every_column(tmp_path):
+    vs, t = sidecar_with(tmp_path, source_row=pa.array([None], pa.int64()), source_family=pa.array([None], pa.string()))
+    assert any("no source_row" in p and "no source_family" in p for p in vs.lineage_problems(t, True))
+    assert vs.lineage_problems(t) == []
+    vs, full = sidecar_with(tmp_path)
+    assert any("no source_family column" in p for p in vs.lineage_problems(full.drop(["source_family"])))
+
+
+# --- V3-PA-001: the sidecar keeps the real license, repository and parent fields of the source schema ---------------------------------------
+STACK = "HuggingFaceCode/stack-v3-train"
+SWALLOW = "tokyotech-llm/swallow-code-v2"
+
+
+def convert_stack(tmp_path, drop=()):
+    """The real general_to_part_v1 on rows shaped like stack-v3-train (pack_converters_v1.json evidence): repository fields on the row, the file's own
+    fields (file_path, language, license_type, detected_licenses) on each element of `files`."""
+    sys.path.insert(0, str(HERE.parents[2] / "02-data-b/pipeline"))
+    import general_to_part_v1 as gp
+    raw, out = tmp_path / "raw", tmp_path / "conv"
+    raw.mkdir(exist_ok=True)
+    src = [{"repo_path": "acme/tool", "repo_id": 4242, "commit_id": "c" * 40, "num_files": 2,
+            "github_metadata": {"branch": "main", "stars": 3},
+            "files": [{"content_id": f"id{e}", "content": f"print({e})\n", "size_bytes": 9, "file_path": f"src/f{e}.py", "language": "Python",
+                       "is_vendor": False, "license_type": "permissive", "detected_licenses": ["mit", "apache-2.0"]} for e in (0, 1)]}]
+    for e in src[0]["files"]:
+        for k in drop:
+            e.pop(k, None)
+    pq.write_table(pa.Table.from_pylist(src), raw / "s.parquet")
+    gp.convert("pk-b--data__s.parquet", STACK, raw, out, split="train", text_column="files[].content", id_column="files[].content_id", lang_label="python",
+               revision="r" * 40)
+    return [d for f in sorted((out / "train/pk-b").glob("*.parquet")) for d in pq.read_table(f).to_pylist()]
+
+
+def convert_swallow(tmp_path):
+    """Scalar rows (no list element) shaped like swallow-code-v2: every field is on the row."""
+    sys.path.insert(0, str(HERE.parents[2] / "02-data-b/pipeline"))
+    import general_to_part_v1 as gp
+    raw, out = tmp_path / "rawj", tmp_path / "convj"
+    raw.mkdir(exist_ok=True)
+    rows_ = [{"blob_id": f"b{i}", "path": f"lib/m{i}.py", "content_id": f"cid{i}", "detected_licenses": ["bsd-3-clause"], "license_type": "permissive",
+              "repo_name": "org/lib", "snapshot_id": "snap", "revision_id": "rev", "github_id": 99, "language": "Python", "extension": "py",
+              "text": f"def f{i}():\n    return {i}\n", "improved_text": "x"} for i in range(2)]
+    (raw / "t.jsonl").write_text("\n".join(json.dumps(r) for r in rows_) + "\n", encoding="utf-8")
+    gp.convert("pk-b--data__t.jsonl", SWALLOW, raw, out, split="train", text_column="text", id_column="content_id", lang_label="python",
+               meta_drop=("improved_text",), revision="r" * 40)
+    return [d for f in sorted((out / "train/pk-b").glob("*.parquet")) for d in pq.read_table(f).to_pylist()]
+
+
+def written_sidecar(tmp_path, cfg, table, dictionary, docs):
+    work = tmp_path / "work" / "pk-b-00000"
+    stream_part(work, cfg, "train", "pk-b/part-00000.parquet", docs)
+    out = tmp_path / "02-shards"
+    rc = shards(work, cfg, table, out, dictionary, "--require-lineage")
+    return rc, out
+
+
+def test_v3_pa001_stack_v3_license_repository_and_commit_survive_without_the_raw_files(cfg, table, tmp_path, dictionary):
+    docs = convert_stack(tmp_path)
+    rc, out = written_sidecar(tmp_path, cfg, table, dictionary, docs)
+    assert rc == 0
+    shutil.rmtree(tmp_path / "work"); shutil.rmtree(tmp_path / "conv"); shutil.rmtree(tmp_path / "raw")
+    side = pq.read_table(out / "pk-b-train-000000.docs.parquet").to_pylist()
+    assert len(side) == 2 and {r["source_family"] for r in side} == {STACK}
+    attrs = [json.loads(r["source_attrs"]) for r in side]
+    assert {a["file_path"] for a in attrs} == {"src/f0.py", "src/f1.py"}
+    for a in attrs:
+        assert a["license_type"] == "permissive" and a["detected_licenses"] == ["mit", "apache-2.0"] and a["language"] == "Python"
+        assert (a["repo_id"], a["repo_path"], a["commit_id"]) == (4242, "acme/tool", "c" * 40)
+        assert a["source_parent"] == "repo_id:4242"                      # the repository, which is not the dataset in source_family
+
+
+def test_v3_pa001_scalar_swallow_rows_keep_their_attributes(cfg, table, tmp_path, dictionary):
+    docs = convert_swallow(tmp_path)
+    rc, out = written_sidecar(tmp_path, cfg, table, dictionary, docs)
+    assert rc == 0
+    side = pq.read_table(out / "pk-b-train-000000.docs.parquet").to_pylist()
+    attrs = [json.loads(r["source_attrs"]) for r in side]
+    assert len(attrs) == 2 and all(a["license_type"] == "permissive" and a["detected_licenses"] == ["bsd-3-clause"] and a["repo_name"] == "org/lib"
+                                   and a["language"] == "Python" and a["path"].startswith("lib/") and a["source_parent"] == "repo_name:org/lib" for a in attrs)
+    assert {r["source_family"] for r in side} == {SWALLOW} and {r["source_id"] for r in side} == {"cid0", "cid1"}
+
+
+@pytest.mark.parametrize("drop", ["license_type", "detected_licenses", "file_path", "language"])
+def test_v3_pa001_a_missing_required_source_attribute_fails_admission(cfg, table, tmp_path, dictionary, drop):
+    docs = convert_stack(tmp_path, drop=(drop,))
+    rc, out = written_sidecar(tmp_path, cfg, table, dictionary, docs)
+    assert rc != 0
+
+
+def test_v3_pa001_the_release_validator_needs_the_attributes_of_the_selected_source():
+    import verify_shards as vs
+    import pyarrow as pa_
+    base = {"doc_id": ["a"], "input_part": ["p"], "input_row": [0], "n_tokens": [3], "n_chars": [2], "lang_label": ["en"], "source_file": ["f"],
+            "source_row": [0], "source_element": [None], "source_id": ["x"], "source_family": [STACK], "lineage_version": [1]}
+    full = {"file_path": "a.py", "language": "Python", "license_type": "p", "detected_licenses": [], "repo_id": 1, "repo_path": "o/r", "commit_id": "c",
+            "source_parent": "repo_id:1"}
+
+    def check(attrs, required=True):
+        meta = pa_.table({k: pa_.array(v) for k, v in dict(base, source_attrs=[json.dumps(attrs) if attrs is not None else None]).items()})
+        return vs.lineage_problems(meta, required)
+    assert check(full) == [] and check(None) and check({k: v for k, v in full.items() if k != "commit_id"})
+    assert check(None, required=False) == []                              # not the release profile: unchanged
+    assert vs.lineage_problems(pa_.table({k: pa_.array(v) for k, v in dict(base, source_attrs=['{"x": 1}'], source_family=["other/ds"]).items()}), True) == []
+
+
+def test_v3_pa001_required_attributes_are_columns_of_the_converter_evidence():
+    import verify_shards as vs
+    conv = json.loads((HERE.parents[2] / "02-data-b/pipeline/pack_converters_v1.json").read_text(encoding="utf-8"))["packs"]
+    for pack, row in conv.items():
+        need = vs.REQUIRED_ATTRS.get(row["args"].get("hub_id"))
+        if not need:
+            continue
+        cols = " ".join(row["evidence"]["columns"])
+        for attr in need:
+            assert attr == "source_parent" or attr.replace("lang", "lang") in cols or f"{attr}:" in cols or attr in cols, (pack, attr)
+        assert row["converter"] == "general_to_part_v1"                    # the converter that stamps --require-lineage
+
+
+def test_v3_pa001_text_piece_locator_is_kept():
+    import shard_writer as sw
+    meta = json.dumps({"_part": "IndicCorpV2/hi.txt", "_piece": 3, "_line": 5, "_offset": 1234})
+    lin = sw.source_lineage(meta, "ai4bharat/IndicCorpV2 | hi.txt", "p", 0)
+    assert lin["source_file"] == "IndicCorpV2/hi.txt#pc000003" and lin["source_row"] == 4
+    assert json.loads(lin["source_attrs"]) == {"line": 5, "byte_offset": 1234}
+
+
+def test_v3_pa001_a_ke2_piece_record_is_kept_in_the_part_manifest():
+    import provenance as pv
+    piece = {"id": "p1", "hub_id": "h", "revision": "r" * 40, "file": "f.txt", "file_sha256": "a" * 64, "start": 0, "end": 9, "code_sha256": {"x": "y"}}
+    job = {"clean_sha256": "c" * 64, "config_sha256": "d" * 64, "scope": pv.CLAIM_SCOPE}
+    cleaned = {"status": "cleaned", "output_sha256": "e" * 64, "input_sha256": "f" * 64, "input_rows": 1}
+    claim = {"schema": "part-claim-v1", "part": "train/pk/x.parquet", "sha256": "f" * 64, "bytes": 1, "rows": 1, "piece_sha256": "a" * 64, "piece": piece}
+    rec = pv._clean_record(dict(job, claim=claim), "j.json", cleaned, {}, "train", "pk/x.parquet")
+    assert rec["claim"]["piece"]["revision"] == "r" * 40 and "code_sha256" not in rec["claim"]["piece"]

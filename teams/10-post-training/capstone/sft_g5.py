@@ -52,6 +52,7 @@ HERE = Path(__file__).resolve().parent
 TEAM10 = HERE.parent
 sys.path.insert(0, str(TEAM10 / "rl-loop"))
 sys.path.insert(0, str(HERE))
+import exposure_guard  # noqa: E402  rl-loop/exposure_guard.py
 
 
 def _load(name: str, path: Path):
@@ -101,23 +102,55 @@ class _Body(nn.Module):
         return _Hidden(self._owner.lm.hidden(input_ids, valid))
 
 
+class _ValidHead:
+    """The G5 head with its padded-only output columns cut (the same rule as the RL native protocol's restrict): a call returns
+    logits[..., :valid]; every other attribute is the head's own."""
+
+    def __init__(self, head, valid_vocab: int):
+        self._head, self._valid = head, int(valid_vocab)
+
+    def __call__(self, h):
+        return self._head(h)[..., :self._valid]
+
+    def __getattr__(self, name):
+        return getattr(self._head, name)
+
+
+class _ValidLM:
+    """Team 5's language model as `week2.evaluation.evaluate` calls it (`hidden`, `head`, eval/train), with the head's padded-only columns cut."""
+
+    def __init__(self, lm, valid_vocab: int):
+        self._lm = lm
+        self.head = _ValidHead(lm.head, valid_vocab)
+
+    def hidden(self, *args, **kwargs):
+        return self._lm.hidden(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._lm, name)
+
+
 class G5ForBench(nn.Module):
     """G5 LanguageModel with the Hugging Face-like calls the bench loss and DT calibration use. Right padding only."""
 
-    def __init__(self, lm: nn.Module):
+    def __init__(self, lm: nn.Module, valid_vocab: int | None = None):
         super().__init__()
         self.lm = lm
+        self.valid_vocab = valid_vocab      # native route (V3-PT-001): the head's padded-only columns are not tokens: cut before every loss
         object.__setattr__(self, "model", _Body(self))
 
     @property
     def lm_head(self):
-        return self.lm.head
+        return self.lm.head if self.valid_vocab is None else _ValidHead(self.lm.head, self.valid_vocab)
 
     def forward(self, input_ids, attention_mask=None):
         valid = torch.ones_like(input_ids, dtype=torch.bool) if attention_mask is None else attention_mask.bool()
         if bool((valid[:, 1:] & ~valid[:, :-1]).any()):
             raise ValueError("G5 attention has no padding mask: right padding only")
-        return _Out(self.lm(input_ids, valid))
+        out = _Out(self.lm(input_ids, valid))
+        if self.valid_vocab is not None:
+            out = _Out(out.logits[..., :self.valid_vocab])
+        return out
 
 
 # ---------------------------------------------------------------- methods
@@ -305,27 +338,64 @@ def eval_loss(wrapper: G5ForBench, rows: list[dict], device: str, micro_tokens: 
     return {"nll_per_target": total / max(count, 1), "targets": count, "rows": len(rows)}
 
 
-def forgetting_bpb(bundle, heldout: Path, sources: Path | None, device: str) -> dict:
+class _NativeArtifacts:
+    """Team 5's Artifacts as `DocumentWindows` reads them (byte lengths, pad and bos ids, identity), with `encode` replaced by the run's native
+    encoder: the held-out text becomes the ids the pretraining and SFT rows use, not the tokenizer JSON's. Nothing is normalised here, so
+    DocumentWindows' byte-conservation check refuses a text the native ids do not reproduce. Its identity names the dictionary, the encoder and the
+    segmentation, so another codec never reuses a cached window file."""
+    normalize_input = False
+
+    def __init__(self, artifacts, native):
+        self._artifacts, self._native = artifacts, native
+
+    def encode(self, text: str) -> list[int]:
+        return self._native.encode(text)
+
+    def identity(self) -> dict:
+        return {**self._artifacts.identity(), "native_encoder": {**dict(self._native.pins), "valid_vocab_size": self._native.valid_vocab_size,
+                                                                 "segmentation": "NativeProtocol.encode (ChatSplicer plain text, no normalisation)"}}
+
+    def __getattr__(self, name):
+        return getattr(self._artifacts, name)
+
+
+def native_artifacts(artifacts, native):
+    """`artifacts` for the held-out windows: itself on the legacy route, the native-encoded view when a native protocol is attached."""
+    return artifacts if native is None else _NativeArtifacts(artifacts, native)
+
+
+def forgetting_bpb(bundle, heldout: Path, sources: Path | None, device: str, max_batch_tokens: int) -> dict:
     """Team 5's own evaluate() on Team 5's DocumentWindows: the pre-training held-out bpb, same code as train_week2."""
+    if max_batch_tokens < 1:
+        raise ValueError("max_batch_tokens must be at least 1; there is no default")
     g5 = sys.modules["week2.evaluation"] if "week2.evaluation" in sys.modules else __import__("week2.evaluation").evaluation
     data = sys.modules["week2.data"] if "week2.data" in sys.modules else __import__("week2.data").data
     if device == "mps":
         launch.install_mps_double_patch()
-    val = data.DocumentWindows(heldout, bundle.artifacts, bundle.spec["block_size"], require_ids=False,
+    native = getattr(bundle, "native", None)
+    val = data.DocumentWindows(heldout, native_artifacts(bundle.artifacts, native), bundle.spec["block_size"], require_ids=False,
                                sources_path=sources)
     t0 = time.perf_counter()
-    res = g5.evaluate(bundle.model, val, 1, torch.device(device), contextlib.nullcontext, max_batch_tokens=g5.EVAL_BATCH_TOKENS)
+    # native route: the padded-only head columns are not tokens, here as in the SFT loss
+    model = bundle.model if native is None else _ValidLM(bundle.model, native.valid_vocab_size)
+    res = g5.evaluate(model, val, 1, torch.device(device), contextlib.nullcontext, max_batch_tokens=max_batch_tokens)
     keep = {k: v for k, v in res.items() if k in ("val/bpb", "val/three_group_bpb") or k.startswith("val/groups/")
             or (k.startswith("val/slices/") and k.endswith("/bpb"))}
     keep["seconds"] = round(time.perf_counter() - t0, 1)
     return keep
 
 
+# positions whose logits exist at once in the mask diagnostic: one chunk is a few [positions, vocabulary] float32 tensors, so the diagnostic's
+# peak is set by this number and the head width, never by rows x length (4 rows of 2048 at the final head width would be 39 GiB per tensor)
+MASK_CHECK_POSITIONS = 64
+
+
 def mask_checks(wrapper: G5ForBench, rows: list[dict], device: str, bundle) -> dict:
     """On real rows: (1) every unsupervised shifted position has label IGNORE and every supervised one the next id;
-    (2) the training loss equals the sum of per-position NLL over loss_mask==1 targets computed from full logits;
-    (3) moving a context token's target into or out of supervision is the only thing that changes the loss: the
-    loss is invariant to the logits at masked positions (adding noise there leaves it bit-identical)."""
+    (2) the training loss equals the sum of per-position NLL over loss_mask==1 targets;
+    (3) the loss is invariant to the logits at masked positions (noise there leaves it bit-identical), and perturbing the supervised logits
+    does change it (the control that shows the check can fail).
+    The head is applied to MASK_CHECK_POSITIONS positions at a time on the hidden states, so no [rows, positions, vocabulary] tensor exists."""
     out = {"rows": len(rows)}
     b = bench.collate(rows, 0)
     lab, ids, m = b.labels, b.input_ids, b.attention_mask
@@ -337,20 +407,36 @@ def mask_checks(wrapper: G5ForBench, rows: list[dict], device: str, bundle) -> d
                 want[i, t] = r["input_ids"][t + 1]
     out["labels_match_mask"] = bool(torch.equal(lab, want))
     db = probe.Batch(*(t.to(device) for t in (b.input_ids, b.attention_mask, b.labels, b.kinds)))
+    cap = int(MASK_CHECK_POSITIONS)
+    gen = torch.Generator(device=device).manual_seed(0)      # not the global generator: the diagnostic must not move the training stream
+    train_nll = manual = clean = noisy_sum = pert_sum = 0.0
+    n_sup = 0
     with torch.no_grad():
-        s, n = bench.target_nll_sum(wrapper, db)
-        logits = wrapper(db.input_ids, db.attention_mask).logits[:, :-1].float()
-        per = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.shape[-1]), db.input_ids[:, 1:].reshape(-1),
-                                                reduction="none").reshape(lab.shape)
-        sup = (db.labels != probe.IGNORE)
-        manual = float(per[sup].sum())
-        noisy = logits.clone()
-        noisy[~sup] += torch.randn_like(noisy[~sup]) * 10
-        s_noisy, _ = probe.masked_nll_sum(noisy, db.labels)
-        s_clean, _ = probe.masked_nll_sum(logits, db.labels)
-    out["loss_equals_manual_masked_sum"] = abs(float(s) - manual) <= 1e-3 * max(1.0, abs(manual))
-    out["loss_invariant_to_masked_logits"] = float(s_noisy) == float(s_clean)
-    out["supervised_targets"], out["context_positions"] = int(n), int(((m[:, 1:] == 1) & (lab == probe.IGNORE)).sum())
+        hidden = wrapper.model(db.input_ids, db.attention_mask).last_hidden_state[:, :-1, :]
+        valid = db.attention_mask[:, 1:] == 1
+        flat_h, flat_t, flat_l = hidden[valid], db.input_ids[:, 1:][valid], db.labels[valid]
+        for a in range(0, flat_h.shape[0], cap):
+            logits = wrapper.lm_head(flat_h[a:a + cap]).float()
+            tgt, lbl = flat_t[a:a + cap], flat_l[a:a + cap]
+            sup = lbl != probe.IGNORE
+            s_c, n_c = probe.masked_nll_sum(logits[None], lbl[None])
+            per = torch.nn.functional.cross_entropy(logits, tgt, reduction="none")
+            train_nll += float(s_c)
+            n_sup += n_c
+            manual += float(per[sup].sum())
+            clean += float(s_c)
+            noisy = logits.clone()
+            noisy[~sup] += torch.randn(int((~sup).sum()), logits.shape[-1], generator=gen, device=logits.device) * 10
+            noisy_sum += float(probe.masked_nll_sum(noisy[None], lbl[None])[0])
+            noisy = logits.clone()
+            noisy[sup] += torch.randn(int(sup.sum()), logits.shape[-1], generator=gen, device=logits.device) * 10
+            pert_sum += float(probe.masked_nll_sum(noisy[None], lbl[None])[0])
+            del logits, per, noisy
+    out["loss_equals_manual_masked_sum"] = abs(train_nll - manual) <= 1e-3 * max(1.0, abs(manual))
+    out["loss_invariant_to_masked_logits"] = noisy_sum == clean
+    out["supervised_perturbation_changes_loss"] = bool(n_sup) and pert_sum != clean
+    out["logits_positions_per_chunk"] = cap
+    out["supervised_targets"], out["context_positions"] = int(n_sup), int(((m[:, 1:] == 1) & (lab == probe.IGNORE)).sum())
     im_end = bundle.special["tokens"]["end_of_turn"]["id"]
     out["im_end_targets_supervised"] = int(((lab == im_end)).sum())
     out["assistant_header_supervised"] = any(r["loss_mask"][r["prompt_len"] - 1] == 1 for r in rows)
@@ -429,12 +515,113 @@ def marker_budget(marker_lr: float, multipliers: list[float], stats: dict) -> di
             "flag": "marker budget under the preregistered margin" if budget < need else None}
 
 
-def read_rows(path: Path, split: str) -> list[dict]:
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    bad = [r["id"] for r in rows if r.get("split") != split]
+def read_rows(path: Path, split: str, native=None) -> list[dict]:
+    """Rows of a file, all of one split. With a native protocol (the bundle's codec pins and valid vocabulary) every row must be a valid
+    sft-record-v1 record of exactly that dictionary and encoder with ids below the valid vocabulary (PT-010 validator), else the run
+    stops before training; without one, a native record is refused (a legacy bundle's embedding does not match its ids)."""
+    rows = []
+    with open(path, encoding="utf-8") as f:                 # a stream: no second copy of the whole file as one string and one list of lines
+        for line in f:
+            if line.strip():
+                rows.append(json.loads(line))
+                if len(rows) > MAX_ROWS_PER_FILE:
+                    raise SystemExit(f"{path}: more than {MAX_ROWS_PER_FILE} rows: this consumer holds a file's rows in memory (a bounded pilot); "
+                                     "a larger source needs shard files with an index and a bounded shuffle, which is not wired here")
+    schema = [r.get("schema") == NATIVE_SCHEMA for r in rows]
+    # a native record has no `split` of its own: the file named by --train/--eval is the membership. A split it does carry must agree.
+    bad = [r["id"] for r, is_native in zip(rows, schema) if (r.get("split") != split if not (native is not None and is_native) else r.get("split", split) != split)]
     if bad:
         raise SystemExit(f"{path}: {len(bad)} rows are not split={split!r}, e.g. {bad[:2]}")
+    if native is None:
+        if any(schema):
+            raise SystemExit(f"{path}: {sum(schema)} rows are sft-record-v1 records but the adapter config has no `native` block: "
+                             "the model would train on ids its embedding was not built for")
+        return rows
+    if not all(schema):
+        raise SystemExit(f"{path}: {len(rows) - sum(schema)} rows are not sft-record-v1 records (legacy re-tokenised rows) but the adapter "
+                         "config is native, e.g. " + str([r["id"] for r, ok in zip(rows, schema) if not ok][:2]))
+    nc = _native_codec_module()
+    expect = {**native.pins, "vocab_size": native.valid_vocab_size}
+    for r in rows:
+        try:
+            nc.validate_record(r, expect_codec=expect)
+        except ValueError as exc:
+            raise SystemExit(f"{path}: row {r.get('id')}: {exc}") from None
+        _derive_prompt_len(r, path)
     return rows
+
+
+def _derive_prompt_len(r: dict, path) -> int:
+    """The generation prefix of a validated native record: it ends where its first trained turn's body begins (the mask is exactly the bodies of the
+    trained turns, so that is also the index of the first 1). Set on the row. A prompt_len the record carries is not sealed by its content hash:
+    it is checked against the derivation and refused when they differ, never trusted. A record with no trained turn has no target."""
+    trained = [t for t in r["turns"] if t["train"]]
+    if not trained:
+        raise SystemExit(f"{path}: row {r.get('id')}: no trained assistant turn, so no supervised target")
+    first = trained[0]["body"]
+    if r["loss_mask"][first] != 1 or (first and r["loss_mask"][first - 1] == 1):
+        raise SystemExit(f"{path}: row {r.get('id')}: the loss mask does not start at the first trained turn's body ({first})")
+    if "prompt_len" in r and r["prompt_len"] != first:
+        raise SystemExit(f"{path}: row {r.get('id')}: prompt_len {r['prompt_len']!r} is not the {first} its turn table and mask give")
+    r["prompt_len"] = first
+    return first
+
+
+def preflight_rows(path: Path, split: str) -> int:
+    """Before the model is built: every native row of a file must be a self-consistent sft-record-v1 record with a derivable generation prefix
+    (codec pins are checked once the bundle's protocol exists). Legacy rows are left to read_rows. Returns the native rows seen."""
+    nc, seen = None, 0
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r.get("schema") != NATIVE_SCHEMA:
+                continue
+            nc = nc or _native_codec_module()
+            try:
+                nc.validate_record(r)
+            except ValueError as exc:
+                raise SystemExit(f"{path}: row {r.get('id')}: {exc}") from None
+            _derive_prompt_len(r, path)
+            seen += 1
+            if seen > MAX_ROWS_PER_FILE:
+                raise SystemExit(f"{path}: more than {MAX_ROWS_PER_FILE} rows: this consumer holds a file's rows in memory (a bounded pilot)")
+    return seen
+
+
+NATIVE_SCHEMA = "sft-record-v1"
+MAX_ROWS_PER_FILE = 100_000     # pilot size: the rows of a file are held in memory (see sft_slice_v1.MAX_SLICE_ROWS)
+
+
+def _native_codec_module():
+    p = str(HERE.parent / "sft")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import native_route  # noqa: PLC0415
+    return native_route.native_codec_module()
+
+
+def check_receipt(path: Path, native, block_size: int, files: dict) -> dict:
+    """The slice receipt (slice.json) the rows came with: its route, codec pins and length profile must be this run's, and each row file must
+    be the bytes it names. Returns what the consumer saw (the consumer receipt). Raises SystemExit naming the mismatch."""
+    rec = json.loads(Path(path).read_text(encoding="utf-8"))
+    if native is None or rec.get("route") != "native":
+        raise SystemExit(f"{path}: the slice receipt route is {rec.get('route')!r}; a receipt needs a native slice and a native adapter config")
+    for key, want in native.pins.items():
+        if (rec.get("codec") or {}).get(key) != want:
+            raise SystemExit(f"{path}: slice codec {key} {(rec.get('codec') or {}).get(key)} is not this run's {want}")
+    if not isinstance(rec.get("max_tokens"), int) or rec["max_tokens"] > block_size:
+        raise SystemExit(f"{path}: slice length profile {rec.get('max_tokens')} is above the model's block size {block_size}")
+    seen = {}
+    for name, file in files.items():
+        sha = hashlib.sha256(Path(file).read_bytes()).hexdigest()
+        want = (rec.get("files") or {}).get(Path(file).name, {}).get("sha256")
+        if want != sha:
+            raise SystemExit(f"{file}: sha256 {sha} is not the one the slice receipt names for {Path(file).name} ({want})")
+        seen[name] = {"file": Path(file).name, "sha256": sha}
+    return {"slice_receipt_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(), "max_tokens": rec["max_tokens"],
+            "firewall_record_sha256": rec.get("firewall_record_sha256"), "codec": rec["codec"], "files": seen}
 
 
 def routing_probe(lm: nn.Module, rows: list[dict], device: str, micro_tokens: int) -> torch.Tensor | None:
@@ -486,26 +673,54 @@ def save_state(lm: nn.Module, path: Path, meta: dict) -> str:
 # arguments that only say where outputs go or how often to log and save: they may differ between a run and its resume
 _RESUME_FREE = ("out", "log_every", "save_every", "max_train_seconds", "optim_state_out", "keep_weights_dir",
                 "keep_run_id", "team7_ckpt_remote", "team7_run_id", "team7_local_root", "team7_export_path",
-                "team7_allow_unchecked_env")
+                "team7_allow_unchecked_env", "exposure_budget",
+                "slice_receipt")  # the receipt is bound by its own hash (consumer_receipt), and a run without one keeps its old key
 
 
-def resume_key(args, spec: dict, base_model: nn.Module) -> str:
+# on the native route these name files whose bytes are bound by their own hash in the key (training rows, evaluation rows, held-out text and
+# its source map), so moving byte-identical files does not change the run; the legacy route keeps its key as it was
+_NATIVE_PATH_ARGS = ("train", "eval", "heldout", "heldout_sources")
+
+
+def _file_sha(path) -> str | None:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest() if path else None
+
+
+def resume_key(args, spec: dict, base_model: nn.Module, native=None, receipt: dict | None = None) -> str:
     """What a resumed run must share with the run that saved the state: the arguments, the training rows, the model
-    spec and every tensor of the base checkpoint (`base_model` before a method is applied)."""
+    spec and every tensor of the base checkpoint (`base_model` before a method is applied). On the native route also the validated slice receipt
+    (its content digest and what it admitted: codec, length profile, firewall record, files) and the bytes of every evaluation input that shapes the
+    report, so an admission, length profile or evaluation population that changed at an unchanged path is a different run."""
     h = hashlib.sha256()
     for name, t in sorted(base_model.state_dict().items()):
         h.update(name.encode())
         h.update(t.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
-    return json.dumps({"args": {k: str(v) for k, v in sorted(vars(args).items()) if k not in _RESUME_FREE},
+    free = _RESUME_FREE + (_NATIVE_PATH_ARGS if native is not None else ())
+    return json.dumps({"args": {k: str(v) for k, v in sorted(vars(args).items()) if k not in free},
                        "train_sha256": hashlib.sha256(args.train.read_bytes()).hexdigest(),
-                       "spec": spec, "base_state_sha256": h.hexdigest()}, sort_keys=True, default=str)
+                       "spec": spec, "base_state_sha256": h.hexdigest(),
+                       **({"native": native.identity(), "receipt": receipt,
+                           "eval_sha256": _file_sha(getattr(args, "eval", None)), "heldout_sha256": _file_sha(getattr(args, "heldout", None)),
+                           "heldout_sources_sha256": _file_sha(getattr(args, "heldout_sources", None))} if native is not None else {}),
+                       **({"exposure": _EXPOSURE.identity()} if _EXPOSURE is not None else {})}, sort_keys=True, default=str)
+
+
+_EXPOSURE = None   # the run's ExposureGuard (--exposure-budget, V3-PK-005); None = the budget is off
 
 
 def run(args) -> dict:
+    global _EXPOSURE
     tokenizer_sha = os.environ.get("TOKENIZER_SHA")
+    block = json.loads(args.exposure_budget.read_text(encoding="utf-8")) if getattr(args, "exposure_budget", None) else None
+    _EXPOSURE = exposure_guard.from_config(block, Path(args.out).name)
     try:
         return _train(args)
+    except BaseException as exc:    # a failed update frees its hold and rolls the ledger back to the last checkpoint; the attempt stays spent
+        if _EXPOSURE is not None:
+            _EXPOSURE.fail_quietly(exc)   # a failing ledger must not hide the error that is propagating
+        raise
     finally:  # a Team 7 run may name its tokenizer in the environment: leave the caller's as it was
+        _EXPOSURE = None
         if tokenizer_sha is None:
             os.environ.pop("TOKENIZER_SHA", None)
         else:
@@ -520,14 +735,24 @@ def _train(args) -> dict:
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     device = args.device
+    for path, split in ((args.train, "train"), (args.eval, "eval")):      # cheap row checks first: a bad file must not trigger a model load
+        preflight_rows(path, split)
     result = ta.build(args.adapter_config, device=device)
     bundle = result.require_bundle()
     lm = bundle.model
     save_every = getattr(args, "save_every", 0)
-    run_key = resume_key(args, bundle.spec, lm) if save_every else None  # the untouched base model, before any forward
-    wrapper = G5ForBench(lm)
-    train_rows = read_rows(args.train, "train")
-    eval_rows = read_rows(args.eval, "eval")
+    native = getattr(bundle, "native", None)
+    wrapper = G5ForBench(lm, None if native is None else native.valid_vocab_size)
+    if native is not None and not getattr(args, "slice_receipt", None):
+        raise SystemExit("native rows need --slice-receipt (the slice.json the rows came with): without it nothing binds their codec, length "
+                         "profile and file bytes to this run")
+    train_rows = read_rows(args.train, "train", native)
+    eval_rows = read_rows(args.eval, "eval", native)
+    receipt = None
+    if getattr(args, "slice_receipt", None):
+        receipt = check_receipt(args.slice_receipt, native, bundle.spec["block_size"], {"train": args.train, "eval": args.eval})
+    # the inputs are validated first (the receipt's codec, length profile and file hashes), then they are part of the key; still before any forward
+    run_key = resume_key(args, bundle.spec, lm, native, receipt) if save_every else None
     over = [r["id"] for r in train_rows + eval_rows if len(r["input_ids"]) > bundle.spec["block_size"]]
     if over and not args.drop_over_block:
         raise SystemExit(f"{len(over)} rows exceed block_size {bundle.spec['block_size']}; re-render with --max-tokens")
@@ -548,7 +773,9 @@ def _train(args) -> dict:
     report = {"schema": "g10-capstone-sft/1", "args": {k: str(v) for k, v in vars(args).items()},
               "adapter_status": result.status, "model_spec": bundle.spec, "train_rows": len(train_rows),
               "rows_dropped_over_block": len(over),
-              "eval_rows": len(eval_rows), "hardware": bench.hardware_label(device), "torch": torch.__version__}
+              "eval_rows": len(eval_rows), "route": "legacy-tokenizer" if native is None else "native",
+              **({"native": native.identity()} if native is not None else {}), **({"consumer_receipt": receipt} if receipt else {}),
+              "hardware": bench.hardware_label(device), "torch": torch.__version__}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     lm.eval()
@@ -557,7 +784,9 @@ def _train(args) -> dict:
     if not args.no_before:  # --no-before: another arm of the same job already measured this base model
         pre = {"eval_loss": eval_loss(wrapper, eval_rows, device, args.micro_tokens)}
         if args.heldout:
-            pre["forgetting"] = forgetting_bpb(bundle, args.heldout, args.heldout_sources, device)
+            pre["forgetting"] = forgetting_bpb(
+                bundle, args.heldout, args.heldout_sources, device, args.eval_batch_tokens
+            )
         pre["generation"], pre_recs = generate_and_judge(bundle, eval_rows, args.gen_max_new, args.gen_limit,
                                                          args.gen_seconds)
         if args.rl_tasks and args.rl_ids:
@@ -653,6 +882,9 @@ def _train(args) -> dict:
             st["dt_steps"] = [layer.current_step for _, layer in dtmask.masked_layers(lm)]
         if "writeback_step1" in report:
             st["writeback_step1"] = report["writeback_step1"]
+        if _EXPOSURE is not None:   # the ledger checkpoint and this state are made together; the state names it
+            _EXPOSURE.checkpoint(f"state{done}")
+            st["exposure"] = _EXPOSURE.state()
         return st
 
     def apply_trainer_state(st: dict) -> None:
@@ -662,6 +894,8 @@ def _train(args) -> dict:
         opt.optim_seconds, opt.steps = st["optim_seconds"], st["optim_steps"]  # plain AdamW states carry neither
         rng.setstate(st["rng"])
         order[:], log[:] = st["order"], st["log"]
+        if _EXPOSURE is not None:
+            _EXPOSURE.restore(st.get("exposure"))
         if "writeback_step1" in st:
             report["writeback_step1"] = st["writeback_step1"]
 
@@ -696,7 +930,15 @@ def _train(args) -> dict:
     cap_t0 = time.perf_counter() if team7 is not None else t0
     with block_recompute(lm, getattr(args, "grad_checkpointing", False)) as recompute_blocks:
         report["grad_checkpointing_blocks"] = recompute_blocks
+        longest = max((len(r["input_ids"]) for r in train_rows), default=0)
         for step in range(start_step, args.steps):
+            if _EXPOSURE is not None:   # hold the update's allowance before the batch is drawn or anything is dispatched
+                try:
+                    _EXPOSURE.reserve(step + 1, args.batch * longest)
+                except exposure_guard.ExposureRefused as exc:
+                    report["stopped_early"] = {"exposure_refused": str(exc), "after_step": step}
+                    print(json.dumps({"stopped_early": report["stopped_early"]}), flush=True)
+                    break
             if len(order) < args.batch:
                 perm = list(range(len(train_rows)))
                 rng.shuffle(perm)
@@ -707,10 +949,17 @@ def _train(args) -> dict:
             opt.scale_lr(lr / args.lr if args.lr > 0 else 1.0)
             opt.zero_grad(set_to_none=True)
             loss, count = bench.accumulate(wrapper, mbs, device)
+            if not math.isfinite(loss):  # before clip and before opt.step: weights and optimizer state stay untouched
+                raise SystemExit(f"non-finite loss at step {step + 1}")
             reg_val = None
             if args.method == "dt" and args.dt_lambda > 0:
                 reg_val = dtmask.regulariser_backward_(lm, dtmask.lambda_at(step, args.steps, args.dt_lambda))
-            gn = torch.nn.utils.clip_grad_norm_(params, args.clip)
+                if not math.isfinite(reg_val):
+                    raise SystemExit(f"non-finite DT regulariser at step {step + 1}")
+            try:
+                gn = torch.nn.utils.clip_grad_norm_(params, args.clip, error_if_nonfinite=True)
+            except RuntimeError as exc:
+                raise SystemExit(f"non-finite gradient norm at step {step + 1}: {exc}") from exc
             sel = (lambda t: t[marker_ids]) if args.method == "markers" else (lambda t: t)
             if step == 0:
                 p0, g0 = sel(watch.detach()).clone(), sel(watch.grad.detach()).clone()
@@ -722,6 +971,9 @@ def _train(args) -> dict:
                 report["writeback_step1"] = {"tensor": watch_name, "storage_dtype": str(watch.dtype), "lr": wlr,
                                              **bench.writeback_check(p0.cpu(), g0.cpu(), sel(watch.detach()).cpu(), wlr,
                                                                      args.wd, 1e-8)}
+            if _EXPOSURE is not None:   # what the update really processed: the real (non-padding) tokens of its batch
+                real = sum(len(train_rows[i]["input_ids"]) for i in take)
+                _EXPOSURE.record(processed=real, supervised=int(count))
             rec = {"step": step + 1, "loss": loss, "targets": count, "lr": lr, "grad_norm": float(gn)}
             if reg_val is not None:
                 rec["reg"] = reg_val
@@ -730,8 +982,6 @@ def _train(args) -> dict:
                 rec["elapsed_s"] = round(time.perf_counter() - t0, 1)
                 print(json.dumps(rec), flush=True)
             log.append(rec)
-            if not math.isfinite(loss):
-                raise SystemExit(f"non-finite loss at step {step + 1}")
             capped = bool(args.max_train_seconds) and step + 1 < args.steps \
                 and time.perf_counter() - cap_t0 > args.max_train_seconds
             if save_every and step + 1 < args.steps and (capped or (step + 1) % save_every == 0):
@@ -800,7 +1050,9 @@ def _train(args) -> dict:
                                                 report["im_end_at_targets"]["before"])
     post = {"eval_loss": eval_loss(wrapper, eval_rows, device, args.micro_tokens)}
     if args.heldout:
-        post["forgetting"] = forgetting_bpb(bundle, args.heldout, args.heldout_sources, device)
+        post["forgetting"] = forgetting_bpb(
+            bundle, args.heldout, args.heldout_sources, device, args.eval_batch_tokens
+        )
     post["generation"], post_recs = generate_and_judge(bundle, eval_rows, args.gen_max_new, args.gen_limit,
                                                          args.gen_seconds)
     if args.rl_tasks and args.rl_ids:  # does SFT give the RL prompts any signal? base vs trained, same prompts
@@ -851,7 +1103,10 @@ def _train(args) -> dict:
         report["kept_weights"] = keep_weights.save_run_folder(lm, args.keep_weights_dir, args.keep_run_id, step=len(log),
                                                               probe_fn=keep_weights.team5_probe)
     report["log"] = log
-    report["first_loss"], report["last_loss"] = log[0]["loss"], log[-1]["loss"]
+    if log:
+        report["first_loss"], report["last_loss"] = log[0]["loss"], log[-1]["loss"]
+    if _EXPOSURE is not None:
+        report["exposure"] = _EXPOSURE.summary()
     (out / "sft_report.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     priv = out / "generations.jsonl"
     with priv.open("w", encoding="utf-8") as f:
@@ -1167,6 +1422,8 @@ def save_and_export_team7(
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--adapter-config", type=Path, required=True)
+    p.add_argument("--slice-receipt", type=Path,
+                   help="native route: the slice.json the rows came with; its codec pins, length profile and file hashes must be this run's")
     p.add_argument("--train", type=Path, required=True)
     p.add_argument("--eval", type=Path, required=True)
     p.add_argument("--method", choices=("full", "lora", "dt", "markers"), required=True)
@@ -1218,11 +1475,19 @@ def parse_args(argv=None):
     p.add_argument("--max-train-seconds", type=float, default=0.0,
                    help="stop training after this long (0 = off); a resumed run counts the earlier sessions. With "
                         "--save-every and --team7-ckpt-remote it is the limit of one session, which then exits 75")
+    p.add_argument("--exposure-budget", type=Path, default=None,
+                   help="JSON {ledger_path, cap, contract, stage, source, language[, stage_caps]}: pass every update through the global exposure budget "
+                        "(registry/exposure_ledger.py). Off by default; the declaration joins the resume key when on.")
     p.add_argument("--save-every", type=int, default=0,
                    help="write resumable state every N updates (and at a --max-train-seconds stop) and resume from it "
                         "(0 = off): in <out>/train_state.pt, or with --team7-ckpt-remote through Team 7's Checkpointer")
     p.add_argument("--heldout", type=Path)
     p.add_argument("--heldout-sources", type=Path)
+    p.add_argument(
+        "--eval-batch-tokens",
+        type=int,
+        help="Token budget for Team 5 evaluate() when --heldout is set (required with --heldout; no default)",
+    )
     p.add_argument("--gen-limit", type=int, default=32)
     p.add_argument("--gen-max-new", type=int, default=48)
     p.add_argument("--device", default="cpu")
@@ -1243,7 +1508,13 @@ def parse_args(argv=None):
     p.add_argument("--keep-run-id", "--keep-weights-id", dest="keep_run_id", default="g10-sft",
                    help="run id (folder name) of the kept weights; --keep-weights-id is the spelling dryrun2_dt_compare.py passes")
     p.add_argument("--out", type=Path, required=True)
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    if a.heldout is not None:
+        if a.eval_batch_tokens is None or a.eval_batch_tokens < 1:
+            p.error("--eval-batch-tokens is required with --heldout and must be at least 1; there is no default")
+    elif a.eval_batch_tokens is not None and a.eval_batch_tokens < 1:
+        p.error("--eval-batch-tokens must be at least 1; there is no default")
+    return a
 
 
 def main(argv=None) -> int:

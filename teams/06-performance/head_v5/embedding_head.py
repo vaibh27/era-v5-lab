@@ -125,6 +125,7 @@ class KASInput(nn.Module):
         self.register_buffer("rows", rows)
         self.register_buffer("lengths", lengths)
         object.__setattr__(self, "codec", codec)            # the model owns the codec once
+        self._bag_identity_cache = None
         self.D = codec.D
         self.projection = nn.Linear(self.D, width, bias=False)
         nn.init.normal_(self.projection.weight, std=self.D ** -0.5)
@@ -166,6 +167,24 @@ class KASInput(nn.Module):
             e = e + self.res_w2(F.silu(self.res_w1(F.rms_norm(e.float(), (e.size(-1),), eps=RN_EPS[0]).to(e.dtype))))
         return e
 
+    def _bag_identity_codec(self):
+        """Cache identity only while the fixed codec buffers remain unchanged."""
+        if torch.compiler.is_compiling():
+            return False
+        g, phi = self.codec.G, self.codec.Phi
+        try:
+            versions = (g._version, phi._version)
+        except RuntimeError:
+            return False
+        cached = self._bag_identity_cache
+        if cached is not None and cached[0] is g and cached[1] is phi and cached[2] == versions:
+            return cached[3]
+        identity = (g.shape == (256, 256) and
+                    torch.equal(g, torch.eye(256, device=g.device, dtype=g.dtype)) and
+                    torch.equal(phi, torch.eye(MAX_POS, device=phi.device, dtype=phi.dtype)))
+        self._bag_identity_cache = (g, phi, versions, identity)
+        return identity
+
     def forward_bags(self, bag_tokens, bag_len):
         """TST bag input (arXiv 2605.06546 section 3.1): bag_tokens [B, Lb, s] ids (0 = padding), bag_len [B, Lb] = real tokens per bag (the real tokens come first in a bag; a skipped document
         gives bag_len 0). Returns [B, Lb, width] = the mean of the real tokens' LINEAR KAS embeddings, as ONE embedding_bag over the byte cells (the embedding is linear in the cells), with the
@@ -179,8 +198,12 @@ class KASInput(nn.Module):
         C, L = self.codec.C, MAX_POS
         with torch.autocast(device_type=bag_tokens.device.type, enabled=False):
             w = self.projection.weight.float() if self.projection.weight.dtype == torch.bfloat16 else self.projection.weight
-            rotated = torch.einsum("pk,dck->pcd", self.codec.Phi.to(w.dtype), w.reshape(-1, C, L))
-            lookup = torch.einsum("bc,pcd->pbd", self.codec.G.to(w.dtype), rotated).reshape(L * 256, -1)
+            if self._bag_identity_codec():
+                # Non-finite weights can differ from einsum: zero times NaN/Inf can propagate NaN.
+                lookup = w.reshape(-1, C, L).permute(2, 1, 0).contiguous().view(L * 256, -1)
+            else:
+                rotated = torch.einsum("pk,dck->pcd", self.codec.Phi.to(w.dtype), w.reshape(-1, C, L))
+                lookup = torch.einsum("bc,pcd->pbd", self.codec.G.to(w.dtype), rotated).reshape(L * 256, -1)
             valid = torch.arange(rows.shape[1], device=bag_tokens.device)[None, :] < lengths[:, None]
             indices = (torch.arange(rows.shape[1], device=bag_tokens.device)[None, :] * 256 + rows.long())[valid]
             # one segment per BAG: its tokens' bytes back to back; per-byte weight = rsqrt(token length) / (real tokens in the bag)

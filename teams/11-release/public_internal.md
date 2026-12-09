@@ -48,6 +48,6 @@ weekly updates, the dashboard text, the run report, the model card and the launc
 2. A draft in a pull request is public, because the repository is public. It holds only facts that are already
    public, and `[number: waiting for TSAI]` for a number that TSAI has not approved.
 3. The pull request records the lead OKs and the TSAI approval. It links only to public pull requests, never to
-   the CAP chat. TSAI approves before the G11 lead merges.
+   the CAP chat. TSAI approves and merges it.
 4. If something internal becomes public by mistake, tell the G11 lead and TSAI at once. Do not repeat the item
    in the chat while you report it.

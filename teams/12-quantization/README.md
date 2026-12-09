@@ -63,8 +63,10 @@ One command takes a G5 checkpoint to quantized GGUF files and scores, with no ma
 
 ```
 python teams/12-quantization/scripts/quantize_eval.py --checkpoint <run dir | checkpoint.pt | model.safetensors> \
-    --tokenizer teams/03-tokenizer/release/tokenizer.json --eval <items.json> --formats bf16,Q8_0,Q4_K_M --roundtrip
+    --tokenizer teams/03-tokenizer/release/tokenizer.json --eval <items.json> --formats bf16,Q8_0,Q4_K_M --roundtrip \
+    --ctx <the run's sequence length>
 ```
+`--ctx` has no default (TSAI's rule: every stage value is passed in at run time); `chain_gpu.py` and `run_loop.py` take it the same way.
 
 | Step | Script | What it does | It stops when |
 |---|---|---|---|

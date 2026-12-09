@@ -27,7 +27,7 @@ class ExpertLoadTests(unittest.TestCase):
         args = [
             "train_week2.py", "--config", "fixture.yaml",
             "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-            "--train-data", "train.jsonl", "--heldout-data", "val.jsonl",
+            "--train-data", "train.jsonl", "--heldout-data", "val.jsonl", "--eval-batch-tokens", "64",
             "--out", "unused", "--smoke", "--expert-load-every", "-1",
         ]
         errors = io.StringIO()
@@ -92,7 +92,7 @@ class ExpertLoadTests(unittest.TestCase):
             common = [
                 "train_week2.py", "--config", "fixture.yaml",
                 "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                "--train-data", str(train), "--heldout-data", str(val),
+                "--train-data", str(train), "--heldout-data", str(val), "--eval-batch-tokens", "64",
                 "--smoke", "--smoke-steps", "4", "--no-checkpoint",
                 "--logger-factory", "g5_adapter:make_writer",
             ]

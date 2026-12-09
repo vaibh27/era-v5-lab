@@ -40,7 +40,7 @@ class TstTrainerTests(unittest.TestCase):
             argv = [
                 "train_week2.py", "--config", "fixture.yaml",
                 "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                "--train-data", str(train), "--heldout-data", str(val),
+                "--train-data", str(train), "--heldout-data", str(val), "--eval-batch-tokens", "64",
                 "--smoke", "--smoke-steps", "4", "--smoke-batch-size", "1", "--smoke-seq-len", "12",
                 "--no-checkpoint", "--out", str(root / "out"),
             ]

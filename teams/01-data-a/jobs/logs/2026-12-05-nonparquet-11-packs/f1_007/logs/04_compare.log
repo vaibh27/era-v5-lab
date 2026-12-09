@@ -1,0 +1,61 @@
+PASS the same output files
+PASS the same cleaned parts in both manifests
+PASS the earlier v1.4's parts match its manifest
+PASS the narrowed v1.4's parts match its manifest
+PASS each part: the same rows, order and columns but text; the text differs only by kept example addresses
+PASS in every pack, the earlier <EMAIL> count is the narrowed one plus the addresses kept
+PASS U+202F, ZWNJ and ZWJ counts unchanged in every pack
+PASS every other file identical or explained
+PASS rule_counts.csv differs only in DA-F1-007's row
+PASS the same input manifest
+PASS the narrowed run's cleaner is spec_v1_4/clean.py
+PASS the same Python and packages
+cadj-commits: 157 documents differ; addresses kept 363 {'example': 304, 'fineweb': 3, 'noreply': 37, 'reserved': 19}; <EMAIL> 9047 -> 8684
+cadj-stackexchange: 1 documents differ; addresses kept 1 {'example': 1}; <EMAIL> 1575 -> 1574
+code-cpp: 2 documents differ; addresses kept 2 {'example': 2}; <EMAIL> 2951 -> 2949
+code-go: 8 documents differ; addresses kept 18 {'example': 18}; <EMAIL> 3756 -> 3738
+code-java: 2 documents differ; addresses kept 6 {'example': 6}; <EMAIL> 4617 -> 4611
+code-js-ts: 6 documents differ; addresses kept 21 {'example': 21}; <EMAIL> 3838 -> 3817
+code-python: 4 documents differ; addresses kept 8 {'example': 8}; <EMAIL> 7214 -> 7206
+code-rust: 5 documents differ; addresses kept 5 {'example': 5}; <EMAIL> 1501 -> 1496
+en-dclm: 4 documents differ; addresses kept 4 {'example': 4}; <EMAIL> 913 -> 909
+en-fineweb-edu: 1428 documents differ; addresses kept 1830 {'example': 12, 'fineweb': 1818}; <EMAIL> 2014 -> 184
+en-nemotroncc: 2 documents differ; addresses kept 2 {'example': 2}; <EMAIL> 2166 -> 2164
+en-nemotroncc-synth: 8 documents differ; addresses kept 9 {'example': 9}; <EMAIL> 1717 -> 1708
+ind-bn-fw2: 66 documents differ; addresses kept 78 {'fineweb': 78}; <EMAIL> 78 -> 0
+ind-gu-fw2: 124 documents differ; addresses kept 126 {'example': 1, 'fineweb': 125}; <EMAIL> 127 -> 1
+ind-hi-fw2: 76 documents differ; addresses kept 80 {'example': 1, 'fineweb': 79}; <EMAIL> 80 -> 0
+ind-kn-fw2: 40 documents differ; addresses kept 44 {'fineweb': 44}; <EMAIL> 44 -> 0
+ind-ml-fw2: 111 documents differ; addresses kept 133 {'example': 1, 'fineweb': 132}; <EMAIL> 133 -> 0
+ind-mr-fw2: 101 documents differ; addresses kept 106 {'example': 1, 'fineweb': 105}; <EMAIL> 106 -> 0
+ind-or-fw2: 55 documents differ; addresses kept 62 {'example': 1, 'fineweb': 61}; <EMAIL> 62 -> 0
+ind-sa-fw2: 10 documents differ; addresses kept 11 {'fineweb': 11}; <EMAIL> 11 -> 0
+ind-ta-fw2: 52 documents differ; addresses kept 54 {'fineweb': 54}; <EMAIL> 54 -> 0
+ind-te-fw2: 35 documents differ; addresses kept 40 {'example': 1, 'fineweb': 39}; <EMAIL> 40 -> 0
+ind-te-sangraha-v: 1 documents differ; addresses kept 1 {'example': 1}; <EMAIL> 4 -> 3
+math-megamath: 2 documents differ; addresses kept 6 {'example': 5, 'fineweb': 1}; <EMAIL> 2763 -> 2757
+sci-finepdfs: 1778 documents differ; addresses kept 6390 {'example': 7, 'fineweb': 6383}; <EMAIL> 6397 -> 7
+all packs: 4078 documents differ; addresses kept 9400 {'example': 411, 'fineweb': 8933, 'noreply': 37, 'reserved': 19}
+files: 951 {'of a part whose text differs': 242, 'identical': 522, 'record of the run': 5, 'cleaned part, text differs': 38, 'cleaned part, identical': 48, 'part JSON, seconds only': 96}
+rule_counts.csv rows only before: ['DA-F1-007,1444766,1410276,1402748,7528,0,0,34490'] only after: ['DA-F1-007,1444766,1410276,1406792,3484,0,0,34490']
+before d6ffe4b6 in 1444766 out 1410276 {'drop': 34490, 'fix': 373808, 'keep': 1036468}
+after f9c44091 in 1444766 out 1410276 {'drop': 34490, 'fix': 370447, 'keep': 1039829}
+seconds 91.8
+       92.34 real        98.05 user        12.18 sys
+          1432993792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1098382  page reclaims
+                2089  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3653  voluntary context switches
+              239640  involuntary context switches
+        956180284858  instructions retired
+        241130080207  cycles elapsed
+          1833585256  peak memory footprint

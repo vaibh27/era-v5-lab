@@ -1,0 +1,1224 @@
+{
+  "actions": {
+    "keep": 1
+  },
+  "attempts": [
+    {
+      "ended": "2026-12-06T18:49:43Z",
+      "kept_parts": 0,
+      "packages": {
+        "ftfy": "6.3.1",
+        "pyarrow": "23.0.1",
+        "tree-sitter": "0.26.0",
+        "tree-sitter-language-pack": "1.22.1"
+      },
+      "python": "3.12.10",
+      "resumed": false,
+      "started": "2026-12-06T18:49:43Z",
+      "status": "complete"
+    }
+  ],
+  "audit_samples": 5,
+  "claim": {
+    "bytes": 5908,
+    "part": "train/code-swallow-code-v2/part-00000.parquet",
+    "rows": 1,
+    "schema": "part-claim-v1",
+    "sha256": "bca16378906eae0092dadfb3d8319c318459a2a36f99e718ccbf59302945bf54"
+  },
+  "clean_path": "teams/01-data-a/spec_v1_4/clean.py",
+  "clean_sha256": "823460752b192dec84ad98cc1fc5afff66309edb8b7b230f1ab1e4ff86d34791",
+  "completed_parts": 1,
+  "config_sha256": "fbe7692b3eded6fc04eeabdd98feeb627d1cba9ef2395f44c6757cf3668b8cc9",
+  "errors": 0,
+  "expected_parts": 1,
+  "input_rows": 1,
+  "manifest_sha256": "7298ba021c8be7279d505a7aa892c6a5d6c4c2e4b5c60492496d26fe2b6dfd84",
+  "minhash": {
+    "format": "part_signature/3",
+    "hashes": 128,
+    "k": 5,
+    "key": "h1_key of dedup/h1_sha256.py; word 5-grams by jaccard_matrix.shingles; code by overlap_rules",
+    "normalize_id": "g1-spec-v1",
+    "seed": 20261122
+  },
+  "optional_f2": false,
+  "output_rows": 1,
+  "packages": {
+    "ftfy": "6.3.1",
+    "pyarrow": "23.0.1",
+    "tree-sitter": "0.26.0",
+    "tree-sitter-language-pack": "1.22.1"
+  },
+  "parts": [
+    {
+      "actions": {
+        "keep": 1
+      },
+      "errors": 0,
+      "input_rows": 1,
+      "input_sha256": "bca16378906eae0092dadfb3d8319c318459a2a36f99e718ccbf59302945bf54",
+      "language_tags": [
+        "code"
+      ],
+      "minhash": {
+        "code_documents": 1,
+        "documents": 1,
+        "files": {
+          ".code.npy": "f19c4cf15e4859c2aa9312f1d2bbb122f85169031457d426e3aeb8c4b43e154e",
+          ".csig.npy": "112f0b93e60a9f71c35123e7e001cecd2537fd3539f79d3ce3d4ef265f7d1515",
+          ".docs.npz": "56838639bbd95a6c31d845ae7cba92ac81fe64c6011c9a5b5ad571250d258b4a",
+          ".numd.npy": "a1c48f3030307de447e7e2e0c09318ce46aa28f3f04097aff362095ae0eefece",
+          ".sig.npy": "76a4f5db50a30cc60e440804bdb46f92a9e1f6d79318f47f98c0b1f3fef1df6f",
+          ".url.npy": "335fc54f1e5807fdc46e8d7b04e90e95cc82feae7b04dcb4c8823c58152ffbcb",
+          ".wsh.npy": "cf2e4b8471d9c9f7ef3b391caa12a1bca96fc2d4a24faf5032dd3b2016f42a2b"
+        }
+      },
+      "output_rows": 1,
+      "output_sha256": "2481ac235196220f5ab38b7de25856e2893d40a2a6a25106f2f687cc1d54b7f7",
+      "pack_id": "code-swallow-code-v2",
+      "part": "train/code-swallow-code-v2/part-00000.parquet",
+      "rule_counts": {
+        "DA-E3-005": {
+          "drop": 0,
+          "eligible_by_pack": 1,
+          "error": 0,
+          "fix": 0,
+          "invocations": 1,
+          "keep": 1,
+          "not_reached": 0
+        },
+        "DA-F1-007": {
+          "drop": 0,
+          "eligible_by_pack": 1,
+          "error": 0,
+          "fix": 0,
+          "invocations": 1,
+          "keep": 1,
+          "not_reached": 0
+        }
+      },
+      "seconds": 0.346,
+      "split": "train",
+      "status": "cleaned"
+    }
+  ],
+  "peak_rss_mib": 131.281,
+  "python": "3.12.10",
+  "resumed_parts": 0,
+  "rule_count_semantics": "sequential invocations inside actual clean.clean/_run; fixes on later-dropped docs still count; not independent rule hits",
+  "rule_scope": {
+    "DA-A1-001": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-A1-004": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-A1-005": [
+      "math-finemath"
+    ],
+    "DA-A1-006": [
+      "sci-finepdfs"
+    ],
+    "DA-A1-007": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-A1-008": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-A1-009": [
+      "sci-finepdfs"
+    ],
+    "DA-A2-007": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-A2-008": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-A3-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-A3-002": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-A3-003": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-A3-004": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-A4-002": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-A4-003": [
+      "code-java"
+    ],
+    "DA-A5-001": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-A6-001": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-A6-002": [
+      "sci-finepdfs"
+    ],
+    "DA-A6-003": [
+      "math-finemath"
+    ],
+    "DA-A7-001": [
+      "sci-finepdfs"
+    ],
+    "DA-A7-002": [
+      "sci-finepdfs"
+    ],
+    "DA-A7-003": [
+      "sci-finepdfs"
+    ],
+    "DA-A8-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-A8-002": [
+      "sci-finepdfs"
+    ],
+    "DA-A8-003": [
+      "en-nemotroncc"
+    ],
+    "DA-A8-004": [
+      "en-nemotroncc"
+    ],
+    "DA-B1-002": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B2-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-B2-002": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B2-003": [
+      "sci-finepdfs"
+    ],
+    "DA-B3-001": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-B4-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-B4-007": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B4-008": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B4-009": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-B4-010": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B4-011": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B4-012": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-B4-013": [
+      "sci-finepdfs"
+    ],
+    "DA-B5-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-B5-002": [
+      "sci-finepdfs"
+    ],
+    "DA-B6-001": [
+      "sci-finepdfs"
+    ],
+    "DA-C1-001": [
+      "math-finemath"
+    ],
+    "DA-C1-004": [
+      "code-go"
+    ],
+    "DA-C1-005": [
+      "code-java"
+    ],
+    "DA-C1-006": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-C1-007": [
+      "sci-finepdfs"
+    ],
+    "DA-C2-001": [
+      "math-finemath"
+    ],
+    "DA-C2-003": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-C2-004": [
+      "sci-finepdfs"
+    ],
+    "DA-C3-001": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-C3-002": [
+      "code-go"
+    ],
+    "DA-C3-003": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-C3-004": [
+      "math-finemath"
+    ],
+    "DA-C3-005": [
+      "math-finemath"
+    ],
+    "DA-C3-006": [
+      "sci-finepdfs"
+    ],
+    "DA-C4-002": [
+      "code-java"
+    ],
+    "DA-C4-003": [
+      "sci-finepdfs"
+    ],
+    "DA-C5-001": [
+      "math-megamath"
+    ],
+    "DA-C5-002": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-C5-005": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-C5-006": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-C7-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-C7-002": [
+      "math-megamath"
+    ],
+    "DA-C7-003": [
+      "sci-finepdfs"
+    ],
+    "DA-C7-004": [
+      "sci-finepdfs"
+    ],
+    "DA-C7-005": [
+      "sci-finepdfs"
+    ],
+    "DA-C8-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-C8-002": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-C8-003": [
+      "sci-finepdfs"
+    ],
+    "DA-C8-004": [
+      "sci-finepdfs"
+    ],
+    "DA-C8-005": [
+      "sci-finepdfs"
+    ],
+    "DA-C9-001": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-C9-002": [
+      "sci-finepdfs"
+    ],
+    "DA-C9-003": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-D1-001": [
+      "sci-finepdfs"
+    ],
+    "DA-D3-003": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-D3-004": [
+      "sci-finepdfs"
+    ],
+    "DA-D3-005": [
+      "math-finemath",
+      "math-megamath"
+    ],
+    "DA-D4-001": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-D6-001": [
+      "math-finemath"
+    ],
+    "DA-D7-001": [
+      "en-nemotroncc-synth"
+    ],
+    "DA-E1-001": [
+      "code-go"
+    ],
+    "DA-E1-004": [
+      "code-python",
+      "code-rust"
+    ],
+    "DA-E1-005": [
+      "code-cpp"
+    ],
+    "DA-E1-006": [
+      "code-java"
+    ],
+    "DA-E1-007": [
+      "code-cpp"
+    ],
+    "DA-E1-008": [
+      "code-js-ts"
+    ],
+    "DA-E2-001": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-E3-003": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-E3-004": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-E3-005": [
+      "cadj-commits",
+      "cadj-notebooks",
+      "cadj-stackexchange",
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-opc-annealing",
+      "code-python",
+      "code-rust",
+      "code-swallow-code-v2",
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth",
+      "ind-as-indiccorp",
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v",
+      "ind-brx-indiccorp",
+      "ind-doi-indiccorp",
+      "ind-gom-indiccorp",
+      "ind-gu-fw2",
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v",
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v",
+      "ind-mai-indiccorp",
+      "ind-ml-fw2",
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v",
+      "ind-ne-indiccorp",
+      "ind-or-fw2",
+      "ind-pa-indiccorp",
+      "ind-sa-fw2",
+      "ind-ta-fw2",
+      "ind-ta-sangraha-s",
+      "ind-ta-sangraha-v",
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v",
+      "math-finemath",
+      "math-megamath",
+      "math-swallow-math-v2",
+      "sci-finepdfs",
+      "sci-pes2o"
+    ],
+    "DA-E4-005": [
+      "code-go"
+    ],
+    "DA-E4-007": [
+      "code-js-ts"
+    ],
+    "DA-E4-009": [
+      "code-java"
+    ],
+    "DA-E4-010": [
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-python",
+      "code-rust"
+    ],
+    "DA-F1-005": [
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth"
+    ],
+    "DA-F1-006": [
+      "sci-finepdfs"
+    ],
+    "DA-F1-007": [
+      "cadj-commits",
+      "cadj-notebooks",
+      "cadj-stackexchange",
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-opc-annealing",
+      "code-python",
+      "code-rust",
+      "code-swallow-code-v2",
+      "en-dclm",
+      "en-fineweb-edu",
+      "en-nemotroncc",
+      "en-nemotroncc-synth",
+      "ind-as-indiccorp",
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v",
+      "ind-brx-indiccorp",
+      "ind-doi-indiccorp",
+      "ind-gom-indiccorp",
+      "ind-gu-fw2",
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v",
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v",
+      "ind-mai-indiccorp",
+      "ind-ml-fw2",
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v",
+      "ind-ne-indiccorp",
+      "ind-or-fw2",
+      "ind-pa-indiccorp",
+      "ind-sa-fw2",
+      "ind-ta-fw2",
+      "ind-ta-sangraha-s",
+      "ind-ta-sangraha-v",
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v",
+      "math-finemath",
+      "math-megamath",
+      "math-swallow-math-v2",
+      "sci-finepdfs",
+      "sci-pes2o"
+    ],
+    "DB-A1-001": [
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v"
+    ],
+    "DB-A1-002": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "DB-A2-001": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-A3-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-A3-002": [
+      "ind-gu-fw2"
+    ],
+    "DB-A3-004": [
+      "ind-kn-sangraha-v"
+    ],
+    "DB-A3-005": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s"
+    ],
+    "DB-A3-006": [
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v"
+    ],
+    "DB-A3-007": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-A4-001": [
+      "ind-sa-fw2"
+    ],
+    "DB-A5-001": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-A5-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-A5-006": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-A5-007": [
+      "ind-sa-fw2"
+    ],
+    "DB-A5-009": [
+      "ind-mr-fw2"
+    ],
+    "DB-A6-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-A6-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-A6-006": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s"
+    ],
+    "DB-A6-007": [
+      "ind-kn-sangraha-v"
+    ],
+    "DB-A6-008": [
+      "ind-mr-fw2"
+    ],
+    "DB-A6-013": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "DB-A6-017": [
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-A6-019": [
+      "ind-hi-fw2",
+      "ind-hi-sangraha-s"
+    ],
+    "DB-A6-020": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-A6-021": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-B2-001": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-B2-002": [
+      "ind-hi-hplt"
+    ],
+    "DB-B2-003": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-B2-004": [
+      "ind-te-fw2",
+      "ind-te-sangraha-v"
+    ],
+    "DB-B2-007": [
+      "ind-te-sangraha-s"
+    ],
+    "DB-B2-008": [
+      "ind-hi-sangraha-s"
+    ],
+    "DB-B3-001": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-B4-001": [
+      "ind-gu-fw2"
+    ],
+    "DB-B4-002": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-B4-003": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-B4-004": [
+      "ind-sa-fw2"
+    ],
+    "DB-B4-006": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "DB-B4-007": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-B4-008": [
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-B4-009": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-B4-011": [
+      "ind-mr-fw2"
+    ],
+    "DB-C1-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-C1-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-C1-005": [
+      "ind-hi-fw2",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-C1-006": [
+      "ind-hi-hplt"
+    ],
+    "DB-C1-010": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s"
+    ],
+    "DB-C1-012": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-C1-013": [
+      "ind-sa-fw2"
+    ],
+    "DB-C1-016": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s"
+    ],
+    "DB-C1-018": [
+      "ind-hi-indiccorp"
+    ],
+    "DB-C1-019": [
+      "ind-kn-sangraha-v"
+    ],
+    "DB-C1-021": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-C1-022": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-C2-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-C2-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-C2-008": [
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-C2-010": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-C2-013": [
+      "ind-te-fw2"
+    ],
+    "DB-C2-014": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-C2-015": [
+      "ind-mr-fw2"
+    ],
+    "DB-C2-016": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-C2-017": [
+      "ind-te-sangraha-s"
+    ],
+    "DB-C2-018": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-C2-021": [
+      "ind-hi-hplt"
+    ],
+    "DB-C2-023": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-C3-001": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-C3-002": [
+      "ind-hi-hplt",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-C3-004": [
+      "ind-sa-fw2"
+    ],
+    "DB-C3-006": [
+      "ind-hi-fw2"
+    ],
+    "DB-C3-010": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-C3-017": [
+      "ind-kn-sangraha-s"
+    ],
+    "DB-C3-020": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "DB-C3-021": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-C3-023": [
+      "ind-hi-sangraha-s"
+    ],
+    "DB-C3-024": [
+      "ind-mr-fw2"
+    ],
+    "DB-C3-025": [
+      "ind-hi-indiccorp"
+    ],
+    "DB-C4-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-C4-002": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-C4-003": [
+      "ind-hi-hplt"
+    ],
+    "DB-C4-005": [
+      "ind-mr-fw2"
+    ],
+    "DB-C4-006": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s"
+    ],
+    "DB-C4-007": [
+      "ind-gu-fw2"
+    ],
+    "DB-C4-009": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-C4-010": [
+      "ind-sa-fw2"
+    ],
+    "DB-C4-013": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-C4-014": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-C4-015": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-C5-001": [
+      "ind-hi-hplt"
+    ],
+    "DB-C5-003": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-C5-004": [
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v"
+    ],
+    "DB-C5-006": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s"
+    ],
+    "DB-C5-007": [
+      "ind-bn-fw2"
+    ],
+    "DB-C5-009": [
+      "ind-gu-fw2"
+    ],
+    "DB-C5-014": [
+      "ind-sa-fw2"
+    ],
+    "DB-C5-016": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-C5-017": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-C5-018": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-C5-021": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-C6-001": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-D2-002": [
+      "ind-sa-fw2"
+    ],
+    "DB-D2-003": [
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-D3-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-D3-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-D3-005": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-D3-008": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s"
+    ],
+    "DB-D3-012": [
+      "ind-sa-fw2"
+    ],
+    "DB-D3-014": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s"
+    ],
+    "DB-D3-016": [
+      "ind-kn-sangraha-v"
+    ],
+    "DB-D3-017": [
+      "ind-mr-fw2"
+    ],
+    "DB-D3-018": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-D3-019": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-D3-020": [
+      "ind-hi-hplt"
+    ],
+    "DB-D3-021": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-D3-022": [
+      "ind-mr-sangraha-v"
+    ],
+    "DB-D4-001": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-D4-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-D4-005": [
+      "ind-hi-hplt"
+    ],
+    "DB-D4-007": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-D4-008": [
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v"
+    ],
+    "DB-D4-009": [
+      "ind-sa-fw2"
+    ],
+    "DB-D4-012": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s"
+    ],
+    "DB-D4-013": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-D4-014": [
+      "ind-kn-sangraha-s"
+    ],
+    "DB-D4-016": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-D4-017": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-D4-018": [
+      "ind-hi-sangraha-s"
+    ],
+    "DB-D5-001": [
+      "ind-te-sangraha-s"
+    ],
+    "DB-D5-002": [
+      "ind-hi-hplt",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-D5-003": [
+      "ind-hi-fw2",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s"
+    ],
+    "DB-D5-004": [
+      "ind-te-fw2",
+      "ind-te-sangraha-v"
+    ],
+    "DB-F3-001": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-F3-003": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v"
+    ],
+    "DB-F3-004": [
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-F3-005": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-G1-001": [
+      "ind-bn-fw2"
+    ],
+    "DB-G1-003": [
+      "ind-gu-fw2"
+    ],
+    "DB-G1-006": [
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v"
+    ],
+    "DB-G1-007": [
+      "ind-sa-fw2"
+    ],
+    "DB-G1-010": [
+      "ind-te-fw2",
+      "ind-te-sangraha-s"
+    ],
+    "DB-G1-011": [
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v"
+    ],
+    "DB-G1-012": [
+      "ind-hi-indiccorp"
+    ],
+    "DB-G1-013": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-G1-014": [
+      "ind-te-sangraha-v"
+    ],
+    "DB-G1-015": [
+      "ind-bn-sangraha-v"
+    ],
+    "DB-G1-016": [
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-G2-003": [
+      "ind-sa-fw2"
+    ],
+    "DB-G3-003": [
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-G4-002": [
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v"
+    ],
+    "DB-G4-003": [
+      "ind-sa-fw2"
+    ],
+    "DB-G4-004": [
+      "ind-ta-sangraha-v"
+    ],
+    "DB-G4-006": [
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v"
+    ],
+    "DB-G4-007": [
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v"
+    ],
+    "DB-H3-001": [
+      "ind-sa-fw2"
+    ],
+    "f1_rule.py": [
+      "cadj-commits",
+      "code-cpp",
+      "code-go",
+      "code-java",
+      "code-js-ts",
+      "code-python",
+      "code-rust",
+      "ind-bn-fw2",
+      "ind-bn-sangraha-v",
+      "ind-gu-fw2",
+      "ind-hi-fw2",
+      "ind-hi-hplt",
+      "ind-hi-indiccorp",
+      "ind-hi-sangraha-s",
+      "ind-hi-sangraha-v",
+      "ind-kn-fw2",
+      "ind-kn-sangraha-s",
+      "ind-kn-sangraha-v",
+      "ind-mr-fw2",
+      "ind-mr-sangraha-v",
+      "ind-sa-fw2",
+      "ind-ta-sangraha-v",
+      "ind-te-fw2",
+      "ind-te-sangraha-s",
+      "ind-te-sangraha-v",
+      "math-finemath",
+      "math-megamath",
+      "sci-finepdfs"
+    ]
+  },
+  "runner_sha256": "09ef79701fd7fac27bd07f35953c4a93c908c1839eecb4db94fce280472967ed",
+  "sample": "claim train/code-swallow-code-v2/part-00000.parquet",
+  "scope": "streaming (claim)",
+  "unsupported_parts": [],
+  "wall_seconds": 0.584,
+  "workers": 1
+}

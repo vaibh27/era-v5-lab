@@ -15,7 +15,9 @@ process and loads the result into Team 8's ``eval_mini`` table. Nobody has to st
     python teams/09-evaluation/harness_lab/eval_watcher.py --run-dir <remote_root>/<run_id> --label tier-a --until-final \\
         --scorer lm_eval_lab:team5 --clickhouse-url http://<host>:8123 -- --device cuda --tier A \\
         --model-config <arm.yaml> --tokenizer <tokenizer.json> --tokenizer-sha256 <sha256> --byte-table <table.npz> \\
-        --hf-home <HF cache> --offline
+        --max-batch-tokens 16384 --hf-home <HF cache> --offline
+    # the final dictionary (#1510) instead: --byte-table <byte table folder> --duplicate-rows <duplicate_rows.tsv>
+    # --pos-dim <the model's ke_max_pos> (read by Team 5's Artifacts, #1528); they pass through to the scorer unchanged
 
     # Tier B on every 10th commit (TSAI, #357): a second watcher with its own label; both share one GPU slot lock
     python teams/09-evaluation/harness_lab/eval_watcher.py --run-dir <remote_root>/<run_id> --label tier-b --every 10 --until-final \\
@@ -27,7 +29,8 @@ process and loads the result into Team 8's ``eval_mini`` table. Nobody has to st
         --scorer lm_eval_lab:team5 --clickhouse-url http://<host>:8123 -- --device cuda --tier A \\
         --model-config ./out/dryrun1-1234/manifest.json --tokenizer <p1536 tokenizer.json> \\
         --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b \\
-        --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --hf-home <HF cache> --offline
+        --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --max-batch-tokens 16384 \\
+        --hf-home <HF cache> --offline
 
 Rules it keeps (results/eval_mini_v1_schema.md section 6; Team 7 docs/checkpoint_design_v0.md sections 5 and 8,
 docs/checkpoint_interval.md):

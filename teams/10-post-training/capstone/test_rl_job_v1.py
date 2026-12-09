@@ -729,3 +729,18 @@ def test_head_checkpoint_is_off_unless_the_job_asks(tmp_path):
                         "--head-checkpoint"])
     t = yaml.safe_load(job.write_train_config(a, tmp_path, None, None, 1234.0, 64).read_text())["train"]
     assert t["head_checkpoint"] is True
+
+
+def test_the_stand_in_reward_is_a_function_of_the_sample_not_of_the_call_order(tmp_path):
+    """A dry run that is killed and resumed must see the same rewards for the same samples: the coin used to be one random stream that restarted
+    from its seed in the new process, so the step after a resume got different rewards for identical sampled ids (found on a GPU run)."""
+    def install():
+        mod = argparse.Namespace(score_completions=lambda t, pairs, workers=1: [0.0] * len(pairs), evaluate=lambda *a, **k: None)
+        job.install_detector(mod, {}, [], 0.5, 7)
+        return mod.score_completions
+    pairs = [([1, 2, 3], [i, i + 1, 9]) for i in range(40)]
+    first = install()(None, pairs)
+    assert install()(None, pairs) == first                              # a restarted process
+    assert install()(None, list(reversed(pairs))) == first[::-1]         # any call order
+    assert [install()(None, [p])[0] for p in pairs] == first             # one at a time
+    assert 0.2 < sum(first) / len(first) < 0.8                           # still a coin with the given probability

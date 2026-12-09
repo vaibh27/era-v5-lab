@@ -12,3 +12,5 @@ torch==2.13.0
 sentence-transformers==6.3.0
 transformers==5.23.0
 tokenizers==0.23.3
+# general_to_part_v1.py reads .jsonl.zst sources (HPLT) with it
+zstandard==0.25.0

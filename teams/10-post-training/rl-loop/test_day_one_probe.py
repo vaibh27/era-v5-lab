@@ -12,6 +12,10 @@ import day_one_probe as probe
 parametrize = pytest.mark.parametrize
 skipif = pytest.mark.skipif
 
+# The probe needs the held-out batch budget: it has no default (#1535). These tests never score held-out text,
+# so the value only has to be valid.
+BUDGET = ["--eval-batch-tokens", "64"]
+
 
 @parametrize("fail", [False, True])
 def test_arm_cleans_private_outputs_on_success_and_failure(tmp_path, fail):
@@ -45,12 +49,26 @@ def test_failed_step_does_not_hide_success_or_return_zero(tmp_path):
     assert probe.finish(tmp_path, {"good": results["good"]}) == 0
 
 
-def test_neither_eval_rows_nor_dolly_is_refused(tmp_path, monkeypatch):
+def test_neither_eval_rows_nor_dolly_is_refused(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["probe", "--g5-root", "g", "--run-folder", "r", "--tokenizer", "t",
-                                      "--byte-table", "b", "--heldout", "h", "--out", str(tmp_path)])
+                                      "--byte-table", "b", "--heldout", "h", *BUDGET, "--out", str(tmp_path)])
     with pytest.raises(SystemExit) as e:
         probe.main()
-    assert e.value.code == 2
+    # Exit 2 alone is any argparse error (a missing required option exits 2 as well).
+    assert e.value.code == 2 and "give --sft-eval or --sft-dolly" in capsys.readouterr().err
+
+
+@parametrize("budget, said", [(None, "the following arguments are required: --eval-batch-tokens"),
+                              ("0", "--eval-batch-tokens must be at least 1")], ids=["missing", "zero"])
+def test_eval_batch_budget_is_required_and_at_least_1(tmp_path, monkeypatch, capsys, budget, said):
+    given = [] if budget is None else ["--eval-batch-tokens", budget]
+    monkeypatch.setattr(sys, "argv", ["probe", "--g5-root", "g", "--run-folder", "r", "--tokenizer", "t",
+                                      "--byte-table", "b", "--heldout", "h", *given, "--sft-dolly", "d.jsonl",
+                                      "--out", str(tmp_path / "out")])
+    with pytest.raises(SystemExit) as e:
+        probe.main()
+    assert e.value.code == 2 and said in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()  # refused before the output folder is made
 
 
 @parametrize("fail", [False, True])
@@ -63,7 +81,7 @@ def test_built_input_rows_never_leave_the_job(tmp_path, monkeypatch, fail):
         return 0
     monkeypatch.setattr(probe, "run", fake_run)
     monkeypatch.setattr(sys, "argv", ["probe", "--g5-root", "g", "--run-folder", "r", "--tokenizer", "t",
-                                      "--byte-table", "b", "--heldout", "h", "--sft-dolly", "d.jsonl",
+                                      "--byte-table", "b", "--heldout", "h", *BUDGET, "--sft-dolly", "d.jsonl",
                                       "--out", str(tmp_path)])
     if fail:
         with pytest.raises(RuntimeError):
@@ -93,7 +111,7 @@ def test_tokenizer_mismatch_stops_before_any_model_work(tmp_path, monkeypatch, c
     folder, tok, table, real = _pins_fixture(tmp_path, {"tokenizer_sha256": "a" * 64, "table_content_sha256": "same"})
     out = tmp_path / "out"
     monkeypatch.setattr(sys, "argv", ["probe", "--g5-root", "g", "--run-folder", str(folder), "--tokenizer", str(tok),
-                                      "--byte-table", str(table), "--heldout", "h", "--sft-dolly", "d.jsonl",
+                                      "--byte-table", str(table), "--heldout", "h", *BUDGET, "--sft-dolly", "d.jsonl",
                                       "--out", str(out)])
     assert probe.main() == 1
     printed = capsys.readouterr().out

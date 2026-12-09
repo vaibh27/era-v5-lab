@@ -7,7 +7,7 @@ Run in a Kaggle notebook (two 16 GB GPUs, internet on), one cell:
 
     !python /kaggle/input/<g10-bundle>/teams/10-post-training/capstone/kaggle_notebook.py \
         --bundle /kaggle/input/<g10-bundle> --tokenizer /kaggle/input/<private p1536 dataset>/tokenizer.json \
-        --out /kaggle/working/g10
+        --eval-batch-tokens <n> --out /kaggle/working/g10
 
 Inputs
 - `<g10-bundle>`: a PRIVATE Kaggle dataset made by `capstone/make_kaggle_bundle.sh` (pinned Team 4/5 code, G10 code,
@@ -151,7 +151,15 @@ def main() -> int:
     ap.add_argument("--max-hours", type=float, default=9.0)
     ap.add_argument("--dry-run", action="store_true", help="tiny arms on CPU with --train-text, a few steps")
     ap.add_argument("--train-text", type=Path, help="dry run: local {id,text} JSONL instead of streaming")
+    ap.add_argument(
+        "--eval-batch-tokens",
+        type=int,
+        required=True,
+        help="Token budget for Team 5 evaluate() when SFT arms score held-out (no default)",
+    )
     a = ap.parse_args()
+    if a.eval_batch_tokens < 1:
+        ap.error("--eval-batch-tokens must be at least 1; there is no default")
     b = a.bundle.resolve()
     g5, team10 = b / "lab", b / "teams" / "10-post-training"
     out = a.out.resolve()
@@ -223,7 +231,9 @@ def main() -> int:
                "--micro-tokens", "4096", "--drop-over-block", "--device", dev, "--gen-limit", "4" if a.dry_run else "96",
                "--gen-max-new", "64" if name == "dolly" else "384",
                "--heldout", str(b / "heldout/heldout_v1_bal60k.jsonl"),
-               "--heldout-sources", str(b / "heldout/heldout_v1_bal60k_sources.jsonl"), *rl, "--out", str(out / f"sft_{name}")]
+               "--heldout-sources", str(b / "heldout/heldout_v1_bal60k_sources.jsonl"),
+               "--eval-batch-tokens", str(a.eval_batch_tokens),
+               *rl, "--out", str(out / f"sft_{name}")]
         f = (out / f"logs/sft_{name}.log").open("w")
         env = {**os.environ, **({} if a.dry_run else {"CUDA_VISIBLE_DEVICES": gpu})}
         if rl and not shutil.which("docker"):

@@ -1,0 +1,65 @@
+{
+  "run_id": "corpus-v1-stream-v13-clean",
+  "settings": {
+    "tokens": 67108864,
+    "dataset_version": "corpus-v1",
+    "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+    "split": "train",
+    "provenance": "streaming",
+    "f2": "not run by decision",
+    "validation_fraction": 1.0,
+    "validation_seed": 20261101,
+    "first_shard": 0,
+    "max_shards": 64,
+    "vocab_size": 131072,
+    "eos_id": 130822,
+    "special_start": 130725,
+    "header_sha256_slots": [
+      3,
+      10
+    ]
+  },
+  "cleaning_pipeline_sha256": "df5e6fc489c50fc6b7e77df43ac7dadab73abf0cc1dc04203698aba192d6dca1",
+  "parts": {
+    "train/ind-brx-indiccorp/part-00000.parquet": {
+      "pack_id": "ind-brx-indiccorp",
+      "status": "written",
+      "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+      "shards": [
+        {
+          "shard_id": "ind-brx-indiccorp-train-000000",
+          "docs": 113,
+          "tokens": 11550,
+          "first_row": 0,
+          "rows_read": 113
+        }
+      ],
+      "docs": 113,
+      "tokens": 11550,
+      "rows_read": 113,
+      "rows_in_part": 113,
+      "truncated": false,
+      "left_out": {
+        "secret": 0,
+        "empty": 0,
+        "special": 0,
+        "roundtrip": 0,
+        "oversize": 0
+      },
+      "seconds": 2.1,
+      "peak_rss_mb": 368.0
+    }
+  },
+  "counts": {
+    "written": 1,
+    "empty": 0,
+    "all_left_out": 0,
+    "failed": 0,
+    "skipped": 0,
+    "not_sharded": 0,
+    "truncated": 0,
+    "shards": 1
+  },
+  "verified": true,
+  "problems": []
+}

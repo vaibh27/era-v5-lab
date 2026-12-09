@@ -1,0 +1,33 @@
+################ python -I teams/01-data-a/jobs/logs/2026-12-07-v15-preflight/config_check.py
+clean.json: clean = teams/01-data-a/spec_v1_5/clean.py, clean_sha256 = 2cac16221740604c830c5e68d63c803d243d5b5acd8fec6fe2bf6ff2f9cb4b25
+sha256(teams/01-data-a/spec_v1_5/clean.py) = 2cac16221740604c830c5e68d63c803d243d5b5acd8fec6fe2bf6ff2f9cb4b25
+PASS  clean.json names spec_v1_5/clean.py
+PASS  clean.json pin equals the file's sha256
+PASS  the pin and the file's sha256 are cleaner v1.5 as pinned by #1605 (FROZEN_V15_CLEANER_SHA256)  (2cac1622)
+PASS  pins_v1.json cleaner_sha256 equals the pin (G2)  (2cac1622)
+PASS  run of record cfg/clean.json names the same file and pin (#1590, #1605)  (2cac1622)
+PASS  run of record pipeline_manifest.json cleaner_sha256 equals the pin  (2cac1622)
+PASS  clean.py says CLEANER_VERSION = "1.5"
+PASS  spec_v1_3/clean.py is unchanged (v1.3 run of record's pin)  (5136c82d)
+PASS  spec_v1_4/clean.py is unchanged (the v1.4 preflight's cleaner, #1449)  (5589d8f4)
+PASS  v1.4 + version, DISABLED_RULES block, _run test and #1605's two packs = spec_v1_5/clean.py, byte for byte  (2cac1622)
+PASS  prepare_run.py takes the clean settings from pipeline/clean.json
+PASS  pipeline.json takes the clean settings from pipeline/clean.json
+PASS  the run of record's manifest takes the clean settings from pipeline/clean.json
+PASS  unsupported_policy is "refuse"
+PASS  minhash is true
+PASS  the run of record's cfg/clean.json has clean.json's settings apart from the cleaner and the authorized ones  (audit_samples, batch_size, schema_version, unsupported_policy, workers)
+PASS  the run of record's minhash is false, as authorized by #1582  (minhash = false)
+PASS  load_clean accepts the pinned cleaner
+PASS  load_clean refuses a wrong pin
+PASS  load_clean refuses the v1.4 pin on the v1.5 file
+PASS  the cleaner's table has the 78 packs of shards/pack_table.json  (cleaner 78, pack table 78)
+PASS  the table holds the 38 packs of approved_inputs.json (the sample packs)  (38 of 38)
+PASS  refuse_unknown_packs passes the 78 registered packs
+PASS  the two packs of #1605 are registered  (math-nemotron-cc-math, en-finepdfs-edu)
+PASS  DISABLED_RULES of clean.py are the five rules of #1590  (DA-A6-001, DA-B4-001, DA-D3-005, DA-D6-001, DB-C5-007)
+PASS  refuse_unknown_packs refuses an unregistered pack
+PASS  clean() raises on an unregistered pack
+
+27 of 27 checks pass
+exit: 0

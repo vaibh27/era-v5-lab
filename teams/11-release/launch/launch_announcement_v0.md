@@ -44,14 +44,14 @@ public pull requests. Never link to the CAP chat. Chat links are internal.
 
 How to fill it:
 
-1. Each team lead gives an OK on the line about their team in a pull request comment (`OK @handle`), or sends a
+1. Each team lead gives an OK on the line about their team in a pull request comment (`lead OK`), or sends a
    new line.
 2. Edit each new line only for style, and send the edit back to the writer.
 3. Monitoring sends the dashboard link after TSAI approves the dashboard.
 4. TSAI sets the date and confirms the goal of the lab in its own words.
 5. Write `[number: waiting for TSAI]` for any number that TSAI has not approved yet.
 6. Run `python teams/11-release/style/check_style.py <this file> --numbers` and clear every error.
-7. TSAI approves this pull request before the G11 lead merges it.
+7. TSAI approves and merges this pull request.
 
 | Part | Source | Lead OK |
 |---|---|---|

@@ -1,0 +1,10 @@
+The three reading sheets as sent, imported against themselves (no labels yet) on a copy of fixtures_team1.json, with a
+stand-in handle: every row matches the fixtures. Sent sheets' sha256: english 50f47c12..., math b9736893...,
+science 38f588d8... One laptop, 7 Dec 2026.
+
+$ python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.py labels <copy of fixtures_team1.json> --sheet <english sheet> <english sheet> stand-in-reader 2026-12-07 --sheet <math sheet> <math sheet> stand-in-reader 2026-12-07 --sheet <science sheet> <science sheet> stand-in-reader 2026-12-07
+{"labels": {"not read": 136}, "reviews": [{"sheet": "fixtures_team1_sheet_english.csv", "reviewer": "stand-in-reader", "review_date": "2026-12-07", "labels": {"not read": 42}}, {"sheet": "fixtures_team1_sheet_math.csv", "reviewer": "stand-in-reader", "review_date": "2026-12-07", "labels": {"not read": 36}}, {"sheet": "fixtures_team1_sheet_science.csv", "reviewer": "stand-in-reader", "review_date": "2026-12-07", "labels": {"not read": 16}}], "seconds": 0.01}
+real 0.25
+user 0.20
+sys 0.03
+exit 0

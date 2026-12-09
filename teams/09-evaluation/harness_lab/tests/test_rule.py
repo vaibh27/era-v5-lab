@@ -70,8 +70,8 @@ def test_the_start_token_wrapper_changes_only_bos_id():
 
 def test_labLM_scores_each_row_from_the_rules_start_token():
     model, art = StubModel().eval(), StubArtifacts()
-    default = LabLM(model, art, block_size=512, device="cpu", bf16=False)
-    other = LabLM(model, art, block_size=512, device="cpu", bf16=False, start=7)
+    default = LabLM(model, art, block_size=512, device="cpu", bf16=False, max_batch_tokens=16384)
+    other = LabLM(model, art, block_size=512, device="cpu", bf16=False, max_batch_tokens=16384, start=7)
     context, continuation = "abc", " def"
     base = manual(model, art, context, continuation, 512)
     assert default.loglikelihood([SimpleNamespace(args=(context, continuation))])[0][0] == pytest.approx(base, abs=1e-4)

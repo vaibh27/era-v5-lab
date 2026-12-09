@@ -15,11 +15,12 @@
 # Steps 1 and 2 run on the GPU (--device cuda) so Team 7 compares the probe bits on the device class that saved them.
 #
 #   G5=<lab checkout> T5_OUT=<Team 5's out/dryrun2-1234> STORE=/shared/ckpt TOKENIZER=<tokenizer_p1536.json> \
-#   TABLE=<raw_table_P32.npz> HELDOUT=<heldout jsonl of the run> HELDOUT_SOURCES=<its sources jsonl> WORK=<scratch dir> \
+#   TABLE=<raw_table_P32.npz> HELDOUT=<heldout jsonl of the run> HELDOUT_SOURCES=<its sources jsonl> \
+#   EVAL_BATCH_TOKENS=<explicit evaluate budget> WORK=<scratch dir> \
 #   bash teams/10-post-training/capstone/dryrun2_job_chain.sh -- <dryrun2_dt_compare.py arguments without
 #   --g5-root/--run-folder/--tokenizer/--byte-table/--probe-file/--origin>
 set -euo pipefail
-: "${G5:?}" "${T5_OUT:?}" "${TOKENIZER:?}" "${TABLE:?}" "${HELDOUT:?}" "${HELDOUT_SOURCES:?}" "${WORK:?}"
+: "${G5:?}" "${T5_OUT:?}" "${TOKENIZER:?}" "${TABLE:?}" "${HELDOUT:?}" "${HELDOUT_SOURCES:?}" "${WORK:?}" "${EVAL_BATCH_TOKENS:?}"
 STORE="${STORE:-/shared/ckpt}"; DEVICE="${DEVICE:-cuda}"; PY="${PY:-python}"
 [ "${1:-}" = "--" ] && shift
 C="$G5/teams/10-post-training/capstone"
@@ -78,7 +79,7 @@ if [ -n "$KEEP" ]; then  # what an earlier attempt left: step 6 measures only wh
 fi
 set +e
 "$PY" "$C/dryrun2_dt_compare.py" --g5-root "$G5R" --run-folder "$RF" --tokenizer "$TOKENIZER" --byte-table "$TABLE" \
-  --probe-file "$PF" --origin g5_delivery "$@"
+  --probe-file "$PF" --origin g5_delivery --eval-batch-tokens "$EVAL_BATCH_TOKENS" "$@"
 RC=$?
 set -e
 OUT=""; prev=""; for x in "$@"; do [ "$prev" = "--out" ] && OUT="$x"; prev="$x"; done
@@ -118,7 +119,8 @@ if [ -n "$KEEP" ]; then
   else
     log "forgetting bits per byte: base and kept arms -> $OUT/forget"
     "$PY" "$C/forget_bpb_kept.py" --adapter-config "$OUT/adapter.yaml" --heldout "$HELDOUT" \
-      --heldout-sources "$HELDOUT_SOURCES" "${KEPT[@]}" --device "$DEVICE" --dtype auto --out-dir "$OUT/forget" \
+      --heldout-sources "$HELDOUT_SOURCES" --eval-batch-tokens "$EVAL_BATCH_TOKENS" "${KEPT[@]}" \
+      --device "$DEVICE" --dtype auto --out-dir "$OUT/forget" \
       || log "forget_bpb_kept failed (report only; run it again from $OUT/adapter.yaml and the kept folders)"
   fi
 fi

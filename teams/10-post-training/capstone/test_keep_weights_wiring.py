@@ -22,7 +22,7 @@ import sft_g5  # noqa: E402
 import sft_job_v1 as job  # noqa: E402
 
 BASE = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--heldout", "h", "--packs", "p",
-        "--steps", "300", "--device", "cpu"]
+        "--eval-batch-tokens", "64", "--steps", "300", "--device", "cpu"]
 
 
 def test_flag_needs_its_arm_and_the_arm_needs_the_flag(tmp_path):

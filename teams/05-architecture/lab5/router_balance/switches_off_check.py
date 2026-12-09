@@ -55,12 +55,17 @@ def run(harness, configs=TEAM / "configs"):
         bytes=rows, lengths=np.ones(len(rows), dtype=np.int16), pos_dim=rows.shape[1], bos_id=0, pad_id=1,
         encode=lambda text: [ord(ch) - ord("a") + 2 for ch in text], identity=lambda: {}, normalize_input=False,
     )
+    # Since #1535 the trainer needs an explicit held-out batch budget (TSAI, 6 Dec). The 6bb1e523 trainer has no such
+    # option, so only a trainer that has it gets one. The budget changes how the held-out pass is batched, not the
+    # training losses or weights printed here.
+    trainer_text = Path(train_week2.__file__).read_text(encoding="utf8")
+    budget = ["--eval-batch-tokens", "64"] if '"--eval-batch-tokens"' in trainer_text else []
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         (root / "train.jsonl").write_text('{"text":"abcabca"}\n{"text":"cabba"}\n{"text":"aabbcc"}\n', encoding="utf8")
         (root / "val.jsonl").write_text('{"text":"bbbb"}\n', encoding="utf8")
         argv = ["train_week2.py", "--config", "fixture.yaml", "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                "--train-data", str(root / "train.jsonl"), "--heldout-data", str(root / "val.jsonl"),
+                "--train-data", str(root / "train.jsonl"), "--heldout-data", str(root / "val.jsonl"), *budget,
                 "--smoke", "--smoke-steps", str(STEPS), "--smoke-batch-size", "2", "--seed", "1234", "--out", str(root / "out")]
         with patch.object(sys, "argv", argv), patch.object(train_week2, "load_runtime", return_value=cfg), \
                 patch.object(train_week2, "Artifacts", return_value=artifacts):

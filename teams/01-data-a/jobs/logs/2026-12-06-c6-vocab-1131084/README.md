@@ -3,6 +3,14 @@
 G1's follow-up for the production data run: prepare #1445's writer and verifier checks for 1,131,084 ids, including the 12
 forced placeholder rows.
 
+> **Superseded for the final dictionary by #1522 and #1530 (7 Dec).** On indic3 (#1510) the vocabulary is 1,287,967 ids, and
+> the 12 forced rows are ids 1,131,072 to 1,131,083 with Indic rows after them, not the last 12 ids. This job's
+> `--forced-rows 12` alone (the last N ids) is now refused. The writer and verifier take the whole range: `--forced-rows 12
+> --forced-start 1131072 --forced-placeholders <the dictionary's spec.json or MANIFEST.json>`. Each row must decode to its
+> listed string. The run records the range, and `verify()` compares it with the summary. Until the byte-table and encoder
+> path lands, the shards stage does not run on the real indic3 export (pipeline README, `stages.shards.forced_rows`). The
+> rest of this record is as it was on 6 Dec.
+
 ## The production layout
 
 As TSAI gave it (lab G, 6 Dec 03:27; the same layout as Team 9's `test_val_bpb_vocab1m.py`):
@@ -27,7 +35,8 @@ left out.
 | `shards/tests/test_vocab_1131084.py` | 14 tests at the production layout (below). |
 
 The production shards stage gets `--vocab-size 1131084 --eos-id 130822 --special-start 130725 --special-end 131072
---forced-rows 12`, with the released tokenizer's sha256. The values become pins once TSAI releases the files.
+--forced-rows 12`, with the released tokenizer's sha256. The values become pins once TSAI releases the files. (Superseded:
+see the note at the top, #1522 and #1530.)
 
 ## Why the check
 

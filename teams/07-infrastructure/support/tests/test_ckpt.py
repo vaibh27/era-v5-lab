@@ -1307,3 +1307,30 @@ def test_t49_check_pins_rules(monkeypatch):
     with pytest.raises(PinMissingError):
         check_pins({"tokenizer_sha": TOK_A})              # a manifest-style dict without the field
     check_pins({"tokenizer_sha": TOK_A, "dictionary_sha": DICT_A})
+
+
+# ---- T50-T51: pins must be a full sha256 (TSAI's follow-up on #1524)
+
+def test_t50_production_pin_format(monkeypatch):
+    """V5_PRODUCTION=1: each hash must be 64 lowercase hex characters. Short forms, upper case, wrong
+    length and non-hex are refused; labs and tests (no V5_PRODUCTION) are not checked."""
+    from ckpt.ckpt import PinFormatError, check_pins
+    good = {"tokenizer_sha": TOK_A, "dictionary_sha": DICT_A}
+    bad_values = ["e6b93a93", TOK_A.upper(), TOK_A[:-1], TOK_A + "0", TOK_A[:-1] + "g", " " + TOK_A[1:]]
+    monkeypatch.delenv("V5_PRODUCTION", raising=False)
+    check_pins({"tokenizer_sha": "e6b93a93", "dictionary_sha": "12940dda"})    # not production: allowed
+    monkeypatch.setenv("V5_PRODUCTION", "1")
+    check_pins(good)
+    for field in ("tokenizer_sha", "dictionary_sha"):
+        for value in bad_values:
+            with pytest.raises(PinFormatError, match=field):
+                check_pins({**good, field: value})
+
+
+def test_t51_production_refuses_a_short_pin_before_saving(env):
+    """A run started with the 8-character short form stops with 78 (PinFormatError) and saves nothing."""
+    env.run("--run-id", "pf", "--steps", 4, "--interval-s", 999, check=78,
+            env_extra={"V5_PRODUCTION": "1", "TOKENIZER_SHA": "e6b93a93", "DICTIONARY_SHA": DICT_A})
+    fatal = _fatal(env, "pf")
+    assert fatal and fatal[-1]["cause"] == "PinFormatError" and "tokenizer_sha" in fatal[-1]["detail"]
+    assert not Checkpointer("pf", env.local, env.remote).commits()

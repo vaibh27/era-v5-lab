@@ -1,0 +1,616 @@
+{
+ "meta": {
+  "clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+  "candidate_rules_py_sha256": "7e2b3ede3b9567946e3d207790a38df28873074eb1d08d81af56aa3c05fca08f",
+  "c1_repair_option1_py_sha256": "ab335ac208e29ec059b68a313293dc9f977687e2bc5d6d102acfc0fd88751847",
+  "fixtures_team1_json_sha256": "71ac2d0e110a0a3463eef58e685a90db7d9d1cbb18dfa70e40d8e3e92b83bbf3",
+  "seconds": 60.0
+ },
+ "packs": {
+  "en-dclm": {
+   "docs_with_c1": 221,
+   "c1r_sequences_reread": 0,
+   "c1r_sequences_reread_changed": 0,
+   "docs_c1rp_differs_from_c1r": 0,
+   "docs_changed": 92,
+   "repairs": 618,
+   "repairs_in_output_as_repaired": 618,
+   "repaired_chars_in_docs_v13_keeps": 547,
+   "repaired_chars_v13_keeps": 181,
+   "c1r_reread_by_reading": {},
+   "zwj_repairs": {},
+   "v13_drops": [
+    {
+     "doc_id": "77f82f1dfaefec22",
+     "by": "DA-A3-002",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "2d07d30e0a2100d2",
+     "by": "DA-C3-003",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "2dd0de53366be304",
+     "by": "DA-A3-002",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "a07f094e110e812d",
+     "by": "DA-D4-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "c44d6f709b7c9716",
+     "by": "DA-D4-001",
+     "v13_on_raw_text": "drop"
+    }
+   ],
+   "v13_changes_repaired_chars": {
+    "DA-A3-002: U+201D replaced by U+0022 (block of 1)": 232,
+    "DA-A3-002: U+2019 replaced by U+0027 (block of 1)": 111,
+    "DA-A3-002: U+201C replaced by U+0022 (block of 1)": 10,
+    "DA-A3-002: U+201D replaced by U+0022 (block of 2)": 3,
+    "DA-A3-002: U+201D replaced by U+2014 (block of 6)": 2,
+    "DA-A3-002: U+00C3 removed": 2,
+    "DA-A3-002: U+201A removed": 2,
+    "DA-A3-002: U+00C2 removed": 2,
+    "DA-A3-002: U+201D replaced by U+0022 U+0022 (block of 2)": 1,
+    "DA-A3-002: U+2018 replaced by U+0027 (block of 1)": 1
+   },
+   "v13_changes_repaired_chars_docs": {
+    "DA-A3-002": [
+     "026dcfa926fc4a8f",
+     "0563d90c498965c4",
+     "0e1dcb7e4233a592",
+     "0e942a96f80fa182",
+     "1a0f77858388c908",
+     "1d6c52c3b7e9dd61",
+     "24beb28777e00e1d",
+     "366800198cb945ab",
+     "3c792d691c5a7cfe",
+     "3d395a86fcdb7909",
+     "405160c6af6767ed",
+     "4158e0f331d9b0f9",
+     "42e9503402c76d2a",
+     "456f01dd420e9c76",
+     "46a4e9976c2a152b",
+     "479f43ac545f1646",
+     "48bdbfa8cadee257",
+     "4a17d78eaa775223",
+     "4b4ebb8ac9a0e25c",
+     "4c228997ad966d1e",
+     "4ccc55446b210475",
+     "5293ac55583c60a7",
+     "584f3616ad00fe71",
+     "5a94ed2c668ab864",
+     "60ba1177ba39fbb0",
+     "610201431e8ed457",
+     "6239bb7019c11558",
+     "63493318d1bb9289",
+     "6d10d27cb40f5acc",
+     "719036ea9f63c5a2",
+     "7d445f38a6a8f4e3",
+     "804044a62447f30c",
+     "847bfbe781a10559",
+     "8f9be7106efc9aaf",
+     "948cb9837eabbddb",
+     "96bf7e92202ec876",
+     "97b64f1eb406defb",
+     "9ba5fa628a38d2a6",
+     "9e3ca0f29e8d3ce4",
+     "a17ed36888fb971a",
+     "a4888ca36693a12d",
+     "a646b6392a779b92",
+     "add29e8f4f1f14e8",
+     "b32c452f3e85af53",
+     "c0319ad3d6f13a6c",
+     "c75e6ae89ece3f43",
+     "c846a964fd499a60",
+     "d13fb67283ef87e5",
+     "d228f57a86a139a1",
+     "d9bbba0ca01c503d",
+     "dafcee5723644134",
+     "f3e3dc14f51a8653",
+     "f66f25cfcca00829",
+     "fb9ef791d9f8f1ae",
+     "fc871c269bae2989",
+     "fcef48c9fe5b92ab"
+    ]
+   }
+  },
+  "en-fineweb-edu": {
+   "c1r_reread_by_reading": {},
+   "zwj_repairs": {},
+   "v13_drops": [],
+   "v13_changes_repaired_chars": {},
+   "v13_changes_repaired_chars_docs": {}
+  },
+  "en-nemotroncc": {
+   "docs_with_c1": 28,
+   "c1r_sequences_reread": 0,
+   "c1r_sequences_reread_changed": 0,
+   "docs_c1rp_differs_from_c1r": 0,
+   "docs_changed": 1,
+   "repairs": 3,
+   "repairs_in_output_as_repaired": 3,
+   "repaired_chars_in_docs_v13_keeps": 3,
+   "repaired_chars_v13_keeps": 3,
+   "c1r_reread_by_reading": {},
+   "zwj_repairs": {},
+   "v13_drops": [],
+   "v13_changes_repaired_chars": {},
+   "v13_changes_repaired_chars_docs": {}
+  },
+  "en-nemotroncc-synth": {
+   "docs_with_c1": 7,
+   "c1r_sequences_reread": 0,
+   "c1r_sequences_reread_changed": 0,
+   "docs_c1rp_differs_from_c1r": 0,
+   "c1r_reread_by_reading": {},
+   "zwj_repairs": {},
+   "v13_drops": [],
+   "v13_changes_repaired_chars": {},
+   "v13_changes_repaired_chars_docs": {}
+  },
+  "math-finemath": {
+   "docs_with_c1": 261,
+   "c1r_sequences_reread": 0,
+   "c1r_sequences_reread_changed": 0,
+   "docs_c1rp_differs_from_c1r": 0,
+   "docs_changed": 172,
+   "repairs": 7805,
+   "repairs_in_output_as_repaired": 7805,
+   "repaired_chars_in_docs_v13_keeps": 7357,
+   "repaired_chars_v13_keeps": 7333,
+   "c1r_reread_by_reading": {},
+   "zwj_repairs": {
+    "repairs": 5,
+    "docs": 3,
+    "kept_after_v13": 5
+   },
+   "v13_drops": [
+    {
+     "doc_id": "b390a620b58e7d29",
+     "by": "DA-C8-002",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "325a196497ccecf9",
+     "by": "DA-C9-003",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "61d25546eb658695",
+     "by": "DA-C7-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "054c08f6693fd04b",
+     "by": "DA-C7-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "ca8c351ca0cf36ce",
+     "by": "DA-C3-004",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "61d0e6c62a909296",
+     "by": "DA-C7-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "d6f43ceb8a055d78",
+     "by": "DA-C7-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "c92dd4e8f2e364c6",
+     "by": "DA-C9-003",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "c5eddffa89d9cc84",
+     "by": "DA-C9-003",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "f5e8e83b398a983b",
+     "by": "DA-C7-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "25700f9bd8be75da",
+     "by": "DA-C8-001",
+     "v13_on_raw_text": "drop"
+    },
+    {
+     "doc_id": "19939b7d6dfa2d49",
+     "by": "DA-C7-001",
+     "v13_on_raw_text": "drop"
+    }
+   ],
+   "v13_changes_repaired_chars": {
+    "DA-C2-001: U+00C3 removed": 5,
+    "DA-A1-005: U+200B removed": 3,
+    "DA-C2-001: U+2265 removed": 2,
+    "DA-D3-005: U+9898 removed": 2,
+    "DA-D3-005: U+76EE removed": 2,
+    "DA-C2-001: U+1FAD9 removed": 1,
+    "DA-C2-001: U+1F522 removed": 1,
+    "DA-C2-001: U+201C removed": 1,
+    "DA-C2-001: U+201D removed": 1,
+    "DA-C2-001: U+1F60A removed": 1,
+    "DA-C2-001: U+1F50E removed": 1,
+    "DA-C2-001: U+1F9E2 removed": 1,
+    "DA-D3-005: U+5730 removed": 1,
+    "DA-D3-005: U+5740 removed": 1,
+    "DA-D3-005: U+63CF removed": 1
+   },
+   "v13_changes_repaired_chars_docs": {
+    "DA-A1-005": [
+     "439256e4d804162d",
+     "76d707bcb5e14866"
+    ],
+    "DA-C2-001": [
+     "793c5f0d7313e73b",
+     "c38ee428d4a63581"
+    ],
+    "DA-D3-005": [
+     "f59826f733ebd91a"
+    ]
+   }
+  },
+  "math-megamath": {
+   "c1r_reread_by_reading": {},
+   "zwj_repairs": {},
+   "v13_drops": [],
+   "v13_changes_repaired_chars": {},
+   "v13_changes_repaired_chars_docs": {}
+  }
+ },
+ "fixtures_c1r": [
+  {
+   "row": "R001",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201C",
+   "v13": "kept"
+  },
+  {
+   "row": "R002",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": "kept"
+  },
+  {
+   "row": "R003",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": "kept"
+  },
+  {
+   "row": "R004",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201C",
+   "v13": "kept"
+  },
+  {
+   "row": "R005",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2014",
+   "v13": "kept"
+  },
+  {
+   "row": "R006",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R007",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": "kept"
+  },
+  {
+   "row": "R008",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": "kept"
+  },
+  {
+   "row": "R009",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R010",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+FE0F",
+   "v13": "kept"
+  },
+  {
+   "row": "R011",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0027 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R012",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+737B",
+   "v13": "document dropped"
+  },
+  {
+   "row": "R013",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2026",
+   "v13": "kept"
+  },
+  {
+   "row": "R014",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R015",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R016",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R017",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": "document dropped"
+  },
+  {
+   "row": "R018",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R019",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": "kept"
+  },
+  {
+   "row": "R020",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": [
+    [
+     "DA-A3-002",
+     "replaced by U+0022 (block of 1)"
+    ]
+   ]
+  },
+  {
+   "row": "R021",
+   "ok": true,
+   "detail": "",
+   "action": [
+    "drop",
+    "fix"
+   ]
+  },
+  {
+   "row": "R022",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+03C1",
+   "v13": "kept"
+  },
+  {
+   "row": "R023",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1D443",
+   "v13": "kept"
+  },
+  {
+   "row": "R024",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+76EE",
+   "v13": [
+    [
+     "DA-D3-005",
+     "removed"
+    ]
+   ]
+  },
+  {
+   "row": "R025",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1D70B",
+   "v13": "kept"
+  },
+  {
+   "row": "R026",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1F64F",
+   "v13": "kept"
+  },
+  {
+   "row": "R027",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1F62E",
+   "v13": "kept"
+  },
+  {
+   "row": "R028",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+014D",
+   "v13": "kept"
+  },
+  {
+   "row": "R029",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2212",
+   "v13": "kept"
+  },
+  {
+   "row": "R030",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1F3ED",
+   "v13": "kept"
+  },
+  {
+   "row": "R031",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": "kept"
+  },
+  {
+   "row": "R032",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": "kept"
+  },
+  {
+   "row": "R033",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201C",
+   "v13": "kept"
+  },
+  {
+   "row": "R034",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2219",
+   "v13": "kept"
+  },
+  {
+   "row": "R035",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+201D",
+   "v13": "kept"
+  },
+  {
+   "row": "R036",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1D423",
+   "v13": "kept"
+  },
+  {
+   "row": "R037",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2019",
+   "v13": "kept"
+  },
+  {
+   "row": "R038",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1D6D4",
+   "v13": "kept"
+  },
+  {
+   "row": "R039",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+2208",
+   "v13": "document dropped"
+  },
+  {
+   "row": "R040",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+0E19",
+   "v13": "kept"
+  },
+  {
+   "row": "R041",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1D465",
+   "v13": "kept"
+  },
+  {
+   "row": "R042",
+   "ok": true,
+   "detail": "",
+   "repaired": "U+1F983",
+   "v13": "kept"
+  }
+ ]
+}

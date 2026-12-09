@@ -1,0 +1,37 @@
+{
+  "tool": "run_pipeline.py",
+  "run_id": "corpus-v1-stream-v14-record",
+  "_note": "Not a run of documents: the record that run_shards.py --no-f2 reads for streamed parts under cleaner v1.4 (provenance.load_streamed: the tool, no failed check, no overlap/dedup/apply stage; the cleaner pin and config come from cfg/clean.json next to this file). The v1.3 run of record (corpus-v1-stream-v13) is the model; nothing was cleaned to make this file.",
+  "config": {
+    "run_id": "corpus-v1-stream-v14-record",
+    "out": "out/pipeline",
+    "intermediates": "keep",
+    "stages": {
+      "clean": {
+        "mode": "run",
+        "settings": "teams/01-data-a/pipeline/clean.json"
+      },
+      "shards": {
+        "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+        "dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584",
+        "encoder_sha256": "f88045b11fb765172cebb7c0cab4eb6e5d8eb6fd4eb9b3b952010834359b1b44",
+        "vocab_size": 1287967,
+        "eos_id": 130822,
+        "special_start": 130725,
+        "special_end": 131072,
+        "dataset_version": "corpus-v1",
+        "pack_table": "teams/01-data-a/shards/pack_table.json"
+      }
+    },
+    "to": "clean"
+  },
+  "cleaner_sha256": "caabce2574781dcaf3ddf14bbb0fa5c4d6429ae05706677be90279818c5a26f5",
+  "git_commit": "9488e09842dd8e1fa4c1b23ff724864e3a2ad78f",
+  "stages": [],
+  "checks": [],
+  "totals": {},
+  "intermediates": {
+    "mode": "keep"
+  },
+  "inventory": null
+}

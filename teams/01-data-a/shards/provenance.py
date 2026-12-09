@@ -72,8 +72,12 @@ REPO = Path(__file__).resolve().parents[3]  # teams/01-data-a/shards/provenance.
 SPLITS = ("train", "heldout")
 NEEDED_STAGES = ("clean", "overlap", "dedup", "apply", "f2")
 DEFERRED = "deferred to the global drop list"
+MINHASH_DISABLED = "minhash_disabled"  # cleaner config "minhash": false (decision of 7 Dec 2026): no signatures, no global dedup, no drop list
 F2_NOT_RUN = "not run by decision"  # NO-F2 MODE: the production data run has no benchmark check (TSAI, 4 Dec)
 PART_SCHEMA = "part-provenance-v1"
+CLAIM_EXTRA = ("hub_id", "revision", "settings", "source_rows", "filtered_rows", "repeated_rows", "too_long_rows")  # optional claim keys the part manifest keeps (clean_job.CLAIM_EXTRA)
+CLAIM_PIECE_KEYS = ("id", "hub_id", "revision", "file", "file_bytes", "file_sha256", "piece_bytes", "start", "end", "sha256", "stream_start",
+                    "stream_end", "owned", "owned_sha256")  # the parts of a KE2 piece record the part manifest keeps (V3-PA-001)
 CLAIM_SCOPE = "streaming (claim)"  # clean_job.py --claim: the part was checked against its claim, not the run's manifest
 
 
@@ -357,16 +361,23 @@ def where_streamed(input_part):
 
 def streaming_record(clean_config, no_f2=False):
     """cleaning_pipeline.json in streaming mode: the same for every part made with one cleaner config and F2 set, so every
-    shard of a streamed run names one processing record. Dedup is deferred: the drop list is named later, per part."""
+    shard of a streamed run names one processing record. Dedup is deferred: the drop list is named later, per part.
+    With "minhash": false in the config nothing is deferred: overlap, dedup and apply are recorded as MINHASH_DISABLED."""
     cfg = read_json(clean_config, "the clean job's config (cfg/clean.json)")
     if not cfg.get("clean_sha256"):
         raise Stop(f"{clean_config}: no clean_sha256 (the cleaner pin)")
-    if not cfg.get("minhash"):
-        raise Stop(f"{clean_config}: no \"minhash\": true (R2). A streamed part must keep its MinHash signature files, the "
-                   "global dedup's only input; set it in the config of record")
+    if "minhash" not in cfg:
+        raise Stop(f"{clean_config}: no \"minhash\" key (R2). Set it true (the part keeps its MinHash signature files, the global "
+                   "dedup's only input) or false (MinHash off by decision of 7 Dec 2026: no global dedup drop list)")
+    state = MINHASH_DISABLED if cfg["minhash"] is False else DEFERRED
     return {"mode": "streaming", "clean_py_sha256": cfg["clean_sha256"], "clean_config_sha256": sha256(clean_config),
             "f2_set_sha256": "" if no_f2 else f2_pin(), **({"f2": F2_NOT_RUN} if no_f2 else {}),
-            "dedup": {"overlap": DEFERRED, "dedup": DEFERRED, "apply": DEFERRED, "drop_list_sha256": ""}}
+            "dedup": {"overlap": state, "dedup": state, "apply": state, "drop_list_sha256": ""}}
+
+
+def dedup_state(record):
+    """DEFERRED, or MINHASH_DISABLED when the run's cleaner config has "minhash": false. Read from the streaming record."""
+    return MINHASH_DISABLED if record["dedup"]["dedup"] == MINHASH_DISABLED else DEFERRED
 
 
 def load_streamed(input_part, manifest, no_f2=False):
@@ -434,8 +445,8 @@ def load_streamed(input_part, manifest, no_f2=False):
         "final": {"sha256": final_sha, "rows": rows},
         "raw_input": {"sha256": cleaned["input_sha256"], "part": f"{split}/{part}"},
         "clean": clean_record,
-        "dedup": {"status": DEFERRED, "drop_list_sha256": "", "removed_by_dedup": None, "removed": None},  # not known yet
-        "deferred": {"overlap": DEFERRED, "dedup": DEFERRED, "apply": DEFERRED},
+        "dedup": {"status": dedup_state(record), "drop_list_sha256": "", "removed_by_dedup": None, "removed": None},  # not known yet
+        "deferred": {s: dedup_state(record) for s in ("overlap", "dedup", "apply")},
         "local": {"clean_dir": clean_dir.as_posix()},  # for the shard stage only; never written to a manifest
         "f2": {"set_sha256": f2["set_sha256"], "run_f2_py_sha256": f2.get("run_f2_py_sha256"), "dropped": f2.get("dropped", []),
                "report_sha256": sha256(report_path), "input_sha256": f2["input_sha256"], "output_sha256": f2["output_sha256"],
@@ -464,8 +475,8 @@ def _no_f2(input_part, manifest, m, split, pack_id, part, rows, final_sha, repor
         "final": {"sha256": final_sha, "rows": rows},
         "raw_input": {"sha256": cleaned["input_sha256"], "part": f"{split}/{part}"},
         "clean": _clean_record(job, job_path, cleaned, clean_config, split, part),
-        "dedup": {"status": DEFERRED, "drop_list_sha256": "", "removed_by_dedup": None, "removed": None},
-        "deferred": {"overlap": DEFERRED, "dedup": DEFERRED, "apply": DEFERRED},
+        "dedup": {"status": dedup_state(record), "drop_list_sha256": "", "removed_by_dedup": None, "removed": None},
+        "deferred": {s: dedup_state(record) for s in ("overlap", "dedup", "apply")},
         "local": {"clean_dir": clean_dir.as_posix()},
         "f2": {"status": F2_NOT_RUN, "set_sha256": "", "report_sha256": None, "dropped": None, "dropped_by_f2": None},
         "counts": {"cleaned": rows, "removed_by_dedup": None, "dropped_by_f2": None, "final": rows},
@@ -493,7 +504,7 @@ def _clean_job(clean_dir, clean_config, record, split, part):
     cleaned = one([p for p in job.get("parts", []) if p.get("part") == f"{split}/{part}"], f"{job_path} for {split}/{part}")
     if not cleaned.get("input_sha256"):
         raise Stop(f"{job_path}: no input_sha256 (the raw part's) for {split}/{part}")
-    if not (cleaned.get("minhash") or {}).get("files"):
+    if read_json(clean_config, "the clean job's config").get("minhash") and not (cleaned.get("minhash") or {}).get("files"):
         raise Stop(f"{job_path}: the clean job recorded no MinHash signature files for {split}/{part}, though "
                    f"{clean_config.name} has minhash on")
     report = clean_dir / "reports" / split / f"{part}.json"
@@ -527,18 +538,34 @@ def _clean_record(job, job_path, cleaned, clean_config, split, part):
             if not (isinstance(piece, str) and len(piece) == 64 and all(c in "0123456789abcdef" for c in piece)):
                 raise Stop(f"{split}/{part}: the clean job's claim has a piece_sha256 that is not a lowercase hex sha256")
             clean_record["claim"]["piece_sha256"] = piece  # stream_v1's done_record() reads it from here
+        for k in CLAIM_EXTRA:  # where the part came from and how it was extracted (PA-005); absent for older claims
+            if k in claim:
+                clean_record["claim"][k] = claim[k]
+        if isinstance(claim.get("piece"), dict):  # a .txt piece's own record (KE2 txt_to_part): revision, source file hash and byte ranges (V3-PA-001)
+            clean_record["claim"]["piece"] = {k: claim["piece"][k] for k in CLAIM_PIECE_KEYS if k in claim["piece"]}
     return clean_record
 
 
-def part_manifest(info, tokenizer_sha256, cleaning_pipeline_sha256, minhash=None):
+def part_manifest(info, tokenizer_sha256, cleaning_pipeline_sha256, minhash=None, dictionary_sha256=None, encoder_sha256=None):
     """The part manifest the shard stage writes for a streamed part (with or without a shard): what traces the part to its
     raw file once that file is deleted, and the slot reconcile_drop_list.py fills with the drop list applied to it."""
-    return {"schema": PART_SCHEMA, "mode": "streaming", "part": {k: info["part"][k] for k in ("split", "part", "pack_id")},
+    out = {"schema": PART_SCHEMA, "mode": "streaming", "part": {k: info["part"][k] for k in ("split", "part", "pack_id")},
             "raw_input": info["raw_input"], "clean": info["clean"],
             "f2": {k: v for k, v in info["f2"].items() if k != "dropped"}, "final": info["final"],
             "tokenizer_sha256": tokenizer_sha256, "cleaning_pipeline_sha256": cleaning_pipeline_sha256,
             "deferred": dict(info["deferred"]), "minhash": minhash or {"files": {}},
-            "drop_list": {"sha256": "", "status": DEFERRED}}
+            "drop_list": {"sha256": "", "status": info["dedup"]["status"]}}
+    claim = (info["clean"] or {}).get("claim") or {}
+    if "settings" in claim or "revision" in claim:  # PA-005: the source revision, the extraction settings and the filter counters
+        out["source"] = {"hub_id": claim.get("hub_id"), "revision": claim.get("revision")}
+        out["extraction_settings"] = claim.get("settings")
+        out["extraction_settings_sha256"] = hashlib.sha256(json.dumps(claim.get("settings"), sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        out["filter_counters"] = {k: claim[k] for k in ("source_rows", "rows", "filtered_rows", "repeated_rows", "too_long_rows") if k in claim}
+    if info["dedup"]["status"] == MINHASH_DISABLED:  # said plainly: nothing is pending, MinHash dedup was switched off by decision
+        out["dedup"] = MINHASH_DISABLED
+    if dictionary_sha256 is not None:  # dictionary mode: the dictionary and the encoder binary that made the ids (tokenizer_sha256 is then the dictionary's too)
+        out["dictionary_sha256"], out["encoder_sha256"] = dictionary_sha256, encoder_sha256
+    return out
 
 
 def part_manifest_path(out, split, part):

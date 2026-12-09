@@ -48,6 +48,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import convert as g10  # noqa: E402
+import native_route  # noqa: E402
 import prepare_ocr2 as join  # noqa: E402
 import source_index as si  # noqa: E402
 
@@ -109,10 +110,12 @@ def heldout_path(out_path: Path) -> Path:
     return out_path.with_name(f"{out_path.stem}.heldout_eval_v1{out_path.suffix}")
 
 
-def row_outcome(row: dict, entry: dict | None, policy: dict, tok, limit: int | None, enc=None) -> tuple[str, int, int]:
+def row_outcome(row: dict, entry: dict | None, policy: dict, tok, limit: int | None, enc=None, codec=None) -> tuple[str, int, int]:
     """(outcome, tokens, shifted targets) of one retained row. `entry` is its sidecar line.
 
-    `enc` is the row text already encoded by `tok` (a batched caller passes it); None encodes here."""
+    `enc` is the row text already encoded (a batched caller passes it); None encodes here: by `tok` on the legacy route, or, with `codec`
+    (native route), `enc` is the (ids, mask) pair the codec makes of the row's text and train spans, and the row must be a valid
+    sft-record-v1 record of that codec that equals it."""
     if entry is None:
         return "rejected_unmapped_id", 0, 0
     if row.get("set") != join.SET_ID or row.get("source_id") != entry["ocr_id"]:
@@ -125,12 +128,19 @@ def row_outcome(row: dict, entry: dict | None, policy: dict, tok, limit: int | N
     if not spans or row.get("train_spans") != [list(s) for s in spans]:
         return "rejected_no_target_span", 0, 0
     ids, mask = row.get("input_ids"), row.get("loss_mask")
-    if tok is None or not isinstance(ids, list) or not isinstance(mask, list):
+    if (tok is None and codec is None) or not isinstance(ids, list) or not isinstance(mask, list):
         return "rejected_not_tokenized", 0, 0
-    if enc is None:
-        enc = tok.encode(text, add_special_tokens=False)
-    if len(ids) != len(mask) or enc.ids != ids or g10.token_mask(spans, enc.offsets) != mask:
-        return "rejected_mask_mismatch", len(ids), 0
+    if codec is not None:
+        why = native_route.recheck_row(row, codec, enc)
+        if why == "not_a_record":
+            return "rejected_not_tokenized", 0, 0
+        if why is not None:
+            return "rejected_mask_mismatch", len(ids), 0
+    else:
+        if enc is None:
+            enc = tok.encode(text, add_special_tokens=False)
+        if len(ids) != len(mask) or enc.ids != ids or g10.token_mask(spans, enc.offsets) != mask:
+            return "rejected_mask_mismatch", len(ids), 0
     targets = sum(mask[1:])  # position 0 is never predicted: a next-token target starts at index 1
     if targets == 0:
         return "rejected_empty_shifted_target", len(ids), 0
@@ -149,8 +159,11 @@ def _encode_chunk(tok, rows: list) -> list:
     return out
 
 
-def evaluate(pack_manifest_path, mode: str, out_path=None, encode_chunk: int = ENCODE_CHUNK) -> dict:
-    """Run every check. In training mode with no blocker the admitted rows are written to `out_path`."""
+def evaluate(pack_manifest_path, mode: str, out_path=None, encode_chunk: int = ENCODE_CHUNK, codec=None) -> dict:
+    """Run every check. In training mode with no blocker the admitted rows are written to `out_path`.
+
+    The pack manifest names the route: `native` {dictionary_dir, encoder, dictionary_sha256, encoder_sha256} (rows are recomputed with the
+    codec; `codec` may be passed in when the caller has opened it) or the legacy `tokenizer` file."""
     if mode not in MODES:
         raise PackError(f"unknown mode {mode!r}")
     pack, base = load_pack_manifest(pack_manifest_path)
@@ -205,15 +218,29 @@ def evaluate(pack_manifest_path, mode: str, out_path=None, encode_chunk: int = E
         block(not entry["licence"].get("row_tag"), "row_licence_unknown")
 
     pack_policy = policy.get("pack") or {}
-    tokenizer_path, tok, tokenizer_sha = at("tokenizer"), None, None
-    if tokenizer_path is None or not tokenizer_path.is_file():
-        block(True, "tokenizer_missing")
+    native, tok, tokenizer_sha = pack.get("native"), None, None
+    if native is not None and pack.get("tokenizer") is not None:
+        raise PackError("the pack manifest names both a native codec and a tokenizer")
+    if native is not None:
+        try:
+            native = native_route.check_block(native)
+            block(not native_route.approved(native, pack_policy), "native_codec_not_approved")
+            codec = codec or native_route.open_codec(native)
+        except native_route.NativeRouteError as exc:
+            block(True, "native_codec_missing_or_changed")
+            codec = None
+            native = {"error": str(exc)}
     else:
-        from tokenizers import Tokenizer
+        codec = None
+        tokenizer_path = at("tokenizer")
+        if tokenizer_path is None or not tokenizer_path.is_file():
+            block(True, "tokenizer_missing")
+        else:
+            from tokenizers import Tokenizer
 
-        tokenizer_sha = si.sha256_file(tokenizer_path)
-        tok = Tokenizer.from_file(str(tokenizer_path))
-        block(tokenizer_sha not in pack_policy.get("approved_tokenizer_sha256", []), "tokenizer_not_approved")
+            tokenizer_sha = si.sha256_file(tokenizer_path)
+            tok = Tokenizer.from_file(str(tokenizer_path))
+            block(tokenizer_sha not in pack_policy.get("approved_tokenizer_sha256", []), "tokenizer_not_approved")
     limit = pack.get("max_sequence_tokens")
     if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
         limit = None
@@ -258,14 +285,17 @@ def evaluate(pack_manifest_path, mode: str, out_path=None, encode_chunk: int = E
 
     def check(chunk: list) -> None:
         nonlocal tokens, targets
-        encodings = _encode_chunk(tok, [row for _, row in chunk]) if encode_chunk > 1 else [None] * len(chunk)
+        if codec is not None:
+            encodings = native_route.encode_rows(codec, [row for _, row in chunk])
+        else:
+            encodings = _encode_chunk(tok, [row for _, row in chunk]) if encode_chunk > 1 else [None] * len(chunk)
         for (line, row), enc in zip(chunk, encodings):
             rid = row.get("id")
             if rid in seen:
                 outcome, n, t = "rejected_duplicate_id", 0, 0
             else:
                 seen.add(rid)
-                outcome, n, t = row_outcome(row, sidecar.get(rid), policy, tok, limit, enc)
+                outcome, n, t = row_outcome(row, sidecar.get(rid), policy, tok, limit, enc, codec)
             outcomes[outcome] += 1
             if outcome != "passed_row_checks":
                 continue
@@ -351,6 +381,8 @@ def evaluate(pack_manifest_path, mode: str, out_path=None, encode_chunk: int = E
                             "fraction": spec.get("fraction", 0), "salt": spec.get("salt"), "unit": "problem_family_key",
                             "sha256": held_digest.hexdigest() if (writing and not blockers and held is not None) else None},
         "context_limit": limit, "tokenizer_sha256": tokenizer_sha,
+        "route": native_route.ROUTE if native is not None else native_route.LEGACY_ROUTE,
+        "native_codec": ({k: native[k] for k in ("dictionary_sha256", "encoder_sha256") if k in native} if native is not None else None),
         "bound_to": {"policy_sha256": policy_sha, "source_manifest_sha256": manifest_sha, "rendered_sha256": rendered_sha,
                      "join_mode": join_manifest.get("mode"),
                      "fingerprint_set_sha256": record.get("set_sha256") if record else None},

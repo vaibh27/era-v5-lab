@@ -54,7 +54,7 @@ def completion(root,manifest,stage):
             raise StudyError('Completed stage no longer matches its parent')
     return receipt
 
-def command_for(manifest_path,manifest,stage,stage_json,out,device):
+def command_for(manifest_path,manifest,stage,stage_json,out,device,eval_batch_tokens):
     p=manifest['payload'];inputs=p['inputs']
     command=[sys.executable,str(Path(p['repo'])/'teams/05-architecture/harness/train_week2.py'),
         '--config',stage['arm']['path'],'--runtime',p['runtime']['path'],
@@ -65,11 +65,11 @@ def command_for(manifest_path,manifest,stage,stage_json,out,device):
                       ('byte_table','byte-table'),('heldout_sources','heldout-sources'),
                       ('heldout_checksums','heldout-sha256'),('heldout_report','heldout-report')]:
         if role in inputs:command+=['--'+flag,inputs[role]['path']]
-    command+=['--tokenizer-release','frozen-p1536']
+    command+=['--eval-batch-tokens',str(eval_batch_tokens),'--tokenizer-release','frozen-p1536']
     if p['mode']=='engineering':command+=['--smoke','--smoke-steps',str(stage['budget']['steps'])]
     return command
 
-def execute(manifest_path,root,*,device='cpu',limit=None,stop_after=None,only=None):
+def execute(manifest_path,root,*,device='cpu',limit=None,stop_after=None,only=None,eval_batch_tokens=None):
     manifest_path=Path(manifest_path).resolve();manifest=load_frozen(manifest_path);p=manifest['payload']
     if Path(p['repo']).resolve()!=REPO:raise StudyError('Run the launcher from the frozen study checkout')
     if p['mode']=='scientific':
@@ -80,6 +80,8 @@ def execute(manifest_path,root,*,device='cpu',limit=None,stop_after=None,only=No
     if stop_after is not None and (type(stop_after) is not int or stop_after<1):raise StudyError('Positive stop-after required')
     if limit is not None and limit<1:raise StudyError('Stage limit must be positive')
     if only and set(only)-{s['key'] for s in p['stages']}:raise StudyError('Requested stage is not in this study')
+    if eval_batch_tokens is None or eval_batch_tokens < 1:
+        raise StudyError('--eval-batch-tokens is required and must be at least 1; there is no default')
     root=Path(root).resolve();root.mkdir(parents=True,exist_ok=True)
     with run_lock(root):
         identity=root/'study.json'
@@ -134,7 +136,7 @@ def execute(manifest_path,root,*,device='cpu',limit=None,stop_after=None,only=No
                 else:
                     template=folder/'template'
                     if not (template/'checkpoint.pt').exists():
-                        cmd=command_for(manifest_path,manifest,stage,stage_json,template,device)+['--prepare-only']
+                        cmd=command_for(manifest_path,manifest,stage,stage_json,template,device,eval_batch_tokens)+['--prepare-only']
                         invoke(cmd,'template')
                     parent_dir=Path(parent_receipt['files']['checkpoint']['path']).parent
                     invoke([sys.executable,str(TEAM/'harness/prepare_growth_stage.py'),
@@ -144,7 +146,7 @@ def execute(manifest_path,root,*,device='cpu',limit=None,stop_after=None,only=No
             attempts=folder/'attempts';attempts.mkdir(exist_ok=True)
             previous=sorted(x for x in attempts.iterdir() if x.is_dir())
             attempt=attempts/f'{len(previous)+1:04d}'
-            command=command_for(manifest_path,manifest,stage,stage_json,attempt,device)
+            command=command_for(manifest_path,manifest,stage,stage_json,attempt,device,eval_batch_tokens)
             if p['mode']=='scientific':
                 command+=['--checkpoint-store',str(store),'--run-id',run_id,
                           '--checkpoint-interval-s',str(p['protocol'].get('checkpoint_interval_seconds',300))]
@@ -200,14 +202,18 @@ def main():
     run=sub.add_parser('run');run.add_argument('--manifest',type=Path,required=True);run.add_argument('--run-root',type=Path,required=True)
     run.add_argument('--device',choices=['cpu','cuda'],default='cpu');run.add_argument('--limit-stages',type=int);run.add_argument('--stop-after',type=int)
     run.add_argument('--only-stage',nargs='+')
+    run.add_argument('--eval-batch-tokens',type=int,required=True,
+                     help='token budget for train_week2 held-out scoring (no default)')
     args=parser.parse_args()
+    if getattr(args,'eval_batch_tokens',None) is not None and args.eval_batch_tokens < 1:
+        parser.error('--eval-batch-tokens must be at least 1; there is no default')
     try:
         if args.action=='freeze':
             manifest=freeze(args.plan,REPO,args.out)
             result=dict(status='FROZEN',sha256=manifest['sha256'],stages=len(manifest['payload']['stages']),launch_blockers=manifest['payload']['launch_blockers'])
         elif args.action=='inspect':
             manifest=load_frozen(args.manifest);result=manifest['payload']
-        else:result=execute(args.manifest,args.run_root,device=args.device,limit=args.limit_stages,stop_after=args.stop_after,only=args.only_stage)
+        else:result=execute(args.manifest,args.run_root,device=args.device,limit=args.limit_stages,stop_after=args.stop_after,only=args.only_stage,eval_batch_tokens=args.eval_batch_tokens)
     except (StudyError,subprocess.TimeoutExpired) as error:parser.exit(2,str(error)+'\n')
     print(json.dumps(result,indent=2),flush=True)
 

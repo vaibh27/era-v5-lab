@@ -61,6 +61,7 @@ def build_arm_cmd(a, arm: str, cfg: Path, rows: Path, dev: Path, arm_out: Path, 
         "--max-train-seconds", str(a.max_train_seconds), "--device", a.device, "--seed", str(a.seed),
         "--gen-limit", str(a.gen_limit), "--gen-max-new", str(a.gen_max_new), "--gen-seconds", str(a.gen_seconds),
         "--heldout", str(a.heldout),
+        "--eval-batch-tokens", str(a.eval_batch_tokens),
         *(["--heldout-sources", str(a.heldout_sources)] if a.heldout_sources else []),
         *(["--rl-tasks", str(a.rl_tasks), "--rl-ids", str(a.rl_ids), "--rl-max-new", str(a.rl_max_new),
            "--rl-limit", str(a.rl_limit), "--rl-k", str(a.rl_k),
@@ -237,6 +238,12 @@ def parse_args(argv=None):
     ap.add_argument("--byte-table", type=Path, required=True)
     ap.add_argument("--heldout", type=Path, required=True)
     ap.add_argument("--heldout-sources", type=Path)
+    ap.add_argument(
+        "--eval-batch-tokens",
+        type=int,
+        required=True,
+        help="Token budget for Team 5 evaluate() when scoring held-out (no default)",
+    )
     ap.add_argument("--packs", type=Path, nargs="+", required=True)
     ap.add_argument("--probe-file", type=Path, default=None, help="optional probe expectation JSON for g5_delivery")
     ap.add_argument("--slice-arm", choices=("a2", "a4"), default="a4", help="OCR-2 slice shape picked by #587")
@@ -282,7 +289,10 @@ def parse_args(argv=None):
     ap.add_argument("--origin", default="g5_delivery", choices=("g10_rehearsal", "g5_delivery"))
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", type=Path, required=True)
-    return ap.parse_args(argv)
+    a = ap.parse_args(argv)
+    if a.eval_batch_tokens < 1:
+        ap.error("--eval-batch-tokens must be at least 1; there is no default")
+    return a
 
 
 def main(argv=None) -> int:

@@ -401,3 +401,32 @@ def test_r2_items_fit_a_1024_token_window():
         texts = [item.prompt + choice for item in items for choice in item.choices]
         longest = max(longest, *(len(e.ids) for e in tokenizer.encode_batch(texts, add_special_tokens=False)))
     assert longest + 1 <= 1024      # plus the start token
+
+
+# ---- stage values (TSAI, 6 Dec): the batch has no default where Team 5's model is scored ----------------------------------
+
+SCORER_ARGS = ["--model-config", "m", "--tokenizer", "t", "--tokenizer-sha256", "s", "--byte-table", "b",
+               "--profile", "quick", "--cache", "c"]
+
+
+def test_the_scorer_needs_a_batch(capsys, monkeypatch):
+    with pytest.raises(SystemExit) as e:
+        minibench_lab.scorer_parser(batch_required=True).parse_args(SCORER_ARGS)
+    assert e.value.code == 2 and "--max-batch-tokens" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as e:
+        minibench_lab.team5(SCORER_ARGS)          # run_lab_ckpt.py --scorer minibench_lab:team5
+    assert e.value.code == 2 and "--max-batch-tokens" in capsys.readouterr().err
+    monkeypatch.setattr(sys, "argv", ["minibench_lab.py", *SCORER_ARGS, "--init-only", "--out", "o"])
+    with pytest.raises(SystemExit) as e:          # minibench_lab.py on its own
+        minibench_lab.main()
+    assert e.value.code == 2 and "--max-batch-tokens" in capsys.readouterr().err
+
+
+def test_the_gguf_and_vllm_parsers_need_no_batch():
+    # minibench_gguf.py and Team 12's minibench_vllm.py share the parser and never run Team 5's evaluate()
+    assert minibench_lab.scorer_parser().parse_args(SCORER_ARGS).max_batch_tokens is None
+
+
+def test_the_given_batch_is_used():
+    args = minibench_lab.scorer_parser(batch_required=True).parse_args([*SCORER_ARGS, "--max-batch-tokens", "8192"])
+    assert args.max_batch_tokens == 8192

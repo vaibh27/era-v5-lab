@@ -10,6 +10,9 @@
 
 Data A's pipeline, as one command: `run_pipeline.py --config <file>`. It runs (or adopts) the team's cleaning, overlap and dedup jobs, optionally measures H3 translation matches on the cleaned parts, applies dedup's remove list, runs F2 decontamination, counts the duplicate groups F2 emptied, writes a **ledger** of every document's decision at every stage, writes **token shards**, and **reconciles** the shards with the ledger. Between every pair of stages it checks, by counts and sha256, that each document is accounted for. Every run ends with `pipeline_manifest.json`, the record TSAI can verify.
 
+> [!NOTE]
+> **A streamed run** (`stream_v1.py`, the production path) does not use this runner's dedup stages: each part is cleaned and sharded on a worker, and Data A's steps after the stream (store check, R2b, reconcile, final checks) are one command, `finish_data_a.py --config <file>`. The order, the values and what to do when a step fails: [RUNBOOK_streamed_run.md](RUNBOOK_streamed_run.md).
+
 ## At a glance
 
 | | |

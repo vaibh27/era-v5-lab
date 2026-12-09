@@ -48,3 +48,35 @@ def row(pack_id, table=None):
     if missing:
         raise PackTableError(f"{pack_id} has no {' or '.join(missing)} in pack_table.json")
     return dict(table[pack_id])
+
+
+CODE_LANGUAGE_NOT_ONE = ("code",)  # a code pack that mixes programming languages has the language "code": no single one
+
+
+def programming_language(pack_id, table=None):
+    """The programming language of a code pack (python, go, ...), else None: a pack of another lane, and a code pack that
+    mixes languages (its language is "code"), have none."""
+    r = row(pack_id, table)
+    return r["language"] if r["lane"] == "code" and r["language"] not in CODE_LANGUAGE_NOT_ONE else None
+
+
+SOURCE_LIST = Path(__file__).resolve().parents[2] / "02-data-b" / "supply" / "source_list_v1.csv"
+_STATUS = {}
+
+
+def source_status(pack_id):
+    """The pack's `status` in source_list_v1.csv ("" when the list or the pack is not there)."""
+    if not _STATUS and SOURCE_LIST.is_file():
+        import csv
+        with open(SOURCE_LIST, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                _STATUS.setdefault(r["pack_id"], r.get("status") or "")
+        _STATUS.setdefault("", "")
+    return _STATUS.get(pack_id, "")
+
+
+def translation_provenance(pack_id, status=None):
+    """"translated" for a pack whose id says translated or is a Sangraha synthetic (translated) pack (-sangraha-s), or
+    whose source-list status says translated; else "native"."""
+    status = source_status(pack_id) if status is None else status
+    return "translated" if "translated" in pack_id or pack_id.endswith("-sangraha-s") or "translated" in status.lower() else "native"

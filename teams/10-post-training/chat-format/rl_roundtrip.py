@@ -104,9 +104,11 @@ def rl_roundtrip(messages: list[dict], reply: dict, effort: str = "4k", tokenize
     out = RLRoundTrip(name, effort)
     c = out.checks
     closed = render.render(messages, effort=effort)
-    c["template_closed_equals_render"] = tmpl.render(messages=messages, effort=effort,
-                                                     add_generation_prompt=False) == closed
-    prefix = tmpl.render(messages=messages, effort=effort, add_generation_prompt=True)
+    # the serving wrapper (payload-marker check + render.normalize_messages), as the sampler calls it (team5_adapter): the raw
+    # template differs from render.render on a tool call id or on arguments given as a JSON string
+    c["template_closed_equals_render"] = template_env.render_template(tmpl, messages, effort=effort,
+                                                                      add_generation_prompt=False) == closed
+    prefix = template_env.render_template(tmpl, messages, effort=effort, add_generation_prompt=True)
     c["prefix_is_closed_without_eot_plus_opener"] = prefix == closed[: -len(T["endoftext"])] + OPENER
     ids_prefix = tok.encode(prefix).ids
     ids_opener = tok.encode(OPENER).ids
@@ -148,6 +150,11 @@ def cases() -> list[tuple[str, list[dict], dict]]:
           {"role": "assistant", "tool_calls": [call]},
           {"role": "tool", "content": "1 failed: test_add expected 4, got 5"}],
          {"role": "assistant", "think": "add() adds an extra 1.", "content": "add() returns a + b + 1; drop the + 1."}),
+        ("tool result with a call id, arguments as a JSON string",
+         [{"role": "user", "content": "Run the tests in tests/test_calc.py."},
+          {"role": "assistant", "tool_calls": [{"id": "c1", "name": "run_tests", "arguments": '{"path": "tests/test_calc.py"}'}]},
+          {"role": "tool", "tool_call_id": "c1", "content": "1 failed: test_add expected 4, got 5"}],
+         {"role": "assistant", "content": "add() returns a + b + 1; drop the + 1."}),
         ("code answer in a fence",
          [{"role": "user", "content": "Write a Python function that reverses a string."}],
          {"role": "assistant", "content": "```python\ndef rev(s):\n    return s[::-1]\n```"}),

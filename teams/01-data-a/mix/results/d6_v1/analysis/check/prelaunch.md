@@ -20,8 +20,8 @@ modal run --detach modal_app.py::main --arms B0 --seeds 1236 ...
 modal run --detach modal_app.py::main --arms Sswap --seeds 1234,1235 ...
 ```
 
-1. **First launch, 06:21 IST: lost.** The Mac running the launcher went to sleep at 06:22 (system log: "Entering Sleep state due to 'Maintenance Sleep'"). The local client stopped, and Modal cancelled all six calls at 06:25 ("Function call was cancelled by user or a failure"), at steps 1,500 to 1,900 of 6,103. Nothing was written to the Volume (a run writes its manifest last, only when it finishes).
-2. **Relaunch, 06:43 to 06:47 IST**, as the plan allows ("a run that fails is rerun once at the same seed and settings"), the same three calls run under `caffeinate` so the Mac stays awake. The W1 and B0 calls started at once. The Sswap call was refused by Modal's app-creation rate limit before it started anything, and was started again a minute later.
+1. **First launch, 06:21 IST: lost.** The local machine running the launcher went to sleep at 06:22 (system log: "Entering Sleep state due to 'Maintenance Sleep'"). The local client stopped, and Modal cancelled all six calls at 06:25 ("Function call was cancelled by user or a failure"), at steps 1,500 to 1,900 of 6,103. Nothing was written to the Volume (a run writes its manifest last, only when it finishes).
+2. **Relaunch, 06:43 to 06:47 IST**, as the plan allows ("a run that fails is rerun once at the same seed and settings"), the same three calls run under `caffeinate` so the local machine stays awake. The W1 and B0 calls started at once. The Sswap call was refused by Modal's app-creation rate limit before it started anything, and was started again a minute later.
 3. All six runs finished: W1 3 of 3, B0 1 of 1, Sswap 2 of 2, none failed. The fetched manifests' final losses and H1 bpb match the last lines of the relaunch logs.
 
 ## After the runs

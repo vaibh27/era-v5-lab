@@ -1,0 +1,15 @@
+# Python 3.12 packages of a top-1M worker (KE2, 4 Dec 2026): clean (cleaner v1.3, MinHash on), shards (dictionary mode), global dedup and reconcile.
+# Versions are the lab's pins (jobs/2026-11-19-first-training/requirements_pipeline.txt). torch: the CPU wheel (pip install --extra-index-url https://download.pytorch.org/whl/cpu).
+# Found missing on 7 Dec: zstandard (general_to_part_v1 reads .jsonl.zst packs such as ind-hi-hplt; without it the part stage exits 1).
+# Found missing by a clean install on 4 Dec: pandas (dedup/part_signature -> jaccard_matrix), pygments (code shingles), scipy (global dedup clusters).
+numpy==2.4.3
+pyarrow==23.0.1
+scipy==1.15.3
+pandas==2.3.3
+pygments==2.21.0
+ftfy==6.3.1
+tree-sitter==0.26.0
+tree-sitter-language-pack==1.22.1
+torch==2.13.0
+tokenizers==0.23.3
+zstandard==0.26.0

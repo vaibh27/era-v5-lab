@@ -154,10 +154,11 @@ R5 adds one 32-byte write and one 1,024-byte read per shard. There is no measura
 ## Not changed
 
 - **G6's `write_shard()` and `open_shard`.**
-- **G5's `teams/05-architecture/lab5/packed_rows/piece_check.py`,** line 48, requires slots 3–255 to be zero, so it
-  rejects shards written with R5. Shards written before R5 still pass. For G5: check `header[11:]` for zeros, and
-  optionally compare `header[3:11]` with the manifest's `tokenizer_sha256`.
-- **Two audit records** (`audit/shard_decode_*/reproduce.py`) also require zeros. They replay past audits and are left
+- **G5's `teams/05-architecture/lab5/packed_rows/piece_check.py`.** Since #1346, its `check_header()` reads both kinds
+  of shard: slots 3 to 10 hold zeros (shards written before R5) or the tokenizer sha256, equal to the manifest's
+  `tokenizer_sha256` (R5 shards). Slots 11 to 255 must be zero. `shard_format_v1.md` records this rule next to
+  `verify_shards.py`'s, which names zeros unless given `--allow-no-header-sha`.
+- **Two audit records** (`audit/shard_decode_*/reproduce.py`) require zeros. They replay past audits and are left
   as they are.
 - **Shards already written** (corpus-v1, the samples) are not rewritten. Their headers have zeros in slots 3–10; check
   them with `--allow-no-header-sha`. That includes the committed sample `shards/sample/code-go-train-000000.*`, whose dump

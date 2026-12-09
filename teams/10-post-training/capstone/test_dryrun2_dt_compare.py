@@ -16,7 +16,7 @@ import keep_weights as kw  # noqa: E402
 import sft_g5  # noqa: E402
 
 BASE = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b",
-        "--heldout", "h", "--packs", "p", "--steps", "200", "--device", "cpu"]
+        "--heldout", "h", "--eval-batch-tokens", "64", "--packs", "p", "--steps", "200", "--device", "cpu"]
 
 
 def test_default_dt_args_match_17_nov_paper_repo_port_check():

@@ -22,10 +22,14 @@ def main():
     parser.add_argument('--batch-size',type=int,default=1)
     parser.add_argument('--seed',type=int,default=1234)
     parser.add_argument('--heldout',type=Path,help='Explicit short validation fixture for a prepared real training pool')
+    parser.add_argument('--eval-batch-tokens',type=int,required=True,
+                        help='token budget for train_week2 held-out scoring (no default)')
     parser.add_argument('--attention',choices=['eager','sdpa'],default='eager')
     parser.add_argument('--parent',type=Path,help='Native preflight parent checkpoint directory')
     parser.add_argument('--transition',choices=['upcycle','depth','experts'])
     args=parser.parse_args()
+    if args.eval_batch_tokens < 1:
+        parser.error('--eval-batch-tokens must be at least 1; there is no default')
     if not 2<=args.steps<=20 or args.batch_size<=0:parser.error('Preflight requires 2-20 steps and a positive batch size')
     if bool(args.parent)!=bool(args.transition):parser.error('Parent and transition must be supplied together')
     if args.out.exists() and any(args.out.iterdir()):parser.error('Use a fresh output directory')
@@ -69,6 +73,7 @@ def main():
     command=[sys.executable,str(team/'harness/train_week2.py'),'--config',str(arm),
         '--tokenizer',str(args.tokenizer.resolve()),'--byte-table',str(args.byte_table.resolve()),
         '--train-data',str(args.fixture/'train.shard-windows.json'),'--heldout-data',str(args.heldout.resolve() if args.heldout else args.fixture/'validation.jsonl'),
+        '--eval-batch-tokens',str(args.eval_batch_tokens),
         '--out',str(args.out/'native'),'--tokenizer-release','frozen-p1536','--device',args.device,
         '--smoke','--smoke-steps',str(args.steps),'--smoke-batch-size',str(args.batch_size),
         '--growth-stage',str(stage),'--seed',str(args.seed),

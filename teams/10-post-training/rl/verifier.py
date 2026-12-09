@@ -171,12 +171,47 @@ def _run_process(workdir: Path, entry: str, wall_s: float) -> str | None:
     return None if proc.returncode == 0 else f"child exited with {proc.returncode}"
 
 
+_SWAP_OK: dict[str, bool] = {}
+
+
+def swap_limit_supported(image: str | None = None) -> bool:
+    """One probe per image: does the daemon accept --memory-swap? Some daemons (WSL docker) refuse it equal to --memory. Only an error that names
+    the swap flag counts as a refusal; any other failure keeps the flag (fail closed)."""
+    image = image or DEFAULT_IMAGE
+    if image not in _SWAP_OK:
+        try:
+            r = subprocess.run(["docker", "run", "--rm", "--memory", "64m", "--memory-swap", "64m", image, "true"],
+                               capture_output=True, text=True, timeout=60)
+            msg = (r.stderr or "").lower()
+            _SWAP_OK[image] = not (r.returncode != 0 and "swap" in msg)
+        except (OSError, subprocess.SubprocessError):
+            _SWAP_OK[image] = True
+        if not _SWAP_OK[image]:
+            print("[rl] NOTE: this docker daemon refuses --memory-swap; containers start without it. --memory 512m and every other limit stay.",
+                  file=sys.stderr, flush=True)
+    return _SWAP_OK[image]
+
+
+def without_swap_if_refused(flags: list, image: str | None = None) -> list:
+    """flags with the --memory-swap pair removed when the daemon refuses it. --memory and all other limits are kept."""
+    if swap_limit_supported(image):
+        return list(flags)
+    out, i = [], 0
+    while i < len(flags):
+        if flags[i] == "--memory-swap":
+            i += 2
+            continue
+        out.append(flags[i]); i += 1
+    return out
+
+
 def _run_docker(workdir: Path, entry: str, wall_s: float) -> str | None:
     name = f"g10rl-{uuid.uuid4().hex[:12]}"
-    cmd = ["docker", "run", "--rm", "--name", name, "--network=none", "--read-only", "--cap-drop", "ALL",
-           "--security-opt", "no-new-privileges", "--pids-limit", "32", "--memory", "512m", "--memory-swap", "512m",
-           "--cpus", "1", "--ulimit", "fsize=10000000:10000000", "--ulimit", "core=0",
-           "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m",
+    limits = ["--network=none", "--read-only", "--cap-drop", "ALL",
+              "--security-opt", "no-new-privileges", "--pids-limit", "32", "--memory", "512m", "--memory-swap", "512m",
+              "--cpus", "1", "--ulimit", "fsize=10000000:10000000", "--ulimit", "core=0",
+              "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m"]
+    cmd = ["docker", "run", "--rm", "--name", name, *without_swap_if_refused(limits),
            "--user", "65534:65534", "-e", "PYTHONHASHSEED=0",
            "-v", f"{workdir}:/work", "-w", "/work", DEFAULT_IMAGE,
            "python", "-B", "-s", "/work/_child.py", "/work", entry, str(CASE_TIMEOUT_S)]

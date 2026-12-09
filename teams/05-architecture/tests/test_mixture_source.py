@@ -182,7 +182,7 @@ class TrainerTests(unittest.TestCase):
             leak.write_text(json.dumps(leak_summary(heldout=val.read_bytes())), encoding="utf8")
             common = [
                 "train_week2.py", "--config", "fixture.yaml", "--tokenizer", "fixture.json",
-                "--byte-table", "fixture.npz", "--mixture-config", "mixture.yaml", "--heldout-data", str(val),
+                "--byte-table", "fixture.npz", "--mixture-config", "mixture.yaml", "--heldout-data", str(val), "--eval-batch-tokens", "64",
                 "--leak-check", str(leak), "--smoke", "--smoke-steps", "6", "--smoke-batch-size", "2",
             ]
             committed = ["--checkpoint-store", str(root / "store"), "--run-id", "mix"]
@@ -226,7 +226,7 @@ class TrainerTests(unittest.TestCase):
             bytes=byte_rows, lengths=np.ones(len(byte_rows), dtype=np.int16), pos_dim=byte_rows.shape[1],
             bos_id=BOS, pad_id=PAD, encode=lambda text: [2], identity=lambda: {}, normalize_input=False,
         )
-        base = ["t", "--config", "c", "--tokenizer", "t", "--byte-table", "b", "--heldout-data", "h", "--out", "o",
+        base = ["t", "--config", "c", "--tokenizer", "t", "--byte-table", "b", "--heldout-data", "h", "--eval-batch-tokens", "64", "--out", "o",
                 "--smoke"]
         with (
             patch.object(sys, "argv", base + ["--mixture-config", "m"]),
@@ -306,7 +306,7 @@ class LeakCheckTests(unittest.TestCase):
             bad.write_text(json.dumps(leak_summary(passed=False, pairs=1, heldout=held.read_bytes())), encoding="utf8")
             shards_only = Path(temp) / "validation_shards_only.json"     # passes, but not on the file the run scores
             shards_only.write_text(json.dumps(leak_summary()), encoding="utf8")
-            base = ["t", "--config", "c", "--tokenizer", "t", "--byte-table", "b", "--heldout-data", str(held),
+            base = ["t", "--config", "c", "--tokenizer", "t", "--byte-table", "b", "--heldout-data", str(held), "--eval-batch-tokens", "64",
                     "--out", "o", "--smoke", "--mixture-config", "m"]
             for extra, words in (([], "needs --leak-check"), (["--leak-check", str(bad)], "did not pass"),
                                  (["--leak-check", str(shards_only)], "does not cover the held-out file this run")):

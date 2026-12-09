@@ -22,6 +22,8 @@ import random
 from pathlib import Path
 from typing import Callable
 
+from actor_view import render_actor_view
+
 RL_DIR = Path(__file__).resolve().parents[1] / "rl"
 
 
@@ -107,4 +109,4 @@ class RewardEnvTask:
 
 def code_task_prompts(task_ids: list[str]) -> list[tuple[str, str]]:
     """(env_id, prompt) pairs for rl/tasks/<id>. Evaluation only until TSAI rules on Claude-written task text."""
-    return [(f"code/{t}", (RL_DIR / "tasks" / t / "prompt.md").read_text(encoding="utf-8")) for t in task_ids]
+    return [(f"code/{t}", render_actor_view(RL_DIR / "tasks" / t)) for t in task_ids]

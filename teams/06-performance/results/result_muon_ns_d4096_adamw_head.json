@@ -1,0 +1,110 @@
+{
+  "job": "dryrun2_muon_ns",
+  "owner": "adinathauti",
+  "config": "dryrun2 T2 (8L d512, 16+1 experts, B8\u00d72048 + B16\u00d72048, bf16, Muon)",
+  "seeds": [
+    1234,
+    4321
+  ],
+  "note": "NS region is opt:opt.muon.ns at level 3. step_ms, positions/s, bytes/s from clean mode. NS share from layer mode (step_ms_recorder_off when available). scored_tokens_per_s = positions_per_s on synthetic (no padding; will differ on real data). bytes_per_s = positions_per_s x 2 (bf16, 2 bytes/token). peak_mem_gb from metrics.peak_mem_gb; 0 if not reported by perfkit. KAS V2 head excluded: no matching perfkit key; outside blocks.*. No invented ms.",
+  "cases": [
+    {
+      "seed": 1234,
+      "config": "B8T2048",
+      "impl": "loop",
+      "batch_size": 8,
+      "block_size": 2048,
+      "step_ms_clean": 808.08,
+      "tokens_per_s": 5069.0,
+      "positions_per_s": 20275.0,
+      "scored_tokens_per_s": 20275.0,
+      "bytes_per_s": 40550.0,
+      "peak_mem_gb": 0.0,
+      "step_ms_layer": 811.65,
+      "opt_muon_ms": 363.86,
+      "opt_muon_pct": 44.83,
+      "opt_muon_ns_ms": 340.27,
+      "opt_muon_ns_pct_of_step": 41.92,
+      "opt_muon_ns_pct_of_muon": 93.51,
+      "ns_calls_per_step": 234
+    },
+    {
+      "seed": 1234,
+      "config": "B8T2048",
+      "impl": "batched",
+      "batch_size": 8,
+      "block_size": 2048,
+      "step_ms_clean": 778.73,
+      "tokens_per_s": 5260.0,
+      "positions_per_s": 21039.0,
+      "scored_tokens_per_s": 21039.0,
+      "bytes_per_s": 42079.0,
+      "peak_mem_gb": 0.0,
+      "step_ms_layer": 779.4,
+      "opt_muon_ms": 335.56,
+      "opt_muon_pct": 43.05,
+      "opt_muon_ns_ms": 307.95,
+      "opt_muon_ns_pct_of_step": 39.51,
+      "opt_muon_ns_pct_of_muon": 91.77,
+      "ns_calls_per_step": 6
+    },
+    {
+      "seed": 4321,
+      "config": "B8T2048",
+      "impl": "loop",
+      "batch_size": 8,
+      "block_size": 2048,
+      "step_ms_clean": 810.1,
+      "tokens_per_s": 5056.0,
+      "positions_per_s": 20225.0,
+      "scored_tokens_per_s": 20225.0,
+      "bytes_per_s": 40449.0,
+      "peak_mem_gb": 0.0,
+      "step_ms_layer": 802.32,
+      "opt_muon_ms": 365.65,
+      "opt_muon_pct": 45.57,
+      "opt_muon_ns_ms": 341.39,
+      "opt_muon_ns_pct_of_step": 42.55,
+      "opt_muon_ns_pct_of_muon": 93.37,
+      "ns_calls_per_step": 234
+    },
+    {
+      "seed": 4321,
+      "config": "B8T2048",
+      "impl": "batched",
+      "batch_size": 8,
+      "block_size": 2048,
+      "step_ms_clean": 780.55,
+      "tokens_per_s": 5248.0,
+      "positions_per_s": 20990.0,
+      "scored_tokens_per_s": 20990.0,
+      "bytes_per_s": 41981.0,
+      "peak_mem_gb": 0.0,
+      "step_ms_layer": 769.31,
+      "opt_muon_ms": 335.87,
+      "opt_muon_pct": 43.66,
+      "opt_muon_ns_ms": 308.25,
+      "opt_muon_ns_pct_of_step": 40.07,
+      "opt_muon_ns_pct_of_muon": 91.78,
+      "ns_calls_per_step": 6
+    }
+  ],
+  "by_config": {
+    "B8T2048": {
+      "speedup_loop_to_batched": 1.038,
+      "ns_speedup_loop_to_batched": 1.107,
+      "per_seed": {
+        "1234": {
+          "speedup_loop_to_batched": 1.038,
+          "ns_speedup_loop_to_batched": 1.105
+        },
+        "4321": {
+          "speedup_loop_to_batched": 1.038,
+          "ns_speedup_loop_to_batched": 1.108
+        }
+      }
+    }
+  },
+  "speedup_loop_to_batched": 1.038,
+  "ns_speedup_loop_to_batched": 1.107
+}

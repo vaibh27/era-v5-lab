@@ -1,0 +1,680 @@
+{
+ "meta": {
+  "clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
+  "candidate_rules_sha256": "7e2b3ede3b9567946e3d207790a38df28873074eb1d08d81af56aa3c05fca08f",
+  "harm_test_sha256": "4dcc04bf8ac553c9c0b39c8812bd7275aee9c8727b80a7a5a026d0e3f7bbafd2",
+  "seconds_gold": 0.7,
+  "seconds_sample": 9.4
+ },
+ "gold": [
+  {
+   "rule": "C1R2",
+   "pack": "en-dclm",
+   "gold": "teams/01-data-a/gold/en-dclm_gold.csv",
+   "pack_sha256": "d5ae1e7e991de478eb443ec6ca991308473c22922a986c3ebbba71ebfe0fa2b4",
+   "gold_sha256": "8165439648189b96fb5b7986435761a05fd34a50474a6d30a196c5308d27767d",
+   "n": 62,
+   "gold_docs_with_char": 0,
+   "changed": 0,
+   "dropped": 0,
+   "errors": 0,
+   "allowed": 1,
+   "harm_percent": 0.0,
+   "result": "PASS",
+   "changed_ids": [],
+   "dropped_ids": []
+  },
+  {
+   "rule": "C1R2",
+   "pack": "en-fineweb-edu",
+   "gold": "teams/01-data-a/gold/en-fineweb-edu_gold.csv",
+   "pack_sha256": "3a0ad16983c03e9d8b6a40d8e58d769d9b89e68406a3b86e79fd7b8d68e022de",
+   "gold_sha256": "a06212a5f4952b9bf0922d3e21dc72ee3110e53dec60fec533af9deb87084190",
+   "n": 158,
+   "gold_docs_with_char": 0,
+   "changed": 0,
+   "dropped": 0,
+   "errors": 0,
+   "allowed": 1,
+   "harm_percent": 0.0,
+   "result": "PASS",
+   "changed_ids": [],
+   "dropped_ids": []
+  },
+  {
+   "rule": "C1R2",
+   "pack": "en-nemotroncc",
+   "gold": "teams/01-data-a/gold/en-nemotroncc_gold.csv",
+   "pack_sha256": "6eae1507bc689c79ec8b73011b264f5b4558ef8eb3ddbf866a598588b7cf0fbb",
+   "gold_sha256": "955598fb766f49633d0ea4c5a9621bc5f4b8e1bff8f4121c69438118685de735",
+   "n": 129,
+   "gold_docs_with_char": 0,
+   "changed": 0,
+   "dropped": 0,
+   "errors": 0,
+   "allowed": 1,
+   "harm_percent": 0.0,
+   "result": "PASS",
+   "changed_ids": [],
+   "dropped_ids": []
+  },
+  {
+   "rule": "C1R2",
+   "pack": "en-nemotroncc-synth",
+   "gold": "teams/01-data-a/gold/en-nemotroncc-synth_gold.csv",
+   "pack_sha256": "0f1c3a9866ada7fb5ea2a244135d9766375351bec366c13cd9c5abfb3d82573c",
+   "gold_sha256": "075d0f0fe43592787e0ec46761053118419a042a2cb189e75c93e73b63373ee5",
+   "n": 326,
+   "gold_docs_with_char": 0,
+   "changed": 0,
+   "dropped": 0,
+   "errors": 0,
+   "allowed": 3,
+   "harm_percent": 0.0,
+   "result": "PASS",
+   "changed_ids": [],
+   "dropped_ids": []
+  },
+  {
+   "rule": "C1R2",
+   "pack": "math-finemath",
+   "gold": "teams/01-data-a/gold/math-finemath_gold.csv",
+   "pack_sha256": "99aec0d9ece5d6c7f4f13feaad87d165b4f87ca728ecff482f5b30ebd0b3764b",
+   "gold_sha256": "633f6b6c370a32b42340169f1a72328fa4cd6d3e5e2f09ebc98061e5fb4c4cab",
+   "n": 86,
+   "gold_docs_with_char": 0,
+   "changed": 0,
+   "dropped": 0,
+   "errors": 0,
+   "allowed": 1,
+   "harm_percent": 0.0,
+   "result": "PASS",
+   "changed_ids": [],
+   "dropped_ids": []
+  },
+  {
+   "rule": "C1R2",
+   "pack": "math-megamath",
+   "gold": "teams/01-data-a/gold/math-megamath_gold.csv",
+   "pack_sha256": "07cdf1aa40a57f86377474a3c940e7a23b67929acce92d263185d4184954400b",
+   "gold_sha256": "fe865ce3454414234fd50511a45d02d94c4454998b101bdb4806ffb57f6f04d3",
+   "n": 26,
+   "gold_docs_with_char": 0,
+   "changed": 0,
+   "dropped": 0,
+   "errors": 0,
+   "allowed": 1,
+   "harm_percent": 0.0,
+   "result": "PASS",
+   "changed_ids": [],
+   "dropped_ids": []
+  }
+ ],
+ "sample_v0": {
+  "en-dclm": {
+   "docs": 221,
+   "changed_by_c1r": 92,
+   "changed_by_c1r2": 92,
+   "changed_beyond_c1r": 66,
+   "c1_repairs_differ_from_c1r": [],
+   "gain": {
+    "sequences_without_c1_by_reading": {
+     "cp1252": {
+      "repaired": 1600,
+      "not_decoded": 0,
+      "docs": 66
+     },
+     "iso8859_7": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     },
+     "cp874": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     }
+    },
+    "repairs_give_by_class": {
+     "cp1252": {
+      "punctuation": 757,
+      "symbol": 252,
+      "Latin-1 letter": 248,
+      "space": 218,
+      "Latin Extended letter": 33,
+      "CJK, kana or hangul": 22,
+      "Bopomofo letter or mark": 20,
+      "Modifier letter or mark": 16,
+      "IPA or other Latin": 14,
+      "digit or number": 9,
+      "Arabic letter or mark": 7,
+      "Cyrillic letter or mark": 2,
+      "Combining letter or mark": 1,
+      "Caron letter or mark": 1
+     }
+    },
+    "repairs_give_top": {
+     "cp1252": {
+      "U+2019 RIGHT SINGLE QUOTATION MARK": 369,
+      "U+201C LEFT DOUBLE QUOTATION MARK": 227,
+      "U+00A0 NO-BREAK SPACE": 216,
+      "U+00E2 LATIN SMALL LETTER A WITH CIRCUMFLEX": 142,
+      "U+20AC EURO SIGN": 141,
+      "U+2122 TRADE MARK SIGN": 78,
+      "U+2018 LEFT SINGLE QUOTATION MARK": 51,
+      "U+2013 EN DASH": 51,
+      "U+2014 EM DASH": 36,
+      "U+02DC SMALL TILDE": 28,
+      "U+00E9 LATIN SMALL LETTER E WITH ACUTE": 25,
+      "U+00C2 LATIN CAPITAL LETTER A WITH CIRCUMFLEX": 24,
+      "U+2026 HORIZONTAL ELLIPSIS": 17,
+      "U+02E4 MODIFIER LETTER SMALL REVERSED GLOTTAL STOP": 10,
+      "U+00FC LATIN SMALL LETTER U WITH DIAERESIS": 9
+     }
+    },
+    "letters_in_docs_c1r_found_broken": {
+     "cp1252": {
+      "docs": 92,
+      "raw": 2305,
+      "after_c1r": 1727,
+      "after_c1r2": 375
+     }
+    }
+   },
+   "risk": {
+    "docs_with_a_run_of_4_letters_after_c1r": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "runs_c1r2_changes": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_where_c1r2_changes_a_run": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "docs_changed_beyond_c1r_with_a_run_of_4_letters_left": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "repairs_without_c1_next_to_a_letter_left": {
+     "cp1252": 13,
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_with_such_repairs": {
+     "cp1252": [
+      "0563d90c498965c4"
+     ],
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "fffd_made": 0,
+    "docs_where_c1_controls_are_added": 0
+   },
+   "after_clean": {
+    "docs_whose_clean_output_differs": 65,
+    "action_changes": {
+     "fix->keep": 42
+    },
+    "letters_left": {
+     "cp1252": {
+      "c1r_then_v13": 109,
+      "c1r2_then_v13": 97
+     },
+     "iso8859_7": {
+      "c1r_then_v13": 0,
+      "c1r2_then_v13": 0
+     },
+     "cp874": {
+      "c1r_then_v13": 0,
+      "c1r2_then_v13": 0
+     }
+    },
+    "quotes": {
+     "c1r_then_v13": {
+      "U+0027": 2604,
+      "U+0022": 1821,
+      "U+2018": 1,
+      "U+2019": 14,
+      "U+201C": 0,
+      "U+201D": 1
+     },
+     "c1r2_then_v13": {
+      "U+0027": 1194,
+      "U+0022": 504,
+      "U+2018": 75,
+      "U+2019": 1349,
+      "U+201C": 651,
+      "U+201D": 668
+     }
+    }
+   }
+  },
+  "en-nemotroncc": {
+   "docs": 28,
+   "changed_by_c1r": 1,
+   "changed_by_c1r2": 1,
+   "changed_beyond_c1r": 1,
+   "c1_repairs_differ_from_c1r": [],
+   "gain": {
+    "sequences_without_c1_by_reading": {
+     "cp1252": {
+      "repaired": 23,
+      "not_decoded": 0,
+      "docs": 1
+     },
+     "iso8859_7": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     },
+     "cp874": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     }
+    },
+    "repairs_give_by_class": {
+     "cp1252": {
+      "Greek letter or mark": 23
+     }
+    },
+    "repairs_give_top": {
+     "cp1252": {
+      "U+03B9 GREEK SMALL LETTER IOTA": 4,
+      "U+03B1 GREEK SMALL LETTER ALPHA": 3,
+      "U+03BF GREEK SMALL LETTER OMICRON": 3,
+      "U+03C3 GREEK SMALL LETTER SIGMA": 3,
+      "U+039A GREEK CAPITAL LETTER KAPPA": 2,
+      "U+03BD GREEK SMALL LETTER NU": 2,
+      "U+03B8 GREEK SMALL LETTER THETA": 1,
+      "U+03B5 GREEK SMALL LETTER EPSILON": 1,
+      "U+03CE GREEK SMALL LETTER OMEGA WITH TONOS": 1,
+      "U+03CC GREEK SMALL LETTER OMICRON WITH TONOS": 1,
+      "U+03AC GREEK SMALL LETTER ALPHA WITH TONOS": 1,
+      "U+03BA GREEK SMALL LETTER KAPPA": 1
+     }
+    },
+    "letters_in_docs_c1r_found_broken": {
+     "cp1252": {
+      "docs": 1,
+      "raw": 48,
+      "after_c1r": 45,
+      "after_c1r2": 22
+     }
+    }
+   },
+   "risk": {
+    "docs_with_a_run_of_4_letters_after_c1r": {
+     "iso8859_7": 1,
+     "cp874": 0
+    },
+    "runs_c1r2_changes": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_where_c1r2_changes_a_run": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "docs_changed_beyond_c1r_with_a_run_of_4_letters_left": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "repairs_without_c1_next_to_a_letter_left": {
+     "cp1252": 6,
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_with_such_repairs": {
+     "cp1252": [
+      "4d26095868be42ab"
+     ],
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "fffd_made": 0,
+    "docs_where_c1_controls_are_added": 0
+   },
+   "after_clean": {
+    "docs_whose_clean_output_differs": 1,
+    "action_changes": {},
+    "letters_left": {
+     "cp1252": {
+      "c1r_then_v13": 45,
+      "c1r2_then_v13": 22
+     },
+     "iso8859_7": {
+      "c1r_then_v13": 235,
+      "c1r2_then_v13": 258
+     },
+     "cp874": {
+      "c1r_then_v13": 0,
+      "c1r2_then_v13": 0
+     }
+    },
+    "quotes": {
+     "c1r_then_v13": {
+      "U+0027": 4,
+      "U+0022": 12,
+      "U+2018": 0,
+      "U+2019": 0,
+      "U+201C": 0,
+      "U+201D": 0
+     },
+     "c1r2_then_v13": {
+      "U+0027": 4,
+      "U+0022": 12,
+      "U+2018": 0,
+      "U+2019": 0,
+      "U+201C": 0,
+      "U+201D": 0
+     }
+    }
+   }
+  },
+  "en-nemotroncc-synth": {
+   "docs": 7,
+   "changed_by_c1r": 0,
+   "changed_by_c1r2": 0,
+   "changed_beyond_c1r": 0,
+   "c1_repairs_differ_from_c1r": [],
+   "gain": {
+    "sequences_without_c1_by_reading": {
+     "cp1252": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     },
+     "iso8859_7": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     },
+     "cp874": {
+      "repaired": 0,
+      "not_decoded": 0,
+      "docs": 0
+     }
+    },
+    "repairs_give_by_class": {},
+    "repairs_give_top": {},
+    "letters_in_docs_c1r_found_broken": {}
+   },
+   "risk": {
+    "docs_with_a_run_of_4_letters_after_c1r": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "runs_c1r2_changes": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_where_c1r2_changes_a_run": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "docs_changed_beyond_c1r_with_a_run_of_4_letters_left": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "repairs_without_c1_next_to_a_letter_left": {
+     "cp1252": 0,
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_with_such_repairs": {
+     "cp1252": [],
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "fffd_made": 0,
+    "docs_where_c1_controls_are_added": 0
+   },
+   "after_clean": {
+    "docs_whose_clean_output_differs": 0,
+    "action_changes": {},
+    "letters_left": {
+     "cp1252": {
+      "c1r_then_v13": 0,
+      "c1r2_then_v13": 0
+     },
+     "iso8859_7": {
+      "c1r_then_v13": 0,
+      "c1r2_then_v13": 0
+     },
+     "cp874": {
+      "c1r_then_v13": 0,
+      "c1r2_then_v13": 0
+     }
+    },
+    "quotes": {
+     "c1r_then_v13": {
+      "U+0027": 0,
+      "U+0022": 0,
+      "U+2018": 0,
+      "U+2019": 0,
+      "U+201C": 0,
+      "U+201D": 0
+     },
+     "c1r2_then_v13": {
+      "U+0027": 0,
+      "U+0022": 0,
+      "U+2018": 0,
+      "U+2019": 0,
+      "U+201C": 0,
+      "U+201D": 0
+     }
+    }
+   }
+  },
+  "math-finemath": {
+   "docs": 261,
+   "changed_by_c1r": 172,
+   "changed_by_c1r2": 172,
+   "changed_beyond_c1r": 82,
+   "c1_repairs_differ_from_c1r": [],
+   "gain": {
+    "sequences_without_c1_by_reading": {
+     "cp1252": {
+      "repaired": 321,
+      "not_decoded": 0,
+      "docs": 22
+     },
+     "iso8859_7": {
+      "repaired": 85,
+      "not_decoded": 4,
+      "docs": 27
+     },
+     "cp874": {
+      "repaired": 343,
+      "not_decoded": 3,
+      "docs": 33
+     }
+    },
+    "repairs_give_by_class": {
+     "cp1252": {
+      "punctuation": 79,
+      "space": 69,
+      "Masculine letter or mark": 46,
+      "symbol": 41,
+      "Greek letter or mark": 30,
+      "Latin-1 letter": 20,
+      "CJK, kana or hangul": 15,
+      "Devanagari letter or mark": 12,
+      "digit or number": 7,
+      "Latin Extended letter": 2
+     },
+     "iso8859_7": {
+      "symbol": 19,
+      "digit or number": 18,
+      "Oriya letter or mark": 17,
+      "space": 15,
+      "Greek letter or mark": 10,
+      "Latin-1 letter": 4,
+      "punctuation": 1,
+      "Cf": 1
+     },
+     "cp874": {
+      "space": 168,
+      "digit or number": 75,
+      "symbol": 59,
+      "punctuation": 24,
+      "Greek letter or mark": 12,
+      "Masculine letter or mark": 2,
+      "CJK, kana or hangul": 2,
+      "Latin-1 letter": 1
+     }
+    },
+    "repairs_give_top": {
+     "cp1252": {
+      "U+00A0 NO-BREAK SPACE": 69,
+      "U+00BA MASCULINE ORDINAL INDICATOR": 46,
+      "U+00B0 DEGREE SIGN": 35,
+      "U+2019 RIGHT SINGLE QUOTATION MARK": 23,
+      "U+201C LEFT DOUBLE QUOTATION MARK": 20,
+      "U+03A3 GREEK CAPITAL LETTER SIGMA": 15,
+      "U+00B7 MIDDLE DOT": 14,
+      "U+2014 EM DASH": 10,
+      "U+00E9 LATIN SMALL LETTER E WITH ACUTE": 8,
+      "U+00BC VULGAR FRACTION ONE QUARTER": 7,
+      "U+00E8 LATIN SMALL LETTER E WITH GRAVE": 7,
+      "U+2013 EN DASH": 7,
+      "U+0930 DEVANAGARI LETTER RA": 5,
+      "U+03BB GREEK SMALL LETTER LAMDA": 4,
+      "U+03B8 GREEK SMALL LETTER THETA": 4
+     },
+     "iso8859_7": {
+      "U+00A0 NO-BREAK SPACE": 15,
+      "U+0B36 ORIYA LETTER SHA": 11,
+      "U+00B2 SUPERSCRIPT TWO": 10,
+      "U+00B1 PLUS-MINUS SIGN": 8,
+      "U+03B8 GREEK SMALL LETTER THETA": 7,
+      "U+0B35 ORIYA LETTER VA": 6,
+      "U+00B0 DEGREE SIGN": 4,
+      "U+0D68 MALAYALAM DIGIT TWO": 4,
+      "U+FFFD REPLACEMENT CHARACTER": 4,
+      "U+00B3 SUPERSCRIPT THREE": 3,
+      "U+00F7 DIVISION SIGN": 3,
+      "U+00E1 LATIN SMALL LETTER A WITH ACUTE": 2,
+      "U+03B1 GREEK SMALL LETTER ALPHA": 2,
+      "U+00E4 LATIN SMALL LETTER A WITH DIAERESIS": 1,
+      "U+00B9 SUPERSCRIPT ONE": 1
+     },
+     "cp874": {
+      "U+00A0 NO-BREAK SPACE": 168,
+      "U+00B2 SUPERSCRIPT TWO": 60,
+      "U+00B0 DEGREE SIGN": 34,
+      "U+00A9 COPYRIGHT SIGN": 18,
+      "U+00B3 SUPERSCRIPT THREE": 14,
+      "U+00BB RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK": 13,
+      "U+00A7 SECTION SIGN": 10,
+      "U+03B8 GREEK SMALL LETTER THETA": 8,
+      "U+00F7 DIVISION SIGN": 3,
+      "U+03BC GREEK SMALL LETTER MU": 2,
+      "U+00BA MASCULINE ORDINAL INDICATOR": 2,
+      "U+03A9 GREEK CAPITAL LETTER OMEGA": 2,
+      "U+00A2 CENT SIGN": 2,
+      "U+00A3 POUND SIGN": 2,
+      "U+00E9 LATIN SMALL LETTER E WITH ACUTE": 1
+     }
+    },
+    "letters_in_docs_c1r_found_broken": {
+     "cp1252": {
+      "docs": 38,
+      "raw": 850,
+      "after_c1r": 379,
+      "after_c1r2": 78
+     },
+     "iso8859_7": {
+      "docs": 83,
+      "raw": 6181,
+      "after_c1r": 139,
+      "after_c1r2": 40
+     },
+     "cp874": {
+      "docs": 51,
+      "raw": 1739,
+      "after_c1r": 555,
+      "after_c1r2": 35
+     }
+    }
+   },
+   "risk": {
+    "docs_with_a_run_of_4_letters_after_c1r": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "runs_c1r2_changes": {
+     "iso8859_7": 0,
+     "cp874": 0
+    },
+    "docs_where_c1r2_changes_a_run": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "docs_changed_beyond_c1r_with_a_run_of_4_letters_left": {
+     "iso8859_7": [],
+     "cp874": []
+    },
+    "repairs_without_c1_next_to_a_letter_left": {
+     "cp1252": 1,
+     "iso8859_7": 0,
+     "cp874": 1
+    },
+    "docs_with_such_repairs": {
+     "cp1252": [
+      "25700f9bd8be75da"
+     ],
+     "iso8859_7": [],
+     "cp874": [
+      "a7618247f31ebd5f"
+     ]
+    },
+    "fffd_made": 4,
+    "docs_where_c1_controls_are_added": 0
+   },
+   "after_clean": {
+    "docs_whose_clean_output_differs": 76,
+    "action_changes": {
+     "fix->keep": 9,
+     "keep->fix": 1
+    },
+    "letters_left": {
+     "cp1252": {
+      "c1r_then_v13": 79,
+      "c1r2_then_v13": 53
+     },
+     "iso8859_7": {
+      "c1r_then_v13": 188,
+      "c1r2_then_v13": 129
+     },
+     "cp874": {
+      "c1r_then_v13": 439,
+      "c1r2_then_v13": 27
+     }
+    },
+    "quotes": {
+     "c1r_then_v13": {
+      "U+0027": 251,
+      "U+0022": 93,
+      "U+2018": 21,
+      "U+2019": 483,
+      "U+201C": 130,
+      "U+201D": 134
+     },
+     "c1r2_then_v13": {
+      "U+0027": 251,
+      "U+0022": 93,
+      "U+2018": 19,
+      "U+2019": 483,
+      "U+201C": 130,
+      "U+201D": 134
+     }
+    }
+   }
+  }
+ }
+}

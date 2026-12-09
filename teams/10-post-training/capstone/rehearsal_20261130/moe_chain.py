@@ -43,6 +43,7 @@ def cmd_standin(a) -> int:
            "--runtime", str(ov / "configs" / "runtime.yaml"), "--resolution", str(ov / "micro1_resolution.yaml"),
            "--tokenizer-release", "frozen-p1536", "--tokenizer", i["tokenizer"], "--byte-table", i["byte_table"],
            "--train-data", i["train_data"], "--heldout-data", i["heldout"], "--heldout-sources", i["heldout_sources"],
+           "--eval-batch-tokens", str(a.eval_batch_tokens),
            "--device", a.device, "--seed", "1234", "--run-id", "dryrun2-1234",
            "--checkpoint-store", str(run / "shared" / "ckpt"), "--checkpoint-interval-s", "600",
            "--checkpoint-at-start", "--expert-load-every", "50", "--smoke", "--smoke-steps", str(a.steps),
@@ -65,6 +66,7 @@ def cmd_sft(a) -> int:
     i = json.loads(a.inputs.read_text())
     cmd = [C.PY, str(C.TEAM / "capstone" / "sft_g5.py"), "--adapter-config", str(a.adapter), "--train", i["sft_train"],
            "--eval", i["sft_eval"], *C.PARTC["sft_common"], *C.PARTC["arms"][a.arm], "--device", a.device,
+           "--eval-batch-tokens", str(a.eval_batch_tokens),
            "--out", str(a.out)]
     if a.steps:
         cmd[cmd.index("--steps") + 1] = str(a.steps)
@@ -297,6 +299,8 @@ def main(argv=None) -> int:
     s.add_argument("--run", type=Path, required=True)
     s.add_argument("--device", default="cpu")
     s.add_argument("--steps", type=int, default=C.PARTC["standin_steps"])
+    s.add_argument("--eval-batch-tokens", type=int, required=True,
+                   help="token budget for train_week2 held-out scoring (no default)")
     d = sub.add_parser("adapter")
     d.add_argument("--g5-root", type=Path, required=True)
     d.add_argument("--run-folder", type=Path, required=True)
@@ -310,6 +314,8 @@ def main(argv=None) -> int:
     f.add_argument("--out", type=Path, required=True)
     f.add_argument("--device", default="cpu")
     f.add_argument("--steps", type=int)
+    f.add_argument("--eval-batch-tokens", type=int, required=True,
+                   help="token budget for sft_g5 held-out scoring (no default)")
     c = sub.add_parser("canary")
     c.add_argument("--dt-arm", type=Path, required=True)
     c.add_argument("--out", type=Path, required=True)
@@ -327,6 +333,8 @@ def main(argv=None) -> int:
     p.add_argument("--device", default="cpu")
     p.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if getattr(a, "eval_batch_tokens", None) is not None and a.eval_batch_tokens < 1:
+        ap.error("--eval-batch-tokens must be at least 1; there is no default")
     os.environ.setdefault("PYTHONPATH", str(C.REPO / "teams" / "07-infrastructure"))
     return {"standin": cmd_standin, "adapter": cmd_adapter, "sft": cmd_sft, "canary": cmd_canary, "rl": cmd_rl,
             "prove": cmd_prove}[a.cmd](a)

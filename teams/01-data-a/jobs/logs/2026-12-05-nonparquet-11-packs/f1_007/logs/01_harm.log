@@ -1,0 +1,120 @@
+v1.3 code-go PASS gold 163 clean() 0
+v1.3 code-js-ts PASS gold 204 clean() 0
+v1.3 code-java PASS gold 116 clean() 0
+v1.3 code-cpp PASS gold 122 clean() 0
+v1.3 code-rust PASS gold 234 clean() 0
+v1.3 code-python PASS gold 141 clean() 0
+v1.3 en-fineweb-edu PASS gold 158 clean() 0
+v1.3 en-dclm PASS gold 62 clean() 0
+v1.3 en-nemotroncc-synth PASS gold 326 clean() 0
+v1.3 en-nemotroncc FAIL gold 129 clean() 4
+v1.3 math-megamath PASS gold 26 clean() 0
+v1.3 math-finemath FAIL gold 86 clean() 2
+v1.3 sci-finepdfs FAIL gold 202 clean() 5
+v1.3 cadj-commits PASS gold 413 clean() 1
+v1.3 cadj-notebooks NOT_TESTABLE gold - clean() -
+v1.3 cadj-stackexchange NOT_TESTABLE gold - clean() -
+v1.3 ind-bn-fw2 FAIL gold 227 clean() 3
+v1.3 ind-bn-sangraha-v PASS gold 145 clean() 1
+v1.3 ind-gu-fw2 PASS gold 80 clean() 0
+v1.3 ind-hi-fw2 PASS gold 185 clean() 1
+v1.3 ind-hi-hplt PASS gold 37 clean() 0
+v1.3 ind-hi-indiccorp PASS gold 425 clean() 2
+v1.3 ind-hi-sangraha-s PASS gold 24 clean() 0
+v1.3 ind-hi-sangraha-v PASS gold 219 clean() 2
+v1.3 ind-kn-fw2 PASS gold 115 clean() 1
+v1.3 ind-kn-sangraha-s PASS gold 22 clean() 0
+v1.3 ind-kn-sangraha-v PASS gold 99 clean() 0
+v1.3 ind-ml-fw2 NOT_TESTABLE gold - clean() -
+v1.3 ind-mr-fw2 PASS gold 158 clean() 1
+v1.3 ind-mr-sangraha-v PASS gold 99 clean() 0
+v1.3 ind-or-fw2 NOT_TESTABLE gold - clean() -
+v1.3 ind-sa-fw2 PASS gold 71 clean() 1
+v1.3 ind-ta-fw2 PASS gold 218 clean() 0
+v1.3 ind-ta-sangraha-s NOT_TESTABLE gold - clean() -
+v1.3 ind-ta-sangraha-v PASS gold 141 clean() 1
+v1.3 ind-te-fw2 PASS gold 17 clean() 0
+v1.3 ind-te-sangraha-s PASS gold 24 clean() 0
+v1.3 ind-te-sangraha-v FAIL gold 80 clean() 2
+v1.4 code-go PASS gold 163 clean() 0
+v1.4 code-js-ts PASS gold 204 clean() 0
+v1.4 code-java PASS gold 116 clean() 0
+v1.4 code-cpp PASS gold 122 clean() 0
+v1.4 code-rust PASS gold 234 clean() 0
+v1.4 code-python PASS gold 141 clean() 0
+v1.4 en-fineweb-edu PASS gold 158 clean() 0
+v1.4 en-dclm PASS gold 62 clean() 0
+v1.4 en-nemotroncc-synth PASS gold 326 clean() 0
+v1.4 en-nemotroncc FAIL gold 129 clean() 4
+v1.4 math-megamath PASS gold 26 clean() 0
+v1.4 math-finemath FAIL gold 86 clean() 2
+v1.4 sci-finepdfs FAIL gold 202 clean() 5
+v1.4 cadj-commits PASS gold 413 clean() 1
+v1.4 cadj-notebooks NOT_TESTABLE gold - clean() -
+v1.4 cadj-stackexchange NOT_TESTABLE gold - clean() -
+v1.4 ind-bn-fw2 PASS gold 227 clean() 2
+v1.4 ind-bn-sangraha-v PASS gold 145 clean() 1
+v1.4 ind-gu-fw2 PASS gold 80 clean() 0
+v1.4 ind-hi-fw2 PASS gold 185 clean() 1
+v1.4 ind-hi-hplt PASS gold 37 clean() 0
+v1.4 ind-hi-indiccorp PASS gold 425 clean() 2
+v1.4 ind-hi-sangraha-s PASS gold 24 clean() 0
+v1.4 ind-hi-sangraha-v PASS gold 219 clean() 2
+v1.4 ind-kn-fw2 PASS gold 115 clean() 1
+v1.4 ind-kn-sangraha-s PASS gold 22 clean() 0
+v1.4 ind-kn-sangraha-v PASS gold 99 clean() 0
+v1.4 ind-ml-fw2 NOT_TESTABLE gold - clean() -
+v1.4 ind-mr-fw2 PASS gold 158 clean() 1
+v1.4 ind-mr-sangraha-v PASS gold 99 clean() 0
+v1.4 ind-or-fw2 NOT_TESTABLE gold - clean() -
+v1.4 ind-sa-fw2 PASS gold 71 clean() 1
+v1.4 ind-ta-fw2 PASS gold 218 clean() 0
+v1.4 ind-ta-sangraha-s NOT_TESTABLE gold - clean() -
+v1.4 ind-ta-sangraha-v PASS gold 141 clean() 1
+v1.4 ind-te-fw2 PASS gold 17 clean() 0
+v1.4 ind-te-sangraha-s PASS gold 24 clean() 0
+v1.4 ind-te-sangraha-v FAIL gold 80 clean() 2
+{
+ "DA-F1-007_alone": {
+  "v1.3": 4,
+  "v1.4": 3
+ },
+ "gold_documents": 4768,
+ "packs_that_differ": {
+  "ind-bn-fw2": {
+   "v1.3": 3,
+   "v1.4": 2
+  }
+ },
+ "packs_with_gold": 33,
+ "status": {
+  "v1.3": {
+   "ERROR": 0,
+   "FAIL": 5,
+   "PASS": 28
+  },
+  "v1.4": {
+   "ERROR": 0,
+   "FAIL": 4,
+   "PASS": 29
+  }
+ }
+}
+       21.78 real        21.40 user         0.33 sys
+           318570496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               28903  page reclaims
+                  28  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 194  voluntary context switches
+                2139  involuntary context switches
+        248785619125  instructions retired
+         45464834404  cycles elapsed
+           251823088  peak memory footprint

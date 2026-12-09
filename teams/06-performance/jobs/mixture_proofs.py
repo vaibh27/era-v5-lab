@@ -32,9 +32,13 @@ DEFAULT_CONFIG = PKG / "configs" / "mixture" / "stage1_placeholder.yaml"
 
 # ---- synthetic shard-v1 -------------------------------------------------------------------------------------------
 
+SYNTHETIC_ENCODER_SHA256 = hashlib.sha256(b"synthetic-g6: no encoder binary").hexdigest()   # names no real encoder
+
+
 def write_synthetic(root: Path, tokenizer_sha256: str, eos_id: int, tokens_per_pack: int = 600_000,
-                    shards_per_pack: int = 2, seed: int = 0) -> dict:
-    """Synthetic shard-v1 files for every approved pack (random tokens, lognormal doc lengths)."""
+                    shards_per_pack: int = 2, seed: int = 0, *, dictionary_sha256: str) -> dict:
+    """Synthetic shard-v1 files for every approved pack (random tokens, lognormal doc lengths). Each names
+    `dictionary_sha256` in its manifest and header slots 3-10, and SYNTHETIC_ENCODER_SHA256 as its encoder."""
     import numpy as np
     from dataio.prepare_fineweb import write_shard
 
@@ -55,14 +59,15 @@ def write_synthetic(root: Path, tokenizer_sha256: str, eos_id: int, tokens_per_p
             toks[ends - 1] = eos_id
             idx = np.concatenate([[0], ends]).astype(np.int64)
             sid = f"{pack}-train-{num:06d}"
-            write_shard(root / f"{sid}.bin", toks)
+            write_shard(root / f"{sid}.bin", toks, header_sha256=dictionary_sha256)
             np.save(root / f"{sid}.idx.npy", idx)
             m = {"schema_version": "shard-v1", "dataset_version": "synthetic-g6", "shard_id": sid,
                  "format": "brahmic_u32_v2+doc_index", "token_dtype": "uint32", "payload_uri": f"{sid}.bin",
                  "payload_sha256": sha(root / f"{sid}.bin"), "payload_bytes": 1024 + 4 * len(toks),
                  "index_uri": f"{sid}.idx.npy", "index_sha256": sha(root / f"{sid}.idx.npy"),
                  "doc_count": len(lens), "token_count": len(toks), "eos_token_id": eos_id,
-                 "tokenizer_sha256": tokenizer_sha256, "pack_id": pack, "language": row["language"],
+                 "tokenizer_sha256": tokenizer_sha256, "dictionary_sha256": dictionary_sha256,
+                 "encoder_sha256": SYNTHETIC_ENCODER_SHA256, "pack_id": pack, "language": row["language"],
                  "script": row["script"], "domain": row["domain"], "capability_lane": row["lane"],
                  "license": row.get("license"), "license_source": row.get("license_source"), "split": "train",
                  "created_by": "teams/06-performance/jobs/mixture_proofs.py (synthetic)"}
@@ -284,7 +289,8 @@ def main(argv=None) -> int:
     if a.synthetic:
         root = Path(a.synthetic).resolve()
         sc = yaml.safe_load(cfg.read_text())["shards"]
-        report["synthetic"] = write_synthetic(root, sc["tokenizer_sha256"], int(sc["eos_id"]), a.tokens_per_pack)
+        report["synthetic"] = write_synthetic(root, sc["tokenizer_sha256"], int(sc["eos_id"]), a.tokens_per_pack,
+                                               dictionary_sha256=sc["dictionary_sha256"])
         os.environ["G6_SHARD_ROOT"] = str(root)
     elif not os.environ.get("G6_SHARD_ROOT"):
         ap.error("set G6_SHARD_ROOT or pass --synthetic")

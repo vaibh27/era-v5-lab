@@ -62,6 +62,7 @@ optim:
   schedule: constant    # constant for timing | cosine for training-quality runs
   warmup_steps: 0
   min_lr_ratio: 0.1
+  muon_no_head: false   # muon only: true moves head.weight to AdamW (matches production KAS head grouping)
 
 bench:
   modes: [clean, layer, trace, checkpoint, comm]   # rule 3b: checkpoint save and MoE all-to-all are measured parts

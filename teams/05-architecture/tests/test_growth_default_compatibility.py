@@ -30,9 +30,11 @@ def test_growth_unused_preserves_main_training_checkpoint_and_rng(tmp_path):
     train.write_text('{"text":"aaaa"}\n',encoding='utf8');heldout.write_text('{"text":"bbbb"}\n',encoding='utf8')
     states=[];manifests=[]
     import json
+    # Both trainers get the same held-out batch budget: it has no default (#1535) and it is part of the run identity.
     for label,module in [('main',baseline),('growth_off',train_week2)]:
         folder=tmp_path/label
         args=['train_week2.py','--config','fixture.yaml','--tokenizer','fixture.json','--byte-table','fixture.npz','--train-data',str(train),'--heldout-data',str(heldout),'--out',str(folder),'--smoke','--smoke-steps','4','--smoke-batch-size','1','--device','cpu','--watchdog-s','0']
+        args.extend(['--eval-batch-tokens','64'])
         with patch.object(sys,'argv',args),patch.object(module,'load_runtime',return_value=copy.deepcopy(cfg)),patch.object(module,'Artifacts',return_value=artifacts),contextlib.redirect_stdout(io.StringIO()):module.main()
         states.append(torch.load(folder/'checkpoint.pt',map_location='cpu',weights_only=False));manifests.append(json.loads((folder/'manifest.json').read_text(encoding='utf8')))
     a,b=states
@@ -42,12 +44,15 @@ def test_growth_unused_preserves_main_training_checkpoint_and_rng(tmp_path):
     normalize=lambda q:(q[0],q[1].tolist(),*q[2:])
     assert tree_sha256(normalize(a['numpy_rng']))==tree_sha256(normalize(b['numpy_rng']))
     assert manifests[0]['identity_sha256']==manifests[1]['identity_sha256']
+    assert manifests[1]['eval_batch_tokens']==64
     assert 'family_distinct'not in manifests[1]and'route_window'not in manifests[1]
 
 
-def test_family_protection_cannot_start_without_a_sealed_arm():
-    args=['train_week2.py','--config','fixture.yaml','--tokenizer','fixture.json','--byte-table','fixture.npz','--train-data','train.jsonl','--heldout-data','heldout.jsonl','--out','never-created','--smoke','--family-distinct']
+def test_family_protection_cannot_start_without_a_sealed_arm(capsys):
+    args=['train_week2.py','--config','fixture.yaml','--tokenizer','fixture.json','--byte-table','fixture.npz','--train-data','train.jsonl','--heldout-data','heldout.jsonl','--eval-batch-tokens','64','--out','never-created','--smoke','--family-distinct']
     with patch.object(sys,'argv',args),pytest.raises(SystemExit,match='2'):train_week2.main()
+    # Exit 2 alone is any argparse error (a missing required option exits 2 as well).
+    assert 'Family protection requires a sealed puzzle arm' in capsys.readouterr().err
 
 
 def test_growth_runtime_preserves_shared_forward_parameters_and_export():

@@ -30,21 +30,26 @@ Examples (Git Bash, from a folder next to a lab checkout):
   # 1. plumbing test on CPU: random weights, 3 docs per pack. The numbers mean nothing.
   python val_bpb.py --packs heldout_v0 --repo ../lab5_check --model-config dryrun2/manifest.json \\
       --tokenizer ../lab5_check/teams/03-tokenizer/release/tokenizer.json --random-init --max-docs-per-pack 3 \\
-      --out out_test
+      --max-batch-tokens 4096 --out out_test
 
   # 2. the real run: dry run 2's step 1,221 weights
   python val_bpb.py --packs heldout_v0 --repo ../lab5_check --model-config dryrun2/manifest.json \\
       --tokenizer ../lab5_check/teams/03-tokenizer/release/tokenizer.json \\
       --checkpoint <checkpoint.pt> --weights-sha256 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 \\
-      --device cuda --out out_dryrun2
+      --device cuda --max-batch-tokens 4096 --out out_dryrun2
 
   # 3. reference check: heldout_v1 against TSAI's 2.0561 (add the same --checkpoint/--weights-sha256/--device)
   python val_bpb.py --jsonl ../lab5_check/teams/05-architecture/heldout_v1/data/heldout_v1.jsonl \\
       --sources ../lab5_check/teams/05-architecture/heldout_v1/data/heldout_v1_sources.jsonl \\
-      --reference-metrics dryrun2/metrics.jsonl --reference-step 1221 ... --out out_reference
+      --reference-metrics dryrun2/metrics.jsonl --reference-step 1221 --max-batch-tokens 4096 ... --out out_reference
 
   # 4. validation shards (Team 1's B4 format): same table as --packs, from the shards' tokens
   python val_bpb.py --shards b4-validation-test-pack-2 ... --out out_shards
+
+  # 5. the final dictionary (#1510): a folder with its plain byte table, read by Team 5's Artifacts (#1528); both
+  #    flags are required with a folder and refused with an .npz; --pos-dim must equal the model config's ke_max_pos
+  python val_bpb.py --shards <shards> --byte-table <dictionary>/byte_table --duplicate-rows <dictionary>/docs/duplicate_rows.tsv \\
+      --pos-dim <ke_max_pos> --tokenizer <dictionary tokenizer.json> --tokenizer-sha256 <its sha256> ... --out out_dictionary
 
 Writes <out>/val_bpb.json (every number, with the hashes and settings) and <out>/val_bpb.md (the tables).
 On CUDA it scores under bf16 autocast, as train_week2.py does; on CPU in float32.
@@ -125,11 +130,11 @@ class Team5:
             sys.path.insert(0, harness)
         from week2.artifacts import Artifacts
         from week2.data import DocumentWindows
-        from week2.evaluation import EVAL_BATCH_TOKENS, evaluate
+        from week2.evaluation import evaluate
         from week2.model import LanguageModel
 
         self.Artifacts, self.DocumentWindows, self.evaluate = Artifacts, DocumentWindows, evaluate
-        self.LanguageModel, self.EVAL_BATCH_TOKENS = LanguageModel, EVAL_BATCH_TOKENS
+        self.LanguageModel = LanguageModel
 
     @staticmethod
     def model_hash(model) -> str:
@@ -143,9 +148,16 @@ def load_model_config(path: Path) -> dict:
     return doc["config"]["model"] if "config" in doc else doc.get("model", doc)
 
 
+def table_kwargs(a) -> dict:
+    """--duplicate-rows and --pos-dim for Team 5's Artifacts (#1528), only those given: a .npz call stays the same call,
+    and Artifacts itself checks the pairing (a plain byte table folder needs both, a .npz takes neither)."""
+    given = {"duplicate_rows": getattr(a, "duplicate_rows", None), "pos_dim": getattr(a, "pos_dim", None)}
+    return {key: value for key, value in given.items() if value is not None}
+
+
 def load_artifacts(t5: Team5, a, m: dict):
     return t5.Artifacts(a.tokenizer, a.byte_table, expected_tokenizer_sha=a.tokenizer_sha256,
-                        expected_vocab=m["vocab_size"])
+                        expected_vocab=m["vocab_size"], **table_kwargs(a))
 
 
 def build_model(t5: Team5, m: dict, art, a):
@@ -215,27 +227,24 @@ def ids_above_p1536(ds) -> int:
     return sum(t >= P1536_VOCAB for _, target, _ in ds.windows for t in target)
 
 
-def dictionary_ids(ds, art) -> int:
-    """Scored ids above p1536 that are not added tokens of the tokenizer.json. The forced rows (<EMAIL>, " <EMAIL>", ...,
-    Lab 6) are added tokens, or vocab pieces the HF tokenizer has no merges for (the leading-space rows in the synthetic
-    indic3 test): an added token is matched first, so it shows nothing about reaching dictionary units."""
-    tokenizer = getattr(art, "tokenizer", None)
-    added = set(tokenizer.get_added_tokens_decoder()) if tokenizer is not None else set()
-    return sum(t >= P1536_VOCAB and t not in added for _, target, _ in ds.windows for t in target)
-
-
 def score_jsonl(t5: Team5, model, art, path: Path, seq_len: int, device: str, amp, sources: Path | None = None,
-                rule: str = "production", max_batch_tokens: int | None = None):
+                rule: str = "production", *, max_batch_tokens: int):
+    if max_batch_tokens is None or max_batch_tokens < 1:
+        raise ValueError("max_batch_tokens is required and must be at least 1; there is no default")
+    if len(art.lengths) > P1536_VOCAB:
+        # Both text modes encode with the tokenizer.json. Above p1536 that file does not give the production encoder's
+        # ids: it splits a forced placeholder into p1536 pieces, and where a placeholder string is a learned vocab piece
+        # it gives the learned id instead of the forced row. "Some id above p1536" is not evidence of production ids
+        # (p1536's file sets ignore_merges, so a whole pre-token comes out), so the ids are refused outright.
+        # Rule of verify_bpb_scorer.py, #1563; this is its follow-up for the text modes.
+        sys.exit(f"{path.name}: the vocabulary has {len(art.lengths):,} ids, above p1536's {P1536_VOCAB:,}. This mode "
+                 "encodes text with the tokenizer.json, which does not give the production encoder's ids, so scoring "
+                 "would use a segmentation the model was not trained on. Score production-encoded shards with "
+                 "--shards")
     ds = text_windows(t5, art, path, seq_len, sources, rule)
     above = ids_above_p1536(ds)
-    if len(art.lengths) > P1536_VOCAB and not dictionary_ids(ds, art):
-        # Text is encoded here by the tokenizer.json, not by the production encoder. If it never reaches a dictionary id,
-        # the model would be scored on a segmentation it was not trained on.
-        sys.exit(f"{path.name}: the vocabulary has {len(art.lengths):,} ids, but this tokenizer.json gave none above "
-                 f"p1536's {P1536_VOCAB:,} other than its added tokens, so it does not encode as the production encoder "
-                 "does. Score production-encoded shards with --shards")
     t0 = time.perf_counter()
-    result = t5.evaluate(model, ds, 1, device, amp, max_batch_tokens=max_batch_tokens or t5.EVAL_BATCH_TOKENS)
+    result = t5.evaluate(model, ds, 1, device, amp, max_batch_tokens=max_batch_tokens)
     return result, time.perf_counter() - t0, ds.document_count, above
 
 
@@ -561,6 +570,9 @@ def markdown(doc: dict) -> str:
     if h["weights"]["random_init"]:
         lines += ["**RANDOM WEIGHTS: a plumbing test. These numbers mean nothing.**", ""]
     lines += [f"- tokenizer sha256 `{h['tokenizer_sha256']}`, byte table sha256 `{h['byte_table_sha256']}`",
+              *([f"- plain byte table (its byte_table.sha256 text is hashed above), {h['pos_dim']} bytes per row; "
+                 f"duplicate rows `{h['duplicate_rows']}` sha256 `{h['duplicate_rows_sha256']}`"]
+                if h.get("byte_table_format") == "plain" else []),
               f"- model config `{h['model_config']}` (sha256 `{h['model_config_sha256'][:16]}…`), "
               f"weights: `{h['weights'].get('weights_sha256', 'random init')}`",
               f"- rule: {h.get('rule', 'lab')} ({h.get('metric', '')})",
@@ -568,7 +580,7 @@ def markdown(doc: dict) -> str:
                  f"{h['ids_above_p1536']:,} of {doc['result']['all']['scored_tokens']:,}"] if "vocab_size" in h else []),
               f"- device {h['device']}, {h['precision']}, segmentation `{h['segmentation']}`, "
               f"max docs per pack: {h['max_docs_per_pack'] or 'all'}, "
-              f"batch of at most {h.get('max_batch_tokens') or 'the default'} tokens",
+              f"batch of at most {h['max_batch_tokens']} tokens",
               *([f"- bytes: docs.parquet n_raw_bytes (the text as stored); tokens: the shards' own; "
                  f"lane checked on every shard; NFC: not checked here (shards hold tokens, not text)"]
                 if doc["mode"] == "shards" else []),
@@ -629,7 +641,8 @@ def parse(argv=None):
     mode.add_argument("--jsonl", type=Path, help="heldout_v1.jsonl (reference mode; needs --sources)")
     ap.add_argument("--sources", type=Path, help="heldout_v1_sources.jsonl (reference mode)")
     ap.add_argument("--reference-metrics", type=Path, help="a run's metrics.jsonl to compare with (reference mode)")
-    ap.add_argument("--reference-step", type=int, default=1221)
+    ap.add_argument("--reference-step", type=int, help="the step of the trainer's held-out row to compare with (needed with "
+                    "--reference-metrics; no default)")
     ap.add_argument("--rule", choices=sorted(RULES), help="document start and end: production (default; one leading EOS, "
                     "final EOS scored) or lab (BOS start, final EOS not scored; the default with --reference-metrics)")
     ap.add_argument("--limit-all", type=float, default=LIMIT_ALL, help="reference check: |bpb difference| for ALL")
@@ -639,7 +652,13 @@ def parse(argv=None):
     ap.add_argument("--model-config", type=Path, required=True, help="the run's manifest.json (its config.model)")
     ap.add_argument("--tokenizer", type=Path, required=True, help="frozen p1536 tokenizer.json")
     ap.add_argument("--tokenizer-sha256", default=P1536_SHA256)
-    ap.add_argument("--byte-table", type=Path, help=f"default: <repo>/{BYTE_TABLE}")
+    ap.add_argument("--byte-table", type=Path, help=f"Team 4's raw table (.npz), or a folder with a dictionary's plain "
+                    f"byte table (the final dictionary, #1510; read by Team 5's Artifacts, #1528) with --duplicate-rows and "
+                    f"--pos-dim; default: <repo>/{BYTE_TABLE}")
+    ap.add_argument("--duplicate-rows", type=Path, help="with a plain byte table folder: its duplicate_rows.tsv (#1510's "
+                    "docs/duplicate_rows.tsv); no default")
+    ap.add_argument("--pos-dim", type=int, help="with a plain byte table folder: the head's bytes per row, the model "
+                    "config's ke_max_pos; no default")
     ap.add_argument("--pack-table", type=Path, help=f"default: <repo>/{PACK_TABLE}")
     w = ap.add_mutually_exclusive_group(required=True)
     w.add_argument("--checkpoint", type=Path, help="train_week2.py checkpoint.pt (state['model'] is loaded strictly)")
@@ -647,16 +666,20 @@ def parse(argv=None):
     ap.add_argument("--weights-sha256", help="expected weights hash (summary.json final_model_sha256)")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--max-docs-per-pack", type=int, help="test only: score the first N docs of each pack")
-    ap.add_argument("--max-batch-tokens", type=int, help="tokens per scoring batch (default: Team 5's EVAL_BATCH_TOKENS, "
-                    "4096). Team 5 scores the exact head 512 tokens at a time; at the 1,287,967-id production "
-                    "vocabulary (indic3) that is about 8 GB more (CPU, float32: 9.9 GiB peak at 512, 2.7 GiB at 64), so "
-                    "lower it on a small device. The bits do not change")
+    ap.add_argument("--max-batch-tokens", type=int, required=True,
+                    help="tokens per scoring batch (no default: a stage value, TSAI's rule of 6 Dec). It must hold one "
+                    "full window, the model config's block_size: Team 5's evaluate() stops on a wider window. Team 5 "
+                    "scores the exact head 512 tokens at a time; at the 1,287,967-id production vocabulary (indic3) "
+                    "that is about 8 GB more (CPU, float32: 9.9 GiB peak at 512, 2.7 GiB at 64), so on a small device "
+                    "use the smallest value that holds a window. The bits do not change")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.jsonl and not a.sources:
         ap.error("--jsonl needs --sources")
-    if a.max_batch_tokens is not None and a.max_batch_tokens < 1:
-        ap.error("--max-batch-tokens must be at least 1")
+    if a.reference_metrics and a.reference_step is None:
+        ap.error("--reference-metrics needs --reference-step: the step of the trainer's held-out row (no default)")
+    if a.max_batch_tokens < 1:
+        ap.error("--max-batch-tokens must be at least 1; there is no default")
     if a.rule is None:
         a.rule = "lab" if a.reference_metrics else "production"
     if a.reference_metrics and a.rule != "lab":
@@ -672,7 +695,6 @@ def main(argv=None) -> int:
     import torch
 
     t5 = Team5(a.repo)
-    a.max_batch_tokens = a.max_batch_tokens or t5.EVAL_BATCH_TOKENS
     m = load_model_config(a.model_config)
     vocab = m.get("vocab_size")
     if m.get("head_mode") == "kas_v2" and vocab != P1536_VOCAB and not m.get("kas_prior"):
@@ -683,9 +705,14 @@ def main(argv=None) -> int:
     art = load_artifacts(t5, a, m)
     if len(art.lengths) != vocab:
         sys.exit(f"the byte table has {len(art.lengths):,} rows, the model config's vocab_size is {vocab}")
+    plain = Path(a.byte_table).is_dir()  # a plain byte table folder (#1528), not Team 4's .npz
+    if plain and art.pos_dim != m.get("ke_max_pos"):
+        sys.exit(f"--pos-dim {art.pos_dim} differs from the model config's ke_max_pos {m.get('ke_max_pos')}")
     model, weights = build_model(t5, m, art, a)
     amp, precision = autocast_for(a.device)
     seq_len = int(m["block_size"])
+    print(f"stage values: {seq_len}-token windows (the model config's block_size), at most {a.max_batch_tokens:,} tokens per "
+          "scoring batch", flush=True)
     t0 = time.perf_counter()
     run = run_packs if a.packs else run_shards if a.shards else run_reference
     result = run(t5, model, art, a, seq_len, amp)
@@ -700,7 +727,11 @@ def main(argv=None) -> int:
             "rule": a.rule,
             "segmentation": f"bpb@tokwin ({seq_len}-token windows)",
             "tokenizer": shown(a.tokenizer, a.repo), "tokenizer_sha256": art.tokenizer_sha,
-            "byte_table": shown(a.byte_table, a.repo), "byte_table_sha256": sha256_file(a.byte_table),
+            "byte_table": shown(a.byte_table, a.repo),
+            # .npz: the file's sha256; plain folder: Team 5's table_file_sha256, the sha256 of its byte_table.sha256 text
+            "byte_table_sha256": art.table_file_sha if plain else sha256_file(a.byte_table),
+            **({"byte_table_format": "plain", "duplicate_rows": shown(a.duplicate_rows, a.repo),
+                "duplicate_rows_sha256": art.duplicate_rows_sha, "pos_dim": art.pos_dim} if plain else {}),
             "model_config": shown(a.model_config, a.repo), "model_config_sha256": sha256_file(a.model_config),
             "pack_table_sha256": sha256_file(a.pack_table) if (a.packs or a.shards) else None,
             "input": shown(a.packs or a.shards or a.jsonl, a.repo), "sources": shown(a.sources, a.repo),

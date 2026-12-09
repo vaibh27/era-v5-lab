@@ -1,0 +1,27 @@
+gold C1R2 en-dclm: PASS (0 changed, 0 dropped of 62; allowed 1; gold docs with a C1 control 0)
+gold C1R2 en-fineweb-edu: PASS (0 changed, 0 dropped of 158; allowed 1; gold docs with a C1 control 0)
+gold C1R2 en-nemotroncc: PASS (0 changed, 0 dropped of 129; allowed 1; gold docs with a C1 control 0)
+gold C1R2 en-nemotroncc-synth: PASS (0 changed, 0 dropped of 326; allowed 3; gold docs with a C1 control 0)
+gold C1R2 math-finemath: PASS (0 changed, 0 dropped of 86; allowed 1; gold docs with a C1 control 0)
+gold C1R2 math-megamath: PASS (0 changed, 0 dropped of 26; allowed 1; gold docs with a C1 control 0)
+sample en-dclm: 221 docs with C1; changed by C1R 92, by C1R2 92, beyond C1R 66; C1 repairs differ from C1R in 0
+  gain: {'cp1252': {'repaired': 1600, 'not_decoded': 0, 'docs': 66}, 'iso8859_7': {'repaired': 0, 'not_decoded': 0, 'docs': 0}, 'cp874': {'repaired': 0, 'not_decoded': 0, 'docs': 0}}; letters {'cp1252': {'docs': 92, 'raw': 2305, 'after_c1r': 1727, 'after_c1r2': 375}}
+  risk: docs with a run after C1R {'iso8859_7': 0, 'cp874': 0}, runs C1R2 changes {'iso8859_7': 0, 'cp874': 0}; runs left {'iso8859_7': 0, 'cp874': 0}; next to a letter {'cp1252': 13, 'iso8859_7': 0, 'cp874': 0}; FFFD made 0, docs with C1 added 0
+  after clean(): 65 docs differ, actions {'fix->keep': 42}, letters left {'cp1252': {'c1r_then_v13': 109, 'c1r2_then_v13': 97}, 'iso8859_7': {'c1r_then_v13': 0, 'c1r2_then_v13': 0}, 'cp874': {'c1r_then_v13': 0, 'c1r2_then_v13': 0}}, quotes {'c1r_then_v13': {'U+0027': 2604, 'U+0022': 1821, 'U+2018': 1, 'U+2019': 14, 'U+201C': 0, 'U+201D': 1}, 'c1r2_then_v13': {'U+0027': 1194, 'U+0022': 504, 'U+2018': 75, 'U+2019': 1349, 'U+201C': 651, 'U+201D': 668}}
+sample en-nemotroncc: 28 docs with C1; changed by C1R 1, by C1R2 1, beyond C1R 1; C1 repairs differ from C1R in 0
+  gain: {'cp1252': {'repaired': 23, 'not_decoded': 0, 'docs': 1}, 'iso8859_7': {'repaired': 0, 'not_decoded': 0, 'docs': 0}, 'cp874': {'repaired': 0, 'not_decoded': 0, 'docs': 0}}; letters {'cp1252': {'docs': 1, 'raw': 48, 'after_c1r': 45, 'after_c1r2': 22}}
+  risk: docs with a run after C1R {'iso8859_7': 1, 'cp874': 0}, runs C1R2 changes {'iso8859_7': 0, 'cp874': 0}; runs left {'iso8859_7': 0, 'cp874': 0}; next to a letter {'cp1252': 6, 'iso8859_7': 0, 'cp874': 0}; FFFD made 0, docs with C1 added 0
+  after clean(): 1 docs differ, actions {}, letters left {'cp1252': {'c1r_then_v13': 45, 'c1r2_then_v13': 22}, 'iso8859_7': {'c1r_then_v13': 235, 'c1r2_then_v13': 258}, 'cp874': {'c1r_then_v13': 0, 'c1r2_then_v13': 0}}, quotes {'c1r_then_v13': {'U+0027': 4, 'U+0022': 12, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}, 'c1r2_then_v13': {'U+0027': 4, 'U+0022': 12, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}}
+sample en-nemotroncc-synth: 7 docs with C1; changed by C1R 0, by C1R2 0, beyond C1R 0; C1 repairs differ from C1R in 0
+  gain: {'cp1252': {'repaired': 0, 'not_decoded': 0, 'docs': 0}, 'iso8859_7': {'repaired': 0, 'not_decoded': 0, 'docs': 0}, 'cp874': {'repaired': 0, 'not_decoded': 0, 'docs': 0}}; letters {}
+  risk: docs with a run after C1R {'iso8859_7': 0, 'cp874': 0}, runs C1R2 changes {'iso8859_7': 0, 'cp874': 0}; runs left {'iso8859_7': 0, 'cp874': 0}; next to a letter {'cp1252': 0, 'iso8859_7': 0, 'cp874': 0}; FFFD made 0, docs with C1 added 0
+  after clean(): 0 docs differ, actions {}, letters left {'cp1252': {'c1r_then_v13': 0, 'c1r2_then_v13': 0}, 'iso8859_7': {'c1r_then_v13': 0, 'c1r2_then_v13': 0}, 'cp874': {'c1r_then_v13': 0, 'c1r2_then_v13': 0}}, quotes {'c1r_then_v13': {'U+0027': 0, 'U+0022': 0, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}, 'c1r2_then_v13': {'U+0027': 0, 'U+0022': 0, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}}
+sample math-finemath: 261 docs with C1; changed by C1R 172, by C1R2 172, beyond C1R 82; C1 repairs differ from C1R in 0
+  gain: {'cp1252': {'repaired': 321, 'not_decoded': 0, 'docs': 22}, 'iso8859_7': {'repaired': 85, 'not_decoded': 4, 'docs': 27}, 'cp874': {'repaired': 343, 'not_decoded': 3, 'docs': 33}}; letters {'cp1252': {'docs': 38, 'raw': 850, 'after_c1r': 379, 'after_c1r2': 78}, 'iso8859_7': {'docs': 83, 'raw': 6181, 'after_c1r': 139, 'after_c1r2': 40}, 'cp874': {'docs': 51, 'raw': 1739, 'after_c1r': 555, 'after_c1r2': 35}}
+  risk: docs with a run after C1R {'iso8859_7': 0, 'cp874': 0}, runs C1R2 changes {'iso8859_7': 0, 'cp874': 0}; runs left {'iso8859_7': 0, 'cp874': 0}; next to a letter {'cp1252': 1, 'iso8859_7': 0, 'cp874': 1}; FFFD made 4, docs with C1 added 0
+  after clean(): 76 docs differ, actions {'fix->keep': 9, 'keep->fix': 1}, letters left {'cp1252': {'c1r_then_v13': 79, 'c1r2_then_v13': 53}, 'iso8859_7': {'c1r_then_v13': 188, 'c1r2_then_v13': 129}, 'cp874': {'c1r_then_v13': 439, 'c1r2_then_v13': 27}}, quotes {'c1r_then_v13': {'U+0027': 251, 'U+0022': 93, 'U+2018': 21, 'U+2019': 483, 'U+201C': 130, 'U+201D': 134}, 'c1r2_then_v13': {'U+0027': 251, 'U+0022': 93, 'U+2018': 19, 'U+2019': 483, 'U+201C': 130, 'U+201D': 134}}
+{"clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a", "candidate_rules_sha256": "7e2b3ede3b9567946e3d207790a38df28873074eb1d08d81af56aa3c05fca08f", "harm_test_sha256": "4dcc04bf8ac553c9c0b39c8812bd7275aee9c8727b80a7a5a026d0e3f7bbafd2", "seconds_gold": 0.7, "seconds_sample": 9.4}
+real 10.59
+user 11.48
+sys 1.19
+exit 0

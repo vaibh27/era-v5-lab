@@ -108,7 +108,7 @@ done < "$V5_TRAIN_ARGS_FILE"
 # These are Team 05's decisions and inputs. Requiring explicit values makes an incomplete command hold before
 # allocating training work instead of crashing three times in argparse. Team 05 reviews this list in the checklist.
 required=(--config --runtime --resolution --tokenizer-release --tokenizer --byte-table --train-data --heldout-data
-          --heldout-sources --heldout-sha256 --heldout-report --seed)
+          --heldout-sources --heldout-sha256 --heldout-report --eval-batch-tokens --seed)
 missing=()
 for flag in "${required[@]}"; do
   occurrences=0

@@ -1,0 +1,25 @@
+gold C1R en-dclm: PASS (0 changed, 0 dropped of 62; allowed 1; gold docs with the character 0)
+gold C1R en-fineweb-edu: PASS (0 changed, 0 dropped of 158; allowed 1; gold docs with the character 0)
+gold C1R en-nemotroncc: PASS (0 changed, 0 dropped of 129; allowed 1; gold docs with the character 0)
+gold C1R en-nemotroncc-synth: PASS (0 changed, 0 dropped of 326; allowed 3; gold docs with the character 0)
+gold C1R math-finemath: PASS (0 changed, 0 dropped of 86; allowed 1; gold docs with the character 0)
+gold C1R math-megamath: PASS (0 changed, 0 dropped of 26; allowed 1; gold docs with the character 0)
+gold NNBSP en-dclm: PASS (0 changed, 0 dropped of 62; allowed 1; gold docs with the character 0)
+gold NNBSP en-fineweb-edu: PASS (0 changed, 0 dropped of 158; allowed 1; gold docs with the character 0)
+gold NNBSP en-nemotroncc: PASS (0 changed, 0 dropped of 129; allowed 1; gold docs with the character 0)
+gold NNBSP en-nemotroncc-synth: PASS (0 changed, 0 dropped of 326; allowed 3; gold docs with the character 0)
+gold NNBSP math-finemath: PASS (0 changed, 0 dropped of 86; allowed 1; gold docs with the character 0)
+gold NNBSP math-megamath: PASS (0 changed, 0 dropped of 26; allowed 1; gold docs with the character 0)
+gold NNBSP sci-finepdfs: PASS (0 changed, 0 dropped of 202; allowed 2; gold docs with the character 0)
+sample NNBSP en-dclm: 34 docs, 365 U+202F; only the mapping alone: True; clean() differs beyond the mapping in 0; {'between_digits': 5, 'before_punct': 27, 'after_punct': 83, 'between_letters': 156, 'next_to_space': 68}
+sample NNBSP math-finemath: 11 docs, 90 U+202F; only the mapping alone: True; clean() differs beyond the mapping in 0; {'between_digits': 0, 'before_punct': 2, 'after_punct': 42, 'between_letters': 8, 'next_to_space': 47}
+sample NNBSP sci-finepdfs: 16 docs, 40 U+202F; only the mapping alone: True; clean() differs beyond the mapping in 0; {'between_digits': 0, 'before_punct': 13, 'after_punct': 14, 'between_letters': 9, 'next_to_space': 9}
+sample C1R en-dclm: 221 docs, C1 2193 -> 1314 by the rule alone; sequences {'cp1252': {'repaired': 618, 'not_decoded': 45}, 'iso8859_7': {'repaired': 0, 'not_decoded': 0}, 'cp874': {'repaired': 0, 'not_decoded': 0}}; FFFD made 0, C1 made 0; after clean() C1 {'v13': 0, 'rule_then_v13': 0}, sequences with C1 {'v13': 0, 'rule_then_v13': 0}; 92 docs change {'fix->keep': 21, 'drop->fix': 1}; quotes in them {'v13': {'U+0027': 2626, 'U+0022': 1769, 'U+2018': 14, 'U+2019': 911, 'U+201C': 223, 'U+201D': 228}, 'rule_then_v13': {'U+0027': 2727, 'U+0022': 2015, 'U+2018': 19, 'U+2019': 991, 'U+201C': 240, 'U+201D': 245}}
+sample C1R en-nemotroncc: 28 docs, C1 163 -> 160 by the rule alone; sequences {'cp1252': {'repaired': 3, 'not_decoded': 0}, 'iso8859_7': {'repaired': 0, 'not_decoded': 0}, 'cp874': {'repaired': 0, 'not_decoded': 0}}; FFFD made 0, C1 made 0; after clean() C1 {'v13': 0, 'rule_then_v13': 0}, sequences with C1 {'v13': 0, 'rule_then_v13': 0}; 1 docs change {}; quotes in them {'v13': {'U+0027': 4, 'U+0022': 12, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}, 'rule_then_v13': {'U+0027': 4, 'U+0022': 12, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}}
+sample C1R en-nemotroncc-synth: 7 docs, C1 10 -> 10 by the rule alone; sequences {'cp1252': {'repaired': 0, 'not_decoded': 0}, 'iso8859_7': {'repaired': 0, 'not_decoded': 0}, 'cp874': {'repaired': 0, 'not_decoded': 0}}; FFFD made 0, C1 made 0; after clean() C1 {'v13': 0, 'rule_then_v13': 0}, sequences with C1 {'v13': 0, 'rule_then_v13': 0}; 0 docs change {}; quotes in them {'v13': {'U+0027': 0, 'U+0022': 0, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}, 'rule_then_v13': {'U+0027': 0, 'U+0022': 0, 'U+2018': 0, 'U+2019': 0, 'U+201C': 0, 'U+201D': 0}}
+sample C1R math-finemath: 261 docs, C1 18182 -> 830 by the rule alone; sequences {'cp1252': {'repaired': 477, 'not_decoded': 6}, 'iso8859_7': {'repaired': 5895, 'not_decoded': 0}, 'cp874': {'repaired': 1433, 'not_decoded': 2}}; FFFD made 0, C1 made 0; after clean() C1 {'v13': 17188, 'rule_then_v13': 680}, sequences with C1 {'v13': 7348, 'rule_then_v13': 5}; 172 docs change {'keep->fix': 2}; quotes in them {'v13': {'U+0027': 497, 'U+0022': 378, 'U+2018': 253, 'U+2019': 467, 'U+201C': 138, 'U+201D': 116}, 'rule_then_v13': {'U+0027': 497, 'U+0022': 378, 'U+2018': 35, 'U+2019': 1071, 'U+201C': 182, 'U+201D': 184}}
+{"clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a", "candidate_rules_sha256": "7e2b3ede3b9567946e3d207790a38df28873074eb1d08d81af56aa3c05fca08f", "harm_test_sha256": "4dcc04bf8ac553c9c0b39c8812bd7275aee9c8727b80a7a5a026d0e3f7bbafd2", "limit_percent": 1.0, "seconds_gold": 0.7, "seconds_sample": 16.3}
+real 17.46
+user 19.91
+sys 1.98
+exit 0

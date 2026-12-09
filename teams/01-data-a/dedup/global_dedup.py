@@ -71,7 +71,9 @@ from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "pipeline"))
 import dedup  # noqa: E402
+import store_layout  # noqa: E402  (a part's upload folder comes from its done marker's keys, #1604)
 import part_signature  # noqa: E402
 from h1_sha256 import write_csv  # noqa: E402
 from minhash_overlap import band_pairs, exact_jaccard, mixed_code_job, peak_rss_mb, sha256_file  # noqa: E402
@@ -206,11 +208,14 @@ def find_stream_parts(store, queue, splits):
     found, want, seen = [], {}, {}
     for i in ids:
         manifests = []
-        for path in sorted((store / "out" / i / "parts").rglob("*.json")):
+        up, _, key_problems = store_layout.upload_dir(store, i)  # the folder the done marker's keys name; a stale attempt's folder is not read
+        if key_problems:
+            raise Fatal("; ".join(key_problems))
+        for path in sorted((up / "parts").rglob("*.json")):
             try:
                 m = json.loads(path.read_text(encoding="utf-8"))
             except ValueError:
-                raise Fatal(f"out/{i}/{path.relative_to(store / 'out' / i).as_posix()} is not valid JSON")
+                raise Fatal(f"{path.relative_to(store).as_posix()} is not valid JSON")
             if isinstance(m, dict) and m.get("schema") == "part-provenance-v1":
                 manifests.append(m)
         if not manifests:
@@ -226,7 +231,7 @@ def find_stream_parts(store, queue, splits):
             mh = m.get("minhash") or {}
             if not mh.get("files") or mh.get("path") != f"minhash/{rel}":
                 raise Fatal(f"out/{i}: the part manifest of {rel} names no signature files at minhash/{rel}")
-            root = store / "out" / i / "minhash"
+            root = up / "minhash"
             want[rel] = {"output_sha256": m["clean"]["cleaned_part_sha256"], "output_rows": m["clean"]["summary"]["output_rows"],
                          "files": {k: v for k, v in mh["files"].items() if k != ".json"}, "upload": i}
             found.append((split, part, root / rel, rel, root))

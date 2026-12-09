@@ -1,0 +1,82 @@
+Team 9's 40 plain-byte-table loader cases, run against Team 5's Artifacts (#1528)
+=================================================================================
+
+This log is the run before Team 5's #1576, kept as the record. #1576 fixed the 9 cases listed below as XFAIL, and this
+PR removes their xfail markers; the run after #1576 is in artifacts_1528_cases_after_1576_cpu.log (53 passed).
+
+Checkout: era-v5-lab main 32825968 (#1528 merged as 55fc1403). Machine: a CPU machine.
+Python 3.12.10, numpy 2.5.4, tokenizers 0.23.3, torch 2.14.1+cpu, pytest 9.2.0.
+
+The 40 cases are Team 9's own loader tests (fork branch g9-plain-byte-table 989ad2f8): 30 in
+harness_lab/tests/test_plain_byte_table.py, 10 in val_bpb/tests/test_val_bpb_plain_table.py. Here they call
+Team 5's Artifacts(tokenizer, <folder>, duplicate_rows=, pos_dim=), unpatched. Each test keeps its original name.
+Where Artifacts does not do what Team 9's loader did, the test is xfail(strict=True) with the reason.
+
+Commands
+--------
+
+python -B -m pytest -p no:cacheprovider -q -rxX teams/09-evaluation/harness_lab/tests/test_artifacts_1528_cases.py teams/09-evaluation/val_bpb/tests/test_val_bpb_artifacts_1528.py
+python -B teams/09-evaluation/harness_lab/tests/test_artifacts_1528_cases.py
+
+Result
+------
+
+44 passed, 9 xfailed in 23.02s
+  harness_lab/tests/test_artifacts_1528_cases.py   30 cases + 13 message checks (the second half of the 13 bad-input
+                                                   cases where Team 9's loader named an id, a row or a file)
+  val_bpb/tests/test_val_bpb_artifacts_1528.py     10 cases, all passed (val_bpb.py runs unchanged; a fixture in the
+                                                   test file gives a folder to Artifacts with duplicate_rows= and
+                                                   pos_dim=, as the scorers' folder option will)
+
+The 40 cases: 37 the same as Team 9's loader, 3 not:
+  test_bad_input_stops_and_names_the_id[rows in the sha file differ from the vocabulary]   XFAIL: loads
+  test_bad_input_stops_and_names_the_id[sha file names another file]                       XFAIL: loads
+      Artifacts never reads byte_table.sha256 (identity() recomputes the listing from the three files), so a wrong
+      byte_table.sha256 beside the table is not noticed. Row content is still checked: every row against
+      tokenizer.json or duplicate_rows.tsv.
+  test_duplicate_list_elsewhere_is_given_by_path                                           XFAIL: FileNotFoundError
+      a missing duplicate_rows.tsv raises FileNotFoundError; every other stop is a ValueError
+
+Message checks: 7 of 13 name what Team 9's loader named; 6 do not (XFAIL):
+  duplicate list misses a line / has an extra line / has a wrong first id / a forced repeat listed twice
+      "duplicate_rows.tsv lists 7 repeated rows, the table has 8; first difference at entry 0": the entry number, not the id
+  an id beyond the table in tokenizer.json      "Vocabulary mismatch": no id, no counts
+  offsets do not match lengths                  "Plain byte table offsets do not agree with its lengths and bytes": no row
+
+Each bad-input case through Artifacts (the second command)
+----------------------------------------------------------
+
+case                                             | Artifacts
+a forced repeat listed twice                     | ValueError: duplicate_rows.tsv lists 9 repeated rows, the table has 8; first difference at entry 8
+a repeated forced row also in tokenizer.json     | ValueError: token id 271 is listed as a duplicate row but has its own tokenizer entry
+a row of 0 bytes                                 | VocabHoleError: token id 5 yields an empty byte string in the plain byte table
+a table file is missing                          | ValueError: Plain byte table table is missing byte_table_offsets.u32
+an id beyond the table in tokenizer.json         | ValueError: Vocabulary mismatch
+an id in neither file                            | VocabHoleError: token id 268 has no vocabulary entry (hole in id space)
+another tokenizer.json                           | ValueError: Tokenizer identity mismatch: the file is not the selected tokenizer release
+bytes file cut short                             | ValueError: Plain byte table offsets do not agree with its lengths and bytes
+duplicate list has a wrong first id              | ValueError: duplicate_rows.tsv lists 8 repeated rows, the table has 8; first difference at entry 0
+duplicate list has an extra line                 | ValueError: duplicate_rows.tsv lists 9 repeated rows, the table has 8; first difference at entry 8
+duplicate list header                            | ValueError: duplicate_rows.tsv is not a duplicate_rows.tsv (header 'id\tfirst_id_with_same_bytes')
+duplicate list line is not two ids               | ValueError: duplicate_rows.tsv line 10: expected two ids separated by a tab
+duplicate list misses a line                     | ValueError: duplicate_rows.tsv lists 7 repeated rows, the table has 8; first difference at entry 0
+offsets do not match lengths                     | ValueError: Plain byte table offsets do not agree with its lengths and bytes
+one table byte changed                           | ValueError: Raw table/tokenizer row mismatch at ID 287
+one table byte changed, hashes rewritten         | ValueError: Raw table/tokenizer row mismatch at ID 268
+rows in the sha file differ from the vocabulary  | LOADS (no stop)
+sha file names another file                      | LOADS (no stop)
+
+Also seen, same outcome as Team 9's loader (passed):
+  - the old form (forced rows as added tokens): HF numbers 6 of the 8 differently; Artifacts loads (it checks the
+    file's ids) and encode() refuses ("does not reconstruct").
+  - the p1536 table as a folder gives the same bytes, lengths, content sha256, ids and encode() as the npz, and the
+    same val_bpb numbers in shard and pack mode.
+  - on the small dictionary, the 4 repeated forced ids are scored from shards over their stored bytes; text mode
+    scores the packs where HF reaches a dictionary id, and val_bpb's own guard stops the code pack.
+
+Same checkout, for comparison
+-----------------------------
+
+teams/05-architecture/tests/test_week2_artifacts_plain_table.py      17 passed, 12 subtests passed in 53.29s
+teams/09-evaluation/val_bpb/tests (main's 30, without the new file)  passed (40 passed with the new file's 10)
+Team 9's original 40 on g9-plain-byte-table 989ad2f8                 40 passed in 18.91s

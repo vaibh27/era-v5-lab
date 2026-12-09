@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "_comment": "Settings of the clean stage for streamed parts under cleaner v1.4 (7 Dec 2026): the settings of the v1.3 run of record (corpus-v1-stream-v13) with the cleaner moved to spec_v1_4/clean.py. --claim runs use input and output from the command line; input_root, manifest and output_root are the v1.3 sample run's and are not read by them.",
+  "clean": "teams/01-data-a/spec_v1_5/clean.py",
+  "clean_sha256": "caabce2574781dcaf3ddf14bbb0fa5c4d6429ae05706677be90279818c5a26f5",
+  "batch_size": 128,
+  "workers": 4,
+  "_workers": "parts cleaned at once, one process each (default 1 when the key is missing); the output is the same for any number. About 250 MB of memory per worker (measured on 38 real parts).",
+  "audit_samples": 5,
+  "unsupported_policy": "refuse",
+  "minhash": false,
+  "_minhash": "OFF by decision of Rohan, 7 Dec 2026 (these are clean sources; KE2 measured the clean stage 2.9x slower with signatures: 0.63 vs 1.6 MB/s per core). No signature files, so no global dedup drop list. Was: R2: the clean job writes each part's MinHash signature files (dedup/part_signature.py), the only input of dedup/global_dedup.py's drop list. The streaming shards stage (R7) refuses a config without it and keeps the files next to the shards, so they are uploaded before the worker deletes its folder.",
+  "_unsupported_policy": "refuse: the job stops before it writes anything when a part's pack is not in the cleaner's table (cleaner v1.3 also raises on it); the older value passthrough_with_explicit_status is still accepted",
+  "input_root": "out/corpus-v1-stream-v13-raw",
+  "manifest": "out/corpus-v1-stream-v13-inputs/input_manifest.json",
+  "manifest_sha256": "7298ba021c8be7279d505a7aa892c6a5d6c4c2e4b5c60492496d26fe2b6dfd84",
+  "expected_parts": {
+    "train": 38,
+    "heldout": 38
+  },
+  "output_root": "out/pipeline/corpus-v1-stream-v13-clean/clean"
+}

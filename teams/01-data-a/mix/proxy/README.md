@@ -3,7 +3,7 @@
 Code for Team 1's D6 experiment: train the same small dense LM on several data mixes, score each on the lab's
 held-out text, and say which mix is better and by how much. The Modal path has been run: the probe of 29 Nov (one GPU,
 146k tokens/s compute only, the cuDNN masked-attention self-test passed) and full 100M-token runs. The tests use synthetic
-shards; one 60-step MPS smoke run used the real D6 shards (see "Smoke run").
+shards; one 60-step smoke run on a local GPU used the real D6 shards (see "Smoke run").
 
 **Indic ruling.** TSAI, G1, 29 Nov 14:12Z: the Indic share is 8% of every batch, with the translated `sangraha-s` packs inside
 the 8%. So no mix file excludes a pack (`exclude_packs` still works, it is just not used).
@@ -250,7 +250,7 @@ The train `.docs.parquet` files must be beside the shards (`modal_app.py` stages
 Measured on the real D6 shards (a synthetic file that drops a random 30% of the 71,190 `en-fineweb-edu` documents: 21,357 dropped, 49,833 kept; the seed of that
 file was not recorded, so its token counts, about 29% of the English tokens removed, are not quoted as exact): English holds 70,681,393 tokens before the file;
 a 100M-token run (6,103 steps = 99,991,552 tokens) asks English for 49,995,776 tokens, which is more than is left,
-so the log says `lane english would REPEAT ... about 1.0 passes (the file causes this repeat)`. A 5-step MPS run with this file trained normally
+so the log says `lane english would REPEAT ... about 1.0 passes (the file causes this repeat)`. A 5-step local-GPU run with this file trained normally
 (loss 11.90 -> 11.13) and wrote the manifest. No file, 30 steps on the real shards: byte-identical batches to the code before this option.
 
 ## Outputs of a run
@@ -260,19 +260,19 @@ so the log says `lane english would REPEAT ... about 1.0 passes (the file causes
 device), `sampler_summary.json`, `eval/` (`h1_docs.csv`: doc id, slice, bits, bytes, tokens, no text; `h1_summary.json`;
 `h2_docs.csv.gz`; `h2_summary.json`).
 
-## Smoke run (real D6 shards, Apple M6 MPS, torch 2.15.0)
+## Smoke run (real D6 shards, one local GPU, torch 2.15.0)
 
 B0, seed 1234, 60 steps (983,040 tokens) on the real shards of `d6-sample33-noh3` (all 33 packs, translated sangraha-s inside the Indic
-lane), outputs in a folder outside the repo. Loss 11.90 at step 1 to 8.08 at step 60; **4,244 tokens/s** (mean of steps 21-60), 18.6 GB peak (MPS driver allocation).
+lane), outputs in a folder outside the repo. Loss 11.90 at step 1 to 8.08 at step 60; **4,244 tokens/s** (mean of steps 21-60), 18.6 GB peak (the driver's allocation).
 Lane shares of the run: english 0.5003, code 0.2196, code-adjacent 0.0498, math 0.0804, science 0.0698, indic 0.0800; Indic was 1,310 or 1,311 tokens in every batch.
 Mean visible context per target token: code 304, code-adjacent 269, english 288, indic 247, math 327, science 363; mean segment length 346 (indic) to 563 (science).
 Scoring that checkpoint: H1 (heldout_v1) pooled bpb 2.0290, the metric_v1 totals matched (549,042 tokens, 3,775,551 bytes); H2 on the real validation shards,
 `--h2-max-docs-per-pack 20`, pooled bpb 2.1233 over 33 shards; `analyze.py` on that one run writes its tables and warns that one arm gives no delta and no meaningful fit.
-An MPS speed says nothing about the GPU: use `modal_app.py::probe`.
+A local-GPU speed says nothing about a cloud GPU: use `modal_app.py::probe`.
 
 ## Limits
 
 - No checkpoint resume: a killed run starts again (same seed, same result).
-- MPS peak memory is the driver's allocation, not an exact peak.
-- `eval_proxy.py --h2-max-docs-per-pack 100` on all 33 real validation packs did not finish in 20 minutes on MPS (20 docs per pack: under 2 minutes); on a GPU this is not expected to matter.
+- Peak memory on the local GPU is the driver's allocation, not an exact peak.
+- `eval_proxy.py --h2-max-docs-per-pack 100` on all 33 real validation packs did not finish in 20 minutes on the local GPU (20 docs per pack: under 2 minutes); on a GPU this is not expected to matter.
 - H2 bootstrap over very large validation shards is slow (`--no-h2-bootstrap`, or `--h2-max-docs-per-pack` in `eval_proxy.py`).

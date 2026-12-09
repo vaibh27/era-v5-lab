@@ -79,7 +79,7 @@ def export(root, step, learner=True, nll=None):
 def args(tmp_path, dirs, *extra):
     return [x for d in dirs for x in ("--check-dir", str(d))] + [
         "--device", "cpu", "--tokenizer", "t.json", "--tokenizer-sha256", "ab" * 32, "--byte-table", "b.npz",
-        "--cache", "cache", "--slot-lock", str(tmp_path / "gpu_slot.lock"), *extra]
+        "--cache", "cache", "--slot-lock", str(tmp_path / "gpu_slot.lock"), "--max-batch-tokens", "4096", *extra]
 
 
 def run(tmp_path, dirs, scorer, *extra, stop=None):
@@ -310,3 +310,25 @@ def test_a_step_half_scored_on_lab_ends_on_one_rule_after_the_default_changes(tm
     assert learner["rule"] == rollout["rule"] == "production"
     compare(learner, rollout)   # no "Comparison requires the same rule"
 
+
+
+def test_the_batch_is_required(tmp_path, capsys):
+    # TSAI's stage-value rule (6 Dec): no default batch here or in minibench_lab.py
+    argv = args(tmp_path, [tmp_path / "run"])
+    i = argv.index("--max-batch-tokens")
+    with pytest.raises(SystemExit) as e:
+        rs.parser().parse_args(argv[:i] + argv[i + 2:])
+    assert e.value.code == 2 and "--max-batch-tokens" in capsys.readouterr().err
+
+
+def test_the_batch_goes_to_minibench_as_given(tmp_path):
+    export(tmp_path / "run", 10, learner=False)
+    inner, seen = stand_in(), []
+
+    def scorer(argv, log_path, timeout, stop):
+        seen.append([str(x) for x in argv])
+        return inner(argv, log_path, timeout, stop)
+
+    assert run(tmp_path, [tmp_path / "run"], scorer, "--max-batch-tokens", "8192") == 0
+    (argv,) = seen
+    assert argv[argv.index("--max-batch-tokens") + 1] == "8192"

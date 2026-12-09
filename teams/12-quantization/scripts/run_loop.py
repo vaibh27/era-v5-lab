@@ -50,6 +50,24 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+PLAIN_TABLE_FILES = ('byte_table_lengths.u8', 'byte_table_bytes.bin', 'byte_table_offsets.u32')   # Team 5's names (#1528)
+
+
+def table_file_sha256(table: Path) -> str:
+    """The byte table identity used by Team 5's Artifacts and the minibench scorer: a file's sha256, or for a plain byte
+    table folder the sha256 of its byte_table.sha256 text ("rows N", then "<sha256>  <name>" per file, the text Team 5's
+    format_table_listing writes, #1510's form). Built with hashlib only: Team 5's module imports tokenizers at the top,
+    which the loop's own Python need not have."""
+    if not table.is_dir():
+        return sha256(table)
+    missing = [name for name in PLAIN_TABLE_FILES if not (table / name).is_file()]
+    if missing:
+        raise SystemExit(f'--minibench-byte-table {table}: plain byte table folder without {", ".join(missing)}')
+    rows = (table / PLAIN_TABLE_FILES[0]).stat().st_size  # one length byte per row
+    listing = f'rows {rows}\n' + ''.join(f'{sha256(table / name)}  {name}\n' for name in PLAIN_TABLE_FILES)
+    return hashlib.sha256(listing.encode('ascii')).hexdigest()
+
+
 def key_of(*parts) -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
@@ -163,7 +181,7 @@ def quantize(a, loop: Loop, fmt: str, weights: Path, qe_args: list) -> dict:
     (loop.out / 'q' / fmt).mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, HERE / 'quantize_eval.py', '--checkpoint', weights, '--tokenizer', a.tokenizer, '--eval', a.eval,
            '--formats', fmt, '--work', a.work, '--runs-csv', loop.out / 'runs.csv', '--scores-out', loop.out / scores,
-           '--verify', a.verify, '--name', 'loop', *([] if a.hold_gguf else ['--cleanup']),
+           '--verify', a.verify, '--name', 'loop', '--ctx', str(a.ctx), *([] if a.hold_gguf else ['--cleanup']),
            *(['--spec', loop.out / 'weights' / 'manifest.json'] if a.manifest else []),
            *(['--tokenizer-sha256', a.tokenizer_sha256] if a.tokenizer_sha256 else []),
            *(['--drop-router-bias'] if a.drop_router_bias else []), *(['--drop-head-bias'] if a.drop_head_bias else []), *qe_args]
@@ -173,7 +191,12 @@ def quantize(a, loop: Loop, fmt: str, weights: Path, qe_args: list) -> dict:
 def minibench_args(a):
     args = ['--profile', a.minibench_profile, '--model-config', str(a.manifest),
             '--tokenizer', a.tokenizer, '--tokenizer-sha256', a.tokenizer_sha256,
-            '--byte-table', str(a.minibench_byte_table)]
+            '--byte-table', str(a.minibench_byte_table),
+            '--max-batch-tokens', str(a.max_batch_tokens)]
+    if a.minibench_duplicate_rows is not None:
+        args.extend(['--duplicate-rows', str(a.minibench_duplicate_rows)])
+    if a.minibench_pos_dim is not None:
+        args.extend(['--pos-dim', str(a.minibench_pos_dim)])
     for path in a.minibench_cache:
         args.extend(['--cache', str(path)])
     return args
@@ -370,7 +393,15 @@ def main(argv=None) -> int:
     ap.add_argument('--minibench-profile', choices=('quick', 'full', 'smoke'),
                     help='use Team 9 minibench_v1 on every GGUF; give --score-device and --mini-ngl the same device for the native-to-bf16 gap')
     ap.add_argument('--minibench-cache', action='append', type=Path, default=[])
-    ap.add_argument('--minibench-byte-table', type=Path)
+    ap.add_argument('--minibench-byte-table', type=Path,
+                    help='raw .npz or plain byte table folder (needs --minibench-duplicate-rows and --minibench-pos-dim)')
+    ap.add_argument('--minibench-duplicate-rows', type=Path,
+                    help='duplicate_rows.tsv for a plain byte table folder (no default)')
+    ap.add_argument('--minibench-pos-dim', type=int,
+                    help="plain byte table row width in bytes, the model's ke_max_pos (no default)")
+    ap.add_argument('--ctx', type=int, help="quantize_eval.py's serving context: the run's sequence length in tokens (required with the quantize stage, no default)")
+    ap.add_argument('--max-batch-tokens', type=int,
+                    help='required with --minibench-profile: Team 9 minibench_lab / eval batch token budget (no default)')
     ap.add_argument('--g9-harness', default=str(G9_HARNESS)); ap.add_argument('--keep-gguf', action='store_true', help='keep every quantized GGUF after its stages')
     ap.add_argument('--model-note', help='one line printed on top of the gap table, e.g. that the model is too weak for the scores to mean anything')
     ap.add_argument('--drop-router-bias', action='store_true'); ap.add_argument('--drop-head-bias', action='store_true')
@@ -382,17 +413,34 @@ def main(argv=None) -> int:
     if formats[0] != 'bf16': ap.error('--formats must start with bf16: it is the baseline of the gap')
     todo = (a.stages or 'strip,score_full,quantize,report' + (',mini' if a.mini_python else '')).split(',')
     if 'mini' in todo and not a.mini_python: ap.error('the mini stage needs --mini-python')
+    if 'quantize' in todo and (a.ctx is None or a.ctx < 1):
+        ap.error('the quantize stage needs --ctx, the sequence length in tokens (no default)')
     suite_key = None
     if a.minibench_profile:
         if not all((a.mini_python, a.manifest, a.tokenizer_sha256, a.minibench_byte_table, a.minibench_cache)):
             ap.error('--minibench-profile needs --mini-python, --manifest, --tokenizer-sha256, --minibench-byte-table and --minibench-cache')
+        if a.max_batch_tokens is None or a.max_batch_tokens < 1:
+            ap.error('--minibench-profile needs --max-batch-tokens (at least 1; there is no default)')
         if a.weights and (a.step is None or a.step < 0):
             ap.error('minibench_v1 on standalone weights requires a nonnegative --step')
         if a.mini_limit is not None or a.mini_tasks != MINI_TASKS:
             ap.error('minibench_v1 has fixed items for each profile')
+        folder_options = (a.minibench_duplicate_rows, a.minibench_pos_dim)
+        if a.minibench_byte_table.is_dir() and None in folder_options:
+            ap.error('a plain byte table folder needs --minibench-duplicate-rows and --minibench-pos-dim (there are no defaults)')
+        if not a.minibench_byte_table.is_dir() and folder_options != (None, None):
+            ap.error('--minibench-duplicate-rows and --minibench-pos-dim are for a plain byte table folder, not a .npz table')
+        if a.minibench_pos_dim is not None and a.minibench_pos_dim < 1:
+            ap.error('--minibench-pos-dim must be at least 1')
         inputs = ('minibench_v1.yaml', 'minibench_gguf.py', 'minibench_lab.py', 'minibench_items.py', 'lm_eval_lab.py')
-        suite_key = key_of(a.minibench_profile, a.tokenizer_sha256, sha256(a.manifest), sha256(a.minibench_byte_table),
-                           [str(path.resolve()) for path in a.minibench_cache], [sha256(LAB / name) for name in inputs])
+        # A legacy .npz invocation keeps the same stage keys.
+        table_options = ()
+        if a.minibench_duplicate_rows is not None or a.minibench_pos_dim is not None:
+            duplicate_rows_sha = sha256(a.minibench_duplicate_rows) if a.minibench_duplicate_rows is not None else None
+            table_options = (duplicate_rows_sha, a.minibench_pos_dim)
+        suite_key = key_of(a.minibench_profile, a.tokenizer_sha256, sha256(a.manifest),
+                           table_file_sha256(a.minibench_byte_table), [str(path.resolve()) for path in a.minibench_cache],
+                           [sha256(LAB / name) for name in inputs], *table_options)
         if a.run_dir and a.scorer == 'smoke':
             a.scorer = 'minibench_lab:team5'
             rest = [*minibench_args(a), *rest]

@@ -7,6 +7,7 @@ Toy tokenizers stand in for p1536 and C3, so no tokenizer file is needed.
 
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -216,11 +217,33 @@ def test_cli_writes_counts_and_a_segmentation_file_that_checks(tmp_path):
     assert tu.main([*base, "--tokenizer", f"C={chars_path}", "--check-segmentation", str(seg)]) == 1
 
 
-@pytest.mark.parametrize("bad", [["--margin", "0"], ["--margin", "1.5"], ["--tokenizer", "no-equals-sign"]])
+@pytest.mark.parametrize("bad", [["--margin", "0"], ["--margin", "1.5"], ["--tokenizer", "no-equals-sign"], ["--window", "0"]])
 def test_cli_refuses_bad_arguments(tmp_path, bad):
     heldout, sources, tok_path, _ = make_cli_inputs(tmp_path)
     with pytest.raises(SystemExit):
-        tu.main(["--heldout", str(heldout), "--sources", str(sources), "--tokenizer", f"W={tok_path}", *bad])
+        tu.main(["--heldout", str(heldout), "--sources", str(sources), "--tokenizer", f"W={tok_path}", "--window", "10", *bad])
+
+
+def test_cli_needs_a_window_except_to_check_a_segmentation_file(tmp_path, capsys):
+    # TSAI's stage-value rule (6 Dec): the window is the run's sequence length, so it has no default
+    heldout, sources, tok_path, _ = make_cli_inputs(tmp_path)
+    base = ["--heldout", str(heldout), "--sources", str(sources), "--tokenizer", f"W={tok_path}"]
+    with pytest.raises(SystemExit) as e:
+        tu.main([*base, "--out", str(tmp_path / "out.json")])
+    assert e.value.code == 2 and "--window is required" in capsys.readouterr().err
+    seg = tmp_path / "seg.jsonl"
+    assert tu.main([*base, "--window", "10", "--write-segmentation", str(seg)]) == 0
+    assert tu.main([*base, "--check-segmentation", str(seg)]) == 0   # the window comes from the file's header
+
+
+@pytest.mark.parametrize("window", [6, 10, 64, 4096])
+def test_cli_runs_and_reports_any_window(tmp_path, window):
+    heldout, sources, tok_path, _ = make_cli_inputs(tmp_path)
+    out = tmp_path / "out.json"
+    assert tu.main(["--heldout", str(heldout), "--sources", str(sources), "--tokenizer", f"W={tok_path}", "--window", str(window),
+                    "--out", str(out)]) == 0
+    counts = json.loads(out.read_text())
+    assert counts["window"] == window and counts["budget"] == math.floor(window * 0.8 + 1e-9)
 
 
 def test_cli_refuses_sources_that_do_not_match(tmp_path):
@@ -228,4 +251,4 @@ def test_cli_refuses_sources_that_do_not_match(tmp_path):
     lines = sources.read_text().splitlines()
     sources.write_text("\n".join(reversed(lines)) + "\n")
     with pytest.raises(ValueError):
-        tu.main(["--heldout", str(heldout), "--sources", str(sources), "--tokenizer", f"W={tok_path}"])
+        tu.main(["--heldout", str(heldout), "--sources", str(sources), "--tokenizer", f"W={tok_path}", "--window", "10"])

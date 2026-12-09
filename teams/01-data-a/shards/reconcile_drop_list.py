@@ -41,23 +41,44 @@ from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "pipeline"))
 import provenance  # noqa: E402
+import store_layout  # noqa: E402  (a part's upload folder comes from its done marker's keys, #1604)
 
 
 def sha256(path):
     return provenance.sha256(path)
 
 
+def roots_of(folder):
+    """The folders to read: one folder, or a list of them (a store's committed upload folders, store_roots)."""
+    return [Path(x) for x in folder] if isinstance(folder, (list, tuple)) else [Path(folder)]
+
+
+def walk_json(folder):
+    """(root, path) of every .json file under the root(s), each root sorted."""
+    for root in roots_of(folder):
+        for path in sorted(root.rglob("*.json")):
+            yield root, path
+
+
+def store_roots(store):
+    """The committed upload folder of every done part of a synced store (store_layout.upload_dir), so a stale attempt's folder
+    next to it is not read, counted or stamped."""
+    store = Path(store)
+    return [store_layout.upload_dir_strict(store, p.stem) for p in sorted((store / "done").glob("*.json"))]
+
+
 def read_part_manifests(folder):
     """{"<split>/<pack>/<part>": (path, manifest)}, problems, and the .json files that are not valid JSON. One of those
     in a parts/ folder may be a part manifest cut short (an interrupted sync), so it is a problem; elsewhere it is counted."""
     found, problems, unreadable = {}, [], []
-    for path in sorted(Path(folder).rglob("*.json")):
+    for root, path in walk_json(folder):
         try:
             m = json.loads(path.read_text(encoding="utf-8"))
         except (ValueError, UnicodeDecodeError):
             unreadable.append(path)
-            if "parts" in path.relative_to(folder).parts:
+            if "parts" in path.relative_to(root).parts:
                 problems.append(f"{path}: not valid JSON, in a parts/ folder (a part manifest cut short?)")
             continue
         if not isinstance(m, dict) or m.get("schema") != provenance.PART_SCHEMA:
@@ -99,8 +120,11 @@ def drop_rows(drop_list):
         return Counter(f"{r['split']}/{r['part'].replace(chr(92), '/')}" for r in csv.DictReader(f))
 
 
-def reconcile(parts_dir, drop_list, global_summary, stamp=False):
+def reconcile(parts_dir, drop_list, global_summary, stamp=False, base=None):
+    """parts_dir: a folder, or a list of folders (store_roots); base: what the report's manifest paths are relative to
+    (default: parts_dir, or the common parent of the list)."""
     drop_list, global_summary = Path(drop_list), Path(global_summary)
+    base = Path(base) if base else (Path(parts_dir) if not isinstance(parts_dir, (list, tuple)) else Path(os.path.commonpath([str(r) for r in parts_dir])) if parts_dir else Path("."))
     problems = []
     dl_sha, gs_sha = sha256(drop_list), sha256(global_summary)
     gs = json.loads(global_summary.read_text(encoding="utf-8"))
@@ -113,7 +137,7 @@ def reconcile(parts_dir, drop_list, global_summary, stamp=False):
     manifests, found_problems, unreadable = read_part_manifests(parts_dir)
     problems += found_problems
     shard_ids = Counter()  # Team 6's loader refuses a shard_id found twice: catch it here, before anything loads
-    for path in Path(parts_dir).rglob("*.json"):
+    for _, path in walk_json(parts_dir):
         try:
             m = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
@@ -134,7 +158,7 @@ def reconcile(parts_dir, drop_list, global_summary, stamp=False):
             report.append({**entry, "status": "no part manifest"})
             continue
         entry.update(raw_sha256=m["raw_input"]["sha256"], cleaned_part_sha256=m["clean"]["cleaned_part_sha256"],
-                     manifest=path.relative_to(parts_dir).as_posix(),
+                     manifest=path.relative_to(base).as_posix(),
                      deferred=sorted(s for s, v in (m.get("deferred") or {}).items() if v == provenance.DEFERRED))
         have = (m.get("drop_list") or {}).get("sha256", "")
         if key not in signed:
@@ -176,13 +200,20 @@ def reconcile(parts_dir, drop_list, global_summary, stamp=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--parts", type=Path, required=True, help="a folder holding the streamed parts' part manifests")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--parts", type=Path, help="a folder holding the streamed parts' part manifests")
+    g.add_argument("--store", type=Path, help="a synced stream store: only each done part's committed upload folder is read and stamped "
+                   "(out/<part>/<attempt>/ of the attempt its done marker names); a stale attempt's folder is left alone")
     ap.add_argument("--drop-list", type=Path, required=True, help="global_dedup.py's drop_list.csv, as the loader applies it")
     ap.add_argument("--global-summary", type=Path, required=True, help="global_dedup.py's global_dedup_summary.json")
     ap.add_argument("--out", type=Path, required=True, help="the report (JSON)")
     ap.add_argument("--stamp", action="store_true", help="write the drop list into every part manifest that names none yet")
     a = ap.parse_args(argv)
-    result = reconcile(a.parts, a.drop_list, a.global_summary, a.stamp)
+    if a.parts and (a.parts / "done").is_dir():
+        ap.error(f"{a.parts} has a done/ folder, so it is a stream store: --parts would read every .json under it, including a stale "
+                 "attempt's folders next to the committed ones. Use --store instead")
+    result = (reconcile(store_roots(a.store), a.drop_list, a.global_summary, a.stamp, base=a.store / "out") if a.store
+              else reconcile(a.parts, a.drop_list, a.global_summary, a.stamp))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = a.out.with_name(a.out.name + ".tmp")
     tmp.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

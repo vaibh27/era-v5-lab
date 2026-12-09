@@ -1,0 +1,39 @@
+v1.3 clean.py sha256 5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a
+v1.5 clean.py sha256 de95b01e9f53c624f9b4d6ad8fdda4b2fd4ee1cccfff08dd6e8344865342df23 (CLEANER_VERSION 1.5)
+v1.5 switches off: DA-D3-005 (not run here either)
+fixtures sha256 2be3fc061f3343f4f9328aec645ecd683bd9ded794f66930e12cce63482bb191, rows sha256 beaf0149ac6a79507829f4807d38497008fbb570e2869a57882b571266c24632
+fixtures check under v1.3: 136/136 rows match sample v0
+documents: 110; clean() gives the result of the rules run here: v1.5 on every document, v1.3 on every reviewed text
+classes: same 120, still broken 7, v1.5 change 9
+  still broken rule stops the C1 repair: R012 (same)
+  still broken rule stops the C1 repair: R015 (still broken)
+  still broken rule stops the C1 repair: R021 (still broken)
+  still broken rule stops the C1 repair: R040 (still broken)
+  still broken rule stops the C1 repair: R048 (same)
+  still broken rule stops the C1 repair: R050 (still broken)
+  still broken rule stops the C1 repair: R061 (still broken)
+  still broken rule stops the C1 repair: R063 (still broken)
+  still broken rule stops the C1 repair: R072 (still broken)
+  v1.5 change: R024 DA-D3-005
+  v1.5 change: R065 DA-D3-005
+  v1.5 change: R116 DA-F1-007
+  v1.5 change: R119 DA-F1-007
+  v1.5 change: R121 DA-F1-007
+  v1.5 change: R122 DA-F1-007
+  v1.5 change: R124 DA-F1-007
+  v1.5 change: R129 DA-F1-007
+  v1.5 change: R131 DA-F1-007
+  action reviewed -> v1.5: R021 kept -> drop, still broken
+  action reviewed -> v1.5: R063 kept -> drop, still broken
+card DA-A1-007: 20/20 rows pass
+card DA-A1-008: 11/11 rows pass
+card DA-A1-009: 16/16 rows pass
+card DA-A3-003: 22/22 rows pass
+card DA-A3-004: 25/25 rows pass
+C1R2 rows (not read, checked as C1R): 42/42 pass
+v1.5 check: PASS 136/136 rows
+stages: load 0.11 s, fixtures check 3.29 s, read documents 0.51 s, check rows 6.22 s, write 0.01 s, total 10.14 s
+real 10.70
+user 12.19
+sys 1.26
+exit 0

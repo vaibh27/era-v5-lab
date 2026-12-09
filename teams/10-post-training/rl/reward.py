@@ -103,6 +103,61 @@ def reward(env_id: str, output: str, **options) -> tuple[float, dict]:
     return float(info["reward"]), info
 
 
+# --- outcome taxonomy (RL-02) ---------------------------------------------------------------------
+OUTCOME_VERSION = "reward-outcomes-v1"
+OUTCOMES = {  # name: (score the actor gets, enters group statistics, meaning)
+    "correct":        (1.0,  True,  "the checker accepted the answer"),
+    "incorrect":      (0.0,  True,  "a parseable answer or program that the checker rejected (wrong answer, runtime error on a test)"),
+    "malformed":      (0.0,  True,  "no parseable answer: no code block, no tool call, unreadable format"),
+    "abstain":        (0.0,  True,  "the actor explicitly declined or said it does not know; scored as not correct, kept in the group"),
+    "timeout":        (0.0,  True,  "the actor's program exceeded the time limit on a test"),
+    "infrastructure": (None, False, "the scorer failed (runner down, container missing, worker died, an unrecognised reason): NO score; the sample must be re-scored or dropped, never counted as 0"),
+}
+ABSTAIN_RE = re.compile(r"\b(i (do not|don't|cannot|can't) (know|answer|solve|help)|no answer|i abstain|unable to answer)\b", re.I)
+_INFRA_PREFIXES = ("runner", "no readable", "output file", "docker", "worker")
+_INCORRECT_PREFIXES = ("wrong answer", "error on a test")
+
+
+class InfrastructureError(RuntimeError):
+    """A sample whose score is infrastructure: it has no score, so it cannot be turned into a reward."""
+
+
+def classify_outcome(info: dict | None = None, output: str | None = None, error: BaseException | None = None) -> str:
+    """info: the dict a checker returned (reward, reason, total ...); output: the actor's text (for abstain); error: an exception raised while
+    scoring. A reason this function does not know is infrastructure, never a silent wrong answer."""
+    if error is not None:
+        return "infrastructure"
+    info = info or {}
+    why = str(info.get("reason", ""))
+    if info.get("reward") == 1:
+        return "correct"
+    if why == "timeout":                    # the runner's own outer deadline, not the candidate's program
+        return "infrastructure"
+    if why.startswith("timeout"):
+        return "timeout"
+    if why.startswith(_INFRA_PREFIXES) or why.endswith(("is not installed", "not available")):
+        return "infrastructure"
+    if why.startswith(_INCORRECT_PREFIXES):
+        return "incorrect"
+    if "total" not in info:                 # the checker never ran a test: the completion held no program
+        return "abstain" if output is not None and ABSTAIN_RE.search(output) else "malformed"
+    return "infrastructure"
+
+
+def outcome_reward(info: dict | None = None, output: str | None = None, error: BaseException | None = None) -> float:
+    """The actor's score for one sample. Raises InfrastructureError for an infrastructure outcome: it is never 0."""
+    outcome = classify_outcome(info, output, error)
+    score = OUTCOMES[outcome][0]
+    if score is None:
+        raise InfrastructureError(f"infrastructure failure, no score: {(info or {}).get('reason') or repr(error)}")
+    return score
+
+
+def group_rewards(infos: list[dict]) -> list[float]:
+    """Rewards of one group for the group statistics; an infrastructure member makes the whole group refuse (re-score or drop it first)."""
+    return [outcome_reward(i) for i in infos]
+
+
 # --- built-in checkers --------------------------------------------------------------------------
 
 _POOL_MODULE = None

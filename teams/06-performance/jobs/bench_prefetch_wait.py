@@ -48,7 +48,9 @@ def absolute_config(path: Path, shard_root: str | None) -> dict:
         return str(p if p.is_absolute() else (base / p).resolve())
 
     cfg["shards"]["roots"] = [fix(r) for r in cfg["shards"]["roots"]] if not shard_root else [shard_root]
-    cfg["byte_table"] = fix(cfg["byte_table"])
+    bt = cfg["byte_table"]                     # Team 4's .npz path, or a plain table {folder, sha256, dictionary_manifest}
+    cfg["byte_table"] = (dict(bt, folder=fix(bt["folder"]), dictionary_manifest=fix(bt["dictionary_manifest"]))
+                         if isinstance(bt, dict) else fix(bt))
     if cfg.get("sources_file"):
         cfg["sources_file"] = fix(cfg["sources_file"])
     w = cfg["weights"]

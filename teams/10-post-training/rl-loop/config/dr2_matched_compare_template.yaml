@@ -35,7 +35,8 @@ base:
   out_dir: REPLACE/runs/dr2_compare/ARM
   model:
     kind: hf                      # team5_adapter refuses train.lora and train.dt (see header)
-    path: REPLACE/hf/MODEL@REVISION   # pin the revision; the same path in all three arms (shared base weights)
+    path: REPLACE/hf/MODEL        # a local snapshot directory, or a Hub id with revision below; the same in all three arms (shared base weights)
+    revision: REPLACE_40_HEX_COMMIT   # needed for a Hub id (train.build_model refuses a branch or alias); leave out for a local snapshot
     dtype: bfloat16
     stop_at_eos: true
     dense: false                  # true only for a dense stand-in; an MoE keeps its routers frozen (train.py default)

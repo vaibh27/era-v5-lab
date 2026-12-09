@@ -13,9 +13,9 @@ import day_one_probe as probe  # noqa: E402
 import sft_job_v1 as job  # noqa: E402
 
 SFT = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--heldout", "h", "--packs", "p",
-       "--device", "cpu", "--out", "x"]
+       "--eval-batch-tokens", "64", "--device", "cpu", "--out", "x"]
 DAY = ["day_one_probe.py", "--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b",
-       "--heldout", "h", "--sft-eval", "e", "--device", "cpu"]
+       "--heldout", "h", "--eval-batch-tokens", "64", "--sft-eval", "e", "--device", "cpu"]
 
 
 def test_sft_job_refuses_a_delivery_without_a_probe_file(capsys):

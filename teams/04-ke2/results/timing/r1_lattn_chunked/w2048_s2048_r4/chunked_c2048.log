@@ -1,0 +1,83 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/src/timing/bench_lattn_chunked.py time --review <review> --device cuda --dtype bf16 --d-model 2048 --n-layer 16 --batch 4 --seq 2048 --n-heads 1 --per-slice-norm off --seed 0 --arm chunked --chunk-size 2048 --all-blocks --warmup 40 --steps 20 --json <out>\w2048_s2048_r4\chunked_c2048.json
+# code: b89488af033de694708c2080e6f4115b7e5d68f9
+# exit code 0, 44.2 s
+{
+ "hardware_type": "cuda gpu",
+ "torch": "2.14.1+cu130",
+ "dtype": "bf16",
+ "device": "cuda",
+ "lattn_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+ "matches_pin": true,
+ "chunked_lattn_sha256": "10e9e904d599c34166a44535efc4143e4a1ee5cc875657fb7b6fe391234917cd",
+ "config": {
+  "d_model": 2048,
+  "n_layer": 16,
+  "n_heads": 1,
+  "per_slice_norm": false,
+  "batch": 4,
+  "seq": 2048,
+  "tokens": 8192,
+  "chunk_size": 2048,
+  "seed": 0
+ },
+ "mode": "time",
+ "arm": "chunked",
+ "recompute": false,
+ "ms_per_block_median": {
+  "1": 13.537199993152171,
+  "2": 21.23445000324864,
+  "3": 24.515049997717142,
+  "4": 26.430750003783032,
+  "5": 31.434399999852758,
+  "6": 34.83255000173813,
+  "7": 39.396050000505056,
+  "8": 43.60030000680126,
+  "9": 47.32694999984233,
+  "10": 50.24460000277031,
+  "11": 55.265949995373376,
+  "12": 58.09440000302857,
+  "13": 63.24730000051204,
+  "14": 66.14719999925,
+  "15": 71.17994999862276
+ },
+ "ms_per_step_sum_over_timed_blocks": 646.4871000061976,
+ "blocks_timed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "scope": "layer attention only (forward and backward); the block's own compute is not included",
+ "warmup": 40,
+ "steps": 20,
+ "peak_memory_mib_per_block": {
+  "1": 1264.390625,
+  "2": 1456.46875,
+  "3": 1776.3759765625,
+  "4": 2096.4072265625,
+  "5": 2416.4384765625,
+  "6": 2736.4697265625,
+  "7": 3056.5009765625,
+  "8": 3376.5322265625,
+  "9": 3696.5634765625,
+  "10": 4016.5947265625,
+  "11": 4336.6259765625,
+  "12": 4656.6572265625,
+  "13": 4976.6884765625,
+  "14": 5296.7197265625,
+  "15": 5616.7509765625
+ },
+ "peak_memory_mib": 5616.7509765625
+}
+run_capped {"cap_fraction": 0.9, "device_total_gib": "not stated", "peak_allocated_gib": 5.49, "peak_reserved_gib": 9.87}

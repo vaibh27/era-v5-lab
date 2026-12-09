@@ -80,13 +80,36 @@ def test_plain_jinja2_cannot_render_tool_call_history_and_the_serving_env_can():
 
 
 def test_the_adapter_compiles_the_template_in_the_serving_env():
+    """team5_adapter.encode_generation_prefix must render tool-call history (plain jinja2 raises on it, see the test above)
+    and encode exactly the serving-env prefix. This checks the behaviour, not a source line: #1653 split the line an
+    earlier version of this test matched, with the behaviour unchanged."""
+    import re
+    import types
+
+    sys.path.insert(0, str(TEAM / "rl-loop"))
+    ta = _load("g10_team5_adapter_from_roundtrip_test", TEAM / "rl-loop" / "team5_adapter.py")
     ta_env = _load("g10_template_env_from_adapter_test", CF / "template_env.py")
-    adapter_src = (TEAM / "rl-loop" / "team5_adapter.py").read_text(encoding="utf-8")
-    assert "_load_template_env(Path(self.render_mod.__file__).parent).compile_template(" in adapter_src
-    assert "jinja2.Environment(loader=jinja2.BaseLoader())" not in adapter_src
+    marker_ids = {"<|im_start|>": 129994, "<|im_end|>": 130816, "<|endoftext|>": 130822}  # frozen p1536 ids
+    seen = []
+
+    def encode(text):  # stand-in encoder: the three markers atomic, every other character one id
+        seen.append(text)
+        out = []
+        for piece in re.split(r"(<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>)", text):
+            out += [marker_ids[piece]] if piece in marker_ids else [1000 + ord(c) for c in piece]
+        return out
+
+    special = {"tokens": {"im_start": {"token": "<|im_start|>", "id": marker_ids["<|im_start|>"]}},
+               "stop_ids": [marker_ids["<|im_end|>"], marker_ids["<|endoftext|>"]], "pad_id": 0}
+    bundle = ta.Bundle("fixture", None, {"vocab_size": 131072}, types.SimpleNamespace(encode=encode), special, {}, {},
+                       CF / "chat_template.jinja", rr.render)
+    ids = bundle.encode_generation_prefix(TOOL_HISTORY, effort="4k")
     source = (CF / "chat_template.jinja").read_text(encoding="utf-8")
-    prefix = ta_env.compile_template(source).render(messages=TOOL_HISTORY, effort="4k", add_generation_prompt=True)
-    assert prefix.endswith(rr.OPENER) and prefix.startswith(rr.render.render(TOOL_HISTORY, effort="4k")[:-len("<|endoftext|>")])
+    want = ta_env.render_template(ta_env.compile_template(source), TOOL_HISTORY, effort="4k", add_generation_prompt=True)
+    assert seen[0] == want and ids == encode(want)
+    assert want.endswith(rr.OPENER) and want.startswith(rr.render.render(TOOL_HISTORY, effort="4k")[:-len("<|endoftext|>")])
+    adapter_src = (TEAM / "rl-loop" / "team5_adapter.py").read_text(encoding="utf-8")
+    assert "jinja2.Environment(loader=jinja2.BaseLoader())" not in adapter_src
 
 
 def test_rl_job_measures_prompt_lengths_in_the_serving_env():

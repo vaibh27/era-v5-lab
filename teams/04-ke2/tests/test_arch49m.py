@@ -161,7 +161,7 @@ def test_run_arch_leaves_out_fresh_for_the_trainer(tmp_path, monkeypatch):
     monkeypatch.setattr(train_week2, "main", lambda: seen.setdefault("exists", out.exists()) or 0)
     saved = (train_week2.LanguageModel, train_week2.build_optimizer)
     try:
-        run_arch.main(["--arm", "drop10", "--", "--config", "x.yaml", "--out", str(out)])
+        run_arch.main(["--arm", "drop10", "--", "--config", "x.yaml", "--eval-batch-tokens", "64", "--out", str(out)])
     finally:
         train_week2.LanguageModel, train_week2.build_optimizer = saved
     assert seen == {"exists": False}
@@ -347,12 +347,12 @@ def test_run_arch_skips_a_run_claimed_elsewhere(tmp_path, monkeypatch):
 
     monkeypatch.delenv("ARCH_SCREEN_EXPLICIT", raising=False)
     monkeypatch.setattr(train_week2, "main", lambda: pytest.fail("a claimed run must not train"))
-    assert run_arch.main(["--arm", "base", "--", "--seed", "1235", "--out", str(tmp_path / "r")]) == run_arch.CLAIMED
+    assert run_arch.main(["--arm", "base", "--", "--seed", "1235", "--eval-batch-tokens", "64", "--out", str(tmp_path / "r")]) == run_arch.CLAIMED
     monkeypatch.setenv("ARCH_SCREEN_EXPLICIT", "1")
     monkeypatch.setattr(train_week2, "main", lambda: 0)
     saved = (train_week2.LanguageModel, train_week2.build_optimizer)
     try:
-        assert run_arch.main(["--arm", "base", "--", "--seed", "1235", "--out", str(tmp_path / "s")]) == 0
+        assert run_arch.main(["--arm", "base", "--", "--seed", "1235", "--eval-batch-tokens", "64", "--out", str(tmp_path / "s")]) == 0
     finally:
         train_week2.LanguageModel, train_week2.build_optimizer = saved
 
@@ -371,7 +371,7 @@ def test_run_arch_declines_a_run_that_cannot_finish_before_the_kaggle_cap(tmp_pa
     monkeypatch.setenv("ARCH_SCREEN_EXPLICIT", "1")
     monkeypatch.setattr(train_week2, "main", lambda: pytest.fail("must not train"))
     run = out / "arch49m" / "ngram4-1234"
-    assert run_arch.main(["--arm", "ngram4", "--", "--seed", "1234", "--out", str(run)]) == run_arch.NO_TIME
+    assert run_arch.main(["--arm", "ngram4", "--", "--seed", "1234", "--eval-batch-tokens", "64", "--out", str(run)]) == run_arch.NO_TIME
     assert run_arch.session_hours_left(run) == pytest.approx(run_arch.SESSION_HOURS - 10, abs=0.05)
 
 
@@ -406,7 +406,7 @@ def test_run_arch_caps_the_trainer_time_at_the_session_end(tmp_path, monkeypatch
     monkeypatch.setattr(train_week2, "main", fake_main)
     saved = (train_week2.LanguageModel, train_week2.build_optimizer)
     try:
-        assert run_arch.main(["--arm", "base", "--", "--seed", "1234", "--out", str(out / "arch49m" / "base-1234")]) == 0
+        assert run_arch.main(["--arm", "base", "--", "--seed", "1234", "--eval-batch-tokens", "64", "--out", str(out / "arch49m" / "base-1234")]) == 0
     finally:
         train_week2.LanguageModel, train_week2.build_optimizer = saved
     expected = (run_arch.SESSION_HOURS - 8) * 60 - run_arch.END_MARGIN_MIN

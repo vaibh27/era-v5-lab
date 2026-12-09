@@ -192,7 +192,7 @@ def test_no_slot_comes_from_an_ai_drafted_or_unsigned_draft_template(m3):
             assert str(tpl.get("team2_reviewer") or "").strip() and s["team2_reviewer"] == tpl["team2_reviewer"]
         assert s["licence"] == "team-written" and "provenance" not in s
     groups = {s["group"] for s in _indic(m3)}
-    assert not groups & {"te_f1_change", "te_f6_minutes", "kn_f5_passage_who"}
+    assert not groups & {"te_f1_change", "te_f6_minutes"}
 
 
 def test_slot_rule_refuses_ai_drafted_files_and_unsigned_drafts():

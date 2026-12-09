@@ -55,8 +55,20 @@ def _node_v26_ready() -> bool:
 
 needs_node_v26 = pytest.mark.skipif(not _node_v26_ready(), reason="node 26+ is not available")
 needs_code_image = pytest.mark.skipif(not _has_image(pool.CODE_IMAGE), reason="docker or python:3.12-slim missing")
+
+
+@pytest.fixture(autouse=True)
+def _docker_mount_must_work(request):
+    """Docker is up and the image exists, so a failed bind-mount probe is a real failure, not a skip."""
+    if request.node.name in _DOCKER_MOUNT_TESTS:
+        image = pool.CODE_IMAGE if request.node.name != "test_swe_env_scores_gold_one_and_noop_zero_from_parallel_workers" else f"g10-swe/{SWE_ENV}:v1"
+        assert pool.mount_visible(image), pool.MOUNT_HINT
+    yield
 SWE_ENV = "python-validators__validators-191"
 needs_swe_image = pytest.mark.skipif(not _has_image(f"g10-swe/{SWE_ENV}:v1"), reason="SWE env image missing")
+_DOCKER_MOUNT_TESTS = {"test_code_pool_gives_the_same_verdicts_as_one_container_per_call", "test_a_reused_container_carries_nothing_into_the_next_rollout",
+                       "test_a_forged_results_file_still_scores_zero_through_the_pool", "test_a_timeout_recycles_the_container",
+                       "test_swe_env_scores_gold_one_and_noop_zero_from_parallel_workers"}
 
 
 def setup_function(function):
@@ -284,6 +296,35 @@ def test_swe_env_scores_gold_one_and_noop_zero_from_parallel_workers():
     assert scores == [1.0, 0.0, 1.0, 0.0]
 
 
+def test_swap_flag_is_dropped_with_a_note_when_the_daemon_refuses_it_and_other_limits_stay(monkeypatch, capsys):
+    v = pool.verifier_module()
+    monkeypatch.setattr(v, "_SWAP_OK", {})
+    monkeypatch.setattr(v.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 125, "", "Minimum memoryswap limit should be larger than memory limit; --memory-swap"))
+    out = v.without_swap_if_refused(pool.CODE_FLAGS, "img")
+    assert "--memory-swap" not in out and "512m" in out and out.count("512m") == 1
+    assert "--memory" in out and "--pids-limit" in out and "--cap-drop" in out and "--network=none" in out
+    assert "refuses --memory-swap" in capsys.readouterr().err
+
+
+def test_swap_flag_stays_when_the_probe_passes_or_fails_for_another_reason(monkeypatch):
+    v = pool.verifier_module()
+    for rc, err in ((0, ""), (125, "Unable to find image locally")):
+        monkeypatch.setattr(v, "_SWAP_OK", {})
+        monkeypatch.setattr(v.subprocess, "run", lambda *a, rc=rc, err=err, **k: subprocess.CompletedProcess(a, rc, "", err))
+        assert v.without_swap_if_refused(pool.CODE_FLAGS, "img") == list(pool.CODE_FLAGS)
+
+
+def test_code_pool_refuses_to_start_when_docker_cannot_see_the_temp_folder(monkeypatch):
+    monkeypatch.setattr(pool, "mount_visible", lambda image=pool.CODE_IMAGE: False)
+    with pytest.raises(RuntimeError, match="TMPDIR"):
+        pool.CodePool(workers=1)
+
+
+def test_mount_probe_is_false_when_docker_fails(monkeypatch):
+    monkeypatch.setattr(pool, "_docker", lambda *a, timeout=60: subprocess.CompletedProcess(a, 2, "", "x"))
+    assert pool.mount_visible() is False
+
+
 def test_pool_does_not_copy_a_symlinked_results_file(monkeypatch, tmp_path):
     outside = tmp_path / "outside.json"
     outside.write_text("[]")
@@ -418,3 +459,30 @@ def test_js_env_scores_known_good_and_bad_through_reward_entry_point_in_process_
     assert info_bad["env_id"] == "js/camel_to_snake"
     assert info_good["reward"] == score_good
     assert info_bad["reward"] == score_bad
+
+
+def test_swap_filter_is_used_by_the_go_js_and_stdio_runners(monkeypatch, tmp_path):
+    """The go, js and stdio runners build their docker command through without_swap_if_refused: a daemon that refuses swap gets no --memory-swap."""
+    import importlib.util as iu
+
+    def load(name, rel):
+        spec = iu.spec_from_file_location(name, str(HERE / rel)); m = iu.module_from_spec(spec); spec.loader.exec_module(m); return m
+    (tmp_path / "_entry").write_text("f"); (tmp_path / "_case_timeout").write_text("1")
+    cmds = []
+
+    def fake_run(cmd, *a, **k):
+        if "--memory-swap" in cmd and "true" in cmd:      # the probe: this daemon refuses swap
+            return subprocess.CompletedProcess(cmd, 125, "", "invalid --memory-swap")
+        cmds.append(list(cmd))
+        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(shutil, "which", lambda *_: "docker")
+    go, js = load("g10_go_t", "go/go_verifier.py"), load("g10_js_t", "js/js_verifier.py")
+    for mod in (go, js):
+        mod._run_docker(tmp_path, 5.0)
+    swap_src = (HERE.parent / "rl-data" / "stdio_check.py").read_text()
+    assert "without_swap_if_refused(DOCKER_FLAGS" in swap_src
+    runs = [c for c in cmds if c[:2] == ["docker", "run"]]
+    assert len(runs) == 2
+    for c in runs:
+        assert "--memory-swap" not in c and "768m" in c and "--memory" in c and "--cap-drop" in c and "--pids-limit" in c

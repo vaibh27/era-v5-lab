@@ -74,3 +74,15 @@ def test_screen_cap_check_off_or_loose_keeps_old_behaviour(tmp_path):
     assert "status" not in a and "status" not in b
     assert json.loads((tmp_path / "off" / "screen.json").read_text())["mixed"] == \
         json.loads((tmp_path / "loose" / "screen.json").read_text())["mixed"]
+
+
+def test_stop_token_id_is_taken_as_given():
+    assert train.stop_id(Tok(), {"stop_token_id": 130816}) == 130816
+    assert train.stop_id(Tok(), {"stop_token_id": 0}) == 0
+
+
+@parametrize("mcfg", [{"stop_token_id": -1}, {"stop_token_id": "2"}, {"stop_token_id": True},
+                      {"stop_token_id": 2, "stop_token": "<|im_end|>"}, {"stop_token_id": 2, "stop_at_eos": False}])
+def test_stop_token_id_refuses_bad_values(mcfg):
+    with pytest.raises((TypeError, ValueError)):
+        train.stop_id(Tok(), mcfg)

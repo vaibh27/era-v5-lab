@@ -53,7 +53,11 @@ def main():
     for name in ['repo', 'work', 'out', 'tokenizer', 'byte-table', 'data']:
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--prepared-shards', action='store_true', help='Use prepared EOS-bearing shard windows and validation subset')
+    parser.add_argument('--eval-batch-tokens', type=int, required=True,
+                        help='Token budget for train_week2 held-out scoring (no default)')
     args = parser.parse_args()
+    if args.eval_batch_tokens < 1:
+        parser.error('--eval-batch-tokens must be at least 1; there is no default')
     for name in ['repo', 'work', 'out', 'tokenizer', 'byte_table', 'data']:
         setattr(args, name, getattr(args, name).resolve())
     root = args.work / f'native-pipeline-{uuid.uuid4().hex[:8]}'
@@ -113,6 +117,7 @@ def main():
         common = [sys.executable, str(team/'harness/train_week2.py'), '--config', str(arm),
                   '--tokenizer', str(args.tokenizer), '--byte-table', str(args.byte_table),
                   '--train-data', str(train_path), '--heldout-data', str(validation_path),
+                  '--eval-batch-tokens', str(args.eval_batch_tokens),
                   '--tokenizer-release', 'frozen-p1536', '--device', 'cpu', '--smoke', '--smoke-steps', '4',
                   '--growth-stage', str(stage_path), '--seed', '1234']
         checkpoint = None

@@ -35,7 +35,9 @@ Usage from teams/06-performance/:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -184,6 +186,27 @@ def _peak_mem_gb(rec: dict) -> float:
     return 0.0
 
 
+def _resolved_shape(cfg_overrides, extra, batch_size, block_size):
+    """V3-PF-001: the batch and block the bench really ran. Later overrides win (the job appends --seq and --batch-size after the
+    config's own), so the summary uses these, not the fixed CONFIGS table."""
+    b, t = batch_size, block_size
+    for x in list(cfg_overrides) + list(extra or []):
+        if x.startswith("run.batch_size="):
+            b = int(x.split("=", 1)[1])
+        elif x.startswith("model.block_size="):
+            t = int(x.split("=", 1)[1])
+    return b, t
+
+
+def _work_check(tokens_per_s, step_ms_clean, batch_size, block_size, tol=0.05):
+    """Raw tokens/s x step time must equal B x T. Returns a warning string when it does not (the summary rate would be wrong)."""
+    if not tokens_per_s or not step_ms_clean:
+        return ""
+    implied = tokens_per_s * step_ms_clean / 1000.0
+    want = batch_size * block_size
+    return "" if abs(implied - want) <= tol * want else f"raw rate implies {implied:.0f} positions per step, shape says {want}"
+
+
 def _rates(step_ms_clean: float, batch_size: int, block_size: int,
            dtype: str = "bf16") -> dict:
     """Compute throughput rates from clean step time and batch dimensions.
@@ -206,8 +229,38 @@ def _rates(step_ms_clean: float, batch_size: int, block_size: int,
     }
 
 
-def _avg(vals: List[float]) -> float:
-    return round(sum(vals) / len(vals), 3) if vals else 0.0
+def _avg(vals: List[float]):
+    return round(sum(vals) / len(vals), 3) if vals else None
+
+
+def _git_commit() -> str:
+    try:
+        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(PERF_DIR), capture_output=True, text=True, timeout=20)
+        return r.stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def _validate_record(rec_exists: bool, rec: dict, step_ms_clean: float, tps: float, mismatch: str) -> str:
+    """V4-PF-001: why this measurement cannot be compared, or "" when it is clean. A missing record, a missing clean section,
+    a zero, negative or non-finite time or rate, or a rate that disagrees with B x T all make the row NOT_MEASURED."""
+    if not rec_exists or not rec:
+        return "no bench record"
+    if not isinstance(rec.get("clean"), dict) or not rec["clean"]:
+        return "no clean section in the bench record"
+    for name, v in (("clean step_ms", step_ms_clean), ("tokens_per_s", tps)):
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v <= 0:
+            return f"{name} is not a finite positive number ({v!r})"
+    if mismatch:
+        return mismatch
+    return ""
+
+
+def _speedup(a: float, b: float):
+    """loop/batched ratio from two valid positive times, else None."""
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in (a, b)):
+        return None
+    return round(a / b, 3)
 
 
 def main() -> int:
@@ -231,7 +284,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.smoke_cpu:
-        run_configs = [("smoke", 2, 32, list(SMOKE_OVERRIDES))]
+        run_configs = [("smoke", 2, 64, list(SMOKE_OVERRIDES))]
         seeds = [1234]  # smoke: single seed only
         base_cfg = "configs/tiny_cpu.yaml"
         warmup, steps = 2, 5
@@ -287,7 +340,13 @@ def main() -> int:
                     return rc
 
                 rec_path = out_dir / f"{tag}.json"
-                rec = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else {}
+                try:
+                    raw = rec_path.read_bytes() if rec_path.exists() else b""
+                    rec = json.loads(raw.decode("utf-8")) if raw else {}
+                    if not isinstance(rec, dict):
+                        rec = {}
+                except (OSError, ValueError):
+                    raw, rec = b"", {}
                 print(f"[muon_ns] seed={seed} config={cfg_label} impl={impl} done  "
                       f"wall={wall:.1f}s", flush=True)
 
@@ -298,14 +357,24 @@ def main() -> int:
                 ns_calls = (rec.get("layer", {}).get("regions", {})
                             .get("opt:opt.muon.ns", {}).get("calls_per_step", 0))
                 peak_mem = _peak_mem_gb(rec)
-                rates = _rates(step_ms_clean, batch_size, block_size)
+                eff_b, eff_t = _resolved_shape(cfg_overrides, extra, batch_size, block_size)   # V3-PF-001
+                mismatch = _work_check(tps, step_ms_clean, eff_b, eff_t)
+                invalid = _validate_record(bool(raw), rec, step_ms_clean, tps, mismatch)
+                rates = _rates(step_ms_clean, eff_b, eff_t)
+                if invalid:
+                    print(f"[muon_ns] NOT_MEASURED {cfg_label} {impl}: {invalid}", file=sys.stderr, flush=True)
 
                 row = {
                     "seed": seed,
                     "config": cfg_label,
                     "impl": impl,
-                    "batch_size": batch_size,
-                    "block_size": block_size,
+                    "batch_size": eff_b,
+                    "block_size": eff_t,
+                    "measurement": "NOT_MEASURED" if invalid else "valid",
+                    "invalid_reason": invalid or None,
+                    "shape_check": "NOT_MEASURED" if invalid else "ok",
+                    "raw_record_sha256": hashlib.sha256(raw).hexdigest() if raw else None,
+                    "resolved_overrides": [*overrides, *extra],
                     "step_ms_clean": round(step_ms_clean, 2),
                     "tokens_per_s": round(tps, 0),
                     "positions_per_s": rates["positions_per_s"],
@@ -325,14 +394,13 @@ def main() -> int:
 
             # Per-seed speedup for this config.
             if len(config_rows) == 2:
-                loop_ms = config_rows[0]["step_ms_clean"] or 1.0
-                bat_ms  = config_rows[1]["step_ms_clean"] or 1.0
-                loop_ns = config_rows[0]["opt_muon_ns_ms"]
-                bat_ns  = config_rows[1]["opt_muon_ns_ms"]
-                seed_sp = {
-                    "speedup_loop_to_batched":    round(loop_ms / bat_ms, 3) if bat_ms > 0 else None,
-                    "ns_speedup_loop_to_batched": round(loop_ns / bat_ns, 3) if bat_ns > 0 else None,
-                }
+                both_valid = all(r["measurement"] == "valid" for r in config_rows)
+                seed_sp = {"speedup_loop_to_batched": None, "ns_speedup_loop_to_batched": None}
+                if both_valid:   # an invalid row is excluded: no ratio at all
+                    seed_sp = {
+                        "speedup_loop_to_batched":    _speedup(config_rows[0]["step_ms_clean"], config_rows[1]["step_ms_clean"]),
+                        "ns_speedup_loop_to_batched": _speedup(config_rows[0]["opt_muon_ns_ms"], config_rows[1]["opt_muon_ns_ms"]),
+                    }
                 by_config_raw.setdefault(cfg_label, {})[seed] = seed_sp
 
     # Aggregate: average speedups across seeds per config.
@@ -349,7 +417,13 @@ def main() -> int:
     # Backward compat: top-level speedup = B8T2048 averaged.
     primary = by_config.get("B8T2048") or (list(by_config.values())[0] if by_config else {})
 
+    n_invalid = sum(r["measurement"] != "valid" for r in all_rows)
+    expected = len(seeds) * len(run_configs) * 2
+    complete = bool(all_rows) and n_invalid == 0 and len(all_rows) == expected and primary.get("speedup_loop_to_batched") is not None
     summary = {
+        "status": "complete" if complete else "NOT_MEASURED",
+        "invalid_rows": n_invalid,
+        "source_commit": _git_commit(),
         "job": "dryrun2_muon_ns",
         "owner": "adinathauti",
         "config": "dryrun2 T2 (8L d512, 16+1 experts, B8×2048 + B16×2048, bf16, Muon)",
@@ -371,7 +445,7 @@ def main() -> int:
 
     result_path = out_dir / "result_muon_ns.json"
     result_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"\n[muon_ns] wrote summary -> {result_path}", flush=True)
+    print(f"\n[muon_ns] wrote summary -> {result_path} (status {summary['status']})", flush=True)
 
     # Print table (grouped by seed for readability).
     print("\n=== Muon Newton-Schulz cost: loop vs batched ===")
@@ -388,6 +462,9 @@ def main() -> int:
                 print()
             prev_seed = r["seed"]
         bps_str = f"{r['bytes_per_s'] / 1e6:.0f}M" if r["bytes_per_s"] > 0 else "0"
+        if r["measurement"] != "valid":
+            print(f"{r['seed']:>6} {r['config']:<12} {r['impl']:<10} NOT_MEASURED: {r['invalid_reason']}")
+            continue
         print(
             f"{r['seed']:>6} {r['config']:<12} {r['impl']:<10} "
             f"{r['step_ms_clean']:>8.1f} {r['tokens_per_s']:>8.0f} "
@@ -408,7 +485,7 @@ def main() -> int:
             f"(avg)  [{per_seed_str}]"
         )
 
-    return 0
+    return 0 if complete else 3
 
 
 if __name__ == "__main__":

@@ -1,0 +1,92 @@
+The folder trimmed to its evidence (commit 13): this folder's tests, 7 Dec 2026, 22:46 IST, on c181cf7b with the
+trim's README and tests.txt in the working tree and main's cleaner v1.4 (spec_v1_4/clean.py 5589d8f4), one laptop, CPU
+only, Python 3.12.10, pytest 9.1.1. No test reads a file the trim removes.
+
+$ python3 -m pytest teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/u202f teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/f1_007 teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/c1_repair -q -p no:cacheprovider
+................................                                         [100%]
+32 passed in 2.89s
+
+Commits 10 and 11 (the merge of main d5eb73a6: cleaner v1.4 5589d8f4 from #1557 and #1558, the code lexers from #1577;
+test_code_lexers.py on #1577's lexers; the card records), commit 9's command, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/spec_v1_4/tests teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/u202f teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/f1_007 teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/c1_repair teams/01-data-a/spec_v1_3/tests/test_clean_v1_3.py teams/01-data-a/dedup/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+FAILED teams/01-data-a/spec_v1_3/tests/test_clean_v1_3.py::test_the_pipeline_settings_pin_this_cleaner
+1 failed, 1060 passed, 10 warnings in 164.34s (0:02:44)
+
+test_the_pipeline_settings_pin_this_cleaner (spec_v1_3/tests/test_clean_v1_3.py:93) is main's test, and it fails on main
+without this PR: pipeline/clean.json names spec_v1_4/clean.py since #1557 and #1558 (asked on this PR, comment
+7477119216). On 7 Dec #1449 (head f756a22d) proposed test_spec_v1_3_cleaner_is_frozen in its place, which checks
+cleaner v1.3 by its frozen sha256 (5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a); TSAI called #1449
+obsolete as written (comment 7489383907).
+E       AssertionError: assert PosixPath('teams/01-data-a/spec_v1_4/clean.py') == PosixPath('teams/01-data-a/spec_v1_3/clean.py')
+
+The build of spec_v1_4/clean.py from the cards with the card records (spec_v1_4/build/build_clean.py, its --out outside
+the repository) gives sha256 5589d8f43a147443217f4fc0eb866cbafa01f2ca23fe3fd38747c7ec13fd68d9, byte-identical to main's.
+
+Commit 9 (cleaner v1.4's C1 repair cards, DA-A3-003 and DA-A3-004, #1463's C1RP, TSAI's option 1, protected: the cards,
+the builder's FIRST, the cards' tests; c1_repair/compare_c1.py and its tests), on the eighth commit 49eb9285 plus the ninth
+commit's changes, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/spec_v1_4/tests teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/u202f teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/f1_007 teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/c1_repair teams/01-data-a/spec_v1_3/tests/test_clean_v1_3.py teams/01-data-a/dedup/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+950 passed, 10 warnings in 106.36s (0:01:46)
+
+Commit 7 (DA-F1-007 narrowed with TSAI's option A, #1449: the v1.4 card, the builder's replacement, the e-mail card's
+tests; f1_007/compare_f1_007.py and count_look_alikes.py and their tests), on the sixth commit 090325e2 plus the seventh
+commit's changes, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/spec_v1_4/tests teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/u202f teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/f1_007 teams/01-data-a/spec_v1_3/tests/test_clean_v1_3.py teams/01-data-a/dedup/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+939 passed, 10 warnings in 107.10s (0:01:47)
+
+Commit 6 (the v1.4 cards: U+202F to a plain space on the English, math and science packs; u202f/compare_u202f.py and its
+tests), on the fifth commit 4097c012 plus the sixth commit's changes, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/spec_v1_4/tests teams/01-data-a/jobs/logs/2026-12-05-nonparquet-11-packs/u202f teams/01-data-a/spec_v1_3/tests/test_clean_v1_3.py teams/01-data-a/dedup/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+871 passed, 10 warnings in 103.45s (0:01:43)
+
+Commit 5 (pipeline/clean.json back on cleaner v1.3; v1.4's pin test; the run scripts name v1.4), on the fourth commit
+0a9428e7 plus the fifth commit's changes, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/spec_v1_4/tests teams/01-data-a/spec_v1_3/tests/test_clean_v1_3.py teams/01-data-a/dedup/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+855 passed, 10 warnings in 113.37s (0:01:53)
+
+Commit 3 (code-opc-annealing: java in dedup/overlap_rules.py CODE_LEXERS; test_code_lexers.py with every code pack), on
+the second commit 578f0c2e plus the third commit's changes, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/dedup/tests teams/01-data-a/spec_v1_4/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+754 passed, 10 warnings in 117.94s (0:01:57)
+
+Commit 2 (code-swallow-code-v2 in dedup/overlap_rules.py CODE_LEXERS, dedup/tests/test_code_lexers.py), on the first
+commit e7b3e989 plus the second commit's changes, one laptop, CPU only:
+
+$ python3 -m pytest teams/01-data-a/dedup/tests teams/01-data-a/spec_v1_4/tests teams/01-data-a/shards/tests/test_pack_table.py teams/01-data-a/pipeline/tests/test_clean_job.py -q -p no:cacheprovider
+754 passed, 10 warnings in 128.20s (0:02:08)
+
+Commit 1: tests on main 1e0e03ed plus the first commit's changes, one laptop, CPU only.
+
+$ python3 -m pytest teams/01-data-a/spec_v1_4/tests teams/01-data-a/spec_v1_3/tests teams/01-data-a/shards/tests teams/01-data-a/pipeline/tests teams/01-data-a/tests/audit teams/01-data-a/post_training/tests teams/09-evaluation/val_bpb/tests teams/08-monitoring/metrics_logger/test_composition.py -q -p no:cacheprovider
+=========================== short test summary info ============================
+FAILED teams/01-data-a/tests/audit/test_medicine_fineweb_checks.py::test_c3_curly_quote_ends_a_text
+FAILED teams/01-data-a/tests/audit/test_medicine_fineweb_checks.py::test_f1_doi_not_masked
+FAILED teams/01-data-a/tests/audit/test_medicine_replacement_check.py::test_the_real_report_and_the_real_sheet
+ERROR teams/01-data-a/spec_v1_3/tests/test_f1_org_email.py::test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop[math-finemath]
+ERROR teams/01-data-a/spec_v1_3/tests/test_f1_org_email.py::test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop[math-megamath]
+ERROR teams/01-data-a/spec_v1_3/tests/test_f1_org_email.py::test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop[sci-finepdfs]
+3 failed, 3911 passed, 4 skipped, 244 warnings, 3 errors, 17 subtests passed in 1443.81s (0:24:03)
+
+Team 8's clickhouse tests import "clickhouse" from their own folder, so they run from there:
+$ cd teams/08-monitoring && python3 -m pytest clickhouse/tests -q -p no:cacheprovider
+70 passed, 3 skipped in 1.50s
+
+The 3 failures and 3 errors read no file that this PR changes, and every file they read is the same as on main:
+- test_medicine_fineweb_checks.py (2 failures): its old_rules() imports "clean" from spec_v1/, but in one pytest run another
+  suite's "clean" module is already loaded under that name. Run alone, the file passes:
+  $ python3 -m pytest teams/01-data-a/tests/audit/test_medicine_fineweb_checks.py -q -p no:cacheprovider
+  26 passed in 0.15s
+- test_medicine_replacement_check.py::test_the_real_report_and_the_real_sheet fails alone too (a diff count over the
+  spec v1.1 sheet):
+  $ python3 -m pytest teams/01-data-a/tests/audit/test_medicine_replacement_check.py -q -p no:cacheprovider
+  1 failed, 7 passed in 0.35s
+- test_f1_org_email.py (3 errors at setup): its fixture reads a top-level SECRET from shards/shard_writer.py, which has
+  none since #1422:
+  $ python3 -m pytest teams/01-data-a/spec_v1_3/tests/test_f1_org_email.py -q -p no:cacheprovider
+  128 passed, 3 errors in 0.34s

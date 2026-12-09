@@ -11,7 +11,7 @@ python teams/10-post-training/rl/verifier.py --reward teams/10-post-training/rl/
 python -m pytest teams/10-post-training/rl/test_verifier.py -q -p no:cacheprovider
 ```
 
-The reply holds counts for humans and logs. The training loop must use only the `reward` value. The reply holds counts for humans and logs; the training loop must use only the `reward` value. Docker mode needs the image `python:3.12-slim` (or set `G10_RL_IMAGE`). The docker tests are skipped when docker or the image is missing.
+The reply holds counts for humans and logs. The training loop must use only the `reward` value. The reply holds counts for humans and logs; the training loop must use only the `reward` value. Docker mode needs the image `python:3.12-slim` (or set `G10_RL_IMAGE`). The docker tests are skipped when docker or the image is missing. If docker and the image are present but docker cannot see the host temp folder, they fail with a TMPDIR hint. The container limit `--memory-swap` is sent only when the daemon accepts it (one probe per image, in `verifier.without_swap_if_refused`). When the daemon refuses it, containers run with `--memory` only, and every other limit stays. A note is logged each time.
 
 ## Writing a task
 

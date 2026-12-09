@@ -25,6 +25,7 @@ import in_run_eval as ev  # noqa: E402
 V = 1536
 EOS = V - 1
 LN2 = math.log(2.0)
+WINDOW, BATCH = 2048, 16   # test values only: in_run_eval has no default for either (TSAI's stage-value rule)
 
 
 def make_docs(seed, n):
@@ -95,6 +96,8 @@ def rows(path):
 
 def run(tmp_path, step=100, score=None, **kw):
     kw.setdefault("metric_fn", stub_metric)
+    kw.setdefault("window", WINDOW)
+    kw.setdefault("batch", BATCH)
     return ev.in_run_eval(step, score or uniform_score(), tmp_path / "metrics.jsonl", **kw)
 
 
@@ -177,9 +180,9 @@ def test_a_fixed_cap_is_not_changed_by_a_timeout(tmp_path):
 def test_maybe_run_scores_only_every_n_steps_and_step_zero(tmp_path):
     stream = tmp_path / "metrics.jsonl"
     for step in range(0, 11):
-        ev.maybe_run(step, 5, uniform_score(), stream, metric_fn=stub_metric, max_docs_per_shard=2)
+        ev.maybe_run(step, 5, uniform_score(), stream, metric_fn=stub_metric, max_docs_per_shard=2, window=WINDOW, batch=BATCH)
     assert [r["step"] for r in rows(stream)] == [0, 5, 10]
-    assert ev.maybe_run(3, 0, uniform_score(), stream, metric_fn=stub_metric) is None
+    assert ev.maybe_run(3, 0, uniform_score(), stream, metric_fn=stub_metric, window=WINDOW, batch=BATCH) is None
 
 
 def test_a_half_written_stream_line_does_not_swallow_the_row(tmp_path):
@@ -217,7 +220,7 @@ def test_the_command_line_runs_a_factory_and_reports_failure_by_exit_code(tmp_pa
     mod.make = lambda checkpoint, device: uniform_score()
     monkeypatch.setitem(sys.modules, "fake_factory", mod)
     argv = ["--stream", str(tmp_path / "metrics.jsonl"), "--step", "12", "--checkpoint", "ckpt.pt", "--factory", "fake_factory:make",
-            "--device", "cpu", "--max-docs-per-shard", "2"]
+            "--device", "cpu", "--max-docs-per-shard", "2", "--window", str(WINDOW), "--batch", str(BATCH)]
     assert ev.main(argv, metric_fn=stub_metric) == 0
     assert json.loads(capsys.readouterr().out)["step"] == 12
     mod.make = lambda checkpoint, device: (lambda i, t, v: 1 / 0)
@@ -247,7 +250,66 @@ def test_it_scores_with_the_review_repos_own_metric_v1(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("metric_v1_real", Path(repo) / "v5" / "eval" / "metric_v1.py")
     real = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(real)
-    row = ev.in_run_eval(40, uniform_score(), tmp_path / "metrics.jsonl", metric_fn=real.metric_v1, max_docs_per_shard=4)
-    assert row["inrun/ok"] == 1.0
-    assert row["validation_bpb"] == pytest.approx(expected(4)[0], rel=1e-12)
-    assert row["inrun/bpb/hindi"] == pytest.approx(expected(4)[1]["hindi"], rel=1e-12)
+    # window 8 cuts the longer documents into several windows, batch 3 into several score_fn calls: any value gives the same bits
+    for step, (window, batch) in enumerate(((WINDOW, BATCH), (8, 3)), 40):
+        row = ev.in_run_eval(step, uniform_score(), tmp_path / "metrics.jsonl", metric_fn=real.metric_v1, max_docs_per_shard=4,
+                             window=window, batch=batch)
+        assert row["inrun/ok"] == 1.0 and (row["inrun/window"], row["inrun/batch"]) == (window, batch)
+        assert row["validation_bpb"] == pytest.approx(expected(4)[0], rel=1e-12)
+        assert row["inrun/bpb/hindi"] == pytest.approx(expected(4)[1]["hindi"], rel=1e-12)
+
+
+# ---- stage values (TSAI, 6 Dec): no default, any value runs, the row says which were used ------------------------------------------
+
+@pytest.mark.parametrize("window,batch", [(7, 1), (2048, 16), (16384, 3), (131072, 64)])
+def test_any_window_and_batch_reach_the_metric_and_the_row(tmp_path, window, batch):
+    seen = []
+
+    def recording(score_fn, **kw):
+        seen.append((kw["window"], kw["batch"]))
+        return stub_metric(score_fn, **kw)
+
+    row = run(tmp_path, 4, metric_fn=recording, max_docs_per_shard=3, window=window, batch=batch)
+    assert seen == [(window, batch)]
+    assert (row["inrun/window"], row["inrun/batch"]) == (window, batch)
+    assert row["validation_bpb"] == pytest.approx(expected(3)[0], rel=1e-12)   # the stand-in model's bits do not depend on either
+    assert rows(tmp_path / "metrics.jsonl") == [row]
+
+
+def test_a_failed_row_also_says_which_window_and_batch(tmp_path):
+    row = run(tmp_path, 9, score=lambda i, t, v: 1 / 0, max_docs_per_shard=2, window=333, batch=5)
+    assert row["inrun/ok"] == 0.0 and (row["inrun/window"], row["inrun/batch"]) == (333, 5)
+
+
+def test_window_and_batch_have_no_default(tmp_path):
+    stream = tmp_path / "metrics.jsonl"
+    with pytest.raises(TypeError):
+        ev.in_run_eval(1, uniform_score(), stream, metric_fn=stub_metric, batch=BATCH)
+    with pytest.raises(TypeError):
+        ev.in_run_eval(1, uniform_score(), stream, metric_fn=stub_metric, window=WINDOW)
+    with pytest.raises(TypeError):   # step 3 is not scored at every_n 5: the trainer still learns at its first call
+        ev.maybe_run(3, 5, uniform_score(), stream, metric_fn=stub_metric, batch=BATCH)
+    assert not stream.exists()
+
+
+@pytest.mark.parametrize("window,batch", [(0, 16), (2048, 0), (-1, 16), (2048.0, 16), (None, 16), (True, 16), (2048, "16")])
+def test_a_bad_window_or_batch_stops_before_any_scoring(tmp_path, window, batch):
+    calls = []
+    with pytest.raises(ValueError, match="positive integer"):
+        ev.maybe_run(3, 5, uniform_score(calls), tmp_path / "metrics.jsonl", metric_fn=stub_metric, window=window, batch=batch)
+    with pytest.raises(ValueError, match="positive integer"):
+        run(tmp_path, 5, score=uniform_score(calls), window=window, batch=batch)
+    assert calls == [] and not (tmp_path / "metrics.jsonl").exists()
+
+
+@pytest.mark.parametrize("drop", ["--window", "--batch"])
+def test_the_command_line_needs_window_and_batch(tmp_path, capsys, drop):
+    argv = ["--stream", str(tmp_path / "metrics.jsonl"), "--step", "12", "--checkpoint", "ckpt.pt", "--factory", "fake_factory:make",
+            "--window", "2048", "--batch", "16"]
+    i = argv.index(drop)
+    with pytest.raises(SystemExit) as e:
+        ev.main(argv[:i] + argv[i + 2:], metric_fn=stub_metric)
+    assert e.value.code == 2 and drop in capsys.readouterr().err
+    with pytest.raises(SystemExit) as e:
+        ev.main(argv[:i + 1] + ["0"] + argv[i + 2:], metric_fn=stub_metric)
+    assert e.value.code == 2 and "positive integer" in capsys.readouterr().err

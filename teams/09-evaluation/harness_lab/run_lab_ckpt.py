@@ -32,7 +32,11 @@ Scorers (``--scorer``):
 
     python teams/09-evaluation/harness_lab/run_lab_ckpt.py --run-dir <remote_root>/<run_id> --step 100 \\
         --device cuda --scorer lm_eval_lab:team5 --model-config <arm.yaml> --tokenizer <tokenizer.json> \\
-        --tokenizer-sha256 <sha256> --byte-table <table.npz> --tier A --hf-home <HF cache> --offline
+        --tokenizer-sha256 <sha256> --byte-table <table.npz> --tier A --max-batch-tokens 16384 \\
+        --hf-home <HF cache> --offline
+
+The final dictionary (#1510) is a plain byte table folder: give the scorer --byte-table <folder> --duplicate-rows
+<duplicate_rows.tsv> --pos-dim <the model's ke_max_pos> (read by Team 5's Artifacts, #1528).
 
 A commit already stripped by ``strip_ckpt.py`` is scored with ``--weights <file>`` next to ``--run-dir``: no export
 runs. The file's record (``<file>.json``) must name this commit (its path and ``model_revision``), and the file's
@@ -46,7 +50,8 @@ weights hash must equal summary.json ``final_model_sha256``, which becomes ``mod
     python teams/09-evaluation/harness_lab/run_lab_ckpt.py --team5-run ./out/dryrun1-1234 --device cuda \\
         --scorer lm_eval_lab:team5 --model-config ./out/dryrun1-1234/manifest.json --tokenizer <p1536 tokenizer.json> \\
         --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b \\
-        --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --tier A --hf-home <HF cache> --offline
+        --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --tier A --max-batch-tokens 16384 \\
+        --hf-home <HF cache> --offline
 
 A Team 7 store export runs on CPU with deterministic algorithms and one thread (the settings the saved probe-loss bits
 were made with). Only that export does: both settings are undone before scoring, so scoring on CUDA is not slowed by them,

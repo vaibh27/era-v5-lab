@@ -116,7 +116,7 @@ How to fill it:
 5. The lead of each team gives an OK on the text about their team.
 6. Write `[number: waiting for TSAI]` for any number that TSAI has not approved yet.
 7. Run `python teams/11-release/style/check_style.py <this file> --numbers` and clear every error.
-8. TSAI approves this pull request before the G11 lead merges it.
+8. TSAI approves and merges this pull request.
 
 | Fact | Team | Source | Text received | Lead OK |
 |---|---|---|---|---|

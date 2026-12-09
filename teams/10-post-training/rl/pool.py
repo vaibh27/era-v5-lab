@@ -88,6 +88,25 @@ def _docker(*args: str, timeout: float = 60) -> subprocess.CompletedProcess:
     return subprocess.run(["docker", *args], capture_output=True, text=True, timeout=timeout)
 
 
+MOUNT_HINT = ("docker cannot see the host temp folder, so every bind-mounted rollout fails with exit 2. "
+              "Point TMPDIR at a folder the docker daemon shares (on colima or Docker Desktop: under the home folder).")
+
+
+def mount_visible(image: str = CODE_IMAGE) -> bool:
+    """True if a container can read a file this process wrote into a fresh temp folder (a bind-mount probe)."""
+    d = Path(tempfile.mkdtemp(prefix="g10mount-"))
+    try:
+        os.chmod(d, 0o755)
+        (d / "probe").write_text("ok")
+        r = _docker("run", "--rm", "--network=none", "-v", f"{d}:/m:ro", image, "python", "-c",
+                    "print(open('/m/probe').read())", timeout=60)
+        return r.returncode == 0 and "ok" in r.stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 class _CodeWorker:
     def __init__(self, image: str, max_uses: int):
         self.image, self.max_uses = image, max_uses
@@ -100,7 +119,7 @@ class _CodeWorker:
     def start(self) -> None:
         self.stop()
         self.name = f"g10pool-{uuid.uuid4().hex[:12]}"
-        r = _docker("run", "-d", "--name", self.name, *CODE_FLAGS, "-v", f"{self.dir}:/pool", "-w", "/pool",
+        r = _docker("run", "-d", "--name", self.name, *verifier_module().without_swap_if_refused(CODE_FLAGS, self.image), "-v", f"{self.dir}:/pool", "-w", "/pool",
                     self.image, "python", "-B", "-c", REAPER)
         if r.returncode != 0:
             raise RuntimeError(f"could not start pool container: {r.stderr.strip()}")
@@ -169,6 +188,8 @@ class CodePool:
 
     def __init__(self, workers: int | None = None, image: str = CODE_IMAGE, max_uses: int = 200):
         self.workers = workers or os.cpu_count() or 1
+        if not mount_visible(image):
+            raise RuntimeError(MOUNT_HINT)
         self._free: queue.Queue[_CodeWorker] = queue.Queue()
         self._all = [_CodeWorker(image, max_uses) for _ in range(self.workers)]
         for w in self._all:

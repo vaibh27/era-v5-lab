@@ -205,6 +205,7 @@ class EndToEnd(UnitFixture):
         train = [sys.executable, str(SRC / "units/run_units.py"), *unit_args, "--", "--config", str(SMOKE_ARM),
                  "--tokenizer", str(r / "units.json"), "--byte-table", str(r / "units.npz"),
                  "--train-data", str(r / "train.jsonl"), "--heldout-data", str(r / "heldout.jsonl"),
+                 "--eval-batch-tokens", "64",
                  "--device", "cpu", "--seed", "1234", "--smoke", "--smoke-steps", "2", "--out", str(out)]
         subprocess.run(train, check=True, capture_output=True, text=True)
         manifest = json.loads((out / "manifest.json").read_text())
@@ -212,6 +213,7 @@ class EndToEnd(UnitFixture):
         result_path = r / "eval.json"
         evaluate = [sys.executable, str(SRC / "units/eval_units.py"), *unit_args, "--table", str(r / "units.npz"),
                     "--config", str(SMOKE_ARM), "--run-dir", str(out), "--heldout-data", str(r / "heldout.jsonl"),
+                    "--eval-batch-tokens", "64",
                     "--canonical-tokenizer", str(r / "units.json"), "--canonical-table", str(r / "units.npz"),
                     "--canonical-counts", str(r / "counts_units.json"), "--out", str(result_path)]
         subprocess.run(evaluate, check=True, capture_output=True, text=True)
@@ -295,11 +297,13 @@ class Stage2Tests(UnitFixture):
         train = [sys.executable, str(SRC / "units/run_units.py"), *unit_args, "--", "--config", str(SMOKE_ARM),
                  "--tokenizer", str(r / "s2.json"), "--byte-table", str(r / "s2.npz"),
                  "--train-data", str(r / "train.jsonl"), "--heldout-data", str(r / "heldout.jsonl"),
+                 "--eval-batch-tokens", "64",
                  "--device", "cpu", "--seed", "1234", "--smoke", "--smoke-steps", "2", "--out", str(out)]
         subprocess.run(train, check=True, capture_output=True, text=True)
         result_path = r / "eval_s2.json"
         evaluate = [sys.executable, str(SRC / "units/eval_units.py"), *unit_args, "--table", str(r / "s2.npz"),
                     "--config", str(SMOKE_ARM), "--run-dir", str(out), "--heldout-data", str(r / "heldout.jsonl"),
+                    "--eval-batch-tokens", "64",
                     "--canonical-tokenizer", str(r / "s2.json"), "--canonical-table", str(r / "s2.npz"),
                     "--canonical-counts", str(r / "counts_s2_hold.json"), "--out", str(result_path)]
         subprocess.run(evaluate, check=True, capture_output=True, text=True)

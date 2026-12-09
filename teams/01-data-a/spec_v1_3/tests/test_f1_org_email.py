@@ -29,13 +29,19 @@ def cleaner():
 
 
 @pytest.fixture(scope="module")
-def writer_secret():
-    """shard_writer.py's SECRET pattern, read from its source (importing the module needs torch and tokenizers)."""
+def writer_keys():
+    """shard_writer.py's key-only backstop, KEY_PATTERN (#1276; it replaced the old SECRET pattern, which also matched e-mail addresses),
+    read from its source with the KEY_FORMS it is built from (importing the module needs torch and tokenizers)."""
     tree = ast.parse(WRITER.read_text(encoding="utf-8"))
-    node = next(n for n in tree.body if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "SECRET" for t in n.targets))
+    names = ("KEY_FORMS", "KEY_PATTERN")
+    nodes = [n for n in tree.body if isinstance(n, ast.Assign) and any(getattr(t, "id", "") in names for t in n.targets)]
     scope = {"re": re}
-    exec(compile(ast.Module([node], []), str(WRITER), "exec"), scope)
-    return scope["SECRET"]
+    exec(compile(ast.Module(nodes, []), str(WRITER), "exec"), scope)
+    return scope["KEY_PATTERN"]
+
+
+# an e-mail address as the cleaner's shared F1 finds one ("@" kept apart, as in addr())
+ADDRESS = re.compile(r"(?<![\w.+%-])[A-Za-z0-9._%+-]+" + AT + r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w-])")
 
 
 def row(text, pack="math-finemath", lang=None):
@@ -85,13 +91,18 @@ def test_mailing_list_form_near_an_organisation_word_is_masked(cleaner):
 
 
 @pytest.mark.parametrize("pack", PROSE_PACKS)
-def test_the_cleaned_document_has_no_address_for_the_shard_writer_to_drop(cleaner, writer_secret, pack):
+def test_a_named_authors_address_is_masked_by_the_cleaner(cleaner, writer_keys, pack):
     text = f"Jordan Lee, Ph.D {addr()} National Council of Teachers of Mathematics. Let x = 2.\n"
-    assert writer_secret.search(text)  # the old cleaner kept this address, and the writer left the document out
+    # the old cleaner kept this address, and the writer's old SECRET check (an e-mail was one of its forms) then left the document out.
+    # Since #1276 the writer's backstop is key-only: it does not match an address, so the cleaner is the only thing that masks it.
+    assert ADDRESS.search(text)
+    assert not writer_keys.search(text)
     # sci-finepdfs has rules of its own that drop a text this short, so its F1 is run alone
     run = cleaner._shared_f1 if pack.startswith("sci-") else cleaner.clean
     assert run(row(text, pack)) == ("fix", text.replace(addr(), "<EMAIL>"))
-    assert not writer_secret.search(run(row(text, pack))[1])
+    cleaned = run(row(text, pack))[1]
+    assert not ADDRESS.search(cleaned)
+    assert not writer_keys.search(cleaned)
 
 
 def test_the_unused_organisation_matcher_is_gone(cleaner):

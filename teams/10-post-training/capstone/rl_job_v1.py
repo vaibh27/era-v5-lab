@@ -12,7 +12,8 @@ request PREREG and its amendments; the request is jobs/2026-11-19-g10-rl-dryrun1
 Steps (each writes out/<step>.json; summary.json last; exit 1 if a step failed; NO_GO is a result, not a failure):
   env      the verifier runner and versions, printed first
   guard    BEFORE the model loads: G10_STDIO_SECRET_PATHS must name the task file given (every path must exist);
-           runner local also runs stdio_check.preflight_isolation(); a known pass/wrong check, and a secret-read attack
+           any runner but docker is refused (rl-loop/train.py require_docker_runner would stop the rl step after SFT);
+           a known pass/wrong check, and a secret-read attack
            (a program that opens the task file and prints the expected output of the test it is given) must score 0
   pins     tokenizer, byte table, run folder, G5 sources, RL pool and the three id files against their pins
   pool     ids: trained pool = train pool - free-reward ids - effort-suite ids (ordered: the probe's easy ids first),
@@ -237,6 +238,9 @@ def guard(a, out: Path) -> dict:
     if os.path.realpath(a.rl_tasks) not in {os.path.realpath(p) for p in paths}:
         raise RuntimeError(f"guard refused: G10_STDIO_SECRET_PATHS does not name the task file given as --rl-tasks ({a.rl_tasks})")
     res: dict = {"runner": sc.RUNNER_KIND, "secret_paths": len(paths)}
+    import train  # noqa: PLC0415  (rl-loop/train.py: its require_docker_runner refuses every other runner at the rl step)
+    if sc.RUNNER_KIND != "docker" and not train.ALLOW_UNISOLATED_RUNNER_FOR_TESTS:
+        raise RuntimeError(f"guard refused: runner {sc.RUNNER_KIND!r} is not for rewards; rl-loop/train.py checks code in docker only (G10_STDIO_RUNNER=docker)")
     if sc.RUNNER_KIND == "local":
         sc.preflight_isolation()
         res["preflight_isolation"] = "passed"
@@ -340,16 +344,42 @@ def adapter_probe(a) -> dict | None:
     return None
 
 
+def adapter_native(a) -> dict | None:
+    """The `native` block of the adapter config (PT-002): the final dictionary directory, the encoder binary, their sha256 pins and
+    valid_vocab_size, from --native-config (json or yaml). A delivered run (origin g5_delivery, not a labelled smoke) cannot start
+    without it: its prompts must go through the SFT codec and the padded head columns must be cut."""
+    p = getattr(a, "native_config", None)
+    if p:
+        from make_adapter_config import load_native  # noqa: PLC0415  (relative paths resolved against the --native-config file)
+        return load_native(Path(p))
+    if a.origin == "g5_delivery" and not getattr(a, "allow_fixture_smoke", False):
+        raise ValueError("--origin g5_delivery needs --native-config (dictionary_dir, encoder, dictionary_sha256, encoder_sha256, "
+                         "valid_vocab_size): RL prompts must use the SFT codec, not tokenizer JSON. Nothing was built.")
+    return None
+
+
+def write_adapter_config(a, out: Path) -> Path:
+    """out/adapter.yaml for the trainer. One place, so every route passes the same inputs: with the final dictionary's plain byte table
+    folder (--byte-table is a directory) the adapter also needs --duplicate-rows and --pos-dim (G5's Artifacts input), and the ke2 block is
+    derived from the verified table, never from constants."""
+    from make_adapter_config import write_config  # noqa: PLC0415
+    return write_config(out / "adapter.yaml", a.g5_root, a.run_folder, a.tokenizer, a.byte_table, TEAM10, a.origin, not a.no_git,
+                        probe=adapter_probe(a), native=adapter_native(a),
+                        duplicate_rows=getattr(a, "duplicate_rows", None), pos_dim=getattr(a, "pos_dim", None))
+
+
 def pins(a, out: Path) -> dict:
     import sft_job_v1 as sj  # noqa: PLC0415
-    adapter_probe(a)  # raises before the pool and the scorer if a delivered run folder comes without its probe
+    adapter_probe(a)
+    adapter_native(a)  # raises before the pool and the scorer if a delivered run folder comes without its probe
     return {**probe.check_pins(a.run_folder, a.tokenizer, a.byte_table), **check_inputs(a), **sj.check_g5_sources(a)}
 
 
-def prompt_lengths(tokenizer_path: Path, tasks: Path, ids: list[str]) -> dict[str, int]:
-    """Lengths of the same 4k ChatML generation prefixes encoded by the trainer, without loading model weights."""
+def prompt_lengths(tokenizer_path: Path | None, tasks: Path, ids: list[str], native=None) -> dict[str, int]:
+    """Lengths of the same 4k ChatML generation prefixes encoded by the trainer, without loading model weights.
+    native: the trainer's NativeProtocol (rl-loop/native_protocol.py); with it the ids are the ones the trainer samples from (same dictionary,
+    encoder and splicer), without it the tokenizer-JSON route is measured (labelled fixtures and rehearsals only)."""
     import importlib.util  # noqa: PLC0415
-    from tokenizers import Tokenizer  # noqa: PLC0415
 
     wanted = set(ids)
     statements = {}
@@ -368,9 +398,12 @@ def prompt_lengths(tokenizer_path: Path, tasks: Path, ids: list[str]) -> dict[st
     template_env = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(template_env)
     template = template_env.compile_template((TEAM10 / "chat-format" / "chat_template.jinja").read_text(encoding="utf-8"))
+    prefixes = [template_env.render_template(template, [{"role": "user", "content": statements[i]}],
+                                             effort="4k", add_generation_prompt=True) for i in ids]   # PT-004: marker guard first
+    if native is not None:
+        return {i: len(native.encode(p)) for i, p in zip(ids, prefixes)}
+    from tokenizers import Tokenizer  # noqa: PLC0415
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
-    prefixes = [template.render(messages=[{"role": "user", "content": statements[i]}],
-                                effort="4k", add_generation_prompt=True) for i in ids]
     return dict(zip(ids, map(len, tokenizer.encode_batch(prefixes, add_special_tokens=False))))
 
 
@@ -381,7 +414,12 @@ def pool_step(a, out: Path) -> dict:
     train, held = p["train_ids"], p["heldout_ids"]
     block_size = a.max_tokens  # pins() already checked it against the delivered model
     budget = block_size - a.max_new
-    lengths = prompt_lengths(a.tokenizer, a.rl_tasks, train + held)
+    block = adapter_native(a) if getattr(a, "native_config", None) else None   # pins() already refused a delivered run without it
+    native = None
+    if block is not None:   # the same codec the trainer encodes with: pool admission and the heldout budget count its ids (V3-PT-002)
+        from native_protocol import NativeProtocol  # noqa: PLC0415
+        native = NativeProtocol.from_config(block, Path("/"))
+    lengths = prompt_lengths(a.tokenizer, a.rl_tasks, train + held, native=native)
     eligible = [i for i in train if lengths[i] <= budget]
     longest_heldout = max((lengths[i] for i in held), default=0)
     # One uniform budget preserves the entire cohort and its batched decode, with matched before/after limits.
@@ -439,14 +477,15 @@ def sft_rebuild(a, out: Path) -> dict:
     import subprocess  # noqa: PLC0415
     import sft_job_v1 as sj  # noqa: PLC0415
     import sft_slice_v1  # noqa: PLC0415
-    from make_adapter_config import write_config  # noqa: PLC0415
+    if getattr(a, "native_config", None):   # parse_args refuses it; this keeps a caller that builds the arguments itself from the legacy route
+        raise ValueError("the in-job SFT rebuild makes legacy rows; with a native config use a native SFT export as --start-weights")
     work = out / "_work"
-    cfg = write_config(out / "adapter.yaml", a.g5_root, a.run_folder, a.tokenizer, a.byte_table, TEAM10, a.origin, not a.no_git, probe=adapter_probe(a))
+    cfg = write_adapter_config(a, out)
     sl = sft_slice_v1.build(a.packs, a.tokenizer, a.byte_table, a.max_tokens, work / "_inputs", a.dev_rows, check_hashes=not a.no_pack_check)
     rows = work / "_inputs" / f"{a.sft_arm}_train.jsonl"
     ns = argparse.Namespace(method="full", lr=a.sft_lr, marker_lr=1e-3, batch=a.sft_batch, max_train_seconds=a.sft_max_train_seconds,
                             device=a.device, seed=a.seed, gen_limit=1, gen_max_new=16, gen_seconds=0.0, heldout=a.heldout,
-                            heldout_sources=a.heldout_sources, rl_tasks=a.rl_tasks, rl_ids=out / "train_ids.txt", rl_max_new=a.max_new,
+                            heldout_sources=a.heldout_sources, eval_batch_tokens=a.eval_batch_tokens, rl_tasks=a.rl_tasks, rl_ids=out / "train_ids.txt", rl_max_new=a.max_new,
                             rl_limit=a.rate_probe_prompts, rl_k=a.k, rl_seconds=a.rate_probe_seconds)
     arm_out = work / f"sft_{a.sft_arm}"
     cmd = sj.sft_cmd(ns, cfg, rows, work / "_inputs" / "dev.jsonl", arm_out, a.sft_steps, True)
@@ -534,10 +573,12 @@ def install_detector(train, tasks_by_id: dict, log: list, stand_in_reward: float
     import stdio_check as sc  # noqa: PLC0415
     orig_eval, orig_score = train.evaluate, train.score_completions
     state = {"on": False}
-    rng = random.Random(seed)
+    def coin(p, c) -> float:   # a function of (seed, prompt ids, completion ids), not of how many rewards came before: a killed and resumed dry run
+        h = hashlib.sha256(json.dumps([seed, list(p), list(c)], default=str).encode()).digest()   # sees the same reward for the same sample
+        return float(int.from_bytes(h[:8], "big") / 2**64 < stand_in_reward)
 
     def score(task, pairs, workers=1):
-        flat = orig_score(task, pairs, workers) if stand_in_reward is None else [float(rng.random() < stand_in_reward) for _ in pairs]
+        flat = orig_score(task, pairs, workers) if stand_in_reward is None else [coin(p, c) for p, c in pairs]
         if state["on"]:
             rec = log[-1]
             for (p, c), rw in zip(pairs, flat):
@@ -751,6 +792,17 @@ def g5_source_step(a, out: Path) -> dict:
 
 
 def run(a, out: Path) -> int:
+    """The job, with one monotonic outer clock over all of it: summary.json gets `outer_wall_seconds`, which a profile's phases must account for."""
+    start = time.monotonic()
+    rc = _run(a, out)
+    wall = round(time.monotonic() - start, 3)
+    f = Path(out) / "summary.json"
+    summary = json.loads(f.read_text()) if f.is_file() else {}
+    f.write_text(json.dumps({**summary, "outer_wall_seconds": wall}, indent=1))
+    return rc
+
+
+def _run(a, out: Path) -> int:
     t0 = time.time()
     deadline_unix = t0 + a.deadline_minutes * 60
     results: dict = {}
@@ -787,10 +839,13 @@ def run(a, out: Path) -> int:
             a.heldout_max_new = results[name]["counts"]["heldout_max_new"]
     init_state, init_sha, rate = None, None, a.decode_seconds_per_prompt
     sft_s = 0.0
+    def config_step():   # the configuration build verifies every table row and the dictionary: it is a timed step, not free outer work
+        results["adapter_config"] = probe.step(out, "adapter_config", lambda: {"path": str(write_adapter_config(a, out))})
+        return results["adapter_config"]["ok"]
     if a.start_weights:
         init_state, init_sha = a.start_weights, probe.sha256_file(a.start_weights)
-        from make_adapter_config import write_config  # noqa: PLC0415
-        write_config(out / "adapter.yaml", a.g5_root, a.run_folder, a.tokenizer, a.byte_table, TEAM10, a.origin, not a.no_git, probe=adapter_probe(a))
+        if not config_step():
+            return probe.finish(out, results)
     elif a.sft_arm != "none":
         results["sft"] = probe.step(out, "sft", lambda: sft_rebuild(a, out))
         if not results["sft"]["ok"]:
@@ -800,8 +855,8 @@ def run(a, out: Path) -> int:
             rate = rate or results["sft"].get("decode_seconds_per_prompt")
         sft_s = results["sft"]["seconds"]
     else:
-        from make_adapter_config import write_config  # noqa: PLC0415
-        write_config(out / "adapter.yaml", a.g5_root, a.run_folder, a.tokenizer, a.byte_table, TEAM10, a.origin, not a.no_git, probe=adapter_probe(a))
+        if not config_step():
+            return probe.finish(out, results)
 
     if rate is None:  # raw checkpoint or --start-weights without a given rate: measure it before choosing sizes
         results["rate"] = probe.step(out, "rate", lambda: rate_probe(a, out, init_state))
@@ -850,6 +905,8 @@ def parse_args(argv=None):
     ap.add_argument("--packs", type=Path, nargs="*", default=[], help="firewalled OCR-2 pack shards (for the rebuild)")
     ap.add_argument("--heldout", type=Path, help="held-out file of the run (forgetting bpb in the rebuild)")
     ap.add_argument("--heldout-sources", type=Path)
+    ap.add_argument("--eval-batch-tokens", type=int,
+                    help="token budget of Team 5 evaluate() for the rebuild's held-out bpb (required with --sft-arm)")
     ap.add_argument("--sft-steps", type=int, default=243, help="the optimizer steps #587's arm completed")
     ap.add_argument("--sft-lr", type=float, default=1e-4)
     ap.add_argument("--sft-batch", type=int, default=16)
@@ -891,6 +948,10 @@ def parse_args(argv=None):
     ap.add_argument("--no-git", action="store_true")
     ap.add_argument("--origin", default="g5_delivery", choices=("g10_rehearsal", "g5_delivery"),
                     help="g5_delivery: Team 5's delivered run folder (non-smoke manifest); g10_rehearsal is a stand-in and train.py refuses it without --allow-fixture-smoke")
+    ap.add_argument("--duplicate-rows", type=Path, help="with a plain byte table folder as --byte-table: the dictionary's duplicate_rows.tsv")
+    ap.add_argument("--pos-dim", type=int, help="with a plain byte table folder as --byte-table: the head's bytes per row (32)")
+    ap.add_argument("--native-config", type=Path, help="json/yaml {dictionary_dir, encoder, dictionary_sha256, encoder_sha256, valid_vocab_size}: "
+                    "the SFT codec the RL prompts go through; required for --origin g5_delivery (PT-002). Relative paths are relative to this file")
     ap.add_argument("--probe-file", type=Path, help="json {ids, expected_mean_nll[, atol]} supplied with Team 5's checkpoint; required for --origin g5_delivery")
     ap.add_argument("--allow-fixture-smoke", action="store_true", help="DRY RUN ONLY: let train.py load a rehearsal adapter; its output is never a result")
     ap.add_argument("--sampler", choices=("policy", "g5_batch"), default="policy",
@@ -927,6 +988,14 @@ def parse_args(argv=None):
         ap.error("--canary-sha256s needs --keep-mask")
     if a.sft_arm != "none" and not (a.packs and a.heldout) and not a.start_weights:
         ap.error("--sft-arm a2|a4 needs --packs and --heldout (or --start-weights)")
+    if a.sft_arm != "none" and not a.start_weights and a.byte_table.is_dir():   # sft_rebuild makes #587's rows with the legacy .npz row maker
+        ap.error("--sft-arm a2|a4 rebuilds #587's rows from an .npz byte table; with the plain byte table folder give --start-weights "
+                 "or --sft-arm none")
+    if a.sft_arm != "none" and not a.start_weights and a.native_config:      # sft_rebuild picks the legacy slice route and its legacy rows
+        ap.error("--sft-arm a2|a4 rebuilds #587's rows through the tokenizer file (legacy rows), which the native consumer refuses; with "
+                 "--native-config give the separately produced native SFT export as --start-weights, or use --sft-arm none")
+    if a.sft_arm != "none" and a.heldout and not a.start_weights and (a.eval_batch_tokens or 0) < 1:
+        ap.error("--sft-arm a2|a4 with --heldout needs --eval-batch-tokens (at least 1; there is no default)")
     return a
 
 

@@ -1,0 +1,5 @@
+$ python -B teams/04-ke2/src/run_capped.py teams/04-ke2/src/timing/bench_lattn_chunked.py time --review <review> --device cuda --dtype bf16 --d-model 4096 --n-layer 24 --batch 1 --seq 8192 --n-heads 1 --per-slice-norm off --seed 0 --arm unchunked --block 18 --warmup 0 --steps 1 --json <out>/s8192/fit_probe_block18.json
+# code: 26458f6306aee826763b89c4ff25e70394e5d3c6
+# exit code 3, 8.1 s
+run_capped: out of memory under the 90% cap (this shape does not fit)
+run_capped {"cap_fraction": 0.9, "device_total_gib": "not stated", "peak_allocated_gib": 11.27, "peak_reserved_gib": 13.4}

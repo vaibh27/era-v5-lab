@@ -273,8 +273,10 @@ def loaded(big):
 
 
 def run(tmp_path, big, *args, config=None, table=None):
+    # --max-batch-tokens has no default: 4096 (Team 5's EVAL_BATCH_TOKENS, the old default) unless a test gives its own
     out = tmp_path / f"out{len(list(tmp_path.glob('out*')))}"
-    val_bpb.main([*args, "--repo", str(REPO), "--model-config", str(config or big.config), "--tokenizer", str(big.tokenizer),
+    val_bpb.main(["--max-batch-tokens", "4096", *args, "--repo", str(REPO), "--model-config", str(config or big.config),
+                  "--tokenizer", str(big.tokenizer),
                   "--tokenizer-sha256", big.tokenizer_sha, "--byte-table", str(table or big.table), "--random-init",
                   "--out", str(out)])
     return json.loads((out / "val_bpb.json").read_text(encoding="utf-8")), (out / "val_bpb.md").read_text(encoding="utf-8")
@@ -457,16 +459,14 @@ def test_a_model_of_another_vocabulary_needs_its_own_unigram_prior(tmp_path, big
 
 @pytest.mark.parametrize("texts", ["plain", "with placeholders"])
 def test_text_mode_refuses_a_tokenizer_that_gives_no_dictionary_ids(tmp_path, big, monkeypatch, loaded, texts):
-    """The HF tokenizer.json cannot reach the joined units (no merges lead to them), so text would be scored in a
-    segmentation the model never saw. val_bpb stops and points to production-encoded shards. With placeholder text the
-    tokenizer.json does give ids above p1536, the forced rows without a space (its added tokens, matched first); they
-    are not dictionary ids, and the scorer still stops."""
+    """Above p1536 the HF tokenizer.json cannot give the production encoder's ids, so text modes refuse it and point
+    to production-encoded shards (--shards), even when placeholder text produces added-token ids above p1536."""
     cached(monkeypatch, loaded)
     packs = {"en-dclm": TEXTS_1M["en-dclm"]} if texts == "with placeholders" else TEXTS  # the guard works per pack
     if texts == "with placeholders" and EXTRA:
         assert loaded.encode(TEXTS_1M["en-dclm"][-1])[0] == FORCED[b"<EMAIL>"]
     write_packs(tmp_path, packs)
-    with pytest.raises(SystemExit, match="does not encode as the production encoder does. Score production-encoded"):
+    with pytest.raises(SystemExit, match="does not give the production encoder's ids.*Score production-encoded shards with --shards"):
         run(tmp_path, big, "--packs", str(tmp_path / "Cap1-packs"), *BATCH)
 
 

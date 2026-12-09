@@ -21,6 +21,9 @@ TIMING = {"times_s", "step_s", "seconds", "rollout_tokens_per_s", "peak_torch_gb
           "optim_step_s", "quant_refresh_s"}
 
 
+PROTOCOL = {"test_fixture": True}  # state_identity needs the resolved protocol (PT-013)
+
+
 def cfg_lora(out: Path, steps: int, **lora) -> dict:
     cfg = yaml.safe_load((HERE / "config" / "smoke_objective_v1.yaml").read_text())
     cfg["out_dir"] = str(out)
@@ -348,8 +351,8 @@ def test_the_loop_logs_the_retained_share_and_warns_below_the_floor(monkeypatch,
 
 def test_min_retained_does_not_change_the_resume_identity(tmp_path):
     cfg = cfg_lora(tmp_path / "run", 2)
-    before = train.state_identity(cfg, [])
+    before = train.state_identity(cfg, [], protocol=PROTOCOL)
     cfg["train"]["lora"] = {**cfg["train"]["lora"], "min_retained": 0.9}  # only sets when to warn
-    assert train.state_identity(cfg, []) == before
+    assert train.state_identity(cfg, [], protocol=PROTOCOL) == before
     cfg["train"]["lora"]["r"] = 8  # another adapter is another run
-    assert train.state_identity(cfg, []) != before
+    assert train.state_identity(cfg, [], protocol=PROTOCOL) != before

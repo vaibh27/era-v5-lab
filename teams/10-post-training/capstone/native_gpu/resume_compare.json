@@ -1,0 +1,76 @@
+{
+ "note": "Recovered from the terminal output of compare_states.py, run on the box after the second kill-and-resume experiment. The saved state files (2 GB each) were deleted afterwards, so this is the output as printed, not a re-run. The step records were compared by a separate inline script; its printed booleans are under step_records.",
+ "states": [
+  {
+   "step": 1,
+   "a": "keepA2/state.step000001.pt",
+   "b": "keepB/state.step000001.pt",
+   "identical": true,
+   "sha_a": "b4122ccd22261f08164345c8bb706f9e68d92e03e9e90a304d1ad0234df8f475",
+   "sha_b": "b4122ccd22261f08164345c8bb706f9e68d92e03e9e90a304d1ad0234df8f475",
+   "parts_equal": {
+    "identity": true,
+    "step": true,
+    "order": true,
+    "cohort_ids": true,
+    "evaluated": true,
+    "elapsed_s": false,
+    "trainable": true,
+    "dt_steps": true,
+    "opt": true,
+    "py_random": true,
+    "torch_rng": true,
+    "gens": true
+   }
+  },
+  {
+   "step": 2,
+   "a": "keepA2/state.step000002.pt",
+   "b": "keepB/state.step000002.pt",
+   "identical": true,
+   "sha_a": "f9a19d587090513e7b533f1fdbceeebacc0bbcf99226f2b2a5369e4916c43f85",
+   "sha_b": "f9a19d587090513e7b533f1fdbceeebacc0bbcf99226f2b2a5369e4916c43f85",
+   "parts_equal": {
+    "identity": true,
+    "step": true,
+    "order": true,
+    "cohort_ids": true,
+    "evaluated": true,
+    "elapsed_s": false,
+    "trainable": true,
+    "dt_steps": true,
+    "opt": true,
+    "py_random": true,
+    "torch_rng": true,
+    "gens": true
+   }
+  }
+ ],
+ "step_records": {
+  "1": {
+   "rollout_ids_sha256": true,
+   "train_reward": true,
+   "loss": true,
+   "groups_used": true,
+   "tokens": true,
+   "sampled_tokens": true,
+   "optimizer_stepped": true
+  },
+  "2": {
+   "rollout_ids_sha256": true,
+   "train_reward": true,
+   "loss": true,
+   "groups_used": true,
+   "tokens": true,
+   "sampled_tokens": true,
+   "optimizer_stepped": true
+  }
+ },
+ "step_1_rollout_ids_prefix": "c44a45f090c3",
+ "step_2_rollout_ids_prefix": "8aaa3cb37674",
+ "resume_line": {
+  "resumed_from": "state.step000001.pt",
+  "step": 1,
+  "elapsed_s": 31.3
+ }
+}

@@ -6,8 +6,9 @@ from torch.nn import functional as F
 from torch.nn.utils.rnn import pad_sequence
 
 
-EVAL_BATCH_TOKENS = 4096
 # Bound the dense vocabulary projection and FP32 cross-entropy workspace.
+# The eval token budget is a required caller input (TSAI 6 Dec stage-value rule):
+# pass max_batch_tokens= into evaluate(); there is no module default.
 EVAL_HEAD_TOKENS = 512
 
 

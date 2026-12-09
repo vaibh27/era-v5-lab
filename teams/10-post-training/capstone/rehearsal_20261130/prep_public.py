@@ -145,8 +145,7 @@ def main(argv=None) -> int:
         instr_of_prompt.setdefault(prompt, r["instruction"])
     conv, tokf = sd / "dolly.conv.jsonl", sd / "dolly.tok.jsonl"
     tokjson = str(src["model"] / "tokenizer.json")
-    C.run([C.PY, str(C.TEAM / "sft" / "convert.py"), "--set", "sft-dolly-15k", "--input", str(kept), "--tokenizer",
-           tokjson, "--out", str(conv)], log, env=env)
+    C.run(st.convert_cmd(kept, tokjson, conv), log, env=env)
     C.run([C.PY, str(C.TEAM / "sft" / "bench" / "retok.py"), "--tokenizer", tokjson, "--in", str(conv), "--out",
            str(tokf), "--max-tokens", str(C.MAX_TOKENS)], log, env=env)
     retok_line = [x for x in log.read_text().splitlines() if x.startswith("{") and "rows_out" in x][-1]

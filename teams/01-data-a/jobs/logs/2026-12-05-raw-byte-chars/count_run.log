@@ -1,0 +1,42 @@
+cadj-commits: 75579 docs, zwsp 43, nnbsp 4, c1 3
+cadj-notebooks: 15732 docs, zwsp 137, nnbsp 4, c1 50
+cadj-stackexchange: 41805 docs, zwsp 469, nnbsp 80, c1 0
+code-cpp: 56158 docs, zwsp 56, nnbsp 1, c1 2
+code-go: 84139 docs, zwsp 21, nnbsp 1, c1 50
+code-java: 86060 docs, zwsp 84, nnbsp 3, c1 35
+code-js-ts: 123172 docs, zwsp 132, nnbsp 103, c1 107
+code-python: 75661 docs, zwsp 125, nnbsp 1, c1 4
+code-rust: 60738 docs, zwsp 12, nnbsp 3, c1 4
+en-dclm: 61975 docs, zwsp 1794, nnbsp 365, c1 2193
+en-fineweb-edu: 72665 docs, zwsp 0, nnbsp 0, c1 0
+en-nemotroncc: 92774 docs, zwsp 3771, nnbsp 0, c1 163
+en-nemotroncc-synth: 199094 docs, zwsp 603, nnbsp 0, c1 10
+ind-bn-fw2: 11317 docs, zwsp 0, nnbsp 0, c1 0
+ind-bn-sangraha-v: 10430 docs, zwsp 4, nnbsp 0, c1 0
+ind-gu-fw2: 23357 docs, zwsp 0, nnbsp 0, c1 0
+ind-hi-fw2: 14393 docs, zwsp 0, nnbsp 0, c1 0
+ind-hi-hplt: 8840 docs, zwsp 0, nnbsp 0, c1 0
+ind-hi-indiccorp: 111930 docs, zwsp 449, nnbsp 0, c1 39
+ind-hi-sangraha-s: 8368 docs, zwsp 0, nnbsp 0, c1 0
+ind-hi-sangraha-v: 14831 docs, zwsp 5, nnbsp 0, c1 0
+ind-kn-fw2: 7916 docs, zwsp 0, nnbsp 0, c1 0
+ind-kn-sangraha-s: 5244 docs, zwsp 0, nnbsp 0, c1 0
+ind-kn-sangraha-v: 8640 docs, zwsp 0, nnbsp 0, c1 0
+ind-ml-fw2: 19161 docs, zwsp 0, nnbsp 0, c1 0
+ind-mr-fw2: 11555 docs, zwsp 0, nnbsp 0, c1 0
+ind-mr-sangraha-v: 12299 docs, zwsp 0, nnbsp 0, c1 5
+ind-or-fw2: 34012 docs, zwsp 0, nnbsp 0, c1 0
+ind-sa-fw2: 5963 docs, zwsp 0, nnbsp 0, c1 0
+ind-ta-fw2: 6824 docs, zwsp 0, nnbsp 0, c1 0
+ind-ta-sangraha-s: 4372 docs, zwsp 0, nnbsp 0, c1 0
+ind-ta-sangraha-v: 6861 docs, zwsp 0, nnbsp 0, c1 1
+ind-te-fw2: 6056 docs, zwsp 0, nnbsp 0, c1 0
+ind-te-sangraha-s: 4829 docs, zwsp 0, nnbsp 0, c1 0
+ind-te-sangraha-v: 8692 docs, zwsp 0, nnbsp 0, c1 1
+math-finemath: 29434 docs, zwsp 2112, nnbsp 90, c1 18182
+math-megamath: 17816 docs, zwsp 0, nnbsp 0, c1 0
+sci-finepdfs: 6074 docs, zwsp 766, nnbsp 40, c1 0
+{"patterns": {"zwsp": "\\x{200B}", "zwsp_between_letters": "[\\pL\\pM]\\x{200B}[\\pL\\pM]", "zwsp_next_to_space": "\\s\\x{200B}|\\x{200B}\\s", "zwsp_edge": "^\\x{200B}|\\x{200B}$", "nnbsp": "\\x{202F}", "c1": "[\\x{80}-\\x{9F}]", "c1_cp1252_punct": "[\\x{91}-\\x{97}]", "bom_zwnbsp": "\\x{FEFF}", "soft_hyphen": "\\x{00AD}", "word_joiner": "\\x{2060}", "zwnj": "\\x{200C}", "zwj": "\\x{200D}"}, "seconds": 103.1, "packs": 38, "docs": 1444766}
+real 105.79
+user 98.36
+sys 3.35

@@ -78,17 +78,20 @@ def setup(tmp_path, monkeypatch):
                                  base=copy.deepcopy(base))
 
 
+EVAL_BATCH_TOKENS_USED = 64  # Values used for CPU unit tests (no silent default in production code)
+
+
 def _read(path):
     return json.loads(Path(path).read_text())
 
 
 def test_float32_bpb_equals_the_sft_jobs_own_number_for_base_and_kept(setup, tmp_path):
     s = setup
-    out = fb.run(s.bundle, s.held, s.src, [s.kept], "cpu", "float32", tmp_path / "out")
+    out = fb.run(s.bundle, s.held, s.src, [s.kept], "cpu", "float32", tmp_path / "out", max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     base, arm = _read(out["base"]), _read(out["g10-dr2-full"])
     for report, model in ((base, s.base), (arm, s.changed)):
         job = sft_g5.forgetting_bpb(types.SimpleNamespace(model=model, spec=model.spec, artifacts=s.bundle.artifacts),
-                                    s.held, s.src, "cpu")
+                                    s.held, s.src, "cpu", EVAL_BATCH_TOKENS_USED)
         assert report["forgetting"]["bpb_all"] == pytest.approx(job["val/bpb"], abs=1e-12)
         assert report["forgetting"]["groups"]["val/groups/code_bpb"] == pytest.approx(job["val/groups/code_bpb"], abs=1e-12)
     assert base["forgetting"]["bpb_all"] != arm["forgetting"]["bpb_all"]
@@ -116,7 +119,7 @@ def _rows(path, rev, value, dtype="bfloat16"):
 
 def test_bf16_reports_and_team9_rows_reach_a_verdict_and_swapped_rows_are_refused(setup, tmp_path, capsys):
     s = setup
-    out = fb.run(s.bundle, s.held, s.src, [s.kept], "cpu", "bfloat16", tmp_path / "out")
+    out = fb.run(s.bundle, s.held, s.src, [s.kept], "cpu", "bfloat16", tmp_path / "out", max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     assert _read(out["g10-dr2-full"])["compute_dtype"] == "bfloat16"
     base_rows = _rows(tmp_path / "base_rows.json", "b" * 64, 50.0)
     arm_rows = _rows(tmp_path / "arm_rows.json", s.info["manifest_sha256"], 40.0)
@@ -144,14 +147,14 @@ def test_an_uncommitted_folder_and_two_folders_with_one_name_are_refused(setup, 
     with pytest.raises(fb.KeptError, match="latest.json"):
         fb.read_pointer(empty)
     with pytest.raises(fb.KeptError, match="share a name"):
-        fb.run(setup.bundle, setup.held, setup.src, [setup.kept, setup.kept], "cpu", "float32", tmp_path / "o")
+        fb.run(setup.bundle, setup.held, setup.src, [setup.kept, setup.kept], "cpu", "float32", tmp_path / "o", max_batch_tokens=EVAL_BATCH_TOKENS_USED)
 
 
 def test_the_base_takes_a_store_record_only_for_its_own_weights(setup, tmp_path):
     s = setup
     record = tmp_path / "G10_FROM_STORE.json"
     record.write_text(json.dumps({"model_hash_g5": "b" * 64, "manifest_sha256": "c" * 64}))
-    out = fb.run(s.bundle, s.held, s.src, [], "cpu", "float32", tmp_path / "out", base_store_record=record)
+    out = fb.run(s.bundle, s.held, s.src, [], "cpu", "float32", tmp_path / "out", base_store_record=record, max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     assert _read(out["base"])["model_revisions"] == ["b" * 64, "c" * 64]
     rows = _rows(tmp_path / "rows.json", "c" * 64, 50.0, "float32")
     assert w.main(["--watcher-doc", str(rows), "--report", str(out["base"]), "--out", str(tmp_path / "base.json")]) == 0
@@ -177,7 +180,7 @@ def test_a_folder_with_other_frozen_tables_is_refused(setup, tmp_path):
 def test_one_bad_folder_stops_the_run_before_anything_is_measured(setup, tmp_path):
     s = setup
     with pytest.raises(fb.KeptError, match="missing"):
-        fb.run(s.bundle, s.held, s.src, [s.kept, tmp_path / "typo"], "cpu", "float32", tmp_path / "out")
+        fb.run(s.bundle, s.held, s.src, [s.kept, tmp_path / "typo"], "cpu", "float32", tmp_path / "out", max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     assert not (tmp_path / "out").exists()
 
 
@@ -204,7 +207,7 @@ def test_the_report_says_whether_the_probe_bits_were_compared(setup):
 def test_bf16_on_a_device_without_that_autocast_is_refused(setup, tmp_path):
     s = setup
     with pytest.raises(fb.KeptError, match="not applied"):
-        fb.run(s.bundle, s.held, s.src, [], "mps", "bfloat16", tmp_path / "out")
+        fb.run(s.bundle, s.held, s.src, [], "mps", "bfloat16", tmp_path / "out", max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     assert not (tmp_path / "out").exists()
 
 
@@ -241,10 +244,10 @@ def test_a_later_bad_folder_stops_before_measuring_and_a_rerun_leaves_no_old_rep
     other.state_dict()["embedding.rows"].add_(1)
     bad = Path(kw.save_run_folder(other, tmp_path / "keep", "other-table", step=3, probe_fn=kw.team5_probe)["run_dir"])
     with pytest.raises(fb.KeptError, match="frozen tables differ"):
-        fb.run(s.bundle, s.held, s.src, [s.kept, bad], "cpu", "float32", out)
+        fb.run(s.bundle, s.held, s.src, [s.kept, bad], "cpu", "float32", out, max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     assert not out.exists()
     with pytest.raises(fb.KeptError, match="held-out files refused"):
-        fb.run(s.bundle, s.held, tmp_path / "no_sources.jsonl", [s.kept], "cpu", "float32", out)
+        fb.run(s.bundle, s.held, tmp_path / "no_sources.jsonl", [s.kept], "cpu", "float32", out, max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     assert not out.exists()
     out.mkdir()
     (out / "forget_g10-dr2-full.json").write_text("old")
@@ -260,7 +263,7 @@ def test_a_later_bad_folder_stops_before_measuring_and_a_rerun_leaves_no_old_rep
     fb.heldout_bpb = fails_on_the_arm
     try:
         with pytest.raises(RuntimeError, match="out of memory"):
-            fb.run(s.bundle, s.held, s.src, [s.kept], "cpu", "float32", out)
+            fb.run(s.bundle, s.held, s.src, [s.kept], "cpu", "float32", out, max_batch_tokens=EVAL_BATCH_TOKENS_USED)
     finally:
         fb.heldout_bpb = real
     assert sorted(p.name for p in out.iterdir()) == ["forget_base.json"]

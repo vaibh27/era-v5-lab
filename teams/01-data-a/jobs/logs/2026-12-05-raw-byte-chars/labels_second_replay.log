@@ -1,0 +1,51 @@
+A replay of the two imports in labels_second_run.log, on copies of fixtures_team1.json as committed at db527612 (the
+file the run started from), with compare after each step. Step 1, the first-round sheets imported again as they are:
+no row label changes, the rows' sha256 without labels stays beaf0149..., and only meta.reviews changes. Step 2, TSAI's
+second reading as ke2-tsai: R021 stays unsure and the 7 other unsure rows become right. The replay's file is
+byte-identical to fixtures_team1.json. One laptop, 7 Dec 2026.
+
+$ git show db527612:teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.json > <step0.json>; cp <step0.json> <step.json>
+fixtures_team1.json at db527612 equals the file before the run: True
+
+$ python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.py labels <step.json> --sheet <math sheet as sent> <math sheet as returned> patilvijay23 2026-12-07 --sheet <English sheet as sent> <English sheet as returned> smitasasindran 2026-12-07 --sheet <science sheet as sent> <science sheet as returned> smitasasindran 2026-12-07
+{"labels": {"right": 86, "unsure": 8, "not read": 42}, "reviews": [{"sheet": "fixtures_team1_sheet_math.csv", "reviewer": "patilvijay23", "review_date": "2026-12-07", "labels": {"right": 34, "unsure": 2}}, {"sheet": "fixtures_team1_sheet_english.csv", "reviewer": "smitasasindran", "review_date": "2026-12-07", "labels": {"right": 36, "unsure": 6}}, {"sheet": "fixtures_team1_sheet_science.csv", "reviewer": "smitasasindran", "review_date": "2026-12-07", "labels": {"right": 16}}], "seconds": 0.01}
+real 0.43
+user 0.32
+sys 0.06
+exit 0
+
+$ cp <step.json> <step1.json>; python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.py compare <step0.json> <step1.json>
+C1R2 (no card): {"not read": 42} -> {"not read": 42}
+DA-A1-007: {"right": 20} -> {"right": 20}
+DA-A1-008: {"right": 10, "unsure": 1} -> {"right": 10, "unsure": 1}
+DA-A1-009: {"right": 16} -> {"right": 16}
+DA-A3-003: {"right": 16, "unsure": 6} -> {"right": 16, "unsure": 6}
+DA-A3-004: {"right": 24, "unsure": 1} -> {"right": 24, "unsure": 1}
+{"rows": 136, "rows_sha256": ["beaf0149ac6a79507829f4807d38497008fbb570e2869a57882b571266c24632", "beaf0149ac6a79507829f4807d38497008fbb570e2869a57882b571266c24632"], "labels_changed": {}, "meta_changed": ["reviews"], "other_keys_changed": [], "unsure_after": ["R003", "R010", "R012", "R013", "R021", "R022", "R040", "R114"], "harm_after": [], "seconds": 0.0}
+real 0.35
+user 0.29
+sys 0.05
+exit 0
+
+$ python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.py labels <step.json> --sheet <English sheet as sent> <English sheet as returned by ke2-tsai> ke2-tsai 2026-12-07 --sheet <math sheet as sent> <math sheet as returned by ke2-tsai> ke2-tsai 2026-12-07 --sheet <science sheet as sent> <science sheet as returned by ke2-tsai> ke2-tsai 2026-12-07
+{"labels": {"right": 93, "unsure": 1, "not read": 42}, "reviews": [{"sheet": "fixtures_team1_sheet_math.csv", "reviewer": "patilvijay23", "review_date": "2026-12-07", "labels": {"right": 34, "unsure": 2}}, {"sheet": "fixtures_team1_sheet_english.csv", "reviewer": "smitasasindran", "review_date": "2026-12-07", "labels": {"right": 36, "unsure": 6}}, {"sheet": "fixtures_team1_sheet_science.csv", "reviewer": "smitasasindran", "review_date": "2026-12-07", "labels": {"right": 16}}, {"sheet": "fixtures_team1_sheet_english.csv", "reviewer": "ke2-tsai", "review_date": "2026-12-07", "labels": {"not read": 36, "right": 5, "unsure": 1}}, {"sheet": "fixtures_team1_sheet_math.csv", "reviewer": "ke2-tsai", "review_date": "2026-12-07", "labels": {"not read": 34, "right": 2}}, {"sheet": "fixtures_team1_sheet_science.csv", "reviewer": "ke2-tsai", "review_date": "2026-12-07", "labels": {"right": 16}}], "seconds": 0.01}
+real 0.37
+user 0.30
+sys 0.04
+exit 0
+
+$ cp <step.json> <step2.json>; python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.py compare <step1.json> <step2.json>
+C1R2 (no card): {"not read": 42} -> {"not read": 42}
+DA-A1-007: {"right": 20} -> {"right": 20}
+DA-A1-008: {"right": 10, "unsure": 1} -> {"right": 11}
+DA-A1-009: {"right": 16} -> {"right": 16}
+DA-A3-003: {"right": 16, "unsure": 6} -> {"right": 21, "unsure": 1}
+DA-A3-004: {"right": 24, "unsure": 1} -> {"right": 25}
+{"rows": 136, "rows_sha256": ["beaf0149ac6a79507829f4807d38497008fbb570e2869a57882b571266c24632", "beaf0149ac6a79507829f4807d38497008fbb570e2869a57882b571266c24632"], "labels_changed": {"R003": ["unsure", "right"], "R010": ["unsure", "right"], "R012": ["unsure", "right"], "R013": ["unsure", "right"], "R022": ["unsure", "right"], "R040": ["unsure", "right"], "R114": ["unsure", "right"]}, "meta_changed": ["labels", "reviews"], "other_keys_changed": [], "unsure_after": ["R021"], "harm_after": [], "seconds": 0.0}
+real 0.38
+user 0.30
+sys 0.05
+exit 0
+
+$ cmp <step2.json> teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/fixtures_team1.json
+the replay's file equals fixtures_team1.json: True

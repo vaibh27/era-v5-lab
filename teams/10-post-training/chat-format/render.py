@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 
 G10_SLOT_START = 130822
@@ -191,10 +192,22 @@ def effort_limit(effort: str) -> int:
         ) from exc
 
 
+# Every marker spelling that ChatSplicer (splice_encode.LIVE_MARKERS) or the reserved slots turn into a structural id. Kept here, not
+# imported, because this file is loaded by path in containers without numpy; tests/test_payload_guard.py compares it with
+# splice_encode.LIVE_MARKERS + RESERVED_PLAIN, so the two cannot drift apart unnoticed.
+_FIM_AND_FILE_MARKERS = ("<|fim_prefix|>", "<|fim_middle|>", "<|fim_suffix|>", "<|fim_pad|>", "<|file_sep|>", "<|repo_name|>")
+_RESERVED_PLAIN_MARKERS = ("<|subagent_call|>", "<|subagent_return|>")
+GUARDED: tuple[str, ...] = tuple(sorted(
+    set(_SURFACES) | set(MARKER_NAMES) | set(_FIM_AND_FILE_MARKERS) | set(_RESERVED_PLAIN_MARKERS), key=lambda s: (-len(s), s)))
+_SLOT_RE = re.compile(r"<\|g10_slot_\d+\|>")
+
+
 def _reject_specials(text: str, where: str) -> None:
-    for token in _SURFACES:
+    for token in GUARDED:
         if token in text:
             raise RenderError(f"{where} contains special token {token}")
+    if _SLOT_RE.search(text):
+        raise RenderError(f"{where} contains a reserved slot marker {_SLOT_RE.search(text).group()}")
     for tag in _PLAIN_TEXT_LOOKALIKES:
         if tag in text:
             raise RenderError(
@@ -202,28 +215,159 @@ def _reject_specials(text: str, where: str) -> None:
             )
 
 
-def _call_json(call: object) -> str:
+def _scan_payload(value: object, where: str) -> None:
+    """Every string reachable in `value` (dict keys and values, list items, and the parsed content of a JSON-looking string, because
+    a string argument can spell a marker with a \\u escape that json.loads later turns into the marker) holds no marker."""
+    if isinstance(value, str):
+        _reject_specials(value, where)
+        stripped = value.strip()
+        if stripped[:1] in ("{", "[") and stripped[-1:] in ("}", "]"):
+            try:
+                parsed = json.loads(stripped)
+            except ValueError:
+                return
+            _scan_payload(parsed, where + " (parsed JSON)")
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            _scan_payload(k if isinstance(k, str) else str(k), f"{where} key {str(k)[:40]!r}")
+            _scan_payload(v, f"{where}.{k}")
+    elif isinstance(value, (list, tuple)):
+        for i, v in enumerate(value):
+            _scan_payload(v, f"{where}[{i}]")
+
+
+def validate_messages(messages: list[dict], tools: list | None = None) -> None:
+    """PT-004: refuse any message or tool schema whose payload holds a live marker spelling, in ANY field (content, think, reasoning,
+    reasoning_content, tool-call names and arguments, results, call ids, tool schemas). Raises RenderError. Called by render() and by
+    template_env.render_template (the serving path), so both renderers see the same check."""
+    for i, message in enumerate(messages or []):
+        # "message N <field> contains ...": convert's prepare_row strips the leading "message N " so the skip reason (a manifest counter
+        # key) does not depend on the message position.
+        if isinstance(message, dict):
+            for k, v in message.items():
+                _scan_payload(v, f"message {i} {k}")
+        else:
+            _scan_payload(message, f"message {i}")
+    if tools:
+        _scan_payload(list(tools), "tools")
+
+
+def _canonical_call(call: object) -> dict:
+    """One tool call in its single canonical form {"arguments": dict, "name": str, "id": str?}. Accepts the OpenAI shape
+    ({"id", "type", "function": {...}}) and the flat shape. Arguments may be an object or a JSON string holding an object; null means no
+    arguments. Anything else raises RenderError, here and so in both renderers."""
     if not isinstance(call, dict):
         raise RenderError("tool call must be an object")
     if "function" in call and isinstance(call["function"], dict):
         fn = call["function"]
-        name = fn.get("name")
-        arguments = fn.get("arguments", {})
-        if isinstance(arguments, str):
-            try:
-                arguments = json.loads(arguments)
-            except json.JSONDecodeError as exc:
-                raise RenderError("tool call arguments must be valid JSON") from exc
     else:
-        name = call.get("name")
-        arguments = call.get("arguments", {})
+        fn = call
+    name = fn.get("name")
+    arguments = fn.get("arguments", {})
+    if arguments is None:
+        arguments = {}
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except json.JSONDecodeError as exc:
+            raise RenderError("tool call arguments must be valid JSON") from exc
     if not isinstance(name, str) or name == "":
         raise RenderError("tool call name must be a non-empty string")
     if not isinstance(arguments, dict):
         raise RenderError("tool call arguments must be an object")
-    call_dict = {"arguments": arguments, "name": name}
-    if "id" in call and isinstance(call["id"], str):
-        call_dict["id"] = call["id"]
+    out = {"arguments": arguments, "name": name}
+    cid = call.get("id")
+    if cid is not None:
+        out["id"] = _check_id(cid, "tool call id")
+    return out
+
+
+ID_RE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")   # call ids: a closed alphabet, so the id can sit on one line of the result text
+
+
+def _check_id(value: object, where: str) -> str:
+    if not isinstance(value, str) or not ID_RE.fullmatch(value):
+        raise RenderError(f"{where} must match [A-Za-z0-9_.:-]{{1,64}}")
+    return value
+
+
+TOOL_ID_PREFIX = "[tool_call_id: "   # first line of a tool result that carries the id of the call it answers
+
+
+def normalize_messages(messages: list[dict]) -> list[dict]:
+    """Validate and canonicalise structured messages ONCE; render() and the serving path (template_env.render_template) both take
+    this output, so they cannot disagree. Roles must be known; content a string (None means empty, except for a tool result, whose
+    content must be present: an empty observation is a typed empty string, never a missing one); tool calls canonical (see
+    _canonical_call); each tool result keeps its tool_call_id. When any call or result carries an id the call/result graph is checked:
+    unique call ids, every result answers one earlier, still unanswered call by id. Without any id (older transcripts) results are
+    matched by position only, as before."""
+    if not isinstance(messages, list) or not messages:
+        raise RenderError("messages must be a non-empty list")
+    out: list[dict] = []
+    pending: dict[str, int] = {}
+    seen_ids: set[str] = set()
+    result_ids = any(isinstance(m, dict) and m.get("role") == "tool" and m.get("tool_call_id") is not None for m in messages)
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict):
+            raise RenderError(f"message {index} must be an object")
+        role = message.get("role")
+        if role not in ROLES:
+            raise RenderError(f"message {index} has role {role!r}")
+        content = message.get("content")
+        if role == "tool":
+            if not isinstance(content, str):
+                raise RenderError(f"message {index} tool result needs a string content (an empty observation is an empty string)")
+        else:
+            content = "" if content is None else content
+            if not isinstance(content, str):
+                raise RenderError(f"message {index} content must be a string")
+        item: dict = {"role": role, "content": content}
+        if role == "assistant":
+            think = ""
+            for key in ("think", "reasoning_content", "reasoning"):
+                val = message.get(key)
+                if val is None or val == "":
+                    continue
+                if not isinstance(val, str):
+                    raise RenderError(f"message {index} {key} must be a string")
+                if val.strip():
+                    think = val.strip()
+                    break
+            if think:
+                item["think"] = think
+            calls = [_canonical_call(c) for c in (message.get("tool_calls") or [])]
+            if calls:
+                item["tool_calls"] = calls
+            for c in calls:
+                cid = c.get("id")
+                if cid is None:
+                    if result_ids:
+                        raise RenderError(f"message {index}: a tool call has no id although tool results carry ids")
+                    continue
+                if cid in seen_ids:
+                    raise RenderError(f"message {index}: duplicate tool call id {cid!r}")
+                seen_ids.add(cid)
+                pending[cid] = index
+        elif role == "tool":
+            tid = message.get("tool_call_id")
+            if tid is not None:
+                _check_id(tid, f"message {index} tool_call_id")
+            if content.startswith(TOOL_ID_PREFIX):
+                raise RenderError(f"message {index} tool result starts with the reserved prefix {TOOL_ID_PREFIX!r}")
+            if result_ids:
+                if tid is None:
+                    raise RenderError(f"message {index}: tool result has no tool_call_id although other results carry ids")
+                if tid not in pending:
+                    raise RenderError(f"message {index}: tool result answers {tid!r}, which is not an earlier unanswered call")
+                del pending[tid]
+                item["tool_call_id"] = tid
+                item["content"] = f"{TOOL_ID_PREFIX}{tid}]\n{content}"   # the id travels as the first line of the result text
+        out.append(item)
+    return out
+
+
+def _call_json(call: object) -> str:
+    call_dict = _canonical_call(call)
     try:
         payload = json.dumps(
             call_dict,
@@ -246,6 +390,8 @@ def render(messages: list[dict], effort: str = "4k") -> str:
     effort_limit(effort)
     if not isinstance(messages, list) or not messages:
         raise RenderError("messages must be a non-empty list")
+    validate_messages(messages)
+    messages = normalize_messages(messages)   # one canonical form for both renderers (PT-005, PT-006)
 
     parts: list[str] = []
     first = messages[0]
@@ -285,8 +431,6 @@ def render(messages: list[dict], effort: str = "4k") -> str:
                 body.append(content)
             parts.append(_turn("assistant", "".join(body)))
         elif role == "tool":
-            if content == "":
-                raise RenderError(f"message {index} tool content is empty")
             parts.append(
                 _turn("tool", f"{T['tool_result']}\n{content}\n{T['tool_result_end']}")
             )
@@ -424,10 +568,16 @@ def parse(text: str) -> dict:
             if not body.startswith(open_tag) or not body.endswith(close_tag):
                 raise RenderError("tool turn must wrap output in <|tool_result|>...<|/tool_result|>")
             content = body[len(open_tag) : len(body) - len(close_tag)]
-            if content == "":
-                raise RenderError("tool content is empty")
+            tool_msg: dict = {"role": "tool"}
+            if content.startswith(TOOL_ID_PREFIX):
+                head, sep, rest = content.partition("]\n")
+                if not sep:
+                    raise RenderError("tool result id line is not closed")
+                tool_msg["tool_call_id"] = head[len(TOOL_ID_PREFIX):]
+                content = rest
             _reject_specials(content, "parsed text")
-            messages.append({"role": "tool", "content": content})
+            tool_msg["content"] = content
+            messages.append(tool_msg)
         else:
             _reject_specials(body, "parsed text")
             messages.append({"role": role, "content": body})

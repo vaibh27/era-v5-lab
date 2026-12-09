@@ -1,0 +1,86 @@
+{
+ "look_alike": "(?i)(?:^|\\.)(test|domain|email)\\.com$",
+ "seconds": 7.3,
+ "sets": {
+  "sample": {
+   "documents_read": 19000,
+   "files": 38,
+   "packs": {},
+   "total": {}
+  },
+  "sample-v0": {
+   "documents_read": 1444766,
+   "files": 86,
+   "packs": {
+    "cadj-commits": {
+     "addresses": 73,
+     "documents": 31,
+     "domain.com": 8,
+     "email.com": 37,
+     "test.com": 28
+    },
+    "cadj-stackexchange": {
+     "addresses": 3,
+     "documents": 2,
+     "domain.com": 1,
+     "test.com": 2
+    },
+    "code-cpp": {
+     "addresses": 1,
+     "documents": 1,
+     "domain.com": 1
+    },
+    "code-go": {
+     "addresses": 2,
+     "documents": 2,
+     "test.com": 2
+    },
+    "code-java": {
+     "addresses": 1,
+     "documents": 1,
+     "test.com": 1
+    },
+    "code-js-ts": {
+     "addresses": 2,
+     "documents": 2,
+     "domain.com": 1,
+     "test.com": 1
+    },
+    "code-python": {
+     "addresses": 3,
+     "documents": 2,
+     "domain.com": 3
+    },
+    "code-rust": {
+     "addresses": 1,
+     "documents": 1,
+     "domain.com": 1
+    },
+    "en-nemotroncc-synth": {
+     "addresses": 3,
+     "documents": 3,
+     "domain.com": 2,
+     "email.com": 1
+    },
+    "math-finemath": {
+     "addresses": 1,
+     "documents": 1,
+     "domain.com": 1
+    },
+    "math-megamath": {
+     "addresses": 1,
+     "documents": 1,
+     "email.com": 1
+    }
+   },
+   "total": {
+    "addresses": 91,
+    "documents": 47,
+    "domain.com": 18,
+    "email.com": 39,
+    "test.com": 34
+   }
+  }
+ },
+ "superset": "(?i)@[^\\s@]*(?:test|domain|email)\\.com"
+}

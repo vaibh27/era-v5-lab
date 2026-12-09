@@ -152,6 +152,36 @@ class SliceTests(unittest.TestCase):
         self.assertTrue(model.training)
         self.assertTrue(torch.equal(torch.get_rng_state(), state))
 
+    def test_score_does_not_depend_on_the_eval_batch_budget(self):
+        # The budget is a required run setting with no default (TSAI, 6 Dec). It only sets how many windows share a
+        # forward pass, so any budget from the widest window up gives the same score; a smaller one is refused.
+        ds = DocumentWindows(self.text, ByteFixture(), 7, True, self.sources)
+        c, rows, lengths = fixture()
+        ds.windows = [
+            ([i % 31 for i in x], [i % 31 for i in y], sizes)
+            for x, y, sizes in ds.windows
+        ]
+        ds.pad_id %= 31
+        torch.manual_seed(1234)
+        model = LanguageModel(c["model"], rows, lengths)
+        widest = max(len(y) for _, y, _ in ds.windows)
+        results = {
+            budget: evaluate(model, ds, 1, "cpu", nullcontext, max_batch_tokens=budget)
+            for budget in (widest, 24, 4096)
+        }
+        reference = results[4096]
+        for budget, result in results.items():
+            self.assertEqual(result.keys(), reference.keys(), budget)
+            for key, value in reference.items():
+                if key.endswith(("/utf8_bytes", "/scored_tokens")):
+                    self.assertEqual(result[key], value, (budget, key))
+                else:
+                    self.assertTrue(
+                        math.isclose(result[key], value, rel_tol=2e-6, abs_tol=2e-6), (budget, key)
+                    )
+        with self.assertRaisesRegex(ValueError, "exceeds token budget"):
+            evaluate(model, ds, 1, "cpu", nullcontext, max_batch_tokens=widest - 1)
+
     def test_source_order_mismatch(self):
         self.rows.reverse()
         self.save()

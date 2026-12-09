@@ -1,10 +1,11 @@
 # Checks on encoder v2 with the final dictionary (Lab 6, Team 3)
 
-**Result: PASS** on a stand-in package (ours, not KE2’s) and the reference encoder. Pinned: `v5p-top1m-indic3-forced6-2026-12-06`, dictionary_sha256 `12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584`, encoder v2 `f88045b1…1b44`. Package dictionary_sha256 `40194409a4a0e6bff02c0fae63682a7fabf3bea0efaaf41711ca825bc85c1524`; p1536 `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`; tokenizers 0.23.3, CPU.
+**Result: PASS** on a stand-in package (ours, not KE2’s) and the reference encoder. Pinned: `v5p-top1m-indic3-forced6-2026-12-06`, dictionary_sha256 `12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584`, encoder v2 `f88045b1…1b44`. Package dictionary_sha256 `7b7b72101b3fa68a68e165f818ec9d4cb38d397d7ba30645eee44895008f2444`; p1536 `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`; tokenizers 0.23.3, CPU.
 
 | check | result | detail |
 |---|---|---|
-| D1 dictionary_sha256 and version are the pins | NOTE | 40194409a4a0e6bf…, Team 3 stand-in (ours, not KE2's) |
+| D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed | PASS | 7b7b72101b3fa68a… |
+| D1 dictionary_sha256 and version are the pins | NOTE | 7b7b72101b3fa68a…, Team 3 stand-in (ours, not KE2's) |
 | D1 every file MANIFEST lists has its sha256 and size | PASS | 2 files, 0 differ |
 | D2 vocab_size == meta V == rows == 1,287,967; EOS 130,822 | PASS | MANIFEST 1,287,967, meta 1,287,967, rows 1,287,967, EOS 130822; the head pads to 1,288,064 |
 | D3 rows 0..131,071 are p1536's (EOS and the 356 specials did not move) | PASS | 0 rows differ; 356 specials |
@@ -16,11 +17,12 @@
 | D10 85,488 duplicate ids, 1,202,479 distinct row strings (TSAI) | NOTE | 399 duplicate ids, 1,287,568 distinct |
 | D9 plain byte table: files consistent, sha256 == the pins | NOTE | byte_table_lengths.u8 409918217f25…; byte_table_bytes.bin 66bfa5b98464…; byte_table_offsets.u32 98ae18eecb75… |
 | D5 plain byte table row == units_bytes.pkl row | PASS | 1,287,967 vs 1,287,967 rows, 0 differ |
-| E1 round trip: bytes(encode(x)) == normalizer(x); ids < V; no special id | PASS | 11,241 docs in 38 packs: 0 round-trip, 0 out-of-range, 0 special |
-| E4 each forced string is its one forced id, in order; no other forced id | PASS | 616 forced strings in the text; 0 docs wrong |
-| E3 determinism: encode_batch == encode == fresh process | PASS | id stream sha256 a96cf8ab6f3c0a89… |
+| E1 round trip: bytes(encode(x)) == normalizer(x); ids < V; no special id | PASS | 11,261 docs in 38 packs: 0 round-trip, 0 out-of-range, 0 special |
+| E4 each forced string is its one forced id, in order; no other forced id | PASS | 622 forced strings in the text; 0 docs wrong |
+| E3 determinism: encode_batch == encode == fresh process | PASS | id stream sha256 b2c5b2386c48511a… |
 | N2 NOTE: p1536 tokens / tokens | NOTE | 2.009x overall (briefing: about 1.67x) |
 | E5 NOTE: golden ids | NOTE | runs with encoder v2 only (--encoder-cmd and --golden) |
+| E6 NOTE: serve check golden | NOTE | runs with encoder v2 only (--encoder-cmd ... check and --golden) |
 
 The stand-in has the final layout (1,287,967 rows) with our own rows: learned = the 1,000,000 most frequent joined 2- and 3-token runs of p1536 in sample-1pct of at most 32 bytes; TSAI's 12 forced rows; extra Indic rows per script as variant_rule.json, from the next most frequent runs of each script and topped up with short strings of that script's letters (sample-1pct has no Punjabi pack). It is built from the documents it is tested on, so the ratios below are in-sample and say nothing about KE2's dictionary.
 
@@ -63,4 +65,4 @@ The stand-in has the final layout (1,287,967 rows) with our own rows: learned = 
 | math-finemath | 270 | 313,591 | 151,581 | 2.069 |
 | math-megamath | 143 | 162,021 | 81,986 | 1.976 |
 | sci-finepdfs | 58 | 300,888 | 160,907 | 1.87 |
-| golden | 18 | 3,932 | 3,811 | 1.032 |
+| golden | 38 | 4,332 | 4,160 | 1.041 |

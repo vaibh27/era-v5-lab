@@ -138,7 +138,7 @@ def validate(run, *, trusted_checkpoint=False, expected_steps=None, verify_inven
     try:
         fields = {key: manifest[key] for key in IDENTITY_FIELDS}
         # Include optional fields exactly when recorded by that trainer version.
-        for key in ("bpb_policy", "consolidate_step_checks", "kas_v2"):
+        for key in ("bpb_policy", "consolidate_step_checks", "kas_v2", "eval_batch_tokens"):
             if key in manifest:
                 fields[key] = manifest[key]
         identity = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()

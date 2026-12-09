@@ -1,0 +1,124 @@
+Team 9 scorers read a plain byte table folder (the final dictionary's format, #1510) through Team 5's Artifacts (#1528)
+A CPU machine (Windows, x86-64), Python 3.12, torch 2.14.1+cpu. "base" = #1518's head 60d4c9d4 merged with main 32825968
+(this branch's first commit, 0718289c); "branch" = this branch. <scratch> is a temporary folder outside the repo.
+
+== 1. New tests (31, CPU, about 25 s)
+
+$ python -m pytest -v teams/09-evaluation/harness_lab/tests/test_table_args.py \
+    teams/09-evaluation/val_bpb/tests/test_val_bpb_plain_folder.py teams/09-evaluation/harness_lab/tests/test_scorers_plain_folder.py
+test_table_args.py::test_no_flag_gives_no_keyword_so_an_npz_call_is_unchanged PASSED
+test_table_args.py::test_both_flags_pass_through PASSED
+test_table_args.py::test_one_flag_passes_alone_so_team5_artifacts_names_the_missing_one PASSED
+test_table_args.py::test_a_namespace_without_the_fields_still_works PASSED
+test_table_args.py::test_pos_dim_must_be_a_number PASSED
+test_val_bpb_plain_folder.py::test_p1536_folder_gives_the_npz_rows_and_content_hash PASSED
+test_val_bpb_plain_folder.py::test_p1536_folder_scores_the_same_numbers_as_the_npz[--shards] PASSED
+test_val_bpb_plain_folder.py::test_p1536_folder_scores_the_same_numbers_as_the_npz[--packs] PASSED
+test_val_bpb_plain_folder.py::test_the_dictionary_has_indic3s_four_repeated_forced_rows PASSED
+test_val_bpb_plain_folder.py::test_shards_score_the_repeated_forced_ids_through_team5_artifacts PASSED
+test_val_bpb_plain_folder.py::test_the_duplicate_list_can_sit_in_another_folder PASSED
+test_val_bpb_plain_folder.py::test_a_folder_needs_both_flags PASSED
+test_val_bpb_plain_folder.py::test_an_npz_takes_neither_flag PASSED
+test_val_bpb_plain_folder.py::test_pos_dim_must_be_the_models_ke_max_pos PASSED
+test_val_bpb_plain_folder.py::test_a_duplicate_list_that_misses_a_row_stops_the_run PASSED
+test_scorers_plain_folder.py::test_minibench_reads_the_folder_through_team5_artifacts PASSED
+test_scorers_plain_folder.py::test_minibench_gguf_parser_takes_the_flags_too PASSED
+test_scorers_plain_folder.py::test_minibench_checks_the_manifest_pins_against_team5s_identity PASSED
+test_scorers_plain_folder.py::test_minibench_npz_keeps_its_evidence_and_pin PASSED
+test_scorers_plain_folder.py::test_minibench_folder_without_both_flags_stops[flags0-A plain byte table needs duplicate_rows] PASSED
+test_scorers_plain_folder.py::test_minibench_folder_without_both_flags_stops[flags1-A plain byte table needs duplicate_rows] PASSED
+test_scorers_plain_folder.py::test_minibench_npz_with_a_flag_stops PASSED
+test_scorers_plain_folder.py::test_minibench_pos_dim_must_be_the_models PASSED
+test_scorers_plain_folder.py::test_lm_eval_reads_the_folder_and_checks_duplicate_rows PASSED
+test_scorers_plain_folder.py::test_lm_eval_folder_without_both_flags_stops PASSED
+test_scorers_plain_folder.py::test_lm_eval_pos_dim_must_be_the_models PASSED
+test_scorers_plain_folder.py::test_rollout_scorer_passes_the_flags_on_only_when_given PASSED
+test_scorers_plain_folder.py::test_the_independent_scorer_gives_val_bpbs_bits_on_the_folder PASSED
+test_scorers_plain_folder.py::test_the_independent_scorer_folder_needs_both_keywords PASSED
+test_scorers_plain_folder.py::test_verify_provenance_names_the_table_as_team5_does PASSED
+test_scorers_plain_folder.py::test_lab_factory_reads_the_dictionary_from_the_environment PASSED
+31 passed in 25.82s
+
+The same 31 tests on the base code: 24 failed, 2 passed (the 2 check the test dictionary itself), so they test this change.
+
+== 2. Test counts: base vs branch (pytest -q, with MODEL_CONFIG = dry run 2's manifest.json and TOKENIZER = p1536 set)
+
+suite                                                              base                              branch
+teams/09-evaluation/val_bpb/tests                                  36 passed                         46 passed
+teams/09-evaluation/harness_lab/tests                              1 failed, 258 passed, 14 skip     1 failed, 279 passed, 14 skip
+teams/09-evaluation/in_run_eval/tests                              30 passed, 1 skip                 30 passed, 1 skip
+teams/09-evaluation decontam, data_plan, peer_table,               1 failed, 332 passed, 3 skip      1 failed, 332 passed, 3 skip
+  harness_code_indic, prompts_heldout, results
+teams/05-architecture test_week2_artifacts_plain_table, kas_v2     26 passed                         26 passed
+teams/01-data-a/shards/tests/test_vocab_1131084.py                 19 passed                         19 passed
+teams/04-ke2/tests/test_units.py                                   5 passed, 13 errors               5 passed, 13 errors
+teams/08-monitoring/metrics_logger/test_validation_bpb.py          20 passed                         20 passed
+teams/10-post-training/capstone keep_weights, watcher_rows         4 failed, 23 passed               4 failed, 23 passed
+teams/10-post-training/sft/bench/tests/test_bench.py               1 error                           1 error
+teams/10-post-training/rl-loop rollout_check, quant_rollout,       6 failed, 85 passed, 1 skip       6 failed, 85 passed, 1 skip
+  rollout_routing
+teams/12-quantization run_loop, w8a16/test_minibench_vllm          18 passed                         18 passed
+
+Whole teams/09-evaluation + Team 5's plain table test in one run: base 2 failed, 672 passed, 19 skipped, 1 error;
+branch 2 failed, 703 passed, 19 skipped, 1 error (the 31 new tests).
+Every failing or erroring test is the same on base and branch (the sets compared name by name). They fail on this
+machine only: test_eval_watcher.py::test_load_over_http_sends_rows_with_the_eval_mini_columns, test_code_eval_docker.py
+(Windows path in a docker mount), harness_lab/watcher_restart_test.py (a script, not a test module), and Team 4 and
+Team 10 tests with Windows-only causes (files read as cp1252, the Unix-only "resource" module, Windows paths). None is in a
+file this branch changes.
+The in_run_eval skip is the review repo test (V5_REVIEW_REPO not set); test_lab_factory ran (MODEL_CONFIG and TOKENIZER set).
+
+== 3. By hand: the same numbers from the npz and from the folder, at dry run 2's model size
+
+The folder: p1536's npz rows written as a plain byte table (tests/plain_table_fixture.py export()), no repeated row.
+  <scratch>/p1536_table: byte_table.sha256 sha256 3a7b7cd221cf75f62eeca68cf2e93b1c7d43956f4b6ae0e84c00a3c1be28541e
+  table_content_sha256 21072027b19e... for both the npz and the folder (Team 5's content hash of the same rows)
+
+3a. val_bpb.py, 30 held-out documents of heldout_v1 (2 per slice, 15 slices), random init (seed 0), CPU:
+$ python teams/09-evaluation/val_bpb/val_bpb.py --jsonl <scratch>/heldout30.jsonl --sources <scratch>/heldout30_sources.jsonl \
+    --model-config teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json \
+    --random-init --max-batch-tokens 4096 --out <out>                                     (base and branch, the npz)
+$ ... --byte-table <scratch>/p1536_table --duplicate-rows <scratch>/p1536_table/duplicate_rows.tsv --pos-dim 32 --out <out>
+                                                                                         (branch, the folder)
+base npz      bpb 1.791418502444404  bits 410231.25422276364  scored_tokens 27459  utf8_bytes 228998
+branch npz    bpb 1.791418502444404  bits 410231.25422276364  scored_tokens 27459  utf8_bytes 228998
+branch folder bpb 1.791418502444404  bits 410231.25422276364  scored_tokens 27459  utf8_bytes 228998
+result: equal in every field but the wall time. Header: base npz == branch npz; the folder's header differs only in
+byte_table (p1536_table), byte_table_sha256 (3a7b7cd2... the listing), and the new byte_table_format plain,
+duplicate_rows duplicate_rows.tsv, duplicate_rows_sha256 3c7cb45e..., pos_dim 32. val_bpb.md adds the line
+"- plain byte table (its byte_table.sha256 text is hashed above), 32 bytes per row; duplicate rows `duplicate_rows.tsv` sha256 `3c7cb45e...`"
+
+3b. minibench_lab.py --init-only --profile smoke --device cpu (dry run 2's model, seeded), the staged eval caches:
+$ python teams/09-evaluation/harness_lab/minibench_lab.py --init-only --profile smoke --device cpu \
+    --model-config teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json \
+    --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --cache <hub> --cache <minibench-cache> \
+    --max-batch-tokens 4096 --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --out <out>
+                                                                                         (base and branch)
+smoke cpu: 81.7 s, 13893 held-out tokens, 85 items
+base npz vs branch npz: identical result file (timing fields left out).
+The folder with dry run 2's manifest.json stops, as it must: "Checkpoint manifest byte table checksum mismatch" (the run
+pins the npz's table_file_sha256 e19a6cae...). With a copy of the manifest whose pins name the folder
+(table_file_sha256 3a7b7cd2..., duplicate_rows_sha256 3c7cb45e...), as a run trained from the folder records them:
+$ ... --model-config <scratch>/manifest_folder.json --byte-table <scratch>/p1536_table \
+    --duplicate-rows <scratch>/p1536_table/duplicate_rows.tsv --pos-dim 32 --out <out>
+branch npz vs branch folder: identical result file but for the two fields a folder adds (table_file_sha256,
+duplicate_rows_sha256).
+
+3c. step0_model_hash.py, dry run 2's documented command (no new flag), base and branch:
+$ python teams/09-evaluation/results/step0_dryrun2/step0_model_hash.py --repo . \
+    --manifest teams/05-architecture/results/dryrun2-1234/manifest.json --tokenizer teams/03-tokenizer/release/tokenizer.json
+parameters 176,398,881 (run manifest 176,398,881)
+model_hash 9764d691ae7dc850ca56948c061973c1c55317fb2b99abd67de7217015941829          (base and branch: the same)
+
+== 4. Re-run after the rebase (7 Dec): #1518 rebased on main 660e4da0 (after Team 5's #1535), this branch on top of it
+
+#1535 removed our EVAL_BATCH_TOKENS import on main, so this branch's own commit for it was dropped. Same commands as
+section 2, same counts:
+teams/09-evaluation/val_bpb/tests                                  46 passed
+teams/09-evaluation/harness_lab/tests                              1 failed, 279 passed, 14 skip (the same HTTP test)
+teams/09-evaluation/in_run_eval/tests                              30 passed, 1 skip
+teams/05-architecture test_week2_artifacts_plain_table, kas_v2     26 passed
+teams/12-quantization run_loop, w8a16/test_minibench_vllm          18 passed
+teams/10-post-training/capstone keep_weights, watcher_rows         4 failed, 23 passed (the same 4, Windows paths)
+test_scorers_plain_folder.py::test_verify_provenance_names_the_table_as_team5_does now uses fixed paths, so the
+sanitised command is the same on Linux and Windows (it compared a Windows path before; review on #1538).

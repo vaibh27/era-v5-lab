@@ -91,8 +91,8 @@ class FakeClickHouse:
         assert sql.endswith(" FORMAT TabSeparated"), sql
         if "source_file IN (SELECT source_file FROM run_attempts" in sql:
             return self._branch_batches(sql)
-        if sql.startswith("SELECT run_id, argMax(rollback_step"):
-            return self._rollbacks(sql)
+        if sql.startswith("SELECT run_id, source_file, rollback_count, rollback_step, new_rollback FROM run_attempts"):
+            return self._attempts_rows()
         if "SELECT checkpoint_step, toUnixTimestamp64Milli(loaded_at) FROM eval_mini" in sql:
             return self._scores_of(sql)
         if "argMax(last_step, seen_at)" in sql:
@@ -130,24 +130,20 @@ class FakeClickHouse:
                 best[e["checkpoint_run"]] = (max(step, e["checkpoint_step"]), max(loaded, e["loaded_ms"]))
         return "".join(f"{run}\t{step}\t{loaded}\n" for run, (step, loaded) in sorted(best.items()))
 
-    def _rollbacks(self, sql):
+    def _attempts_rows(self):
         if self.no_run_attempts:
             raise RuntimeError("Code: 60. DB::Exception: Table default.run_attempts does not exist. (UNKNOWN_TABLE)")
-        assert "FROM run_attempts WHERE new_rollback = 1 GROUP BY run_id" in sql, sql
-        newest: dict[str, dict] = {}
-        for a in self.visible(self.attempts, "seen_ms"):
-            best = newest.get(a["run_id"], {"rollback_count": -1})["rollback_count"]
-            if a["new_rollback"] and a["rollback_count"] >= best:
-                newest[a["run_id"]] = a
-        return "".join(f"{run}\t{a['rollback_step']}\t{a['rollback_count']}\n" for run, a in sorted(newest.items()))
+        null = "\\N"  # TabSeparated NULL
+        return "".join(f"{a['run_id']}\t{a['source_file']}\t{a['rollback_count']}\t"
+                       f"{null if a['rollback_step'] is None else a['rollback_step']}\t{a['new_rollback']}\n"
+                       for a in self.visible(self.attempts, "seen_ms"))
 
     def _branch_batches(self, sql):
         runs = quoted(re.search(r"b.run_id IN \(([^)]*)\)", sql).group(1))
-        count = int(re.search(r"rollback_count >= (\d+)", sql).group(1))
-        sources = {a["source_file"] for a in self.attempts if a["run_id"] in runs and a["rollback_count"] >= count}
+        sources = {a["source_file"] for a in self.attempts if a["run_id"] in runs}
         rows = [b for b in self.visible(self.batches, "seen_ms")
                 if b["lines"] > 0 and b["run_id"] in runs and b["source_file"] in sources]
-        return "".join(f"{b['seen_ms']}\t{b['last_step']}\n" for b in rows)
+        return "".join(f"{b['seen_ms']}\t{b['last_step']}\t{b['run_id']}\t{b['source_file']}\n" for b in rows)
 
     def _scores_of(self, sql):
         needle = re.search(r"position\(run_id, '([^']*)'\) > 0", sql).group(1)
@@ -1045,3 +1041,53 @@ def test_no_run_attempts_table_means_no_rollbacks():
     ch.no_run_attempts = True
     ch.now_ms = restart + 600_000
     assert monitor(ch, runs={RUN: RUN}).check(ch.now_ms)[0].eval_step > 900  # as before #847, and no error
+
+
+def two_rollbacks():
+    """Branch 0 trains 1..1000 and is scored at 400 and 700. The run rolls back to 500 (branch 1 trains 501..900, scored
+    at 600), then to 800 from a branch-1 checkpoint (branch 2 trains 801..1000). One batch per 100 steps, 60 s apart."""
+    ch = FakeClickHouse()
+    t = T0
+
+    def branch(source, first, last, count=0, step=None):
+        nonlocal t
+        if count:
+            ch.attempts.append({"run_id": RUN, "source_file": source, "rollback_step": step, "rollback_count": count,
+                                "new_rollback": 1, "seen_ms": t})
+        for lo in range(first, last + 1, 100):
+            t += 60_000
+            ch.batches.append({"run_id": RUN, "source_file": source, "start_offset": lo, "end_offset": lo + 100,
+                               "first_step": lo, "last_step": lo + 99, "lines": 100, "seen_ms": t})
+        return t
+
+    def score(step, loaded_ms):
+        ch.evals.append({"run_id": f"{RUN}:step-{step:08d}:tier-a:0123456789ab", "checkpoint_run": RUN,
+                         "checkpoint_step": step, "loaded_ms": loaded_ms})
+
+    branch("a0/g8/metrics.jsonl", 1, 1000)
+    score(400, t)
+    score(700, t)
+    branch("a1/g8/metrics.jsonl", 501, 900, count=1, step=500)
+    score(600, t)
+    branch("a2/g8/metrics.jsonl", 801, 1000, count=2, step=800)
+    return ch, t
+
+
+def test_every_rollback_cuts_the_branches_below_it():
+    """#1480 review item 4b: the rollback to 800 leaves branch 0's score at 700 abandoned (the rollback to 500 cut it).
+    Branch 1's score at 600 survives: branch 1 trained 600 before it landed, and the rollback to 800 kept it."""
+    ch, t = two_rollbacks()
+    ch.now_ms = t
+    assert monitor(ch, runs={RUN: RUN}).check(t)[0].eval_step == 600
+
+
+@pytest.mark.xfail(strict=True, reason="#1480 review item 4a: an abandoned score that lands after the surviving branch "
+                                       "trained its step can't be told apart until Team 5 names a new Team 7 branch "
+                                       "on a rollback (eval_mini.checkpoint_branch is 'main' for every checkpoint)")
+def test_a_late_abandoned_score_after_the_new_branch_passed_it_does_not_count():
+    ch, t = two_rollbacks()
+    late = t + 1  # branch 0's step-1000 checkpoint, scored by a watcher still working through its backlog
+    ch.evals.append({"run_id": f"{RUN}:step-00001000:tier-a:0123456789ab", "checkpoint_run": RUN,
+                     "checkpoint_step": 1000, "loaded_ms": late})
+    ch.now_ms = late
+    assert monitor(ch, runs={RUN: RUN}).check(late)[0].eval_step == 600

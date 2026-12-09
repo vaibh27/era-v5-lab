@@ -1,7 +1,9 @@
 """Length-bucketed SFT slice of the firewalled OCR-2 pack for a 2,048-token Team 5 model, in two forms of the same rows.
 
     python capstone/sft_slice_v1.py --packs <shard-00000>/pack.firewalled.jsonl ... --tokenizer tokenizer.json \
-        --byte-table raw_table_P32.npz --max-tokens 2048 --out DIR
+        --byte-table raw_table_P32.npz --max-tokens 2048 --out DIR                      (LEGACY route)
+    python capstone/sft_slice_v1.py --packs ... --dictionary-dir D --encoder E --expect-dictionary-sha S --expect-encoder-sha S2 \
+        --firewall-record R --max-tokens 2048 --out DIR                                (NATIVE route: rows are sft-record-v1 records)
 
 Input: firewalled OCR-2 pack shards (`sft/eval_firewall.py apply` output; the training pack TSAI stores from the pack
 job). Each file's sha256 must equal the measured value in `sft/results/ocr2_eval_firewall_v1.json` (`applied_locally`),
@@ -37,9 +39,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEAM10 = HERE.parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(TEAM10 / "sft"))
 FIREWALL_RECORD = TEAM10 / "sft" / "results" / "ocr2_eval_firewall_v1.json"
 DEV_SALT = b"g10-q3-dev-v1\0"
 BUCKETS = (512, 1024)
+SLICE_BATCH_ROWS = 64          # rows per encoder call (one call per batch and form: a2, then a4)
+# This route is a bounded pilot: it holds the accepted rows of both forms in memory to sort them and writes each file once. A larger source is
+# prepared as shards with an index and a bounded shuffle, which this capstone does not wire; the gate says so instead of growing without bound.
+MAX_SLICE_ROWS = 100_000
 
 
 def expected_pack_hashes(record: Path = FIREWALL_RECORD) -> dict[str, str]:
@@ -94,8 +101,17 @@ def strip_reasoning(text: str, T: dict) -> str | None:
     return new if "```" in new[a:] else None
 
 
-def build(packs: list[Path], tokenizer: Path, table: Path, max_tokens: int, out: Path, dev_rows: int = 256,
-          check_hashes: bool = True, record: Path = FIREWALL_RECORD) -> dict:
+def route_fields(retok) -> dict:
+    """The route of a slice: legacy (tokenizer file and KE2 table) or native (the codec's dictionary and encoder pins)."""
+    if getattr(retok, "route", None) == "native":
+        prov = retok.codec.provenance
+        return {"route": "native", "codec": {k: prov[k] for k in ("dictionary_sha256", "encoder_sha256")}}
+    return {"route": "legacy-tokenizer"}
+
+
+def build(packs: list[Path], tokenizer: Path | None, table: Path | None, max_tokens: int, out: Path, dev_rows: int = 256,
+          check_hashes: bool = True, record: Path = FIREWALL_RECORD, retok=None) -> dict:
+    """`retok` is a row maker with `.row(r)`: the legacy `sft_rows.Retok(tokenizer, table)` when None, or `sft_rows.NativeRetok(codec)`."""
     import sft_rows  # noqa: PLC0415
     t0 = time.perf_counter()
     out.mkdir(parents=True, exist_ok=True)
@@ -107,37 +123,54 @@ def build(packs: list[Path], tokenizer: Path, table: Path, max_tokens: int, out:
             raise ValueError(f"{p.name}: sha256 {h} is not a measured firewalled shard in {record.name}")
         inputs.append({"file": p.name, "shard": known.get(h), "sha256": h, "bytes": p.stat().st_size})
     t_hash = time.perf_counter() - t0
-    rt = sft_rows.Retok(tokenizer, table)
+    rt = retok if retok is not None else sft_rows.Retok(tokenizer, table)
     T = rt.convert.render.T
     stats: dict[str, int] = {}
     train, dev = [], []
+
+    def count(key: str) -> None:
+        stats[key] = stats.get(key, 0) + 1
+
+    def flush(batch: list[dict]) -> None:
+        """The a2 form of every row of the batch with one encoder call, then the a4 form of the survivors with one more."""
+        survivors = []
+        for r, (row, why) in zip(batch, rt.rows(batch)):
+            if row is None or row["input_ids"] != r["input_ids"] or row["loss_mask"] != r["loss_mask"]:
+                count("retok_mismatch" if row is not None else why)
+                continue
+            short = strip_reasoning(r["text"], T)
+            if short is None:
+                count("no_reasoning_block_or_code")
+                continue
+            survivors.append((r, row, short))
+        a4s = rt.rows([{"id": r["id"], "text": short, "train_spans": rt.convert.train_spans(short)} for r, _, short in survivors])
+        for (r, row, short), (a4, why4) in zip(survivors, a4s):
+            if a4 is None:
+                count("a4_" + why4)
+                continue
+            d = dev_digest(user_turn(r["text"], T))
+            rec = {"a2": row, "a4": a4, "digest": d.hex(), "effort": r.get("effort"), "bucket": bucket_of(row["n_tokens"])}
+            (dev if d[0] % 20 == 0 else train).append(rec)
+            if len(train) + len(dev) > MAX_SLICE_ROWS:
+                raise ValueError(f"more than {MAX_SLICE_ROWS} accepted rows: this slice route is a bounded pilot (it sorts the accepted rows in memory); "
+                                 "a larger source needs shard files with an index and a bounded shuffle")
+
+    pending: list[dict] = []
     for p in packs:
         with open(p, encoding="utf-8") as f:
             for line in f:
                 if not line.strip():
                     continue
-                stats["rows_read"] = stats.get("rows_read", 0) + 1
+                count("rows_read")
                 if n_ids_raw(line) > max_tokens:
-                    stats["over_max_tokens"] = stats.get("over_max_tokens", 0) + 1
+                    count("over_max_tokens")
                     continue
-                r = json.loads(line)
-                row, why = rt.row(r)
-                if row is None or row["input_ids"] != r["input_ids"] or row["loss_mask"] != r["loss_mask"]:
-                    stats["retok_mismatch" if row is not None else why] = stats.get(
-                        "retok_mismatch" if row is not None else why, 0) + 1
-                    continue
-                short = strip_reasoning(r["text"], T)
-                if short is None:
-                    stats["no_reasoning_block_or_code"] = stats.get("no_reasoning_block_or_code", 0) + 1
-                    continue
-                a4, why4 = rt.row({"id": r["id"], "text": short, "train_spans": rt.convert.train_spans(short)})
-                if a4 is None:
-                    stats["a4_" + why4] = stats.get("a4_" + why4, 0) + 1
-                    continue
-                d = dev_digest(user_turn(r["text"], T))
-                rec = {"a2": row, "a4": a4, "digest": d.hex(), "effort": r.get("effort"),
-                       "bucket": bucket_of(row["n_tokens"])}
-                (dev if d[0] % 20 == 0 else train).append(rec)
+                pending.append(json.loads(line))
+                if len(pending) >= SLICE_BATCH_ROWS:
+                    flush(pending)
+                    pending = []
+    if pending:
+        flush(pending)
     t_scan = time.perf_counter() - t0 - t_hash
     train.sort(key=lambda x: x["a2"]["id"])
     dev.sort(key=lambda x: x["digest"])
@@ -145,9 +178,14 @@ def build(packs: list[Path], tokenizer: Path, table: Path, max_tokens: int, out:
     dev = dev[:dev_rows]
 
     def write(name: str, rows: list[dict], form: str, split: str) -> dict:
-        blob = "".join(json.dumps({**x[form], "split": split}) + "\n" for x in rows).encode("utf-8")
-        (out / name).write_bytes(blob)
-        return {"rows": len(rows), "bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest(),
+        h, size = hashlib.sha256(), 0
+        with open(out / name, "wb") as fh:                       # streamed row by row: no joined copy of the whole file
+            for x in rows:
+                b = (json.dumps({**x[form], "split": split}) + "\n").encode("utf-8")
+                fh.write(b)
+                h.update(b)
+                size += len(b)
+        return {"rows": len(rows), "bytes": size, "sha256": h.hexdigest(),
                 "tokens": sum(x[form]["n_tokens"] for x in rows), "trained_tokens": sum(x[form]["n_trained"] for x in rows)}
 
     files = {"a2_train.jsonl": write("a2_train.jsonl", train, "a2", "train"),
@@ -168,23 +206,115 @@ def build(packs: list[Path], tokenizer: Path, table: Path, max_tokens: int, out:
                "train_rows": len(train), "dev_rows": len(dev), "dev_rows_not_used": dev_dropped,
                "train_buckets": by(train, "bucket"), "dev_buckets": by(dev, "bucket"), "train_effort": by(train, "effort"),
                "tokens_p50_p90_p99": {"a2": tok_q(train, "a2"), "a4": tok_q(train, "a4")}, "files": files,
-               "tokenizer_sha256": sha256_file(tokenizer),
+               "tokenizer_sha256": sha256_file(tokenizer) if tokenizer else None, **route_fields(retok),
+               "firewall_record_sha256": sha256_file(record) if check_hashes else None,
                "seconds": {"hash_inputs": round(t_hash, 1), "scan": round(t_scan, 1),
                            "total": round(time.perf_counter() - t0, 1)}}
     (out / "slice.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return summary
 
 
+def write_native_receipt(files: dict, codec: dict, max_tokens: int, out: Path) -> dict:
+    """The receipt of native rows that did not come from the OCR2 slice: any validated sft-record-v1 files (chat, selected-turn, Indic, math, tool-call
+    data), keyed by split name ({"train": path, "eval": path}). Every row is validated against the pinned codec (`codec`: dictionary_sha256 and
+    encoder_sha256), must have a trained assistant turn and fit `max_tokens` (a row over it is a refusal naming the counts, never a silent crop or
+    drop). The receipt binds each file by sha256 and reports kept rows, rejected rows and trained targets per source (the record's `set`), which is
+    what sft_g5.py's `--slice-receipt` checks. The OCR2 A2/A4 comparison above stays its own named experiment."""
+    import native_route  # noqa: PLC0415
+    nc = native_route.native_codec_module()
+    expect = dict(codec)
+    sources: dict = {}
+    entries: dict = {}
+    rejected: dict = {}
+    for split, path in files.items():
+        path = Path(path)
+        n, tokens, targets = 0, 0, 0
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            src = str(r.get("set") or str(r.get("id", "")).split("/")[0])
+            cell = sources.setdefault(src, {}).setdefault(split, {"kept": 0, "rejected": 0, "targets": 0})
+            try:
+                nc.validate_record(r, expect_codec=expect)
+            except ValueError as exc:
+                raise ValueError(f"{path.name}: row {r.get('id')}: {exc}") from None
+            if not any(t["train"] for t in r["turns"]):
+                raise ValueError(f"{path.name}: row {r.get('id')}: no trained assistant turn, so no supervised target")
+            if len(r["input_ids"]) > max_tokens:
+                cell["rejected"] += 1
+                rejected[src] = rejected.get(src, 0) + 1
+                continue
+            cell["kept"] += 1
+            cell["targets"] += int(sum(r["loss_mask"]))
+            n += 1
+            tokens += len(r["input_ids"])
+            targets += int(sum(r["loss_mask"]))
+        data = path.read_bytes()
+        entries[path.name] = {"split": split, "rows": n, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "tokens": tokens,
+                              "trained_tokens": targets}
+    if rejected:
+        raise ValueError(f"rows exceed max_tokens {max_tokens} (rejected rows by source: {rejected}): re-render them with a larger profile or "
+                         "remove them; a row is never cropped")
+    rec = {"schema": "g10-sft-slice/1", "kind": "native-files", "route": "native", "codec": expect, "max_tokens": max_tokens,
+           "files": entries, "sources": sources, "firewall_record_sha256": None}
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
+def main_native_files(argv) -> int:
+    p = argparse.ArgumentParser(prog="sft_slice_v1.py native-files", description="receipt for native sft-record-v1 files of any source (not the OCR2 slice)")
+    p.add_argument("--train", type=Path, required=True)
+    p.add_argument("--eval", type=Path, required=True)
+    p.add_argument("--expect-dictionary-sha", required=True)
+    p.add_argument("--expect-encoder-sha", required=True)
+    p.add_argument("--max-tokens", type=int, required=True)
+    p.add_argument("--out", type=Path, required=True, help="the slice.json that sft_g5.py --slice-receipt takes")
+    a = p.parse_args(argv)
+    try:
+        rec = write_native_receipt({"train": a.train, "eval": a.eval}, {"dictionary_sha256": a.expect_dictionary_sha, "encoder_sha256": a.expect_encoder_sha},
+                                   a.max_tokens, a.out)
+    except ValueError as exc:
+        p.error(str(exc))
+    print(json.dumps({"files": {k: {x: v[x] for x in ("rows", "trained_tokens")} for k, v in rec["files"].items()}, "sources": rec["sources"]}))
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "native-files":
+        return main_native_files(argv[1:])
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--packs", type=Path, nargs="+", required=True)
-    p.add_argument("--tokenizer", type=Path, required=True)
-    p.add_argument("--byte-table", type=Path, required=True)
+    p.add_argument("--tokenizer", type=Path, help="LEGACY route: tokenizer.json (with --byte-table)")
+    p.add_argument("--byte-table", type=Path, help="LEGACY route: the KE2 raw table")
+    for flag in ("dictionary-dir", "encoder", "expect-dictionary-sha", "expect-encoder-sha"):
+        p.add_argument(f"--{flag}", help="NATIVE route: the final dictionary folder, its encoder, and their pinned sha256 (all four)")
+    p.add_argument("--firewall-record", type=Path, default=FIREWALL_RECORD,
+                   help="the firewall record listing the measured shards (a native pack needs the record written for ITS firewalled bytes)")
     p.add_argument("--max-tokens", type=int, default=2048)
     p.add_argument("--dev-rows", type=int, default=256)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
-    s = build(a.packs, a.tokenizer, a.byte_table, a.max_tokens, a.out, a.dev_rows)
+    native = [a.dictionary_dir, a.encoder, a.expect_dictionary_sha, a.expect_encoder_sha]
+    if any(native) and not all(native):
+        p.error("the native route needs --dictionary-dir, --encoder, --expect-dictionary-sha and --expect-encoder-sha together")
+    if any(native) == bool(a.tokenizer or a.byte_table):
+        p.error("give one route: the native flags, or the legacy --tokenizer and --byte-table")
+    retok = None
+    if any(native):
+        import native_route  # noqa: PLC0415
+        import sft_rows  # noqa: PLC0415
+        try:
+            retok = sft_rows.NativeRetok(native_route.open_codec({"dictionary_dir": a.dictionary_dir, "encoder": a.encoder,
+                                                                   "dictionary_sha256": a.expect_dictionary_sha, "encoder_sha256": a.expect_encoder_sha}))
+        except (native_route.NativeRouteError, RuntimeError, OSError) as exc:
+            p.error(f"native route refused: {exc}")
+    elif not (a.tokenizer and a.byte_table):
+        p.error("the legacy route needs both --tokenizer and --byte-table")
+    s = build(a.packs, a.tokenizer, a.byte_table, a.max_tokens, a.out, a.dev_rows, record=a.firewall_record, retok=retok)
     print(json.dumps({k: s[k] for k in ("train_rows", "dev_rows", "stats", "train_buckets", "seconds")}))
     return 0
 

@@ -33,7 +33,7 @@ class OnMain(unittest.TestCase):
 
     def test_one_row_per_source_row_in_the_same_order(self):
         self.assertEqual([r["pack_id"] for r in self.caps], [r["pack_id"] for r in self.sources])
-        self.assertEqual(len(self.caps), 79)
+        self.assertEqual(len(self.caps), 83)
 
     def test_rows_1223_proposes_or_holds_are_not_queued(self):
         for s, c in zip(self.sources, self.caps):

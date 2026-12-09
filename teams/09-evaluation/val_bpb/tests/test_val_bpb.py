@@ -125,11 +125,14 @@ def write_shards(root: Path, art, raw_extra=0, n_bytes_extra=0, texts_by_pack=No
 
 
 def run(tmp_path, art, monkeypatch, *args, weights=("--random-init",)):
+    # --max-batch-tokens has no default; 64 here (a test's own value). Put it first so the recorded
+    # command prefix stays stable under TSAI's required-flag change and under #1518's rebase.
     config = tmp_path / "config.json"
     config.write_text(json.dumps({"config": {"model": TINY}}), encoding="utf-8")
     monkeypatch.setattr(val_bpb, "load_artifacts", lambda t5, a, m: art)
     out = tmp_path / f"out{len(list(tmp_path.glob('out*')))}"
-    val_bpb.main([*args, "--repo", str(REPO), "--model-config", str(config), "--tokenizer", "unused",
+    budget = [] if any(a == "--max-batch-tokens" for a in args) else ["--max-batch-tokens", "64"]
+    val_bpb.main([*budget, *args, "--repo", str(REPO), "--model-config", str(config), "--tokenizer", "unused",
                   *weights, "--out", str(out)])
     return json.loads((out / "val_bpb.json").read_text(encoding="utf-8"))
 
@@ -174,7 +177,7 @@ def test_outputs_record_no_local_folder_names(tmp_path, art, monkeypatch):
     h = doc["header"]
     assert h["byte_table"] == val_bpb.BYTE_TABLE  # inside the repo: repo-relative
     assert (h["input"], h["model_config"]) == ("text", "config.json")  # outside: the name only
-    assert h["command"].startswith("val_bpb.py --packs text --repo ")
+    assert h["command"].startswith("val_bpb.py --max-batch-tokens 64 --packs text --repo "), h["command"]
 
 
 def test_shard_mode_divides_by_n_raw_bytes(tmp_path, art, monkeypatch):
@@ -339,6 +342,59 @@ def test_text_windows_use_the_eos_as_start_token(tmp_path, art):
     assert prod.windows[0][0][0] == EOS and lab.windows[0][0][0] == art.bos_id
     assert prod.windows[-1][1][-1] == EOS and prod.windows[-1][2][-1] == 0
     assert prod.raw_bytes == lab.raw_bytes
+
+
+def test_reference_mode_needs_a_reference_step(tmp_path, art, monkeypatch, capsys):
+    # TSAI's stage-value rule (6 Dec): the step to compare with has no default (it was dry run 2's 1221)
+    jsonl, sources = write_mini_heldout(tmp_path)
+    metrics = tmp_path / "metrics.jsonl"
+    metrics.write_text(json.dumps({"step": 1, "val/bpb": 1.0}) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        run(tmp_path, art, monkeypatch, "--jsonl", str(jsonl), "--sources", str(sources), "--reference-metrics", str(metrics))
+    assert e.value.code == 2 and "--reference-step" in capsys.readouterr().err
+
+
+def test_the_batch_has_no_default(capsys):
+    # TSAI's stage-value rule (6 Dec): the scoring batch is given at run time (it was Team 5's EVAL_BATCH_TOKENS, 4096)
+    with pytest.raises(SystemExit) as e:
+        val_bpb.parse(["--packs", "p", "--model-config", "c", "--tokenizer", "t", "--random-init", "--out", "o"])
+    assert e.value.code == 2 and "--max-batch-tokens" in capsys.readouterr().err
+
+
+def run_block(tmp_path, art, monkeypatch, block_size, max_batch_tokens, *args):
+    # val_bpb.py at another block_size and batch
+    config = tmp_path / f"config{block_size}.json"
+    config.write_text(json.dumps({"config": {"model": dict(TINY, block_size=block_size)}}), encoding="utf-8")
+    monkeypatch.setattr(val_bpb, "load_artifacts", lambda t5, a, m: art)
+    out = tmp_path / f"out{len(list(tmp_path.glob('out*')))}"
+    val_bpb.main([*args, "--repo", str(REPO), "--model-config", str(config), "--tokenizer", "unused", "--random-init",
+                  "--max-batch-tokens", str(max_batch_tokens), "--out", str(out)])
+    return json.loads((out / "val_bpb.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("block_size", [16, 24, 32])
+def test_any_batch_that_holds_a_window_gives_the_same_bits(tmp_path, art, monkeypatch, block_size):
+    # The batch is the one given, recorded in the header. One window per batch and 4096 tokens per batch give the same
+    # bits up to float rounding: a CPU run differs at about 1e-8 at block sizes 16 and 24, so the check is rel 1e-7.
+    write_packs(tmp_path / "text")
+    tight = run_block(tmp_path, art, monkeypatch, block_size, block_size, "--packs", str(tmp_path / "text"))
+    assert tight["header"]["max_batch_tokens"] == block_size
+    assert tight["header"]["segmentation"] == f"bpb@tokwin ({block_size}-token windows)"
+    roomy = run_block(tmp_path, art, monkeypatch, block_size, 4096, "--packs", str(tmp_path / "text"))
+    assert roomy["header"]["max_batch_tokens"] == 4096
+    kn = next(r for r in tight["result"]["packs"] if r["pack"] == "ind-kn-sangraha-v")
+    assert kn["scored_tokens"] > block_size   # the long document fills more than one window
+    assert tight["result"]["all"]["bpb_pooled"] == pytest.approx(roomy["result"]["all"]["bpb_pooled"], rel=1e-7)
+    for x, y in zip(tight["result"]["packs"], roomy["result"]["packs"]):
+        assert (x["pack"], x["scored_tokens"]) == (y["pack"], y["scored_tokens"])
+        assert x["nll_nats"] == pytest.approx(y["nll_nats"], rel=1e-7)
+
+
+def test_a_batch_below_the_window_stops(tmp_path, art, monkeypatch):
+    # --max-batch-tokens is used as given, not raised to the window: below the window Team 5's own check stops the run.
+    write_packs(tmp_path / "text")
+    with pytest.raises(ValueError, match="exceeds token budget"):
+        run_block(tmp_path, art, monkeypatch, 16, 8, "--packs", str(tmp_path / "text"))
 
 
 def test_reference_mode_needs_the_lab_rule(tmp_path, art, monkeypatch, capsys):

@@ -780,3 +780,35 @@ def test_first_shard_is_one_of_the_settings_of_an_out_folder(run, tmp_path, tabl
     with pytest.raises(SystemExit) as e:
         go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--first-shard", "64")
     assert "was made with" in str(e.value) and "use a new --out" in str(e.value)
+
+
+def test_v3_pa002_max_doc_bytes_reaches_the_writer_and_is_in_the_settings_and_the_reports(run, tmp_path, table):
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--max-doc-bytes", "5000000")
+    assert s["settings"]["max_doc_bytes"] == 5_000_000
+    reports = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(out.glob("*.quality_report.json"))]
+    assert reports and all(r["policy"]["max_doc_bytes"] == 5_000_000 for r in reports)
+
+
+def test_v3_pa002_the_default_is_recorded_too(run, tmp_path, table):
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40")
+    assert s["settings"]["max_doc_bytes"] == rs.shard_writer.DEFAULT_MAX_DOC_BYTES
+
+
+def test_v3_pa002_a_rerun_with_another_byte_budget_is_refused(run, tmp_path, table):
+    go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40")
+    with pytest.raises(SystemExit, match="was made with"):
+        go(run, tmp_path, table, "--pack", "pk-a", "--tokens", "40", "--max-doc-bytes", "1000")
+
+
+@pytest.mark.parametrize("bad", ["0", "-5"])
+def test_v3_pa002_the_guard_cannot_be_turned_off_in_the_runner(run, tmp_path, table, bad):
+    with pytest.raises(SystemExit, match="max-doc-bytes"):
+        go(run, tmp_path, table, "--pack", "pk-a", "--max-doc-bytes", bad)
+    assert not (tmp_path / "shards").exists()
+
+
+def test_v3_pa002_a_small_budget_leaves_out_what_is_over_it_before_encoding(run, tmp_path, table):
+    code, out, s = go(run, tmp_path, table, "--pack", "pk-a", "--max-doc-bytes", "1")
+    parts = [v for k, v in s["parts"].items() if k.startswith("train/")]
+    assert parts and all(v["status"] == "all_left_out" and v["left_out"]["oversize"] > 0 for v in parts)
+    assert s["settings"]["max_doc_bytes"] == 1

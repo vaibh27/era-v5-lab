@@ -1,0 +1,16 @@
+$ python -B teams/04-ke2/results/timing/r1_lattn_chunked/check_output_held.py --review <review> --d-model 4096 --n-layer 24 --batch 1 --seq 4096 --block 23
+# code: 696ec5fbe5b8884135578a0d459e5da24f006f1b
+block 23, output held (bench_lattn_chunked): peak 8433 MiB allocated
+block 23, output not bound (#1321): peak 8401 MiB allocated
+block 23, output held (bench_lattn_chunked): peak 8433 MiB allocated
+block 23, output not bound (#1321): peak 8401 MiB allocated
+one [1, 4096, 4096] bf16 tensor: 32 MiB
+
+$ python -B teams/04-ke2/results/timing/r1_lattn_chunked/check_output_held.py --review <review> --d-model 2048 --n-layer 16 --batch 4 --seq 2048 --block 15
+# code: 696ec5fbe5b8884135578a0d459e5da24f006f1b
+block 15, output held (bench_lattn_chunked): peak 5617 MiB allocated
+block 15, output not bound (#1321): peak 5585 MiB allocated
+block 15, output held (bench_lattn_chunked): peak 5617 MiB allocated
+block 15, output not bound (#1321): peak 5585 MiB allocated
+one [4, 2048, 2048] bf16 tensor: 32 MiB
+

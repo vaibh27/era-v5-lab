@@ -1,5 +1,7 @@
 """Run G5 through Team 7's real filesystem commit and restore path."""
 
+from contextlib import redirect_stderr
+import io
 import itertools
 import json
 import os
@@ -41,7 +43,7 @@ class Team7CheckpointTests(unittest.TestCase):
                     args = [
                         "trainer", "--config", "fixture.yaml", "--tokenizer", "fixture.json",
                         "--byte-table", "fixture.npz", "--train-data", str(train),
-                        "--heldout-data", str(val), "--out", str(root / "out"),
+                        "--heldout-data", str(val), "--eval-batch-tokens", "64", "--out", str(root / "out"),
                         "--smoke", "--smoke-steps", "1", "--smoke-batch-size", "1",
                         "--checkpoint-store", str(root / "store"), "--run-id", "nonfinite", *flags,
                     ]
@@ -137,7 +139,7 @@ class Team7CheckpointTests(unittest.TestCase):
             val.write_text('{"text":"bbbb"}\n', encoding="utf8")
             common = [
                 "train_week2.py", "--config", "fixture.yaml", "--tokenizer", "fixture.json",
-                "--byte-table", "fixture.npz", "--train-data", str(train), "--heldout-data", str(val),
+                "--byte-table", "fixture.npz", "--train-data", str(train), "--heldout-data", str(val), "--eval-batch-tokens", "64",
                 "--smoke", "--smoke-steps", "4", "--smoke-batch-size", "1",
                 "--checkpoint-store", str(root / "store"), "--run-id", "g5-allow", "--checkpoint-interval-s", "600",
             ]
@@ -182,13 +184,16 @@ class Team7CheckpointTests(unittest.TestCase):
             self.assertEqual(list(Path(temp).iterdir()), [checkpoint])
 
     def test_quality_run_requires_team7_store_before_loading_inputs(self):
-        args = ["trainer"]
+        # The held-out batch budget has no default (#1535). Without it the run would stop at the missing option.
+        args = ["trainer", "--eval-batch-tokens", "64"]
         for name in ("config", "tokenizer", "byte-table", "train-data", "heldout-data", "out"):
             args.extend([f"--{name}", "unused"])
         with patch.object(sys, "argv", args), patch.object(train_week2, "load_runtime") as load:
-            with self.assertRaises(SystemExit) as failure:
+            with self.assertRaises(SystemExit) as failure, redirect_stderr(io.StringIO()) as err:
                 train_week2.main()
         self.assertEqual(failure.exception.code, 2)
+        # Exit 2 alone is any argparse error (a missing required option exits 2 as well).
+        self.assertIn("Quality runs require --checkpoint-store and --run-id for Team 7 commits", err.getvalue())
         load.assert_not_called()
 
     def check_resume(self, optimizer, mtp, at_start=False, precommit=False, device="cpu", failure=None, check_fresh=False):
@@ -218,7 +223,7 @@ class Team7CheckpointTests(unittest.TestCase):
             common = [
                 "train_week2.py", "--config", "fixture.yaml",
                 "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                "--train-data", str(train), "--heldout-data", str(val),
+                "--train-data", str(train), "--heldout-data", str(val), "--eval-batch-tokens", "64",
                 "--smoke", "--smoke-steps", "5", "--smoke-batch-size", "1",
                 "--logger-factory", "g5_adapter:make_writer",
                 "--device", device,

@@ -1165,3 +1165,46 @@ def test_mismatch_probe_and_screen_ladder_run(fx, run_folder, tmp_path):
     s = json.loads((tmp_path / "l.json").read_text())["screens"]["s"]
     assert s["overall"] == {"prompts": 2, "pass_rate": 0.25, "mixed_share": 0.5, "pass_at_k": 0.5, "all_pass_share": 0.0}
     assert s["by_length"]["short"]["mixed_share"] == 1.0 and s["by_length"]["long"]["mixed_share"] == 0.0
+
+
+# --- PT-012: the real Bundle entry point renders through the canonical wrapper ----------------------------------
+
+def _prefix_bundle():
+    """A Bundle with the real encode_generation_prefix, the real render.py and chat_template.jinja, and a stub native codec (no checkpoint)."""
+    sys.path.insert(0, str(TEAM10 / "chat-format"))
+    from splice_encode import ChatSplicer, LIVE_MARKERS  # noqa: PLC0415
+    mk = {m: 1000 + i for i, m in enumerate(LIVE_MARKERS)}
+    sp = ChatSplicer(lambda ts: [np.frombuffer(t.encode(), dtype=np.uint8).astype(np.uint32) for t in ts], mk)
+
+    class Native:
+        def encode(self, text):
+            return [int(x) for x in sp.encode(text)]
+    b = object.__new__(ta.Bundle)
+    b.render_mod = ta._load_render(TEAM10)
+    b.template_path = TEAM10 / "chat-format" / "chat_template.jinja"
+    b._template = None
+    b.native = Native()
+    b.special = {"tokens": {"im_start": {"id": mk["<|im_start|>"], "token": "<|im_start|>"}}, "stop_ids": [mk["<|im_end|>"], mk["<|endoftext|>"]]}
+    return b, sp
+
+
+def _tool_history(args, results):
+    calls = [{"type": "function", "id": f"c{i}", "function": {"name": "f", "arguments": args}} for i in range(len(results))]
+    return ([{"role": "user", "content": "go"}, {"role": "assistant", "content": "", "tool_calls": calls}]
+            + [{"role": "tool", "tool_call_id": f"c{i}", "content": r} for i, r in results])
+
+
+@pytest.mark.parametrize("name,args,results", [
+    ("object arguments", {"b": 2, "a": 1}, [(0, "ok")]),
+    ("spaced unsorted string arguments", '{ "b" : 2,  "a" : 1 }', [(0, "ok")]),
+    ("parallel calls, results reordered", {"x": 1}, [(1, "second"), (0, "first")]),
+    ("empty observation", {"x": 1}, [(0, "")]),
+])
+def test_encode_generation_prefix_accepts_tool_history_and_matches_the_canonical_render(name, args, results):
+    b, sp = _prefix_bundle()
+    msgs = _tool_history(args, results)
+    ids = b.encode_generation_prefix(msgs, effort="4k")          # raised "chat_template.jinja and render.py disagree" before PT-012
+    env = ta._load_template_env(TEAM10 / "chat-format")
+    text = env.render_template(b._template, msgs, effort="4k", add_generation_prompt=True)
+    assert ids == [int(x) for x in sp.encode(text)]
+    assert text.endswith("<|im_start|>assistant\n")

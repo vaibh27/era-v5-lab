@@ -217,6 +217,13 @@ class FakeS3:
         self.objects = {("made-up-bucket", f"corpus/shared/run/{p.relative_to(store).as_posix()}"): p.read_bytes()
                         for p in store.rglob("*") if p.is_file()}
 
+    def put_object(self, Bucket, Key, Body, ChecksumSHA256=None):
+        import base64
+        import hashlib
+        assert ChecksumSHA256 is None or base64.b64decode(ChecksumSHA256) == hashlib.sha256(Body).digest()
+        self.objects[(Bucket, Key)] = Body
+        self.put = getattr(self, "put", []) + [Key]
+
     def get_object(self, Bucket, Key):
         if (Bucket, Key) not in self.objects:
             raise FileNotFoundError(f"NoSuchKey {Key}")
@@ -350,13 +357,19 @@ def test_point_2_the_read_back_covers_part_manifests_signatures_and_the_done_mar
         assert files >= {o["key"] for o in json.loads(done_path(store, pack).read_text(encoding="utf-8"))["outputs"]}
 
 
+def stamped_key(store, pack):
+    """The stamped copy's key under PREFIX: <committed folder>/stamped/<drop list sha256>/parts/... (#1588 review)."""
+    dl_sha = json.loads(part_manifest(store, pack).read_text(encoding="utf-8"))["drop_list"]["sha256"]
+    return f"corpus/shared/run/out/{part_id(pack)}/stamped/{dl_sha}/parts/train/{pack}/part-00000.parquet.json"
+
+
 def test_point_2_a_restamped_part_manifest_reads_back_once_it_is_synced_up(store, tmp_path):
     dl = drop_list(tmp_path / "dl.csv", [["pk-b", "train", "pk-b/part-00000.parquet", "0", "b0", "H1"]])
-    old = FakeS3(store)
+    s3 = FakeS3(store)   # S3 as the workers uploaded it
     stamp(store, dl, ("pk-b",))
-    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=old)  # stamped here, not synced up
+    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=s3)  # stamped here, not synced up
     assert not r["verified"] and r["counts"]["restamped"] == 1
-    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=FakeS3(store))  # parts/** synced back up
+    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=s3, sync=True)
     assert r["verified"] and r["counts"]["restamped"] == 1
 
 
@@ -378,3 +391,52 @@ def test_point_2_an_upload_list_that_disagrees_with_a_manifest_fails(store):
     edit(done_path(store, "pk-a"), change)
     r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=FakeS3(store))
     assert not r["verified"] and any("is not the upload list's" in p or "not the manifest's" in p for p in r["problems"])
+
+
+
+# --- --sync-stamped: the stamped part manifests go back up, then everything is read back (#1546 review) -------------------
+
+def test_sync_uploads_only_the_stamped_manifests_then_reads_everything_back(store, tmp_path):
+    dl = drop_list(tmp_path / "dl.csv", [["pk-b", "train", "pk-b/part-00000.parquet", "0", "b0", "H1"]])
+    s3 = FakeS3(store)  # S3 as the workers uploaded it, before the stamp
+    stamp(store, dl)
+    assert not s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=s3)["verified"]  # not synced yet
+    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=s3, sync=True)
+    assert r["verified"] and r["counts"]["synced"] == 2 == r["counts"]["restamped"]
+    assert sorted(s3.put) == sorted(stamped_key(store, p) for p in ("pk-a", "pk-b"))   # new keys: no committed object is overwritten
+    assert [o["sha256"] for o in r["sync"]["objects"]] == [sha(part_manifest(store, p)) for p in ("pk-a", "pk-b")]
+
+
+def test_sync_leaves_a_changed_manifest_that_is_not_stamped(store):
+    edit(part_manifest(store, "pk-a"), lambda d: d.update(note="changed by hand"))
+    s3 = FakeS3(store)
+    s3.objects = {k: v for k, v in s3.objects.items()}  # S3 has the changed bytes too; the upload list does not
+    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, client=s3, sync=True)
+    assert r["counts"]["synced"] == 0 and not getattr(s3, "put", []) and not r["verified"]
+    assert any("is not the upload list's" in p for p in r["problems"])
+
+
+def test_sync_with_dry_run_only_lists_what_it_would_upload(store, tmp_path):
+    dl = drop_list(tmp_path / "dl.csv", [["pk-b", "train", "pk-b/part-00000.parquet", "0", "b0", "H1"]])
+    stamp(store, dl, ("pk-b",))
+    r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, dry_run=True, sync=True)
+    assert r["sync"]["objects"] == [{"key": stamped_key(store, "pk-b")[len("corpus/shared/run/"):],
+                                     "manifest": f"out/{part_id('pk-b')}/parts/train/pk-b/part-00000.parquet.json", "would_sync": True}]
+    assert r["counts"]["synced"] == 1 and r["verified"] is False
+
+
+def test_sync_through_boto3_against_moto(store, tmp_path, monkeypatch):
+    moto = pytest.importorskip("moto")
+    boto3 = pytest.importorskip("boto3")
+    for k, v in (("AWS_ACCESS_KEY_ID", "testing"), ("AWS_SECRET_ACCESS_KEY", "testing"), ("AWS_DEFAULT_REGION", "us-east-1")):
+        monkeypatch.setenv(k, v)  # moto's made-up credentials
+    dl = drop_list(tmp_path / "dl.csv", [["pk-b", "train", "pk-b/part-00000.parquet", "0", "b0", "H1"]])
+    with moto.mock_aws():
+        c = boto3.client("s3", region_name="us-east-1")
+        c.create_bucket(Bucket="made-up-bucket")
+        for p in store.rglob("*"):
+            if p.is_file():
+                c.upload_file(str(p), "made-up-bucket", f"corpus/shared/run/{p.relative_to(store).as_posix()}")
+        stamp(store, dl)
+        r = s3r.verify_store(store, store / "queue.jsonl", PREFIX, sync=True)
+        assert r["verified"] and r["counts"]["synced"] == 2 == r["counts"]["restamped"]

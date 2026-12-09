@@ -51,7 +51,7 @@ public pull requests. Never link to the CAP chat. Chat links are internal.
 How to fill it:
 
 1. The lead of each team in the Source column gives an OK on the sentences in a pull request comment
-   (`OK @handle`), or sends a new sentence.
+   (`lead OK`), or sends a new sentence.
 2. Edit each new sentence only for style, and send the edit back to the writer.
 3. TSAI names the run for the explaining panel and says what kind of run it is. For example: "the second dry run,
    a short test of the whole training setup before the main training run".
@@ -59,7 +59,7 @@ How to fill it:
    title.
 5. If a final panel title uses a term that is not in `glossary.md`, such as Eval-Mini, add the term to the glossary.
 6. Run `python teams/11-release/style/check_style.py <this file> --numbers` and clear every error.
-7. TSAI approves this pull request before the G11 lead merges it.
+7. TSAI approves and merges this pull request.
 
 | Panel | Source | Lead OK |
 |---|---|---|

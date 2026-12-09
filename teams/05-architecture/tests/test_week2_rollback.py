@@ -1,5 +1,7 @@
 """Minimal D4: explicit-step restore through G7's existing checkpoint contract."""
+from contextlib import redirect_stderr
 import copy
+import io
 import itertools
 import json
 import os
@@ -19,7 +21,8 @@ import train_week2
 
 class RollbackTests(unittest.TestCase):
     def test_invalid_options_fail_before_input_loading(self):
-        common = ['trainer']
+        # The held-out batch budget has no default (#1535). Without it every case would stop at the missing option.
+        common = ['trainer', '--eval-batch-tokens', '64']
         for name in ('config', 'tokenizer', 'byte-table', 'train-data', 'heldout-data', 'out'):
             common.extend([f'--{name}', 'unused'])
         for flags in (
@@ -32,9 +35,11 @@ class RollbackTests(unittest.TestCase):
             ['--skip', '1'], ['--branch', 'fork'], ['--allow-env-change'], ['--recover-precommit'],
         ):
             with self.subTest(flags=flags), patch.object(sys, 'argv', common + flags), patch.object(train_week2, 'load_runtime') as load:
-                with self.assertRaises(SystemExit) as failure:
+                with self.assertRaises(SystemExit) as failure, redirect_stderr(io.StringIO()) as err:
                     train_week2.main()
                 self.assertEqual(failure.exception.code, 2)
+                # Exit 2 alone is any argparse error: each case must stop on its own rule, not on a missing option.
+                self.assertNotIn('the following arguments are required', err.getvalue())
                 load.assert_not_called()
 
     def test_real_explicit_step_adamw_and_muon(self):
@@ -81,7 +86,7 @@ class RollbackTests(unittest.TestCase):
             train.write_text('{"text":"aaaa"}\n{"text":"aaa"}\n')
             val.write_text('{"text":"bbbb"}\n')
             common = ['trainer', '--config', 'fixture.yaml', '--tokenizer', 'fixture.json',
-                      '--byte-table', 'fixture.npz', '--train-data', str(train), '--heldout-data', str(val),
+                      '--byte-table', 'fixture.npz', '--train-data', str(train), '--heldout-data', str(val), '--eval-batch-tokens', '64',
                       '--smoke', '--smoke-steps', '5', '--smoke-batch-size', '1', '--device', device]
             if device == 'cuda':
                 common.extend(['--watchdog-s', '60'])

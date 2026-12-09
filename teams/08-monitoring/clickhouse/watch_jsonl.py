@@ -22,11 +22,14 @@ Rollbacks (#847). `g5_adapter.py` tags every line with the attempt that wrote th
 rollbacks in the run so far (`rollback_count`) and the step of the newest one (`rollback_step`). For a tagged file
 the watcher:
 - records the attempt in `run_attempts` (`run_attempts.sql`) before loading any line. The attempt is a new
-  rollback if its `rollback_count` is higher than any earlier attempt of the run has; a restarted watcher reuses
-  the row it wrote, so it never takes its own rollback for a crash resume.
-- writes `attempt`, and `branch` (= `rollback_count`), on every `metrics_raw` row.
-- skips only the lines the run's surviving branch already has: rows of this branch, and rows of older branches up
-  to `rollback_step`. So after a rollback to N the new steps above N are stored next to the abandoned ones, and a
+  rollback if its `reason` (below) is "rollback", or if its `rollback_count` is higher than any earlier attempt of
+  the run has. A restarted watcher reuses the row it wrote, so it never takes its own rollback for a crash resume.
+- writes `attempt`, and `branch`, on every `metrics_raw` row. The branch is `rollback_count`, except that a
+  rollback whose count did not go up (one to a checkpoint saved before the previous rollback) gets the run's
+  highest branch + 1, and a crash resume gets its parent attempt's branch. `run_attempts.rollback_count` stores it.
+- skips only the lines the run's surviving branch already has: rows of this branch, and rows of each older branch
+  up to the lowest step a rollback above it went back to. So after a rollback to N the new steps above N are
+  stored next to the abandoned ones, and a
   crash resume after a rollback is not blocked by the abandoned branch. The view `metrics_branches` marks
   the rows a later rollback cut off as `abandoned`; Grafana hides them unless asked.
 A file has one attempt: a line with other tags than the first line stops the watcher. Untagged files load as before.
@@ -220,6 +223,7 @@ class Watcher:
         self.tags: tuple[str, int, int | None] | None = None  # (attempt, rollback_count, rollback_step) if tagged
         self.lineage: dict = {}  # #1479's attempt block from the first line, {} without one
         self.new_rollback = False
+        self.branch = 0  # the branch this file's rows go on (see `_start_attempt`)
         self.started = False
         self.totals = {"batches": 0, "lines": 0, "rows": 0, "skipped_lines": 0}
 
@@ -266,35 +270,74 @@ class Watcher:
             f"WHERE run_id = {run} AND source_file = {sql_str(self.source_file)}"
         )
         self.offset, self.line_index = (int(resume[0][0]), int(resume[0][1])) if resume else (0, 0)
-        where = f"run_id = {run}"
-        if self.tags is not None:
+        if self.tags is None:
+            stored = self._select(f"SELECT DISTINCT step, rank FROM metrics_raw WHERE run_id = {run}")
+            self.stored = {(int(step), int(rank)) for step, rank in stored}
+        else:
             self._start_attempt()
-            _, count, step = self.tags
-            # The surviving branch: this branch, and older branches up to the newest rollback's step.
-            if count == 0:
-                where += " AND branch = 0"
-            else:
-                where += f" AND (branch = {count} OR (branch < {count} AND step <= {step}))"
-        stored = self._select(f"SELECT DISTINCT step, rank FROM metrics_raw WHERE {where}")
-        self.stored = {(int(step), int(rank)) for step, rank in stored}
+            # The surviving branch: this branch, and each older branch up to the lowest step a rollback above it
+            # went back to (as the `metrics_branches` view marks it), not only up to the newest rollback's step.
+            cuts = self._cuts()
+            fallback = self.tags[2] if self.tags[2] is not None else -1
+            stored = self._select(f"SELECT DISTINCT step, rank, branch FROM metrics_raw WHERE run_id = {run}")
+            self.stored = {(int(step), int(rank)) for step, rank, branch in stored
+                           if int(branch) == self.branch
+                           or (int(branch) < self.branch and int(step) <= cuts.get(int(branch), fallback))}
         self.started = True
         return True
 
     def _start_attempt(self) -> None:
-        """Find out whether this file's attempt is a new rollback, and record it in `run_attempts` if it is new."""
+        """Find out whether this file's attempt is a new rollback and which branch its rows go on, and record it in
+        `run_attempts` if it is new.
+
+        A rollback whose `reason` is "rollback" (#1479) is a new rollback whatever its count, and gets the branch
+        above the run's highest: a rollback to a checkpoint saved before the previous rollback restores a history
+        with the same count as the previous one (#1480 review item 3). A crash resume (`reason` "resume") goes on
+        its parent attempt's branch, else the run's highest. A file without the block keeps the count rule: a count
+        above every earlier attempt's is a new rollback, and the branch is the count."""
         attempt, count, step = self.tags
         run, att = sql_str(self.run_id), sql_str(attempt)
-        known = self._select(f"SELECT new_rollback, rollback_step FROM run_attempts "
+        known = self._select(f"SELECT new_rollback, rollback_step, rollback_count FROM run_attempts "
                              f"WHERE run_id = {run} AND attempt = {att} LIMIT 1")
         if known:  # a restarted watcher: keep the answer its first start wrote
             self.new_rollback = known[0][0] == "1"
+            self.branch = int(known[0][2])
         else:
             previous = self._select(f"SELECT max(rollback_count) FROM run_attempts WHERE run_id = {run}")
-            self.new_rollback = count > (int(previous[0][0]) if previous else 0)
-            row = {"run_id": self.run_id, "attempt": attempt, "rollback_count": count, "rollback_step": step,
+            top = int(previous[0][0]) if previous else 0
+            reason = self.lineage.get("reason", "")
+            if reason == "rollback":
+                self.new_rollback, self.branch = True, max(count, top + 1)
+            elif count > top:
+                self.new_rollback, self.branch = True, count
+            elif reason == "resume":
+                self.new_rollback, self.branch = False, self._parent_branch(self.lineage.get("parent_id", ""), top)
+            else:
+                self.new_rollback, self.branch = False, count
+            row = {"run_id": self.run_id, "attempt": attempt, "rollback_count": self.branch, "rollback_step": step,
                    "new_rollback": int(self.new_rollback), "source_file": self.source_file,
                    "first_seen": self._clock(), **self.lineage}
             self._exec("INSERT INTO run_attempts FORMAT JSONEachRow", data=(json.dumps(row) + "\n").encode("utf-8"))
+
+    def _parent_branch(self, parent: str, top: int) -> int:
+        """The branch of the attempt whose ID is `parent`, or `top` (the run's newest branch) if none has it."""
+        if parent:
+            hit = self._select(f"SELECT rollback_count FROM run_attempts WHERE run_id = {sql_str(self.run_id)} "
+                               f"AND attempt_id = {sql_str(parent)} LIMIT 1")
+            if hit:
+                return int(hit[0][0])
+        return top
+
+    def _cuts(self) -> dict[int, int]:
+        """Branch -> the lowest step a rollback above it went back to: the branch's rows above it are abandoned."""
+        cuts: dict[int, int] = {}
+        rows = self._select(f"SELECT rollback_count, rollback_step FROM run_attempts "
+                            f"WHERE run_id = {sql_str(self.run_id)} AND new_rollback = 1")
+        for branch, step in rows:
+            if step != "\\N":
+                for b in range(int(branch)):
+                    cuts[b] = min(cuts.get(b, int(step)), int(step))
+        return cuts
 
     def _parse_lines(self, complete: bytes) -> list[tuple[int, int, list[dict]]]:
         """Parse whole lines into `(step, rank, rows)`; any bad line fails the whole batch."""
@@ -380,7 +423,7 @@ class Watcher:
                 rows.extend(line_rows)
         if self.tags is not None:
             for r in rows:
-                r["attempt"], r["branch"] = self.tags[0], self.tags[1]
+                r["attempt"], r["branch"] = self.tags[0], self.branch
         if rows:
             body = "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows).encode("utf-8")
             self._exec("INSERT INTO metrics_raw FORMAT JSONEachRow", data=body)

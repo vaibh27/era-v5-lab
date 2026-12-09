@@ -1,0 +1,53 @@
+en-dclm: 221 docs with a C1 control, 92 changed, 618 repairs (618 in C1RP's output as repaired); C1R's later passes re-read 0 (changed 0); C1RP differs from C1R in 0 docs; v1.3 keeps 181 of 547 repaired characters in the docs it keeps, changes {'DA-A3-002: U+201D replaced by U+0022 (block of 1)': 232, 'DA-A3-002: U+2019 replaced by U+0027 (block of 1)': 111, 'DA-A3-002: U+201C replaced by U+0022 (block of 1)': 10, 'DA-A3-002: U+201D replaced by U+0022 (block of 2)': 3, 'DA-A3-002: U+201D replaced by U+2014 (block of 6)': 2, 'DA-A3-002: U+00C3 removed': 2, 'DA-A3-002: U+201A removed': 2, 'DA-A3-002: U+00C2 removed': 2, 'DA-A3-002: U+201D replaced by U+0022 U+0022 (block of 2)': 1, 'DA-A3-002: U+2018 replaced by U+0027 (block of 1)': 1}; drops 5 docs (Counter({'drop': 5}) on the raw text); ZWJ {}
+en-fineweb-edu: 0 docs with a C1 control, 0 changed, 0 repairs (0 in C1RP's output as repaired); C1R's later passes re-read 0 (changed 0); C1RP differs from C1R in 0 docs; v1.3 keeps 0 of 0 repaired characters in the docs it keeps, changes {}; drops 0 docs (Counter() on the raw text); ZWJ {}
+en-nemotroncc: 28 docs with a C1 control, 1 changed, 3 repairs (3 in C1RP's output as repaired); C1R's later passes re-read 0 (changed 0); C1RP differs from C1R in 0 docs; v1.3 keeps 3 of 3 repaired characters in the docs it keeps, changes {}; drops 0 docs (Counter() on the raw text); ZWJ {}
+en-nemotroncc-synth: 7 docs with a C1 control, 0 changed, 0 repairs (0 in C1RP's output as repaired); C1R's later passes re-read 0 (changed 0); C1RP differs from C1R in 0 docs; v1.3 keeps 0 of 0 repaired characters in the docs it keeps, changes {}; drops 0 docs (Counter() on the raw text); ZWJ {}
+math-finemath: 261 docs with a C1 control, 172 changed, 7805 repairs (7805 in C1RP's output as repaired); C1R's later passes re-read 0 (changed 0); C1RP differs from C1R in 0 docs; v1.3 keeps 7333 of 7357 repaired characters in the docs it keeps, changes {'DA-C2-001: U+00C3 removed': 5, 'DA-A1-005: U+200B removed': 3, 'DA-C2-001: U+2265 removed': 2, 'DA-D3-005: U+9898 removed': 2, 'DA-D3-005: U+76EE removed': 2, 'DA-C2-001: U+1FAD9 removed': 1, 'DA-C2-001: U+1F522 removed': 1, 'DA-C2-001: U+201C removed': 1, 'DA-C2-001: U+201D removed': 1, 'DA-C2-001: U+1F60A removed': 1, 'DA-C2-001: U+1F50E removed': 1, 'DA-C2-001: U+1F9E2 removed': 1, 'DA-D3-005: U+5730 removed': 1, 'DA-D3-005: U+5740 removed': 1, 'DA-D3-005: U+63CF removed': 1}; drops 12 docs (Counter({'drop': 12}) on the raw text); ZWJ {'repairs': 5, 'docs': 3, 'kept_after_v13': 5}
+math-megamath: 0 docs with a C1 control, 0 changed, 0 repairs (0 in C1RP's output as repaired); C1R's later passes re-read 0 (changed 0); C1RP differs from C1R in 0 docs; v1.3 keeps 0 of 0 repaired characters in the docs it keeps, changes {}; drops 0 docs (Counter() on the raw text); ZWJ {}
+fixture R001: PASS; v1.3: kept
+fixture R002: PASS; v1.3: kept
+fixture R003: PASS; v1.3: kept
+fixture R004: PASS; v1.3: kept
+fixture R005: PASS; v1.3: kept
+fixture R006: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R007: PASS; v1.3: kept
+fixture R008: PASS; v1.3: kept
+fixture R009: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R010: PASS; v1.3: kept
+fixture R011: PASS; v1.3: [('DA-A3-002', 'replaced by U+0027 (block of 1)')]
+fixture R012: PASS; v1.3: document dropped
+fixture R013: PASS; v1.3: kept
+fixture R014: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R015: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R016: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R017: PASS; v1.3: document dropped
+fixture R018: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R019: PASS; v1.3: kept
+fixture R020: PASS; v1.3: [('DA-A3-002', 'replaced by U+0022 (block of 1)')]
+fixture R021: PASS; actions ['drop', 'fix']
+fixture R022: PASS; v1.3: kept
+fixture R023: PASS; v1.3: kept
+fixture R024: PASS; v1.3: [('DA-D3-005', 'removed')]
+fixture R025: PASS; v1.3: kept
+fixture R026: PASS; v1.3: kept
+fixture R027: PASS; v1.3: kept
+fixture R028: PASS; v1.3: kept
+fixture R029: PASS; v1.3: kept
+fixture R030: PASS; v1.3: kept
+fixture R031: PASS; v1.3: kept
+fixture R032: PASS; v1.3: kept
+fixture R033: PASS; v1.3: kept
+fixture R034: PASS; v1.3: kept
+fixture R035: PASS; v1.3: kept
+fixture R036: PASS; v1.3: kept
+fixture R037: PASS; v1.3: kept
+fixture R038: PASS; v1.3: kept
+fixture R039: PASS; v1.3: document dropped
+fixture R040: PASS; v1.3: kept
+fixture R041: PASS; v1.3: kept
+fixture R042: PASS; v1.3: kept
+fixtures: 42 C1R rows, 42 pass
+{"clean_py_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a", "candidate_rules_py_sha256": "7e2b3ede3b9567946e3d207790a38df28873074eb1d08d81af56aa3c05fca08f", "c1_repair_option1_py_sha256": "ab335ac208e29ec059b68a313293dc9f977687e2bc5d6d102acfc0fd88751847", "fixtures_team1_json_sha256": "71ac2d0e110a0a3463eef58e685a90db7d9d1cbb18dfa70e40d8e3e92b83bbf3", "seconds": 60.0}
+real 60.43
+user 57.11
+sys 2.05

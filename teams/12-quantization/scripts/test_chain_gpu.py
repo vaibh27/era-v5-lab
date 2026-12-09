@@ -13,7 +13,7 @@ def inputs(tmp_path):
     for n in ("m.safetensors", "tok.json"):
         (tmp_path / n).write_text("{}")
     return ["--checkpoint", str(tmp_path / "m.safetensors"), "--tokenizer", str(tmp_path / "tok.json"),
-            "--work", str(tmp_path / "w"), "--out", str(tmp_path / "out")]
+            "--work", str(tmp_path / "w"), "--out", str(tmp_path / "out"), "--ctx", "2048"]
 
 
 class Done:
@@ -179,3 +179,12 @@ def test_all_three_stages_run_in_order_and_the_summary_has_the_gap_table(tmp_pat
     assert seen == ["quantize_eval.py", "measure_gguf_gap.py"] + ["minibench_gguf.py"] * 5
     md = (tmp_path / "out" / "chain_summary.md").read_text()
     assert "Gap to bf16 GGUF" in md and "| Q2_K | 2.0 | +0.0500 | +0.0100 |" in md and "mini/Q8_0/minibench.continuous.json" in md
+
+
+def test_ctx_is_required(tmp_path, capsys):
+    """TSAI's rule: no stage value has a default in code; the sequence length is passed in at run time."""
+    args = [x for x in inputs(tmp_path) if x not in ("--ctx", "2048")]
+    with pytest.raises(SystemExit) as e:
+        cg.main(args + ["--dry-run"], runner=lambda c: pytest.fail("ran"))
+    assert e.value.code == 2 and "--ctx" in capsys.readouterr().err
+

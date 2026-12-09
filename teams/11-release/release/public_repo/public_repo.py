@@ -13,6 +13,7 @@ large, or holds a key, a signed link or an e-mail address. A large file may go i
 do not change, because code names them (teams/<NN>-<name>/...). Needs Python and git only.
 """
 import argparse
+import ast
 import collections
 import datetime
 import hashlib
@@ -327,6 +328,81 @@ def outside(paths, kept, files):
     return [p for p in paths if p in files and p not in kept]
 
 
+# A try block with one of these handlers, or a bare except, goes on without the module, so its import is not needed.
+GOES_ON = {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"}
+
+
+def goes_on(node):
+    for h in node.handlers:
+        types = h.type.elts if isinstance(h.type, ast.Tuple) else [h.type]
+        if any(t is None or getattr(t, "id", getattr(t, "attr", "")) in GOES_ON for t in types):
+            return True
+    return False
+
+
+def imports(data):
+    """[(line, level, module, names)] of the import statements of Python code, except those in a try block that goes on
+    without the module. Code that does not parse gives []."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            tree = ast.parse(data)
+        except (SyntaxError, ValueError):
+            return []
+    tries, out = tuple(c for c in (getattr(ast, "Try", None), getattr(ast, "TryStar", None)) if c), []
+
+    def walk(node, skip):
+        if not skip and isinstance(node, ast.Import):
+            out.extend((node.lineno, 0, a.name, []) for a in node.names)
+        elif not skip and isinstance(node, ast.ImportFrom):
+            out.append((node.lineno, node.level, node.module or "", [a.name for a in node.names]))
+        guarded = isinstance(node, tries) and goes_on(node)
+        for child in ast.iter_child_nodes(node):
+            walk(child, skip or (guarded and any(child is b for b in node.body)))
+    walk(tree, False)
+    return out
+
+
+def modules(files):
+    """{module name: [files]}. Both x.py and x/__init__.py give the module x."""
+    out = collections.defaultdict(list)
+    for f in files:
+        if f.endswith(".py"):
+            parts = f[:-3].split("/")
+            out[parts[-2] if parts[-1] == "__init__" and len(parts) > 1 else parts[-1]].append(f)
+    return out
+
+
+def imports_out(src, kept, files):
+    """Kept Python files that import a module of the team folders that stays out: the file, its first such line and the
+    modules. A module is looked for in the team folder of the file, and in each team folder whose name the file holds,
+    such as 06-performance. A module of the standard library, or of no team folder, is not looked for. The module is
+    there when a kept file gives it."""
+    files, has, out = set(files), set(kept), []
+    mods = modules(files)
+    for f in kept:
+        if not f.endswith(".py") or os.path.getsize(os.path.join(src, f)) > 1e6:
+            continue
+        data, team, here = read(src, f), f.split("/")[1], f.split("/")[:-1]
+        missing = {}
+        for n, level, mod, names in imports(data):
+            for m in [mod] if mod else names:  # from . import a, b: each name can be a module of its own
+                if level:
+                    base = "/".join(here[:len(here) - level + 1] + m.split("."))
+                    found = [p for p in (base + ".py", base + "/__init__.py") if p in files]
+                    name = "." * level + m
+                else:
+                    name = m.split(".")[0]
+                    if name in sys.stdlib_module_names:
+                        continue
+                    found = [p for p in mods.get(name, []) if p.split("/")[1] == team or p.split("/")[1].encode() in data]
+                if found and not any(p in has for p in found):
+                    missing.setdefault(name, n)
+        if missing:
+            out.append(f"{f} line {min(missing.values())} imports {', '.join(sorted(missing))}")
+    return out
+
+
 def build(root, kept, out, root_files, source=None):
     if os.path.exists(out) and os.listdir(out):
         raise SystemExit(f"{out} is not empty")
@@ -412,6 +488,7 @@ def main(argv=None):
                 continue  # the list of this tool names every path that stays out
             if f.endswith((".py", ".sh", ".sbatch", ".yaml", ".json")) and size[f] < 1e6:
                 needs.update(outside(named_paths(read(src, f).decode("utf-8", "replace")), has, on_main))
+        out_imports = imports_out(src, kept, size)
         allow = layout.get("allow_large", {})
         big = large(src, kept, layout["max_file_mb"], allow)
         secret = [f"{k}: {r}" for k, rows in sorted(scan(src, kept, SECRETS).items()) for r in rows]
@@ -424,7 +501,8 @@ def main(argv=None):
                             ("held-back files (must be 0)", head), ("large files (must be 0)", big),
                             ("keys, signed links and e-mail addresses (must be 0)", secret),
                             ("paths that the README names and the public repository lacks", gap),
-                            ("paths that kept code names and the public repository lacks", sorted(needs))):
+                            ("paths that kept code names and the public repository lacks", sorted(needs)),
+                            ("kept Python files that import a module that stays out", out_imports)):
             print(f"{title}: {len(rows)}")
             for r in rows if a.list else rows[:3]:
                 print("   ", r)

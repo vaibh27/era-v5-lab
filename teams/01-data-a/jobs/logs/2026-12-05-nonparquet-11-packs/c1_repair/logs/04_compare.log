@@ -1,0 +1,51 @@
+PASS the cards' packs are the cleaner's SCOPE for them
+PASS the same output files
+PASS the same cleaned parts in both manifests
+PASS the earlier run's parts match its manifest
+PASS the new run's parts match its manifest
+PASS each part: the earlier run's rows, and each document with a C1 control as the earlier cleaner makes C1RP's output
+PASS documents with a C1 control change only on the English and math packs
+PASS ZWNJ unchanged in every pack; ZWJ changes only by joiners the repair restores
+PASS every other file identical or explained
+PASS the same input manifest
+PASS the earlier cleaner is the earlier run's
+PASS the same Python and packages
+cadj-commits: C1 documents 2 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 12 -> 12
+cadj-notebooks: C1 documents 8 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 56 -> 56
+code-cpp: C1 documents 1 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 0 -> 0
+code-go: C1 documents 6 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 17 -> 17
+code-java: C1 documents 9 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 0 -> 0
+code-js-ts: C1 documents 3 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 38 -> 38
+code-python: C1 documents 3 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 26 -> 26
+code-rust: C1 documents 1 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 163 -> 163
+en-dclm: C1 documents 221 {'documents': 221, 'repaired_documents': 92, 'documents_differ': 87, 'zwj_restored': 0} repairs {'cp1252': 618} left 45 {'action drop -> drop': 8, 'action drop -> fix': 1, 'action fix -> fix': 212} ZWJ 35 -> 35
+en-nemotroncc: C1 documents 28 {'documents': 28, 'repaired_documents': 1, 'documents_differ': 1, 'zwj_restored': 0} repairs {'cp1252': 3} left 0 {'action drop -> drop': 1, 'action fix -> fix': 27} ZWJ 658 -> 658
+en-nemotroncc-synth: C1 documents 7 {'documents': 7, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {'action fix -> fix': 7} ZWJ 220 -> 220
+ind-hi-indiccorp: C1 documents 19 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 11171 -> 11171
+ind-mr-sangraha-v: C1 documents 3 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 1 -> 1
+ind-ta-sangraha-v: C1 documents 1 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 0 -> 0
+ind-te-sangraha-v: C1 documents 1 {'documents': 0, 'repaired_documents': 0, 'documents_differ': 0, 'zwj_restored': 0} repairs {} left 0 {} ZWJ 0 -> 0
+math-finemath: C1 documents 261 {'documents': 261, 'repaired_documents': 172, 'documents_differ': 160, 'zwj_restored': 5} repairs {'cp1252': 477, 'cp874': 1433, 'iso8859_7': 5895} left 8 {'action drop -> drop': 23, 'action fix -> fix': 91, 'action keep -> fix': 117, 'action keep -> keep': 30} ZWJ 22 -> 27
+files: 951 {'identical': 671, 'of a part whose rows differ': 26, 'record of the run': 5, 'cleaned part, identical': 82, 'part JSON, seconds only': 151, "part report, seconds and the cards' counts (no fix or drop)": 12, 'cleaned part, rows differ': 4}
+rule_counts.csv rows only in the earlier run: 22 only in the new: 24
+earlier f9c44091 in 1444766 out 1410276 {'drop': 34490, 'fix': 370447, 'keep': 1039829}
+new 82346075 in 1444766 out 1410277 {'drop': 34489, 'fix': 370565, 'keep': 1039712}
+seconds 91.3
+       92.02 real        98.95 user        19.66 sys
+          2320236544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2079838  page reclaims
+                2179  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4772  voluntary context switches
+              298481  involuntary context switches
+        861922683067  instructions retired
+        261112723679  cycles elapsed
+          2830552232  peak memory footprint

@@ -34,6 +34,7 @@ def _load(name: str, file: str):
 
 
 convert = _load("g10_convert_t", "convert.py")
+convert.REVISIONS.update({convert.licence_row(s)["source"]: "1" * 40 for s in convert.ADAPTERS})  # PT-009: every source is pinned explicitly (no default to main)
 records = _load("g10_records_t", "sft_v1_records.py")
 worklist = _load("g10_worklist_t", "sft_v1_worklist.py")
 T = convert.T
@@ -72,7 +73,7 @@ AGENT = {"uuid": "u1", "tools": [{"name": "f", "parameters": {}}], "messages": [
 def _write_rows(toy, set_id, rows, tmp_path, limit=None):
     out = tmp_path / "o.jsonl"
     with open(out, "w", encoding="utf-8") as sink:
-        _, manifest = convert.convert(set_id, rows, limit, toy, 0, sink)
+        _, manifest = convert.convert(set_id, rows, limit, toy, 0, sink, no_length_gate=True)
     return out, manifest
 
 
@@ -93,7 +94,8 @@ def test_batched_convert_equals_row_by_row(toy_tokenizer, tmp_path):
             continue
         enc = tok.encode(text, add_special_tokens=False)
         sample = {"id": f"sft-code-codeforces-cots/{i}", "set": "sft-code-codeforces-cots", "source_id": row["id"], "effort": effort,
-                  "text": text, "train_spans": [list(s) for s in spans], "input_ids": enc.ids,
+                  "text": text, "train_spans": [list(s) for s in spans],
+                  "problem_family": convert.problem_family_of(convert.codeforces_cots(row)), "input_ids": enc.ids,
                   "loss_mask": convert.token_mask(spans, enc.offsets)}
         digest.update((json.dumps(sample, ensure_ascii=False) + "\n").encode("utf-8"))
         lines += 1
@@ -213,10 +215,9 @@ def test_convert_reads_the_pinned_revision(monkeypatch):
     monkeypatch.setattr(convert, "REVISIONS", {"org/repo": "a" * 40})
     with pytest.raises(Boom):
         list(convert._one_file_rows("org/repo", "data/x.jsonl", 0, 1))
-    with pytest.raises(Boom):
+    with pytest.raises(convert.UnpinnedSourceError):   # PT-009: an unlisted id is an error, it does not read main
         list(convert._one_file_rows("other/repo", "data/x.jsonl", 0, 1))
-    assert seen[0] == f"https://huggingface.co/datasets/org/repo/resolve/{'a' * 40}/data/x.jsonl"
-    assert seen[1].endswith("/other/repo/resolve/main/data/x.jsonl")
+    assert seen == [f"https://huggingface.co/datasets/org/repo/resolve/{'a' * 40}/data/x.jsonl"]
 
 
 def test_hub_byte_guard_stops_a_run(monkeypatch):
@@ -349,7 +350,7 @@ def _make_full_output(toy, tmp_path, n_rows=7, rows_per_part=3):
 
     set_id, repo = "sft-code-commitpackft", "bigcode/commitpackft"
     rows = [dict(COMMIT, commit=f"c{i}", response=f"def f{i}(a):\n    return a + {i}\n") for i in range(n_rows)]
-    lines, manifest = convert.convert(set_id, rows, None, toy)
+    lines, manifest = convert.convert(set_id, rows, None, toy, no_length_gate=True)
     out_dir = tmp_path / "full" / set_id
     out_dir.mkdir(parents=True)
     names = []

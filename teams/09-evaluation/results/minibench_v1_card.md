@@ -169,8 +169,11 @@ python teams/09-evaluation/harness_lab/run_lab_ckpt.py \
   --tokenizer <p1536>/tokenizer.json \
   --tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b \
   --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz \
-  --profile full --cache <eval-hub-cache>
+  --profile full --cache <eval-hub-cache> --max-batch-tokens 4096
 ```
+
+`--max-batch-tokens` has no default (TSAI's stage-value rule, 6 Dec): it must hold one held-out window, the model's
+`block_size` (2048 for dry run 2).
 
 For timing with the published manifest and a seeded untrained model, use `minibench_lab.py --init-only` with `--device`, `--out` and the scorer options above. `--cache` can be repeated for separately staged snapshots. The scorer records hardware, Python, Torch and CUDA versions, time by phase, CPU threads and peak GPU memory. The JSON includes checkpoint identity when it scores a real commit.
 

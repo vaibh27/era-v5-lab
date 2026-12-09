@@ -40,8 +40,27 @@ def _file_module(name, path):
     return mod
 
 
+class _Leaves:
+    """Puts the given sys.modules entries in place and, on exit, restores exactly those names (nothing else)."""
+    def __init__(self, leaves):
+        self.leaves, self.saved = leaves, None
+
+    def __enter__(self):
+        self.saved = {n: sys.modules.get(n) for n in self.leaves}
+        sys.modules.update(self.leaves)
+        return self
+
+    def __exit__(self, *exc):
+        for n, old in self.saved.items():
+            if old is None:
+                sys.modules.pop(n, None)
+            else:
+                sys.modules[n] = old
+
+
 def _load_mtp():
-    """production mtp.py with its imports: the real files where they exist, else the stand-ins. Returns (module, path, stand-ins used)."""
+    """production mtp.py with its imports: the real files where they exist, else the stand-ins.
+    Returns (module, path, stand-ins used, leaves): leaves maps each "v5.model.x" name mtp.py imports to the module it got."""
     roots = [Path(os.environ["V5_REVIEW12"])] if os.environ.get("V5_REVIEW12") else []
     roots += [BESIDE / "era-v5-review-team-12"]
     root = next((r for r in roots if (r / "v5/model/mtp.py").exists()), None)
@@ -51,22 +70,40 @@ def _load_mtp():
         raise RuntimeError(f"{path}: sha256 {sha}, the tests were written for {MTP_SHA256} (298fc84)")
     model_dir = path.parent
     missing = [n for n in NEEDED if not (model_dir / f"{n}.py").exists()]
+    names = [f"v5.model.{n}" for n in ("norms",) + NEEDED]
     if not missing:                                     # the release is here: import the real package
         sys.path.insert(0, str(model_dir.parents[1]))
         import importlib
-        return importlib.import_module("v5.model.mtp"), path, []
+        mod = importlib.import_module("v5.model.mtp")
+        return mod, path, [], {n: sys.modules[n] for n in names}
     # Stand-in mode. Only the leaf names are registered (an import of "v5.model.x" finds them in sys.modules), so no
-    # fake "v5" package hides a real one (the group tests import era-v5-review-team-05's v5 package).
+    # fake "v5" package hides a real one (the group tests import era-v5-review-team-05's v5 package). They are
+    # registered only while mtp.py loads and while this file's tests run (setUpModule), never left behind.
     standins = _file_module("r3_standins", PIN / "standins.py")
     norms_path = model_dir / "norms.py" if (model_dir / "norms.py").exists() else PIN / "norms.py"
-    sys.modules.setdefault("v5.model.norms", _file_module("r3_norms", norms_path))
-    for n in NEEDED:
-        sys.modules.setdefault(f"v5.model.{n}", standins)
-    return _file_module("production_mtp", path), path, missing
+    norms = _file_module("r3_norms", norms_path)
+    leaves = {n: sys.modules.get(n, norms if n.endswith(".norms") else standins) for n in names}
+    with _Leaves(leaves):
+        mod = _file_module("production_mtp", path)
+    return mod, path, missing, leaves
 
 
-mtp, MTP_PATH, STANDINS = _load_mtp()
-GSA = sys.modules["v5.model.gsa"]
+mtp, MTP_PATH, STANDINS, LEAVES = _load_mtp()
+GSA = LEAVES["v5.model.gsa"]
+_LEAVES = _Leaves(LEAVES)
+
+
+def setUpModule():
+    """mtp.py imports v5.model.gsa inside forward(), so the leaves must be in sys.modules while the tests run. Another
+    file may remove them after collection (teams/04-ke2/expert_growth/source.py load_optim() deletes every v5 and
+    v5.* entry), so they are put back here, from the modules mtp.py was loaded with, and removed again after."""
+    _LEAVES.__enter__()
+
+
+def tearDownModule():
+    _LEAVES.__exit__(None, None, None)
+
+
 SMALL = dict(n_heads=4, n_kv_heads=2, head_dim=16, window=8, d_ffn=96)
 D, B, T, DEPTHS = 64, 2, 24, 3
 print(f"\n[R3 production MTP] mtp.py from {MTP_PATH} (sha256 {MTP_SHA256[:8]}); "

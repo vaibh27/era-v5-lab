@@ -1,0 +1,2107 @@
+{
+ "cleaners": {
+  "v1.4": {
+   "path": "teams/01-data-a/spec_v1_4/clean.py",
+   "sha256": "5589d8f43a147443217f4fc0eb866cbafa01f2ca23fe3fd38747c7ec13fd68d9"
+  },
+  "v1.5": {
+   "path": "teams/01-data-a/spec_v1_5/clean.py",
+   "sha256": "2cac16221740604c830c5e68d63c803d243d5b5acd8fec6fe2bf6ff2f9cb4b25"
+  }
+ },
+ "data_a_harm_sha256": "4dcc04bf8ac553c9c0b39c8812bd7275aee9c8727b80a7a5a026d0e3f7bbafd2",
+ "data_b_harm_sha256": "22d3064adf58478ec7c9677e8f5dd8fafd5455ca7ead9b16288493f1f22d10bb",
+ "limit_percent": 1,
+ "packs": {
+  "cadj-commits": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [
+       "47bb35e905ade74d"
+      ],
+      "changed": 1,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "47bb35e905ade74d"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 413,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [
+       "47bb35e905ade74d"
+      ],
+      "changed": 1,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "47bb35e905ade74d"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 413,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "cadj-notebooks": {
+   "v1.4": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   },
+   "v1.5": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   }
+  },
+  "cadj-stackexchange": {
+   "v1.4": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   },
+   "v1.5": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   }
+  },
+  "code-cpp": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 122,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-A6-001"
+    ],
+    "gold": 122,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "code-go": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 163,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-A6-001"
+    ],
+    "gold": 163,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "code-java": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 116,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-A6-001"
+    ],
+    "gold": 116,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "code-js-ts": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 204,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-A6-001"
+    ],
+    "gold": 204,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "code-python": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 141,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-A6-001"
+    ],
+    "gold": 141,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "code-rust": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 234,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-A6-001"
+    ],
+    "gold": 234,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "en-dclm": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 62,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 62,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "en-fineweb-edu": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 158,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 158,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "en-nemotroncc": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [
+       "45b126bd3b538779",
+       "48cb07c100d0d901"
+      ],
+      "changed": 2,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "056cc9bc44c927e2",
+     "45b126bd3b538779",
+     "48cb07c100d0d901",
+     "fd16036899796ca4"
+    ],
+    "clean_changed": 4,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 129,
+    "reason": "",
+    "rules_not_passing": [
+     "DA-F1-007"
+    ],
+    "status": "FAIL"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [
+       "45b126bd3b538779",
+       "48cb07c100d0d901"
+      ],
+      "changed": 2,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "056cc9bc44c927e2",
+     "45b126bd3b538779",
+     "48cb07c100d0d901",
+     "fd16036899796ca4"
+    ],
+    "clean_changed": 4,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 129,
+    "reason": "",
+    "rules_not_passing": [
+     "DA-F1-007"
+    ],
+    "status": "FAIL"
+   }
+  },
+  "en-nemotroncc-synth": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 326,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-003": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 326,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-bn-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "7c0457dedb71f333",
+     "016f4687d4a36ce9"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 227,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "7c0457dedb71f333",
+     "016f4687d4a36ce9"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [
+     "DB-C5-007"
+    ],
+    "gold": 227,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-bn-sangraha-v": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "fa5d153e743890ce"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 145,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "fa5d153e743890ce"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 145,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-gu-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 80,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 80,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-hi-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "8296566eea7d3680"
+    ],
+    "clean_changed": 0,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 185,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "8296566eea7d3680"
+    ],
+    "clean_changed": 0,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 185,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-hi-hplt": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 37,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 37,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-hi-indiccorp": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "3dff830fcad18cef",
+     "c1403c97611401f8"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 425,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "3dff830fcad18cef",
+     "c1403c97611401f8"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 425,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-hi-sangraha-s": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 24,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 24,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-hi-sangraha-v": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "8db11a691069d11f",
+     "ca34db0194d6b70e"
+    ],
+    "clean_changed": 2,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 219,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "8db11a691069d11f",
+     "ca34db0194d6b70e"
+    ],
+    "clean_changed": 2,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 219,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-kn-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "51f68b9da172f3ae"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 115,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "51f68b9da172f3ae"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 115,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-kn-sangraha-s": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 22,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 22,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-kn-sangraha-v": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 99,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 99,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-ml-fw2": {
+   "v1.4": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   },
+   "v1.5": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   }
+  },
+  "ind-mr-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "c85acdaeebe64599"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 158,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "c85acdaeebe64599"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 158,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-mr-sangraha-v": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 99,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 99,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-or-fw2": {
+   "v1.4": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   },
+   "v1.5": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   }
+  },
+  "ind-sa-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "1ece1474b414d6fe"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 71,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "1ece1474b414d6fe"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 71,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-ta-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 218,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 218,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-ta-sangraha-s": {
+   "v1.4": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   },
+   "v1.5": {
+    "cards_alone": {},
+    "clean_affected_ids": null,
+    "clean_changed": null,
+    "clean_dropped": null,
+    "disabled_rules_in_scope": [],
+    "gold": null,
+    "reason": "gold file missing",
+    "rules_not_passing": [],
+    "status": "NOT_TESTABLE"
+   }
+  },
+  "ind-ta-sangraha-v": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "2134d8e197faedf0"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 141,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "2134d8e197faedf0"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 141,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-te-fw2": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 17,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 17,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-te-sangraha-s": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 24,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 24,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "ind-te-sangraha-v": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "01418489e7410bdf",
+     "85644a4840025b6f"
+    ],
+    "clean_changed": 2,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 80,
+    "reason": "",
+    "rules_not_passing": [
+     "DB-C6-001"
+    ],
+    "status": "FAIL"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "01418489e7410bdf",
+     "85644a4840025b6f"
+    ],
+    "clean_changed": 2,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 80,
+    "reason": "",
+    "rules_not_passing": [
+     "DB-C6-001"
+    ],
+    "status": "FAIL"
+   }
+  },
+  "math-finemath": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-008": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-004": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "2d328b828fa97706",
+     "0f119a596e8b7f63"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 86,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "FAIL"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-008": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-004": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "2d328b828fa97706",
+     "0f119a596e8b7f63"
+    ],
+    "clean_changed": 1,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [
+     "DA-B4-001",
+     "DA-D3-005",
+     "DA-D6-001"
+    ],
+    "gold": 86,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "FAIL"
+   }
+  },
+  "math-megamath": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-008": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-004": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [],
+    "gold": 26,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-008": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-A3-004": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [],
+    "clean_changed": 0,
+    "clean_dropped": 0,
+    "disabled_rules_in_scope": [
+     "DA-B4-001",
+     "DA-D3-005"
+    ],
+    "gold": 26,
+    "reason": "",
+    "rules_not_passing": [],
+    "status": "PASS"
+   }
+  },
+  "sci-finepdfs": {
+   "v1.4": {
+    "cards_alone": {
+     "DA-A1-009": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "4b958ac1f45443b5",
+     "920855df51f37db8",
+     "d0a0a41263e845f5",
+     "eb6ad9726f2d7ddd",
+     "b6fd81dbf90b0d17"
+    ],
+    "clean_changed": 4,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 202,
+    "reason": "",
+    "rules_not_passing": [
+     "DA-C7-004"
+    ],
+    "status": "FAIL"
+   },
+   "v1.5": {
+    "cards_alone": {
+     "DA-A1-009": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-E3-005": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     },
+     "DA-F1-007": {
+      "affected_ids": [],
+      "changed": 0,
+      "dropped": 0,
+      "errors": 0
+     }
+    },
+    "clean_affected_ids": [
+     "4b958ac1f45443b5",
+     "920855df51f37db8",
+     "d0a0a41263e845f5",
+     "eb6ad9726f2d7ddd",
+     "b6fd81dbf90b0d17"
+    ],
+    "clean_changed": 4,
+    "clean_dropped": 1,
+    "disabled_rules_in_scope": [],
+    "gold": 202,
+    "reason": "",
+    "rules_not_passing": [
+     "DA-C7-004"
+    ],
+    "status": "FAIL"
+   }
+  }
+ },
+ "summary": {
+  "cards_alone_affected": {
+   "v1.4": {
+    "DA-A1-007": 0,
+    "DA-A1-008": 0,
+    "DA-A1-009": 0,
+    "DA-A3-003": 0,
+    "DA-A3-004": 0,
+    "DA-E3-005": 0,
+    "DA-F1-007": 3
+   },
+   "v1.5": {
+    "DA-A1-007": 0,
+    "DA-A1-008": 0,
+    "DA-A1-009": 0,
+    "DA-A3-003": 0,
+    "DA-A3-004": 0,
+    "DA-E3-005": 0,
+    "DA-F1-007": 3
+   }
+  },
+  "gold_documents": 4768,
+  "packs": 38,
+  "packs_where_clean_differs": {},
+  "packs_with_gold": 33,
+  "status": {
+   "v1.4": {
+    "ERROR": 0,
+    "FAIL": 4,
+    "NOT_TESTABLE": 5,
+    "PASS": 29
+   },
+   "v1.5": {
+    "ERROR": 0,
+    "FAIL": 4,
+    "NOT_TESTABLE": 5,
+    "PASS": 29
+   }
+  }
+ },
+ "timeout_seconds": 5
+}

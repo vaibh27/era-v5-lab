@@ -17,9 +17,10 @@ Licence, source, generator model and decision come from the Stage 1 table in
 Rows that do not fit the chat format are skipped and counted by reason, never patched.
 
 Usage:
-    python convert.py --set sft-code-codeforces-cots --hf-rows 1000 --out out/codeforces.jsonl
+    python convert.py --set sft-code-codeforces-cots --hf-file 1000 --revisions-json results/sft_v1_hf_pins.json \
+        --out out/codeforces.jsonl
     python convert.py --set sft-indic-aya-dataset --input aya_train.parquet --limit 1000 \
-        --out out/aya.jsonl --tokenizer tokenizer.json
+        --out out/aya.jsonl --tokenizer tokenizer.json --max-len N --revisions-json results/sft_v1_hf_pins.json
 
 Writes `<out>` and `<out>.manifest.json`. Data files are never committed.
 """
@@ -35,6 +36,7 @@ import importlib.util
 import json
 import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -45,11 +47,21 @@ from typing import Callable, Iterable, Iterator
 TEAM = Path(__file__).resolve().parents[1]
 LICENCE_TABLE = TEAM / "licences" / "licence_table.md"
 BYTES_READ = 0  # bytes fetched from the Hub by this process (progress reporting)
-REVISIONS: dict[str, str] = {}  # Hub dataset id -> commit sha to read (set by --revisions-json); unlisted ids read `main`
+REVISIONS: dict[str, str] = {  # Hub dataset id -> commit sha to read (--revisions-json adds to this); an unlisted id is an error, never `main`
+    "nvidia/When2Call": "0582f7749df63a96fdc3070932e83e72396ace53",
+}
+SHA_RE = re.compile(r"[0-9a-f]{40}")
+
+
+class UnpinnedSourceError(ValueError):
+    """A source has no pinned Hub revision (PT-009): there is no default to main."""
 
 
 def hub_revision(dataset: str) -> str:
-    return REVISIONS.get(dataset, "main")
+    sha = REVISIONS.get(dataset)
+    if sha is None or not SHA_RE.fullmatch(sha):
+        raise UnpinnedSourceError(f"{dataset} has no pinned Hub revision (a 40-hex commit sha is required, not {sha!r}); there is no default to main")
+    return sha
 
 
 def _guard_bytes() -> None:
@@ -69,6 +81,27 @@ def _load(name: str, path: Path):
 
 render = _load("g10_render", TEAM / "chat-format" / "render.py")
 text_prep = _load("g10_text_prep", TEAM / "swe-task" / "hindi_text_prep.py")
+env_identity = _load("g10_env_identity", Path(__file__).resolve().parent / "env_identity.py")
+post_adapters = _load("g10_post_adapters", TEAM / "adapters" / "post_adapters.py")
+FAMILY_RE = re.compile(r"pf:[0-9a-f]{20}|sha256:[0-9a-f]{64}")   # two registered key forms, see problem_family_keys_of
+_NATIVE = None
+
+
+def _native():
+    """sft/native_codec.py, loaded once by path (the codec route's record contract: seal, validate, NativeCodec)."""
+    global _NATIVE
+    if _NATIVE is None:
+        name = "g10_native_codec_for_convert"
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / "native_codec.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module            # a dataclass in the module looks itself up here
+        spec.loader.exec_module(module)
+        _NATIVE = module
+    return _NATIVE
+
+
+source_index = _load("g10_source_index_for_convert", Path(__file__).resolve().parent / "source_index.py")
+HELDOUT_FAMILY_REASON = "held-out problem family"
 T = render.T
 EFFORTS = sorted(render.EFFORT_BUDGETS, key=render.EFFORT_BUDGETS.get)
 ASSISTANT_HEAD = f"{T['im_start']}assistant\n"
@@ -79,6 +112,10 @@ TRACE = re.compile(
     ),
     re.S,
 )
+
+
+class IdentityGateError(RuntimeError):
+    """An environment-bound set lost too many rows to the environment-identity rule (see convert.ENV_SET_KINDS)."""
 
 
 class Skip(Exception):
@@ -126,6 +163,17 @@ def codeforces_cots(row: dict) -> list[dict]:
             raise Skip("assistant turn does not start with one <think>...</think> block")
         messages.append({"role": "assistant", "think": hit[1].strip(), "content": hit[2]})
     return messages
+
+
+# TOOL-04: sets whose records are bound to an execution environment. Each record of these sets carries {image_digest, repo_commit,
+# task_id, backend_kind} (env_identity.py); a row without a valid identity is skipped with a counted reason. All three are stored
+# transcripts of past runs (their real columns hold no image and no commit: "unavailable" is recorded explicitly), so the flag is
+# recorded_transcript; a set that a backend can re-run would be listed as runnable_backend and then needs a real digest and commit.
+ENV_SET_KINDS = {
+    "sft-code-swe-rebench-openhands": "recorded_transcript",
+    "sft-code-swe-zero-openhands": "recorded_transcript",
+    "sft-code-nemotron-terminal": "recorded_transcript",
+}
 
 
 def swe_rebench_openhands(row: dict) -> list[dict]:
@@ -227,6 +275,15 @@ def _text(value) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
+def _tool_message(message: dict, content: str) -> dict:
+    """A tool result with its exact content (also empty or whitespace) and the id of the call it answers (PT-006)."""
+    out = {"role": "tool", "content": content}
+    tid = message.get("tool_call_id")
+    if isinstance(tid, str) and tid:
+        out["tool_call_id"] = tid
+    return out
+
+
 def nemotron_chat(row: dict) -> list[dict]:
     """Rows with `messages` of role/content plus optional reasoning_content, tool_calls and tool turns.
 
@@ -250,8 +307,8 @@ def nemotron_chat(row: dict) -> list[dict]:
                 raise Skip("assistant turn is empty")
             messages.append(out)
         elif role == "tool":
-            # Commands with no output come back empty; render.py needs a non-empty tool turn.
-            messages.append({"role": "tool", "content": content if content.strip() else "(no output)"})
+            # An empty observation stays empty (typed empty string); the tool_call_id of the call it answers is carried.
+            messages.append(_tool_message(message, content))
         else:
             messages.append({"role": role, "content": content})
     if row.get("tools") and messages and messages[0]["role"] == "system":
@@ -260,6 +317,110 @@ def nemotron_chat(row: dict) -> list[dict]:
     elif row.get("tools"):
         tools = tools_json(row["tools"])
         messages.insert(0, {"role": "system", "content": f"Tools:\n{tools}"})
+    return messages
+
+
+def _literal_turn_mask(row: dict, n_turns: int, roles: list[str]) -> list[bool]:
+    """metadata.train_turns_mask of a Chat-v4 row as booleans, one per ORIGINAL message. Fails closed (Skip): missing, not a list,
+    wrong length, an entry that is not a literal boolean (True/False, or the integers 1/0), or a non-assistant turn marked as a target."""
+    meta = row.get("metadata")
+    mask = meta.get("train_turns_mask") if isinstance(meta, dict) else None
+    if not isinstance(mask, list):
+        raise Skip("train_turns_mask missing or not a list")
+    if len(mask) != n_turns:
+        raise Skip(f"train_turns_mask has {len(mask)} entries for {n_turns} messages")
+    out = []
+    for i, (m, role) in enumerate(zip(mask, roles)):
+        if m is True or m is False:
+            flag = m
+        elif type(m) is int and m in (0, 1):
+            flag = bool(m)
+        else:
+            raise Skip(f"train_turns_mask[{i}] is not a boolean ({m!r})")
+        if flag and role != "assistant":
+            raise Skip(f"train_turns_mask[{i}] marks a {role} turn as a target")
+        out.append(flag)
+    return out
+
+
+def nemotron_chat_v4(row: dict) -> list[dict]:
+    """Nemotron Chat-v4: nemotron_chat plus the source turn mask. Every message keeps `turn`, its ORIGINAL index in row["messages"]
+    (None for a message the adapter injects: the tools system turn); every assistant message carries `train`, the source mask value.
+    The empty-system drop and the tools insert shift the rendered position of a turn, never its identity."""
+    source = row["messages"]
+    flags = _literal_turn_mask(row, len(source), [m["role"] for m in source])
+    kept: list[tuple[int, dict]] = []
+    messages = nemotron_chat({**row, "messages": source, "tools": None})
+    # nemotron_chat drops empty system turns only, so the kept originals are the others in order
+    originals = [i for i, m in enumerate(source) if not (m["role"] == "system" and not _text(m.get("content")).strip())]
+    if len(originals) != len(messages):
+        raise Skip("adapter and source turns disagree")
+    for i, m in zip(originals, messages):
+        m["turn"] = i
+        if m["role"] == "assistant":
+            m["train"] = flags[i]
+    if row.get("tools"):
+        tools = tools_json(row["tools"])
+        if messages and messages[0]["role"] == "system":
+            messages[0] = {**messages[0], "content": f"{messages[0]['content']}\n\nTools:\n{tools}"}
+        else:
+            messages.insert(0, {"role": "system", "content": f"Tools:\n{tools}", "turn": None})
+    return messages
+
+
+_TOOLCALL_TEXT = re.compile(r"\s*<TOOLCALL>(.*)</TOOLCALL>\s*", re.S)
+
+
+def when2call_sft(row: dict) -> list[dict]:
+    """nvidia/When2Call train_sft: `tools` (each a JSON string with name, description, parameters, required) and `messages`.
+
+    Keeps the full tool schemas in the system turn (not just names), turns an assistant `<TOOLCALL>[{"name", "arguments"}]</TOOLCALL>`
+    text, or an already structured `tool_calls` list, into structured calls with empty text, and refuses (counted Skip) a tool schema or
+    call that is not valid JSON, a call to a tool that was not offered, and an assistant turn with neither text nor a call."""
+    tools: list[dict] = []
+    for tool in row.get("tools") or []:
+        if isinstance(tool, str):
+            try:
+                tool = json.loads(tool)
+            except ValueError:
+                raise Skip("tool schema is not valid JSON") from None
+        if not isinstance(tool, dict) or not isinstance(tool.get("name"), str):
+            raise Skip("tool schema has no name")
+        tools.append(tool)
+    offered = {t["name"] for t in tools}
+    messages: list[dict] = []
+    for message in row["messages"]:
+        role, content = message["role"], _text(message.get("content"))
+        if role != "assistant":
+            messages.append({"role": role, "content": content})
+            continue
+        calls = [{"function": c["function"] if isinstance(c.get("function"), dict) else {"name": c.get("name"), "arguments": c.get("arguments", {})},
+                  "id": c.get("id")} for c in message.get("tool_calls") or []]
+        hit = _TOOLCALL_TEXT.fullmatch(content)
+        if hit:
+            try:
+                parsed = json.loads(hit[1])
+            except ValueError:
+                raise Skip("tool call is not valid JSON") from None
+            if not isinstance(parsed, list) or not parsed or not all(isinstance(c, dict) and isinstance(c.get("name"), str)
+                                                                      and isinstance(c.get("arguments", {}), dict) for c in parsed):
+                raise Skip("tool call is not valid JSON")
+            calls += [{"function": {"name": c["name"], "arguments": c.get("arguments", {})}, "id": None} for c in parsed]
+            content = ""
+        if any(c["function"].get("name") not in offered for c in calls):
+            raise Skip("tool call names a tool that is not offered")
+        if not content.strip() and not calls:
+            raise Skip("assistant turn is empty")
+        out: dict = {"role": "assistant", "content": content}
+        if calls:
+            out["tool_calls"] = calls
+        messages.append(out)
+    if tools:
+        text = f"Tools:\n{tools_json(tools)}"
+        if messages and messages[0]["role"] == "system":
+            messages[0] = {"role": "system", "content": f"{messages[0]['content']}\n\n{text}"}
+        else:
+            messages.insert(0, {"role": "system", "content": text})
     return messages
 
 
@@ -341,6 +502,15 @@ def openr1_math_raw(row: dict) -> list[dict]:
 _SHAREGPT_ROLE = {"human": "user", "gpt": "assistant", "system": "system"}
 
 
+def first_user_turn_id(row: dict) -> str:
+    """OpenThoughts3 has no id column (difficulty, source, domain, conversations): the source id is a content id, the first 32 hex characters
+    of the sha256 of the first user turn (PT-009). `source` is a sub-dataset label, not unique per row, and is kept as its own field."""
+    for turn in row["conversations"]:
+        if _SHAREGPT_ROLE[turn["from"]] == "user":
+            return hashlib.sha256(turn["value"].encode("utf-8")).hexdigest()[:32]
+    raise Skip("no user turn to derive the source id from")
+
+
 def sharegpt_think(row: dict) -> list[dict]:
     """OpenThoughts3: `conversations` of from/value; the gpt turn opens with <think> ... </think>."""
     messages = []
@@ -405,7 +575,7 @@ def swe_zero(row: dict) -> list[dict]:
             calls = [{"function": c["function"], "id": c.get("id")} for c in message.get("tool_calls") or []]
             messages.append({"role": "assistant", "content": content, **({"tool_calls": calls} if calls else {})})
         elif role == "tool":
-            messages.append({"role": "tool", "content": content if content.strip() else "(no output)"})
+            messages.append(_tool_message(message, content))
         else:
             messages.append({"role": role, "content": content})
     return messages
@@ -577,9 +747,10 @@ ADAPTERS: dict[str, tuple[Callable[[dict], list[dict]], str, tuple[str, str], Ca
     "sft-math-openr1-math": (think_tag_messages, "uuid", ("file", "glob:all/train-"), None, "config all, 20 shards"),
     "sft-math-openr1-math-raw": (openr1_math_raw, "", ("file", "glob:data/"), _raw_verified,
         "all 39 shards; first generation, rows whose first generation passes llama_verification"),
-    "sft-stem-code-openthoughts3": (sharegpt_think, "", ("file", "glob:data/*.parquet"), None, "all 120 parquet shards"),
+    "sft-stem-code-openthoughts3": (sharegpt_think, first_user_turn_id, ("file", "glob:data/*.parquet"), None, "all 120 parquet shards"),
     "sft-code-opencodereasoning-2": (opencodereasoning_2, "id", ("file", "train/python/train-00000-of-00070.parquet"), None, "python, first shard"),
     "sft-science-nemotron-science": (nemotron_chat, "uuid", ("file", "data/MCQ.jsonl"), None, "MCQ file"),
+    "sft-agentic-when2call": (when2call_sft, "", ("file", "train/when2call_train_sft.jsonl"), None, "train_sft config (15,000 rows at the pinned revision)"),
     "sft-chat-nemotron-if-v1": (nemotron_chat, "uuid", ("file", "data/structured_outputs.jsonl"), None, "structured_outputs file"),
     "sft-chat-nemotron-if-v2": (nemotron_chat, "uuid", ("file", "data/reasoning_on.jsonl"), None, "reasoning_on file"),
     "sft-math-nemotron-proofs": (nemotron_chat_nonempty, "uuid", ("file", "data/lean.jsonl"), None, "whole lean file"),
@@ -605,6 +776,12 @@ ADAPTERS: dict[str, tuple[Callable[[dict], list[dict]], str, tuple[str, str], Ca
     "sft-dolly-15k": (dolly, "", ("file", "databricks-dolly-15k.jsonl"), None, ""),
 }
 
+CHAT_V4_SET = "sft-chat-nemotron-chat-v4"
+CHAT_V4_ENTRY = (nemotron_chat_v4, "uuid", ("file", "data/train.jsonl"), None,
+                 "rows with metadata.train_turns_mask only; a missing or malformed mask refuses the row")
+if LICENCE_TABLE.exists() and f"| {CHAT_V4_SET} |" in LICENCE_TABLE.read_text(encoding="utf-8"):
+    ADAPTERS[CHAT_V4_SET] = CHAT_V4_ENTRY   # registered only once its Stage 1 licence row exists (convert refuses a set without one)
+
 
 # --- licence table ---------------------------------------------------------------------------
 
@@ -627,10 +804,12 @@ def check_allowed(row: dict) -> None:
 
 # --- one row -> one sample -------------------------------------------------------------------
 
-def train_spans(text: str) -> list[tuple[int, int]]:
+def train_spans(text: str, messages: list[dict] | None = None) -> list[tuple[int, int]]:
     """Character spans SFT trains on: each assistant body plus its <|im_end|>.
 
-    Content can never hold a chat marker (render rejects it), so the markers are unambiguous.
+    Content can never hold a chat marker (render rejects it), so the markers are unambiguous. With `messages`, an assistant message
+    whose `train` is False (a Chat-v4 source turn the mask excludes) stays in the text as context and gets no span; the i-th span
+    belongs to the i-th assistant message, whatever the system turns the adapter dropped or injected.
     """
     spans, pos = [], 0
     while (start := text.find(ASSISTANT_HEAD, pos)) >= 0:
@@ -638,6 +817,11 @@ def train_spans(text: str) -> list[tuple[int, int]]:
         end = text.index(T["im_end"], start) + len(T["im_end"])
         spans.append((start, end))
         pos = end
+    if messages is not None:
+        owners = [m for m in messages if m.get("role") == "assistant"]
+        if len(owners) != len(spans):
+            raise Skip("assistant spans do not match the assistant messages")
+        spans = [sp for sp, m in zip(spans, owners) if m.get("train", True)]
     return spans
 
 
@@ -653,6 +837,34 @@ def token_mask(spans: list[tuple[int, int]], offsets: list[tuple[int, int]]) -> 
         i = bisect.bisect_right(starts, start) - 1
         mask.append(int(start < end and i >= 0 and end <= spans[i][1]))
     return mask
+
+
+OVERLENGTH = "overlength: more tokens than the profile"
+
+
+def admit_structure(messages: list[dict], spans: list[tuple[int, int]]) -> None:
+    """Admission before encoding (PT-010): the row must have an assistant turn, at least one selected target, and every selected
+    assistant turn must be complete: a body, or tool calls (a closed reasoning block alone, with an empty final answer, is not an answer).
+    Raises Skip with one stable reason per case, so the manifest counts them."""
+    assistants = [m for m in messages if m.get("role") == "assistant"]
+    if not assistants:
+        raise Skip("no assistant turn")
+    if not spans:
+        raise Skip("no eligible target")
+    if any(end - start == len(T["im_end"]) for start, end in spans):
+        raise Skip("empty assistant turn")
+    for m in assistants:
+        if m.get("train", True) and not (str(m.get("content") or "").strip() or m.get("tool_calls")):
+            raise Skip("reasoning without a final answer" if m.get("think") else "empty assistant turn")
+
+
+def admit_encoded(n_tokens: int, n_target: int, max_len: int | None) -> None:
+    """Admission after final encoding (PT-010): positive target tokens, and the whole sequence inside the profile length. An
+    overlength example is refused whole, never cut. max_len None means the caller declared no profile (no length gate)."""
+    if n_target <= 0:
+        raise Skip("no target tokens after encoding")
+    if max_len is not None and n_tokens > max_len:
+        raise Skip(OVERLENGTH)
 
 
 def pick_effort(trace_tokens: int) -> str:
@@ -687,10 +899,24 @@ def finish_row(messages: list[dict], segment_tokens: Iterable[int]) -> tuple[str
         text.encode("utf-8")
     except UnicodeEncodeError:
         raise Skip("text has a lone surrogate (not valid UTF-8)") from None
-    spans = train_spans(text)
-    if any(end - start == len(T["im_end"]) for start, end in spans):
-        raise Skip("empty assistant turn")
+    spans = train_spans(text, messages)
+    admit_structure(messages, spans)
     return effort, text, spans
+
+
+def problem_family_of(messages: list[dict]) -> str:
+    """The problem family of a transcript: post_adapters.problem_family of its first user message (the question), never an invented parent id."""
+    first = next((m["content"] for m in messages if m["role"] == "user"), "")
+    return post_adapters.problem_family(first if isinstance(first, str) else json.dumps(first, ensure_ascii=False, sort_keys=True))
+
+
+def problem_family_keys_of(messages: list[dict]) -> list[str]:
+    """Every registered key of a transcript's problem family: the converter's pf:<20 hex> (problem_family_of) and the OCR2 handoff's
+    sha256:<64 hex> (source_index.family_sha256 of the same question text). A heldout registry may hold either form (PT-006).
+    Near duplicates and paraphrases are NOT found by either key; that needs a reviewed mapping, not a hash."""
+    first = next((m["content"] for m in messages if m["role"] == "user"), "")
+    text = first if isinstance(first, str) else json.dumps(first, ensure_ascii=False, sort_keys=True)
+    return [problem_family_of(messages), "sha256:" + source_index.family_sha256(text)]
 
 
 def convert_row(messages: list[dict], count: Callable[[str], int]) -> tuple[str, str, list[tuple[int, int]]]:
@@ -702,7 +928,9 @@ CHUNK_ROWS = 32  # rows tokenised per `encode_batch` call (the Rust tokenizer sp
 
 
 def convert(
-    set_id: str, rows: Iterable[dict], limit: int | None, tokenizer_path: str | None, first_index: int = 0, sink=None, progress=None
+    set_id: str, rows: Iterable[dict], limit: int | None, tokenizer_path: str | None, first_index: int = 0, sink=None, progress=None,
+    max_len: int | None = None, no_length_gate: bool = False, codec=None, allow_identity_skips: int | None = None,
+    heldout_families=None, no_heldout_registry: bool = False, heldout_registry_sha256: str | None = None,
 ) -> tuple[list[str], dict]:
     """Convert up to `limit` selected rows. Returns (JSONL lines, manifest).
 
@@ -719,9 +947,40 @@ def convert(
     """
     meta = licence_row(set_id)
     check_allowed(meta)
+    try:
+        revision = hub_revision(meta["source"])
+    except UnpinnedSourceError as exc:
+        raise UnpinnedSourceError(f"{set_id}: {exc}; pass --revisions-json (datasets.<hub id>.sha, see sft_v1_worklist.py fetch-hf)") from None
     adapter, id_field, _, select, select_note = ADAPTERS[set_id]
+    heldout = frozenset(heldout_families or ())
+    for fam in heldout:
+        if not isinstance(fam, str) or not FAMILY_RE.fullmatch(fam):
+            raise ValueError(f"held-out family {fam!r} is not a problem family (pf:<20 lowercase hex> or sha256:<64 lowercase hex>, see problem_family_keys_of)")
+    if codec is not None and not heldout and not no_heldout_registry:
+        raise ValueError("the native codec route needs a heldout family registry (heldout_families, CLI --heldout-families); "
+                         "no_heldout_registry=True (CLI --no-heldout-registry) declares that none applies")
+    heldout_hash = hashlib.sha256("\n".join(sorted(heldout)).encode("utf-8")).hexdigest() if heldout else None
+    heldout_excluded = 0
     drop = team1_drop_ids(set_id)
-    if tokenizer_path:
+    if codec is not None and tokenizer_path:
+        raise SystemExit("give either a native codec or a legacy tokenizer file, not both")
+    encoding_route = bool(tokenizer_path) or codec is not None
+    if no_length_gate and max_len is not None:
+        raise ValueError("give max_len or no_length_gate, not both")
+    if no_length_gate and not encoding_route:
+        raise ValueError("no_length_gate has no meaning without a tokenizer or a codec")
+    if max_len is not None and not encoding_route:
+        raise ValueError("max_len needs a tokenizer or a codec to count tokens (admission runs on the final ids)")
+    if encoding_route and max_len is None and not no_length_gate:
+        raise ValueError("max_len is required when ids are produced: give the profile length, or no_length_gate=True to declare none")
+    if codec is not None:
+        tok = None
+
+        def count_many(texts: list[str]) -> list[int]:
+            return codec.count_many(texts)
+
+        counter = "native codec " + json.dumps(codec.provenance, sort_keys=True)
+    elif tokenizer_path:
         from tokenizers import Tokenizer
 
         tok = Tokenizer.from_file(tokenizer_path)
@@ -748,6 +1007,9 @@ def convert(
     source = iter(enumerate(rows))
     finished = False
     while not finished:
+        msgs_of: dict[int, list] = {}              # PT-009: adapted state lives for one chunk only (CHUNK_ROWS rows), never the whole source
+        source_ids: dict[int, str] = {}
+        turn_ids: dict[int, list | None] = {}      # row index -> ORIGINAL source indices of the assistant turns that are targets (Chat-v4)
         chunk: list[tuple[int, dict]] = []
         while len(chunk) < CHUNK_ROWS:
             try:
@@ -770,12 +1032,16 @@ def convert(
         prepared: list[tuple[int, dict, list[dict] | None, list[str], str | None]] = []
         for index, row in chunk:
             try:
-                if drop and str(row.get(id_field)) in drop:
+                if drop and isinstance(id_field, str) and str(row.get(id_field)) in drop:
                     raise Skip(TEAM1_V3_DROP_REASON)
                 try:
                     messages = adapter(row)
                 except (KeyError, TypeError, AttributeError) as exc:
                     raise Skip(f"missing or malformed field ({type(exc).__name__})") from None
+                turn_ids[index] = [m.get("turn") for m in messages if m["role"] == "assistant" and m.get("train", True)] if any("turn" in m for m in messages) else None
+                msgs_of[index] = messages
+                if callable(id_field):
+                    source_ids[index] = id_field(row)
                 prepared.append((index, row, messages, prepare_row(messages), None))
             except Skip as exc:
                 prepared.append((index, row, None, [], str(exc)))
@@ -790,23 +1056,66 @@ def convert(
                 outcomes.append((index, row, finish_row(messages, [next(counts) for _ in segments]), None))
             except Skip as exc:
                 outcomes.append((index, row, None, str(exc)))
-        encodings = iter(count_encodings(tok, [o[2][1] for o in outcomes if o[2]]) if tok else [])
+        if codec is not None:
+            todo = [o for o in outcomes if o[2]]
+            encodings = iter(codec.encode_many([(o[2][1], o[2][2], msgs_of[o[0]]) for o in todo]))      # one encoder call for the chunk
+        else:
+            encodings = iter(count_encodings(tok, [o[2][1] for o in outcomes if o[2]]) if tok else [])
         for index, row, done, reason in outcomes:
             if reason is not None:
                 skipped[reason] += 1
                 continue
             effort, text, spans = done
+            env = None
+            if set_id in ENV_SET_KINDS:
+                try:
+                    env = env_identity.from_row(row, set_id, meta["source"], ENV_SET_KINDS[set_id])
+                except env_identity.EnvIdentityError as exc:
+                    if tok or codec is not None:
+                        next(encodings)                  # keep the encodings aligned with the rows
+                    skipped[f"environment identity: {exc}"] += 1
+                    continue
+            keys = problem_family_keys_of(msgs_of[index])
+            family = keys[0]
+            if heldout and any(post_adapters.exclude_families([{"family": k}], heldout)[1] for k in keys):   # DATA-04, the existing helper, per key form
+                if tok or codec is not None:
+                    next(encodings)                      # keep the encodings aligned with the rows
+                skipped[HELDOUT_FAMILY_REASON] += 1
+                heldout_excluded += 1
+                continue
+            enc = next(encodings) if (tok or codec is not None) else None
+            if isinstance(enc, str):
+                skipped[enc] += 1
+                continue
+            if enc is not None:                      # final encoding first, then admission (PT-010)
+                row_mask = enc.mask if codec is not None else token_mask(spans, enc.offsets)
+                try:
+                    admit_encoded(len(enc.ids), sum(row_mask), max_len)
+                except Skip as exc:
+                    skipped[str(exc)] += 1
+                    continue
             efforts[effort] += 1
             sample = {"id": f"{set_id}/{first_index + index}", "set": set_id}
-            if id_field:
+            if callable(id_field):
+                sample["source_id"] = source_ids[index]
+            elif id_field:
                 sample["source_id"] = row.get(id_field)
-            sample.update(effort=effort, text=text, train_spans=[list(s) for s in spans])
-            if tok:
-                enc = next(encodings)
+            if set_id == "sft-stem-code-openthoughts3":
+                sample["source"] = row.get("source")
+            sample.update(effort=effort, text=text, train_spans=[list(s) for s in spans], problem_family=family)
+            if env is not None:
+                sample["environment"] = env
+            if turn_ids.get(index) is not None:
+                sample["train_turns"] = turn_ids[index]
+            if tok or codec is not None:
                 sample["input_ids"] = enc.ids
-                sample["loss_mask"] = token_mask(spans, enc.offsets)
+                sample["loss_mask"] = row_mask
+                if codec is not None:
+                    sample["turns"] = enc.turns
                 tokens += len(enc.ids)
                 trained += sum(sample["loss_mask"])
+            if codec is not None:
+                codec.seal(sample)                   # a converter row IS an sft-record-v1 record (PT-001)
             line = json.dumps(sample, ensure_ascii=False) + "\n"
             written += 1
             digest.update(line.encode("utf-8"))
@@ -815,8 +1124,22 @@ def convert(
             else:
                 lines.append(line)
 
+    if set_id in ENV_SET_KINDS:
+        identity_skips = sum(n for reason, n in skipped.items() if reason.startswith("environment identity:"))
+        allowed = allow_identity_skips if allow_identity_skips is not None else int(0.05 * taken)
+        if identity_skips > allowed:
+            raise IdentityGateError(
+                f"{set_id}: {identity_skips} of {taken} rows were skipped for the environment-identity rule "
+                + (f"(allowance {allowed})" if allow_identity_skips is not None else "(more than 5%)")
+                + f"; the source columns are probably not the ones env_identity.COLUMNS looks for. Counted reasons: "
+                + "; ".join(f"{r} x{n}" for r, n in skipped.items() if r.startswith("environment identity:"))
+                + ". Pin the right columns, or pass allow_identity_skips=N (CLI --allow-identity-skips N) to accept N such rows on purpose.")
+        if taken > 0 and written == 0 and allow_identity_skips is None:
+            raise IdentityGateError(f"{set_id}: no row converted out of {taken}; pass allow_identity_skips=N (CLI --allow-identity-skips N) only if that is intended")
+
     manifest = {
         **meta,
+        "hub_revision": revision,
         "rows_scanned": scanned,
         "rows_in": taken,
         "rows": written,
@@ -825,9 +1148,18 @@ def convert(
         "content_sha256": digest.hexdigest(),
         "effort_counter": counter,
         "selection": select_note or "all rows",
+        "max_len": max_len,
     }
-    if tok:
+    if tok or codec is not None:
         manifest["tokens"], manifest["trained_tokens"] = tokens, trained
+    manifest["route"] = "native" if codec is not None else ("legacy-tokenizer" if tok else "estimate")
+    if codec is not None:
+        manifest["codec"] = codec.provenance
+    if heldout:
+        manifest["heldout_registry"] = {"keys": len(heldout), "sha256": heldout_hash, "excluded": heldout_excluded,
+                                        **({"registry_sha256": heldout_registry_sha256} if heldout_registry_sha256 else {})}
+    elif codec is not None:
+        manifest["heldout_registry"] = {"keys": 0, "sha256": None, "excluded": 0, "opt_out": True}
     return lines, manifest
 
 
@@ -1097,28 +1429,70 @@ def main() -> None:
     ap.add_argument("--set", required=True, choices=sorted(ADAPTERS))
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--input", type=Path, help="local .parquet or .jsonl with the set's own columns")
-    src.add_argument("--hf-rows", type=int, help="fetch this many rows from the Hugging Face datasets-server")
+    src.add_argument("--hf-rows", type=int, help="refused: the datasets-server serves main, not a pinned commit (use --hf-file with --revisions-json)")
     src.add_argument("--hf-file", type=int, metavar="N",
                      help="read N rows from the set's own file in the Hub repo (ranged download, no row-size limit)")
     ap.add_argument("--hf-offset", type=int, default=0)
     ap.add_argument("--limit", type=int, help="stop after this many selected rows")
-    ap.add_argument("--tokenizer", help="tokenizer.json for real token counts, input_ids and loss_mask")
+    ap.add_argument("--dictionary-dir", type=Path,
+                    help="PRODUCTION route: the final dictionary folder (verified in full before any row is read); with --encoder. Rows are persisted as sft-record-v1 records")
+    ap.add_argument("--encoder", type=Path, help="PRODUCTION route: the encoder binary that goes with --dictionary-dir")
+    ap.add_argument("--expect-dictionary-sha", help="the dictionary_sha256 this run is pinned to; a different dictionary is refused")
+    ap.add_argument("--no-heldout-registry", action="store_true",
+                    help="native route only: declare that no heldout registry applies (recorded in the manifest); otherwise --heldout-families is required")
+    ap.add_argument("--tokenizer", help="LEGACY route: tokenizer.json for token counts, input_ids and loss_mask (tokenizers file, not the final dictionary; its rows are not sft-record-v1)")
+    ap.add_argument("--max-len", type=int, default=None, help="profile length: a row with more tokens after final encoding is refused whole (required with --tokenizer unless --no-length-gate; refused without one)")
+    ap.add_argument("--allow-identity-skips", type=int, default=None, metavar="N",
+                    help="environment-bound sets (SWE, terminal): accept up to N rows skipped for a missing/malformed environment identity; "
+                         "without it more than 5%% skipped, or no row converted, is an error")
+    ap.add_argument("--no-length-gate", action="store_true", help="declare that no profile length applies (with --tokenizer)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--file-spec", help="with --hf-file: read this file (or `a|b` list) instead of the set's whole source")
     ap.add_argument("--index-base", type=int, help="ids start at <set>/<this number> (for parallel runs on file groups)")
     ap.add_argument("--roll-mb", type=float, help="write <out>.partNNNN.jsonl parts of about this size instead of one file")
     ap.add_argument("--progress", type=Path, help="rewrite this JSON file every few seconds with rows and bytes read")
+    ap.add_argument("--heldout-families", type=Path,
+                    help="file with one held-out problem family key per line, pf:<20 hex> (post_adapters.problem_family) or sha256:<64 hex> (the OCR2 handoff's problem_family_key): their rows are skipped and counted")
+    ap.add_argument("--heldout-registry", type=Path,
+                    help="a reviewed held-out family registry built by heldout_registry.py (OCR2 sha256 keys mapped to the converter's pf: keys); needs --heldout-registry-sha256")
+    ap.add_argument("--heldout-registry-sha256", help="the sha256 of --heldout-registry that a reviewer pinned; a different file is refused")
     ap.add_argument("--revisions-json", type=Path,
                     help="JSON with datasets.<hub id>.sha (see sft_v1_worklist.py fetch-hf): Hub reads use these commits, not main")
     a = ap.parse_args()
+    if a.hf_rows is not None:   # PT-009: an unpinned read has no default to main, and the datasets-server cannot be pinned
+        ap.error("--hf-rows is refused: the datasets-server serves main, not a pinned commit; "
+                 "use --hf-file N with --revisions-json, or --input with a local copy")
     if a.revisions_json:
-        if a.hf_rows:
-            raise SystemExit("--revisions-json pins the file reads of --hf-file/--input; the datasets-server (--hf-rows) cannot be pinned")
         REVISIONS.update({repo: v["sha"] for repo, v in json.loads(a.revisions_json.read_text(encoding="utf-8"))["datasets"].items()
                           if v.get("sha")})
 
+    heldout = ([l.strip() for l in a.heldout_families.read_text(encoding="utf-8").splitlines() if l.strip()] if a.heldout_families else None)
+    if a.heldout_registry_sha256 and not a.heldout_registry:
+        raise SystemExit("--heldout-registry-sha256 needs --heldout-registry")
+    if a.heldout_registry:
+        registry = _load("g10_heldout_registry", Path(__file__).resolve().parent / "heldout_registry.py")
+        try:
+            heldout = sorted(set(heldout or ()) | registry.load(a.heldout_registry, a.heldout_registry_sha256))
+        except registry.RegistryError as exc:
+            raise SystemExit(f"--heldout-registry: {exc}" + ("" if a.heldout_registry_sha256 else " (give --heldout-registry-sha256)")) from None
     meta = licence_row(a.set)
     check_allowed(meta)
+    codec = None
+    if a.dictionary_dir or a.encoder:
+        if not (a.dictionary_dir and a.encoder):
+            raise SystemExit("the native route needs both --dictionary-dir and --encoder" + ("" if a.encoder else " (--encoder is missing)") + ("" if a.dictionary_dir else " (--dictionary-dir is missing)"))
+        if a.tokenizer:
+            raise SystemExit("give either the native route (--dictionary-dir and --encoder) or the legacy --tokenizer, not both")
+        if not heldout and not a.no_heldout_registry:
+            raise SystemExit("the native route needs a heldout registry (--heldout-families FILE), or --no-heldout-registry to declare that none applies")
+        if a.max_len is None and not a.no_length_gate:
+            raise SystemExit("--max-len is required on the native route (or --no-length-gate)")
+        try:   # verified here, before any row is read
+            codec = _native().NativeCodec.from_dirs(str(a.dictionary_dir), str(a.encoder), expect_sha=a.expect_dictionary_sha)
+        except (FileNotFoundError, ImportError, RuntimeError, ValueError) as exc:     # RuntimeError: tokenize_stage.DictionaryError
+            raise SystemExit(f"native route refused: {type(exc).__name__}: {exc}") from None
+    elif a.no_heldout_registry or a.expect_dictionary_sha:
+        raise SystemExit("--no-heldout-registry and --expect-dictionary-sha belong to the native route (--dictionary-dir and --encoder)")
     if a.input:
         rows, where = read_rows(a.input), f"file {a.input.name}"
     elif a.hf_file:
@@ -1143,19 +1517,23 @@ def main() -> None:
 
     if a.roll_mb:
         sink = RollingSink(a.out, a.roll_mb)
-        _, manifest = convert(a.set, rows, a.limit, a.tokenizer, first, sink, report)
+        _, manifest = convert(a.set, rows, a.limit, a.tokenizer, first, sink, report, max_len=a.max_len, no_length_gate=a.no_length_gate, codec=codec,
+                               allow_identity_skips=a.allow_identity_skips, heldout_families=heldout, no_heldout_registry=a.no_heldout_registry,
+                               heldout_registry_sha256=a.heldout_registry_sha256)
         sink.close()
         manifest["parts"] = [p.name for p in sink.parts]
         manifest_path = Path(f"{a.out}.manifest.json")
     else:
         with open(a.out, "w", encoding="utf-8", newline="") as sink:
-            _, manifest = convert(a.set, rows, a.limit, a.tokenizer, first, sink, report)
+            _, manifest = convert(a.set, rows, a.limit, a.tokenizer, first, sink, report, max_len=a.max_len, no_length_gate=a.no_length_gate, codec=codec,
+                               allow_identity_skips=a.allow_identity_skips, heldout_families=heldout, no_heldout_registry=a.no_heldout_registry,
+                               heldout_registry_sha256=a.heldout_registry_sha256)
         manifest_path = Path(f"{a.out}.manifest.json")
     report(manifest["rows_scanned"], manifest["rows"])
     manifest["input"] = where
     manifest["index_base"] = first
     if a.hf_file:
-        manifest["hub_revision"] = hub_revision(meta["source"]) if meta["source"] in REVISIONS else "unpinned (main at read time)"
+        manifest["hub_revision"] = hub_revision(meta["source"])
     manifest_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: manifest[k] for k in ("set", "rows_in", "rows", "skipped", "effort", "content_sha256")}, ensure_ascii=False))
 

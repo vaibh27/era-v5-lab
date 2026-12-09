@@ -32,7 +32,7 @@ def worker(a):
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     cfg=config(a.stage,a.seed);art=artifacts();stage=json.loads((a.root/a.stage/'stage.json').read_text())
     out=a.root/a.stage/a.label
-    args=['train_week2.py','--config','synthetic.yaml','--tokenizer','synthetic.json','--byte-table','synthetic.npz','--train-data',str(a.root/'train.jsonl'),'--heldout-data',str(a.root/'heldout.jsonl'),'--out',str(out),'--smoke','--smoke-steps','8','--smoke-batch-size','1','--device',a.device,'--watchdog-s','0','--growth-stage',str(a.root/a.stage/'stage.json'),'--expert-load-every','1']
+    args=['train_week2.py','--config','synthetic.yaml','--tokenizer','synthetic.json','--byte-table','synthetic.npz','--train-data',str(a.root/'train.jsonl'),'--heldout-data',str(a.root/'heldout.jsonl'),'--eval-batch-tokens',str(a.eval_batch_tokens),'--out',str(out),'--smoke','--smoke-steps','8','--smoke-batch-size','1','--device',a.device,'--watchdog-s','0','--growth-stage',str(a.root/a.stage/'stage.json'),'--expert-load-every','1']
     if a.stage!='dense':args+=['--route-window','0:6']
     if a.mode=='template':args+=['--prepare-only']
     elif a.mode=='resume':args+=['--resume',str(a.root/a.stage/'interrupted/checkpoint.pt')]
@@ -69,7 +69,7 @@ def convert(root,stage):
     dst['growth_native']['lineage']=lineage;dst['growth_native']['optimizer_layout']=audit_optimizer(tm,to)['layout'];out=root/stage/'initializer';out.mkdir();write_native_checkpoint(dst,out/'checkpoint.pt');dump(out/'receipt.json',{'conversion':receipt,'migration':migration})
 def launch(a,stage,label,mode):
     folder=a.root/stage/label; logs=a.root/'logs'; logs.mkdir(exist_ok=True); log_path=logs/(stage+'-'+label+'.txt');log=log_path.open('w',encoding='utf8');env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',OMP_NUM_THREADS='1',CUBLAS_WORKSPACE_CONFIG=':4096:8')
-    cmd=[sys.executable,str(Path(__file__).resolve()),'--worker','--root',str(a.root),'--stage',stage,'--label',label,'--mode',mode,'--device',a.device,'--seed',str(a.seed)]
+    cmd=[sys.executable,str(Path(__file__).resolve()),'--worker','--root',str(a.root),'--stage',stage,'--label',label,'--mode',mode,'--device',a.device,'--seed',str(a.seed),'--eval-batch-tokens',str(a.eval_batch_tokens)]
     t=time.monotonic();p=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,env=env)
     try:
         if mode=='interrupt':
@@ -90,7 +90,7 @@ def launch(a,stage,label,mode):
 
 def main(a):
     if a.root.exists():raise ValueError('Use a fresh output directory')
-    a.root.mkdir(parents=True);dump(a.root/'runtime.json',{'torch':str(torch.__version__),'cuda':torch.version.cuda,'device':a.device,'gpu':torch.cuda.get_device_name() if a.device=='cuda' else None,'seed':a.seed,'scope':'synthetic tiny native trainer; no real shard loader or quality qualification'})
+    a.root.mkdir(parents=True);dump(a.root/'runtime.json',{'torch':str(torch.__version__),'cuda':torch.version.cuda,'device':a.device,'gpu':torch.cuda.get_device_name() if a.device=='cuda' else None,'seed':a.seed,'eval_batch_tokens':a.eval_batch_tokens,'scope':'synthetic tiny native trainer; no real shard loader or quality qualification'})
     (a.root/'train.jsonl').write_text('{"text":"abcdefghijklmnop"}\n'*6,encoding='utf8');(a.root/'heldout.jsonl').write_text('{"text":"qrstuvwxyz"}\n',encoding='utf8')
     records=[]
     for stage in STAGES:
@@ -120,5 +120,6 @@ def main(a):
         if not result['pass_all']:raise ValueError(result)
         print(stage,'PASS',flush=True)
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--device',choices=['cpu','cuda'],default='cpu');p.add_argument('--seed',type=int,default=1234);p.add_argument('--worker',action='store_true');p.add_argument('--stage',choices=STAGES);p.add_argument('--label');p.add_argument('--mode');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--device',choices=['cpu','cuda'],default='cpu');p.add_argument('--seed',type=int,default=1234);p.add_argument('--eval-batch-tokens',type=int,required=True,help='token budget for train_week2 held-out scoring (no default)');p.add_argument('--worker',action='store_true');p.add_argument('--stage',choices=STAGES);p.add_argument('--label');p.add_argument('--mode');a=p.parse_args();
+    if a.eval_batch_tokens < 1: p.error('--eval-batch-tokens must be at least 1; there is no default')
     worker(a) if a.worker else main(a)

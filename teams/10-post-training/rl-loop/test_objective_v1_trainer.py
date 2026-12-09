@@ -369,6 +369,7 @@ def test_max_train_seconds_stops_and_still_evaluates_where_it_stopped(tmp_path):
 
 def test_stdio_task_scores_a_program_with_the_rl_data_checker(tmp_path, monkeypatch):
     monkeypatch.setenv("G10_STDIO_RUNNER", "local_unisolated")  # trusted fixture program
+    monkeypatch.setattr(train, "ALLOW_UNISOLATED_RUNNER_FOR_TESTS", True)  # trusted fixture programs only
     rec = {"id": "fx-1", "kind": "stdio", "statement": "fixture: add two numbers", "time_limit_s": 4,
            "tests": [{"input": "1 2\n", "output": "3\n"}, {"input": "5 7\n", "output": "12\n"}]}
     (tmp_path / "t.jsonl").write_text(json.dumps(rec) + "\n")

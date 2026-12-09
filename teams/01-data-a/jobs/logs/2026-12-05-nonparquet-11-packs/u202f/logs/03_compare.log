@@ -1,0 +1,45 @@
+PASS the same output files
+PASS the same cleaned parts in both manifests
+PASS v1.3's parts match its manifest
+PASS v1.4's parts match its manifest
+PASS each part: the same rows, order and columns but text; the text as the cards make it
+PASS no U+202F left on the English, math and science packs
+PASS ZWNJ and ZWJ counts unchanged in every pack
+PASS text changes only on the English, math and science packs
+PASS every other file identical or explained
+PASS the same input manifest
+PASS the same Python and packages
+cadj-commits: 0 documents differ; U+202F 4 -> 4; ZWNJ 8 -> 8; ZWJ 12 -> 12
+cadj-notebooks: 0 documents differ; U+202F 4 -> 4; ZWNJ 22 -> 22; ZWJ 56 -> 56
+cadj-stackexchange: 0 documents differ; U+202F 80 -> 80; ZWNJ 17 -> 17; ZWJ 17 -> 17
+code-go: 0 documents differ; U+202F 1 -> 1; ZWNJ 0 -> 0; ZWJ 17 -> 17
+code-java: 0 documents differ; U+202F 3 -> 3; ZWNJ 27 -> 27; ZWJ 0 -> 0
+code-js-ts: 0 documents differ; U+202F 103 -> 103; ZWNJ 22 -> 22; ZWJ 38 -> 38
+code-python: 0 documents differ; U+202F 1 -> 1; ZWNJ 34 -> 34; ZWJ 26 -> 26
+code-rust: 0 documents differ; U+202F 3 -> 3; ZWNJ 3 -> 3; ZWJ 163 -> 163
+en-dclm: 34 documents differ; U+202F 365 -> 0; ZWNJ 35 -> 35; ZWJ 35 -> 35
+math-finemath: 7 documents differ; U+202F 45 -> 0; ZWNJ 7 -> 7; ZWJ 22 -> 22
+sci-finepdfs: 16 documents differ; U+202F 40 -> 0; ZWNJ 5 -> 5; ZWJ 14 -> 14
+files: 951 {'identical': 683, 'of a part whose text differs': 15, 'record of the run': 5, 'cleaned part, identical': 81, 'cleaned part, text differs': 5, 'part JSON, seconds only': 149, "part report, seconds and the cards' counts (no fix or drop)": 13}
+rule_counts.csv rows only in v1.3: 0 only in v1.4: 3
+v13 5136c82d in 1444766 out 1410276 {'drop': 34490, 'fix': 373764, 'keep': 1036512}
+v14 d6ffe4b6 in 1444766 out 1410276 {'drop': 34490, 'fix': 373808, 'keep': 1036468}
+seconds 70.1
+       70.48 real        79.80 user        12.99 sys
+          1794146304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1179713  page reclaims
+                  69  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2472  voluntary context switches
+              102391  involuntary context switches
+        758418880976  instructions retired
+        204418727858  cycles elapsed
+          1688570664  peak memory footprint

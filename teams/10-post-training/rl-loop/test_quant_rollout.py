@@ -70,6 +70,20 @@ def test_exact_copy_reports_the_learners_own_logprobs(eos):
     assert sampler.last["entropy"] > 0 and sampler.refreshes == 1
 
 
+@parametrize("eos", [None, 5])
+def test_quant_rollouts_carry_their_termination_reasons(eos):
+    """RL-10: every Rollout of the quant sampler (HF batch path) has a reason per row, and 'stop' means the last masked id is the stop id."""
+    policy = hf_policy(_llama(eos), eos, "cpu")
+    rolls = qr.QuantRolloutSampler(policy, "copy").sample(PROMPTS, 4, 6, 1.0, torch.Generator().manual_seed(1))
+    for p, r in zip(PROMPTS, rolls):
+        assert r.reasons is not None and len(r.reasons) == 4 and set(r.reasons) <= {"stop", "length"}
+        for row, m, why in zip(r.seq, r.cmask, r.reasons):
+            comp = row[len(p):][m].tolist()
+            assert (why == "stop") == (eos is not None and comp[-1] == eos)
+            if eos is None:
+                assert why == "length" and len(comp) == 6
+
+
 @parametrize("scheme", ["bf16", "int8_dynamic", "w8a8_sim", "w4a16_sim"])
 def test_a_quantized_copy_samples_with_its_own_logprobs_and_leaves_the_learner_alone(scheme):
     policy = hf_policy(_llama(), None, "cpu")

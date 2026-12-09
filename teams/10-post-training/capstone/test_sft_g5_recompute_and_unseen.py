@@ -130,7 +130,7 @@ def test_the_comparison_job_command_asks_for_keep_and_the_wrapper_passes_it_to_t
     text = (HERE.parent / "jobs" / "2026-11-26-g10-dryrun2-dt-vs-fft.md").read_text(encoding="utf-8")
     line = next(x for x in text.splitlines() if x.startswith("Command:"))
     words = shlex.split(re.sub(r"<([A-Z0-9_]+)>", r"/staged/\1", line.split(" -- ", 1)[1]))
-    a = job.parse_args(["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", *words])
+    a = job.parse_args(["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--eval-batch-tokens", "4096", *words])
     cmd = job.build_arm_cmd(a, "dt", Path("c"), Path("t"), Path("d"), Path("o"), 3, False)
     assert cmd[cmd.index("--dt-unseen") + 1] == "keep" and cmd[cmd.index("--dt-calib-rows") + 1] == "64"
     assert "--dt-unseen" not in job.build_arm_cmd(a, "full", Path("c"), Path("t"), Path("d"), Path("o"), 3, False)

@@ -725,7 +725,9 @@ def test_hub_file_listing_reads_the_pinned_commit_not_main(monkeypatch):
     monkeypatch.setitem(dp.convert.REVISIONS, "org/repo", "a" * 40)
     assert dp.hub_sizes("org/repo") == {"data/a.jsonl": 5}
     assert "/tree/" + "a" * 40 + "?recursive=1" in seen[0] and "/tree/main" not in seen[0]
-    assert dp.hub_sizes("org/other") == {"data/a.jsonl": 5} and "/tree/main?" in seen[1]  # unlisted ids still read main
+    with pytest.raises(dp.convert.UnpinnedSourceError):   # PT-009: an unlisted id is an error, it does not read main
+        dp.hub_sizes("org/other")
+    assert len(seen) == 1
 
 
 def test_aya_collection_plans_one_unit_per_subset_file(monkeypatch):
@@ -745,6 +747,7 @@ def test_hub_sizes_listing_file_replaces_the_hub_call(tmp_path, monkeypatch):
     monkeypatch.setenv("G10_HUB_SIZES_JSON", str(f))
     monkeypatch.setattr(dp.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("no Hub")))
     assert dp.hub_sizes("org/ds") == {"data/a.parquet": 5}
+    monkeypatch.setitem(dp.convert.REVISIONS, "other/ds", "1" * 40)   # PT-009: pinned explicitly
     monkeypatch.setattr(dp.time, "sleep", lambda s: None)
     with pytest.raises(OSError):
         dp.hub_sizes("other/ds")

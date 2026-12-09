@@ -1,8 +1,10 @@
 -- ERA V5 Team 08: trainer attempts and rollbacks (#847, the Team 8 part of C13 in #819).
 -- One row per attempt, written by `watch_jsonl.py` when it starts on a tagged `g8/metrics.jsonl` (see its docstring).
--- `attempt` is the attempt folder (`<job>.<restart>`), `rollback_count` the entries in the trainer manifest's
--- `rollback_events`, `rollback_step` the newest event's step (NULL with none), and `new_rollback` 1 when this
--- attempt's count is higher than any earlier attempt's: this attempt is the rollback.
+-- `attempt` is the attempt folder (`<job>.<restart>`), `rollback_count` the branch this attempt's rows are on
+-- (`metrics_raw.branch`), `rollback_step` the newest rollback event's step (NULL with none), and `new_rollback` 1
+-- when this attempt is a rollback. The branch is the count of the trainer manifest's `rollback_events`, except
+-- that a rollback whose count did not go up (one to a checkpoint saved before the previous rollback, #1480 review
+-- item 3) gets the run's highest branch + 1, and a crash resume its parent attempt's branch (`watch_jsonl.py`).
 -- `attempt_id`, `parent_id`, `reason` and `start_step` copy the `attempt` block Team 5's trainer writes in
 -- manifest.json (#1479), carried on each line as `written_by`, `parent_id`, `reason`, `start_step`. '' and NULL
 -- for a file without it; `parent_id` is also '' when the trainer could not tell the parent (a legacy row), and

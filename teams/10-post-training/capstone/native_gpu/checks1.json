@@ -1,0 +1,66 @@
+{
+ "config_written_from_final_assets": {
+  "seconds": 35.57,
+  "ke2_vocab": 1287967,
+  "pos_dim": 32,
+  "native_valid": 1287967
+ },
+ "rehearsal_build_and_probe_value": {
+  "seconds": 41.26,
+  "mean_nll": 14.022986518012154,
+  "status": "REHEARSAL_READY"
+ },
+ "delivery_load_and_probe_verified": {
+  "seconds": 72.27,
+  "status": "READY",
+  "origin": "g5_delivery",
+  "probe_verified_against": 14.022986518012154,
+  "head_out": 1288064,
+  "valid_vocab": 1287967,
+  "params": 167593600,
+  "gpu_peak_gib": 1.469
+ },
+ "byte_decode": [
+  {
+   "chars": 28,
+   "ids": 7,
+   "equal": true
+  },
+  {
+   "chars": 27,
+   "ids": 6,
+   "equal": true
+  },
+  {
+   "chars": 22,
+   "ids": 5,
+   "equal": true
+  },
+  {
+   "chars": 38,
+   "ids": 6,
+   "equal": true
+  }
+ ],
+ "restrict": {
+  "padded_only_columns": 97,
+  "argmax_stays_valid": true
+ },
+ "wrong_valid_sizes": [
+  {
+   "valid": 1287966,
+   "refused": true,
+   "by": "write_config"
+  },
+  {
+   "valid": 1287968,
+   "refused": true,
+   "by": "write_config"
+  },
+  {
+   "valid": 1288064,
+   "refused": true,
+   "by": "write_config"
+  }
+ ]
+}

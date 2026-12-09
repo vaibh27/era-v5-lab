@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tests for run_loop.py with a fake quantize_eval.py (no llama.cpp, no torch):  python test_run_loop.py"""
-import contextlib, io, json, subprocess, sys, tempfile, unittest
+import contextlib, hashlib, io, json, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -15,7 +16,7 @@ class LoopTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); d = Path(self.tmp.name); self.d = d
         for n in ('model.safetensors', 'manifest.json', 'tok.json', 'eval.json'): (d / n).write_text(n)
-        self.calls, self.minis = [], []
+        self.calls, self.minis, self.minibench_commands = [], [], []
         self.keep_run = subprocess.run
         subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 0, '', '')   # the guard test of eval_mini
         self.keep = run_loop.sh
@@ -27,6 +28,7 @@ class LoopTests(unittest.TestCase):
     def fake_sh(self, cmd, **kw):
         cmd = [str(c) for c in cmd]
         if 'minibench_gguf.py' in cmd[1] or 'minibench_lab.py' in cmd[1]:
+            self.minibench_commands.append(cmd)
             fmt = cmd[cmd.index('--format') + 1] if '--format' in cmd else 'native'
             if fmt != 'native':
                 self.minis.append(fmt)
@@ -59,12 +61,32 @@ class LoopTests(unittest.TestCase):
         Path(cmd[cmd.index('--scores-out') + 1]).write_text(json.dumps(dict(formats=[row], export_a1=dict(passed=True), gguf_a3=dict(passed=True))))
         return ' '.join(cmd)
 
-    def loop(self, *extra):
+    def loop(self, *extra, run_dir=None):
         d = self.d
-        argv = ['--weights', str(d / 'model.safetensors'), '--manifest', str(d / 'manifest.json'), '--tokenizer', str(d / 'tok.json'),
-                '--eval', str(d / 'eval.json'), '--out', str(d / 'out'), '--formats', 'bf16,Q8_0,Q4_K_M', '--drop-head-bias', '--mini-python', 'py', '--model-note', 'a weak model', *extra]
+        source = ['--run-dir', str(run_dir)] if run_dir is not None else ['--weights', str(d / 'model.safetensors')]
+        argv = [*source, '--manifest', str(d / 'manifest.json'), '--tokenizer', str(d / 'tok.json'),
+                '--eval', str(d / 'eval.json'), '--out', str(d / 'out'), '--formats', 'bf16,Q8_0,Q4_K_M', '--drop-head-bias', '--mini-python', 'py', '--model-note', 'a weak model', '--ctx', '2048', *extra]
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(run_loop.main(argv), 0)
+
+    def plain_table(self):
+        table = self.d / 'byte table'
+        table.mkdir()
+        (table / 'byte_table_lengths.u8').write_bytes(bytes([1, 1]))
+        (table / 'byte_table_bytes.bin').write_bytes(b'aa')
+        (table / 'byte_table_offsets.u32').write_bytes(struct.pack('<III', 0, 1, 2))
+        duplicates = self.d / 'duplicate rows.tsv'
+        duplicates.write_bytes(b'id\tfirst_id_with_same_bytes\n1\t0\n')
+        flags = ('--minibench-profile', 'quick', '--minibench-cache', str(self.d), '--max-batch-tokens', '64',
+                 '--tokenizer-sha256', 'frozen', '--minibench-byte-table', str(table),
+                 '--minibench-duplicate-rows', str(duplicates))
+        return table, duplicates, flags
+
+    def assert_table_args(self, cmd, table, duplicates, pos_dim):
+        cmd = list(map(str, cmd))
+        for flag, value in (('--byte-table', table), ('--duplicate-rows', duplicates), ('--pos-dim', pos_dim)):
+            self.assertIn(flag, cmd)
+            self.assertEqual(cmd[cmd.index(flag) + 1], str(value))
 
     def test_rerun_skips_and_a_changed_stage_reruns_only_what_it_must(self):
         self.loop(); self.assertEqual(self.calls, ['bf16', 'Q8_0', 'Q4_K_M'])
@@ -126,11 +148,29 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 6)
 
     def test_minibench_uses_one_pinned_profile_and_outputs_paired_gaps_and_metrics(self):
+        table = self.d / 'table.npz'
+        table.write_bytes(b'npz fixture for the mocked scorer')
         args = ('--minibench-profile', 'quick', '--minibench-cache', str(self.d), '--minibench-byte-table',
-                str(self.d / 'tok.json'), '--tokenizer-sha256', 'frozen', '--step', '1221')
+                str(table), '--tokenizer-sha256', 'frozen', '--step', '1221',
+                '--max-batch-tokens', '64')
         self.loop(*args)
+        # The stage keys written before folder support have no trailing table options.
+        inputs = ('minibench_v1.yaml', 'minibench_gguf.py', 'minibench_lab.py', 'minibench_items.py', 'lm_eval_lab.py')
+        legacy_suite_key = run_loop.key_of('quick', 'frozen', run_loop.sha256(self.d / 'manifest.json'),
+                                           run_loop.sha256(table), [str(self.d.resolve())],
+                                           [run_loop.sha256(run_loop.LAB / name) for name in inputs])
+        stages = run_loop.Loop(self.d / 'out')
+        native_key = run_loop.key_of(run_loop.sha256(self.d / 'model.safetensors'), 'smoke', [], 'cpu', legacy_suite_key)
+        self.assertEqual(stages.marker('score_full')['key'], native_key)
+        for fmt in ('bf16', 'Q8_0', 'Q4_K_M'):
+            gguf_key = run_loop.key_of(fmt + 'sha', legacy_suite_key, 0, run_loop.sha256(run_loop.EVAL_MINI / 'llamacpp_lm.py'))
+            self.assertEqual(stages.marker(f'mini_{fmt}')['key'], gguf_key)
         self.loop(*args)
         self.assertEqual(self.minis, ['bf16', 'Q8_0', 'Q4_K_M'])
+        self.assertEqual(len(self.minibench_commands), 4)
+        for cmd in self.minibench_commands:
+            self.assertNotIn('--duplicate-rows', cmd)
+            self.assertNotIn('--pos-dim', cmd)
         report = json.loads((self.d / 'out/gap.json').read_text())
         q8 = report['minibench_v1']['Q8_0']
         self.assertAlmostEqual(q8['paired_gap']['heldout_bpb_delta']['val/bpb'], 0.1)
@@ -143,8 +183,121 @@ class LoopTests(unittest.TestCase):
         self.assertIn('Diagnostic, not cleared for contamination: diag', md)
         self.assertIn('Native weights to bf16 GGUF (pooled bpb, bf16 GGUF minus native): +0.1000', md)
 
+    def test_plain_table_arguments_and_scoring_stage_reuse(self):
+        table, duplicates, flags = self.plain_table()
+        listing = (
+            'rows 2\n'
+            f'{hashlib.sha256(bytes([1, 1])).hexdigest()}  byte_table_lengths.u8\n'
+            f'{hashlib.sha256(b"aa").hexdigest()}  byte_table_bytes.bin\n'
+            f'{hashlib.sha256(struct.pack("<III", 0, 1, 2)).hexdigest()}  byte_table_offsets.u32\n'
+        )
+        self.assertEqual(run_loop.table_file_sha256(table), hashlib.sha256(listing.encode('ascii')).hexdigest())
+        args = (*flags, '--step', '1221', '--keep-gguf')
+        self.loop(*args, '--minibench-pos-dim', '4')
+        self.assertEqual(len(self.minibench_commands), 4)
+        for cmd in self.minibench_commands:
+            self.assert_table_args(cmd, table, duplicates, 4)
+
+        self.loop(*args, '--minibench-pos-dim', '4')
+        self.assertEqual(len(self.minibench_commands), 4)
+        (table / 'byte_table_bytes.bin').write_bytes(b'bb')
+        self.loop(*args, '--minibench-pos-dim', '4')
+        self.assertEqual(len(self.minibench_commands), 8)
+        duplicates.write_bytes(b'id\tfirst_id_with_same_bytes\r\n1\t0\r\n')
+        self.loop(*args, '--minibench-pos-dim', '4')
+        self.assertEqual(len(self.minibench_commands), 12)
+        self.loop(*args, '--minibench-pos-dim', '8')
+        self.assertEqual(len(self.minibench_commands), 16)
+        for cmd in self.minibench_commands[-4:]:
+            self.assert_table_args(cmd, table, duplicates, 8)
+        self.assertEqual(self.calls, ['bf16', 'Q8_0', 'Q4_K_M'])
+
+    def test_plain_table_arguments_reach_store_checkpoint_scorer(self):
+        table, duplicates, flags = self.plain_table()
+        store = self.d / 'store'
+        checkpoint = store / 'commits' / '1221'
+        checkpoint.mkdir(parents=True)
+        (store / 'latest.json').write_text(json.dumps(dict(step=1221, path='commits/1221')), encoding='utf-8')
+        (checkpoint / 'MANIFEST.json').write_text('{}', encoding='utf-8')
+        with mock.patch.object(run_loop, 'strip', return_value=dict(files=[], weights_sha256='test')) as strip:
+            with mock.patch.object(run_loop, 'sh', return_value='scored') as sh:
+                self.loop(*flags, '--minibench-pos-dim', '4', '--stages', 'strip,score_full', run_dir=store)
+        self.assert_table_args(strip.call_args.args[2], table, duplicates, 4)
+        cmd = sh.call_args.args[0]
+        self.assertEqual(Path(cmd[1]).name, 'run_lab_ckpt.py')
+        self.assertEqual(cmd[cmd.index('--scorer') + 1], 'minibench_lab:team5')
+        self.assert_table_args(cmd, table, duplicates, 4)
+
+    def refused(self, *extra):
+        """run_loop.main exits with an argparse error (code 2) and runs nothing."""
+        d = self.d
+        argv = ['--weights', str(d / 'model.safetensors'), '--manifest', str(d / 'manifest.json'), '--tokenizer', str(d / 'tok.json'),
+                '--eval', str(d / 'eval.json'), '--out', str(d / 'out'), '--formats', 'bf16,Q8_0', '--drop-head-bias',
+                '--mini-python', 'py', '--step', '1221', '--ctx', '2048', *extra]
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as ctx:
+            run_loop.main(argv)
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertEqual(self.calls, [])
+        return err.getvalue()
+
+    def test_plain_table_folder_needs_both_options_and_npz_takes_neither(self):
+        table, duplicates, flags = self.plain_table()          # flags: the folder and --minibench-duplicate-rows
+        self.assertIn('needs --minibench-duplicate-rows and --minibench-pos-dim', self.refused(*flags))
+        no_dup = [f for f in flags if f not in ('--minibench-duplicate-rows', str(duplicates))]
+        self.assertIn('needs --minibench-duplicate-rows', self.refused(*no_dup, '--minibench-pos-dim', '4'))
+        self.assertIn('at least 1', self.refused(*flags, '--minibench-pos-dim', '0'))
+        npz = self.d / 'table.npz'
+        npz.write_bytes(b'npz')
+        base = ['--minibench-profile', 'quick', '--minibench-cache', str(self.d), '--max-batch-tokens', '64',
+                '--tokenizer-sha256', 'frozen', '--minibench-byte-table', str(npz)]
+        self.assertIn('not a .npz table', self.refused(*base, '--minibench-pos-dim', '4'))
+        self.assertIn('not a .npz table', self.refused(*base, '--minibench-duplicate-rows', str(duplicates)))
+
+    def test_plain_table_hash_needs_no_team5_import(self):
+        """The folder's identity is built with hashlib: blocking Team 5's module (and tokenizers) changes nothing, and it
+        equals Team 5's format_table_listing text when that module can be imported."""
+        import builtins
+        table, _, _ = self.plain_table()
+        real = builtins.__import__
+
+        def blocked(name, *args, **kwargs):
+            if name.split('.')[0] in ('week2', 'tokenizers', 'harness'):
+                raise ModuleNotFoundError(name)
+            return real(name, *args, **kwargs)
+
+        with mock.patch.object(builtins, '__import__', blocked):
+            got = run_loop.table_file_sha256(table)
+        rows = (table / 'byte_table_lengths.u8').stat().st_size
+        shas = {n: run_loop.sha256(table / n) for n in run_loop.PLAIN_TABLE_FILES}
+        listing = f'rows {rows}\n' + ''.join(f'{shas[n]}  {n}\n' for n in run_loop.PLAIN_TABLE_FILES)
+        self.assertEqual(got, hashlib.sha256(listing.encode('ascii')).hexdigest())
+        try:
+            sys.path.insert(0, str(run_loop.TEAMS / '05-architecture' / 'harness'))
+            from week2.artifacts import PLAIN_TABLE_FILES, format_table_listing
+        except ModuleNotFoundError:
+            return                                              # no tokenizers here: the hashlib text is checked above
+        self.assertEqual(tuple(PLAIN_TABLE_FILES), run_loop.PLAIN_TABLE_FILES)
+        self.assertEqual(listing, format_table_listing(rows, shas))
+        (table / 'byte_table_offsets.u32').unlink()
+        with self.assertRaises(SystemExit):
+            run_loop.table_file_sha256(table)
+
+    def test_quantize_needs_ctx_and_passes_it(self):
+        """TSAI's rule: the sequence length has no default; the loop refuses without --ctx and hands it to quantize_eval.py."""
+        d = self.d
+        argv = ['--weights', str(d / 'model.safetensors'), '--manifest', str(d / 'manifest.json'), '--tokenizer', str(d / 'tok.json'),
+                '--eval', str(d / 'eval.json'), '--out', str(d / 'out'), '--formats', 'bf16', '--drop-head-bias']
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as ctx:
+            run_loop.main(argv)
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn('needs --ctx', err.getvalue())
+        self.assertEqual(self.calls, [])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(run_loop.main(argv + ['--ctx', '3072']), 0)
+        self.assertIn('--ctx 3072', run_loop.Loop(d / 'out').marker('q_bf16')['command'])
+
     def test_minibench_native_and_gguf_on_different_devices_skips_only_the_export_gap(self):
-        base = ('--minibench-profile', 'quick', '--minibench-cache', str(self.d), '--minibench-byte-table',
+        base = ('--minibench-profile', 'quick', '--max-batch-tokens', '64', '--minibench-cache', str(self.d), '--minibench-byte-table',
                 str(self.d / 'tok.json'), '--tokenizer-sha256', 'frozen', '--step', '1221')
         for devices, native, gguf in ((('--score-device', 'cuda'), 'gpu (GPU name)', 'cpu (CPU name)'),
                                       (('--mini-ngl', '99'), 'cpu (CPU name)', 'gpu.')):

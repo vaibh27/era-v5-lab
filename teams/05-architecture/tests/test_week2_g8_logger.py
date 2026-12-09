@@ -43,7 +43,7 @@ class G8LoggerTests(unittest.TestCase):
             common = [
                 "train_week2.py", "--config", "fixture.yaml",
                 "--tokenizer", "fixture.json", "--byte-table", "fixture.npz",
-                "--train-data", str(train), "--heldout-data", str(val),
+                "--train-data", str(train), "--heldout-data", str(val), "--eval-batch-tokens", "64",
                 "--smoke", "--smoke-steps", "2", "--smoke-batch-size", "1",
                 "--logger-factory", "g5_adapter:make_writer",
             ]

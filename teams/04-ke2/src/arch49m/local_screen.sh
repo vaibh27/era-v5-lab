@@ -5,7 +5,8 @@
 #   PREPARE_ONLY=1 OUT=~/ke2-out bash teams/04-ke2/src/arch49m/local_screen.sh          # inputs only
 #   HEAD=fold OUT=~/ke2-out GPUS=0,1 QUEUE=ngram4:1234,ngram4:1235 bash teams/04-ke2/src/arch49m/local_screen.sh
 #
-# Env: OUT (required), GPUS (default 0), QUEUE (arm:seed,...), HEAD (fold or gather; unset = time both first),
+# Env: OUT (required), EVAL_BATCH_TOKENS (required; train_week2 held-out scoring budget, no default),
+# GPUS (default 0), QUEUE (arm:seed,...), HEAD (fold or gather; unset = time both first),
 # TRAIN (default /tmp/train_public.jsonl), PREPARE_ONLY=1 (stop after the inputs).
 set -euo pipefail
 REPO=${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel)}
@@ -38,7 +39,8 @@ fi
 
 if [ "${PREPARE_ONLY:-0}" = "1" ]; then echo "== inputs ready (PREPARE_ONLY=1)"; exit 0; fi
 
-SCREEN="python teams/04-ke2/src/arch49m/screen_arch.py --train-data $TRAIN --tokenizer $TOK"
+: "${EVAL_BATCH_TOKENS:?set EVAL_BATCH_TOKENS (train_week2 held-out scoring budget; no default)}"
+SCREEN="python teams/04-ke2/src/arch49m/screen_arch.py --train-data $TRAIN --tokenizer $TOK --eval-batch-tokens $EVAL_BATCH_TOKENS"
 if [ -z "${HEAD:-}" ]; then
   echo "== timing: 30 steps of base with the fold head and with the gather head"
   if [ "$GPUS" = "0" ]; then

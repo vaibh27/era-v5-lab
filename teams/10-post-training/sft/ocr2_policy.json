@@ -88,6 +88,8 @@
  "pack": {
   "approved_tokenizer_sha256": ["e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"],
   "approved_tokenizer_note": "Team 3 p1536, frozen by TSAI on 15 Nov 2026 (Gate 3 notice); eos <|endoftext|> id 130822; special tokens and ids identical to C3",
+  "approved_native_codec": [{"dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584", "encoder_sha256": "f88045b11fb765172cebb7c0cab4eb6e5d8eb6fd4eb9b3b952010834359b1b44"}],
+  "approved_native_codec_note": "Final dictionary top1m-v5p-top1m-indic3-forced6-2026-12-06 with its encoder: the native SFT route (convert.py --dictionary-dir and --encoder). The tokenizer pin above stays for the legacy route.",
   "superseded_tokenizer_sha256": {"15468e66457b43af79f695cbe585c0d03e3cfe7a4a5d04d189dd3c6b9f02ddc3": "Team 3 C3, frozen 14 Nov 2026, superseded 15 Nov 2026. The C3 pack v1 is kept as a record (results/ocr2_pack_v1_c3_manifest.json); a new pack with C3 is refused."},
   "approved_fingerprint_set_sha256": ["2826a3b883210c653979103c09ce1c79e40fc4f7034b54027f2836482370d22a"],
   "max_sequence_tokens_ruling": "32768, provisional for SFT data v1 (TSAI, 14 Nov 2026)",

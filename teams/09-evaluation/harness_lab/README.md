@@ -34,7 +34,7 @@ dry run 1 trains. The task list, items and seeds are `eval_lab_v1.yaml`:
 python teams/09-evaluation/harness_lab/run_lab_ckpt.py --run-dir <remote_root>/<run_id> --step <N> --device cuda \
     --scorer lm_eval_lab:team5 --model-config <arm.yaml | run manifest.json | model.json> \
     --tokenizer <tokenizer.json> --tokenizer-sha256 <sha256> --byte-table <raw table .npz> \
-    --tier A --hf-home <HF cache> --offline
+    --tier A --max-batch-tokens 16384 --hf-home <HF cache> --offline
 ```
 
 - **Model:** built by Team 5's own code from `--model-config`; Team 7's export checks every file's sha256 and the
@@ -42,6 +42,15 @@ python teams/09-evaluation/harness_lab/run_lab_ckpt.py --run-dir <remote_root>/<
   example `rope_theta`) loads cleanly, so it is checked against the run's `manifest.json` (below). The probe is
   `probe_loss` (next-token loss on a fixed seeded batch); the export compares it only with bits saved on the same device
   class (a GPU-trained checkpoint exported on CPU is checked by file sha256 and keys).
+- **Byte table:** `--byte-table` is Team 4's raw `.npz` (p1536) or a folder with a dictionary's plain byte table (the
+  final dictionary, #1510), which Team 5's Artifacts reads since #1528. A folder needs `--duplicate-rows <its
+  duplicate_rows.tsv>` and `--pos-dim <the model's ke_max_pos>`; an `.npz` takes neither; neither has a default (TSAI's
+  rule of 6 Dec). The flags are in `table_args.py`; `minibench_lab.py` (and `minibench_gguf.py`), `rollout_scorer.py`
+  (it passes them to `minibench_lab.py`) and `verify_bpb_scorer.py` take them too. A folder is named by Team 5's
+  `table_file_sha256` (the sha256 of its `byte_table.sha256` text) and `duplicate_rows_sha256`; the run manifest's pins
+  are compared with both, and a run that records no `duplicate_rows_sha256` gets a "not checked" note. Tests:
+  `tests/test_scorers_plain_folder.py` (16, CPU, about 15 s), `tests/test_table_args.py`; log
+  `../val_bpb/logs/scorers_plain_folder_cpu.log`.
 - **The run's manifest.json:** checked before the export.
   - With `--team5-run`, it is the folder's own `manifest.json`. The model map from `--model-config` must equal its
     `config.model`.
@@ -74,7 +83,8 @@ python teams/09-evaluation/harness_lab/run_lab_ckpt.py --run-dir <remote_root>/<
   the timings are in `logs/watcher_cpu_test.log` and `logs/watcher_gpu_test.log`. At the dry run 1 shape (T2, 237M
   parameters) on a 16 GB GPU in fp32: through a Team 7 store, Tier A 95.6 s and Tier B 133.5 s per checkpoint (export
   plus scoring); through `--team5-run` (dry run 1's path), Tier A 53.6 s and Tier B 81.4 s (the checkpoint.pt load
-  is 4.7 s). The default `--max-batch-tokens 16384` was the fastest of 16384, 32768 and 65536, with identical scores.
+  is 4.7 s). `--max-batch-tokens` has no default (a stage value, TSAI's rule of 6 Dec); 16384 was the fastest of
+  16384, 32768 and 65536, with identical scores.
   On an 8 GB laptop GPU (bf16, one 8 x 2048 batch): Team 5's MoE layers (`week2/model.py`, a Python loop over the 16
   experts with one `nonzero()` sync each, 128 per forward) take 48% of the forward time. That is Team 5's model, as dry
   run 1 trained it, and `week2/config.py` allows only that dispatch; the scorer uses it unchanged. The scorer's own
@@ -191,7 +201,7 @@ task stage ("context and continuation exceed the model context window"), and the
 # a run and its bf16 control run in one job, so every score file comes from the same device, dtype and hardware
 python teams/09-evaluation/harness_lab/rollout_scorer.py --check-dir <run>/checks --check-dir <control run>/checks \
     --watch --profile quick --device cuda --tokenizer <tokenizer.json> --tokenizer-sha256 <sha256> \
-    --byte-table <raw table .npz> --cache <eval cache>
+    --byte-table <raw table .npz> --cache <eval cache> --max-batch-tokens <tokens, at least the model's block_size>
 
 # after the run, Team 10 (or anyone) reads the verdicts
 python teams/10-post-training/rl-loop/rollout_check.py judge --check-dir <run>/checks

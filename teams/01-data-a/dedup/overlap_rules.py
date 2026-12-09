@@ -12,7 +12,11 @@ from h1_sha256 import h1_key
 from jaccard_matrix import gram_hashes
 
 CODE_LEXERS = {"code-cpp": "cpp", "code-go": "go", "code-java": "java",
-               "code-js-ts": "typescript", "code-python": "python", "code-rust": "rust"}
+               "code-js-ts": "typescript", "code-python": "python", "code-rust": "rust",
+               # Mixed-language packs: Pygments' python lexer for python-heavy packs, the same lexer for the rest (the plain "text"
+               # lexer returns one token, so it gives no 5-grams; only # comments are stripped). Overlap measurement only; nothing is removed.
+               "code-swallow-code-v2": "python", "code-opc-annealing": "python", "code-ling-coder-sqa": "python",
+               "code-nemotron-cc-code": "python", "code-nemotron-code-v2": "python", "code-stack-v3": "python"}
 THRESHOLDS = {"prose": 0.80, "code": 0.85, "math": 0.90}
 NUMBERS = re.compile(r"[+\-−]?(?:\d+(?:[.,]\d+)*|\.\d+)(?:[eE][+-]?\d+)?")
 

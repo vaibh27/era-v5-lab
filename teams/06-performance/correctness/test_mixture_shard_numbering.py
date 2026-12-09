@@ -14,7 +14,7 @@ import torch
 
 from dataio.mixture import loader as ml
 from dataio.mixture.shards import manifest_sha256, read_shards
-from test_mixture_loader import EOS_ID, P1536_SHA256, PACKS, Corpus, check_pieces
+from test_mixture_loader import DICT_SHA256, EOS_ID, P1536_SHA256, PACKS, Corpus, check_pieces
 
 PACK = "code-go"
 DOCS = [40, 30, 20]                                     # docs per shard: part 0 one shard, part 1 two
@@ -44,7 +44,7 @@ def streamed(tmp_path, numbers=NUMBERS):
 
 def test_gapped_numbers_load_and_read_every_doc(tmp_path):
     c = streamed(tmp_path)
-    shards = read_shards([c.root], P1536_SHA256, EOS_ID)
+    shards = read_shards([c.root], P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
     assert [s.shard_id for s in shards if s.pack_id == PACK] == GAPPED
     loader = ml.MixtureLoader(c.config())
     assert loader.tables[PACK].docs == sum(DOCS)
@@ -66,7 +66,8 @@ def test_gaps_change_the_shard_list_only_not_the_batches(tmp_path):
 def test_worker_folder_order_does_not_matter(tmp_path):
     c = streamed(tmp_path)
     w0, w1 = c.root / "w0", c.root / "w1"
-    fwd, rev = read_shards([w0, w1], P1536_SHA256, EOS_ID), read_shards([w1, w0], P1536_SHA256, EOS_ID)
+    pins = dict(dictionary_sha256=DICT_SHA256)
+    fwd, rev = read_shards([w0, w1], P1536_SHA256, EOS_ID, **pins), read_shards([w1, w0], P1536_SHA256, EOS_ID, **pins)
     assert [s.shard_id for s in fwd] == [s.shard_id for s in rev] == GAPPED
     assert manifest_sha256(fwd) == manifest_sha256(rev)
 
@@ -77,7 +78,7 @@ def test_two_parts_numbered_from_000000_are_refused(tmp_path):
     renumber(c.root, f"{PACK}-train-000000", c.root / "w0", f"{PACK}-train-000000")
     renumber(c.root, f"{PACK}-train-000001", c.root / "w1", f"{PACK}-train-000000")
     with pytest.raises(ValueError, match=rf"shard_id found more than once: \['{PACK}-train-000000'\]"):
-        read_shards([c.root], P1536_SHA256, EOS_ID)
+        read_shards([c.root], P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
     with pytest.raises(ValueError, match="shard_id found more than once"):
         ml.MixtureLoader(c.config())
 

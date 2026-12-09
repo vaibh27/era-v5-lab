@@ -30,6 +30,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import pickle
 import platform
 import random
@@ -112,6 +113,11 @@ class DataManifestError(CheckpointError):
 class PinMissingError(EnvMismatchError):
     """Production run (V5_PRODUCTION=1) with the tokenizer or dictionary hash unset. Saving or restoring
     would record or accept a checkpoint whose tokenizer cannot be checked later (TSAI, 6 Dec)."""
+
+
+class PinFormatError(EnvMismatchError):
+    """Production run (V5_PRODUCTION=1) with a tokenizer or dictionary hash that is not a full sha256
+    (64 lowercase hex characters), e.g. the 8-character short form (TSAI on #1524)."""
 
 
 class FencedError(CheckpointError):
@@ -477,6 +483,8 @@ ENV_MUST_MATCH = ("image_digest", "torch", "cuda", "nccl", "config_sha256", "tok
 ENV_DEFAULTS = {"embedding_policy_id": "none", "dictionary_sha": "none"}
 # Values that mean "not set". A production run (V5_PRODUCTION=1) refuses to save or restore with them.
 PIN_UNSET = {"tokenizer_sha": ("unknown", ""), "dictionary_sha": ("none", "")}
+# A full sha256 as hashlib.sha256().hexdigest() writes it.
+PIN_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def check_pins(env: dict) -> None:
@@ -488,6 +496,10 @@ def check_pins(env: dict) -> None:
     if unset:
         raise PinMissingError(f"production run with unset hashes: {unset}; set TOKENIZER_SHA and "
                               f"DICTIONARY_SHA to the pinned sha256 values")
+    bad = [k for k in PIN_UNSET if not PIN_SHA256.fullmatch(env.get(k, ""))]
+    if bad:
+        raise PinFormatError(f"production run with hashes that are not a full sha256 (64 lowercase hex "
+                             f"characters): {bad}; use the full pinned value, not a short form")
 # Fields not checked against a manifest written before they existed (we cannot know the old value).
 ENV_NOT_CHECKED_IF_MISSING = ("code_sha256",)
 

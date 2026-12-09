@@ -30,7 +30,7 @@ The manifest holds set, source, language, generator model, licence and decision 
 
 Any row that `render()` rejects (for example a leftover plain `<think>` tag or tool arguments that are not JSON) is skipped and counted under the renderer's message. So are rows with a missing or null field, an empty user or assistant turn, or text that is not valid UTF-8. Nothing is patched.
 
-`--hf-rows` reads the datasets-server API and stops with an error if a page comes back from the wrong offset or with a truncated cell, so a network fault cannot silently repeat or cut rows.
+`--hf-rows` reads the datasets-server API and stops with an error if a page comes back from the wrong offset or with a truncated cell, so a network fault cannot silently repeat or cut rows. (This is how the 2 Nov rows were read. `convert.py` now refuses `--hf-rows`, because the datasets-server serves `main`, not a pinned commit; see "How to reproduce".)
 
 ## Results (2 Nov 2026)
 
@@ -61,12 +61,13 @@ Rows in are rows 0 to 999 of each `train` split, read with `--hf-rows 1000`; for
 ```bash
 python teams/03-tokenizer/v0/build_v0.py BrahmicTokenizer-131K/tokenizer.json v0.json
 python teams/03-tokenizer/v0/build_v0_1.py v0.json tokenizer_v0_1.json
-python teams/10-post-training/sft/convert.py --set sft-code-self-oss-instruct --hf-rows 1000 --out out/self-oss.jsonl --tokenizer tokenizer_v0_1.json
-python teams/10-post-training/sft/convert.py --set sft-code-codeforces-cots --hf-rows 1000 --out out/codeforces.jsonl --tokenizer tokenizer_v0_1.json
-python teams/10-post-training/sft/convert.py --set sft-code-swe-rebench-openhands --hf-rows 1000 --out out/swe-rebench.jsonl --tokenizer tokenizer_v0_1.json
+python teams/10-post-training/sft/convert.py --set sft-code-codeforces-cots --hf-file 1000 --out out/codeforces.jsonl --tokenizer tokenizer_v0_1.json --no-length-gate --revisions-json teams/10-post-training/sft/results/sft_v1_hf_pins.json
+python teams/10-post-training/sft/convert.py --set sft-code-swe-rebench-openhands --hf-file 1000 --out out/swe-rebench.jsonl --tokenizer tokenizer_v0_1.json --no-length-gate --revisions-json teams/10-post-training/sft/results/sft_v1_hf_pins.json
 # aya: download default/train/0000.parquet from the datasets-server /parquet listing first
-python teams/10-post-training/sft/convert.py --set sft-indic-aya-dataset --input aya_train.parquet --limit 1000 --out out/aya.jsonl --tokenizer tokenizer_v0_1.json
+python teams/10-post-training/sft/convert.py --set sft-indic-aya-dataset --input aya_train.parquet --limit 1000 --out out/aya.jsonl --tokenizer tokenizer_v0_1.json --no-length-gate --revisions-json teams/10-post-training/sft/results/sft_v1_hf_pins.json
 ```
+
+These are the commands for today's `convert.py`; they differ from the run recorded above in three ways. (1) The table was made with `--hf-rows 1000` (datasets-server rows 0 to 999, unpinned); `convert.py` now refuses `--hf-rows` and needs a pinned revision for every set (PT-009), so the rerun reads the set's own file at the commit in `sft_v1_hf_pins.json` and its hashes are not claimed to equal the table's. (2) `sft-code-self-oss-instruct` is now `excluded` in the licence table and has no adapter, so it is refused and left out. (3) The run had no length gate; `--no-length-gate` declares that again (with `--tokenizer`, `convert.py` now needs `--max-len N` or `--no-length-gate`).
 
 Without `--tokenizer` the effort count is UTF-8 bytes / 4, and the manifest says so.
 

@@ -163,13 +163,13 @@ def manual(model, art, context, continuation, block):
 
 def test_matches_a_hand_computed_sum():
     model, art = StubModel().eval(), StubArtifacts()
-    lm = LabLM(model, art, block_size=512, device="cpu", bf16=False)
+    lm = LabLM(model, art, block_size=512, device="cpu", bf16=False, max_batch_tokens=16384)
     for (ctx, cont), (lp, _) in zip(PAIRS, lm.loglikelihood(reqs(PAIRS))):
         assert lp == pytest.approx(manual(model, art, ctx, cont, 512), abs=1e-4)
 
 
 def test_answer_options_share_one_forward_row():
-    lm = LabLM(StubModel().eval(), StubArtifacts(), block_size=512, device="cpu", bf16=False)
+    lm = LabLM(StubModel().eval(), StubArtifacts(), block_size=512, device="cpu", bf16=False, max_batch_tokens=16384)
     lm.loglikelihood(reqs(PAIRS))
     # the 4 options of one item share a row, and the repeated ("Short", ...) request shares one: 10 requests, 6 rows
     assert (lm.requests_scored, lm.rows_scored) == (len(PAIRS), len(PAIRS) - 4)
@@ -177,7 +177,7 @@ def test_answer_options_share_one_forward_row():
 
 def test_left_truncation_keeps_the_continuation():
     model, art = StubModel().eval(), StubArtifacts()
-    lm = LabLM(model, art, block_size=8, device="cpu", bf16=False)
+    lm = LabLM(model, art, block_size=8, device="cpu", bf16=False, max_batch_tokens=16384)
     pairs = [("a long context of many bytes", " end"), ("x", " a continuation longer than the block")]
     got = lm.loglikelihood(reqs(pairs))
     want = Reference(model, art, 8).loglikelihood(reqs(pairs))
@@ -187,7 +187,7 @@ def test_left_truncation_keeps_the_continuation():
 
 
 def test_encode_fallbacks_are_counted_once_per_text():
-    lm = LabLM(StubModel().eval(), StubArtifacts(), block_size=512, device="cpu", bf16=False)
+    lm = LabLM(StubModel().eval(), StubArtifacts(), block_size=512, device="cpu", bf16=False, max_batch_tokens=16384)
     lm.loglikelihood(reqs([("tilde ~ text", " a"), ("tilde ~ text", " b")]))
     # the context and both joined strings hold "~"; the ids are still the tokenizer's, as in #387
     assert lm.encode_fallbacks == 3
@@ -195,18 +195,18 @@ def test_encode_fallbacks_are_counted_once_per_text():
 
 def test_same_numbers_twice():
     model, art = StubModel().eval(), StubArtifacts()
-    lm = LabLM(model, art, block_size=512, device="cpu", bf16=False)
+    lm = LabLM(model, art, block_size=512, device="cpu", bf16=False, max_batch_tokens=16384)
     assert lm.loglikelihood(reqs(PAIRS)) == lm.loglikelihood(reqs(PAIRS))
 
 
 def test_empty_continuation_is_refused():
-    lm = LabLM(StubModel(), StubArtifacts(), block_size=16, device="cpu", bf16=False)
+    lm = LabLM(StubModel(), StubArtifacts(), block_size=16, device="cpu", bf16=False, max_batch_tokens=16384)
     with pytest.raises(ValueError):
         lm.loglikelihood(reqs([("context", "")]))
 
 
 def test_generation_is_refused():
-    lm = LabLM(StubModel(), StubArtifacts(), block_size=16, device="cpu", bf16=False)
+    lm = LabLM(StubModel(), StubArtifacts(), block_size=16, device="cpu", bf16=False, max_batch_tokens=16384)
     with pytest.raises(NotImplementedError):
         lm.generate_until([])
 
@@ -246,3 +246,12 @@ def test_tiers_split_the_config_by_role():
     assert tier["B"] == {"arc_challenge", "hellaswag", "leaderboard_mmlu_pro", "belebele_hin_Deva",
                          "belebele_tel_Telu", "belebele_tam_Taml"}
     assert tier["AB"] == set(tasks)
+
+
+def test_the_batch_has_no_default(capsys):
+    # TSAI's stage-value rule (6 Dec): run_lab_ckpt.py --scorer lm_eval_lab:team5 needs --max-batch-tokens (it was 16384)
+    import lm_eval_lab
+
+    with pytest.raises(SystemExit) as e:
+        lm_eval_lab.team5(["--model-config", "m", "--tokenizer", "t", "--tokenizer-sha256", "s", "--byte-table", "b"])
+    assert e.value.code == 2 and "--max-batch-tokens" in capsys.readouterr().err

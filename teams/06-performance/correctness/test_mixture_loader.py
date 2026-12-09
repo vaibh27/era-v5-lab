@@ -43,7 +43,9 @@ EOS_ID = 130822
 PACKING = {"pool": 16, "always_on": {"min_windows": 64, "max_windows": 256, "span_batches": [2, 8],
                                     "max_wait_batches": 2}}
 RUNTIME = {"snapshot_every": 64, "max_open_shards": 256, "resume_check_batches": 2, "index_cache_dir": None}
-SPECIALS = {"tokenizer_sha256": P1536_SHA256, "eos_id": EOS_ID, "bos_id": EOS_ID, "pad_id": 130726}
+DICT_SHA256 = hashlib.sha256(b"g6 test dictionary").hexdigest()          # the fixture's dictionary (pin)
+ENCODER_SHA256 = hashlib.sha256(b"g6 test encoder").hexdigest()           # the fixture's encoder binary
+SPECIALS = {"tokenizer_sha256": P1536_SHA256, "dictionary_sha256": DICT_SHA256, "eos_id": EOS_ID, "bos_id": EOS_ID, "pad_id": 130726}
 LANES = {"code": 0.4, "code-adjacent": 0.1, "english": 0.3, "math": 0.1, "science": 0.1}
 SPLIT = [("hi", "ind-hi-fw2 ind-hi-hplt ind-hi-sangraha-s", 5.0), ("ta", "ind-ta-sangraha-v", 3.0),
          ("ml", "no shard", 0.0)]
@@ -109,7 +111,7 @@ class Corpus:
 
     def _write(self, pack, lane, lang, num, tokens, idx, split):
         sid = f"{pack}-{split}-{num:06d}"
-        write_shard(self.root / f"{sid}.bin", tokens)
+        write_shard(self.root / f"{sid}.bin", tokens, header_sha256=DICT_SHA256)
         np.save(self.root / f"{sid}.idx.npy", idx)
         sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
         m = {"schema_version": "shard-v1", "dataset_version": "test", "shard_id": sid,
@@ -117,7 +119,8 @@ class Corpus:
              "payload_sha256": sha(self.root / f"{sid}.bin"), "payload_bytes": 1024 + 4 * len(tokens),
              "index_uri": f"{sid}.idx.npy", "index_sha256": sha(self.root / f"{sid}.idx.npy"),
              "doc_count": len(idx) - 1, "token_count": len(tokens), "eos_token_id": EOS_ID,
-             "tokenizer_sha256": P1536_SHA256, "pack_id": pack, "language": lang, "script": "Latn",
+             "tokenizer_sha256": P1536_SHA256, "dictionary_sha256": DICT_SHA256, "encoder_sha256": ENCODER_SHA256,
+             "pack_id": pack, "language": lang, "script": "Latn",
              "domain": lane, "capability_lane": lane, "split": split}
         if pack in self.sources:
             m["source_id"] = self.sources[pack]
@@ -567,7 +570,7 @@ def test_state_random_access_peek_skip_and_refusals(corpus):
     peek = loader.next_batch_id()
     assert loader.next_batch_id() == peek and peek["position"] == 3 and peek["sha256"] == ml.batch_sha256(ref[3])
     st = json.loads(json.dumps(loader.state_dict()))
-    assert set(st) == ml.STATE_KEYS == {"position", "skip", "manifest", "config_sha256", "config", "stages", "plan",
+    assert set(st) == ml.STATE_KEYS == {"position", "skip", "manifest", "catalog", "config_sha256", "config", "stages", "plan",
                                         "next_layouts", "caps"}
     assert [x["n"] for x in st["next_layouts"]] == [3, 4]
     assert st["plan"]["n"] == 3
@@ -873,26 +876,26 @@ def test_sources_from_the_manifest_and_the_sources_file(tmp_path):
 
 def test_shard_checks(tmp_path):
     Corpus(tmp_path, extra_split="en-web")
-    shards = read_shards(tmp_path, P1536_SHA256, EOS_ID)
+    shards = read_shards(tmp_path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
     assert all(s.split == "train" for s in shards)
     sha = manifest_sha256(shards)
     path = tmp_path / "en-web-train-000000.json"
     m = json.loads(path.read_text())
     path.write_text(json.dumps(dict(m, payload_bytes=m["payload_bytes"] + 4)))
     with pytest.raises(ValueError, match="payload_bytes"):
-        read_shard(path, P1536_SHA256, EOS_ID)
+        read_shard(path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
     path.write_text(json.dumps(dict(m, tokenizer_sha256="0" * 64)))
     with pytest.raises(ValueError, match="tokenizer"):
-        read_shard(path, P1536_SHA256, EOS_ID)
+        read_shard(path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
     path.write_text(json.dumps(dict(m, payload_sha256="f" * 64)))
-    assert manifest_sha256(read_shards(tmp_path, P1536_SHA256, EOS_ID)) != sha
+    assert manifest_sha256(read_shards(tmp_path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)) != sha
     with pytest.raises(ValueError, match="payload_sha256"):
-        read_shard(path, P1536_SHA256, EOS_ID, verify="full")
+        read_shard(path, P1536_SHA256, EOS_ID, verify="full", dictionary_sha256=DICT_SHA256)
     path.write_text(json.dumps(dict(m, payload_uri="renamed.bin")))           # a wrong local name: no fallback
     with pytest.raises(ValueError, match="is not next to the manifest"):
-        read_shard(path, P1536_SHA256, EOS_ID)
+        read_shard(path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
     path.write_text(json.dumps(dict(m, payload_uri="s3://bucket/en-web-train-000000.bin")))   # remote: local copy
-    assert read_shard(path, P1536_SHA256, EOS_ID).bin_path.name == "en-web-train-000000.bin"
+    assert read_shard(path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256).bin_path.name == "en-web-train-000000.bin"
     path.write_text(json.dumps(m))
     bad = np.load(tmp_path / "en-web-train-000000.idx.npy")
     bad[1] -= 1                                                     # a doc boundary off by one: no EOS there
@@ -900,7 +903,7 @@ def test_shard_checks(tmp_path):
     path.write_text(json.dumps(dict(m, index_sha256=hashlib.sha256(
         (tmp_path / "en-web-train-000000.idx.npy").read_bytes()).hexdigest())))
     with pytest.raises(ValueError, match="EOS"):
-        read_shard(path, P1536_SHA256, EOS_ID)
+        read_shard(path, P1536_SHA256, EOS_ID, dictionary_sha256=DICT_SHA256)
 
 
 def test_composition_log(corpus, tmp_path):
@@ -1154,3 +1157,186 @@ def test_windows_refuses_the_cache_and_the_log_at_start(corpus, tmp_path, monkey
         ml.MixtureLoader(corpus.config(), log_path=tmp_path / "comp.jsonl")
     assert not list(tmp_path.glob("comp.jsonl*"))
     assert ml.MixtureLoader(corpus.config()).global_batch(0).shape[1] == 5
+
+
+def _stop_with_pool(corpus, pool, caps):
+    cfg = corpus.config(caps=caps)
+    cfg["packing"]["pool"] = pool
+    loader = ml.MixtureLoader(cfg)
+    why = []
+    stop = run_to_cap(loader, why)
+    return stop, loader, why
+
+
+def test_ld004_the_cap_is_not_hit_by_lookahead_alone(corpus):
+    """LD-004: a source at its cap is not pulled from again, its buffered windows are still served, and the run stops only when a row cannot be filled.
+    Never more than max_source_passes of any source is placed, and the stop does not move earlier as the pool grows."""
+    caps = {"max_source_passes": 2, "max_dataset_epochs": 4, "on_exhausted": "redistribute"}   # LD-003: the lookahead property is for the explicit fallback mode
+    stops = {}
+    for pool in (4, 16, 64):
+        stop, loader, why = _stop_with_pool(corpus, pool, caps)
+        assert why and "2 passes" in why[0] or "epochs" in why[0]
+        assert max(loader.passes(stop).values()) <= 2
+        stops[pool] = stop
+    old = {4: 42, 16: 37, 64: 32}   # the stops before LD-004, when the lookahead alone raised CapReached (the pool held the cap)
+    assert all(stops[p] >= old[p] + 10 for p in stops), (stops, old)
+    assert max(stops.values()) - min(stops.values()) <= 8, stops   # what is left of the pool-size effect is packing (a window waits for a row), not the cap
+
+
+def test_ld004_an_always_on_group_with_every_source_at_its_cap_stops_the_run(corpus):
+    """Review of #1620: a capped always-on source must not be skipped silently: the always-on share holds in every batch up to the stop."""
+    loader = ml.MixtureLoader(corpus.config(caps={"max_source_passes": 1}, always_on=corpus.always_on(0.5)))
+    why = []
+    stop = run_to_cap(loader, why)
+    assert why and "pass" in why[0]
+    group = sorted({i for g in range(len(loader.always_on)) for i in loader._group_ix[g]})
+    want = sum(e["share"] for e in loader.always_on)
+    inside, total = [], []
+    for n in range(stop):
+        lay = loader.layout(n)
+        inside.append(lay.length[np.isin(lay.pack, group)].sum())
+        total.append(lay.length.sum())
+    for a in range(0, stop - 9):   # any 10 consecutive batches carry about the configured share; before the fix the last 15 batches carried none
+        got = sum(inside[a:a + 10]) / sum(total[a:a + 10])
+        assert got >= 0.5 * want, (a, round(float(got), 3), want)
+
+
+def test_ld005_the_catalog_refuses_a_resume_when_only_a_shard_label_or_index_hash_changed(corpus):
+    """LD-005: payload bytes (and so the shard list) are unchanged, but the shard's labels or index identity differ: the saved state is refused at load, not only
+    when the next batches happen to differ."""
+    cfg = corpus.config()
+    loader = ml.MixtureLoader(cfg)
+    for _ in range(3):
+        loader.next()
+    state = json.loads(json.dumps(loader.state_dict()))
+    assert ml.MixtureLoader(cfg).load_state_dict(state) is None          # unchanged corpus: accepted (and a different dp world has the same catalog)
+    assert ml.MixtureLoader(cfg, dp_rank=1, dp_world=2).catalog == loader.catalog
+    manifests = sorted(corpus.root.glob("*.json"))
+    manifests = [m for m in manifests if "payload_sha256" in json.loads(m.read_text())]
+    for field, value in (("language", "zz"), ("index_sha256", "0" * 64)):
+        m = manifests[0]
+        original = m.read_text()
+        data = json.loads(original)
+        data[field] = value
+        m.write_text(json.dumps(data))
+        try:
+            other = ml.MixtureLoader(cfg)
+        except ValueError:
+            other = None                                                   # a bad index hash is refused while reading: also a refusal
+        if other is not None:
+            assert other.manifest == loader.manifest and other.catalog != loader.catalog, field
+            with pytest.raises(ValueError, match="catalog"):
+                other.load_state_dict(state)
+        m.write_text(original)
+
+
+def _lane_share(loader, lay):
+    lane_of = {i: loader.lane_of[p] if hasattr(loader, "lane_of") else None for i, p in enumerate(loader.packs)}
+    out = {}
+    for pk, ln in zip(lay.pack, lay.length):
+        out[lane_of[int(pk)]] = out.get(lane_of[int(pk)], 0) + int(ln)
+    return out
+
+
+def test_ld003_the_default_stops_at_a_cap_and_does_not_redistribute_the_mix(corpus):
+    """V2-LD-003: with a pack at its cap the run stops (default on_exhausted: stop); only the explicit fallback keeps going, and it is part of the run identity."""
+    caps = {"max_source_passes": 2}
+    stop_loader = ml.MixtureLoader(corpus.config(caps=caps))
+    redis_loader = ml.MixtureLoader(corpus.config(caps=dict(caps, on_exhausted="redistribute")))
+    stop, redis = run_to_cap(stop_loader), run_to_cap(redis_loader)
+    assert stop < redis                                           # the fallback spends the remaining budget on another mix
+    assert stop_loader.config_sha256 != redis_loader.config_sha256   # redistribute changes the batches: the identity says so
+    assert ml.MixtureLoader(corpus.config(caps=dict(caps, on_exhausted="stop"))).config_sha256 == stop_loader.config_sha256
+    with pytest.raises(ValueError, match="on_exhausted"):
+        ml.MixtureLoader(corpus.config(caps={"on_exhausted": "ignore"}))
+
+
+def test_ld002_an_always_on_group_at_its_cap_drains_its_buffered_windows_before_the_stop(corpus):
+    """V2-LD-002: the stop comes at the first batch that would carry the always-on share at zero, not before its buffered windows are served.
+    Share 0.3, one pass: the old code raised at batch 19 with windows still buffered; now every legal batch is served (29)."""
+    loader = ml.MixtureLoader(corpus.config(caps={"max_source_passes": 1, "on_exhausted": "redistribute"}, always_on=corpus.always_on(0.3)))
+    stop = run_to_cap(loader)
+    assert stop >= 25, stop
+    group = sorted({i for g in range(len(loader.always_on)) for i in loader._group_ix[g]})
+    last = loader.layout(stop - 1)
+    assert last.length[np.isin(last.pack, group)].sum() > 0       # the last legal batch still carries the group's share
+
+
+def test_ld003_a_default_config_keeps_the_config_sha256_of_main(corpus):
+    """The default caps (no on_exhausted) must not move the run identity of existing runs: this hash is the one main computes for the same fixture."""
+    assert ml.MixtureLoader(corpus.config()).config_sha256 == "ac352f62ba57a65ca6cf8807db6cbc725410ee407bea976dd04681333769a743"
+
+
+def _ld001_loader(tmp_path, on_exhausted, stages=None, always=True, name="c"):
+    """V3-LD-001 fixture: every document is 2 tokens (1 id + EOS). en-web (ordinary) holds 4 tokens, so one pass is its cap; the always-on
+    indic pack holds 200. One row of 4 tokens: a batch is 2 ordinary + 2 always-on tokens until en-web is spent."""
+    c = Corpus(tmp_path / name, packs={"en-web": ("english", "en", [2]), "ind-hi-fw2": ("indic", "hi", [100])}, rng=Fixed([1]),
+               split_rows=[("hi", "ind-hi-fw2", 5.0)])
+    caps = {"max_source_passes": 1, **({"on_exhausted": on_exhausted} if on_exhausted else {})}
+    cfg = c.config(rows=1, seq_len=4, lanes={"english": 1.0}, caps=caps, stages=stages, always_on=c.always_on(0.5) if always else [])
+    return c, cfg, ml.MixtureLoader(cfg)
+
+
+def _ld001_batches(loader):
+    out, n = [], 0
+    while True:
+        try:
+            lay = loader.layout(n)
+        except ml.CapReached:
+            return out, n
+        out.append((sorted(set(int(p) for p in lay.pack)), int(lay.length.sum())))
+        n += 1
+
+
+def test_v3_ld001_default_stop_does_not_return_always_on_only_batches(tmp_path):
+    """V3-LD-001: the ordinary pack is spent after 2 batches. The old default stop went on with 2 batches of always-on tokens only (half-empty rows)."""
+    _, _, loader = _ld001_loader(tmp_path, None)
+    batches, stop = _ld001_batches(loader)
+    assert stop == 2 and batches == [([0, 1], 4), ([0, 1], 4)]
+    en = loader.pack_ix["en-web"]
+    assert all(en in lay for lay, _ in batches)
+
+
+def test_v3_ld001_a_rejected_batch_leaves_the_committed_plan_unchanged(tmp_path):
+    _, _, loader = _ld001_loader(tmp_path, "stop")
+    loader.layout(1)
+    before = loader._plan_next.copy()
+    for _ in range(2):                                              # the same refusal every time, nothing advanced
+        with pytest.raises(ml.CapReached) as e:
+            loader.layout(2)
+        assert "en-web" in str(e.value)
+    after = loader._plan_next
+    assert (after.n, after.rows, list(after.pulled_tokens), list(after.placed_tokens)) == (before.n, before.rows, list(before.pulled_tokens), list(before.placed_tokens))
+    assert loader.layout(1).length.sum() == 4                       # earlier batches still replay
+
+
+def test_v3_ld001_ordinary_only_and_no_always_on_still_stop_at_the_cap(tmp_path):
+    _, _, loader = _ld001_loader(tmp_path, None, always=False, name="o")
+    batches, stop = _ld001_batches(loader)
+    assert stop == 1 and batches == [([0], 4)]                      # 4 ordinary tokens fill one row of 4; the next batch has none
+
+
+def test_v3_ld001_redistribute_is_the_declared_drain_and_replays_identically(tmp_path):
+    c, cfg, loader = _ld001_loader(tmp_path, "redistribute", name="r")
+    batches, stop = _ld001_batches(loader)
+    assert stop == 4 and batches[2:] == [([1], 2), ([1], 2)]        # explicit policy: the always-on tail is allowed
+    again = ml.MixtureLoader(cfg)
+    assert _ld001_batches(again) == (batches, stop) and again.config_sha256 == loader.config_sha256
+    default = ml.MixtureLoader(_ld001_loader(tmp_path, None, name="d")[1])
+    assert default.config_sha256 != loader.config_sha256            # the drain is part of the run identity
+
+
+def test_v3_ld001_stop_at_a_stage_boundary_and_on_resume(tmp_path):
+    stages = [{"from_batch": 0, "seq_len": 4, "rows": 1}, {"from_batch": 1, "seq_len": 2, "rows": 2}]
+    c, cfg, loader = _ld001_loader(tmp_path, None, stages=stages, name="s")
+    batches, stop = _ld001_batches(loader)
+    assert all(0 in lay and 1 in lay for lay, _ in batches) and 1 <= stop <= 3
+    resumed = ml.MixtureLoader(cfg)
+    resumed.load_state_dict(_state_at(cfg, stop))
+    with pytest.raises(ml.CapReached):
+        resumed.next()
+    mid = ml.MixtureLoader(cfg)
+    mid.load_state_dict(_state_at(cfg, stop - 1))
+    assert mid.next() is not None
+    with pytest.raises(ml.CapReached):
+        mid.next()

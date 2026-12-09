@@ -108,11 +108,32 @@ def toy_tokenizer(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def tiny_native_block(root: Path) -> dict:
+    """A small dictionary folder with a valid manifest and an encoder FILE (bytes only: nothing here starts it), as a manifest native block."""
+    import sys
+    sys.path.insert(0, str(HERE.parents[1] / "01-data-a" / "pipeline"))
+    import tokenize_stage as ts
+    root = Path(root)
+    d = root / "dict"
+    (d / "tables").mkdir(parents=True, exist_ok=True)
+    files = {"tokenizer_p1536.json": b'{"added_tokens": []}', "tables/units_bytes.pkl": b"pickle-bytes" * 20, "tables/inv.u32": b"\x01\x00\x00\x00" * 16}
+    for rel, data in files.items():
+        (d / rel).write_bytes(data)
+    m = {"dictionary_version": "t", "vocab_size": 1287967, "eos_token_id": 130822,
+         "files": {rel: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()} for rel, data in files.items()}}
+    m["dictionary_sha256"] = ts.manifest_digest(m)
+    (d / "MANIFEST.json").write_text(json.dumps(m), encoding="utf-8")
+    enc = root / "encoder"
+    enc.write_bytes(b"encoder-bytes")
+    return {"dictionary_dir": str(d), "encoder": str(enc), "dictionary_sha256": m["dictionary_sha256"],
+            "encoder_sha256": hashlib.sha256(b"encoder-bytes").hexdigest()}
+
+
 class World:
     """One temporary world: source files, OCR-2 shard inputs, source manifest, policy, tokenizer, toy set."""
 
     def __init__(self, root: Path, shards: dict, *, sources=None, n_shards=2, shard_rows=None, toy=None,
-                 tokenizer=None, policy=None, verified=("taco/train", "apps/train"), max_sequence_tokens=None,
+                 tokenizer=None, native=None, policy=None, verified=("taco/train", "apps/train"), max_sequence_tokens=None,
                  cross_checks=None):
         self.root = root
         root.mkdir(parents=True, exist_ok=True)
@@ -144,12 +165,15 @@ class World:
                        for n in range(n_shards)]
         self.toy, self.toy_sha = toy if toy else (None, "0" * 64)
         self.tokenizer, self.tokenizer_sha = tokenizer if tokenizer else (None, None)
+        self.native = native
         self.max_sequence_tokens = max_sequence_tokens
         self.manifest_path = root / "source_manifest.json"
         self.policy_path = root / "policy.json"
         self.policy = json.loads((HERE / "ocr2_policy.json").read_text(encoding="utf-8"))
         self.policy["pack"] = {"approved_tokenizer_sha256": [self.tokenizer_sha] if self.tokenizer_sha else [],
                                "approved_fingerprint_set_sha256": [self.toy_sha]}
+        if native:
+            self.policy["pack"]["approved_native_codec"] = [{"dictionary_sha256": native["dictionary_sha256"], "encoder_sha256": native["encoder_sha256"]}]
         for src in self.policy["sources"].values():  # a fixture world starts unapproved, whatever the real policy says;
             src.pop("revision", None)                # allow_everything() approves. Real revisions never match REVISION.
             src.pop("approval", None)
@@ -170,6 +194,8 @@ class World:
         }
         if self.tokenizer:
             manifest["conversion"]["tokenizer"] = {"path": str(self.tokenizer), "sha256": self.tokenizer_sha}
+        if self.native:
+            manifest["conversion"]["native"] = dict(self.native)
         if self.toy:
             manifest["screening"]["fingerprints_test_only"] = str(self.toy)
         return manifest

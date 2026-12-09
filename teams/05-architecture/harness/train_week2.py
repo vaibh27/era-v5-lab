@@ -25,7 +25,7 @@ from week2.artifacts import Artifacts, TOKENIZER_RELEASES, sha256
 from week2.config import load, load_runtime, merge, validate
 from week2.data import DocumentWindows, BatchStream
 from week2.model import LanguageModel
-from week2.evaluation import EVAL_BATCH_TOKENS, evaluate, token_nll
+from week2.evaluation import evaluate, token_nll
 from week2.optim import Optimizers, build_optimizer, describe, lr_scale, router_on_adamw, saved_router_optimizer, set_lr_scale
 from week2 import tst as tst_mod
 from week2.team7_checkpoints import CheckpointProgress, write_native_checkpoint
@@ -302,6 +302,12 @@ def main():
     p.add_argument("--growth-key", help="Stage key in the frozen study")
     p.add_argument("--prepare-only", action="store_true", help="Publish an untrained native step-zero template; no evaluation or updates")
     p.add_argument("--seed", type=int)
+    p.add_argument(
+        "--eval-batch-tokens",
+        type=int,
+        required=True,
+        help="Token budget for each held-out scoring batch (no default; report the value used)",
+    )
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     p.add_argument(
         "--consolidate-step-checks",
@@ -389,6 +395,8 @@ def main():
     p.add_argument("--puzzle-arm", type=Path, help="Sealed A-D arm descriptor, retained on resume")
     p.add_argument("--from-step", type=int, help="Restore exactly this committed step; never fall back")
     args = p.parse_args()
+    if args.eval_batch_tokens < 1:
+        p.error("--eval-batch-tokens must be at least 1; there is no default")
     rollback_requested = args.from_step is not None
     if rollback_requested:
         if args.from_step < 0:
@@ -754,6 +762,7 @@ def main():
         "sources": sources,
         "device": str(device),
         "torch": str(torch.__version__),
+        "eval_batch_tokens": args.eval_batch_tokens,
         "smoke": args.smoke,
         "consolidate_step_checks": args.consolidate_step_checks,
     }
@@ -1173,7 +1182,7 @@ def main():
             row = dict(
                 step=0,
                 **evaluate(
-                    model, val, 1, device, amp, max_batch_tokens=EVAL_BATCH_TOKENS
+                    model, val, 1, device, amp, max_batch_tokens=args.eval_batch_tokens
                 ),
             )
             row["attempt_id"] = attempt["id"]
@@ -1426,7 +1435,7 @@ def main():
             ):
                 row.update(
                     evaluate(
-                        model, val, 1, device, amp, max_batch_tokens=EVAL_BATCH_TOKENS
+                        model, val, 1, device, amp, max_batch_tokens=args.eval_batch_tokens
                     )
                 )
                 if device.type == "cuda":

@@ -27,6 +27,9 @@ from test_rl_loop import ALL_FAIL, ALL_PASS, MIXED, MIXED_B  # noqa: E402
 parametrize = pytest.mark.parametrize
 
 
+PROTOCOL = {"test_fixture": True}  # state_identity needs the resolved protocol (PT-013)
+
+
 class VocabDropHead(nn.Module):
     """lm_head stand-in: in train mode a random share of vocabulary rows gets +2 on its logit (fresh mask per call), as the
     stand-in KAS head's `token` reading makes dropped rows more likely by dropping their log-prior."""
@@ -114,9 +117,9 @@ def test_refusals():
 
 def test_state_identity_unchanged_for_default_update_mode():
     cfg = {"model": {"kind": "x"}, "task": {}, "train": {"algo": "grpo"}}
-    a = train.state_identity(cfg, [])
-    assert train.state_identity({**cfg, "train": {"algo": "grpo", "update_mode": "train", "logprob_gate": True}}, []) == a
-    assert train.state_identity({**cfg, "train": {"algo": "grpo", "update_mode": "eval"}}, []) != a
+    a = train.state_identity(cfg, [], protocol=PROTOCOL)
+    assert train.state_identity({**cfg, "train": {"algo": "grpo", "update_mode": "train", "logprob_gate": True}}, [], protocol=PROTOCOL) == a
+    assert train.state_identity({**cfg, "train": {"algo": "grpo", "update_mode": "eval"}}, [], protocol=PROTOCOL) != a
 
 
 # --- through the real trainer -------------------------------------------------------------------------------

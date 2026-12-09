@@ -2,7 +2,6 @@
 pass on a good package and fail on the broken one it is for. Run: python -m pytest -q teams/03-tokenizer/encoder_checks/test_dict_checks.py"""
 import hashlib
 import importlib.util
-import io
 import json
 import pickle
 import struct
@@ -82,6 +81,11 @@ def test_d1_pins_and_file_hashes(tmp_path, base, rows):
     assert res["D1 every file MANIFEST lists has its sha256 and size"][0] is True
     assert res["D1 built with encoder v2"][0] is True
     assert res["D1 dictionary_sha256 and version are the pins"][0] is False         # our package's sha is not indic3's
+    assert res["D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed"][0] is True
+    m2 = dict(man, vocab_size=man["vocab_size"] + 1)                                  # body changed, digest not
+    assert dc.check_package(m2, meta, rows, base, SMALL)["D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed"][0] is False
+    m3 = dict(man, built_with_encoder_sha256="0" * 64)                                # not part of the digest
+    assert dc.check_package(m3, meta, rows, base, SMALL)["D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed"][0] is True
     man["dictionary_sha256"] = dc.DICT_SHA
     assert dc.check_package(man, meta, rows, base, SMALL)["D1 dictionary_sha256 and version are the pins"][0] is True
     p = tmp_path / "tables" / "meta.json"
@@ -180,7 +184,8 @@ s = importlib.util.spec_from_file_location("dc", {dc!r}); dc = importlib.util.mo
 s.loader.exec_module(dc)
 base = dc.ec.Encoder(dc.ec.RELEASE / "tokenizer.json"); rows = dc.load_package({pkg!r})[2]
 enc = dc.ReferenceEncoder(base, rows, dc.Layout({n}, {extra!r}))
-eos, field, check, batch = int(sys.argv[1]), sys.argv[2], sys.argv[3:] == ["check"], []
+assert sys.argv[1:3] == ["serve", "unit"], sys.argv                              # the command is a real serve command
+eos, field, check, batch = int(sys.argv[6]), sys.argv[7], sys.argv[8:] == ["check"], []
 for line in sys.stdin.buffer:
     if line.strip():
         batch.append(json.loads(line)[field])
@@ -199,6 +204,10 @@ for line in sys.stdin.buffer:
 """
 
 
+def serve_command(prog, eos, field, check):
+    return f"{sys.executable} {prog} serve unit tokenizer_p1536.json tables 1 {eos} {field}" + (" check" if check else "")
+
+
 @pytest.mark.parametrize("check", [False, True])
 def test_encoder_v2_seam_speaks_the_serve_protocol(tmp_path, base, rows, check):
     """CmdEncoder with a stand-in worker that writes #1510's serve reply byte for byte (magic, n_docs, per document
@@ -207,7 +216,7 @@ def test_encoder_v2_seam_speaks_the_serve_protocol(tmp_path, base, rows, check):
     prog = tmp_path / "fake_supertok_enc.py"
     prog.write_text(textwrap.dedent(WORKER.format(dc=str(HERE / "dict_checks.py"), pkg=str(tmp_path / "p"),
                                                   n=SMALL.n_learned, extra=SMALL.extra_by_script)))
-    enc = dc.CmdEncoder(f"{sys.executable} {prog} {ec.EOS} body" + (" check" if check else ""), base, eos=ec.EOS, field="body")
+    enc = dc.CmdEncoder(serve_command(prog, ec.EOS, "body", check), base, eos=ec.EOS, field="body")
     res, _, _ = dc.check_encoder(enc, base, rows, {"fixture": TEXTS + IN_TEXT}, SMALL)
     assert all(by(res).values()), res
     assert any(k.startswith("E1 encoder v2's own counts") for k in res)
@@ -224,13 +233,68 @@ def test_encoder_v2_seam_speaks_the_serve_protocol(tmp_path, base, rows, check):
         assert list(dc.check_golden(enc, golden).values())[0][0] is True
     finally:
         dc.GOLDEN_IDS_SHA = keep
-    enc.p.stdin.close()
+    assert list(dc.check_serve_golden(enc, golden).values())[0][0] is None            # no serve-check golden here
+    (golden / "golden_serve_check_in.jsonl").write_text((golden / "golden_in.jsonl").read_text())
+    (golden / "golden_serve_check.json").write_text(json.dumps({"documents": len(IN_TEXT), "ids": len(flat), "ids_sha256": sha}))
+    keep, dc.SERVE_CHECK_IDS_SHA = dc.SERVE_CHECK_IDS_SHA, sha
+    try:
+        assert list(dc.check_serve_golden(enc, golden).values())[0][0] is check       # flags exist only with `check`
+    finally:
+        dc.SERVE_CHECK_IDS_SHA = keep
+    enc.close()
 
 
-def test_a_reply_with_the_wrong_magic_or_count_or_cut_short_is_refused():
-    with pytest.raises(SystemExit, match="magic"):
-        dc.read_reply(io.BytesIO(struct.pack("<II", 0x12345678, 1)), 1)
-    with pytest.raises(SystemExit, match="1 docs"):
-        dc.read_reply(io.BytesIO(struct.pack("<II", dc.MAGIC, 1)), 2)
-    with pytest.raises(SystemExit, match="middle of a batch"):
-        dc.read_reply(io.BytesIO(struct.pack("<IIIQQ", dc.MAGIC, 1, 3, 0, 0) + b"\0" * 4), 1)
+def reply_worker(tmp_path, reply, exit_code=0):
+    """A worker that reads one batch, writes `reply` (bytes) and exits with exit_code: for what CmdEncoder does with a bad reply."""
+    prog = tmp_path / "bad_worker.py"
+    prog.write_text(f"import sys\nfor line in sys.stdin.buffer:\n    if not line.strip():\n        break\nsys.stdout.buffer.write({reply!r})\n"
+                    f"sys.stdout.buffer.flush()\nsys.exit({exit_code})\n")
+    return prog
+
+
+@pytest.mark.parametrize("check", [False, True])
+def test_a_byte_string_in_the_section_4_layout_is_read_through_the_shared_worker(tmp_path, base, check):
+    """TSAI's review of #1509: a test on a byte string built in section 4's layout (magic u32 0x53544b31, n_docs u32, per
+    document n_tokens u32, n_bytes_nfc u64, n_bytes_raw u64, then all ids as u32; with `check` magic 0x53544b32 and a
+    round-trip u32 after each document's counts). Since #1536 the reply is read by Team 1's ServeWorker under CmdEncoder."""
+    docs = [([5, 1_131_072, ec.EOS], 12, 13), ([ec.EOS], 0, 0), ([1_287_966, ec.EOS], 4, 4)]   # one empty document
+    head = "<IQQI" if check else "<IQQ"
+    raw = struct.pack("<II", 0x53544B32 if check else 0x53544B31, 3)
+    raw += b"".join(struct.pack(head, len(i), n, r, *([1] if check else [])) for i, n, r in docs)
+    raw += b"".join(struct.pack(f"<{len(i)}I", *i) for i, _, _ in docs)
+    enc = dc.CmdEncoder(serve_command(reply_worker(tmp_path, raw), ec.EOS, "text", check), base, eos=ec.EOS)
+    assert enc.encode_batch(["a", "", "b"]) == [[5, 1_131_072], [], [1_287_966]]                # EOS cut off each document
+    assert enc.facts == [(12, 1 if check else None), (0, 1 if check else None), (4, 1 if check else None)]
+    enc.close()
+
+
+@pytest.mark.parametrize("reply, message", [
+    (struct.pack("<II", 0x12345678, 1), "magic"),
+    (struct.pack("<II", 0x53544B31, 2), "2 documents"),
+    (struct.pack("<IIIQQ", 0x53544B31, 1, 3, 0, 0) + b"\0" * 4, "stopped.*its reply was read"),
+])
+def test_a_reply_with_the_wrong_magic_or_count_or_cut_short_is_refused(tmp_path, base, reply, message):
+    """Through the shared ServeWorker; every failure is still a SystemExit, as it was when CmdEncoder read the reply itself."""
+    enc = dc.CmdEncoder(serve_command(reply_worker(tmp_path, reply), ec.EOS, "text", False), base, eos=ec.EOS)
+    with pytest.raises(SystemExit, match=message):
+        enc.encode_batch(["x"])
+
+
+def test_eos_field_and_check_must_be_the_commands_own(tmp_path, base):
+    prog = reply_worker(tmp_path, b"")
+    with pytest.raises(SystemExit, match="the command's EOS"):
+        dc.CmdEncoder(serve_command(prog, ec.EOS, "text", False), base, eos=ec.EOS + 1)
+    with pytest.raises(SystemExit, match="the command's EOS"):
+        dc.CmdEncoder(serve_command(prog, ec.EOS, "text", False), base)               # no --eos: the command must say -1
+    with pytest.raises(SystemExit, match="text field"):
+        dc.CmdEncoder(serve_command(prog, ec.EOS, "body", False), base, eos=ec.EOS)    # the field defaults to text
+    with pytest.raises(SystemExit, match="has no `serve`"):
+        dc.CmdEncoder(f"{sys.executable} {prog}", base, eos=ec.EOS)
+
+
+def test_a_worker_that_exits_non_zero_after_its_last_reply_fails_the_close(tmp_path, base):
+    good = struct.pack("<IIIQQ", 0x53544B31, 1, 1, 1, 1) + struct.pack("<I", ec.EOS)
+    enc = dc.CmdEncoder(serve_command(reply_worker(tmp_path, good, exit_code=3), ec.EOS, "text", False), base, eos=ec.EOS)
+    assert enc.encode_batch(["x"]) == [[]]
+    with pytest.raises(SystemExit, match="exit 3"):
+        enc.close()

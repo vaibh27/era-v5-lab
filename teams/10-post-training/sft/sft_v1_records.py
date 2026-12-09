@@ -7,6 +7,10 @@
         --out-dir private/full --record-dir records [--budget-gb 30]
     python sft_v1_records.py check --jsonl out.jsonl [--jsonl out2.jsonl ...] --tokenizer tokenizer.json
 
+Each of run, full and check takes one route: the legacy `--tokenizer tokenizer.json` above, or the NATIVE route
+`--dictionary-dir D --encoder E --expect-dictionary-sha S --expect-encoder-sha S2` (final dictionary and encoder: the records are
+sft-record-v1 records and the record file says `route: native`). check-parts and finalize are legacy-route only.
+
 `run` converts the first `--rows` selected rows of the set (source order), reruns the same command for a second
 `content_sha256`, then checks every written row:
 
@@ -78,6 +82,100 @@ def _tok_label(a) -> str:
     """Check `--tokenizer` against `--tokenizer-label`'s pin; the name used in record scopes ("p1536" or "C3")."""
     label = require_tokenizer(a.tokenizer, getattr(a, "tokenizer_label", DEFAULT_TOKENIZER), a.allow_other_tokenizer)
     return "C3" if label == "c3" else label
+
+
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import native_route  # noqa: E402
+
+# --- the route of a command: the native codec (dictionary and encoder) or the legacy tokenizer file ------------------------------------
+
+NATIVE_FLAGS = ("dictionary_dir", "encoder", "expect_dictionary_sha", "expect_encoder_sha")
+
+
+class LegacyRoute:
+    """The legacy tokenizer-file route (`--tokenizer`): the `tokenizers` library, its own row checks. Kept for the old records."""
+    kind = native_route.LEGACY_ROUTE
+
+    def __init__(self, a):
+        self.a = a
+        self.label = _tok_label(a) if hasattr(a, "allow_other_tokenizer") else "legacy tokenizer"     # `check` pins nothing: it checks files
+
+    @property
+    def tokenizer_sha256(self) -> str:
+        return sha256_file(Path(self.a.tokenizer))
+
+    def convert_args(self) -> list:
+        return ["--tokenizer", self.a.tokenizer]
+
+    def check_files(self, paths, batch: int = 64) -> dict:
+        return check_files(paths, self.a.tokenizer, batch)
+
+    def record_fields(self) -> dict:
+        return {"route": self.kind, "tokenizer_sha256": self.tokenizer_sha256}
+
+
+class NativeRoute:
+    """The native route: the final dictionary and its encoder, pinned by sha256 (`--dictionary-dir --encoder --expect-dictionary-sha
+    --expect-encoder-sha`). The record keeps `tokenizer_sha256` (the dictionary's p1536 tokenizer file) so its consumers read it as before."""
+    kind = native_route.ROUTE
+
+    def __init__(self, a):
+        block = {"dictionary_dir": str(a.dictionary_dir), "encoder": str(a.encoder), "dictionary_sha256": a.expect_dictionary_sha,
+                 "encoder_sha256": a.expect_encoder_sha}
+        try:
+            self.block = native_route.check_block(block)
+        except native_route.NativeRouteError as exc:
+            raise SystemExit(f"native route refused: {exc}") from None
+        self.label = f"native {a.expect_dictionary_sha[:8]}"
+        self.tokenizer_sha256 = sha256_file(Path(self.block["dictionary_dir"]) / "tokenizer_p1536.json")
+        self._codec = None
+
+    @property
+    def codec(self):
+        if self._codec is None:
+            try:
+                self._codec = native_route.open_codec(self.block)
+            except (native_route.NativeRouteError, FileNotFoundError, RuntimeError, OSError) as exc:
+                raise SystemExit(f"native route refused: {exc}") from None
+        return self._codec
+
+    def convert_args(self) -> list:
+        return native_route.native_args(self.block)           # no heldout registry: these records are a conversion, not a pack (see the record's heldout_note)
+
+    def check_files(self, paths, batch: int = 64) -> dict:
+        return merge_parts([check_part_native(Path(p), self.codec, self.block, batch) for p in paths])
+
+    def record_fields(self) -> dict:
+        return {"route": self.kind, "tokenizer_sha256": self.tokenizer_sha256, "dictionary_sha256": self.block["dictionary_sha256"],
+                "encoder_sha256": self.block["encoder_sha256"]}
+
+
+def resolve_route(a):
+    """Exactly one route per command; the native route needs all four of its flags; nothing falls back to the legacy tokenizer."""
+    given = [f for f in NATIVE_FLAGS if getattr(a, f, None)]
+    if given and getattr(a, "tokenizer", None):
+        raise SystemExit("give either the native route (--dictionary-dir, --encoder, --expect-dictionary-sha, --expect-encoder-sha) or the legacy --tokenizer, not both")
+    if given:
+        missing = [f"--{f.replace('_', '-')}" for f in NATIVE_FLAGS if not getattr(a, f, None)]
+        if missing:
+            raise SystemExit(f"the native route needs {', '.join(missing)} as well")
+        return NativeRoute(a)
+    if getattr(a, "tokenizer", None):
+        return LegacyRoute(a)
+    raise SystemExit("give a route: the native one (--dictionary-dir, --encoder, --expect-dictionary-sha, --expect-encoder-sha) or the legacy --tokenizer")
+
+
+def add_route_args(p, legacy_pin_flags: bool = True) -> None:
+    p.add_argument("--tokenizer", help="LEGACY route: the pinned tokenizer.json (not the final dictionary)")
+    if legacy_pin_flags:
+        p.add_argument("--tokenizer-label", choices=sorted(FROZEN_TOKENIZERS), default=DEFAULT_TOKENIZER,
+                       help="legacy route: which pinned tokenizer --tokenizer must be (default p1536, frozen 15 Nov 2026)")
+        p.add_argument("--allow-other-tokenizer", action="store_true", help="legacy route: skip the pinned-tokenizer sha256 check (tests only)")
+    p.add_argument("--dictionary-dir", help="NATIVE route: the final dictionary folder")
+    p.add_argument("--encoder", help="NATIVE route: the encoder binary")
+    p.add_argument("--expect-dictionary-sha", help="NATIVE route: the pinned dictionary_sha256")
+    p.add_argument("--expect-encoder-sha", help="NATIVE route: the pinned encoder sha256")
 
 
 def _load(name: str, path: Path):
@@ -267,6 +365,121 @@ def check_part(path: Path, tok, tokenizer_sha256: str, batch: int = 64) -> dict:
             "lengths": lengths.tolist(), "ids": ids_in_order}
 
 
+def check_part_native(path: Path, codec, block: dict, batch: int = 64) -> dict:
+    """check_part for the native route: the same file hashing, counters and result shape, with the checks that mean something for a native
+    record. Each row must be a valid sft-record-v1 record of this codec whose ids and mask equal a fresh encode of its text and train
+    spans; the text must decode back from the ids; the render, span and tool-block rules are those of check_part, with token positions
+    taken from the splicer's structural segments (a marker or tool block starts and ends on a segment edge, so no offset arithmetic)."""
+    import unicodedata
+
+    vocab, eos_id = codec.provenance["vocab_size"], codec.markers[T["endoftext"]]
+    fail: Counter = Counter()
+    info: Counter = Counter()
+    lengths = array("I")
+    efforts: Counter = Counter()
+    ids_seen: set[str] = set()
+    ids_in_order: list[str] = []
+    n = tokens = trained = shifted = spans_n = calls_n = results_n = tool_rows = untrained_in_calls = 0
+
+    def tok_range(edge: dict, a: int, b: int):
+        return (edge["start"].get(a), edge["end"].get(b))
+
+    def flush(rows: list[dict]) -> None:
+        nonlocal n, tokens, trained, shifted, spans_n, calls_n, results_n, tool_rows, untrained_in_calls
+        layouts = codec.splicer.encode_layouts([(r["text"], [tuple(x) for x in r["train_spans"]]) for r in rows])
+        for r, (fids, fmask, segs) in zip(rows, layouts):
+            text, ids, mask = r["text"], r["input_ids"], r["loss_mask"]
+            n += 1
+            efforts[r["effort"]] += 1
+            lengths.append(len(ids))
+            tokens += len(ids)
+            if r["id"] in ids_seen:
+                fail["duplicate_id"] += 1
+            ids_seen.add(r["id"])
+            ids_in_order.append(r["id"])
+            try:
+                parsed = render.parse(text)
+                if parsed["effort"] != r["effort"]:
+                    fail["parse_effort_differs"] += 1
+                if render.render(parsed["messages"], parsed["effort"]) != text:
+                    fail["render_parse_roundtrip_differs"] += 1
+                n_assistant = sum(m["role"] == "assistant" for m in parsed["messages"])
+            except render.RenderError:
+                fail["parse_error"] += 1
+                continue
+            why = native_route.recheck_row(r, codec, ([int(x) for x in fids], [int(x) for x in fmask]))
+            if why:
+                fail[{"not_a_record": "not_a_native_record", "invalid_record": "invalid_record",
+                      "mask_mismatch": "input_ids_or_mask_differ_from_fresh_encode"}[why]] += 1
+            if why in ("not_a_record", "invalid_record"):
+                continue
+            d = codec.splicer.decode(ids)
+            if d != text:
+                if d == unicodedata.normalize("NFC", text):
+                    info["decode_equals_normalised_text_only"] += 1
+                else:
+                    fail["decode_differs_from_text"] += 1
+            if len(mask) != len(ids):
+                fail["mask_length_differs"] += 1
+                continue
+            if max(ids) >= vocab:
+                fail["id_out_of_vocab"] += 1
+            if ids[-1] != eos_id or mask[-1] != 0:
+                fail["eos_missing_or_trained"] += 1
+            m = np.asarray(mask, dtype=bool)
+            trained += int(m.sum())
+            shifted += int(m[1:].sum())
+            spans = [tuple(x) for x in r["train_spans"]]
+            spans_n += len(spans)
+            if len(spans) != n_assistant:
+                fail["spans_not_one_per_assistant_turn"] += 1
+            head = f"{T['im_start']}assistant\n"
+            for a, b in spans:
+                if text[a - len(head):a] != head or not text[:b].endswith(T["im_end"]) or T["im_start"] in text[a:b]:
+                    fail["span_boundary_wrong"] += 1
+                    break
+            edge = {"start": {s[2]: s[4] for s in segs}, "end": {s[3]: s[5] for s in segs}}
+            results = _ranges(text, T["tool_result"], T["tool_result_end"])
+            calls = _ranges(text, T["tool_call"], T["tool_call_end"])
+            results_n += len(results)
+            calls_n += len(calls)
+            tool_rows += bool(results or calls)
+            for a, b in results:
+                ta, tb = tok_range(edge, a, b)
+                if ta is None or tb is None:
+                    fail["block_not_on_segment_edge"] += 1
+                elif m[ta:tb].any():
+                    fail["tool_result_token_trained"] += 1
+            if calls and not all(any(a <= ca and cb <= b for a, b in spans) for ca, cb in calls):
+                fail["tool_call_outside_span"] += 1
+            for a, b in calls:
+                ta, tb = tok_range(edge, a, b)
+                if ta is None or tb is None:
+                    fail["block_not_on_segment_edge"] += 1
+                else:
+                    untrained_in_calls += int((~m[ta:tb]).sum())
+
+    plain_h, plain_bytes = hashlib.sha256(), 0
+    rows: list[dict] = []
+    with (gzip.open(path, "rb") if path.suffix == ".gz" else open(path, "rb")) as f:
+        for line in f:
+            plain_h.update(line)
+            plain_bytes += len(line)
+            rows.append(json.loads(line))
+            if len(rows) >= batch:
+                flush(rows)
+                rows = []
+    if rows:
+        flush(rows)
+    return {"checker_version": "native-" + hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16],
+            "tokenizer_sha256": None, "codec": {k: block[k] for k in ("dictionary_sha256", "encoder_sha256")},
+            "file": {"name": path.name, "bytes": path.stat().st_size, "sha256": sha256_file(path)},
+            "plain_sha256": plain_h.hexdigest(), "plain_bytes": plain_bytes, "rows": n, "fail": dict(fail), "info": dict(info),
+            "efforts": dict(efforts), "tokens": tokens, "trained": trained, "shifted": shifted, "spans": spans_n,
+            "calls": calls_n, "results": results_n, "tool_rows": tool_rows, "untrained_in_calls": untrained_in_calls,
+            "lengths": lengths.tolist(), "ids": ids_in_order}
+
+
 def merge_parts(parts: list[dict]) -> dict:
     """Combine per-part results, in file order, into the result `check_files` has always returned.
 
@@ -316,8 +529,9 @@ def run_convert(a, out: Path, progress: Path) -> dict:
         reading = ["--hf-file", str(a.source_rows)]
     else:
         reading = ["--hf-file", str(10**9), "--limit", str(a.rows)]
-    cmd = [sys.executable, str(HERE / "convert.py"), "--set", a.set, *reading,
-           "--tokenizer", a.tokenizer, "--out", str(out), "--progress", str(progress)]
+    route = getattr(a, "route", None)      # the finalize rerun passes a bare namespace: that is the legacy route
+    cmd = [sys.executable, str(HERE / "convert.py"), "--set", a.set, *reading, *(route.convert_args() if route else ["--tokenizer", a.tokenizer]), "--no-length-gate",
+           "--out", str(out), "--progress", str(progress)]
     if a.revisions_json:
         cmd += ["--revisions-json", str(a.revisions_json)]
     if a.file_spec:
@@ -341,7 +555,8 @@ def run_convert(a, out: Path, progress: Path) -> dict:
 
 def cmd_run(a) -> int:
     os.environ.setdefault("RAYON_NUM_THREADS", "2")  # the check pass runs in this process; keep it off the other slot's cores
-    label = _tok_label(a)
+    a.route = resolve_route(a)
+    label = a.route.label
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{a.set}.first{a.rows}.jsonl"
@@ -350,11 +565,11 @@ def cmd_run(a) -> int:
     second = run_convert(a, again, out_dir / f"{a.set}.progress2.json")
     man = first["manifest"]
     t0 = time.monotonic()
-    checks = check_files([out], a.tokenizer)
+    checks = a.route.check_files([out])
     check_s = time.monotonic() - t0
     record = {
         "set": a.set, "scope": (f"first {a.source_rows} source rows (an equal share of each subset), {label}" if getattr(a, "source_rows", None)
-                  else f"first {a.rows} selected rows, source order, {label}"), "tokenizer_sha256": sha256_file(Path(a.tokenizer)),
+                  else f"first {a.rows} selected rows, source order, {label}"), **a.route.record_fields(),
         "decision": man["decision"], "generator_model": man["generator_model"], "licence": man["licence"], "source": man["source"],
         "hub_revision": man.get("hub_revision"), "input": man["input"], "selection": man["selection"],
         "rows_scanned": man["rows_scanned"], "rows_in": man["rows_in"], "rows_out": man["rows"], "skipped": man["skipped"],
@@ -423,7 +638,8 @@ def cmd_full(a) -> int:
     import shutil
 
     os.environ.setdefault("RAYON_NUM_THREADS", str(a.threads))  # the check pass runs in this process
-    label = _tok_label(a)
+    a.route = resolve_route(a)
+    label = a.route.label
 
     out_dir = Path(a.out_dir) / a.set
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -437,7 +653,7 @@ def cmd_full(a) -> int:
     free0 = shutil.disk_usage(out_dir).free
     if free0 < budget + (20 << 30):
         raise SystemExit(f"free disk {free0 / 2**30:.0f} GiB is below budget + 20 GiB reserve")
-    cmd = [sys.executable, str(HERE / "convert.py"), "--set", a.set, "--hf-file", str(10**12), "--tokenizer", a.tokenizer,
+    cmd = [sys.executable, str(HERE / "convert.py"), "--set", a.set, "--hf-file", str(10**12), *a.route.convert_args(), "--no-length-gate",
            "--out", str(prefix), "--roll-mb", str(a.roll_mb), "--progress", str(out_dir / "progress.json")]
     if a.revisions_json:
         cmd += ["--revisions-json", str(a.revisions_json)]
@@ -479,13 +695,13 @@ def cmd_full(a) -> int:
         raise SystemExit("sha256 of the plain parts differs from convert.py's content_sha256")
     gz_paths = [out_dir / p["name"] for p in parts]
     t1 = time.monotonic()
-    checks = check_files(gz_paths, a.tokenizer)
+    checks = a.route.check_files(gz_paths)
     check_s = time.monotonic() - t1
     # determinism: rerun the first rows from the same pinned source and compare with the first lines of the full output
     rerun_hash = rerun_rows = None
     if a.rerun_rows:
         again = out_dir / "rerun.jsonl"
-        sub = argparse.Namespace(set=a.set, rows=a.rerun_rows, tokenizer=a.tokenizer, revisions_json=a.revisions_json,
+        sub = argparse.Namespace(set=a.set, rows=a.rerun_rows, tokenizer=None, route=a.route, revisions_json=a.revisions_json,
                                  file_spec=None, max_hub_gb=a.max_hub_gb, local_root=a.local_root)
         second = run_convert(sub, again, out_dir / "progress2.json")
         rerun_rows, rerun_hash = second["manifest"]["rows"], second["manifest"]["content_sha256"]
@@ -498,7 +714,7 @@ def cmd_full(a) -> int:
     gz = sum(p["gz_bytes"] for p in parts)
     record = {
         "set": a.set, "scope": f"full set as selected by the adapter, source order, {label}", "status": a.status,
-        "tokenizer_sha256": sha256_file(Path(a.tokenizer)), "decision": manifest["decision"], "generator_model": manifest["generator_model"],
+        **a.route.record_fields(), "decision": manifest["decision"], "generator_model": manifest["generator_model"],
         "licence": manifest["licence"], "source": manifest["source"], "hub_revision": manifest.get("hub_revision"),
         "input": manifest["input"], "selection": manifest["selection"], "rows_scanned": manifest["rows_scanned"],
         "rows_in": manifest["rows_in"], "rows_out": manifest["rows"], "skipped": manifest["skipped"], "effort_manifest": manifest["effort"],
@@ -778,7 +994,7 @@ def cmd_verify_local(a) -> int:
 
 
 def cmd_check(a) -> int:
-    res = check_files([Path(p) for p in a.jsonl], a.tokenizer)
+    res = resolve_route(a).check_files([Path(p) for p in a.jsonl])
     print(json.dumps(res, indent=1))
     return 0 if res["checks_ok"] else 1
 
@@ -789,10 +1005,7 @@ def main() -> int:
     r = sub.add_parser("run")
     r.add_argument("--set", required=True)
     r.add_argument("--rows", type=int, default=1000)
-    r.add_argument("--tokenizer", required=True)
-    r.add_argument("--tokenizer-label", choices=sorted(FROZEN_TOKENIZERS), default=DEFAULT_TOKENIZER,
-                    help="which pinned tokenizer --tokenizer must be (default p1536, frozen 15 Nov 2026)")
-    r.add_argument("--allow-other-tokenizer", action="store_true", help="skip the pinned-tokenizer sha256 check (tests only)")
+    add_route_args(r)
     r.add_argument("--revisions-json")
     r.add_argument("--file-spec")
     r.add_argument("--source-rows", type=int, help="read exactly this many source rows instead of --rows selected rows")
@@ -802,10 +1015,7 @@ def main() -> int:
     r.set_defaults(fn=cmd_run)
     f = sub.add_parser("full")
     f.add_argument("--set", required=True)
-    f.add_argument("--tokenizer", required=True)
-    f.add_argument("--tokenizer-label", choices=sorted(FROZEN_TOKENIZERS), default=DEFAULT_TOKENIZER,
-                    help="which pinned tokenizer --tokenizer must be (default p1536, frozen 15 Nov 2026)")
-    f.add_argument("--allow-other-tokenizer", action="store_true", help="skip the pinned-tokenizer sha256 check (tests only)")
+    add_route_args(f)
     f.add_argument("--revisions-json")
     f.add_argument("--out-dir", required=True)
     f.add_argument("--record-dir", required=True)
@@ -820,7 +1030,7 @@ def main() -> int:
     f.add_argument("--local-root", help="read a staged copy of the Hub repo under <local-root>/<dataset id>/ instead of the Hub")
     f.add_argument("--status", default="converted, not decontaminated; not a pack")
     f.set_defaults(fn=cmd_full)
-    cp = sub.add_parser("check-parts", help="check the finished parts of a running conversion and store each result")
+    cp = sub.add_parser("check-parts", help="LEGACY route only: check the finished parts of a running conversion and store each result")
     cp.add_argument("--set", required=True)
     cp.add_argument("--tokenizer", required=True)
     cp.add_argument("--tokenizer-label", choices=sorted(FROZEN_TOKENIZERS), default=DEFAULT_TOKENIZER,
@@ -831,7 +1041,7 @@ def main() -> int:
     cp.add_argument("--reverse", action="store_true", help="take parts from the last one backwards")
     cp.add_argument("--allow-other-tokenizer", action="store_true")
     cp.set_defaults(fn=cmd_check_parts)
-    fz = sub.add_parser("finalize", help="finish a conversion from its files on disk and write the full record")
+    fz = sub.add_parser("finalize", help="LEGACY route only: finish a conversion from its files on disk and write the full record")
     fz.add_argument("--set", required=True)
     fz.add_argument("--tokenizer", required=True)
     fz.add_argument("--tokenizer-label", choices=sorted(FROZEN_TOKENIZERS), default=DEFAULT_TOKENIZER,
@@ -848,14 +1058,14 @@ def main() -> int:
     fz.add_argument("--status", default="converted, not decontaminated; not a pack")
     fz.add_argument("--allow-other-tokenizer", action="store_true")
     fz.set_defaults(fn=cmd_finalize)
-    v = sub.add_parser("verify-local")
+    v = sub.add_parser("verify-local", help="check a staged local copy of the pinned source (either route)")
     v.add_argument("--set", required=True)
     v.add_argument("--root", required=True)
     v.add_argument("--revisions-json", required=True)
     v.set_defaults(fn=cmd_verify_local)
     c = sub.add_parser("check")
     c.add_argument("--jsonl", action="append", required=True)
-    c.add_argument("--tokenizer", required=True)
+    add_route_args(c, legacy_pin_flags=False)
     c.set_defaults(fn=cmd_check)
     a = ap.parse_args()
     return a.fn(a)

@@ -42,6 +42,10 @@ How the lag is measured
   branch trained to its step again: a new-branch score can't land before its commit was trained. The rollback (N,
   and the attempt files of the surviving branch) comes from `run_attempts`, written by `watch_jsonl.py` from the
   tags `g5_adapter.py` puts on each line; when to the step was reached comes from those files' `ingest_batches`.
+  Every rollback counts, not only the newest: each one cuts all lower branches at its step, so after a rollback to
+  500 and then one to 800, branch 0's scores above 500 stay out. A late score of an abandoned branch that lands after
+  a surviving branch trained to its step still counts: nothing in `eval_mini` tells the branches apart while every
+  Team 7 checkpoint is on branch "main" (#1480 review item 4a).
   Without a `run_attempts` table (no #847 watcher yet) there are no rollbacks, as before.
 - Batches of blank lines (stored as steps 0..0) are ignored.
 
@@ -114,6 +118,19 @@ class Batch(NamedTuple):
     seen_ms: int
     first_step: int
     last_step: int
+
+
+class Attempt(NamedTuple):
+    """One `run_attempts` row (#847): the attempt's file, the branch its rows are on (`rollback_count`), the step of
+    the rollback it starts (None without one), and whether it is a new rollback."""
+
+    source_file: str
+    branch: int
+    rollback_step: int | None
+    new_rollback: bool
+
+
+_NO_CUT = 2**63  # a branch no rollback has cut: it survives at every step
 
 
 def active_lag_ms(batches: Sequence[Batch], eval_step: int | None, pause_ms: int) -> int:
@@ -313,12 +330,10 @@ class EvalLagMonitor:
         trains = self._newest_batches()
         evals = self._newest_scores()
         groups = self._groups(trains, evals)
-        rollbacks = self._rollbacks()
+        attempts = self._attempts()
         for run, members in groups.items():
-            cuts = [rollbacks[m] for m in members if m in rollbacks]
-            if cuts:  # the newest rollback of the group's training runs: the highest count
-                step, count = max(cuts, key=lambda c: c[1])
-                evals[run] = self._scores_since_rollback(run, members, step, count)
+            if any(a.new_rollback for m in members for a in attempts.get(m, ())):
+                evals[run] = self._scores_since_rollback(run, members, attempts)
         self.waiting = tuple(sorted(set(self.runs.values()) - set(groups))) if self.runs else ()
 
         base: dict[str, dict] = {}
@@ -428,39 +443,60 @@ class EvalLagMonitor:
             f"AND checkpoint_step IS NOT NULL{where} GROUP BY checkpoint_run")
         return {run: (int(step), int(ms)) for run, step, ms in rows}
 
-    def _rollbacks(self) -> dict[str, tuple[int, int]]:
-        """Training run id -> (step, rollback_count) of its newest rollback; {} without a `run_attempts` table."""
+    def _attempts(self) -> dict[str, list[Attempt]]:
+        """Training run id -> its `run_attempts` rows; {} without a `run_attempts` table."""
         try:
-            rows = self._select("SELECT run_id, argMax(rollback_step, rollback_count), max(rollback_count) "
-                                "FROM run_attempts WHERE new_rollback = 1 GROUP BY run_id")
+            rows = self._select("SELECT run_id, source_file, rollback_count, rollback_step, new_rollback "
+                                "FROM run_attempts")
         except EvalLagError as exc:
             if "run_attempts" in str(exc) and ("UNKNOWN_TABLE" in str(exc) or "Code: 60." in str(exc)):
                 return {}
             raise
-        return {run: (int(step), int(count)) for run, step, count in rows}
+        out: dict[str, list[Attempt]] = {}
+        for run, source, branch, step, new in rows:
+            out.setdefault(run, []).append(
+                Attempt(source, int(branch), None if step == "\\N" else int(step), new == "1"))
+        return out
 
-    def _scores_since_rollback(self, run: str, members: tuple[str, ...], cut_step: int,
-                               count: int) -> tuple[int, int] | tuple[None, None]:
-        """(newest Tier A step, its newest loaded_at in ms) counting only the surviving branch's scores: those at or
-        below the rollback step, and those above it that landed after the surviving branch trained to their step."""
+    def _scores_since_rollback(self, run: str, members: tuple[str, ...],
+                               attempts: dict[str, list[Attempt]]) -> tuple[int, int] | tuple[None, None]:
+        """(newest Tier A step, its newest loaded_at in ms) counting only the surviving branches' scores: those at or
+        below every rollback's step, and those above it that landed after a surviving branch trained to their step.
+
+        Every rollback cuts all lower branches at its step, as the `metrics_branches` view does: branch b survives up
+        to the lowest step of the rollbacks above it (#1480 review item 4b). So after a rollback to 500 and then one
+        to 800, branch 0 survives to 500, branch 1 to 800, and branch 2 in full."""
+        cuts: dict[tuple[str, int], int] = {}  # (training run, branch) -> the step it survives to
+        branch_of: dict[tuple[str, str], int] = {}  # (training run, source file) -> its branch
+        for m in members:
+            for a in attempts.get(m, ()):
+                branch_of[(m, a.source_file)] = a.branch
+                if a.new_rollback and a.rollback_step is not None:
+                    for b in range(a.branch):
+                        cuts[(m, b)] = min(cuts.get((m, b), a.rollback_step), a.rollback_step)
+        lowest = min(cuts.values(), default=_NO_CUT)
         scores = self._select(
             "SELECT checkpoint_step, toUnixTimestamp64Milli(loaded_at) FROM eval_mini "
             f"WHERE position(run_id, {sql_str(f':{self.label}:')}) > 0 AND checkpoint_run = {sql_str(run)} "
             "AND checkpoint_step IS NOT NULL")
         batches = self._select(
-            "SELECT toUnixTimestamp64Milli(b.seen_at), b.last_step FROM ingest_batches AS b "
+            "SELECT toUnixTimestamp64Milli(b.seen_at), b.last_step, b.run_id, b.source_file FROM ingest_batches AS b "
             f"WHERE b.lines > 0 AND b.run_id IN {_sql_list(members)} AND b.source_file IN (SELECT source_file "
-            f"FROM run_attempts WHERE run_id IN {_sql_list(members)} AND rollback_count >= {int(count)})")
-        reached = sorted((int(step), int(seen)) for seen, step in batches)  # (last_step, seen_ms)
+            f"FROM run_attempts WHERE run_id IN {_sql_list(members)})")
+        reached = []  # (last_step, seen_ms, the step its branch survives to)
+        for seen, last, m, source in batches:
+            branch = branch_of.get((m, source))
+            if branch is not None:
+                reached.append((int(last), int(seen), cuts.get((m, branch), _NO_CUT)))
 
         def reached_ms(step: int) -> int | None:
-            """When the surviving branch first trained to `step`, or None if it hasn't yet."""
-            times = [seen for last, seen in reached if last >= step]
+            """When a branch that survives at `step` first trained to it, or None if none has yet."""
+            times = [seen for last, seen, cut in reached if last >= step and step <= cut]
             return min(times) if times else None
 
         kept = []
         for step, loaded in ((int(s), int(ms)) for s, ms in scores):
-            if step <= cut_step:
+            if step <= lowest:
                 kept.append((step, loaded))
             else:
                 at = reached_ms(step)

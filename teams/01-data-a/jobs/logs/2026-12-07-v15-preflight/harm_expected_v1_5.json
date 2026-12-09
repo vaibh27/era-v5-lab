@@ -1,0 +1,20 @@
+{
+ "_note": "What check_harm.py requires of cleaner v1.5's gold harm, written before the run from #1590 (v1.5 = v1.4 with five rules switched off, nothing else changed) and the decisions on #1449. Anything else fails the check.",
+ "baseline_v1_4": "teams/01-data-a/jobs/logs/2026-12-07-v15-preflight/harm_baseline_v1_4.json",
+ "_baseline_v1_4": "v1.4 run here must equal the v1.4 results recorded by #1449 on every pack: status, gold count, failing rules, the gold documents clean() changes or drops, and the shared and new cards alone.",
+ "disabled_rules": ["DA-A6-001", "DA-B4-001", "DA-D3-005", "DA-D6-001", "DB-C5-007"],
+ "_disabled_rules": "#1590 (TSAI, 7 Dec 2026; audit findings PA-002, PA-003, PA-004, PA-008). They must equal spec_v1_5/clean.py's DISABLED_RULES.",
+ "_v1_5_rules": [
+  "gold count: the same as v1.4 on every pack",
+  "status: the same as v1.4, or FAIL -> PASS; never a pack that gets worse (PASS -> FAIL, or anything -> ERROR)",
+  "failing rules: v1.5's are v1.4's without the disabled rules; no new failing rule, also in a pack that already fails",
+  "clean() on gold: v1.5 changes or drops a subset of the documents v1.4 does; a document v1.4 left alone stays alone; a document that leaves the set is only on a pack where a disabled rule is in scope",
+  "shared cards alone (DA-E3-005, DA-F1-007) and the five cards new in v1.4: the same documents as v1.4 (DA-F1-007: en-nemotroncc 45b126bd3b538779, 48cb07c100d0d901, cadj-commits 47bb35e905ade74d); the five new v1.4 cards change 0, drop 0 and error on 0"
+ ],
+ "shared_cards": ["DA-E3-005", "DA-F1-007"],
+ "new_cards_v1_4": ["DA-A1-007", "DA-A1-008", "DA-A1-009", "DA-A3-003", "DA-A3-004"],
+ "waiver": {
+  "DA-F1-007": {"en-nemotroncc": ["45b126bd3b538779", "48cb07c100d0d901"]},
+  "_": "TSAI 6 Dec (option A, #1449): the gold waiver covers these two en-nemotroncc documents; second reader @aneeshads, 7 Dec 2026 (#1449). v1.5 must still change exactly these two on en-nemotroncc with DA-F1-007 alone."
+ }
+}

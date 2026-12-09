@@ -1,0 +1,39 @@
+Rerun of the three range scripts with range_read.py 8a447c94 (the Content-Range end check), 6 Dec 2026, one laptop.
+
+$ python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/nepali_sample.py nepali_counts.json
+{"ind-ne-fw2": {"row_groups_read": [0, 1748], "row_groups_in_file": 3496, "rows_in_file": 3496000, "docs": 2000, "nnbsp": 0, "nnbsp_docs": 0, "nnbsp_between_letters": 0, "nnbsp_between_letters_docs": 0, "nnbsp_between_digits": 0, "nnbsp_between_digits_docs": 0, "nnbsp_before_punct": 0, "nnbsp_before_punct_docs": 0, "zwsp": 0, "zwsp_docs": 0, "c1": 0, "c1_docs": 0, "zwnj": 0, "zwnj_docs": 0, "zwj": 0, "zwj_docs": 0, "danda_after_letter_nnbsp": 0, "danda_after_letter_nnbsp_docs": 0, "danda_after_letter_space": 32507, "danda_after_letter_space_docs": 1743, "danda_after_letter_nbsp": 0, "danda_after_letter_nbsp_docs": 0, "danda_after_letter_none": 12975, "danda_after_letter_none_docs": 669}, "ind-ne-indiccorp": {"ranges": 8, "range_bytes": 1048576, "docs": 14306, "nnbsp": 801, "nnbsp_docs": 274, "nnbsp_between_letters": 0, "nnbsp_between_letters_docs": 0, "nnbsp_between_digits": 0, "nnbsp_between_digits_docs": 0, "nnbsp_before_punct": 801, "nnbsp_before_punct_docs": 274, "zwsp": 16, "zwsp_docs": 11, "c1": 2, "c1_docs": 2, "zwnj": 36, "zwnj_docs": 32, "zwj": 357, "zwj_docs": 272, "danda_after_letter_nnbsp": 790, "danda_after_letter_nnbsp_docs": 268, "danda_after_letter_space": 17941, "danda_after_letter_space_docs": 7556, "danda_after_letter_nbsp": 0, "danda_after_letter_nbsp_docs": 0, "danda_after_letter_none": 10611, "danda_after_letter_none_docs": 4649}, "meta": {"bytes_downloaded": 27667204, "range_requests": 13, "range_retries": 0, "windows_read_on": [], "seconds": 22.1, "fw2_revision": "af9c1333", "indiccorp_revision": "2d7285e6"}}
+real 23.25
+user 1.35
+sys 0.50
+exit 0
+
+$ python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/nepali_nnbsp_context.py
+{"docs": 14306, "nnbsp_followed_by": {"U+0964": 790, "U+003F": 10, "U+0021": 1}, "letter_then_nnbsp": 801}
+{"bytes_downloaded": 8388608, "range_requests": 8, "range_retries": 0, "windows_read_on": []}
+real 7.73
+user 0.83
+sys 0.22
+exit 0
+
+$ python3 -I -B teams/01-data-a/jobs/logs/2026-12-05-raw-byte-chars/zwsp_contexts.py <sample v0> zwsp_contexts.json
+sample_v0 ind-bn-sangraha-v {"zwsp": 4, "docs": 1, "run": 4, "doc_start": 0, "doc_end": 0, "space_left": 0, "space_right": 0, "same_script": 0, "other": 0, "after_virama": 0}
+sample_v0 ind-hi-indiccorp {"zwsp": 449, "docs": 270, "run": 248, "doc_start": 29, "doc_end": 4, "space_left": 93, "space_right": 20, "same_script": 52, "other": 3, "after_virama": 1}
+sample_v0 ind-hi-sangraha-v {"zwsp": 5, "docs": 2, "run": 0, "doc_start": 0, "doc_end": 0, "space_left": 0, "space_right": 5, "same_script": 0, "other": 0, "after_virama": 0}
+indiccorp_samples ind-pa-indiccorp {"zwsp": 113, "docs": 53, "run": 112, "doc_start": 0, "doc_end": 0, "space_left": 0, "space_right": 0, "same_script": 1, "other": 0, "after_virama": 0}
+indiccorp_samples ind-ne-indiccorp {"zwsp": 16, "docs": 11, "run": 10, "doc_start": 3, "doc_end": 2, "space_left": 0, "space_right": 1, "same_script": 0, "other": 0, "after_virama": 0}
+indiccorp_samples ind-as-indiccorp {"zwsp": 1, "docs": 1, "run": 0, "doc_start": 0, "doc_end": 1, "space_left": 0, "space_right": 0, "same_script": 0, "other": 0, "after_virama": 0}
+indiccorp_samples ind-mai-indiccorp {"zwsp": 4, "docs": 3, "run": 2, "doc_start": 0, "doc_end": 0, "space_left": 0, "space_right": 2, "same_script": 0, "other": 0, "after_virama": 0}
+indiccorp_samples ind-gom-indiccorp {"zwsp": 6, "docs": 6, "run": 0, "doc_start": 0, "doc_end": 1, "space_left": 2, "space_right": 1, "same_script": 2, "other": 0, "after_virama": 0}
+indiccorp_samples ind-doi-indiccorp {"zwsp": 731, "docs": 353, "run": 194, "doc_start": 1, "doc_end": 0, "space_left": 1, "space_right": 0, "same_script": 535, "other": 0, "after_virama": 530}
+indiccorp_samples ind-brx-indiccorp {"zwsp": 54, "docs": 25, "run": 54, "doc_start": 0, "doc_end": 0, "space_left": 0, "space_right": 0, "same_script": 0, "other": 0, "after_virama": 0}
+{"after_virama_listed": 531, "contexts_in_order": ["run", "doc_start", "doc_end", "space_left", "space_right", "same_script", "other"], "bytes_downloaded": 52797683, "range_requests": 50, "range_retries": 0, "windows_read_on": [{"file": "ai4bharat/IndicCorpV2@2d7285e6/data/gom.txt", "start": 466469710, "bytes": 2097152}], "seconds": 60.1}
+real 60.32
+user 6.78
+sys 1.42
+exit 0
+
+Compared with the committed nepali_counts.json, zwsp_contexts.json and nepali_nnbsp_context_run.log, leaving out
+time, bytes downloaded and request counts:
+nepali_counts.json: same counts
+zwsp_contexts.json: same counts
+nepali_nnbsp_context: same counts

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERA V5 training progress</title>
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400 600;font-display:swap;src:url('fonts/inter-latin.woff2') format('woff2')}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url('fonts/source-serif-4-latin-600.woff2') format('woff2')}
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f6f4,#0f1114);--surface:light-dark(#ffffff,#16181d);--surface-2:light-dark(#f1f1ee,#1d2026);
+ --border:light-dark(#e3e3df,#272a31);--grid:light-dark(#ecece8,#22252b);
+ --ink:light-dark(#16181d,#ecebe6);--ink-2:light-dark(#4f535c,#a9abb2);--ink-3:light-dark(#6e727b,#868a93);
+ --accent:light-dark(#3b5bdb,#6b86f0);--accent-soft:light-dark(#3b5bdb22,#6b86f02e);
+ --s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+ --live:light-dark(#c8382f,#f0645b);
+ --shadow:light-dark(0 1px 2px #10182808,none);
+ --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+ --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --r:12px;--gap:clamp(12px,1.6vw,20px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-mode=light]{color-scheme:light}body[data-mode=dark]{color-scheme:dark}
+.force-light{color-scheme:light}.force-dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);font-feature-settings:"cv11","ss01";overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+/* header */
+header{background:light-dark(var(--surface),#08090b);border-bottom:1px solid light-dark(var(--border),transparent)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.mark svg{flex:none}
+.mark small{font-weight:400;color:var(--ink-2);font-size:14px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);border:1px solid var(--border);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.hero{padding:clamp(20px,4vw,40px) 0 clamp(18px,3vw,28px)}
+h1{font:600 clamp(30px,5vw,46px)/1.06 var(--serif);letter-spacing:-.01em;text-wrap:balance;max-width:20ch}
+.lede{margin-top:12px;color:var(--ink-2);font-size:16px;max-width:62ch}
+.strip{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;border-top:1px solid var(--border);font-size:14px}
+.strip div{display:flex;flex-direction:column}
+.strip span{color:var(--ink-3);font-size:12.5px}
+.strip b{font-weight:500}
+/* tiles */
+main{padding:clamp(16px,2.4vw,28px) 0 48px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(14px,1.6vw,20px)}
+.tile .l{color:var(--ink-2);font-size:13.5px}
+.tile .v{font-size:clamp(26px,3.6vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+.tile .v small{font-size:.5em;font-weight:500;color:var(--ink-2);letter-spacing:0;margin-left:4px}
+.tile .d{color:var(--ink-2);font-size:13px;margin-top:4px}
+/* charts */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ch h3{font-size:15px;font-weight:600}
+.ch .val{font-size:15px;font-weight:600}
+.desc{color:var(--ink-2);font-size:13.5px;margin-top:2px;max-width:60ch}
+.fig{position:relative;height:200px;margin-top:12px}
+.fig.big{height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 4px 16px #0000001a;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:600}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin-top:8px;flex-wrap:wrap}
+.legend[hidden]{display:none}
+.legend i{display:inline-block;width:14px;height:2px;border-radius:2px;vertical-align:middle;margin-right:6px}
+/* notices */
+.notice{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.notice:first-of-type{border-top:0}
+.notice .k{width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--ink-3)}
+.notice .k.cp{background:var(--accent)}.notice .k.al{background:var(--live)}
+.notice .t{grid-column:2;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.sample{font-size:12.5px;color:var(--ink-3);margin-top:10px}
+details.sec{margin-top:var(--gap)}
+details.sec>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600;font-size:16px}
+details.sec>summary::after{content:"+";font-weight:400;font-size:22px;color:var(--ink-3)}
+details.sec[open]>summary::after{content:"\2212"}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:600;color:var(--ink-2);font-size:13px}
+td:first-child{font-weight:500;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--border);color:var(--ink-3);font-size:13px;padding:20px 0 88px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.c8,.c4,.c6{grid-column:span 12}}
+@media(max-width:600px){.fig{height:180px}.fig.big{height:230px}.strip{gap:8px 20px}.mark small{display:none}table{font-size:13px}}
+</style><style>.theme-toggle{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);font:500 13px var(--sans);cursor:pointer;white-space:nowrap}.theme-toggle svg[hidden],.strip [hidden],.preview-note[hidden]{display:none}.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(min-width:1400px){.fig{height:240px}.fig.big{height:360px}}.section-nav{background:var(--surface);border-bottom:1px solid var(--border);z-index:5}.section-links{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.section-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent;flex:none}.section-links a[aria-current="location"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}.section-links a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:4px}@media(min-width:901px){.section-nav{position:sticky;top:0}}#overview,#details,#about{scroll-margin-top:56px}main.wrap{padding-top:clamp(16px,2.4vw,28px)}.chart-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3)}.legend span{white-space:normal}.notice-list{max-height:325px;overflow:auto}.stale{color:var(--live)}@media(max-width:600px){.mark small{display:inline}.mark{font-size:13px}.pill{font-size:11px;padding:4px 8px}.fig.big{height:230px}}</style></head><body>
+<header><div class="wrap"><div class="top"><div class="mark"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 17.5 11 12l3.2 3L19 8.5" fill="none" stroke="var(--accent)" stroke-width="2.2"/></svg>The School of AI <small>&#183; ERA V5 Lab</small></div><span id="updated" class="pill">Waiting for data</span><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark theme"><svg id="theme-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z"/></svg><svg id="theme-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button></div><div class="hero"><h1>Watch our model learn, step by step</h1><p class="lede">Explore the progress of the ERA V5 training run through its recorded metrics.</p></div><div class="strip"><div><span>Run</span><b id="run">Not available</b></div><div id="preview-status-wrap" hidden><span>Status</span><b id="preview-status"></b></div><div><span>Step</span><b id="step" class="num">Not available</b></div><div id="preview-elapsed-wrap" hidden><span>Elapsed</span><b id="preview-elapsed" class="num"></b></div><div id="preview-started-wrap" hidden><span>Started (IST)</span><b id="preview-started" class="num"></b></div></div><p id="preview-note" class="sample preview-note" hidden>Example status, elapsed and start time for the design preview.</p></div></header>
+<nav class="section-nav" aria-label="Page sections"><div class="wrap section-links"><a href="#overview" aria-current="location">Overview</a><a href="#details">Details</a><a href="#about">About</a></div></nav>
+<main class="wrap"><div id="overview"><section class="tiles" aria-label="Headline figures"><div class="card tile"><div class="l">Held-out bits per byte</div><div id="bpb" class="v num">Not available</div><div id="change" class="d"></div></div><div class="card tile"><div class="l">Tokens trained</div><div id="tokens" class="v num">Not available</div><div class="d">Scored tokens, excluding padding</div></div><div class="card tile"><div class="l">Training step</div><div id="training-step" class="v num">Not available</div></div><div class="card tile"><div class="l">Tokens per second</div><div id="throughput" class="v num">Not available</div><div class="d">Across the last 10 steps</div></div></section>
+<section id="hero-charts" class="grid" aria-label="Training charts"><article class="card c8" id="chart-heldout_bpb"></article><article class="card c4"><h3>Notices</h3><div id="notices" class="notice-list"></div></article><article class="card c6" id="chart-training_loss"></article><article class="card c6" id="chart-heldout_loss"></article><article class="card c6" id="chart-tokens_per_second"></article><article class="card c6" id="chart-learning_rate"></article></section>
+</div><details id="details" class="sec card"><summary>More detail</summary><section class="grid"><article class="card c6" id="chart-bucket_loss"></article><article class="card c6" id="chart-tokens_per_byte"></article><article class="card c6" id="chart-expert_balance"></article><article class="card c6" id="chart-step_time"></article><article class="card c12" id="composition"></article></section></details><details id="about" class="sec card"><summary>About this run</summary><p class="desc">This page shows recorded training metrics and notices. Scored token counts exclude padding.</p></details></main>
+<script>
+const themeButton=document.getElementById('theme-toggle');
+const deviceTheme=matchMedia('(prefers-color-scheme: dark)');
+let themeChoice=null;
+try{const saved=localStorage.getItem('era-v5-theme');if(saved==='light'||saved==='dark')themeChoice=saved}catch(e){}
+function applyTheme(){const mode=themeChoice||(deviceTheme.matches?'dark':'light');document.documentElement.dataset.theme=mode;document.getElementById('theme-moon').toggleAttribute('hidden',mode==='dark');document.getElementById('theme-sun').toggleAttribute('hidden',mode!=='dark');const label='Switch to '+(mode==='dark'?'light':'dark')+' theme';themeButton.setAttribute('aria-label',label);themeButton.title=label}
+themeButton.addEventListener('click',()=>{themeChoice=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('era-v5-theme',themeChoice)}catch(e){}applyTheme()});
+deviceTheme.addEventListener('change',()=>{if(!themeChoice)applyTheme()});applyTheme();
+const sections=['overview','details','about'];
+const sectionLinks=[...document.querySelectorAll('.section-links a')];
+function selectSection(id){for(const link of sectionLinks){if(link.hash==='#'+id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')}}
+function openSection(id,scroll){if(!sections.includes(id))return;const section=document.getElementById(id);if(section.tagName==='DETAILS')section.open=true;if(scroll)requestAnimationFrame(()=>section.scrollIntoView({block:'start'}));selectSection(id)}
+for(const link of sectionLinks)link.addEventListener('click',event=>{event.preventDefault();history.pushState(null,'',link.hash);openSection(link.hash.slice(1),true)});
+addEventListener('hashchange',()=>openSection(location.hash.slice(1),true));
+const visibleSections=new Map();
+const sectionObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)visibleSections.set(entry.target.id,entry);else visibleSections.delete(entry.target.id)}const candidates=[...visibleSections.values()].sort((a,b)=>Math.abs(a.boundingClientRect.top)-Math.abs(b.boundingClientRect.top));if(candidates.length)selectSection(candidates[0].target.id)}, {rootMargin:'-10% 0px -15% 0px',threshold:0});
+for(const id of sections)sectionObserver.observe(document.getElementById(id));
+let initialAnchorPending=sections.includes(location.hash.slice(1));
+if(initialAnchorPending)openSection(location.hash.slice(1),true);
+const NS='http://www.w3.org/2000/svg'; let current=null, latestStatus=null, loadedHash=null, lastChart='', hovering=false, pending=null;
+const byId=id=>document.getElementById(id), set=(id,v)=>{byId(id).textContent=v};
+const number=v=>v==null?'Not available':Number(v).toLocaleString('en-IN',{maximumFractionDigits:0});
+const compact=v=>v==null?'Not available':v>=1e9?(v/1e9).toFixed(2)+' B':v>=1e6?(v/1e6).toFixed(2)+' M':number(v);
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function svg(tag,attrs){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
+function age(){if(!latestStatus)return;const secs=Math.max(0,Math.floor((Date.now()-Date.parse(latestStatus.generated_at))/1000));let e=byId('updated');e.classList.toggle('stale',secs>60);e.textContent=secs>60?'Data delayed since '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}).format(new Date(latestStatus.generated_at))+' IST':'Updated '+secs+' s ago'}
+function chartValue(key,value){if(value==null||!Number.isFinite(Number(value)))return 'Not available';value=Number(value);if(key==='tokens_per_second')return Math.round(value).toLocaleString('en-US');if(key==='step_time')return value.toLocaleString('en-US',{maximumFractionDigits:1})+' ms';if(key==='learning_rate')return value===0?'0':Math.abs(value)<.001?value.toExponential(1):value.toLocaleString('en-US',{maximumFractionDigits:6});return value.toLocaleString('en-US',{maximumFractionDigits:3})}
+function tick(v){if(Math.abs(v)<1e-12)return '0';if(Math.abs(v)>=1e9)return (v/1e9).toFixed(1).replace(/\.0$/,'')+'B';if(Math.abs(v)>=1e6)return (v/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(Math.abs(v)>=1e3)return (v/1e3).toFixed(1).replace(/\.0$/,'')+'K';if(v!==0&&Math.abs(v)<.01)return v.toFixed(Math.min(8,Math.max(4,-Math.floor(Math.log10(Math.abs(v)))+1)));return Number(v.toFixed(3)).toString()}
+function niceStep(raw){const n=Math.pow(10,Math.floor(Math.log10(raw||1))),f=raw/n;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*n}
+const chartObservers=new Map();
+function drawChart(key,chart){
+ const old=chartObservers.get(key);if(old)old.disconnect();
+ const card=byId('chart-'+key);card.replaceChildren();
+ const heading=el('div','ch');heading.append(el('h3',null,chart.title),el('span','val num',''));card.append(heading,el('p','desc',chart.description));
+ const fig=el('div','fig'+(key==='heldout_bpb'?' big':''));card.append(fig);
+ const points=chart.series.flatMap(s=>s.x.map((step,i)=>({step,value:s.y[i],series:s.name}))).filter(p=>Number.isFinite(p.value)&&Number.isFinite(p.step));
+ if(!points.length){fig.append(el('div','chart-empty','No data recorded'));return}
+ const groups=new Map();for(const p of points){if(!groups.has(p.series))groups.set(p.series,[]);groups.get(p.series).push(p)}
+ const preferred=key==='heldout_loss'?'Held-out loss':(['training_loss','tokens_per_second'].includes(key)?'Smoothed':null);const choices=preferred&&groups.has(preferred)?groups.get(preferred):points;const latest=choices.reduce((a,b)=>b.step>a.step?b:a);heading.lastChild.textContent=chartValue(key,latest.value);
+ const ordered=[...groups.entries()].sort((a,b)=>{const o={'Each step':0,'Smoothed':1};return (o[a[0]]??2)-(o[b[0]]??2)||a[0].localeCompare(b[0])});
+ const palette=key==='tokens_per_byte'?['var(--s2)','var(--s3)','var(--s4)','var(--accent)']:['var(--accent)','var(--s2)','var(--s3)','var(--s4)'];
+ const colors=new Map(ordered.map(([name],i)=>[name,(groups.size===1||['training_loss','tokens_per_second'].includes(key)?'var(--accent)':palette[i%palette.length])]));
+ let legend=null;if(groups.size>1){legend=el('div','legend');for(const [name] of ordered){let entry=el('span'),sw=el('i');sw.style.background=colors.get(name);if(name==='Each step')sw.style.opacity='.3';entry.append(sw,document.createTextNode(name));legend.append(entry)}card.append(legend)}
+ if(key==='tokens_per_second')card.append(el('p','desc','Counts all tokens processed, including padding. The tile above counts scored tokens only.'));
+ const tip=el('div','tip');fig.append(tip);let graph,cross,marker,x,y,xmin,xmax;
+ function paint(){const W=fig.clientWidth,H=fig.clientHeight;if(W<80||H<80)return;fig.querySelector('svg')?.remove();
+  const distinctColors=new Set(colors.values()).size===groups.size;const labelRoom=groups.size>1&&distinctColors&&W>=600?100:0,L=54,R=14+labelRoom,T=12,B=26;
+  let xs=points.map(p=>p.step),ys=points.map(p=>p.value);xmin=Math.min(...xs);xmax=Math.max(...xs);let ymin=Math.min(...ys),ymax=Math.max(...ys);if(xmax===xmin)xmax++;if(ymax===ymin){ymax++;ymin--}
+  const nt=W<520?3:4, yStride=niceStep((ymax-ymin)/(nt-1));ymin=Math.floor(ymin/yStride)*yStride;ymax=Math.ceil(ymax/yStride)*yStride;if(ymax===ymin)ymax+=yStride;
+  x=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R);y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+  graph=svg('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img','aria-label':chart.title});fig.prepend(graph);
+  for(let v=ymin;v<=ymax+yStride*1e-8;v+=yStride){let yy=y(v);graph.append(svg('line',{x1:L,y1:yy,x2:W-R,y2:yy,stroke:'var(--grid)','stroke-width':1}));let t=svg('text',{x:L-7,y:yy+4,'text-anchor':'end',fill:'var(--ink-3)','font-size':11});t.textContent=tick(v);graph.append(t)}
+  const stride=niceStep((xmax-xmin)/(W<520?2:5));for(let v=Math.ceil(xmin/stride)*stride;v<=xmax;v+=stride){let t=svg('text',{x:x(v),y:H-4,'text-anchor':'middle',fill:'var(--ink-3)','font-size':11});t.textContent=tick(v);graph.append(t)}
+  const direct=[];
+  for(const [name,rows] of ordered){rows.sort((a,b)=>a.step-b.step);const col=colors.get(name);
+   if(key==='heldout_bpb'){const defs=svg('defs',{}),grad=svg('linearGradient',{id:'hero-fill',x1:'0',x2:'0',y1:'0',y2:'1'});grad.append(svg('stop',{offset:'0%','stop-color':col,'stop-opacity':.22}),svg('stop',{offset:'100%','stop-color':col,'stop-opacity':0}));defs.append(grad);graph.append(defs);const area=rows.map(p=>`${x(p.step)},${y(p.value)}`).join(' ')+` ${x(rows.at(-1).step)},${H-B} ${x(rows[0].step)},${H-B}`;graph.append(svg('polygon',{points:area,fill:'url(#hero-fill)'}))}
+   graph.append(svg('polyline',{points:rows.map(p=>`${x(p.step)},${y(p.value)}`).join(' '),fill:'none',stroke:col,'stroke-width':name==='Each step'?1:2,opacity:name==='Each step'?.3:1,'stroke-linejoin':'round','stroke-linecap':'round'}));
+   const last=rows.at(-1);if(name!=='Each step')graph.append(svg('circle',{cx:x(last.step),cy:y(last.value),r:4,fill:col,stroke:'var(--surface)','stroke-width':2}));
+   if(labelRoom)direct.push({name,color:col,pos:y(last.value)});
+   if(key==='heldout_bpb')for(const p of rows)graph.append(svg('circle',{cx:x(p.step),cy:y(p.value),r:2.5,fill:col}));
+  }
+  direct.sort((a,b)=>a.pos-b.pos);for(let i=1;i<direct.length;i++)direct[i].pos=Math.max(direct[i].pos,direct[i-1].pos+15);
+  const showDirect=direct.length>1&&direct[0].pos>=T&&direct.at(-1).pos<=H-B-3&&direct.every(d=>d.name.length<=13);if(legend)legend.hidden=showDirect;
+  if(showDirect){for(const d of direct){let t=svg('text',{x:W-8,y:d.pos+4,'text-anchor':'end',fill:d.color,'font-size':11});t.textContent=d.name;graph.append(t)}}
+  cross=svg('line',{y1:T,y2:H-B,stroke:'var(--ink-3)','stroke-width':1,visibility:'hidden'});marker=svg('circle',{r:4,fill:'var(--accent)',stroke:'var(--surface)','stroke-width':2,visibility:'hidden'});graph.append(cross,marker);
+ }
+ const observer=new ResizeObserver(paint);chartObservers.set(key,observer);observer.observe(fig);paint();
+ fig.addEventListener('pointermove',e=>{if(!graph)return;hovering=true;let rect=fig.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top,target=xmin+(px-x(xmin))/Math.max(1,x(xmax)-x(xmin))*(xmax-xmin);let candidates=ordered.map(([,rows])=>rows.reduce((a,b)=>Math.abs(b.step-target)<Math.abs(a.step-target)?b:a));let p=candidates.reduce((a,b)=>Math.abs(y(b.value)-py)<Math.abs(y(a.value)-py)?b:a);cross.setAttribute('x1',x(p.step));cross.setAttribute('x2',x(p.step));cross.setAttribute('visibility','visible');marker.setAttribute('fill',colors.get(p.series));marker.setAttribute('cx',x(p.step));marker.setAttribute('cy',y(p.value));marker.setAttribute('visibility','visible');tip.textContent=`${p.series}: Step ${number(p.step)}: ${chartValue(key,p.value)}`;tip.style.display='block';tip.style.left=Math.min(rect.width-120,Math.max(0,e.clientX-rect.left))+'px';tip.style.top='8px'});
+ fig.addEventListener('pointerleave',()=>{hovering=false;tip.style.display='none';if(cross)cross.setAttribute('visibility','hidden');if(marker)marker.setAttribute('visibility','hidden');if(pending){let p=pending;pending=null;render(p)}})
+}
+function render(data){current=data;const preview=data.run.illustrative;const details=preview||data.run;for(const key of ['status','elapsed','started']){byId('preview-'+key+'-wrap').hidden=!details[key];if(details[key])set('preview-'+key,details[key])}byId('preview-note').hidden=!preview;set('run',data.run.label);set('step',number(data.run.step));set('training-step',number(data.run.step));set('bpb',data.tiles.bpb==null?'Not available':Number(data.tiles.bpb).toFixed(3));set('change',data.tiles.bpb_change==null?'':(Number(data.tiles.bpb_change)<0?'\u25bc ':'\u25b2 ')+Math.abs(Number(data.tiles.bpb_change)).toFixed(3)+' vs previous eval');set('tokens',compact(data.tiles.tokens));set('throughput',number(data.tiles.throughput));age();let list=byId('notices');list.replaceChildren();for(let n of data.notices){let row=el('div','notice');row.append(el('span','k '+({checkpoint:'cp',alarm:'al',restart:'restart'}[n.kind]||'')),el('span',null,n.Notice),el('span','t',n['Time IST']?n['Time IST']+' IST':''));list.append(row)}if(!data.notices.length)list.append(el('p','desc','No notices recorded'));const sig=JSON.stringify([data.charts,data.composition]);if(sig===lastChart)return;if(hovering){pending=data;return}lastChart=sig;for(const [key,chart] of Object.entries(data.charts)){drawChart(key,chart);if(key==='heldout_bpb'&&!performance.getEntriesByName('first-chart').length)performance.mark('first-chart')}if(initialAnchorPending){initialAnchorPending=false;openSection(location.hash.slice(1),true)}const c=byId('composition');c.replaceChildren(el('h3',null,data.composition.title),el('p','desc',data.composition.description));if(!data.composition.rows.length)c.append(el('p','desc','No composition data recorded for this run'));else{if(data.composition.source)c.append(el('p','sample',data.composition.source));let wrap=el('div','scroll'),table=el('table'),head=el('thead'),header=el('tr'),body=el('tbody');const columns=[['dataset_version','Dataset version'],['stage','Stage'],['pack_id','Pack'],['domain','Subject'],['language','Language'],['docs_in','Documents in'],['docs_after_clean','Documents after cleaning'],['token_count','Tokens'],['drop_rate_pct','Drop rate (%)']];for(const [,label] of columns)header.append(el('th',null,label));head.append(header);for(const row of data.composition.rows){let tr=el('tr');for(const [key] of columns){let value=row[key];tr.append(el('td',null,typeof value==='number'?value.toLocaleString('en-US',{maximumFractionDigits:2}):String(value??'')))}body.append(tr)}table.append(head,body);wrap.append(table);c.append(wrap)}}
+async function refresh(){try{let res=await fetch('status.json',{cache:'no-cache'});if(!res.ok)throw Error('status unavailable');let status=await res.json();if(!current||status.data_hash!==loadedHash){let data=await fetch('data.json',{cache:'no-cache'});if(!data.ok)throw Error('data unavailable');render(await data.json());loadedHash=status.data_hash}latestStatus=status;age()}catch(e){age()}}refresh();setInterval(refresh,10000);setInterval(age,1000);
+</script></body></html>

@@ -1,0 +1,120 @@
+{
+  "_note": "T04 + KE2 (6 Dec): stages_txt_part_nof2.json with the shards stage of stages_top1m.json: the final dictionary (indic3), the encoder v2, the forced rows (--forced-rows 12 --forced-start 1131072 --forced-placeholders). start_workers.sh fills <RUN>, <DICT_DIR>, <ENCODER_BINARY>, <THREADS>, <DICTIONARY_SHA256>, <corpus version>. part is the txt stage of stages_txt_part_nof2.json; clean runs <RUN>/cfg/clean.json and the shards stage reads teams/01-data-a/shards/pack_table.json, as stages_top1m_v14.json, so a part records the cleaner of pins_v1.json (v1.5 with the v1.4 run of record) and stream_v1.py writes its done marker (8 Dec). stages_txt_part_nof2.json, the check run stream_check.py runs directly, keeps the v1.3 run of record's config. KEEP_SAMPLE (Team 1, TSAI on #1546, 7 Dec): the last stage keeps one cleaned part per pack, the first part by id (teams/01-data-a/pipeline/verify_sample.py plan writes the sample from the queue before the stream; start_workers.sh fills <VERIFY_SAMPLE> from VERIFY_SAMPLE), as final_sample/, so finish_data_a.py can run verify_shards.py --final on it; upload holds *.parquet (those files) and *.dump.md (verify_shards.py requires each shard's dump: ids, counts, hashes).",
+  "upload": [
+    "*.bin",
+    "*.idx.npy",
+    "*.docs.parquet",
+    "*.json",
+    "*.sig.npy",
+    "*.csig.npy",
+    "*.docs.npz",
+    "*.code.npy",
+    "*.wsh.npy",
+    "*.numd.npy",
+    "*.url.npy",
+    "*.parquet",
+    "*.dump.md"
+  ],
+  "skip": [],
+  "stages": [
+    {
+      "name": "part",
+      "cmd": [
+        "{python}",
+        "-I",
+        "teams/04-ke2/txt_pieces/txt_to_part.py",
+        "--part",
+        "{part}",
+        "--in",
+        "{in}",
+        "--out",
+        "{out}"
+      ]
+    },
+    {
+      "name": "clean",
+      "cmd": [
+        "{python}",
+        "-I",
+        "teams/01-data-a/pipeline/clean_job.py",
+        "--config",
+        "<RUN>/cfg/clean.json",
+        "--claim",
+        "{in}/claim.json",
+        "--input-root",
+        "{in}",
+        "--out",
+        "{out}"
+      ]
+    },
+    {
+      "name": "shards",
+      "cmd": [
+        "{python}",
+        "-I",
+        "teams/01-data-a/shards/run_shards.py",
+        "--input",
+        "{in}",
+        "--manifest",
+        "<RUN>/pipeline_manifest.json",
+        "--dictionary",
+        "<DICT_DIR>",
+        "--encoder",
+        "<ENCODER_BINARY>",
+        "--threads",
+        "<THREADS>",
+        "--byte-table",
+        "<BYTE_TABLE_DIR>",
+        "--byte-table-sha256",
+        "<BYTE_TABLE_SHA256>",
+        "--vocab-size",
+        "1287967",
+        "--eos-id",
+        "130822",
+        "--tokenizer-sha256",
+        "<DICTIONARY_SHA256>",
+        "--special-start",
+        "130725",
+        "--special-end",
+        "131072",
+        "--forced-rows",
+        "12",
+        "--forced-start",
+        "1131072",
+        "--forced-placeholders",
+        "<DICT_DIR>/MANIFEST.json",
+        "--first-shard",
+        "{first_shard}",
+        "--max-shards",
+        "{max_shards}",
+        "--no-f2",
+        "--rt-check",
+        "--dataset-version",
+        "<corpus version, e.g. corpus-v1>",
+        "--pack-table",
+        "teams/01-data-a/shards/pack_table.json",
+        "--out",
+        "{out}"
+      ]
+    },
+    {
+      "name": "keep_sample",
+      "cmd": [
+        "{python}",
+        "-I",
+        "teams/01-data-a/pipeline/verify_sample.py",
+        "keep",
+        "--sample",
+        "<VERIFY_SAMPLE>",
+        "--part",
+        "{part}",
+        "--shards",
+        "{in}",
+        "--final",
+        "{in}/../01-clean",
+        "--out",
+        "{out}"
+      ]
+    }
+  ]
+}

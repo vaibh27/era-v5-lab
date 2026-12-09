@@ -1,12 +1,15 @@
 {
   "about": "Lab 6 briefing, section 4, 'Pins that every part records': stream_v1.py run refuses a part (no done marker) whose manifests record another value, or none, for a pin below. Full sha256 values.",
   "sources": {
-    "cleaner_sha256": "cleaner 1.3: the sha256 of teams/01-data-a/spec_v1_3/clean.py, as Team 1 pins it in teams/01-data-a/pipeline/clean.json (clean_sha256) and in the run of record teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/run_of_record/pipeline_manifest.json",
-    "tokenizer_sha256": "the frozen p1536 tokenizer: P1536_SHA256 in teams/01-data-a/audit/check_shard.py (Gate 3 freeze, #504), and tokenizer_sha256 in the same run of record"
+    "cleaner_sha256": "cleaner 1.5 (cleaner 1.4 with five rules disabled by the audit of 7 Dec 2026, spec_v1_5/tests): the sha256 of teams/01-data-a/spec_v1_5/clean.py, as Team 1 pins it in teams/01-data-a/pipeline/clean.json (clean_sha256). Cleaner 1.3 (5136c82d, teams/01-data-a/spec_v1_3/clean.py) is the pin of the corpus-v1 run of record teams/01-data-a/jobs/2026-12-04-corpus-v1-stream-v13/run_of_record/pipeline_manifest.json; a store with v1.3 parts is another store (stream_v1.md)",
+    "tokenizer_sha256": "the frozen p1536 tokenizer: P1536_SHA256 in teams/01-data-a/audit/check_shard.py (Gate 3 freeze, #504), the file tokenizer_p1536.json inside the dictionary, and TOKENIZER_SHA in the checkpoint code (#1524). Not the dictionary sha",
+    "dictionary_sha256": "MANIFEST.json of v5p-top1m-indic3-forced6-2026-12-06 (recipe PR #1510 tree)",
+    "encoder_sha256": "the supertok_enc v2 binary (Linux x86-64, decode round-trip check); built_with_encoder_sha256 in the dictionary MANIFEST.json"
   },
-  "to_add": "The dictionary (457fea39) and the encoder v2 (f88045b1) are not recorded by any part manifest yet (blocked on their release). When done_record() records one, add it under that name with its full sha256.",
   "pins": {
-    "cleaner_sha256": "5136c82d1fdd663fcbe40dea96f7fa641acde2c9b45df4e9107fc5ed22d9a45a",
-    "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b"
+    "cleaner_sha256": "caabce2574781dcaf3ddf14bbb0fa5c4d6429ae05706677be90279818c5a26f5",
+    "tokenizer_sha256": "e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b",
+    "dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584",
+    "encoder_sha256": "f88045b11fb765172cebb7c0cab4eb6e5d8eb6fd4eb9b3b952010834359b1b44"
   }
 }

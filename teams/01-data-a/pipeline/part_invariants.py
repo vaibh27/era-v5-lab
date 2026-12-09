@@ -570,7 +570,11 @@ def check_store(store, queue, drop_list=None, hash_files=True, expect=None, stam
     parts, pins, owner, shards, stamped = {}, defaultdict(set), {}, 0, Counter()
     dl_sha, expect = _sha256(drop_list) if drop_list else None, expect or {}
     for pid, q in entries.items():
-        up, done_path = store / "out" / pid, store / "done" / f"{pid}.json"
+        done_path = store / "done" / f"{pid}.json"
+        marker = _read_json(done_path) if done_path.is_file() else {}
+        prefix, _, key_problems = s3_readback.committed_prefix(pid, marker.get("outputs"))  # the keys of the done marker, not a folder listing
+        up = store / (prefix or f"out/{pid}")
+        problems += key_problems
         if not done_path.is_file() or not up.is_dir():
             why = "not done" if not done_path.is_file() else "done, but has no upload"
             parts[pid] = {"status": "FAIL", "problems": [why], "rows_in": 0, "written_docs": 0, "written_tokens": 0,

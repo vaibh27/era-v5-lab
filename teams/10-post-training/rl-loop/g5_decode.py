@@ -14,6 +14,7 @@ gate, MTP) are refused. `parity()` checks per-position logits against `LanguageM
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 
 import torch
@@ -28,37 +29,131 @@ def check_supported(lm) -> None:
             raise NotImplementedError(f"block {i}: local window / sink / gate attention is not reproduced by g5_decode")
 
 
-def _rotary(attn, x: torch.Tensor, start: int) -> torch.Tensor:
-    """Team 5's GQA.rotary with positions start..start+T-1 instead of 0..T-1 (same formula, model.py)."""
+@lru_cache(maxsize=32)
+def _rope_tables(rd: int, theta: float, device: torch.device, capacity: int, stream):
+    # Build ordinary tensors so a table first seen by inference_mode can also serve autograd.
+    # The CUDA stream is part of the cache key to keep asynchronous table creation stream-local.
+    with torch.inference_mode(False):
+        inv = theta ** (-torch.arange(0, rd, 2, device=device).float() / rd)
+        angles = torch.arange(capacity, device=device).float()[:, None] * inv
+        return angles.cos(), angles.sin()
+
+
+def _rope_for(attn, device: torch.device, end: int):
+    capacity = 1 << (max(1, end) - 1).bit_length()
+    stream = torch.cuda.current_stream(device) if device.type == "cuda" else None
+    return _rope_tables(attn.rotary_dim, attn.theta, device, capacity, stream)
+
+
+def _rotate(attn, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
     rd = attn.rotary_dim
-    inv = attn.theta ** (-torch.arange(0, rd, 2, device=x.device).float() / rd)
-    pos = torch.arange(start, start + x.shape[-2], device=x.device).float()
-    angle = pos[:, None] * inv[None, :]
-    a, b = x.float()[..., :rd:2], x.float()[..., 1:rd:2]
-    rotated = torch.stack((a * angle.cos() - b * angle.sin(), a * angle.sin() + b * angle.cos()), -1).flatten(-2)
-    rotated = rotated.to(x.dtype)
+    if rd == 0:
+        return x
+    xf = x.float()
+    a, b = xf[..., :rd:2], xf[..., 1:rd:2]
+    rotated = torch.stack((a * cos - b * sin, a * sin + b * cos), -1).flatten(-2).to(x.dtype)
     return rotated if rd == attn.d else torch.cat((rotated, x[..., rd:]), dim=-1)
+
+
+def _append_kv(cache: dict, k: torch.Tensor, v: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    old_k, old_v = cache.get("k"), cache.get("v")
+    pos = 0 if old_k is None else old_k.size(2)
+    end = pos + k.size(2)
+    if torch.is_grad_enabled() and (k.requires_grad or v.requires_grad or
+                                    (old_k is not None and (old_k.requires_grad or old_v.requires_grad))):
+        # Backward through earlier steps needs its saved K/V values and version counters.
+        if old_k is not None:
+            k, v = torch.cat((old_k, k), 2), torch.cat((old_v, v), 2)
+        cache.update(k=k, v=v, k_buf=None, v_buf=None, pos=end)
+        return k, v
+
+    k_buf, v_buf = cache.get("k_buf"), cache.get("v_buf")
+    if old_k is not None and (old_k.dtype != k.dtype or old_v.dtype != v.dtype):
+        # Preserve torch.cat's dtype promotion when a direct caller changes precision.
+        k, v = torch.cat((old_k, k), 2), torch.cat((old_v, v), 2)
+        cache.update(k=k, v=v, k_buf=None, v_buf=None, pos=end)
+        return k, v
+
+    if (k_buf is None or end > k_buf.size(2) or pos != cache.get("pos") or
+            (k_buf.is_inference() and not torch.is_inference_mode_enabled())):
+        previous_capacity = k_buf.size(2) if k_buf is not None else 0
+        capacity = max(end, cache.get("max_len", 0), 2 * previous_capacity)
+        k_buf = k.new_empty((*k.shape[:2], capacity, k.size(3)))
+        v_buf = v.new_empty((*v.shape[:2], capacity, v.size(3)))
+        if old_k is not None:
+            k_buf[:, :, :pos].copy_(old_k)
+            v_buf[:, :, :pos].copy_(old_v)
+    k_buf[:, :, pos:end].copy_(k)
+    v_buf[:, :, pos:end].copy_(v)
+    # Keep k/v as populated prefix views for existing direct callers.
+    k, v = k_buf[:, :, :end], v_buf[:, :, :end]
+    cache.update(k=k, v=v, k_buf=k_buf, v_buf=v_buf, pos=end)
+    return k, v
+
+
+def _sdpa_heads(q, k, v, allowed, causal):
+    b, nh, t, d = q.shape
+    nkv, total = k.shape[1:3]
+    if nh == nkv:
+        return F.scaled_dot_product_attention(q, k, v, attn_mask=allowed, is_causal=causal)
+
+    rep = nh // nkv
+    if causal:
+        # Treat each KV group as a batch item and broadcast its KV heads as views.
+        # Keeping the query sequence dimension intact allows the causal SDPA kernel.
+        q = q.reshape(b * nkv, rep, t, d)
+        k = k.reshape(b * nkv, 1, total, d).expand(-1, rep, -1, -1)
+        v = v.reshape(b * nkv, 1, total, d).expand(-1, rep, -1, -1)
+        return F.scaled_dot_product_attention(q, k, v, is_causal=True).reshape(b, nh, t, d)
+
+    # Query heads sharing a KV head can occupy separate query positions. In decode
+    # every query has the same key mask, so the mask broadcasts across those heads.
+    if allowed is not None and t > 1:
+        allowed = allowed.repeat(1, 1, rep, 1)
+    q = q.reshape(b, nkv, rep * t, d)
+    return F.scaled_dot_product_attention(q, k, v, attn_mask=allowed).reshape(b, nh, t, d)
+
+
+def _attention(q, k, v, allowed=None, causal=False):
+    if q.dtype == k.dtype == v.dtype == torch.float32:
+        return _sdpa_heads(q, k, v, allowed, causal)
+
+    # Team 5 rounds the softmax weights to the value dtype before applying them.
+    # Fused SDPA changes this rounding and can change MoE routing in reduced precision.
+    b, nh, t, d = q.shape
+    nkv, total = k.shape[1:3]
+    qg = q.reshape(b, nkv, (nh // nkv) * t, d)
+    amp = torch.is_autocast_enabled(q.device.type)
+    scores = (qg if amp else qg.float()) @ (k if amp else k.float()).transpose(-2, -1)
+    scores = scores.reshape(b, nh, t, total) / math.sqrt(d)
+    if causal:
+        allowed = torch.ones(t, total, dtype=torch.bool, device=q.device).tril()
+    if allowed is not None:
+        scores = scores.masked_fill(~allowed, float("-inf"))
+    weights = scores.softmax(-1).to(v.dtype).reshape(b, nkv, (nh // nkv) * t, total)
+    return (weights @ v).reshape(b, nh, t, d)
 
 
 def _attend(attn, x: torch.Tensor, cache: dict, start: int) -> torch.Tensor:
     b, t, w = x.shape
-    q = _rotary(attn, attn.q(x).view(b, t, attn.nh, attn.d).transpose(1, 2), start)
-    k = _rotary(attn, attn.k(x).view(b, t, attn.nkv, attn.d).transpose(1, 2), start)
+    end = start + t
+    cos, sin = _rope_for(attn, x.device, max(end, cache.get("max_len", 0)))
+    cos, sin = cos[start:end], sin[start:end]
+    q = _rotate(attn, attn.q(x).view(b, t, attn.nh, attn.d).transpose(1, 2), cos, sin)
+    k = _rotate(attn, attn.k(x).view(b, t, attn.nkv, attn.d).transpose(1, 2), cos, sin)
     v = attn.v(x).view(b, t, attn.nkv, attn.d).transpose(1, 2)
-    if cache.get("k") is not None:
-        k = torch.cat((cache["k"], k), 2)
-        v = torch.cat((cache["v"], v), 2)
-    cache["k"], cache["v"] = k, v
-    rep = attn.nh // attn.nkv
-    kk, vv = k.repeat_interleave(rep, dim=1), v.repeat_interleave(rep, dim=1)
-    logits = q.float() @ kk.float().transpose(-2, -1) / math.sqrt(attn.d)
-    total = kk.shape[-2]
-    # query i (absolute position start+i) sees keys 0..start+i
-    qpos = torch.arange(start, start + t, device=x.device)[:, None]
-    kpos = torch.arange(total, device=x.device)[None, :]
-    logits = logits.masked_fill(kpos > qpos, float("-inf"))
-    a = logits.softmax(-1).to(vv.dtype)
-    return attn.o((a @ vv).transpose(1, 2).reshape(b, t, w))
+    k, v = _append_kv(cache, k, v)
+    total = k.size(2)
+    causal = start == 0 and total == t
+    allowed = None
+    if not causal and start < total - 1:
+        qpos = torch.arange(start, end, device=x.device)[:, None]
+        kpos = torch.arange(total, device=x.device)
+        allowed = kpos <= qpos
+    if allowed is not None:
+        allowed = allowed[None, None]
+    heads = _attention(q, k, v, allowed, causal)
+    return attn.o(heads.transpose(1, 2).reshape(b, t, w))
 
 
 def forward_cached(lm, ids: torch.Tensor, caches: list[dict], start: int) -> torch.Tensor:
@@ -83,115 +178,110 @@ def parity(lm, ids: torch.Tensor, split: int) -> float:
     return float((torch.cat(outs, 1) - full).abs().max())
 
 
+def _next_token(lm, h, temperature, generator, valid_vocab=None):
+    logits = lm.head(h).float()
+    if valid_vocab is not None and valid_vocab < logits.shape[-1]:
+        logits = logits[..., :valid_vocab]  # padded-only head columns are not tokens: never sampled, never normalised
+    if temperature <= 0:
+        return logits.argmax(-1)
+    return torch.multinomial(torch.softmax(logits / temperature, -1), 1, generator=generator).squeeze(-1)
+
+
+def _stop_reasons(comp, cmask, alive, stop_t):
+    if stop_t is None or not comp.size(1):
+        return ["length"] * comp.size(0)
+    last = (cmask.sum(1, keepdim=True) - 1).clamp_min(0)
+    stop = comp.gather(1, last).squeeze(1).masked_fill(alive, -1).tolist()
+    return ["length" if tok == -1 else f"stop:{tok}" for tok in stop]
+
+
 @no_grad()
 def sample(lm, prompt: list[int], k: int, max_new: int, temperature: float, generator, stop_ids: list[int],
-           pad_id: int, device: str):
+           pad_id: int, device: str, valid_vocab: int | None = None):
     """Same contract as team5_adapter.Bundle.sample: (seq [k, P+max_new], completion_mask [k, max_new], reasons)."""
     check_supported(lm)
     was = lm.training
     lm.eval()
-    seq = torch.tensor([prompt] * k, dtype=torch.long, device=device)
-    caches = [{} for _ in lm.blocks]
-    h = forward_cached(lm, seq, caches, 0)[:, -1]
+    width = len(prompt)
+    ids = torch.tensor([prompt] * k, dtype=torch.long, device=device)
+    seq = torch.full((k, width + max_new), pad_id, dtype=torch.long, device=device)
+    seq[:, :width] = ids
+    comp = seq[:, width:]
+    caches = [{"max_len": width + max_new} for _ in lm.blocks]
+    h = forward_cached(lm, ids, caches, 0)[:, -1]
+    stop_t = torch.tensor(stop_ids, dtype=torch.long, device=device) if len(stop_ids) else None
     alive = torch.ones(k, dtype=torch.bool, device=device)
-    cmask = torch.zeros(k, max_new, dtype=torch.bool, device=device)
-    reason = ["length"] * k
-    stop_t = torch.tensor(stop_ids, dtype=torch.long, device=device)
+    cmask = torch.full((k, max_new), stop_t is None, dtype=torch.bool, device=device)
     for t in range(max_new):
-        logits = lm.head(h).float()
-        if temperature <= 0:
-            nxt = logits.argmax(-1)
-        else:
-            nxt = torch.multinomial(torch.softmax(logits / temperature, -1), 1, generator=generator).squeeze(-1)
-        nxt = torch.where(alive, nxt, torch.full_like(nxt, pad_id))
-        cmask[:, t] = alive
-        hit = alive & torch.isin(nxt, stop_t)
-        for r in hit.nonzero().flatten().tolist():
-            reason[r] = f"stop:{int(nxt[r])}"
-        alive = alive & ~hit
-        seq = torch.cat([seq, nxt[:, None]], 1)
-        if not bool(alive.any()):
-            seq = torch.cat([seq, torch.full((k, max_new - t - 1), pad_id, device=device, dtype=torch.long)], 1)
+        nxt = _next_token(lm, h, temperature, generator, valid_vocab)
+        if stop_t is not None:
+            nxt = nxt.masked_fill(~alive, pad_id)
+            cmask[:, t] = alive
+            alive = alive & ~torch.isin(nxt, stop_t)
+        comp[:, t] = nxt
+        if stop_t is not None and not bool(alive.any()):
             break
         if t + 1 < max_new:
-            h = forward_cached(lm, nxt[:, None], caches, len(prompt) + t)[:, -1]
+            h = forward_cached(lm, nxt[:, None], caches, width + t)[:, -1]
     lm.train(was)
-    return seq, cmask, reason
+    return seq, cmask, _stop_reasons(comp, cmask, alive, stop_t)
 
 
 # --- many prompts in one decode: left padding, per-row positions, a key mask, a preallocated cache ---------------------
 
-def _rotary_table(attn, pos: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    """cos and sin of Team 5's RoPE angles for positions pos [R, T]: [R, 1, T, rd/2] each (same formula as _rotary)."""
-    rd = attn.rotary_dim
-    inv = attn.theta ** (-torch.arange(0, rd, 2, device=pos.device).float() / rd)
-    angle = pos.float()[:, None, :, None] * inv  # [R, 1, T, rd/2]
-    return angle.cos(), angle.sin()
-
-
-def _rotary_rows(attn, x: torch.Tensor, pos: torch.Tensor, table=None) -> torch.Tensor:
-    """Team 5's GQA.rotary with a position per row and token: x [R, H, T, d], pos [R, T] (same formula as _rotary).
-    `table` = _rotary_table(attn, pos), computed once per step and shared by every layer's q and k (same values)."""
-    rd = attn.rotary_dim
-    cos, sin = table if table is not None else _rotary_table(attn, pos)
-    a, b = x.float()[..., :rd:2], x.float()[..., 1:rd:2]
-    rotated = torch.stack((a * cos - b * sin, a * sin + b * cos), -1).flatten(-2)
-    rotated = rotated.to(x.dtype)
-    return rotated if rd == attn.d else torch.cat((rotated, x[..., rd:]), dim=-1)
-
-
-def _step_tables(attn, x: torch.Tensor, slot: int, pos: torch.Tensor, key_ok: torch.Tensor) -> dict:
-    """What every layer of one forward_rows call shares (Team 5's blocks all use one rope_theta and rotary_dim, checked
-    in forward_rows): the RoPE cos/sin and the [R, 1, T, S] attention mask. Computed once per call instead of per layer."""
-    t = x.shape[1]
+def _step_tables(attn, slot: int, pos: torch.Tensor, key_ok: torch.Tensor, max_pos: int | None) -> tuple:
+    """Shared RoPE values and the [R, 1, T, S] key mask for one left-padded forward."""
+    t = pos.shape[1]
     total = slot + t
-    qs = torch.arange(slot, total, device=x.device)[:, None]
-    ks = torch.arange(total, device=x.device)[None, :]
-    allowed = (ks <= qs)[None] & (key_ok[:, None, :total] | (ks == qs)[None])  # [R, T, S]
-    return {"rot": _rotary_table(attn, pos), "not_allowed": ~allowed[:, None]}
+    if max_pos is None:
+        # Direct forward_rows callers can supply arbitrary position IDs.
+        rd = attn.rotary_dim
+        inv = attn.theta ** (-torch.arange(0, rd, 2, device=pos.device).float() / rd)
+        angle = pos.float()[:, :, None] * inv
+        cos, sin = angle.cos(), angle.sin()
+    else:
+        cos, sin = _rope_for(attn, pos.device, max_pos)
+        cos, sin = cos[pos], sin[pos]
+
+    allowed = key_ok[:, None, :total]
+    if t > 1:
+        qs = torch.arange(slot, total, device=pos.device)[:, None]
+        ks = torch.arange(total, device=pos.device)
+        allowed = (ks <= qs) & (allowed | (ks == qs))
+    else:
+        # As in prefill, a padding query can still attend to its own key.
+        allowed = torch.cat((allowed[..., :-1], torch.ones_like(allowed[..., -1:])), dim=-1)
+    return cos[:, None], sin[:, None], allowed[:, None]
 
 
-def _attend_rows(attn, x: torch.Tensor, cache: dict, slot: int, pos: torch.Tensor, key_ok: torch.Tensor,
-                 tables: dict | None = None) -> torch.Tensor:
-    """_attend for left-padded rows. x [R, T, w] fills cache slots slot..slot+T-1 (written in place, no torch.cat);
-    pos [R, T] are the RoPE positions (0 at each row's first real token); key_ok [R, S] marks real slots. A query sees
-    real keys at or before its own slot; a padding query sees only itself, so its row stays finite and is never read."""
+def _attend_rows(attn, x: torch.Tensor, cache: dict, slot: int, tables: tuple) -> torch.Tensor:
     b, t, w = x.shape
-    if tables is None:
-        tables = _step_tables(attn, x, slot, pos, key_ok)
-    q = _rotary_rows(attn, attn.q(x).view(b, t, attn.nh, attn.d).transpose(1, 2), pos, tables["rot"])
-    k = _rotary_rows(attn, attn.k(x).view(b, t, attn.nkv, attn.d).transpose(1, 2), pos, tables["rot"])
+    cos, sin, allowed = tables
+    q = _rotate(attn, attn.q(x).view(b, t, attn.nh, attn.d).transpose(1, 2), cos, sin)
+    k = _rotate(attn, attn.k(x).view(b, t, attn.nkv, attn.d).transpose(1, 2), cos, sin)
     v = attn.v(x).view(b, t, attn.nkv, attn.d).transpose(1, 2)
     if cache.get("k") is None:
         cache["k"] = k.new_zeros(b, attn.nkv, cache["size"], attn.d)
         cache["v"] = v.new_zeros(b, attn.nkv, cache["size"], attn.d)
-    cache["k"][:, :, slot:slot + t] = k
-    cache["v"][:, :, slot:slot + t] = v
     total = slot + t
-    rep = attn.nh // attn.nkv
-    kk, vv = cache["k"][:, :, :total], cache["v"][:, :, :total]  # views: no copy of the cache per step
-    # Grouped heads instead of repeat_interleave: query head h = g*rep + j reads K/V group g, as in Team 5's GQA, so
-    # q [R, nh, T, d] is viewed as [R, nkv, rep*T, d] against the group's [R, nkv, S, d]. Team 5 takes fp32 logits
-    # (q.float() @ k.float()); under autocast that matmul runs in the autocast dtype anyway, so the fp32 copy of the
-    # cache is skipped there (same values) and kept without autocast (fp32 on CPU).
-    amp = torch.is_autocast_enabled(x.device.type)
-    qg = q.reshape(b, attn.nkv, rep * t, attn.d)
-    logits = ((qg if amp else qg.float()) @ (kk if amp else kk.float()).transpose(-2, -1) / math.sqrt(attn.d))
-    logits = logits.view(b, attn.nh, t, total)
-    logits = logits.masked_fill(tables["not_allowed"], float("-inf"))
-    a = logits.softmax(-1).to(vv.dtype).view(b, attn.nkv, rep * t, total)
-    return attn.o((a @ vv).view(b, attn.nh, t, attn.d).transpose(1, 2).reshape(b, t, w))
+    cache["k"][:, :, slot:total] = k
+    cache["v"][:, :, slot:total] = v
+    heads = _attention(q, cache["k"][:, :, :total], cache["v"][:, :, :total], allowed)
+    return attn.o(heads.transpose(1, 2).reshape(b, t, w))
 
 
-def forward_rows(lm, ids: torch.Tensor, caches: list[dict], slot: int, pos: torch.Tensor, key_ok: torch.Tensor):
+def forward_rows(lm, ids: torch.Tensor, caches: list[dict], slot: int, pos: torch.Tensor, key_ok: torch.Tensor,
+                 *, max_pos: int | None = None):
     """Hidden states of ids [R, T] at cache slots slot..slot+T-1; padding tokens get no MoE output (valid False)."""
     x = lm.embedding(ids)
     valid = key_ok[:, slot:slot + ids.shape[1]]
-    a0 = lm.blocks[0].attn
-    shared = all(b.attn.theta == a0.theta and b.attn.rotary_dim == a0.rotary_dim for b in lm.blocks)
-    tables = _step_tables(a0, ids, slot, pos, key_ok) if shared else None  # else: per layer, as before
+    tables = {}
     for block, cache in zip(lm.blocks, caches):
-        x = x + _attend_rows(block.attn, block.n1(x), cache, slot, pos, key_ok, tables)
+        attn = block.attn
+        rope = (attn.rotary_dim, attn.theta)
+        if rope not in tables:
+            tables[rope] = _step_tables(attn, slot, pos, key_ok, max_pos)
+        x = x + _attend_rows(attn, block.n1(x), cache, slot, tables[rope])
         x = x + block.moe(block.n2(x), valid)
     return lm.norm(x)
 
@@ -212,10 +302,11 @@ def parity_many(lm, rows: list[list[int]], steps: int) -> float:
     key_ok = torch.arange(width + steps, device=dev)[None, :] >= off[:, None]
     caches = [{"size": width + steps} for _ in lm.blocks]
     pos = (torch.arange(width, device=dev)[None, :] - off[:, None]).clamp_min(0)
-    got = [lm.head(forward_rows(lm, ids, caches, 0, pos, key_ok)).float()]
+    got = [lm.head(forward_rows(lm, ids, caches, 0, pos, key_ok, max_pos=width + steps)).float()]
     for t in range(steps):
         nxt = torch.tensor([[r[L + t]] for r, L in zip(rows, lens)], device=dev)
-        got.append(lm.head(forward_rows(lm, nxt, caches, width + t, (off.new_tensor(lens) + t)[:, None], key_ok)).float())
+        pos = (off.new_tensor(lens) + t)[:, None]
+        got.append(lm.head(forward_rows(lm, nxt, caches, width + t, pos, key_ok, max_pos=width + steps)).float())
     got = torch.cat(got, 1)  # [R, width + steps, V]; row i's real positions start at off[i]
     worst = 0.0
     for i, r in enumerate(rows):
@@ -226,7 +317,7 @@ def parity_many(lm, rows: list[list[int]], steps: int) -> float:
 
 @no_grad()
 def sample_many(lm, prompts: list[list[int]], k: int, max_new: int, temperature: float, generator, stop_ids: list[int],
-                pad_id: int, device: str):
+                pad_id: int, device: str, valid_vocab: int | None = None):
     """k completions of EVERY prompt in one decode (rows = len(prompts) x k, prompt-major). Returns one
     (seq [k, len(prompt)+max_new], completion_mask [k, max_new], reasons) per prompt, the contract of sample().
 
@@ -242,40 +333,35 @@ def sample_many(lm, prompts: list[list[int]], k: int, max_new: int, temperature:
     lm.eval()
     n_p = len(prompts)
     lens = torch.tensor([len(p) for p in prompts], device=device)
-    width = int(lens.max())
+    width = max(map(len, prompts))
     off = width - lens
     ids = torch.tensor([[pad_id] * (width - len(p)) + list(p) for p in prompts], dtype=torch.long, device=device)
     key_ok_p = torch.arange(width + max_new, device=device)[None, :] >= off[:, None]
     caches = [{"size": width + max_new} for _ in lm.blocks]
     pos = (torch.arange(width, device=device)[None, :] - off[:, None]).clamp_min(0)
-    h = forward_rows(lm, ids, caches, 0, pos, key_ok_p)[:, -1]
+    h = forward_rows(lm, ids, caches, 0, pos, key_ok_p, max_pos=width + max_new)[:, -1]
     for c in caches:  # one prefill per prompt, then k rows per prompt
         c["k"], c["v"] = c["k"].repeat_interleave(k, 0), c["v"].repeat_interleave(k, 0)
     h, key_ok, lens_r = h.repeat_interleave(k, 0), key_ok_p.repeat_interleave(k, 0), lens.repeat_interleave(k)
     rows = n_p * k
     comp = torch.full((rows, max_new), pad_id, dtype=torch.long, device=device)
     alive = torch.ones(rows, dtype=torch.bool, device=device)
-    cmask = torch.zeros(rows, max_new, dtype=torch.bool, device=device)
-    reason = ["length"] * rows
-    stop_t = torch.tensor(stop_ids, dtype=torch.long, device=device)
+    stop_t = torch.tensor(stop_ids, dtype=torch.long, device=device) if len(stop_ids) else None
+    cmask = torch.full((rows, max_new), stop_t is None, dtype=torch.bool, device=device)
     for t in range(max_new):
-        logits = lm.head(h).float()
-        if temperature <= 0:
-            nxt = logits.argmax(-1)
-        else:
-            nxt = torch.multinomial(torch.softmax(logits / temperature, -1), 1, generator=generator).squeeze(-1)
-        nxt = torch.where(alive, nxt, torch.full_like(nxt, pad_id))
-        cmask[:, t] = alive
+        nxt = _next_token(lm, h, temperature, generator, valid_vocab)
+        if stop_t is not None:
+            nxt = nxt.masked_fill(~alive, pad_id)
+            cmask[:, t] = alive
+            alive = alive & ~torch.isin(nxt, stop_t)
         comp[:, t] = nxt
-        hit = alive & torch.isin(nxt, stop_t)
-        for r in hit.nonzero().flatten().tolist():
-            reason[r] = f"stop:{int(nxt[r])}"
-        alive = alive & ~hit
-        if not bool(alive.any()):
+        if stop_t is not None and not bool(alive.any()):
             break
         if t + 1 < max_new:
-            h = forward_rows(lm, nxt[:, None], caches, width + t, (lens_r + t)[:, None], key_ok)[:, -1]
+            pos = (lens_r + t)[:, None]
+            h = forward_rows(lm, nxt[:, None], caches, width + t, pos, key_ok, max_pos=width + max_new)[:, -1]
     lm.train(was)
+    reason = _stop_reasons(comp, cmask, alive, stop_t)
     out = []
     for i, p in enumerate(prompts):
         sl = slice(i * k, (i + 1) * k)

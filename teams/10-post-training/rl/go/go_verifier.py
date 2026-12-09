@@ -141,10 +141,11 @@ def _run_docker(workdir: Path, task_time_s: float) -> str | None:
     # Candidate output goes to /dev/null: nothing it prints can fill this process's memory.
     script = ("cp -R /opt/gocache /tmp/gocache || exit %d; go build -ldflags='-s -w' -o /work/sol . >/dev/null 2>&1 || exit %d; "
               "/work/sol %s >/dev/null 2>&1 </dev/null || exit %d" % (_RC_SETUP, _RC_COMPILE, CASE_TIMEOUT_S, _RC_CHILD))
-    cmd = ["docker", "run", "--rm", "--name", name, "--network=none", "--read-only", "--cap-drop", "ALL",
-           "--security-opt", "no-new-privileges", "--pids-limit", "128", "--memory", "768m", "--memory-swap", "768m",
-           "--cpus", "1", "--ulimit", "fsize=67108864:67108864", "--ulimit", "core=0",
-           "--tmpfs", "/tmp:rw,nosuid,size=300m", "--user", "65534:65534",
+    limits = ["--network=none", "--read-only", "--cap-drop", "ALL",
+              "--security-opt", "no-new-privileges", "--pids-limit", "128", "--memory", "768m", "--memory-swap", "768m",
+              "--cpus", "1", "--ulimit", "fsize=67108864:67108864", "--ulimit", "core=0",
+              "--tmpfs", "/tmp:rw,nosuid,size=300m"]
+    cmd = ["docker", "run", "--rm", "--name", name, *pyv.without_swap_if_refused(limits, GO_IMAGE), "--user", "65534:65534",
            "-e", "GOCACHE=/tmp/gocache", "-e", "HOME=/tmp", "-e", "GOMAXPROCS=2",
            "-v", f"{workdir}:/work", "-w", "/work", GO_IMAGE, "sh", "-c", script]
     try:

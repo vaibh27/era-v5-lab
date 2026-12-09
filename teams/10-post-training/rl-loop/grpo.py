@@ -32,6 +32,8 @@ import warnings
 
 import torch
 
+from rl_guards import PartialGroupError
+
 ALGOS = ("grpo", "dr_grpo", "rloo", "gspo")
 OBJECTIVE_V1 = "objective_v1"  # the lead's Session 18 contract (rl/objective_v1.md, commit ff19ce2); see below
 ALL_ALGOS = ALGOS + (OBJECTIVE_V1,)
@@ -79,10 +81,16 @@ def gspo_ratio_stats(seq_ratio: torch.Tensor) -> dict:
             "seq_ratio_max_dev": max(abs(xs[0] - 1.0), abs(xs[-1] - 1.0))}
 
 
-def advantages(rewards: torch.Tensor, algo: str, eps: float = 1e-4) -> torch.Tensor | None:
+def advantages(rewards: torch.Tensor, algo: str, eps: float = 1e-4, k: int | None = None) -> torch.Tensor | None:
+    """k: the requested group size. With k given, a group of any other size is refused (PartialGroupError) before any
+    advantage is computed; without it the old behaviour (any size) stays."""
+    if k is not None and rewards.numel() != k:
+        raise PartialGroupError(f"group has {rewards.numel()} rewards, requested k={k}")
     if algo not in ALL_ALGOS:
         raise ValueError(f"unknown algo {algo!r}; choose from {ALL_ALGOS}")
     r = rewards.float()
+    if not bool(torch.isfinite(r).all()):  # every algorithm: a NaN reward would turn every advantage of its group into NaN
+        raise ValueError("rewards must be finite (a missing or failed reward is not a number)")
     if r.numel() < 2 or torch.all(r == r[0]):
         return None
     if algo == OBJECTIVE_V1:  # r_i - mean(r), no std division; mean in float64 like the reference
@@ -134,11 +142,28 @@ def policy_loss(new_lp: torch.Tensor, old_lp: torch.Tensor, adv: torch.Tensor, m
                       f"(arXiv 2507.18071) clips the sequence ratio at 1 - {GSPO_PAPER_CLIP[0]:g} / "
                       f"1 + {GSPO_PAPER_CLIP[1]:g}. Read seq_ratio_p95/p99 in the stats to calibrate it.",
                       GSPOClipWarning, stacklevel=2)
-    m = mask.float()
+    mb = mask.bool()
+    m = mb.float()
+
+    def real_only(name, x):
+        """x with padding replaced by 0 through a selection (0 * NaN would stay NaN); a non-finite value on a real action token is refused."""
+        if x is None:
+            return None
+        if x.shape == mb.shape:
+            x = torch.where(mb, x, torch.zeros_like(x))
+        if not bool(torch.isfinite(x).all()):
+            raise ValueError(f"non-finite {name} on a real action token")
+        return x
+    new_lp, old_lp = real_only("log-probability", new_lp), real_only("old log-probability", old_lp)
+    ref_lp, is_weight = real_only("reference log-probability", ref_lp), real_only("importance weight", is_weight)
     n_tok = m.sum(-1).clamp_min(1)
-    log_ratio = (new_lp - old_lp) * m
+    log_ratio = (new_lp - old_lp) * m  # padding is already 0 here (real_only), so no NaN * 0
+    if not bool(torch.isfinite(log_ratio).all()):
+        raise ValueError("non-finite log-ratio on a real action token")
     if algo == "gspo":
         seq_ratio = torch.exp(log_ratio.sum(-1) / n_tok)
+        if not bool(torch.isfinite(seq_ratio).all()):  # finite log-probabilities whose difference overflows exp
+            raise ValueError("non-finite sequence ratio (log-ratio overflows exp)")
         surr = torch.minimum(seq_ratio * adv, seq_ratio.clamp(1 - clip_eps, 1 + clip_eps) * adv)
         if is_weight is not None:
             surr = surr * is_weight
@@ -148,6 +173,8 @@ def policy_loss(new_lp: torch.Tensor, old_lp: torch.Tensor, adv: torch.Tensor, m
         extra = gspo_ratio_stats(seq_ratio)
     else:
         ratio = torch.exp(log_ratio)
+        if not bool(torch.isfinite(ratio).all()):  # finite log-probabilities whose difference overflows exp
+            raise ValueError("non-finite token ratio (log-ratio overflows exp)")
         a = adv[:, None]
         surr = torch.minimum(ratio * a, ratio.clamp(1 - clip_eps, 1 + clip_eps) * a) * m
         if is_weight is not None:
@@ -162,8 +189,13 @@ def policy_loss(new_lp: torch.Tensor, old_lp: torch.Tensor, adv: torch.Tensor, m
     kl = torch.zeros((), device=new_lp.device)
     if ref_lp is not None and kl_coef > 0:
         d = (ref_lp - new_lp) * m
-        kl = ((torch.exp(d) - d - 1) * m).sum() / m.sum().clamp_min(1)
+        e = torch.exp(d)
+        if not bool(torch.isfinite(e).all()):
+            raise ValueError("non-finite reference-KL term (log-ratio overflows exp)")
+        kl = ((e - d - 1) * m).sum() / m.sum().clamp_min(1)
         loss = loss + kl_coef * kl
+    if not bool(torch.isfinite(loss.detach())):
+        raise ValueError("non-finite policy loss")
     stats = {"clip_frac": float(clipped.detach()), "ratio_mean": float(ratio_mean.detach()), "kl": float(kl.detach())}
     return loss, {**stats, **extra}
 

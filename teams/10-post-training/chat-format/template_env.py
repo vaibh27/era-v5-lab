@@ -25,3 +25,31 @@ def compile_template(source: str):
                                             extensions=["jinja2.ext.loopcontrols"])
         env.filters["tojson"] = tojson
         return env.from_string(source)
+
+
+def _render_module():
+    """chat-format/render.py: the copy a caller already imported (so RenderError is the caller's class), else loaded by path next to this
+    file once and kept in sys.modules (callers load these files by path, so there is no package import)."""
+    import importlib.util  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    here = Path(__file__).resolve().parent / "render.py"
+    for mod in list(sys.modules.values()):
+        f = getattr(mod, "__file__", None)
+        if f and hasattr(mod, "validate_messages") and Path(f).resolve() == here:
+            return mod
+    spec = importlib.util.spec_from_file_location("g10_render_for_template_env", here)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["g10_render_for_template_env"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def render_template(template, messages, tools=None, **kwargs):
+    """Render `messages` through the compiled chat template after the same payload-marker check render.render applies (PT-004): a
+    payload that holds any live marker spelling (FIM, file markers, chat markers, reserved slots, in any field) raises render.RenderError
+    before anything is rendered. Serving and sampler code must call this, not template.render directly."""
+    mod = _render_module()
+    mod.validate_messages(messages, tools)
+    messages = mod.normalize_messages(messages)        # PT-005/PT-006: the same canonical messages render.render writes
+    return template.render(messages=messages, **({"tools": tools} if tools else {}), **kwargs)

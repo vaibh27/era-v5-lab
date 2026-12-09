@@ -1,0 +1,82 @@
+{
+ "profile": {
+  "valid_vocab_size": 1287967,
+  "head_vocab_size": 1288064,
+  "model": {
+   "n_layer": 2,
+   "n_embd": 128,
+   "n_head": 4,
+   "n_kv_head": 2,
+   "block_size": 512,
+   "ke_max_pos": 32,
+   "moe": {
+    "bias": false,
+    "bias_gamma": 0.0,
+    "num_experts": 4,
+    "top_k": 2,
+    "num_shared": 0,
+    "dispatch": "loop",
+    "ffn_hidden": 512
+   },
+   "params": 167593600
+  },
+  "compute_dtype": "bf16",
+  "storage_dtype": "float32",
+  "context": 512,
+  "prompt_tokens": 27,
+  "action_tokens": 64,
+  "groups": 4,
+  "k": 4,
+  "decoder": "policy",
+  "verifier": "stand-in coin (docker stdio runner probed, not used for reward)",
+  "optimizer": "adamw fp32 master, objective_v1",
+  "device": "one 24 GB GPU",
+  "phases_s": {
+   "warmup": 131.89,
+   "sample": 86.895,
+   "verify": 0.111,
+   "rescore": 8.255,
+   "update": 15.73,
+   "restart": 33.32
+  },
+  "accepted_target_tokens": 8192,
+  "updates": 10,
+  "peak_memory_gib": 3.84,
+  "measured": true,
+  "paid_seconds": 276.20099999999996,
+  "accepted_tokens_per_paid_second": 29.659559523680223,
+  "updates_per_paid_second": 0.03620551699667996,
+  "head_logits_gib_1024": 4.91357421875
+ },
+ "measured": {
+  "label": "P2",
+  "prompt_tokens_min_max_mean": [
+   22,
+   27,
+   23
+  ],
+  "steps": 10,
+  "updates": 10,
+  "step_s_p50": 9.973,
+  "step_s_p95": 15.607,
+  "step_s_first": 15.607,
+  "step_s_median_after_first": 9.973,
+  "useful_action_tokens": 10240,
+  "trained_target_tokens": 8192,
+  "useful_action_tokens_per_s_of_steps": 92.3,
+  "trained_targets_per_s_of_steps": 73.8,
+  "useful_action_tokens_per_paid_s": 37.1,
+  "trained_targets_per_paid_s": 29.7,
+  "rollout_tokens_per_s_median": 127.3,
+  "fixed_start_s": {
+   "guard": 7.0,
+   "pins": 0.3,
+   "pool": 6.1,
+   "tricks": 55.6
+  },
+  "rl_step_total_s": 207.2,
+  "state_write_s": 33.32,
+  "peak_torch_gb": 3.84,
+  "gpu_used_gb_max": 6.04
+ }
+}

@@ -14,9 +14,9 @@ bytes from the plain byte table (TSAI, 6 Dec; #1510 export_byte_table.py): byte_
 byte_table_offsets.u32 (sha256 in #1510 docs/byte_table.sha256). 85,488 ids repeat the bytes of an earlier id, listed in
 duplicate_rows.tsv (id, first id with the same bytes), so 1,202,479 row strings are distinct.
 
-  D1 identity           MANIFEST's dictionary_sha256, version and built_with_encoder_sha256 are the pins; every file
-                        MANIFEST lists has its sha256 and size (the digest of the manifest body itself needs KE2's
-                        tokenize_stage.manifest_digest, not published yet, so the pin is compared as recorded)
+  D1 identity           dictionary_sha256 == manifest_digest(MANIFEST) recomputed (#1510 README, confirmed by TSAI: sha256
+                        of the canonical JSON without dictionary_sha256 and built_with_encoder_sha256); it, the version and
+                        built_with_encoder_sha256 are the pins; every file MANIFEST lists has its sha256 and size
   D2 rows               MANIFEST vocab_size == meta.json V == rows in units_bytes.pkl == 1,287,967; EOS id 130,822
   D3 p1536 rows         rows 0..131,071 are p1536's bytes, so EOS and the 356 specials did not move
   D5 byte table         (if both are given) every row of the plain byte table == units_bytes.pkl's
@@ -28,16 +28,20 @@ duplicate_rows.tsv (id, first id with the same bytes), so 1,202,479 row strings 
   D10 duplicate rows    (id, first id with the same bytes) computed from the rows == duplicate_rows.tsv; 85,488 of them,
                         1,202,479 distinct; the file's sha256 == the pin
   E1 round trip         per pack (sample-1pct shards, so every Indic pack in it), on #1470's fixture and #1510's golden docs:
-                        bytes(encode(x)) == normalizer(x) as UTF-8; every id < V; no special id. With encoder v2 also
+                        bytes(encode(x)) == normalizer(x) as UTF-8; every id < V; no special id (this covers #1510's
+                        reserved ids 130,725..131,071: all 347 are p1536 specials). With encoder v2 also
                         its own per-document byte count (n_bytes_nfc) and, with `check`, its own round-trip flag
   E3 determinism        encode twice, encode_batch, fresh process: one id-stream sha256
   E4 forced strings     every forced string in the text (with its optional leading space) is its one forced id, in order;
                         no forced id anywhere else
   E5 golden ids         (encoder v2 only) sha256 of the u32 ids for #1510's golden_in.jsonl, EOS off == golden_ids.sha256
+  E6 serve check        (encoder v2 with `check`) #1510's golden_serve_check_in.jsonl: 20 docs, every round-trip flag 1,
+                        sha256 of the u32 ids (EOS off) == golden_serve_check.json's ids_sha256
   N  positions          p1536 tokens / tokens per pack; duplicate row bytes (KE2: p1536/unit overlap is expected)
 
 Encoder: --encoder-cmd runs encoder v2 as #1510's main.rs `serve` mode: `supertok_enc serve unit <tokenizer> <tables>
-<threads> [EOS id] [text field] [check]`; JSON lines in, a batch ended by an empty line; reply (little endian): magic u32
+<threads> <EOS id, or -1 for none> <text field> [check]` (every word but `check` is required, and --eos and --field must be the
+command's own EOS and field); it is run by Team 1's supertok_serve.ServeWorker. JSON lines in, a batch ended by an empty line; reply (little endian): magic u32
 (0x53544b31, or 0x53544b32 with `check`), n_docs u32, then per document n_tokens u32, n_bytes_nfc u64, n_bytes_raw u64
 (+ round-trip u32 with `check`), then all ids as u32. Without it, ReferenceEncoder stands in (forced strings first, then
 p1536, then the longest run of p1536 tokens whose bytes are one row) so the checks run and are tested before the binary
@@ -66,6 +70,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "01-data-a" / "pipeline"))     # Team 1's shared serve worker (TSAI asked for it in the #1536 review)
+from supertok_serve import ServeWorker  # noqa: E402
 _spec = importlib.util.spec_from_file_location("t03_corpus_checks", HERE / "corpus_checks.py")
 cc = importlib.util.module_from_spec(_spec)
 sys.modules["t03_corpus_checks"] = cc
@@ -77,6 +83,7 @@ VERSION = "v5p-top1m-indic3-forced6-2026-12-06"                                 
 DICT_SHA = "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584"
 ENCODER_SHA = "f88045b11fb765172cebb7c0cab4eb6e5d8eb6fd4eb9b3b952010834359b1b44"   # #1510 README, built_with_encoder_sha256
 GOLDEN_IDS_SHA = "5aeabfd2528340985b087838253fea76e52a5a604ecb9406e18255fb4e628b98"
+SERVE_CHECK_IDS_SHA = "efdf967d960992551e16a37d23eeadb5f3e0433555be4c3738cc7debaa2b92be"   # #1510 golden_serve_check.json
 BYTE_TABLE_SHA = {"byte_table_lengths.u8": "41559201fd0e91da9af44db4d5db00f737c4a5cc7e70eecbf099a2f0f2817fbd",  # #1510
                   "byte_table_bytes.bin": "fec73056a9c9f24f6d32f2d68570772af90bc113dffea8092b929eb95b7c5670",  # docs/
                   "byte_table_offsets.u32": "b3c8fc191bf43b953654e89b0789f3db1b1bfa0fff9c598a27eccaee5ff18b6a"}  # byte_table.sha256
@@ -205,6 +212,12 @@ def load_package(folder, byte_table=None):
     return man, meta, rows
 
 
+def manifest_digest(man):
+    """dictionary_sha256 as #1510 defines it (tokenize_stage.manifest_digest; confirmed by TSAI, 6 Dec)."""
+    body = {k: v for k, v in man.items() if k not in ("dictionary_sha256", "built_with_encoder_sha256")}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def write_package(folder, rows, version, encoder_sha=None, forced=FORCED_ROWS):
     """A package in #1510's layout with the files these checks read (the encoder tables are not written)."""
     folder = Path(folder)
@@ -215,7 +228,7 @@ def write_package(folder, rows, version, encoder_sha=None, forced=FORCED_ROWS):
              for rel in ("tables/meta.json", "tables/units_bytes.pkl")}
     m = {"dictionary_version": version, "vocab_size": len(rows), "eos_token_id": ec.EOS, "forced_placeholders": forced,
          "id_space": "dictionary order", "files": files}
-    m["dictionary_sha256"] = hashlib.sha256(json.dumps(m, sort_keys=True).encode()).hexdigest()   # ours, not manifest_digest
+    m["dictionary_sha256"] = manifest_digest(m)
     if encoder_sha:
         m["built_with_encoder_sha256"] = encoder_sha
     (folder / "MANIFEST.json").write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
@@ -266,52 +279,35 @@ class ReferenceEncoder:
         return [[i for p, f in ps for i in ([self.forced[p]] if f else self.merge(next(plain)))] for ps in parts]
 
 
-MAGIC, MAGIC_CHECK = 0x53544B31, 0x53544B32
-
-
-def read_reply(stream, n_docs):
-    """One batch reply of `supertok_enc serve` (#1510 main.rs): [(ids, n_bytes_nfc, n_bytes_raw, round_trip or None)]."""
-    def take(fmt):
-        b = stream.read(struct.calcsize(fmt))
-        if len(b) != struct.calcsize(fmt):
-            raise SystemExit("encoder v2 closed its output in the middle of a batch")
-        return struct.unpack(fmt, b)
-    magic, n = take("<II")
-    if magic not in (MAGIC, MAGIC_CHECK) or n != n_docs:
-        raise SystemExit(f"encoder v2 reply: magic {magic:#x}, {n} docs; expected {MAGIC:#x} or {MAGIC_CHECK:#x}, {n_docs}")
-    meta = [take("<IQQI" if magic == MAGIC_CHECK else "<IQQ") for _ in range(n)]
-    ids = take(f"<{sum(m[0] for m in meta)}I")
-    out, at = [], 0
-    for m in meta:
-        out.append((list(ids[at:at + m[0]]), m[1], m[2], m[3] if magic == MAGIC_CHECK else None))
-        at += m[0]
-    return out
+STOP_TIMEOUT = 60                                           # seconds a finished serve worker has to stop; then it is killed and that is an error
 
 
 class CmdEncoder:
-    """Encoder v2 as the long-lived `serve` worker (see the module text)."""
+    """Encoder v2 as the long-lived `serve` worker (see the module text). The subprocess and the reply protocol are Team 1's shared
+    supertok_serve.ServeWorker (TSAI's review of #1536: one worker class for #1509, #1540 and the shard scripts); its errors are raised as
+    SystemExit here, as before. cmd is the whole serve command, `... <threads> <EOS id or -1> <text field> [check]`, and eos and field must
+    say what it says (a mismatch is refused before it starts). With eos the EOS is cut off each document; with eos None the command's EOS
+    is -1 and the ids are as the worker wrote them. The reply's counts and round-trip flag are kept in `facts`."""
 
     def __init__(self, cmd, base, eos=None, field="text"):
+        words = shlex.split(cmd)
         self.normalize, self.eos, self.field = base.normalize, eos, field
-        self.p = subprocess.Popen(shlex.split(cmd), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.worker = ServeWorker(words, field=field, eos_id=eos, check=words[-1] == "check", error=SystemExit)
         self.facts = []                                     # (n_bytes_nfc, round_trip) per document, in call order
 
     def encode_batch(self, texts):
-        lines = "".join(json.dumps({self.field: t}, ensure_ascii=False) + "\n" for t in texts) + "\n"
-        self.p.stdin.write(lines.encode("utf-8"))
-        self.p.stdin.flush()
         out = []
-        for ids, nfc, _, rt in read_reply(self.p.stdout, len(texts)):
-            if self.eos is not None:
-                if not ids or ids[-1] != self.eos:
-                    raise SystemExit(f"encoder v2 did not end every document with EOS {self.eos}")
-                ids = ids[:-1]
-            out.append(ids)
-            self.facts.append((nfc, rt))
+        for e in self.worker.encode_batch(texts):
+            out.append(e.ids[:-1].tolist() if self.eos is not None else e.ids.tolist())
+            self.facts.append((e.n_bytes_nfc, e.round_trip))
         return out
 
     def encode(self, text):
         return self.encode_batch([text])[0]
+
+    def close(self):
+        """End the worker; an exit status other than 0, or a worker that will not stop within STOP_TIMEOUT s, is an error."""
+        self.worker.close(timeout=STOP_TIMEOUT)
 
 
 def special_ids(base):
@@ -325,6 +321,7 @@ def check_package(man, meta, rows, base, layout=FINAL, folder=None, encoder_sha=
     def pin(ok):                                            # a pin of KE2's files is a note on our stand-in
         return None if stand_in else ok
     d = man.get("dictionary_sha256", "")
+    res["D1 dictionary_sha256 == manifest_digest(MANIFEST), recomputed"] = (d == manifest_digest(man), f"{d[:16]}…")
     res["D1 dictionary_sha256 and version are the pins"] = (
         pin(d == DICT_SHA and man.get("dictionary_version") == VERSION),
         f"{d[:16]}…, {man.get('dictionary_version')}" + (" (ours, not KE2's)" if stand_in else ""))
@@ -435,8 +432,8 @@ def check_encoder(enc, base, rows, docs, layout=FINAL, child=None):
     return res, per, s0
 
 
-def golden_texts(golden):
-    lines = Path(golden).joinpath("golden_in.jsonl").read_text(encoding="utf-8").splitlines()
+def golden_texts(golden, name="golden_in.jsonl"):
+    lines = Path(golden).joinpath(name).read_text(encoding="utf-8").splitlines()
     return [json.loads(line)["text"] for line in lines if line.strip()]
 
 
@@ -448,6 +445,24 @@ def check_golden(enc, golden):
     got = hashlib.sha256(struct.pack(f"<{len(flat)}I", *flat)).hexdigest()
     return {"E5 golden ids: sha256 of the ids of golden_in.jsonl == golden_ids.sha256": (
         got == want == GOLDEN_IDS_SHA, f"{len(texts)} docs, {got[:16]}… (want {want[:16]}…)")}
+
+
+def check_serve_golden(enc, golden):
+    """E6: #1510's golden test of `serve ... check`: every round-trip flag 1 and the ids' sha256 (EOS off) == the golden."""
+    golden = Path(golden)
+    if not golden.joinpath("golden_serve_check_in.jsonl").is_file():
+        return {"E6 NOTE: serve check golden": (None, f"no golden_serve_check_in.jsonl in {golden.name}/")}
+    texts = golden_texts(golden, "golden_serve_check_in.jsonl")
+    want = json.loads(golden.joinpath("golden_serve_check.json").read_text())
+    start = len(enc.facts)
+    flat = [i for d in enc.encode_batch(texts) for i in d]
+    flags = [rt for _, rt in enc.facts[start:]]
+    got = hashlib.sha256(struct.pack(f"<{len(flat)}I", *flat)).hexdigest()
+    ok = (flags == [1] * len(texts) and len(texts) == want["documents"] and len(flat) == want["ids"]
+          and got == want["ids_sha256"] == SERVE_CHECK_IDS_SHA)
+    return {"E6 serve check: every round-trip flag 1; ids sha256 == golden_serve_check.json": (
+        ok, f"{len(texts)} docs, {len(flat)} ids, flags {sum(f == 1 for f in flags)}/{len(texts)} are 1"
+            + ("" if None not in flags else " (run serve with `check`)") + f", {got[:16]}… (want {want['ids_sha256'][:16]}…)")}
 
 
 def sample_docs(folder, limit=None):
@@ -507,7 +522,7 @@ def main():
     ap.add_argument("--byte-table", type=Path, help="the plain byte table folder (byte_table_lengths.u8, _bytes.bin, _offsets.u32)")
     ap.add_argument("--duplicates", type=Path, help="duplicate_rows.tsv (#1510 docs/)")
     ap.add_argument("--encoder-cmd", help="encoder v2's serve command (see the module text)")
-    ap.add_argument("--eos", type=int, help="the EOS id the serve command appends (removed before the checks)")
+    ap.add_argument("--eos", type=int, help="the EOS id the serve command appends (removed before the checks); without it the command's EOS must be -1")
     ap.add_argument("--field", default="text", help="the serve command's text field")
     ap.add_argument("--encoder-bin", type=Path, help="the encoder v2 binary, for its sha256")
     ap.add_argument("--golden", type=Path, help="#1510's golden/ folder (golden_in.jsonl, golden_ids.sha256); encoder v2 only")
@@ -529,10 +544,14 @@ def main():
         return
     if a.golden:                                            # #1510's golden documents: 49 forced strings, e.g. <<EMAIL>>
         docs["golden"] = golden_texts(a.golden)
+        if (a.golden / "golden_serve_check_in.jsonl").is_file():    # 20 more: empty doc, 400-char word, placeholders
+            docs["golden"] += golden_texts(a.golden, "golden_serve_check_in.jsonl")
     man, meta, rows = load_package(a.package, a.byte_table)
     enc = CmdEncoder(a.encoder_cmd, base, a.eos, a.field) if a.encoder_cmd else ReferenceEncoder(base, rows)
     if a.child_sha:
         print(ec.ids_sha([d for texts in docs.values() for d in enc.encode_batch(texts)]))
+        if a.encoder_cmd:
+            enc.close()
         return
 
     def child():
@@ -556,8 +575,12 @@ def main():
     res.update(r)
     if a.golden and a.encoder_cmd:
         res.update(check_golden(enc, a.golden))
+        res.update(check_serve_golden(enc, a.golden))
     else:
         res["E5 NOTE: golden ids"] = (None, "runs with encoder v2 only (--encoder-cmd and --golden)")
+        res["E6 NOTE: serve check golden"] = (None, "runs with encoder v2 only (--encoder-cmd ... check and --golden)")
+    if a.encoder_cmd:
+        enc.close()                                         # a worker that exits non-zero or will not stop fails the run
     ok = all(v[0] is not False for v in res.values())
     for k, (p, d) in res.items():
         print(f"[{ec.lab(p)}] {k}: {d}")

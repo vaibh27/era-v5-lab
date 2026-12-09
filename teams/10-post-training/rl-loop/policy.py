@@ -34,6 +34,7 @@ class Policy:
         # chunks of HEAD_CHUNK tokens. Off by default: one head call is faster when the row fits (job RLM2).
         self.head_checkpoint = False
         self.eos_id = eos_id
+        self.stop_ids: tuple | None = None  # the full stop set when the sampler stops at more than eos_id (Team 5: two ids)
         self.device = device
         self.amp_dtype: torch.dtype | None = None  # set by use_fp32_master(); None = no autocast
 

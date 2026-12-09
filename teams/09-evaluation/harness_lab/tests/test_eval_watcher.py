@@ -893,7 +893,9 @@ def test_load_over_http_sends_rows_with_the_eval_mini_columns(tmp_path, scorer):
         server.shutdown()
     (r,) = state(tmp_path).values()
     assert r["loaded"] is True
-    data = [(q, d) for q, d in seen if q.startswith(("ALTER", "INSERT"))]
+    # Only the load itself: each table's DELETE, then the INSERTs. ensure_schema() posts the schema first
+    # (CREATE, and ALTER TABLE ... ADD COLUMN since #1480); this test does not check that.
+    data = [(q, d) for q, d in seen if re.match(r"(ALTER TABLE \w+ DELETE|INSERT INTO) ", q)]
     assert [q.split(" WHERE")[0].split(" (")[0] for q, _ in data] == [
         "ALTER TABLE eval_mini DELETE", "ALTER TABLE ingest_manifest DELETE",
         "INSERT INTO eval_mini FORMAT JSONEachRow", "INSERT INTO ingest_manifest"]

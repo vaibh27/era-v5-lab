@@ -85,7 +85,7 @@ python teams/01-data-a/mix/check/d6_check_plan_runs.py --runs <8 runs: B0 s1234-
 
 ## Reproduce
 
-From the repo root (Python 3.12, numpy, pandas, scipy). It runs on a laptop CPU; no GPU is needed.
+From the repo root (Python 3.12, numpy, pandas, scipy). It runs on a CPU machine; no GPU is needed.
 
 **1. Download the two archives of the release `d6-v1` and check them.** Both checksums are those published on the release (its `SHA256SUMS` and the asset digests); stop if either line does not say `OK`.
 

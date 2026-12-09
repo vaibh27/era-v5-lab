@@ -74,6 +74,26 @@ def zeropower_via_newtonschulz5_batched(G: torch.Tensor, steps: int = 5,
     return X.transpose(1, 2) if transpose else X
 
 
+def idle(p) -> bool:
+    """No update this step: no gradient, or a dense all-zero gradient. dispatch="sorted" gives an expert that got no
+    tokens zeros where "loop" leaves None (moe.py); Muon normalises the update, so a stale momentum buffer would
+    otherwise give that expert a full-size step (#1054, the guard Team 5 added in #919). Momentum stays as it is."""
+    return p.grad is None or (not p.grad.is_sparse and p.grad.count_nonzero() == 0)
+
+
+def live(params) -> list:
+    """The parameters of `params` that are not idle, with one device sync per device (not one per parameter)."""
+    params = [p for p in params if p.grad is not None]
+    dense = [p for p in params if not p.grad.is_sparse]
+    if not dense:
+        return params
+    keep = set()
+    for device in {p.grad.device for p in dense}:                   # one sync per device
+        on = [p for p in dense if p.grad.device == device]
+        keep |= {id(p) for p, flag in zip(on, torch.stack([p.grad.ne(0).any() for p in on]).tolist()) if flag}
+    return [p for p in params if p.grad.is_sparse or id(p) in keep]
+
+
 class Muon(torch.optim.Optimizer):
     """Nesterov momentum, then the Newton-Schulz orthogonalised update scaled by max(1, rows / cols) ** 0.5."""
 
@@ -86,7 +106,7 @@ class Muon(torch.optim.Optimizer):
 
     @staticmethod
     def _update_one(p, group, state):
-        if p.grad is None:
+        if idle(p):
             return
         if "buf" not in state:
             state["buf"] = torch.zeros_like(p.grad)
@@ -129,10 +149,9 @@ class Muon(torch.optim.Optimizer):
             # Same-shaped matrices share one batched NS chain. Group by device and dtype as
             # well as shape so the stack operation is always valid for general callers.
             by_shape = {}
-            for p in group["params"]:
-                if p.grad is not None:
-                    key = (tuple(p.shape), p.device, p.dtype)
-                    by_shape.setdefault(key, []).append(p)
+            for p in live(group["params"]):
+                key = (tuple(p.shape), p.device, p.dtype)
+                by_shape.setdefault(key, []).append(p)
             for params in by_shape.values():
                 self._update_batched(params, group)
 
@@ -295,10 +314,11 @@ class MuonAdamW(torch.optim.Optimizer):
         torch._foreach_addcdiv_(params, torch._foreach_div(exp_avgs, 1 - beta1 ** step), denom, value=-group["lr"])
 
     @staticmethod
-    def _buckets(params, states, key):
-        """Parameters with a gradient, grouped so each bucket can be stacked or passed to one _foreach op."""
+    def _buckets(params, states, key, skip_zero=False):
+        """Parameters with a gradient, grouped so each bucket can be stacked or passed to one _foreach op.
+        skip_zero (the Muon groups): an all-zero gradient counts as no gradient (idle())."""
         buckets = {}
-        for p in params:
+        for p in (live(params) if skip_zero else params):
             if p.grad is not None:
                 buckets.setdefault(key(p, states[p]), []).append(p)
         return buckets.values()
@@ -316,7 +336,7 @@ class MuonAdamW(torch.optim.Optimizer):
                 impl = group.get("impl", "loop")
                 if kind == "muon" and impl == "batched":
                     for ps in self._buckets(group["params"], self.state,
-                                            lambda p, s: (tuple(p.shape), p.device, p.dtype)):
+                                            lambda p, s: (tuple(p.shape), p.device, p.dtype), skip_zero=True):
                         with region("opt.muon.ns", 3):
                             self._muon_step_batched(ps, [self.state[p] for p in ps], group)
                     continue
@@ -331,7 +351,7 @@ class MuonAdamW(torch.optim.Optimizer):
                                 self._adamw_step(p, p.grad, self.state[p], group)
                     continue
                 for p in group["params"]:
-                    if p.grad is None:
+                    if p.grad is None or (kind == "muon" and idle(p)):
                         continue
                     if kind == "muon":
                         with region("opt.muon.ns", 3):
@@ -475,7 +495,11 @@ def build_optimizer(model, ocfg: dict):
                 "Muon supports only 2D matrices and 0D/1D AdamW parameters: " + str(unsupported)
             )
 
+        no_head = bool(ocfg.get("muon_no_head", False))
+
         def use_muon(name, p):
+            if no_head and name == "head.weight":
+                return False
             return p.dim() == 2
         two_d = [p for n, p in named_params if use_muon(n, p)]
         rest = [p for n, p in named_params if not use_muon(n, p)]

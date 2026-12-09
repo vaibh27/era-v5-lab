@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard theme proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, public. A school showing its work, not a monitoring console.
+   IDEA: a printed lab report that updates itself: ruled cards, one ink, one accent.
+   PICTURE: the held-out bits per byte curve, large, falling, with its latest value marked.
+   COLOUR and TYPE: white and near black, indigo accent, red only for live and alarms; Source Serif 4 title, Inter for all else.
+   LAYOUT: header band, status strip, four figures, one hero chart wide, four charts in a grid, notices, details, theme spec. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f6f4,#0f1114);--surface:light-dark(#ffffff,#16181d);--surface-2:light-dark(#f1f1ee,#1d2026);
+ --border:light-dark(#e3e3df,#272a31);--grid:light-dark(#ececE8,#22252b);
+ --ink:light-dark(#16181d,#ecebe6);--ink-2:light-dark(#4f535c,#a9abb2);--ink-3:light-dark(#6e727b,#868a93);
+ --accent:light-dark(#3b5bdb,#6b86f0);--accent-soft:light-dark(#3b5bdb22,#6b86f02e);
+ --s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+ --live:light-dark(#c8382f,#f0645b);
+ --shadow:light-dark(0 1px 2px #10182808,none);
+ --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+ --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --r:12px;--gap:clamp(12px,1.6vw,20px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-mode=light]{color-scheme:light}body[data-mode=dark]{color-scheme:dark}
+.force-light{color-scheme:light}.force-dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);font-feature-settings:"cv11","ss01";overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+/* header */
+header{background:light-dark(var(--surface),#08090b);border-bottom:1px solid light-dark(var(--border),transparent)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.mark svg{flex:none}
+.mark small{font-weight:400;color:var(--ink-2);font-size:14px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);border:1px solid var(--border);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 var(--live);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 50%,transparent)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.hero{padding:clamp(20px,4vw,40px) 0 clamp(18px,3vw,28px)}
+h1{font:600 clamp(30px,5vw,46px)/1.06 var(--serif);letter-spacing:-.01em;text-wrap:balance;max-width:20ch}
+.lede{margin-top:12px;color:var(--ink-2);font-size:16px;max-width:62ch}
+.strip{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;border-top:1px solid var(--border);font-size:14px}
+.strip div{display:flex;flex-direction:column}
+.strip span{color:var(--ink-3);font-size:12.5px}
+.strip b{font-weight:500}
+/* tiles */
+main{padding:clamp(16px,2.4vw,28px) 0 48px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(14px,1.6vw,20px)}
+.tile .l{color:var(--ink-2);font-size:13.5px}
+.tile .v{font-size:clamp(26px,3.6vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+.tile .v small{font-size:.5em;font-weight:500;color:var(--ink-2);letter-spacing:0;margin-left:4px}
+.tile .d{color:var(--ink-2);font-size:13px;margin-top:4px}
+/* charts */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ch h3{font-size:15px;font-weight:600}
+.ch .val{font-size:15px;font-weight:600}
+.desc{color:var(--ink-2);font-size:13.5px;margin-top:2px;max-width:60ch}
+.fig{position:relative;height:200px;margin-top:12px}
+.fig.big{height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 4px 16px #0000001a;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:600}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:2px;border-radius:2px;vertical-align:middle;margin-right:6px}
+/* notices */
+.notice{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.notice:first-of-type{border-top:0}
+.notice .k{width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--ink-3)}
+.notice .k.cp{background:var(--accent)}.notice .k.al{background:var(--live)}
+.notice .t{grid-column:2;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.sample{font-size:12.5px;color:var(--ink-3);margin-top:10px}
+details.sec{margin-top:var(--gap)}
+details.sec>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600;font-size:16px}
+details.sec>summary::after{content:"+";font-weight:400;font-size:22px;color:var(--ink-3)}
+details.sec[open]>summary::after{content:"\2212"}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+/* spec */
+.spec{border-top:1px solid var(--border);margin-top:48px;padding-top:32px}
+.spec h2{font:600 clamp(24px,3vw,32px)/1.1 var(--serif)}
+.spec h4{font-size:14px;font-weight:600;margin:24px 0 10px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw div{border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:12.5px;background:var(--surface)}
+.sw i{display:block;height:44px}
+.sw p{padding:6px 10px;line-height:1.35}
+.sw p span{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.pane{background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:16px;padding:16px}
+.pane .cap{font-size:12.5px;color:var(--ink-3);margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:600;color:var(--ink-2);font-size:13px}
+td:first-child{font-weight:500;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--border);color:var(--ink-3);font-size:13px;padding:20px 0 88px}
+/* background options: A is the default in :root */
+body[data-bg=b]{--bg:light-dark(#ffffff,#111111);--surface:light-dark(#ffffff,#161616);--surface-2:light-dark(#f4f4f2,#1e1e1e);--border:light-dark(#e4e4e1,#2a2a29);--grid:light-dark(#ececea,#242423);--shadow:none}
+body[data-bg=c]{--bg:light-dark(#f3f0e8,#15130f);--surface:light-dark(#fbfaf6,#1d1a16);--surface-2:light-dark(#efebe1,#25221d);--border:light-dark(#e2ddd1,#2e2a24);--grid:light-dark(#ebe6db,#27231e);--ink-3:light-dark(#646871,#8a8780)}
+body[data-bg=d]{--bg:light-dark(#f2f3f8,#0b0d18);--surface:light-dark(#ffffff,#13162a);--surface-2:light-dark(#eceef6,#1a1e36);--border:light-dark(#e0e3ee,#252a45);--grid:light-dark(#eaecf3,#1f2440);--ink-3:light-dark(#646871,#8a8fa3)}
+body[data-bg=e] header{color-scheme:dark;color:var(--ink);border-bottom-color:transparent}
+body[data-bg=f] header{background:light-dark(var(--surface),#08090b)}
+body[data-bg=a] header,body[data-bg=b] header,body[data-bg=c] header,body[data-bg=d] header{background:var(--surface)}
+.bgbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:4px;box-shadow:0 6px 24px #0000002a;font-size:13px}
+.bgbar span{padding:0 8px 0 10px;color:var(--ink-2);white-space:nowrap}
+.bgbar .sep{width:1px;align-self:stretch;margin:6px 4px;background:var(--border)}
+@media(max-width:600px){.bgbar{left:8px;right:8px;transform:none;justify-content:center;flex-wrap:wrap;border-radius:16px}.bgbar span{display:none}.bgbar button{min-width:38px}}
+.bgbar button,.opt{font:inherit;color:inherit;cursor:pointer}
+.bgbar button{min-width:44px;min-height:36px;border:0;border-radius:99px;background:none;font-weight:600}
+.bgbar button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.bgbar button:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.opt{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden}
+.opt[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt .mini{display:grid;grid-template-columns:1fr 1fr}
+.opt .m{padding:10px;display:flex;flex-direction:column;gap:6px}
+.opt .m i{display:block;height:6px;border-radius:3px}
+.opt .m b{display:block;height:34px;border-radius:6px;border:1px solid}
+.opt p{padding:10px 12px;font-size:13px;line-height:1.4}
+.opt p strong{display:block;font-size:14px}
+.opt p span{color:var(--ink-2)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.c8,.c4,.c6{grid-column:span 12}.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:180px}.fig.big{height:230px}.strip{gap:8px 20px}.mark small{display:none}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="mark"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 17.5 11 12l3.2 3L19 8.5" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:color-mix(in srgb,var(--accent) 70%,white)"/></svg>The School of AI <small>· ERA V5 Lab</small></div>
+   <span class="pill"><span class="dot"></span>Live · updated 10 s ago</span>
+  </div>
+  <div class="hero">
+   <h1>Watch our model learn, step by step</h1>
+   <p class="lede">A public view of the ERA V5 training run. Lower curves mean the model predicts held-out text better. Every number comes from the same records as the lab's own dashboard.</p>
+  </div>
+  <div class="strip">
+   <div><span>Run</span><b>Dry run 2</b></div>
+   <div><span>Status</span><b>Finished</b></div>
+   <div><span>Step</span><b class="num">1,221</b></div>
+   <div><span>Elapsed</span><b class="num">1 h 01 m</b></div>
+   <div><span>Started (IST)</span><b class="num">4 Dec, 10:30</b></div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="tiles" aria-label="Headline figures">
+  <div class="card tile"><div class="l">Held-out bits per byte</div><div class="v num">2.056</div><div class="d num">▼ 0.037 vs previous eval</div></div>
+  <div class="card tile"><div class="l">Tokens trained</div><div class="v num">8.37<small>M</small></div><div class="d num">8,365,665 scored tokens</div></div>
+  <div class="card tile"><div class="l">Training step</div><div class="v num">1,221</div><div class="d">Total steps not set yet</div></div>
+  <div class="card tile"><div class="l">Tokens per second</div><div class="v num">2,630</div><div class="d">Mean of the last 10 steps</div></div>
+ </section>
+
+ <section class="grid" aria-label="Hero charts">
+  <article class="card c8"><div class="ch"><h3>Held-out bits per byte</h3><span class="val num" id="v-bpb"></span></div><p class="desc">How many bits the model needs per byte of text it has never seen. Lower is better.</p><div class="fig big" id="f-bpb"></div></article>
+  <article class="card c4"><h3 style="font-size:15px;font-weight:600">Notices</h3>
+   <div style="margin-top:6px">
+    <div class="notice"><span class="k cp"></span><span>Checkpoint saved at step 1,200.</span><span class="t">4 Dec 11:29 · step 1,200</span></div>
+    <div class="notice"><span class="k al"></span><span>Throughput fell below its baseline at step 1,050.</span><span class="t">4 Dec 11:21 · step 1,050</span></div>
+    <div class="notice"><span class="k cp"></span><span>Checkpoint saved at step 1,000.</span><span class="t">4 Dec 11:19 · step 1,000</span></div>
+    <div class="notice"><span class="k"></span><span>Restart at step 640: saved and stopped. 40 steps repeated.</span><span class="t">4 Dec 11:02 · step 640</span></div>
+   </div>
+   <p class="sample">Sample notices to show the style; real ones come from run events.</p>
+  </article>
+  <article class="card c6"><div class="ch"><h3>Training loss</h3><span class="val num" id="v-loss"></span></div><p class="desc">Next-token loss on the text the model is learning from.</p><div class="fig" id="f-loss"></div><div class="legend"><span><i style="background:var(--accent)"></i>Smoothed</span><span><i style="background:var(--accent);opacity:.3"></i>Each step</span></div></article>
+  <article class="card c6"><div class="ch"><h3>Held-out loss</h3><span class="val num" id="v-vloss"></span></div><p class="desc">Next-token loss on text set aside from training, in nats per token.</p><div class="fig" id="f-vloss"></div></article>
+  <article class="card c6"><div class="ch"><h3>Tokens per second</h3><span class="val num" id="v-tps"></span></div><p class="desc">Scored tokens processed each second.</p><div class="fig" id="f-tps"></div><div class="legend"><span><i style="background:var(--accent)"></i>Smoothed</span><span><i style="background:var(--accent);opacity:.3"></i>Each step</span></div></article>
+  <article class="card c6"><div class="ch"><h3>Learning rate</h3><span class="val num" id="v-lr"></span></div><p class="desc">Size of each model update: warm up, hold, then decay.</p><div class="fig" id="f-lr"></div></article>
+ </section>
+
+ <details class="sec card"><summary>More detail: routing, tokenizer, pace and data</summary>
+  <p class="desc" style="margin-bottom:8px">Mixture of experts balance, tokens per byte by language, step time, step-bucket loss and the dataset table sit here, in the same card and chart style, two per row on wide screens.</p>
+ </details>
+ <details class="sec card"><summary>About this run</summary>
+  <p class="desc">What this run is, what the curves show and what they do not claim. Text from Team 11.</p>
+ </details>
+ <p class="sample">Charts use recorded dry run 2 metrics. Times, status and notices are sample values.</p>
+
+ <section class="spec" aria-label="Theme specification">
+  <h2>Theme proposal</h2>
+  <p class="desc" style="margin-top:8px">Step 2 for Team 8. Light and dark are chosen pairs from the same hues, not an automatic flip. The page follows the device setting. Background: option F, the default view of this page.</p>
+
+  <h4>Light and dark, side by side</h4>
+  <div class="pair">
+   <div class="pane force-light"><div class="cap">Light</div><div class="card tile"><div class="l">Held-out bits per byte</div><div class="v num">2.056</div><div class="d num">▼ 0.037 vs previous eval</div></div><div class="card" style="margin-top:12px"><div class="ch"><h3>Held-out bits per byte</h3><span class="val num">2.056</span></div><div class="fig" id="f-l"></div></div></div>
+   <div class="pane force-dark"><div class="cap">Dark</div><div class="card tile"><div class="l">Held-out bits per byte</div><div class="v num">2.056</div><div class="d num">▼ 0.037 vs previous eval</div></div><div class="card" style="margin-top:12px"><div class="ch"><h3>Held-out bits per byte</h3><span class="val num">2.056</span></div><div class="fig" id="f-d"></div></div></div>
+  </div>
+
+  <h4>Background options</h4>
+  <p class="desc" style="margin-bottom:12px">Each card shows the light and dark page with a card on it. Click one, or use the bar at the bottom, to apply it to the whole page. Light and Dark on the bar switch the theme; Auto follows your device.</p>
+  <div class="opts" id="opts"></div>
+
+  <h4>Palette</h4>
+  <div class="sw" id="sw"></div>
+  <p class="sample">Series colours pass the colour-blind and contrast checks in both modes (worst neighbouring pair ΔE 11.8 light, 10.1 dark). Text inks meet 4.5:1 or better on their surfaces.</p>
+
+  <h4>Type, charts, cards and spacing</h4>
+  <div class="scroll"><table>
+   <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+   <tbody id="rules"></tbody>
+  </table></div>
+ </section>
+</main>
+<footer><div class="wrap">The School of AI · ERA V5 Lab · Team 8 Monitoring and Records · theme proposal, 5 Dec 2026</div></footer>
+
+<script>
+{
+const D={"step":[1,6,11,16,21,26,31,36,41,46,51,56,61,66,71,76,81,86,91,96,101,106,111,116,121,126,131,136,141,146,151,156,161,166,171,176,181,186,191,196,201,206,211,216,221,226,231,236,241,246,251,256,261,266,271,276,281,286,291,296,301,306,311,316,321,326,331,336,341,346,351,356,361,366,371,376,381,386,391,396,401,406,411,416,421,426,431,436,441,446,451,456,461,466,471,476,481,486,491,496,501,506,511,516,521,526,531,536,541,546,551,556,561,566,571,576,581,586,591,596,601,606,611,616,621,626,631,636,641,646,651,656,661,666,671,676,681,686,691,696,701,706,711,716,721,726,731,736,741,746,751,756,761,766,771,776,781,786,791,796,801,806,811,816,821,826,831,836,841,846,851,856,861,866,871,876,881,886,891,896,901,906,911,916,921,926,931,936,941,946,951,956,961,966,971,976,981,986,991,996,1001,1006,1011,1016,1021,1026,1031,1036,1041,1046,1051,1056,1061,1066,1071,1076,1081,1086,1091,1096,1101,1106,1111,1116,1121,1126,1131,1136,1141,1146,1151,1156,1161,1166,1171,1176,1181,1186,1191,1196,1201,1206,1211,1216,1221],"loss":[10.2705,9.0322,8.4793,8.0504,8.0112,7.8924,7.9658,7.908,8.1546,7.8755,7.8587,7.9451,7.503,7.6972,7.6102,7.3523,7.451,7.3144,7.5327,7.2857,7.2183,7.1367,7.4163,7.2409,7.0167,7.1651,7.2117,6.887,6.8399,7.1838,7.2593,6.8072,7.1201,6.7576,6.8034,6.9458,7.0366,6.6297,7.1985,6.7432,7.1943,6.508,6.8299,6.6023,6.7492,6.6553,6.8302,6.6479,6.4956,6.6409,6.5532,6.7243,6.5725,6.8399,6.6013,6.4428,6.8006,6.676,6.6279,6.5123,6.6448,6.454,6.6654,6.3721,6.3485,6.6055,6.2525,6.3798,6.2325,6.469,6.597,6.3465,6.2672,6.2109,6.1275,6.2085,6.3462,6.5589,6.3318,6.5691,6.4229,6.1569,6.2488,6.2344,6.1639,6.279,6.1572,6.3137,6.0607,6.2447,6.0505,6.2865,6.3118,6.3716,6.2014,6.2907,6.1327,6.0827,6.6273,6.0716,6.0234,5.9544,6.0951,6.2296,6.3816,6.0031,6.2431,6.4153,6.0075,6.0393,6.1875,6.2726,5.9965,5.9921,6.1742,6.0845,6.3148,6.0199,6.0254,5.9701,5.8657,5.8758,6.0287,5.975,6.0685,6.1508,6.0931,5.8383,5.7002,5.899,6.0046,5.8821,6.0645,6.0515,6.1756,5.9011,5.6799,6.1103,5.993,6.1682,6.0414,5.9234,5.8658,5.7419,5.6135,5.7433,5.7442,5.8599,5.9314,5.8002,5.8574,5.7744,5.7195,5.6754,5.5418,5.7788,5.6543,5.7777,5.6787,5.9053,5.6719,5.6193,5.8695,5.9022,5.7387,5.9026,5.4463,5.6856,5.6428,5.7428,5.6913,5.2559,5.738,5.7413,5.9433,5.6991,5.6625,6.0294,5.9231,5.754,5.7522,5.6596,5.5015,5.7459,5.8915,5.7215,6.081,5.4417,5.5821,5.5453,5.6922,5.6129,5.4697,5.7587,5.4406,5.555,5.3354,5.7786,5.4808,5.762,5.3553,5.6981,5.5555,5.6972,5.4809,5.536,5.5991,5.6422,5.7722,5.5597,5.4459,5.4887,5.3794,5.5509,5.4706,5.4927,5.4387,5.7929,5.4373,5.2686,5.4487,5.7346,5.6845,5.281,5.1897,5.2677,5.6328,5.5921,5.65,5.7783,5.9487,5.2855,5.2192,5.44,5.5655,5.2635,5.4848,5.328,5.4318,5.1197,5.3595,5.7025,5.65,5.5222,5.2447],"ema":[10.2705,10.1072,9.7358,9.3632,9.0613,8.822,8.6503,8.4649,8.3502,8.2456,8.1187,8.0471,7.9317,7.8579,7.7849,7.6894,7.6413,7.5838,7.5362,7.4908,7.4431,7.3737,7.3479,7.329,7.2812,7.2525,7.2333,7.1976,7.1726,7.1594,7.1605,7.125,7.0965,7.0958,7.0665,7.0329,7.0355,6.9728,6.948,6.9239,6.905,6.8912,6.8549,6.8186,6.788,6.7759,6.7749,6.7273,6.6949,6.6735,6.6518,6.6823,6.6552,6.6701,6.6497,6.6381,6.6413,6.6362,6.6232,6.603,6.5892,6.5946,6.5676,6.5539,6.5307,6.5448,6.492,6.4797,6.4462,6.4726,6.4462,6.4292,6.4068,6.3888,6.3765,6.3736,6.342,6.334,6.3445,6.3414,6.3251,6.3049,6.2913,6.2569,6.254,6.259,6.2329,6.2385,6.2508,6.2592,6.2281,6.2291,6.2208,6.2433,6.2282,6.2264,6.2265,6.1964,6.1933,6.1792,6.1771,6.1744,6.175,6.1492,6.1277,6.1435,6.1147,6.1225,6.0925,6.089,6.1021,6.1053,6.082,6.0684,6.0704,6.0825,6.0519,6.0761,6.0669,6.0635,6.0537,6.0319,6.0068,5.9929,5.9762,5.9812,5.9756,5.9771,5.9543,5.9533,5.9765,5.9602,5.9368,5.9379,5.938,5.9237,5.8975,5.8848,5.9015,5.932,5.8966,5.8995,5.9132,5.8891,5.8635,5.8521,5.8546,5.8814,5.8696,5.837,5.8356,5.8379,5.8259,5.8128,5.7985,5.8261,5.8078,5.8111,5.8252,5.8275,5.824,5.7969,5.776,5.7808,5.7908,5.8084,5.7938,5.7868,5.7695,5.7715,5.7774,5.7638,5.7854,5.7803,5.7839,5.7383,5.7297,5.7818,5.7868,5.7663,5.7455,5.728,5.7714,5.7565,5.7269,5.7369,5.7462,5.7357,5.7398,5.7489,5.727,5.7193,5.6927,5.715,5.6822,5.6583,5.6528,5.6592,5.6575,5.6476,5.6334,5.6088,5.615,5.6278,5.6544,5.6328,5.6489,5.6583,5.6548,5.6412,5.5949,5.5739,5.5764,5.5705,5.5795,5.5853,5.5807,5.5886,5.573,5.5332,5.5114,5.5332,5.5506,5.5294,5.537,5.5212,5.5122,5.5089,5.491,5.5257,5.5286,5.5038,5.4598,5.4402,5.4446,5.4345,5.4521,5.4371,5.4587,5.4238,5.4089,5.4162,5.4223,5.4173,5.4026],"lr":[1.64e-05,9.84e-05,0.00018,0.000262,0.000344,0.000426,0.000508,0.00059,0.000672,0.000754,0.000836,0.000918,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.000984,0.000943,0.000902,0.000861,0.00082,0.000779,0.000738,0.000697,0.000656,0.000615,0.000574,0.000533,0.000492,0.000451,0.00041,0.000369,0.000328,0.000287,0.000246,0.000205,0.000164,0.000123,8.2e-05,4.1e-05,0.0],"tps":[2129,2631,1886,3896,3033,3753,3600,2516,2556,3980,2878,2707,3108,3655,4109,2347,2185,1810,1994,1611,2388,2012,2676,2616,1962,2084,2071,2302,3212,2799,2788,2498,3261,2060,1541,3315,2640,2197,2585,1850,2451,2372,2364,1743,2300,2381,1360,2630,2052,2376,1929,1861,3413,2791,2859,2308,1527,2161,2646,1434,1789,1185,2525,1777,2354,2625,2261,1694,1874,2294,923,1680,2131,1827,2578,2089,2065,1552,1981,2628,1875,3138,1309,3114,1454,1661,2626,2308,2665,1934,1247,1379,1791,1624,2338,1852,1580,2290,2965,2230,1949,2234,2136,1368,2358,2133,3077,2197,2793,1829,2413,1205,2305,1683,1437,2609,2983,2239,2392,1832,1882,3150,2469,2457,2987,2123,1669,1728,2541,2506,1465,2226,2461,3788,2224,1982,2394,1035,2750,2466,1365,2202,2381,2621,2138,2228,1916,3004,1860,2497,1763,2071,3231,1694,2069,3379,1462,2225,2673,1093,1569,2698,3082,2576,1769,2692,1881,2463,2946,3012,2093,2198,2100,2601,2683,3128,2217,2091,1298,2337,1240,2593,2643,2071,1336,2805,2623,2038,2548,2160,1609,2299,2474,2501,2183,3453,2827,2192,2868,2342,1482,2427,2698,2117,2892,2459,1923,2276,2542,2594,2219,2282,1558,2340,2871,2972,2211,2553,1837,1890,2764,2583,2388,2292,1655,1837,2745,1719,1753,1320,823,2074,1764,2044,1977,2213,2110,2182,1603,1873,2500,2440,1946,3077,2937],"vstep":[0,50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200,1221],"vbpb":[2.1607,2.2759,2.3887,2.3771,2.2256,2.2483,2.3262,2.384,2.4267,2.3341,2.3787,2.4366,2.3851,2.1653,2.1864,2.0677,2.1377,2.0653,2.3596,2.2068,2.0841,2.0689,2.1629,2.3115,2.0931,2.0561],"vloss":[10.2992,10.8482,11.3856,11.3304,10.6082,10.7165,11.088,11.3633,11.567,11.1256,11.3379,11.6139,11.3687,10.3211,10.4214,9.8555,10.1893,9.8444,11.2471,10.5189,9.934,9.8614,10.3092,11.0176,9.9768,9.8004],"tok":8365665,"last":1221};
+const ema=(a,k)=>{let e=a[0];return a.map(v=>e=k*e+(1-k)*v)};
+const fmt=(v,d)=>v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sx=v=>v>=1e-3||v===0?fmt(v,v===0?0:4):v.toExponential(1);
+const charts=[];
+function chart(id,xs,series,o={}){
+ const el=document.getElementById(id);if(!el)return;
+ const tip=document.createElement('div');tip.className='tip';el.appendChild(tip);
+ const svgNS='http://www.w3.org/2000/svg';const s=document.createElementNS(svgNS,'svg');el.prepend(s);
+ const all=series.flatMap(q=>q.y);let lo=Math.min(...all),hi=Math.max(...all);
+ if(o.zero)lo=0;const pad=(hi-lo)*.08;lo=o.zero?0:lo-pad;hi+=pad;
+ const x0=Math.min(...xs),x1=Math.max(...xs);
+ const draw=()=>{
+  const W=el.clientWidth,H=el.clientHeight,L=W<520?34:44,R=W<520?8:14,T=8,B=22;
+  const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const nt=H<220?3:4;let g='';
+  for(let i=0;i<=nt;i++){const v=lo+(hi-lo)*i/nt,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--grid)" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--ink-3)">${o.tick?o.tick(v):fmt(v,2)}</text>`}
+  const xt=W<520?2:4;for(let i=0;i<=xt;i++){const v=Math.round(x0+(x1-x0)*i/xt);g+=`<text x="${X(v)}" y="${H-4}" text-anchor="${i==0?'start':i==xt?'end':'middle'}" font-size="11" font-family="var(--mono)" fill="var(--ink-3)">${fmt(v,0)}</text>`}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--border)"/>`;
+  (o.marks||[]).forEach(m=>{g+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${T}" y2="${H-B}" stroke="var(--ink-3)" stroke-dasharray="3 3"/><text x="${X(m.x)+5}" y="${T+10}" font-size="11" fill="var(--ink-2)">${m.t}</text>`});
+  series.forEach((q,si)=>{
+   const sx_=q.x||xs;const p=sx_.map((x,i)=>`${i?'L':'M'}${X(x).toFixed(1)},${Y(q.y[i]).toFixed(1)}`).join('');
+   if(q.fill){const gid=id+'g'+si;g+=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${q.c}" stop-opacity=".22"/><stop offset="1" stop-color="${q.c}" stop-opacity="0"/></linearGradient></defs><path d="${p}L${X(sx_.at(-1))},${H-B}L${X(sx_[0])},${H-B}Z" fill="url(#${gid})"/>`}
+   g+=`<path d="${p}" fill="none" stroke="${q.c}" stroke-width="${q.w||2}" stroke-opacity="${q.a||1}" stroke-linejoin="round" stroke-linecap="round"/>`;
+   if(q.pts)sx_.forEach((x,i)=>{g+=`<circle cx="${X(x)}" cy="${Y(q.y[i])}" r="2.5" fill="${q.c}"/>`});
+   if(q.end){const ex=X(sx_.at(-1)),ey=Y(q.y.at(-1));g+=`<circle cx="${ex}" cy="${ey}" r="5" fill="${q.c}" stroke="var(--surface)" stroke-width="2"/>`}
+  });
+  g+=`<line class="xh" y1="${T}" y2="${H-B}" stroke="var(--ink-3)" visibility="hidden"/><circle class="xd" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  s.innerHTML=g;
+  const main=series.find(q=>q.main)||series[0],mx=main.x||xs;
+  el.onpointermove=e=>{const r=el.getBoundingClientRect(),px=e.clientX-r.left;let bi=0,bd=1e9;mx.forEach((x,i)=>{const d=Math.abs(X(x)-px);if(d<bd){bd=d;bi=i}});
+   const cx=X(mx[bi]),cy=Y(main.y[bi]);const xh=s.querySelector('.xh'),xd=s.querySelector('.xd');
+   xh.setAttribute('x1',cx);xh.setAttribute('x2',cx);xh.setAttribute('visibility','visible');xd.setAttribute('cx',cx);xd.setAttribute('cy',cy);xd.setAttribute('visibility','visible');
+   tip.style.display='block';tip.textContent='';const b=document.createElement('b');b.textContent=(o.tick?o.fmtv(main.y[bi]):fmt(main.y[bi],3));tip.append(b,document.createTextNode('  step '+fmt(mx[bi],0)));
+   const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(cx-tw/2,0),W-tw)+'px';tip.style.top=Math.max(cy-44,0)+'px'};
+  el.onpointerleave=()=>{tip.style.display='none';s.querySelectorAll('.xh,.xd').forEach(n=>n.setAttribute('visibility','hidden'))};
+ };
+ const ro=new ResizeObserver(draw);ro.observe(el);charts.push(ro);
+}
+const A='var(--accent)';
+const bpb={x:D.vstep,y:D.vbpb,c:A,fill:true,end:true,pts:true,main:true};
+chart('f-bpb',D.vstep,[bpb]);
+chart('f-l',D.vstep,[{...bpb,pts:false}]);chart('f-d',D.vstep,[{...bpb,pts:false}]);
+chart('f-loss',D.step,[{y:D.loss,c:A,w:1,a:.3},{y:ema(D.loss,.9),c:A,end:true,main:true}]);
+chart('f-vloss',D.vstep,[{x:D.vstep,y:D.vloss,c:A,end:true,pts:true}]);
+chart('f-tps',D.step,[{y:D.tps,c:A,w:1,a:.3},{y:ema(D.tps,.9),c:A,end:true,main:true}],{zero:true,tick:v=>fmt(v,0),fmtv:v=>fmt(v,0)});
+chart('f-lr',D.step,[{y:D.lr,c:A,fill:true,end:true}],{zero:true,tick:sx,fmtv:sx});
+const set=(id,t)=>document.getElementById(id).textContent=t;
+set('v-bpb',fmt(D.vbpb.at(-1),3));set('v-loss',fmt(ema(D.loss,.9).at(-1),3));set('v-vloss',fmt(D.vloss.at(-1),3));set("v-tps","2,630");set('v-lr',sx(D.lr.at(-1)));
+
+const SW=[["Page","#f6f6f4","#0f1114"],["Card","#ffffff","#16181d"],["Border","#e3e3df","#272a31"],["Grid","#ececE8","#22252b"],["Ink","#16181d","#ecebe6"],["Ink 2 (body)","#4f535c","#a9abb2"],["Ink 3 (labels)","#6e727b","#868a93"],["Accent, series 1","#3b5bdb","#6b86f0"],["Series 2","#f47230","#e76624"],["Series 3","#00b894","#00a888"],["Series 4","#f2a600","#d28e05"],["Live, alarms only","#c8382f","#f0645b"]];
+document.getElementById('sw').innerHTML=SW.map(([n,l,d])=>`<div><i style="background:linear-gradient(90deg,${l} 50%,${d} 50%)"></i><p>${n}<span>${l} · ${d}</span></p></div>`).join('');
+const RU=[["Background","Light: page #f6f6f4, cards and header #ffffff, a 1 px rule under the header. Dark: page #0f1114, cards #16181d, header band #08090b with no rule under it."],["Fonts","Source Serif 4 600 for the page title only. Inter 400, 500, 600 for everything else, tabular figures for numbers. System monospace for axis ticks and times (no download)."],["Type scale","Title 30 to 46 px. Stat value 26 to 38 px. Card title 15 px. Body 15 to 16 px. Labels 12.5 to 13.5 px. Nothing below 11 px (ticks)."],["Lines","2 px, round joins, accent colour. Raw values 1 px at 30% under a smoothed 2 px line. One accent per chart; extra series take slots 2 to 4 in fixed order."],["Fill","Soft gradient under single series hero lines only: accent at 22% to 0%."],["Markers","End marker: 5 px radius dot with a 2 px card coloured ring. Evaluation points: 2.5 px dots. No markers on dense training lines."],["Grid and axes","Horizontal hairlines only, 3 or 4 ticks. No axis box, no vertical grid. Baseline in border colour. Ticks 11 px monospace in ink 3."],["Events","Restarts as a dashed vertical hairline with a short label. Checkpoints as accent dots in the notices. Red only for live and alarms."],["Hover","Vertical crosshair, dot on the line, small card with value and step. Works with touch."],["Cards","Card colour, 1 px border, 12 px radius, 14 to 20 px padding. Light: 1 px shadow at 3%. Dark: no shadow."],["Spacing","4 px base: 4, 8, 12, 16, 20, 24, 32, 48. Grid gap 12 to 20 px. Content up to 1240 px wide."],["Header","School name and lab, live pill, one line title, one line lede, then a run strip: run, status, step, elapsed, start time in IST."],["Layout","Four stat tiles, hero bits per byte chart (two thirds) beside notices, four charts two by two, then folded detail sections and About."],["Phone","Under 900 px: tiles two by two, charts one column. Under 600 px: chart height 180 px, fewer ticks."],["Speed","No framework. Inline CSS and script under 20 KB, two font files with swap, one data file thinned to about 250 points per line. Target under 200 KB on first load."]];
+const BG=[
+ ["a","Neutral grey","Clean and quiet, cards lift off the page.",["#f6f6f4","#ffffff","#e3e3df"],["#0f1114","#16181d","#272a31"]],
+ ["b","All white","Like MiMo. Most minimal, borders carry the cards.",["#ffffff","#ffffff","#e4e4e1"],["#111111","#161616","#2a2a29"]],
+ ["c","Warm paper","Like Marin. A printed report, friendly.",["#f3f0e8","#fbfaf6","#e2ddd1"],["#15130f","#1d1a16","#2e2a24"]],
+ ["d","Indigo tint","Ties to the accent. Dark reads as night sky.",["#f2f3f8","#ffffff","#e0e3ee"],["#0b0d18","#13162a","#252a45"]],
+ ["e","Dark header band","Header on solid ink in both themes, no rule under it.",["#f6f6f4","#ffffff","#e3e3df","#16181d"],["#0f1114","#16181d","#272a31","#16181d"]],
+ ["f","Deeper dark band","Chosen. A in light; in dark the header sits on #08090b, darker than the page.",["#f6f6f4","#ffffff","#e3e3df"],["#0f1114","#16181d","#272a31","#08090b"]]];
+const mini=([p,c,b,h],ink)=>`<div class="m" style="background:${p}">${h?`<i style="background:${h};height:14px;margin:-10px -10px 0"></i>`:''}<i style="background:${ink};width:60%"></i><b style="background:${c};border-color:${b}"></b></div>`;
+const opts=document.getElementById('opts');
+opts.innerHTML=BG.map(([k,n,t,l,d])=>`<button class="opt" data-bg="${k}" aria-pressed="false"><div class="mini">${mini(l,'#16181d')}${mini(d,'#ecebe6')}</div><p><strong>${k.toUpperCase()}. ${n}</strong><span>${t}</span></p></button>`).join('');
+const bar=document.createElement('div');bar.className='bgbar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Background option');
+bar.innerHTML='<span>Background</span>'+BG.map(([k,n])=>`<button data-bg="${k}" title="${n}" aria-pressed="false">${k.toUpperCase()}</button>`).join('')+'<i class="sep"></i>'+[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-mode="${k}" aria-pressed="${k==='auto'}">${n}</button>`).join('');
+document.body.appendChild(bar);
+function applyBg(k){
+ document.body.dataset.bg=k;
+ document.querySelectorAll('button[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===k)));
+ try{if(location.hash!=='#bg-'+k)history.replaceState(null,'','#bg-'+k)}catch(e){}
+}
+document.querySelectorAll('button[data-bg]').forEach(b=>b.addEventListener('click',()=>applyBg(b.dataset.bg)));
+const fromHash=()=>{let m=null;try{m=/^#bg-([a-f])$/.exec(location.hash)}catch(e){}applyBg(m?m[1]:'f')};
+function applyMode(k){if(k==='auto')delete document.body.dataset.mode;else document.body.dataset.mode=k;document.querySelectorAll('button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===k)))}
+document.querySelectorAll('button[data-mode]').forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.mode)));
+addEventListener('hashchange',fromHash);fromHash();
+document.getElementById('rules').innerHTML=RU.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

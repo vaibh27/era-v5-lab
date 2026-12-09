@@ -20,6 +20,9 @@ parametrize = pytest.mark.parametrize
 TIMING = {"times_s", "step_s", "optim_step_s", "seconds", "rollout_tokens_per_s", "peak_torch_gb", "gpu_used_gb", "gpu_total_gb"}
 
 
+PROTOCOL = {"test_fixture": True}  # state_identity needs the resolved protocol (PT-013)
+
+
 def cfg_for(out: Path, steps: int = 6, **train_kw) -> dict:
     cfg = yaml.safe_load((HERE / "config" / "smoke_objective_v1.yaml").read_text())
     cfg["out_dir"] = str(out)
@@ -114,11 +117,11 @@ def test_state_of_adamw_run_is_refused_by_hybrid_run(tmp_path):
 def test_identity_unchanged_without_the_option():
     cfg = cfg_for(Path("/nonexistent"), steps=4)
     named = [("w", torch.zeros(2, 2))]
-    before = train.state_identity(cfg, named)
+    before = train.state_identity(cfg, named, protocol=PROTOCOL)
     cfg["train"]["optimizer"] = "adamw"
-    assert train.state_identity(cfg, named) == before
+    assert train.state_identity(cfg, named, protocol=PROTOCOL) == before
     cfg["train"].update(HYBRID)
-    assert train.state_identity(cfg, named) != before
+    assert train.state_identity(cfg, named, protocol=PROTOCOL) != before
 
 
 def test_unknown_optimizer_is_refused(tmp_path):

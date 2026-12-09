@@ -17,6 +17,10 @@ import sft_slice_v1 as sl
 parametrize = pytest.mark.parametrize
 T = sft_rows._load("g10_convert_for_capstone", sl.TEAM10 / "sft" / "convert.py").render.T
 
+# The job needs the held-out batch budget: it has no default (#1535). Only the A4 test reads the value back (from
+# the arm commands); elsewhere it only has to be valid.
+BUDGET = ["--eval-batch-tokens", "64"]
+
 
 def fixture_text(statement: str, effort: str, think: str | None, answer: str) -> str:
     body = (f"{T['think']}{think}{T['think_end']}\n" if think is not None else "") + answer
@@ -144,7 +148,8 @@ def test_arm_metrics_reads_forgetting_and_rl_reasons():
     assert m["rl_runs_share"] == 0.5 and m["rl_code_fence_share"] == 0.75 and m["rl_mixed_groups"] == 1
 
 
-def test_a4_runs_a2s_completed_steps_without_base_eval_and_rows_are_removed(tmp_path, monkeypatch):
+@parametrize("budget", ["64", "512"])
+def test_a4_runs_a2s_completed_steps_without_base_eval_and_rows_are_removed(tmp_path, monkeypatch, budget):
     calls = []
 
     def fake_build(packs, tok, tab, max_tokens, out, dev_rows, check_hashes=True):
@@ -170,12 +175,13 @@ def test_a4_runs_a2s_completed_steps_without_base_eval_and_rows_are_removed(tmp_
     import make_adapter_config
     monkeypatch.setattr(make_adapter_config, "write_config", lambda out, *a: out)
     args = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--heldout", "h",
-            "--packs", "p", "--steps", "300", "--device", "cpu", "--out", str(tmp_path)]
+            "--eval-batch-tokens", budget, "--packs", "p", "--steps", "300", "--device", "cpu", "--out", str(tmp_path)]
     assert job.main(args) == 0
     (a2, c2), (a4, c4) = calls
     assert (a2, a4) == ("a2", "a4")
     assert "--no-before" not in c2 and "--no-before" in c4
     assert c2[c2.index("--steps") + 1] == "300" and c4[c4.index("--steps") + 1] == "7"
+    assert all(c[c.index("--eval-batch-tokens") + 1] == budget for c in (c2, c4))  # both arms get the given budget
     assert not (tmp_path / "_inputs").exists()
     cmp = json.loads((tmp_path / "compare.json").read_text())
     assert cmp["steps_matched"] and abs(cmp["arms"]["A4"]["forgetting_delta_bpb"] - 0.01) < 1e-12
@@ -187,7 +193,7 @@ def test_pin_mismatch_builds_no_rows(tmp_path, monkeypatch):
     monkeypatch.setattr(job.probe, "check_pins", bad)
     monkeypatch.setattr(sl, "build", lambda *a, **k: pytest.fail("rows built after a pin mismatch"))
     args = ["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b", "--heldout", "h",
-            "--packs", "p", "--out", str(tmp_path)]
+            *BUDGET, "--packs", "p", "--out", str(tmp_path)]
     assert job.main(args) == 1
     assert json.loads((tmp_path / "summary.json").read_text())["failed_steps"] == ["pins"]
 
@@ -217,7 +223,7 @@ def _check_input_case(tmp_path, monkeypatch, case):
     monkeypatch.setattr(sl, "build", lambda *a, **k: pytest.fail("rows built after a failed input check"))
     out = tmp_path / "out"
     args = ["--g5-root", "g", "--run-folder", str(run), "--tokenizer", "t", "--byte-table", "b", "--heldout", "h",
-            "--packs", str(pack), "--rl-tasks", str(pool), "--rl-ids", str(ids), "--out", str(out)]
+            *BUDGET, "--packs", str(pack), "--rl-tasks", str(pool), "--rl-ids", str(ids), "--out", str(out)]
     assert job.main(args) == 1
     err = json.loads((out / "pins.json").read_text())["error"]
     want = {"missing_pack": "#565", "missing_pool": "#564", "block_size": "block_size 1024", "pool_sha": "not the pinned"}
@@ -231,7 +237,7 @@ def test_inputs_present_and_pinned_pass(tmp_path, monkeypatch):
     pool.write_text("x")
     monkeypatch.setattr(job, "RL_POOL_SHA256", job.probe.sha256_file(pool))
     a = job.parse_args(["--g5-root", "g", "--run-folder", str(run), "--tokenizer", "t", "--byte-table", "b",
-                        "--heldout", "h", "--packs", str(pack), "--rl-tasks", str(pool), "--out", "o"])
+                        "--heldout", "h", *BUDGET, "--packs", str(pack), "--rl-tasks", str(pool), "--out", "o"])
     r = job.check_run_and_inputs(a)
     assert r["block_size"] == 2048 and r["rl_pool_sha256"] == job.RL_POOL_SHA256
 
@@ -257,7 +263,7 @@ def _g5_and_run(tmp_path, run_model_py=None):
 
 def _args_for(root, run):
     return job.parse_args(["--g5-root", str(root), "--run-folder", str(run), "--tokenizer", "t", "--byte-table", "b",
-                           "--heldout", "h", "--packs", "p", "--out", "o"])
+                           "--heldout", "h", *BUDGET, "--packs", "p", "--out", "o"])
 
 
 def test_g5_sources_matching_checkout_passes(tmp_path):
@@ -299,10 +305,20 @@ def test_wrong_checkout_stops_in_pins_before_any_row(tmp_path, monkeypatch):
     monkeypatch.setattr(sl, "build", lambda *a, **k: pytest.fail("rows built after a source mismatch"))
     out = tmp_path / "out"
     args = ["--g5-root", str(root), "--run-folder", str(run), "--tokenizer", "t", "--byte-table", "b", "--heldout", "h",
-            "--packs", str(pack), "--rl-tasks", str(pool), "--rl-ids", str(ids), "--out", str(out)]
+            *BUDGET, "--packs", str(pack), "--rl-tasks", str(pool), "--rl-ids", str(ids), "--out", str(out)]
     assert job.main(args) == 1
     assert json.loads((out / "summary.json").read_text())["failed_steps"] == ["pins"]
     assert "not the checkout" in json.loads((out / "pins.json").read_text())["error"]
+
+
+@parametrize("budget, said", [(None, "the following arguments are required: --eval-batch-tokens"),
+                              ("0", "--eval-batch-tokens must be at least 1")], ids=["missing", "zero"])
+def test_eval_batch_budget_is_required_and_at_least_1(capsys, budget, said):
+    given = [] if budget is None else ["--eval-batch-tokens", budget]
+    with pytest.raises(SystemExit) as e:
+        job.parse_args(["--g5-root", "g", "--run-folder", "r", "--tokenizer", "t", "--byte-table", "b",
+                        "--heldout", "h", *given, "--packs", "p", "--out", "o"])
+    assert e.value.code == 2 and said in capsys.readouterr().err
 
 
 def test_sft_g5_accepts_no_before():

@@ -100,7 +100,7 @@ def test_merge_screens(tmp_path):
 
 def test_dry_run_lists_commands(tmp_path):
     r = subprocess.run([sys.executable, str(SRC / "arch49m" / "screen_arch.py"), "--dry-run", "--out", str(tmp_path),
-                        "--train-data", "t.jsonl", "--tokenizer", "tok.json"], capture_output=True, text=True)
+                        "--train-data", "t.jsonl", "--tokenizer", "tok.json", "--eval-batch-tokens", "64"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert r.stdout.count("run_arch.py --arm") == 18
     assert "--smoke-steps 3663" in r.stdout and "--seed 1235" in r.stdout
@@ -126,7 +126,7 @@ def test_elsewhere_lists_the_seed_1235_runs():
 
 def test_explicit_queue_marks_children(tmp_path):
     r = subprocess.run([sys.executable, str(SRC / "arch49m" / "screen_arch.py"), "--dry-run", "--out", str(tmp_path),
-                        "--train-data", "t.jsonl", "--queue", "base:1235"], capture_output=True, text=True)
+                        "--train-data", "t.jsonl", "--eval-batch-tokens", "64", "--queue", "base:1235"], capture_output=True, text=True)
     assert "ARCH_SCREEN_EXPLICIT=1" in r.stdout
 
 

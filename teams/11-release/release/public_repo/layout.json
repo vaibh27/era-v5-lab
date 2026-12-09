@@ -29,12 +29,12 @@
   ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "teams/08-monitoring/metrics_logger"]
  ],
  "teams": {
-  "01-data-a": {"becomes": "Cleaning, duplicate removal and the shard writer", "take": ["pipeline", "spec_v1", "spec_v1_1", "dedup", "shards", "tests", "jobs/2026-12-02-sample-1pct-p1536/README.md", "mix", "supply", "quality", "harmtest", "rules", "data_kinds", "tools/fetch_medicines.py", "tools/gold_notes.py", "tools/harm_test.py", "tools/validate_f2_set.py", "tools/view_pack.py"]},
-  "02-data-b": {"becomes": "Indian-language rules and the share of each language", "take": ["indic_rules", "mix", "romanised", "filters", "audit", "supply", "quality", "waste", "pipeline"]},
+  "01-data-a": {"becomes": "Cleaning, duplicate removal and the shard writer", "take": ["pipeline", "spec_v1", "spec_v1_1", "spec_v1_3", "spec_v1_4", "spec_v1_5", "dedup", "shards", "tests", "jobs/2026-12-02-sample-1pct-p1536/README.md", "mix", "supply", "quality", "harmtest", "rules", "data_kinds", "tools/fetch_medicines.py", "tools/gold_notes.py", "tools/harm_test.py", "tools/validate_f2_set.py", "tools/view_pack.py"]},
+  "02-data-b": {"becomes": "Indian-language rules and the share of each language", "take": ["indic_rules", "mix", "romanised", "filters", "audit", "supply", "quality", "waste", "pipeline", "registry"]},
   "03-tokenizer": {"becomes": "The frozen tokenizer and its checks", "take": ["release", "harness", "train", "v0", "v1", "jobs", "results", "counts", "COMPARE.md"]},
-  "04-ke2": {"becomes": "The output head with its tests", "take": ["src", "tests", "fixtures", "handoff/kas_v2_fold"]},
+  "04-ke2": {"becomes": "The output head with its tests, and the converter of .txt sources", "take": ["src", "tests", "fixtures", "handoff/kas_v2_fold", "txt_pieces"]},
   "05-architecture": {"becomes": "The model configuration and the training code", "take": ["configs", "harness", "tests", "experiments/evidence/run_a/metrics.jsonl", "jobs/evidence/2026-11-15-dryrun1/smoke.md"]},
-  "06-performance": {"becomes": "The loader and the fast training parts with their tests", "take": ["dataio", "models", "kernels", "correctness", "README.md"]},
+  "06-performance": {"becomes": "The loader and the fast training parts with their tests", "take": ["dataio", "models", "kernels", "correctness", "README.md", "jobs/run_dryrun2_muon_ns.py"]},
   "07-infrastructure": {"becomes": "Checkpoints, job queue and health checks", "take": ["ckpt", "common", "queue", "health", "launch", "slurm", "metrics", "adr", "jobs/restore_test"]},
   "08-monitoring": {"becomes": "Dashboards and alarms", "take": ["alarms", "clickhouse", "grafana", "metrics_logger", "metrics", "alarms_dryrun1.md"]},
   "09-evaluation": {"becomes": "The benchmark check of the training text and the checkpoint scorer", "take": ["decontam", "harness_lab", "harness", "fingerprints", "val_bpb"]},
@@ -135,7 +135,6 @@
   ],
   "a hardware name, until the owner team removes it": [
    "teams/01-data-a/dedup/README_hash_overlap.md",
-   "teams/01-data-a/mix/proxy/README.md",
    "teams/02-data-b/mix/telugu-tokenizer-experiments/README.md",
    "teams/02-data-b/mix/telugu-tokenizer-experiments/exp1/04_train_frozen_hybrid_100m_two_gpus.ipynb",
    "teams/02-data-b/mix/telugu-tokenizer-experiments/exp1/OBJECTIVE.txt",

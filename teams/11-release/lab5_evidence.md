@@ -1,7 +1,7 @@
 # Team 11 (Release): Capstone Lab 5 evidence list
 
 **Date:** 1 Dec 2026
-**Owner of this file:** the Release lead (@pyru)
+**Owner of this file:** Release
 
 This file lists each task of the Release brief for Capstone Lab 5, with its evidence. It is due on Wed 2 Dec 2026,
 7:00 AM IST. The Release lead was named as its owner in the G11 channel on 28 Nov.
