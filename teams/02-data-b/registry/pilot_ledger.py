@@ -116,6 +116,13 @@ def exhausted(path, dataset, ceiling_tokens):
         return bool(d.get("stopped")) or sum(_tok(v) for v in d["tokens"].values()) >= int(ceiling_tokens)
 
 
+def owns_charge(path, dataset, part):
+    """V5-PK-001: True when this exact part id already holds a charge, so it may finish publication at the cap without a second charge.
+    A new part, or the same part with another identity or count, is still stopped (charge_tokens raises PilotChargeConflict for it)."""
+    with _locked(path) as data:
+        return part in _ds(data, dataset)["tokens"]
+
+
 def stop_reason(path, dataset):
     """The record of the first cap rejection, or None."""
     with _locked(path) as data:

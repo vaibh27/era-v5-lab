@@ -6,8 +6,10 @@ A pack is admitted only when ALL of these hold; anything else is refused (there 
   lanes      the pack has a row in the caps file (source_list_v1_caps_1t.csv) with queued=yes and cap_tokens_b > 0;
   files      every file row has a 40-hex revision, a 64-hex sha256 and a url; a concrete registry revision_pin must be
              the file's revision (the placeholder REQUIRED_BEFORE_INGESTION is satisfied by the file list's own pin);
-  stage      the registry names a stage.
-Zero rows, a zero cap, active=no, HELD, reserve, evaluation-only and unknown packs are refused.
+  stage      the registry names a stage;
+  held       the pack is not on Data A's held-packs list (teams/01-data-a/harmtest/held_packs_v1.csv: a pack whose gold harm
+             test is over the limit, until a second reader has checked it and TSAI has decided). A missing list is refused.
+Zero rows, a zero cap, active=no, HELD, reserve, evaluation-only, held and unknown packs are refused.
 
 The manifest lists, per admitted pack, the dataset, ceilings and the file-list digest; `digest` is the sha256 of the
 canonical JSON of the whole manifest. make-queue writes it next to the queue and puts the digest in every queue entry.
@@ -21,11 +23,13 @@ that is not in the manifest, whose record differs in any byte, or whose pack is 
 import csv
 import hashlib
 import json
+import pathlib
 import re
 
 SCHEMA = "admission-v2"
 PLACEHOLDER = "REQUIRED_BEFORE_INGESTION"
 HEX40, HEX64 = re.compile(r"[0-9a-f]{40}"), re.compile(r"[0-9a-f]{64}")
+HELD_PACKS = pathlib.Path(__file__).resolve().parents[2] / "01-data-a" / "harmtest" / "held_packs_v1.csv"
 
 
 class AdmissionRefused(ValueError):
@@ -67,6 +71,17 @@ def _lanes(caps_csv):
     return {r["pack_id"]: r for r in _csv(caps_csv) if r.get("pack_id")}
 
 
+def held_packs(path=None):
+    """{pack_id: reason} from Data A's held-packs list. A missing list, or one without pack_id and reason columns, is refused."""
+    p = pathlib.Path(path or HELD_PACKS)
+    if not p.is_file():
+        raise AdmissionRefused(f"admission refused: the held-packs list {p.name} is missing")
+    rows = _csv(p)
+    if rows and not {"pack_id", "reason"} <= set(rows[0]):
+        raise AdmissionRefused(f"admission refused: the held-packs list {p.name} has no pack_id and reason columns")
+    return {r["pack_id"].strip(): (r.get("reason") or "").strip() or "no reason given" for r in rows if (r.get("pack_id") or "").strip()}
+
+
 def _owners(registry_csv):
     out = {}
     for r in _csv(registry_csv):
@@ -80,7 +95,7 @@ def build(registry_csv, caps_csv, rows, ceilings=None, pilot_ledger_id=None):
     """The admission manifest for the file-list `rows` (dicts with pack_id, revision, sha256, url, path, bytes).
     `ceilings` {pack: byte ceiling or None} comes from the pilot cut. `pilot_ledger_id` (pilot_ledger.ledger_id of the shared
     ledger) is written into the manifest and required when any pack is PILOT (V3-PK-004). Raises AdmissionRefused naming every problem."""
-    owners, lanes = _owners(registry_csv), _lanes(caps_csv)
+    owners, lanes, held = _owners(registry_csv), _lanes(caps_csv), held_packs()
     by_pack = {}
     for r in rows:
         by_pack.setdefault(r["pack_id"], []).append(r)
@@ -101,6 +116,8 @@ def build(registry_csv, caps_csv, rows, ceilings=None, pilot_ledger_id=None):
                 why.append("no licence note (terms receipt)")
             if not (reg.get("recommended_stage") or "").strip():
                 why.append("no stage")
+        if p in held:
+            why.append(f"held by Data A: {held[p]}")
         if lane is None:
             why.append("no row in the caps file")
         else:

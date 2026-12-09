@@ -17,7 +17,7 @@ in the public lab repository: https://github.com/theschoolofai/era-v5-lab
 
 | Team | Contributed |
 |---|---|
-| Data A | The cleaning pipeline, the duplicate removal and the shard writer, for the general text and code |
+| Data A | Source inventory and onboarding trials, cleaning and deduplication tools, shard writing, and verification for general text and code |
 | Data B | The cleaning rules, reader audits and language checks for the Indian-language and code-adjacent text, and the share of each language |
 | Tokenizer | The frozen tokenizer and its checks |
 | KE2 | [text: waiting for KE2 and TSAI. The line can describe the model only after TSAI publishes its design] |
@@ -47,7 +47,9 @@ The lab's code includes code that others wrote. Each file keeps the notice of it
 - optimizer code from nanochat, under the MIT licence
 - Deletion Tuning code from the agentic learning ai lab, under the MIT licence
 
-The lab trained the model on public datasets. Licence and Attribution names each dataset with its licence.
+[text: waiting for TSAI]
+
+Licence and Attribution records the confirmed training sources and their licences.
 [text: waiting for TSAI. How the report credits the data sources, including the gated and restricted ones]
 
 The Evaluation section names the public benchmarks and the papers they come from.
@@ -62,7 +64,7 @@ public pull requests. Never link to the CAP chat.
 How to fill it:
 
 1. Each team lead gives an OK on the row of the team in a pull request comment, or sends a new row.
-2. Each team confirms that its folder holds no other code of others. Release adds any new notice.
+2. Each team reports its checks for code from other projects. Release adds any required notice.
 3. TSAI fills each `[text: waiting for TSAI]` line, or says what to write.
 4. Run `python teams/11-release/style/check_style.py <this file> --numbers` and clear every error.
 5. TSAI approves and merges this pull request.
@@ -73,6 +75,7 @@ How to fill it:
 | Whether the report lists the students | `public_internal.md` (Rule 3) and `report/report_outline.md` (Rules for every section) | TSAI: no |
 | TSAI and the training compute | [text: waiting for TSAI] | TSAI: no |
 | Code of others | `release/public_repo/PLAN.md` (Licence): the notices in `06-performance/kernels/triton_cce.py`, `06-performance/kernels/triton_liger.py`, `06-performance/models/optim.py` and `10-post-training/dt/mask.py` | Performance: no; Post-training: no |
+| Data A code notices | The review found no third-party code requiring a notice in the files checked. It searched `teams/01-data-a` for licence and notice words, links to other code projects, names of known data pipelines and bundled files. It cannot rule out adaptations copied without any mark. [rules/registry.html](../../01-data-a/rules/registry.html) embeds historical submissions whose source files are not in this checkout. Release makes the final notice decision ([Release plan](../release/public_repo/PLAN.md), Licence) | Data A: no |
 | Data sources | `release/release_checklist.md` (Licences): TSAI decides how the release credits them | TSAI: no |
 
 - [ ] The text names teams only, and no person

@@ -109,11 +109,31 @@ MFU_run = global_tokens_per_s * model_flops_per_token / (sum of participating pe
 - **Evidence:** the algebra is tested on CPU, and `perfkit/mfu_fixture.py` measures it across real processes.
 - A value above 1 is stored as it is, never clipped, and `report` warns. It means a wrong peak or over-counted FLOPs.
 
+### 2.3 MFU on scored tokens (`mfu_scored`)
+
+```text
+scored_model_tflops_per_s = scored_tokens_per_s * model_flops_per_token / 1e12
+mfu_scored                = scored_model_tflops_per_s / peak_tflops
+```
+
+- Same FLOPs per token, peak and method as `mfu`, but over the target positions the loss scores
+  (`scored_tokens_per_s`, section 4) instead of all batch x sequence positions.
+- Why: the mixture loader leaves padding at the end of a row (`-100` targets; `epoch_accounting` reports it). The GPU
+  still runs those positions, so `mfu` counts them as model work. `mfu_scored` does not: it is the share of the
+  peak spent on tokens that train the model. `mfu_scored <= mfu`, equal when nothing is padded (the old `Loader`).
+- There is no scored HFU: the hardware really computes the padded positions, so `hfu` stays positions-based.
+- `mfu`, `tokens_per_s` and `model_tflops_per_s` are unchanged (Gate-4 / G8 compare keys). `mfu_scored` is a new,
+  optional field with its own reason field, `mfu_scored_unavailable_reason` (same values as `mfu`'s).
+- Bench passes the scored count when the source has one (`data.source=mixture`, `perfkit/mixture_source.py`);
+  otherwise scored tokens default to positions and `mfu_scored == mfu`. The console line adds
+  `(scored x%)` after MFU only when the two counts differ.
+
 ### Fields in `run["metrics"]`
 
 `mfu`, `hfu`, `model_tflops_per_s`, `model_flops_per_token`, `hw_flops_per_token`, `params_total`,
 `params_active`, `peak_tflops`, `mfu_method`, `mfu_scope`, and one reason field per metric: `mfu_unavailable_reason`,
-`hfu_unavailable_reason`. A `run` scope value also has `global_tokens_per_s` and `participants` (`world_size`,
+`hfu_unavailable_reason`. Optional (section 2.3): `mfu_scored`, `scored_model_tflops_per_s`,
+`mfu_scored_unavailable_reason`. A `run` scope value also has `global_tokens_per_s` and `participants` (`world_size`,
 `peak_tflops_sum`, `devices`, optional `topology`).
 
 ### When MFU or HFU is missing

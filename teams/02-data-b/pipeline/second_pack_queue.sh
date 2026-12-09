@@ -39,6 +39,8 @@ print(json.dumps(a, sort_keys=True, separators=(",", ":")))
 PYEOF
 }
 queue_packs() { $PY -I -c 'import json,sys; print(",".join(sorted({json.loads(l)["pack"] for l in open(sys.argv[1]) if l.strip()})))' "$1"; }
+# V5-PF-001: the footer plans of earlier runs are kept next to the shared pilot ledger (keyed by source url, bytes, sha256 and split policy), so a new run id does not read the footers again
+[ -n "${PILOT_LEDGER:-}" ] && export FOOTER_PLAN_CACHE=${FOOTER_PLAN_CACHE:-$(dirname "$PILOT_LEDGER")/footer_plans.json}
 [ -d teams/02-data-b/pipeline ] || refuse "not a repository root (no teams/02-data-b/pipeline)"
 mkdir -p "$(dirname "$QUEUE")"
 if [ -f "$QUEUE" ] && [ -f "$QUEUE.admission.json" ] && [ -f "$VERIFY_SAMPLE" ] && $VS check --sample "$VERIFY_SAMPLE" --queue "$QUEUE" >/dev/null 2>&1 \
@@ -51,7 +53,9 @@ if [ -f "$QUEUE" ] && [ -f "$QUEUE.admission.json" ] && [ -f "$VERIFY_SAMPLE" ] 
     [ "${RESUME_FROZEN:-}" = 1 ] || refuse "the request changed since this queue was made (differs in: $diff_keys). Use a new run id, or RESUME_FROZEN=1 to resume the frozen queue ($qp, $(wc -l < "$QUEUE" | tr -d ' ') part(s))"
     echo "FROZEN RESUME: the request differs in $diff_keys; the queue keeps its original admission"
   elif [ -z "$old_req" ]; then
-    echo "note: this queue has no request record (made before V4-PK-007); it is resumed as it is"
+    # V5-PK-008: a queue with no request record cannot show that the request is unchanged, so resuming it is a deliberate act
+    [ "${RESUME_FROZEN:-}" = 1 ] || refuse "this queue has no request record (made before V4-PK-007), so it cannot show that the request is unchanged. Use a new run id, or RESUME_FROZEN=1 to adopt the frozen queue ($qp, $(wc -l < "$QUEUE" | tr -d ' ') part(s))"
+    echo "FROZEN RESUME: this queue has no request record; it is adopted as it is"
   fi
   echo "frozen queue: packs $qp, $(wc -l < "$QUEUE" | tr -d ' ') part(s), admission $($PY -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["digest"][:12])' "$QUEUE.admission.json")"
   echo "reusing the queue, sidecar and sample already in place"

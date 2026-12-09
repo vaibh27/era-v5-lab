@@ -20,7 +20,8 @@ ROWS = [{"step": i, "optimizer_stepped": True, "tokens": 100, "sampled_tokens": 
 
 def test_no_update_no_target_or_no_memory_is_an_incomplete_run_not_a_profile():
     assert np_.counts_from_steps(ROWS) == {"updates": 3, "accepted_target_tokens": 300, "peak_memory_gib": 3.5,
-                                                    "peak_memory_kind": "device allocator"}
+                                                    "peak_memory_kind": "device allocator", "optimizer_steps": 3, "rollout_rounds": 3,
+                                                    "unique_target_tokens": 300, "learner_target_exposures": 300}
     with pytest.raises(np_.ProfileError, match="update"):
         np_.counts_from_steps([{**r, "optimizer_stepped": False, "tokens": 0} for r in ROWS])
     with pytest.raises(np_.ProfileError, match="target"):

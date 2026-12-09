@@ -19,7 +19,7 @@ The numbers are provisional, for this one card.
 
 Config `w4096_s4096_b1.json`: width 4096, seq 4096, batch 1, 24 layers, float32.
 
-| component | median ms, defaults (warmup 3, repeats 10) | median ms, warmup 40, repeats 20 | range at 40 / 20 |
+| component | median ms, warmup 3, repeats 10 (the defaults then) | median ms, warmup 40, repeats 20 | range at 40 / 20 |
 |---|---:|---:|---:|
 | kegram_g2 | 107.1 | 75.1 | 73.9 to 76.3 |
 | kegram_g3 | 116.9 | 85.9 | 85.0 to 87.2 |
@@ -73,14 +73,18 @@ export T4_REVIEW_REPO=<review checkout at 402885f>
 python -B teams/04-ke2/src/bench_arch_step.py --review-root "$T4_REVIEW_REPO" \
   --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz \
   --config-json teams/04-ke2/results/timing/provisional/w4096_s4096_b1.json \
-  --components kegram layer_attention [--warmup 40 --repeats 20] > <out>.json
+  --components kegram layer_attention --warmup <W> --repeats <S> > <out>.json
 
 python -B teams/04-ke2/kegram_gate/bench_kegram_step.py --device cuda --d-model 4096 --n-layer 24 \
-  --batch <B> --seq 4096 --dtype bf16 [--warmup 40 --steps 20] --json <out>.json
+  --kegram-n 3 --hash-slots 0 --table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz \
+  --batch <B> --seq 4096 --dtype bf16 --warmup <W> --steps <S> --json <out>.json
 
 python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/bench_lattn_step.py --device cuda \
-  --d-model 4096 --n-layer 24 --batch 1 --seq 4096 --dtype bf16 --all-blocks [--warmup 40 --steps 20] --json <out>.json
+  --d-model 4096 --n-layer 24 --n-heads 1 --batch 1 --seq 4096 --dtype bf16 --all-blocks --warmup <W> --steps <S> --json <out>.json
 ```
+
+`<W>` and `<S>` are 3 and 10, or 40 and 20, as each row above says. These runs left out the flags that held their
+defaults then. The timers now require every one (TSAI's rule, 6 Dec), so the commands spell out the values the runs used.
 
 ## After the 5 Dec briefing
 

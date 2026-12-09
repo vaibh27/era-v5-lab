@@ -38,6 +38,13 @@ class AttemptRecordTests(unittest.TestCase):
         self.assertEqual(before[1], random.getstate())
         self.assertTrue(np.array_equal(before[2][1], np.random.get_state()[1]))
 
+    def test_preallocated_rollback_id_is_reused_without_second_uuid_or_broadcast(self):
+        with patch("week2.attempt.new_attempt_id", side_effect=AssertionError("second ID")):
+            record = attempt_record([{"step": 1, "attempt_id": "source"}], 1, "rollback", attempt_id="a" * 32)
+        self.assertEqual(record["id"], "a" * 32)
+        self.assertEqual(record["parent_id"], "source")
+        self.assertEqual(record["reason"], "rollback")
+
     def test_parent_is_row_producer_not_no_update_checkpoint_writer(self):
         rows = [{"step": 1, "attempt_id": "producer"}]
         a = attempt_record(rows, 1, "resume", {"id": "checkpoint-writer"})
@@ -132,6 +139,47 @@ class AttemptIntegrationTests(unittest.TestCase):
             extra = json.loads((store / latest["path"] / "extra_rank0.json").read_text())
             self.assertEqual(extra["loader"]["history"]["attempt"], c)
             self.assertEqual(extra["loader"]["history"]["rows"], rolled_rows)
+
+    def test_repeated_rollbacks_get_unique_branches_and_resume_keeps_destination(self):
+        with TemporaryDirectory() as temp, self.trainer(Path(temp)) as (run, committed):
+            root = Path(temp)
+            first, _, _ = run("first", *committed, "--checkpoint-at-start", "--stop-after", "1")
+            later, _, later_state = run("later", *committed, "--resume-committed")
+            store = root / "store/lineage"
+            old = {str(p.relative_to(store)): p.read_bytes() for p in store.rglob("*") if p.is_file()
+                   and p.parts[-1] not in ("latest.json", "commits.jsonl")}
+            r1, _, state1 = run("rollback-one", *committed, "--resume-committed", "--from-step", "1")
+            r2, _, state2 = run("rollback-two", *committed, "--resume-committed", "--from-step", "0")
+            b1, b2 = ("rollback-" + m["attempt"]["id"] for m in (r1, r2))
+            self.assertNotEqual(b1, b2)
+            self.assertEqual(r1["team7_checkpoint"]["branch"], b1)
+            self.assertEqual(r2["team7_checkpoint"]["branch"], b2)
+            # Both restore original main checkpoints, so event counts repeat;
+            # destination identity must not be derived from that count.
+            self.assertEqual(len(r1["rollback_events"]), 1)
+            self.assertEqual(len(r2["rollback_events"]), 1)
+            for m, b in ((r1, b1), (r2, b2)):
+                self.assertEqual(m["rollback_events"][-1]["branch"], b)
+                self.assertTrue(m["rollback_events"][-1]["from_path"].startswith("main/"))
+            for m, state in ((r1, state1), (r2, state2)):
+                self.assertEqual(state["trace"], later_state["trace"])
+                self.assertEqual(m["status"], "DRAFT_ROLLBACK_NOT_A_QUALITY_RESULT")
+                for key in state["model"]:
+                    self.assertTrue(torch.equal(state["model"][key], later_state["model"][key]))
+            entries = [json.loads(line) for line in (store / "commits.jsonl").read_text().splitlines()]
+            self.assertEqual({e["branch"] for e in entries}, {"main", b1, b2})
+            for e in entries:
+                manifest = json.loads((store / e["path"] / "MANIFEST.json").read_text())
+                self.assertEqual(manifest["branch"], e["branch"])
+                self.assertTrue(e["path"].startswith(e["branch"] + "/"))
+            for path, before in old.items():
+                self.assertEqual((store / path).read_bytes(), before)
+            resumed, _, _ = run("resumed", *committed, "--resume-committed")
+            self.assertEqual(resumed["team7_checkpoint"]["branch"], b2)
+            self.assertNotEqual(resumed["attempt"]["id"], r2["attempt"]["id"])
+            self.assertEqual(resumed["attempt"]["reason"], "resume")
+            self.assertEqual(resumed["rollback_events"], r2["rollback_events"])
+            self.assertTrue(json.loads((store / "latest.json").read_text())["path"].startswith(b2 + "/"))
 
     def test_initializer_policy_keeps_manifest_rows_and_checkpoint_lineage(self):
         # Exercise the real trainer's initializer metadata policy. Scientific initializer

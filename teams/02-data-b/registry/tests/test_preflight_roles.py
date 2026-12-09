@@ -117,3 +117,42 @@ def test_a_requirements_file_that_omits_an_import_is_reported(monkeypatch, tmp_p
     (tmp_path / "requirements-sft.txt").write_text("numpy\n")
     monkeypatch.setattr(pf, "ENV_DIR", tmp_path)
     assert any("torch" in p for p in pf.role_environment_problems("sft"))
+
+
+def test_v5_pk003_the_function_level_import_of_the_cleaner_is_in_the_closure_and_ftfy_is_required(monkeypatch, tmp_path):
+    pkgs, _ = pf.role_closure("cpu-worker")
+    assert "ftfy" in pkgs, "the active English cleaner imports ftfy inside a function"
+    assert pf.role_environment_problems("cpu-worker") == []
+    f = tmp_path / "req.txt"
+    f.write_text("\n".join(n for n in sorted(pf.requirement_names("cpu-worker")) if n != "ftfy"))
+    monkeypatch.setattr(pf, "requirements_file", lambda role: f)
+    assert any("ftfy" in p for p in pf.role_environment_problems("cpu-worker"))
+
+
+def test_v5_pk003_an_import_guarded_by_import_error_is_optional(tmp_path):
+    p = tmp_path / "m.py"
+    p.write_text("try:\n    import zstandard\nexcept ImportError:\n    zstandard = None\ndef f():\n    import ftfy\n    return ftfy\n")
+    assert pf._module_level_imports(p) == ["ftfy"]
+
+
+def test_v6_pk003_optional_packages_follow_the_selected_capability_in_both_gates(monkeypatch):
+    assert pf.role_environment_problems("cpu-worker") == []                                  # dedup off: lean recipe passes
+    assert any("pandas" in p for p in pf.role_environment_problems("cpu-worker", ("dedup",)))   # dedup on: its packages are required
+    assert pf.role_environment_problems("rl") == []                                           # native samplers need no vllm
+    pkgs, _ = pf.role_closure("rl")
+    if "vllm" in pkgs:
+        assert any("vllm" in p for p in pf.role_environment_problems("rl", ("vllm",)))
+    seen = []
+    import importlib.util
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda n, *a, **k: (seen.append(n), None)[1] if n in ("pandas", "scipy", "pygments", "vllm") else real(n, *a, **k))
+    pf.role_import_problems("cpu-worker")
+    assert not {"pandas", "scipy", "pygments"} & set(seen)                                    # the import gate skips them too
+    pf.role_import_problems("cpu-worker", ("dedup",))
+    assert {"pandas", "scipy", "pygments"} <= set(seen)
+
+
+def test_v6_pk003_the_environment_receipt_records_versions_platform_and_entry_hashes():
+    r = pf.environment_receipt("cpu-worker")
+    assert r["schema"] == "environment-receipt/1" and r["python"] and r["platform"] and r["entry_sha256"]
+    assert not set(r["packages"]) & {"pandas", "scipy", "pygments"}

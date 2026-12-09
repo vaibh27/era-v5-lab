@@ -247,6 +247,9 @@ def main(argv=None) -> int:
             write_exit_note(EXIT_FATAL, type(e).__name__, None, str(e))
         print(f"FATAL restore: {e}", file=sys.stderr)
         return EXIT_FATAL
+    if os.environ.get("V5_TEST_DUMP_RESTORE") and info:   # tests only: what this rank's restore returned
+        with open(os.path.join(os.environ["V5_TEST_DUMP_RESTORE"], f"restore_rank{rank}.json"), "w") as f:
+            json.dump({"rollback": info.get("rollback"), "branch": info.get("branch"), "step": info["step"]}, f)
     step = info["step"] if info else 0
     tokens = info["tokens"] if info else 0
     if rank == 0:

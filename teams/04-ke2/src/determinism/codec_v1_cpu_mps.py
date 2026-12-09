@@ -192,7 +192,7 @@ def measure(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tables", required=True, type=Path, help="directory containing Swati's v2 raw .npz tables")
+    parser.add_argument("--tables", required=True, type=Path, help="directory containing the KE2 v2 raw .npz tables")
     parser.add_argument("--codec-src", required=True, type=Path, help="kronecker-embeddings/src directory")
     parser.add_argument("--expected-tokenizer-sha256", default=TOKENIZER_SHA)
     parser.add_argument("--batch-size", type=int, default=512)

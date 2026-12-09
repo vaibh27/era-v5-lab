@@ -73,7 +73,7 @@ def test_production_ids_give_the_same_bits_as_val_bpb_under_the_lab_rule(tmp_pat
     mine = independent(big, monkeypatch, encode=big.encoder.encode)
 
     out = tmp_path / "val_bpb"
-    val_bpb.main(["--shards", str(big.shards), "--rule", "lab", "--max-batch-tokens", "64", "--repo", str(REPO),
+    val_bpb.main(["--shards", str(big.shards), "--allow-flat-shards", "--rule", "lab", "--max-batch-tokens", "64", "--repo", str(REPO),
                   "--model-config", str(big.config), "--tokenizer", str(big.tokenizer), "--tokenizer-sha256",
                   big.tokenizer_sha, "--byte-table", str(big.table), "--checkpoint", str(big.checkpoint), "--out", str(out)])
     theirs = json.loads((out / "val_bpb.json").read_text(encoding="utf-8"))["result"]["all"]

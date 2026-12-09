@@ -16,8 +16,10 @@ SCRIPT = ("from pathlib import Path; import sys,json; p=Path(sys.argv[1]); p.mkd
 class AllocationStore(qt.Fixture):
     N = 3
 
-    def run_queue(self, q, store, staged, work):
+    def run_queue(self, q, store, staged, work, legacy=False):
         adm = sv.load_admission(str(q) + ".admission.json")
+        if legacy:   # an older admission-v2 record: every older field, no per_pack map
+            adm = dict(adm, allocation={k: v for k, v in adm["allocation"].items() if k != "per_pack"})
         stages = [{"name": "fixture", "cmd": [sys.executable, "-B", "-c", SCRIPT, "{out}", "{part}", str(staged)]}]
         return sv.run(q, sv.LocalStore(store), stages, work, worker_class="shared", upload=["*.json"],
                       record=lambda out: {"pins": {}, "counts": {"tokens": 1}}, admission=adm, pilot_ledger=self.ledger,
@@ -38,6 +40,24 @@ class AllocationStore(qt.Fixture):
         self.assertIn("piece_bytes", str(cm.exception))
         self.assertEqual(len(staged.read_text().splitlines()), before)           # no stage started, no claim written
         self.assertFalse((store / "claims").exists() and any((store / "claims").glob("*--pc*")))
+
+    def test_v5_pk002_a_legacy_queue_without_the_per_pack_map_is_refused_before_any_claim_or_stage(self):
+        staged = self.tmp / "staged.txt"
+        q1, q2 = self.tmp / "a" / "q.jsonl", self.tmp / "b" / "q.jsonl"
+        self.assertEqual(self.make(q1, packs=("ind-hi-fw2",))[0], 0)
+        self.assertEqual(self.make(q2, packs=("ind-hi-fw2",), extra=["--piece-bytes", "20"])[0], 0)
+        empty = self.tmp / "e" / "corpus" / "shared"
+        with self.assertRaises(sv.StoreAllocationRefused) as cm:       # an empty store
+            self.run_queue(q1, empty, staged, self.tmp / "w1", legacy=True)
+        self.assertIn("per-pack allocation", str(cm.exception))
+        self.assertFalse(staged.exists())
+        self.assertFalse((empty / "claims").exists() and any((empty / "claims").iterdir()))
+        fenced = self.tmp / "f" / "corpus" / "shared"                  # a store already fenced to another policy
+        self.run_queue(q2, fenced, staged, self.tmp / "w2")
+        before = len(staged.read_text().splitlines())
+        with self.assertRaises(sv.StoreAllocationRefused):
+            self.run_queue(q1, fenced, staged, self.tmp / "w3", legacy=True)
+        self.assertEqual(len(staged.read_text().splitlines()), before)
 
     def test_a_different_policy_in_a_new_store_is_fine(self):
         staged = self.tmp / "staged.txt"

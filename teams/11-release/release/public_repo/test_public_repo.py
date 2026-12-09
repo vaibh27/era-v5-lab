@@ -75,6 +75,31 @@ def test_kept_code_that_imports_a_module_that_stays_out():
         assert pr.imports("def (") == [] and pr.imports("") == []
 
 
+PKG_USERS = {"a.py": "from perfkit.regions import region\n", "b.py": "import os\nfrom perfkit.bench import run\n",
+             "c.py": "from perfkit import bench, timer\n", "d.py": "import perfkit.timer\nimport perfkit\n",
+             "e.py": "from perfkit.timer import EventRecorder\n"}
+PKG_KEPT = ["teams/06-p/perfkit/__init__.py", "teams/06-p/perfkit/regions.py", "teams/06-p/perfkit/timer.py"]
+
+
+def test_a_kept_package_does_not_hide_its_modules_that_stay_out():
+    with tempfile.TemporaryDirectory() as d:
+        kept = sorted("teams/06-p/code/" + f for f in PKG_USERS) + PKG_KEPT
+        bench = "teams/06-p/perfkit/bench.py"
+        files = kept + [bench]
+        for f in files:
+            os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
+            with open(os.path.join(d, f), "w") as h:
+                h.write(PKG_USERS.get(f.rsplit("/", 1)[1], "") if "/code/" in f else "")
+        assert pr.imports_out(d, kept, files) == [
+            "teams/06-p/code/b.py line 2 imports perfkit.bench", "teams/06-p/code/c.py line 1 imports perfkit.bench"]
+        assert pr.imports_out(d, files, files) == []
+        assert pr.imports_out(d, kept[:5], files) == [
+            f"teams/06-p/code/{x}.py line {2 if x == 'b' else 1} imports perfkit" for x in "abcde"]
+        assert pr.submodules("perfkit", ["region"], PKG_KEPT[:1], files) == {}
+        assert pr.submodules("perfkit", ["bench", "timer"], PKG_KEPT[:1], files) == {
+            "perfkit.bench": [bench], "perfkit.timer": [PKG_KEPT[2]]}
+
+
 def test_scan_finds_each_kind():
     with tempfile.TemporaryDirectory() as d:
         bad = {"mail.txt": "a.person" + "@" + "mail.com", "key.txt": "one\n" + "AKIA" + "A" * 16,

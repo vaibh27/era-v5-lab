@@ -37,8 +37,16 @@ def check(folder):
     mans = [p for p in Path(folder).glob("*.json")]
     if len(mans) != 1:
         raise SystemExit(f"{folder}: expected one shard manifest, found {len(mans)}")
-    m = json.loads(mans[0].read_text(encoding="utf-8"))
-    binp, idxp = Path(folder) / m["payload_uri"], Path(folder) / m["index_uri"]
+    return check_manifest(mans[0])
+
+
+def check_manifest(manifest_path):
+    """V6-LD-003: (manifest, report) for the shard whose manifest is `manifest_path`, read IN PLACE: the payload and the index are the files the manifest names,
+    next to it. Nothing is copied or discovered by listing the folder, so a sibling that no manifest names is never looked at."""
+    manifest_path = Path(manifest_path)
+    folder = manifest_path.parent
+    m = json.loads(manifest_path.read_text(encoding="utf-8"))
+    binp, idxp = folder / m["payload_uri"], folder / m["index_uri"]
     n, docs, eos = int(m["token_count"]), int(m["doc_count"]), int(m["eos_token_id"])
     problems = []
     if sha256(binp) != m["payload_sha256"]:

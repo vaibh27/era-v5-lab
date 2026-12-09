@@ -2,7 +2,9 @@
 
 This is a component-level timing script, not a complete language-model or
 optimizer step. It uses a normalized JSON config so the Saturday production
-dimensions can be supplied without editing the script.
+dimensions can be supplied without editing the script. The shape comes from
+--config-json and the timer settings from --warmup and --repeats; none has a
+default in the code (TSAI's rule, 6 Dec).
 """
 
 from __future__ import annotations
@@ -44,7 +46,7 @@ def benchmark_step(step, device: torch.device, warmup: int, repeats: int) -> lis
     return samples
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--review-root", type=Path, required=True)
     parser.add_argument("--byte-table", type=Path, required=True,
@@ -54,9 +56,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--components", nargs="+", choices=("kegram", "layer_attention"),
                         default=("kegram", "layer_attention"),
                         help="components to time; use separate configs for different sequence lengths")
-    parser.add_argument("--warmup", type=int, default=3)
-    parser.add_argument("--repeats", type=int, default=10)
-    args = parser.parse_args(argv)
+    parser.add_argument("--warmup", type=int, required=True, help="untimed steps first (no default: TSAI's rule, 6 Dec)")
+    parser.add_argument("--repeats", type=int, required=True, help="timed steps (no default: TSAI's rule, 6 Dec)")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     if not torch.cuda.is_available():
         raise SystemExit("needs GPU run: CUDA is unavailable in this environment")
     if args.warmup < 1 or args.repeats < 2:

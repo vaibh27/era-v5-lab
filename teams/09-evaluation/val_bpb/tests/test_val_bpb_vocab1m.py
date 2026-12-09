@@ -275,7 +275,7 @@ def loaded(big):
 def run(tmp_path, big, *args, config=None, table=None):
     # --max-batch-tokens has no default: 4096 (Team 5's EVAL_BATCH_TOKENS, the old default) unless a test gives its own
     out = tmp_path / f"out{len(list(tmp_path.glob('out*')))}"
-    val_bpb.main(["--max-batch-tokens", "4096", *args, "--repo", str(REPO), "--model-config", str(config or big.config),
+    val_bpb.main(["--max-batch-tokens", "4096", *args, *(['--allow-flat-shards'] if '--shards' in args else []), "--repo", str(REPO), "--model-config", str(config or big.config),
                   "--tokenizer", str(big.tokenizer),
                   "--tokenizer-sha256", big.tokenizer_sha, "--byte-table", str(table or big.table), "--random-init",
                   "--out", str(out)])

@@ -84,7 +84,8 @@ Record the executed cleaner and config hashes from the committed part
 manifests and use a separate store when pins change.
 
 The [v1.4 cards](spec_v1_4/sheets/specv1_4_cards.md) cover scoped text repairs
-and shared email handling. v1.5 disabled five rules following the harm audit.
+and shared email handling. Cleaner v1.5 disabled five rules after the harm audit
+(#1590), and audit V2 disabled one more, DA-A4-002 (#1652).
 The current cleaner applies family-specific rules where scoped and shared key
 and email rules across admitted packs. Privacy coverage is limited to the
 patterns handled by these rules and the shard writer's secret backstop.

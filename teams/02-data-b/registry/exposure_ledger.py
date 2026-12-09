@@ -42,7 +42,7 @@ class ExposureRefused(ValueError):
 
 
 class ExposureLedger:
-    def __init__(self, path, cap, stage_caps=None, contract=None):
+    def __init__(self, path, cap, stage_caps=None, contract=None, adopt_legacy_budget=False):
         if isinstance(cap, bool) or not isinstance(cap, int) or cap < 0:
             raise ExposureRefused(f"cap must be a whole number >= 0, not {cap!r}")
         stage_caps = dict(stage_caps or {})
@@ -51,8 +51,10 @@ class ExposureLedger:
                 raise ExposureRefused(f"stage cap {k!r}: {v!r} must be a whole number >= 0 for a named stage")
         self.path, self.cap, self.stage_caps = Path(path), cap, stage_caps
         self._budget = json.dumps({"meter": METER_VERSION, "cap": cap, "stage_caps": dict(sorted(stage_caps.items()))}, sort_keys=True)
+        self._last_logged = None
         self._recovering = True                       # while opening, an append that a crash cut off is finished (the tail of the log tells which)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._repair_tail()                           # V5-PK-005: a torn last line is cut back before anything is appended
         self.db = sqlite3.connect(str(self.path) + ".db", timeout=60, isolation_level=None)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
@@ -66,19 +68,27 @@ class ExposureLedger:
         """)
         fresh = self.db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone() is not None and self.db.execute("SELECT 1 FROM meta WHERE k='contract'").fetchone() is None
         with self._txn():
-            if self.db.execute("SELECT 1 FROM meta WHERE k='contract'").fetchone() is None:
+            existed = self.db.execute("SELECT 1 FROM meta WHERE k='contract'").fetchone() is not None
+            if not existed:
                 self.db.execute("INSERT INTO meta VALUES ('contract', ?)", (contract or "",))
                 for k in FIELDS + ("reserved", "events"):
                     self.db.execute("INSERT OR IGNORE INTO meta VALUES (?, '0')", (k,))
                 self.db.execute("INSERT OR IGNORE INTO meta VALUES ('frontier', '')")
                 self.db.execute("INSERT OR IGNORE INTO meta VALUES ('exported', '0')")
                 if fresh and self.path.exists() and self.path.stat().st_size:
-                    self._import_log()                # V3-PK-005 review: an older JSONL log is the history; never start from zero
+                    self._import_log(adopt_legacy_budget)   # V3-PK-005 review: an older JSONL log is the history; never start from zero
+                    self.db.execute("INSERT OR REPLACE INTO meta VALUES ('budget_adopted', ?)", ("legacy JSONL import: " + self._budget,))
             elif contract is not None and self._meta("contract") != contract:
                 raise ExposureRefused(f"the budget was created with contract {self._meta('contract')!r}, not {contract!r}")
             stored = self._meta("budget")
-            if stored is None:                        # a new ledger, or one made before the identity was stored: bind it now
+            if stored is None:                        # a new ledger, or one made before the identity was stored
+                if existed and not adopt_legacy_budget:
+                    # V5-PK-006: a ledger that already holds history but no stored budget identity must not adopt whoever opens it first
+                    raise ExposureRefused("this ledger was made before the budget identity was stored, so its cap was never recorded. Opening it with a cap would let "
+                                          "the first opener choose the ceiling. Migrate it on purpose: open it once with adopt_legacy_budget=True and the intended cap and stage caps")
                 self.db.execute("INSERT INTO meta VALUES ('budget', ?)", (self._budget,))
+                if existed:
+                    self.db.execute("INSERT OR REPLACE INTO meta VALUES ('budget_adopted', ?)", ("legacy migration: " + self._budget,))
                 self.db.execute("INSERT OR IGNORE INTO meta VALUES ('exported', '0')")
             elif stored != self._budget:
                 raise ExposureRefused(f"the budget was created as {stored}, not {self._budget}: a changed cap or stage cap needs a new ledger")
@@ -136,29 +146,60 @@ class ExposureLedger:
         return 0
 
     def _flush(self):
-        """Append the outbox rows the log does not hold yet, in order, advancing the cursor per line. The caller holds the lock."""
+        """Append the outbox rows the log does not hold yet, in order, advancing the cursor per line. The caller holds the database lock.
+        V6-PK-005: the append is also one critical section across PROCESSES (an exclusive lock on <log>.lock), the tail is re-read under that lock (another
+        opener may have appended meanwhile) and a torn last line (a failed write in this very process, or another's crash) is cut back before anything is added."""
         done = int(self._meta("exported"))
         rows = self.db.execute("SELECT seq, obj FROM outbox WHERE seq > ? ORDER BY seq", (done,)).fetchall()
         if not rows:
             return
-        tail = self._tail_seq() if self._recovering else 0
-        for seq, obj in rows:
-            if seq > tail:
-                self._write_log(dict(json.loads(obj), seq=seq))
-            self.db.execute("UPDATE meta SET v=? WHERE k='exported'", (str(seq),))
-        self.db.execute("DELETE FROM outbox WHERE seq <= ?", (rows[-1][0],))
+        # the caller's transaction (_txn) already holds the cross-process lock on <log>.lock, so this append is one critical section across processes
+        self._repair_tail()                                   # a torn last line (a failed write in this process, or another's crash) is cut back first
+        size = self.path.stat().st_size if self.path.exists() else 0
+        if self._last_logged is not None and self._last_logged[0] == size:
+            tail = self._last_logged[1]                       # the file is exactly as this instance left it: no re-read
+        else:
+            tail = self._tail_seq()                           # another opener appended (or a failure left it unknown): what is really in the file now
+        try:
+            for seq, obj in rows:
+                if seq > tail:
+                    self._write_log(dict(json.loads(obj), seq=seq))
+                    tail = seq
+                self.db.execute("UPDATE meta SET v=? WHERE k='exported'", (str(seq),))
+            self.db.execute("DELETE FROM outbox WHERE seq <= ?", (rows[-1][0],))
+            self._last_logged = (self.path.stat().st_size if self.path.exists() else 0, tail)
+        except BaseException:
+            self._last_logged = None
+            self._repair_tail()                               # a write that failed half way leaves no torn line behind
+            raise
+
+    def _repair_tail(self):
+        """V5-PK-005, V6-PK-005: a crash or a failed write can leave a torn last line (no newline). It is cut back to the last complete line; its record is
+        still in the outbox (rows are deleted only after every line is written), so it is written again whole. Cheap on the hot path: one byte is read."""
+        if not self.path.exists() or not self.path.stat().st_size:
+            return
+        with open(self.path, "rb+") as f:
+            f.seek(-1, 2)
+            if f.read(1) == b"\n":
+                return
+            f.seek(0)
+            data = f.read()
+            f.truncate(data.rfind(b"\n") + 1)
 
     def _write_log(self, obj):
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps(obj, sort_keys=True) + "\n")
 
-    def _import_log(self):
+    def _import_log(self, adopt_legacy_budget=False):
         """Rebuild the state from an older JSONL log that has no database yet (events without the audit marker, and the old commit lines)."""
         committed = set()
         lines = self.path.read_text(encoding="utf-8").splitlines()
         if any('"seq"' in line for line in lines):
             raise ExposureRefused(f"{self.path} is the audit log of a ledger whose database is gone. It holds no reservations and no checkpoint "
                                   "totals, so it cannot recover the budget. Restore the database from a snapshot.")
+        if not adopt_legacy_budget:       # V6-PK-006: an older JSONL history has no stored cap; the first opener must not choose it silently
+            raise ExposureRefused(f"{self.path} is an older JSONL history with no stored budget identity. Importing it would let the first opener choose the "
+                                  "ceiling. Migrate it on purpose: open it once with adopt_legacy_budget=True and the intended cap and stage caps")
         for line in lines:
             if not line.strip():
                 continue
@@ -276,12 +317,13 @@ class ExposureLedger:
 
     def rollback(self, ckpt_id):
         """Move the frontier to an earlier accepted checkpoint. Attempts since then stay spent; they leave the accepted lineage."""
+        ckpt_id = ckpt_id or ""    # V5-PK-009: "" / None is the ORIGIN (no accepted checkpoint yet): a failure before the first checkpoint abandons its attempts too
         with self._txn():
-            if self.db.execute("SELECT 1 FROM checkpoints WHERE ckpt=?", (ckpt_id,)).fetchone() is None:
+            if ckpt_id and self.db.execute("SELECT 1 FROM checkpoints WHERE ckpt=?", (ckpt_id,)).fetchone() is None:
                 raise ExposureRefused(f"rollback to unknown checkpoint {ckpt_id}")
             self.db.execute("UPDATE events SET pending=0, abandoned=1 WHERE pending=1")
             self.db.execute("UPDATE meta SET v=? WHERE k='frontier'", (ckpt_id,))
-            self._log({"rollback": ckpt_id})
+            self._log({"rollback": ckpt_id or None})
 
     # -- reports -------------------------------------------------------------------------------------------------
     def totals(self):

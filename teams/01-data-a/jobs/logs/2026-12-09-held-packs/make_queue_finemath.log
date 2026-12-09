@@ -1,0 +1,7 @@
+start 2026-12-09T14:10:02Z
+python3 teams/02-data-b/pipeline/stream_v1.py make-queue --source-list teams/02-data-b/supply/source_list_v1_files_math.csv --pack math-finemath --registry teams/02-data-b/registry/source_registry_v1.csv --lanes teams/02-data-b/supply/source_list_v1_caps_1t.csv --out <scratch>/q_finemath.json
+refused: admission refused: pack math-finemath: dataset huggingfacetb/finemath is active='no'; held by Data A: gold harm test over the limit: cleaner v1.5 changes or drops 2 of 86 gold documents, the limit is 1 (jobs/logs/2026-12-07-v15-preflight/harm.txt)
+real 0.19
+user 0.14
+sys 0.02
+exit=2

@@ -1,16 +1,18 @@
-# G6 mixture loader, stage 1. PLACEHOLDER values where marked: swap in the real ones when they are given.
+# G6 mixture loader, stage 1, on the final indic3 dictionary (TSAI, G6 9 Dec: Team 6 switches this file to indic3).
+# PLACEHOLDER values where marked (shard roots, weights, sources): swap in the real ones when TSAI gives the stage values.
 # Relative paths are relative to this file. Read by dataio.mixture (MixtureLoader, contract_factory via G6_MIXTURE_CONFIG).
 seed: 1234
 
 shards:
   roots: [$G6_SHARD_ROOT]            # PLACEHOLDER: Team 3's shard-v1 release (or synthetic shards for the proofs)
   split: train
-  tokenizer_sha256: e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b   # p1536
-  dictionary_sha256: e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b  # PLACEHOLDER: p1536, as the
-                                     # synthetic proof shards use; the run sets the final dictionary's sha (indic3)
-  eos_id: 130822
+  tokenizer_sha256: e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b   # the frozen p1536
+                                     # tokenizer_p1536.json inside the indic3 package (Team 2 pins_v1.json pairs the two)
+  dictionary_sha256: 12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584  # indic3,
+                                     # v5p-top1m-indic3-forced6-2026-12-06 (#1510; V = 1,287,967, the head pads to 1,288,064)
+  eos_id: 130822                     # ids 0-131,071 are p1536 unchanged in indic3, so EOS and pad keep their ids
   bos_id: 130822                     # first input of each doc: EOS (TSAI 3 Dec rule; old p1536 BOS was 130725)
-  pad_id: 130726                     # p1536 pad: input on padding positions
+  pad_id: 130726                     # input on padding positions: in the reserved block 130,725-131,071 (no shard id)
   verify: full                       # size | full (full also hashes every .bin; once per shard with index_cache_dir)
   missing: error                     # error | renormalise (renormalise only for partial sample sets; logged)
 
@@ -24,10 +26,13 @@ total_batches: null                  # set for a real run: start-up warns from a
 weights:
   file: weights_equal.yaml           # PLACEHOLDER until the 5 Dec decisions; weights_skewed.yaml is the second test set
 
-byte_table: ../../../04-ke2/results/tables/p1536-s0/raw_table_P32.npz   # Team 4: bytes per token (byte_lengths)
-# The final dictionary's form (indic3; sha256 of #1510's byte_table.sha256 when the folder's copy is byte-identical):
-# byte_table: {folder: <plain byte table folder>, sha256: 5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb,
-#              dictionary_manifest: <dictionary package>/MANIFEST.json}
+byte_table:                          # indic3 plain byte table: bytes per token (byte_lengths) for all 1,287,967 ids
+  folder: $G6_BYTE_TABLE_DIR         # the archive's byte_table/ folder (byte_table.sha256 and the three table files)
+  sha256: 5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb   # its byte_table.sha256; must be the
+                                     # pin of dictionary_sha256 in byte_table_pins.json
+  dictionary_manifest: $G6_DICTIONARY_DIR/MANIFEST.json   # recomputed digest = dictionary_sha256, vocab_size = rows
+# Synthetic proofs and tests that use p1536-range ids may set byte_table to Team 4's p1536 table instead:
+# ../../../04-ke2/results/tables/p1536-s0/raw_table_P32.npz
 packing:                             # changes the batches (in config_sha256): a resume needs the same values
   pool: 16                           # windows a row can choose from for the rest (Team 5's run.pack_pool)
   always_on:                         # per always-on entry (weights file)

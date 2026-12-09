@@ -650,7 +650,8 @@ class MixtureLoader:
                 capped.add(i)
                 self._cap_hit = self._cap_hit or f"batch {plan.n}: {name}"
                 if g < 0 and self._on_exhausted == "stop":
-                    return False                      # V2-LD-003: no other pack takes its place; buffered windows drain, then CapReached
+                    return False                      # V2-LD-003: no other pack takes its place; buffered windows drain while a batch can still
+                                                      # take one, then CapReached (a batch with no ordinary window raises, see layout)
                 continue
             plan.pulled_tokens[i] = x + m
             pool.append(Window(i, x, m, d, off, plan.rows))
@@ -753,6 +754,7 @@ class MixtureLoader:
         for r in range(R):
             rows[r].sort(key=lambda q: -q[3])
         out = []
+        cap_seen, ordinary = None, False             # a cap refused a pull while this batch was laid out; the batch holds an ordinary window
         for r in range(R):
             col = 0
             for i, d, off, m in rows[r]:
@@ -763,6 +765,7 @@ class MixtureLoader:
             while True:
                 self._cap_hit = None
                 self._fill(plan, L, -1)
+                cap_seen = cap_seen or self._cap_hit
                 best = -1
                 if col == 0 and rest and plan.rows - rest[0].pooled_at >= self._rest_wait_rows:
                     best = 0                          # the oldest window has waited long enough
@@ -782,8 +785,14 @@ class MixtureLoader:
                 out.append((i, d, off, m, r, col))
                 plan.placed_tokens[i] += m
                 col += m
+                ordinary = True
             free[r] = L - col
             plan.rows += 1
+        if cap_seen and not ordinary and self._on_exhausted == "stop":
+            # Under the default "stop", after a cap no batch may carry the always-on share alone (V3-LD-001), also while ordinary windows
+            # still wait in the pool: none of them fits the space the always-on pieces left (or they filled every row), and no new window
+            # can be pulled. Those waiting windows are the pending tail of the stop. Raised before the plan is committed (layout() steps a copy).
+            raise CapReached(cap_seen)
         for r in range(R):                            # top up row ends with pieces of entries short of their share
             while free[r] > 0 and self.always_on:
                 real = sum(plan.placed_tokens)

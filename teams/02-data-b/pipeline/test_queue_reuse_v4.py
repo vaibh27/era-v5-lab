@@ -48,6 +48,19 @@ class Reuse(qt.PK001Launcher):
         self.assertEqual(len(sv.read_queue(q)), 3)                                       # the frozen queue, not a rebuilt one of one part
         self.assertEqual(before, (q.read_bytes(), Path(str(q) + ".admission.json").read_bytes()))
 
+    def test_v5_pk008_a_queue_without_a_request_record_resumes_only_with_the_explicit_override(self):
+        q, _ = self.build()
+        Path(str(q) + ".request.json").unlink()                                          # a queue made before the request record
+        before = (q.read_bytes(), Path(str(q) + ".admission.json").read_bytes())
+        _, r = self.build(MAX_PARTS="1")                                                  # and a changed limit
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("no request record", r.stderr)
+        self.assertIn("RESUME_FROZEN=1", r.stderr)
+        _, r = self.build(MAX_PARTS="1", RESUME_FROZEN="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("FROZEN RESUME", r.stdout)
+        self.assertEqual(before, (q.read_bytes(), Path(str(q) + ".admission.json").read_bytes()))
+
     def test_current_caps_set_to_zero_are_a_changed_request_too(self):
         q, _ = self.build()
         with open(self.caps, newline="") as f:

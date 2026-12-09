@@ -214,7 +214,7 @@ def test_the_independent_scorer_gives_val_bpbs_bits_on_the_folder(tmp_path, dic,
                                              config_path="tiny", tokenizer_path=dic.tok, table_path=dic.table,
                                              encode=dic.encoder.encode, duplicate_rows=dic.duplicates, pos_dim=POS)
     out = tmp_path / "val_bpb"
-    val_bpb.main(["--shards", str(dic.shards), "--rule", "lab", "--max-batch-tokens", "64", "--repo", str(REPO),
+    val_bpb.main(["--shards", str(dic.shards), "--allow-flat-shards", "--rule", "lab", "--max-batch-tokens", "64", "--repo", str(REPO),
                   "--model-config", str(dic.config), "--tokenizer", str(dic.tok), "--tokenizer-sha256", dic.sha,
                   *table_flags(dic), "--checkpoint", str(dic.checkpoint), "--out", str(out)])
     theirs = json.loads((out / "val_bpb.json").read_text(encoding="utf-8"))["result"]["all"]
@@ -386,7 +386,7 @@ def test_verify_cli_accepts_shards_and_ids_for_gate_a(tmp_path, dic, monkeypatch
 
     # 2. With --shards, CLI passes Gate A and records shards_sha256
     out_shards = tmp_path / "proof_shards.json"
-    monkeypatch.setattr(sys, "argv", [*base_argv, "--shards", str(dic.shards), "--out", str(out_shards)])
+    monkeypatch.setattr(sys, "argv", [*base_argv, "--shards", str(dic.shards), "--allow-flat-shards", "--out", str(out_shards)])
     assert verify_bpb_scorer.main() == 0
     proof_s = json.loads(out_shards.read_text(encoding="utf-8"))
     assert proof_s["match"] is True and proof_s["groups_match"] is True

@@ -1,0 +1,12 @@
+{
+ "schema": "campaign-contract/1",
+ "contract": "axiom-10t-v1",
+ "total_cap": 10000000000000,
+ "unit": "native indic3 non-padding processed tokens (dictionary 12940ddad79d...), one global batch counted once across ranks; padding, generation, verifier and evaluation work are counted in separate fields and never as training tokens",
+ "authority": "TSAI: 10T total across all stages (TEN_T_LEDGER.md). Stage shares and the Indic fraction in that ledger are drafts, not part of this contract.",
+ "rules": [
+  "a paid launch must open the exposure ledger with this contract id and this total cap",
+  "a stage cap may not exceed the total and the stage caps are optional",
+  "an attempt of unknown size is charged in full"
+ ]
+}

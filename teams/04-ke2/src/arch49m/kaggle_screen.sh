@@ -1,7 +1,7 @@
 #!/bin/bash
 # Design task 4 screen on a Kaggle notebook with two GPUs (Internet on). The whole notebook is one cell:
 #
-#   !git clone -q -b ke2-task4-arch49m https://github.com/dattatreyamanjunath/era-v5-lab.git /tmp/repo \
+#   !git clone -q <repository URL> /tmp/repo \
 #       && bash /tmp/repo/teams/04-ke2/src/arch49m/kaggle_screen.sh
 #
 # Run it with "Save Version > Save & Run All" so it keeps going without the browser (Kaggle stops a session at 12 h).
@@ -10,7 +10,7 @@
 # launch so arms pushed later (n-gram, depth attention, MTP) join the queue. Everything lands in /kaggle/working.
 # Env: EVAL_BATCH_TOKENS (required; train_week2 held-out scoring budget, no default),
 # QUEUE (arm:seed,... ; default: every arm at 1234 then 1235), HEAD (skip the timing and use this head),
-# OUT (default /kaggle/working; on Colab e.g. /content/out), GPUS (default 0,1; on a one-GPU Colab: 0).
+# OUT (default /kaggle/working; on Colab, any writable folder), GPUS (default 0,1; on a one-GPU Colab: 0).
 # On one GPU the two timing runs go one after the other.
 set -euo pipefail
 REPO=/tmp/repo

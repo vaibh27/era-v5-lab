@@ -149,7 +149,7 @@ class RollbackTests(unittest.TestCase):
                 record = summary(stopped)['rollback_events'][-1]
                 self.assertEqual(record['from_path'], source['path'])
                 self.assertEqual(record['tokens'], sum(row.get('train/scored_tokens', 0) for row in checkpoint['rows']))
-                self.assertEqual(record['branch'], source['branch'])
+                self.assertEqual(record['branch'], 'rollback-' + json.loads((stopped/'manifest.json').read_text())['attempt']['id'])
                 self.assertFalse(record['replay_guaranteed'])
                 self.assertNotIn('skip_batches', record)
                 # Restore an older step despite newer commits; losses/model match uninterrupted training.
@@ -159,7 +159,7 @@ class RollbackTests(unittest.TestCase):
                 self.assertFalse(summary(rolled)['eligible_for_quality_comparison'])
                 self.assertEqual((store/source['path']/'MANIFEST.json').read_bytes(), source_manifest)
                 self.assertEqual(summary(rolled)['run_id'], 'rollback')
-                self.assertEqual({entry['branch'] for entry in entries()}, {'main'})
+                self.assertEqual({entry['branch'] for entry in entries()}, {'main', 'rollback-' + json.loads((rolled/'manifest.json').read_text())['attempt']['id']})
                 manifest = json.loads((rolled/'manifest.json').read_text())
                 self.assertEqual(manifest['status'], 'DRAFT_ROLLBACK_NOT_A_QUALITY_RESULT')
                 self.assertEqual(manifest['team7_checkpoint']['restore']['from_path'], source['path'])
@@ -168,6 +168,7 @@ class RollbackTests(unittest.TestCase):
                 self.assertEqual(len((rolled/'losses.txt').read_text().splitlines()), 5)
                 inherited = run('inherited', *resume)
                 self.assertEqual(summary(inherited)['rollback_events'], summary(rolled)['rollback_events'])
+                self.assertEqual(json.loads((inherited/'manifest.json').read_text())['team7_checkpoint']['branch'], manifest['team7_checkpoint']['branch'])
                 native = run('native', '--resume', str(rolled/'checkpoint.pt'))
                 self.assertEqual(summary(native)['rollback_events'], summary(rolled)['rollback_events'])
                 for changed in (False, True):

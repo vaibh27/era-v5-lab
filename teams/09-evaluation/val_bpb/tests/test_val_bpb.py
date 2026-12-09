@@ -159,7 +159,7 @@ def test_text_and_shard_paths_give_identical_bits(tmp_path, art, monkeypatch):
     write_packs(tmp_path / "text")
     write_shards(tmp_path / "shards", art)
     a = run(tmp_path, art, monkeypatch, "--packs", str(tmp_path / "text"))
-    b = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))
+    b = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")
     for x, y in zip(a["result"]["packs"], b["result"]["packs"]):
         assert x["pack"] == y["pack"]
         assert (x["docs"], x["utf8_bytes"], x["scored_tokens"]) == (y["docs"], y["utf8_bytes"], y["scored_tokens"])
@@ -182,7 +182,7 @@ def test_outputs_record_no_local_folder_names(tmp_path, art, monkeypatch):
 
 def test_shard_mode_divides_by_n_raw_bytes(tmp_path, art, monkeypatch):
     write_shards(tmp_path / "shards", art, raw_extra=7)  # stored text 7 bytes longer than the decoded tokens
-    doc = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))
+    doc = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")
     for r in doc["result"]["packs"]:
         n_docs = len(TEXTS[r["pack"]])
         decoded = sum(len(t.encode("utf-8")) for t in TEXTS[r["pack"]])
@@ -194,7 +194,7 @@ def test_shard_mode_divides_by_n_raw_bytes(tmp_path, art, monkeypatch):
 def test_shard_mode_rejects_n_bytes_that_do_not_match_the_tokens(tmp_path, art, monkeypatch):
     write_shards(tmp_path / "shards", art, n_bytes_extra=1)
     with pytest.raises(ValueError, match="n_bytes"):
-        run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))
+        run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")
 
 
 def test_text_mode_counts_documents_that_are_not_nfc(tmp_path, art, monkeypatch):
@@ -218,7 +218,7 @@ def test_shard_mode_checks_the_lane_of_every_shard(tmp_path, art, monkeypatch):
     write_shards(tmp_path / "shards", art, texts_by_pack=one, lane="english", index=0)
     write_shards(tmp_path / "shards", art, texts_by_pack=one, lane="code", index=1)  # the second shard is wrong
     with pytest.raises(SystemExit, match="validation-000001"):
-        run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))
+        run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")
 
 
 def test_shard_mode_refuses_a_shard_without_a_lane(tmp_path, art, monkeypatch):
@@ -226,7 +226,7 @@ def test_shard_mode_refuses_a_shard_without_a_lane(tmp_path, art, monkeypatch):
     write_shards(tmp_path / "shards", art, texts_by_pack=one, lane="english", index=0)
     write_shards(tmp_path / "shards", art, texts_by_pack=one, lane=None, index=1)  # the second shard has no lane
     with pytest.raises(SystemExit, match="no capability_lane in en-dclm-validation-000001"):
-        run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))
+        run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")
 
 
 def test_shard_mode_scores_only_the_chosen_split(tmp_path, art, monkeypatch):
@@ -234,7 +234,7 @@ def test_shard_mode_scores_only_the_chosen_split(tmp_path, art, monkeypatch):
     write_shards(tmp_path / "shards", art, texts_by_pack=one, lane="english", split="validation")
     write_shards(tmp_path / "shards", art, texts_by_pack={"en-dclm": ["train text " * 20]}, lane="english",
                  split="train")
-    doc = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))
+    doc = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")
     assert doc["result"]["all"]["docs"] == len(TEXTS["en-dclm"])
     assert doc["result"]["packs"][0]["lane_checked_shards"] == 1
 
@@ -301,7 +301,7 @@ def test_both_rules_give_identical_bits_on_text_and_shards(tmp_path, art, monkey
     write_shards(tmp_path / "shards", art)
     for rule in ("production", "lab"):
         a = run(tmp_path, art, monkeypatch, "--packs", str(tmp_path / "text"), "--rule", rule)
-        b = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--rule", rule)
+        b = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards", "--rule", rule)
         assert a["header"]["rule"] == b["header"]["rule"] == rule
         for x, y in zip(a["result"]["packs"], b["result"]["packs"]):
             assert (x["docs"], x["utf8_bytes"], x["scored_tokens"]) == (y["docs"], y["utf8_bytes"], y["scored_tokens"])
@@ -310,8 +310,8 @@ def test_both_rules_give_identical_bits_on_text_and_shards(tmp_path, art, monkey
 
 def test_production_scores_one_eos_per_document_and_adds_no_bytes(tmp_path, art, monkeypatch):
     write_shards(tmp_path / "shards", art)
-    prod = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"))["result"]
-    lab = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--rule", "lab")["result"]
+    prod = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards")["result"]
+    lab = run(tmp_path, art, monkeypatch, "--shards", str(tmp_path / "shards"), "--allow-flat-shards", "--rule", "lab")["result"]
     for p, q in zip(prod["packs"], lab["packs"]):
         assert p["scored_tokens"] == q["scored_tokens"] + p["docs"]   # one EOS target per document
         assert p["utf8_bytes"] == q["utf8_bytes"]                     # ... with 0 bytes: same denominator
@@ -322,8 +322,8 @@ def test_shard_windows_start_and_end_by_rule(tmp_path, art):
     write_shards(tmp_path / "shards", art, texts_by_pack={"en-dclm": TEXTS["en-dclm"][:1]})
     manifests = sorted((tmp_path / "shards").glob("*-validation-*.json"))
     ids = art.encode(TEXTS["en-dclm"][0])
-    prod = val_bpb.ShardWindows(manifests, art, 16, rule="production")
-    lab = val_bpb.ShardWindows(manifests, art, 16, rule="lab")
+    prod = val_bpb.ShardWindows(manifests, art, 16, rule="production", binding={"strict": False})
+    lab = val_bpb.ShardWindows(manifests, art, 16, rule="lab", binding={"strict": False})
     assert prod.windows[0][0][0] == EOS and lab.windows[0][0][0] == art.bos_id     # start token
     assert prod.windows[-1][1][-1] == EOS and prod.windows[-1][2][-1] == 0         # final EOS: a target, 0 bytes
     assert [t for w in lab.windows for t in w[1]] == ids                           # lab: text tokens only
@@ -428,5 +428,5 @@ def test_production_eos_opens_its_own_window_when_the_text_fills_the_last_one(tm
         m[f"{key}_uri"] = sid + ext
         m[f"{key}_sha256"] = hashlib.sha256((root / (sid + ext)).read_bytes()).hexdigest()
     (root / f"{sid}.json").write_text(json.dumps(m), encoding="utf-8")
-    w = val_bpb.ShardWindows([root / f"{sid}.json"], art, n, rule="production").windows
+    w = val_bpb.ShardWindows([root / f"{sid}.json"], art, n, rule="production", binding={"strict": False}).windows
     assert len(w) == 3 and w[-1] == ([text_ids[-1]], [EOS], [0])  # the EOS alone, context = the last text token

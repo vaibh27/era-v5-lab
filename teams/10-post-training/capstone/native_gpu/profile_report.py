@@ -46,7 +46,8 @@ profile_in = {
 }
 prof = npf.build_profile(profile_in)
 extra = {"label": label, "prompt_tokens_min_max_mean": [min(plen.values()), max(plen.values()), round(statistics.mean(plen.values()), 1)],
-         "steps": len(steps), "updates": counts["updates"], "step_s_p50": q(step_s, 0.5), "step_s_p95": q(step_s, 0.95), "step_s_first": step_s[0],
+         "steps": len(steps), "updates": counts["updates"], "optimizer_steps": counts["optimizer_steps"], "rollout_rounds": counts["rollout_rounds"],
+         "learner_target_exposures": counts["learner_target_exposures"], "step_s_p50": q(step_s, 0.5), "step_s_p95": q(step_s, 0.95), "step_s_first": step_s[0],
          "step_s_median_after_first": statistics.median(step_s[1:]) if len(step_s) > 1 else None,
          "useful_action_tokens": sampled, "trained_target_tokens": counts["accepted_target_tokens"],
          "useful_action_tokens_per_s_of_steps": round(sampled / steps_total, 1),

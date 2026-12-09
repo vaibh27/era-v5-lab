@@ -15,9 +15,9 @@
 5. writes screen.json and screen.md: bits per byte per point, median tokens/s over the last 90% of steps, peak GPU
    memory (the trainer's gpu_peak_gb), steps completed, the sha256 of every input and config, and the git head.
 
---steps must be a multiple of 3. 2,442 steps of 8 x 1,024 positions = 20.0M tokens; the #1098 screen's A0 (mukund-23) reached 20M in about
-1.9 h on one T4 (2,914 tokens/s), so the eight arms take about 15 GPU hours, about 8 h on two T4s, less when arms are
-killed. --dry-run prints every command and writes the runtime files without training (for checking on a laptop).
+--steps must be a multiple of 3. 2,442 steps of 8 x 1,024 positions = 20.0M tokens; the #1098 screen's A0 reached 20M in about
+1.9 h on one GPU (2,914 tokens/s), so the eight arms take about 15 GPU hours, about 8 h on two GPUs, less when arms are
+killed. --dry-run prints every command and writes the runtime files without training (for checking without a GPU).
 With the default --no-checkpoint the trainer installs no SIGTERM handler, so a killed arm stops at once and its last
 few metric rows (up to the trainer's run.flush_every_steps) may be missing; the kill point itself was already read.
 The exit code is 1 when any arm that was not killed exited non-zero (a killed arm exits -15 or -9 by design).

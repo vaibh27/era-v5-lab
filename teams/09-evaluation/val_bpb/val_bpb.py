@@ -287,19 +287,16 @@ def non_nfc(texts) -> tuple[int, int]:
 SHARD_MAGIC, SHARD_VERSION, SHARD_HEADER = 20261025, 2, 1024
 
 
-def find_shards(folder: Path, split: str | None = "validation") -> dict[str, list[Path]]:
-    """Shard manifests (<shard_id>.json with a payload_uri) of one split under folder, grouped by pack_id."""
+def find_shards(folder: Path, split: str | None = "validation", manifest_list=None, allow_flat: bool = False):
+    """(shards, catalog): the manifests of one split, grouped by pack_id, chosen by shard_contract.discover (a synced
+    store's done markers, or a pinned manifest list; a flat folder only with allow_flat), and the catalog that names
+    how they were chosen and its digest (V6-PA-002)."""
+    import shard_contract
+    cat = shard_contract.discover(folder, split, manifest_list, allow_flat)
     shards: dict[str, list[Path]] = {}
-    for p in sorted(folder.rglob("*.json")):
-        if "__MACOSX" in p.parts or p.name.startswith("._"):
-            continue
-        try:
-            j = json.loads(p.read_text(encoding="utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            continue
-        if isinstance(j, dict) and "payload_uri" in j and "shard_id" in j and (split is None or j.get("split") == split):
-            shards.setdefault(j["pack_id"], []).append(p)
-    return shards
+    for p, j in cat.items:
+        shards.setdefault(j["pack_id"], []).append(p)
+    return shards, cat
 
 
 class ShardWindows:
@@ -312,9 +309,11 @@ class ShardWindows:
     """
 
     def __init__(self, manifests: list[Path], artifacts, seq_len: int, limit: int | None = None,
-                 rule: str = "production"):
+                 rule: str = "production", binding: dict | None = None):
         import numpy as np
         import pyarrow.parquet as pq
+        import shard_contract
+        binding = binding or {}
 
         self.windows, self.window_slices = [], []
         self.raw_bytes = self.encoded_bytes = self.tokens = self.document_count = 0
@@ -328,13 +327,12 @@ class ShardWindows:
             for key in ("payload", "index", "sample_metadata"):
                 if sha256_file(root / j[f"{key}_uri"]) != j[f"{key}_sha256"]:
                     raise ValueError(f"{mpath.name}: {key} file sha256 differs from its manifest")
-            if j.get("tokenizer_sha256") != artifacts.tokenizer_sha:
-                raise ValueError(f"{mpath.name}: tokenizer {str(j.get('tokenizer_sha256'))[:12]} is not the one loaded "
-                                 f"({str(artifacts.tokenizer_sha)[:12]})")
             raw = (root / j["payload_uri"]).read_bytes()
             head = np.frombuffer(raw[:SHARD_HEADER], dtype="<i4")
-            if (int(head[0]), int(head[1]), int(head[2])) != (SHARD_MAGIC, SHARD_VERSION, j["token_count"]):
-                raise ValueError(f"{mpath.name}: unexpected .bin header {head[:3].tolist()}")
+            shard_contract.check_binding(
+                mpath.name, j, head, tokenizer_sha=artifacts.tokenizer_sha, eos_id=binding.get("eos_id"),
+                vocab=len(artifacts.lengths), dictionary_sha=binding.get("dictionary_sha"),
+                encoder_sha=binding.get("encoder_sha"), strict=binding.get("strict", True))
             toks = np.frombuffer(raw[SHARD_HEADER:], dtype="<u4")
             idx = np.load(root / j["index_uri"])
             docs = pq.read_table(root / j["sample_metadata_uri"],
@@ -473,14 +471,20 @@ def check_lanes(pack: str, manifests: list[Path], expected: str | None) -> str:
 
 
 def run_shards(t5, model, art, a, seq_len, amp) -> dict:
-    shards = find_shards(a.shards, a.split)
+    import shard_contract
+    try:
+        shards, catalog = find_shards(a.shards, a.split, a.manifest_list, a.allow_flat_shards)
+    except shard_contract.ShardContractError as e:
+        sys.exit(f"shard set refused: {e}")
     if not shards:
         sys.exit(f"no {a.split} shard manifests under {a.shards}")
+    a.shard_catalog = catalog.identity()
+    binding = {"dictionary_sha": a.dictionary_sha256, "encoder_sha": a.encoder_sha256, "strict": catalog.mode != "flat"}
     lane_of = lane_table(a)
     packs = []
     for i, pack in enumerate(sorted(shards), 1):
         lane = check_lanes(pack, shards[pack], lane_of.get(pack))
-        ds = ShardWindows(shards[pack], art, seq_len, a.max_docs_per_pack, rule=a.rule)
+        ds = ShardWindows(shards[pack], art, seq_len, a.max_docs_per_pack, rule=a.rule, binding=binding)
         t0 = time.perf_counter()
         result = t5.evaluate(model, ds, 1, a.device, amp, max_batch_tokens=a.max_batch_tokens)
         seconds = time.perf_counter() - t0
@@ -647,6 +651,12 @@ def parse(argv=None):
                     "final EOS scored) or lab (BOS start, final EOS not scored; the default with --reference-metrics)")
     ap.add_argument("--limit-all", type=float, default=LIMIT_ALL, help="reference check: |bpb difference| for ALL")
     ap.add_argument("--limit-group", type=float, default=LIMIT_GROUP, help="reference check: per group")
+    ap.add_argument("--manifest-list", type=Path, help="--shards: a JSON list of {path, sha256}; exactly these manifests are "
+                    "scored (a synced store with done/ is read through its done markers instead)")
+    ap.add_argument("--allow-flat-shards", action="store_true", help="--shards: accept a flat folder of manifests (test packs); "
+                    "the result records selection=flat")
+    ap.add_argument("--dictionary-sha256", help="--shards: the run's dictionary sha256 (required when the shards carry one)")
+    ap.add_argument("--encoder-sha256", help="--shards: the run's encoder binary sha256")
     ap.add_argument("--split", default="validation", help="--shards: the manifests' split to score (default validation)")
     ap.add_argument("--repo", type=Path, help="your era-v5-lab checkout (Team 5's harness, byte table, pack table)")
     ap.add_argument("--model-config", type=Path, required=True, help="the run's manifest.json (its config.model)")
@@ -734,6 +744,7 @@ def main(argv=None) -> int:
                 "duplicate_rows_sha256": art.duplicate_rows_sha, "pos_dim": art.pos_dim} if plain else {}),
             "model_config": shown(a.model_config, a.repo), "model_config_sha256": sha256_file(a.model_config),
             "pack_table_sha256": sha256_file(a.pack_table) if (a.packs or a.shards) else None,
+            **({"shard_catalog": a.shard_catalog} if a.shards else {}),
             "input": shown(a.packs or a.shards or a.jsonl, a.repo), "sources": shown(a.sources, a.repo),
             "weights": weights, "device": a.device, "precision": precision,
             "max_docs_per_pack": a.max_docs_per_pack, "max_batch_tokens": a.max_batch_tokens,

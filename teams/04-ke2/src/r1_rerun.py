@@ -24,7 +24,7 @@ itself, and the next one starts on a clean GPU):
         lose the other's times;
   bf16  kegram_gate/bench_kegram_step.py (#1304): the KE-gram embedding step;
   bf16  kegram_gate/bench_lattn_step.py --all-blocks (#1321): the layer attention of every block, their sum, and the peak
-        memory, which is the deepest block's (Swati's ask).
+        memory, which is the deepest block's (the team lead's ask).
 fp32 and bf16 times are reported apart and never added (TSAI on #1329).
 All three run through src/run_capped.py (PyTorch's allocator capped at 90% of the card). Without the cap, a shape that does
 not fit can run from shared system memory instead of failing, many times slower and with nothing in the output to say so

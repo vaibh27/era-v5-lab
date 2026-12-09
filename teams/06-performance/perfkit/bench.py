@@ -186,9 +186,17 @@ def build(cfg: dict, device: torch.device) -> Setup:
     run["batch_size"] = resolve_batch(run["batch_size"])
     seed_everything(run["seed"])
     dtype = choose_dtype(run["dtype"], device, notes)
-    loader = Loader(data["source"], run["batch_size"], mcfg.block_size, device, data_dir=data["dir"],
-                    vocab_size=mcfg.vocab_size, seed=run["seed"], tokenizer_path=data["tokenizer_path"],
-                    prefetch=data["prefetch"])
+    if data["source"] == "mixture":            # the production loader inside the timed step (perfkit/mixture_source.py)
+        from perfkit.mixture_source import MixtureSource
+        if mcfg.embedding == "ke1":
+            raise ValueError("data.source=mixture: model.embedding=ke1 needs the tokenizer's byte strings; use ke2 or table")
+        loader = MixtureSource(data.get("mixture_config"), run["batch_size"], mcfg.block_size, device, mcfg.vocab_size)
+        notes.append("data.source=mixture: the mixture loader's own prefetch thread (its runtime.prefetch) replaces "
+                     "data.prefetch; models.gpt takes no doc_ids, so attention is not split per document")
+    else:
+        loader = Loader(data["source"], run["batch_size"], mcfg.block_size, device, data_dir=data["dir"],
+                        vocab_size=mcfg.vocab_size, seed=run["seed"], tokenizer_path=data["tokenizer_path"],
+                        prefetch=data["prefetch"])
     schedule = cfg["optim"]["schedule"]
     if schedule != "constant":
         notes.append(f"optim.schedule={schedule} is ignored: bench times every step at the base learning rate")
@@ -560,6 +568,7 @@ def run_metadata(s: Setup, config_file: str, overrides: list, tag: str,
         "dtype": s.dtype, "dtype_requested": s.cfg["run"]["dtype"], "notes": list(s.notes),
         "batch_size": s.loader.B, "seq_len": s.loader.T, "tokens_per_step": s.loader.B * s.loader.T,
         "vocab_size": s.mcfg.vocab_size, "data_source": s.cfg["data"]["source"],
+        **({"mixture": s.loader.identity()} if hasattr(s.loader, "identity") else {}),
         "tokenizer": {"name": TOKENIZER_NAME, "revision": TOKENIZER_REVISION, "sha256": TOKENIZER_SHA256,
                       "vocab_size": s.loader.vocab_size},
         "lr_schedule": s.cfg["optim"]["schedule"],
@@ -633,7 +642,20 @@ def compute_metrics(s: Setup, step_ms: float, peak, peak_reason: str | None = No
                              scored_bytes_per_step=scored_bytes_per_step)
     return {"tokens_per_step": tokens, "tokens_per_s": tps, **rates, **f, "peak_tflops": peak,
             "mfu_method": M.DEFAULT_METHOD, "mfu_scope": "selected_gpu",   # local tokens/s over this GPU's peak
-            **M.mfu(f, tps, peak, peak_reason)}
+            **M.mfu(f, tps, peak, peak_reason),
+            **scored_mfu(f, rates["scored_tokens_per_s"], peak, peak_reason)}
+
+
+def scored_mfu(flops: dict, scored_tokens_per_s: float, peak, peak_reason: str | None = None) -> dict:
+    """MFU on scored tokens (docs/METRICS.md section 2.3), next to the positions-based ``mfu``.
+
+    Same model FLOPs per token and peak as ``mfu``, but counted only over the target positions the loss scores, so
+    padding the loader adds is not counted as model work. There is no scored HFU: the hardware does run the padded
+    positions, so ``hfu`` stays positions-based. With no mask (scored == positions) the value equals ``mfu``.
+    """
+    out = M.mfu(flops, scored_tokens_per_s, peak, peak_reason)
+    return {"scored_model_tflops_per_s": out["model_tflops_per_s"], "mfu_scored": out["mfu"],
+            "mfu_scored_unavailable_reason": out["mfu_unavailable_reason"]}
 
 
 # ------------------------------------------------------------------------------ output
@@ -647,6 +669,8 @@ def summary(run: dict, gate_level: int) -> str:
     """The console summary printed after a run."""
     m, c, me = run["metrics"], run["clean"], run["meta"]
     st = c["step_ms"]
+    padded = m.get("mfu_scored") is not None and m.get("scored_tokens_per_s") != m.get("positions_per_s")
+    scored_mfu_text = f" (scored {_f(100 * m['mfu_scored'], 1)}%)" if padded else ""   # METRICS.md 2.3
     lines = [
         "",
         f"{me['gpu']} | {me['dtype']} | B={me['batch_size']} T={me['seq_len']} V={me['vocab_size']} | "
@@ -654,7 +678,8 @@ def summary(run: dict, gate_level: int) -> str:
         f"step  median {_f(st['median'])} ms  p10 {_f(st['p10'])}  p90 {_f(st['p90'])}  spread {_f(st['spread_pct'], 1)}%"
         f"   data {_f(c['data_ms']['median'], 3)} ms",
         f"      {m['tokens_per_s']:,.0f} tokens/s   MFU {_f(100 * m['mfu'], 1) + '%' if m['mfu'] else 'n/a'}"
-        f"   HFU {_f(100 * m['hfu'], 1) + '%' if m['hfu'] else 'n/a'}"
+        + scored_mfu_text
+        + f"   HFU {_f(100 * m['hfu'], 1) + '%' if m['hfu'] else 'n/a'}"
         + (f"   peak mem {run['memory']['peak_allocated_gb']:.2f} GB" if run.get("memory") else ""),
     ]
     lay = run.get("layer")
@@ -926,7 +951,12 @@ def run_once(a, overrides):
                     s.sample_step_callback = sampler.set_step
                     s.step_timing_callback = step_streamer.submit
                     try:
+                        _begin = getattr(s.loader, "begin_window", None)
+                        if _begin:
+                            _begin()   # V6-PF-002: the useful-work counters of the mixture loader cover exactly the timed clean steps
                         run["clean"], loss, mem = run_clean(s, b["steps"])
+                        if getattr(s.loader, "end_window", None):
+                            run["clean_window"] = s.loader.end_window()
                     finally:
                         s.sample_step_callback = None
                         s.step_timing_callback = None
@@ -996,7 +1026,10 @@ def run_once(a, overrides):
     peak_reason = M.peak_unavailable_reason(meta["gpu"], s.dtype, peak)
     if peak_reason == "invalid_peak_tflops":
         peak = None
-    run["metrics"] = compute_metrics(s, run["clean"]["step_ms"]["median"], peak, peak_reason)
+    scored = getattr(s.loader, "scored_tokens_per_step", None)   # data.source=mixture: real counts of the batches handed out
+    run["metrics"] = compute_metrics(s, run["clean"]["step_ms"]["median"], peak, peak_reason,
+                                     scored_tokens_per_step=scored() if scored else None,
+                                     scored_bytes_per_step=s.loader.scored_bytes_per_step() if scored else None)
     if peak_reason and device.type == "cuda":
         warns.append(f"MFU/HFU unavailable for {meta['gpu']} / {s.dtype} ({peak_reason}); "
                      "set bench.peak_tflops to provide a positive peak")

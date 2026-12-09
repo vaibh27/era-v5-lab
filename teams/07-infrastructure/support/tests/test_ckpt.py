@@ -1334,3 +1334,129 @@ def test_t51_production_refuses_a_short_pin_before_saving(env):
     fatal = _fatal(env, "pf")
     assert fatal and fatal[-1]["cause"] == "PinFormatError" and "tokenizer_sha" in fatal[-1]["detail"]
     assert not Checkpointer("pf", env.local, env.remote).commits()
+
+
+# ---- T52-T57: rollback recovery (Team 7 fix found reviewing #1694; Team 7's five review points)
+
+def _rollback_then_crash(env, run_id, steps=20, which=1, branch="rb1"):
+    """Train `steps` steps with a commit every step, roll back to commits()[which] on `branch`, crash two
+    steps later before any save. Returns (k, head) where head is latest.json before the rollback."""
+    env.run("--run-id", run_id, "--steps", steps, "--interval-s", 0, "--step-sleep", 0.01, check=0)
+    head = env.latest(run_id)
+    k = Checkpointer(run_id, env.local, env.remote).commits()[which]["step"]
+    env.run("--run-id", run_id, "--steps", k + 10, "--from-step", k, "--branch", branch,
+            "--interval-s", 999, "--crash-at", k + 2, check=1)
+    return k, head
+
+
+def test_t52_rollback_survives_a_crash_before_its_first_commit(env):
+    """Rollback -> crash before its first commit -> ordinary resume: it restores the rollback step and stays
+    on the rollback branch, never the abandoned head (fails on main before this change)."""
+    k, head = _rollback_then_crash(env, "rr")
+    latest = env.latest("rr")
+    assert latest["step"] == k and latest["branch"] == "rb1"
+    assert latest["rollback"]["from_step"] == k and latest["rollback"]["source_branch"] == "main"
+    env.run("--run-id", "rr", "--steps", k + 4, "--interval-s", 999, check=0)
+    done = env.events_named("restore.done")[-1]
+    assert done["step"] == k and done["branch"] == "rb1"
+    assert env.latest("rr")["branch"] == "rb1" and env.latest("rr")["step"] == k + 4
+    assert head["step"] > k + 4                         # the head really was the abandoned, newer commit
+
+
+def test_t53_damaged_rollback_checkpoint_never_falls_back_to_the_abandoned_head(env):
+    """The rolled-back-to checkpoint is damaged: the resume falls back only to the source branch at or before
+    the rollback step (and stays on the rollback branch); with nothing allowed left usable it holds (78)."""
+    k, head = _rollback_then_crash(env, "rd", which=1)
+    ck = Checkpointer("rd", env.local, env.remote)
+    first = ck.commits()[0]
+    env.store("rd").corrupt_for_test(f"{env.latest('rd')['path']}/__0_0.distcp")
+    env.run("--run-id", "rd", "--steps", k + 4, "--interval-s", 999, check=0)
+    done = env.events_named("restore.done")[-1]
+    assert done["step"] == first["step"] < k and done["branch"] == "rb1"
+    tried = {e["step"] for e in env.events_named("restore.failed")}
+    assert tried == {k}                                 # never an abandoned commit (steps > k on main)
+
+
+def test_t54_damaged_and_nothing_older_holds(env):
+    """Rollback to the first commit, crash, damage it: no allowed commit is left, so the resume holds with 78
+    instead of resuming the abandoned head."""
+    k, head = _rollback_then_crash(env, "rh", which=0)
+    env.store("rh").corrupt_for_test(f"{env.latest('rh')['path']}/__0_0.distcp")
+    env.run("--run-id", "rh", "--steps", k + 4, "--interval-s", 999, check=78)
+    assert not [e for e in env.events_named("restore.done") if e["step"] > k]
+    assert env.latest("rh")["path"].startswith("main/") and env.latest("rh")["step"] == k
+
+
+def test_t55_rollback_record_carried_after_the_first_commit(env):
+    """After the rollback attempt commits, latest.json keeps the rollback record; damaging the new commit falls
+    back to the rollback step, not to the abandoned head."""
+    env.run("--run-id", "rc", "--steps", 20, "--interval-s", 0, "--step-sleep", 0.01, check=0)
+    k = Checkpointer("rc", env.local, env.remote).commits()[1]["step"]
+    env.run("--run-id", "rc", "--steps", k + 3, "--from-step", k, "--branch", "rb1", "--interval-s", 999, check=0)
+    latest = env.latest("rc")
+    assert latest["branch"] == "rb1" and latest["step"] == k + 3 and latest["rollback"]["from_step"] == k
+    env.store("rc").corrupt_for_test(f"{latest['path']}/__0_0.distcp")
+    env.run("--run-id", "rc", "--steps", k + 5, "--interval-s", 999, check=0)
+    done = env.events_named("restore.done")[-1]
+    assert done["step"] == k and done["branch"] == "rb1"
+
+
+def test_t56_the_shared_rule():
+    """pick_candidates (restore and start-mode use it): after a rollback record, only post-rollback commits
+    and the source branch at or before the rollback step; without a record, unchanged."""
+    from ckpt.candidates import allowed_after_rollback, pick_candidates
+    commits = [{"step": s, "branch": "main", "path": f"main/{s}", "epoch": 1} for s in (1, 2, 3, 4)]
+    commits.append({"step": 3, "branch": "rb1", "path": "rb1/3", "epoch": 3})
+    rb = {"from_step": 2, "source_branch": "main", "source_path": "main/2", "branch": "rb1", "epoch": 3}
+    latest = {"step": 3, "branch": "rb1", "path": "rb1/3", "epoch": 4, "rollback": rb}
+    assert [c["path"] for c in pick_candidates(commits, latest)] == ["rb1/3", "main/2", "main/1"]
+    plain = dict(latest)
+    del plain["rollback"]
+    assert [c["path"] for c in pick_candidates(commits, plain)] == ["rb1/3", "main/4", "main/3", "main/2", "main/1"]
+    old = [{"step": 1, "branch": "main", "path": "main/1"}]               # a commit line from before epochs
+    assert allowed_after_rollback(rb)(old[0]) and not allowed_after_rollback(rb)(commits[3])
+    assert [c["path"] for c in pick_candidates(commits, latest, from_step=4)] == ["main/4"]
+
+
+@needs(2)
+def test_t57_rollback_with_a_world_change_keeps_the_given_branch(env):
+    """Naming (Team 7 decision on #1694): save on 2 ranks, roll back on 1 with --branch rbw. The branch is
+    exactly rbw (no -resharded-wN suffix); the world change is in restore.done and the new commit's manifest."""
+    env.run("--run-id", "rw", "--steps", 12, "--interval-s", 0, "--step-sleep", 0.01, world=2, check=0)
+    k = Checkpointer("rw", env.local, env.remote).commits()[1]["step"]
+    env.run("--run-id", "rw", "--steps", k + 2, "--from-step", k, "--branch", "rbw", "--interval-s", 999,
+            world=1, check=0)
+    done = env.events_named("restore.done")[-1]
+    assert done["branch"] == "rbw" and done["resharded"] and done["saved_world"] == 2 and done["world"] == 1
+    latest = env.latest("rw")
+    assert latest["branch"] == "rbw" and latest["path"].startswith("rbw/")
+    assert env.store("rw").get_json(latest["path"] + "/MANIFEST.json")["world_size"] == 1
+
+
+def test_t58_restore_result_carries_the_active_rollback_record(env):
+    """Team 5's request on #1744: restore's result (restore.done) carries the active rollback record on the
+    explicit rollback, on the ordinary resume after it and on a fallback; None when there was no rollback."""
+    env.run("--run-id", "ri", "--steps", 20, "--interval-s", 0, "--step-sleep", 0.01, check=0)
+    env.run("--run-id", "ri", "--steps", 22, "--interval-s", 999, check=0)          # plain resume, no rollback
+    assert env.events_named("restore.done")[-1]["rollback"] is None
+    k = Checkpointer("ri", env.local, env.remote).commits()[1]["step"]
+    env.run("--run-id", "ri", "--steps", k + 10, "--from-step", k, "--branch", "rb1",
+            "--interval-s", 999, "--crash-at", k + 2, check=1)
+    explicit = env.events_named("restore.done")[-1]["rollback"]
+    assert explicit["from_step"] == k and explicit["branch"] == "rb1" and explicit["source_branch"] == "main"
+    env.run("--run-id", "ri", "--steps", k + 4, "--interval-s", 999, check=0)       # ordinary resume after it
+    assert env.events_named("restore.done")[-1]["rollback"] == explicit
+    env.store("ri").corrupt_for_test(f"{env.latest('ri')['path']}/__0_0.distcp")
+    env.run("--run-id", "ri", "--steps", k + 6, "--interval-s", 999, check=0)       # fallback
+    assert env.events_named("restore.done")[-1]["rollback"] == explicit
+
+
+@needs(2)
+def test_t59_rollback_record_is_the_same_on_every_rank(env, tmp_path):
+    """The rollback record comes from rank 0 (broadcast), so every rank returns the same one."""
+    env.run("--run-id", "rk", "--steps", 12, "--interval-s", 0, "--step-sleep", 0.01, world=2, check=0)
+    k = Checkpointer("rk", env.local, env.remote).commits()[1]["step"]
+    env.run("--run-id", "rk", "--steps", k + 2, "--from-step", k, "--branch", "rb2", "--interval-s", 999,
+            world=2, check=0, env_extra={"V5_TEST_DUMP_RESTORE": str(tmp_path)})
+    dumps = [json.loads(p.read_text()) for p in sorted(tmp_path.glob("restore_rank*.json"))]
+    assert len(dumps) == 2 and dumps[0]["rollback"] == dumps[1]["rollback"] and dumps[0]["rollback"]["branch"] == "rb2"

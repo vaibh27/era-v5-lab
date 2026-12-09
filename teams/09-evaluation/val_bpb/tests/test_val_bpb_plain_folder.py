@@ -35,7 +35,7 @@ BATCH = ["--max-batch-tokens", "64"]
 
 
 def run(out: Path, *args, config: Path, tokenizer: Path, tok_sha: str, table: Path):
-    val_bpb.main([*args, "--repo", str(REPO), "--model-config", str(config), "--tokenizer", str(tokenizer),
+    val_bpb.main([*args, *(['--allow-flat-shards'] if '--shards' in args else []), "--repo", str(REPO), "--model-config", str(config), "--tokenizer", str(tokenizer),
                   "--tokenizer-sha256", tok_sha, "--byte-table", str(table), "--random-init", *BATCH,
                   "--out", str(out)])
     return json.loads((out / "val_bpb.json").read_text(encoding="utf-8"))

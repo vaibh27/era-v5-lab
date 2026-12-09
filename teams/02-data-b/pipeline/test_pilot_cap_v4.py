@@ -1,5 +1,6 @@
 """V4-PK-001 and V4-PK-002: the pilot token cap is compiled into admission (CORE too) and a cap rejection stops the dataset for good."""
 import csv
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,18 @@ class CommittedMetadata(unittest.TestCase):
             m = admission.build(str(REGISTRY), str(CAPS), self.rows(pack), pilot_ledger_id="x")
             self.assertEqual(m["packs"][pack]["ceiling_tokens"], 50_000_000, pack)
             self.assertEqual(m["packs"][pack]["pilot_cap_tokens"], 50_000_000, pack)
+
+
+class _Counter:
+    """How often each part's stage ran: one file per part in a folder (a folder, not a file the stage appends to, because a file named on the stage's command line is part of the stage identity)."""
+    def __init__(self, d):
+        self.d = Path(d)
+
+    def parts(self):
+        return sorted(p.name[:-4] for p in self.d.glob("*.ran"))
+
+    def count(self):
+        return sum(len(p.read_text().splitlines()) for p in self.d.glob("*.ran"))
 
 
 class Cap(qt.Fixture):
@@ -89,7 +102,8 @@ class Cap(qt.Fixture):
         self.assertEqual(pl.stop_reason(self.ledger, ds)["tokens"], 6)
         # a restart (a new worker, the same ledger) starts no encoder at all, and the rejection does not reopen the budget
         adm, counts, logs = self.run_loop(pack, self.tmp / "work2", staged, store="restart")   # a new worker on a new store, the same ledger
-        self.assertEqual(len(staged.read_text().splitlines()), 2)
+        # V5-PK-001: only the part that already owns the charge (f0) may run again, to publish into the new store; no other part starts
+        self.assertEqual(len(staged.read_text().splitlines()), 3)
         self.assertEqual(pl.charged_total(self.ledger, ds), 6)
         self.assertTrue(pl.exhausted(self.ledger, ds, 10))
         # only an explicit clear reopens it
@@ -115,6 +129,143 @@ class Cap(qt.Fixture):
             pl.charge_tokens(led, "d", "p1", 6, 10)
         self.assertEqual(pl.charged_total(led, "d"), 6)
         self.assertFalse(pl.exhausted(led, "d", None))                   # no ceiling, no stop
+
+
+    def test_v5_pk001_a_charged_part_finishes_publication_after_a_failed_upload_without_a_second_charge_or_encoding(self):
+        self.set_caps(**{"ind-gu-fw2": "6"})                       # one part of 6 tokens fills the cap exactly
+        pack, staged_dir = "ind-gu-fw2", self.tmp / "staged"
+        staged_dir.mkdir()
+        staged = _Counter(staged_dir)
+        q = self.tmp / "run" / "queue.jsonl"
+        self.assertEqual(self.make(q, packs=(pack,))[0], 0)
+        adm = sv.load_admission(str(q) + ".admission.json")
+        ds = adm["packs"][pack]["dataset_id"]
+        script = ("from pathlib import Path; import sys,json; p=Path(sys.argv[1]); p.mkdir(parents=True,exist_ok=True); "
+                  "(p/'fixture.json').write_text(json.dumps({'fixture':sys.argv[2]})); f=open(sys.argv[3]+'/'+sys.argv[2]+'.ran','a'); f.write('x\\n'); f.close()")
+        stages = [{"name": "fixture", "cmd": [sys.executable, "-B", "-c", script, "{out}", "{part}", str(staged_dir)]}]
+        store_dir = self.tmp / "s" / "corpus" / "shared"
+        fail = {"on": True}
+
+        class Flaky(sv.LocalStore):
+            def put_file(self, *a, **k):
+                if fail["on"]:
+                    raise OSError("injected storage failure")
+                return super().put_file(*a, **k)
+
+        def go(store):
+            return sv.run(q, store, stages, self.tmp / "work", worker_class="shared", upload=["*.json"],
+                          record=lambda out: {"pins": {}, "counts": {"tokens": 6}}, admission=adm, pilot_ledger=self.ledger,
+                          idle_shutdown=0, poll=0, log=lambda m: None)
+        c1 = go(Flaky(store_dir))
+        self.assertEqual(c1["done"], 0)
+        first_part = staged.parts()[0]
+        self.assertEqual(pl.charged_total(self.ledger, ds), 6)
+        self.assertTrue(pl.owns_charge(self.ledger, ds, first_part))
+        fail["on"] = False                                          # the storage is healthy again: a restart of the actual worker
+        executed_before = staged.count()
+        go(sv.LocalStore(store_dir))
+        self.assertTrue((store_dir / "done" / f"{first_part}.json").exists(), "the charged part commits")
+        self.assertEqual(staged.count(), executed_before, "no second encoding, no other part starts")
+        self.assertEqual(pl.charged_total(self.ledger, ds), 6)    # the charge is unchanged
+        self.assertTrue(pl.exhausted(self.ledger, ds, 6))        # later parts stay stopped
+        self.assertFalse(pl.owns_charge(self.ledger, ds, "another-part"))
+
+    def _failed_publication_then(self, second_script, tamper=False):
+        """Run stage script A until the upload fails, then restart with `second_script` (None: the same stage). Returns (counter, ledger dataset, part, store_dir)."""
+        self.set_caps(**{"ind-gu-fw2": "6"})
+        pack, staged_dir = "ind-gu-fw2", self.tmp / "staged"
+        staged_dir.mkdir()
+        staged = _Counter(staged_dir)
+        q = self.tmp / "run" / "queue.jsonl"
+        self.assertEqual(self.make(q, packs=(pack,))[0], 0)
+        adm = sv.load_admission(str(q) + ".admission.json")
+        ds = adm["packs"][pack]["dataset_id"]
+
+        def script(tag):
+            return ("from pathlib import Path; import sys,json; p=Path(sys.argv[1]); p.mkdir(parents=True,exist_ok=True); "
+                    f"(p/'fixture.json').write_text(json.dumps({{'fixture':sys.argv[2],'made_by':'{tag}'}})); "
+                    "f=open(sys.argv[3]+'/'+sys.argv[2]+'.ran','a'); f.write('x\\n'); f.close()")
+
+        def stages(tag):
+            return [{"name": "fixture", "cmd": [sys.executable, "-B", "-c", script(tag), "{out}", "{part}", str(staged_dir)]}]
+        store_dir = self.tmp / "s" / "corpus" / "shared"
+        fail = {"on": True}
+
+        class Flaky(sv.LocalStore):
+            def put_file(self, *a, **k):
+                if fail["on"]:
+                    raise OSError("injected storage failure")
+                return super().put_file(*a, **k)
+
+        def go(store, tag):
+            return sv.run(q, store, stages(tag), self.tmp / "work", worker_class="shared", upload=["*.json"],
+                          record=lambda out: {"pins": {}, "counts": {"tokens": 6}}, admission=adm, pilot_ledger=self.ledger,
+                          idle_shutdown=0, poll=0, log=lambda m: None)
+        go(Flaky(store_dir), "A")
+        part = staged.parts()[0]
+        before = staged.count()
+        fail["on"] = False
+        if tamper:
+            for f in (self.tmp / "work" / part).rglob("fixture.json"):
+                f.write_text('{"tampered": true}')
+        go(sv.LocalStore(store_dir), second_script or "A")
+        return staged, ds, part, store_dir, before
+
+    def test_v6_pk001_the_same_computation_reuses_the_charged_output(self):
+        staged, ds, part, store_dir, before = self._failed_publication_then(None)
+        self.assertEqual(staged.count(), before)                                        # no second encoding
+        self.assertTrue((store_dir / "done" / f"{part}.json").exists())
+        self.assertEqual(pl.charged_total(self.ledger, ds), 6)
+
+    def test_v6_pk001_a_changed_stage_never_stamps_its_identity_on_the_old_output(self):
+        staged, ds, part, store_dir, before = self._failed_publication_then("B")
+        self.assertEqual(staged.count(), before + 1, "stage B must run, not reuse stage A's bytes")
+        marker = json.loads((store_dir / "done" / f"{part}.json").read_text())
+        key = next(o["key"] for o in marker["outputs"] if o["key"].endswith("fixture.json"))
+        self.assertEqual(json.loads((store_dir / key).read_text())["made_by"], "B")      # the published bytes are those of the stage in the receipt
+        self.assertEqual(pl.charged_total(self.ledger, ds), 6)                          # the one charge is unchanged
+
+    def test_v6_pk001_output_bytes_that_changed_since_the_charge_are_not_reused(self):
+        staged, ds, part, store_dir, before = self._failed_publication_then(None, tamper=True)
+        self.assertEqual(staged.count(), before + 1)                                    # the stage ran again
+        marker = json.loads((store_dir / "done" / f"{part}.json").read_text())
+        key = next(o["key"] for o in marker["outputs"] if o["key"].endswith("fixture.json"))
+        self.assertNotIn("tampered", (store_dir / key).read_text())
+
+    def test_v6_pk002_a_failed_completion_publication_keeps_the_verified_output_for_the_retry(self):
+        self.set_caps(**{"ind-gu-fw2": "6"})
+        pack, staged_dir = "ind-gu-fw2", self.tmp / "staged"
+        staged_dir.mkdir()
+        staged = _Counter(staged_dir)
+        q = self.tmp / "run" / "queue.jsonl"
+        self.assertEqual(self.make(q, packs=(pack,))[0], 0)
+        adm = sv.load_admission(str(q) + ".admission.json")
+        ds = adm["packs"][pack]["dataset_id"]
+        script = ("from pathlib import Path; import sys,json; p=Path(sys.argv[1]); p.mkdir(parents=True,exist_ok=True); "
+                  "(p/'fixture.json').write_text('{}'); f=open(sys.argv[3]+'/'+sys.argv[2]+'.ran','a'); f.write('x\\n'); f.close()")
+        stages = [{"name": "fixture", "cmd": [sys.executable, "-B", "-c", script, "{out}", "{part}", str(staged_dir)]}]
+        store_dir = self.tmp / "s" / "corpus" / "shared"
+        fail = {"on": True}
+
+        class Flaky(sv.LocalStore):
+            def put_json_if_absent(self, key, *a, **k):          # the final metadata write fails: files are uploaded and verified, the done marker is not
+                if fail["on"] and key.startswith("done/"):
+                    raise OSError("injected metadata failure")
+                return super().put_json_if_absent(key, *a, **k)
+
+        def go(store):
+            return sv.run(q, store, stages, self.tmp / "work", worker_class="shared", upload=["*.json"],
+                          record=lambda out: {"pins": {}, "counts": {"tokens": 6}}, admission=adm, pilot_ledger=self.ledger,
+                          idle_shutdown=0, poll=0, log=lambda m: None)
+        go(Flaky(store_dir))
+        part = staged.parts()[0]
+        before = staged.count()
+        self.assertTrue(any((self.tmp / "work" / part).rglob("fixture.json")), "the verified output was deleted before the completion was published")
+        fail["on"] = False
+        go(sv.LocalStore(store_dir))
+        self.assertTrue((store_dir / "done" / f"{part}.json").exists())
+        self.assertEqual(staged.count(), before, "the part was encoded again")
+        self.assertEqual(pl.charged_total(self.ledger, ds), 6)
 
 
 if __name__ == "__main__":

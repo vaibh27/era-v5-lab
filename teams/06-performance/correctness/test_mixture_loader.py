@@ -943,7 +943,13 @@ def test_repo_config_files_parse():
     assert set(cfg) <= mixture_config.CONFIG_KEYS and set(cfg["shards"]) == mixture_config.SHARD_KEYS
     m, info = mixture_config.read_sources_file(cfg["sources_file"], configs)
     assert len(m) == 38 and len(set(m.values())) == 14 and info["name"] == "approved_inputs.json"
-    assert (configs / cfg["byte_table"]).is_file()
+    # Stage 1 is on the final dictionary (TSAI, G6 9 Dec): the plain byte table folder form, its pin the one
+    # byte_table_pins.json lists for the shards' dictionary; the deployment paths come from the environment.
+    bt, sh = cfg["byte_table"], cfg["shards"]
+    assert set(bt) == mixture_config.BYTE_TABLE_KEYS and bt["folder"].startswith("$")
+    assert bt["dictionary_manifest"].startswith("$") and bt["dictionary_manifest"].endswith("/MANIFEST.json")
+    assert mixture_config.read_byte_table_pins()[sh["dictionary_sha256"]]["byte_table_sha256"] == bt["sha256"]
+    assert sh["tokenizer_sha256"] != sh["dictionary_sha256"]          # p1536 tokenizer file inside the indic3 package
 
 
 def test_production_start_token_is_eos():

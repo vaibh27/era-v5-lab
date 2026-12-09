@@ -59,7 +59,7 @@ python -B teams/04-ke2/src/bench_arch_step.py \
   --review-root "$T4_REVIEW_REPO" \
   --byte-table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz \
   --config-json teams/04-ke2/results/timing/provisional/w4096_s4096_b1.json \
-  --components kegram layer_attention
+  --components kegram layer_attention --warmup 40 --repeats 20
 ```
 
 The GPU run is pending. Record the returned per-component medians, exact

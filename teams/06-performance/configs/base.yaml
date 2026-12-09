@@ -11,7 +11,9 @@ run:
   grad_clip: 1.0
 
 data:
-  source: fineweb10b    # fineweb10b (raw FineWeb retokenized with BrahmicTokenizer-131K) | synthetic
+  source: fineweb10b    # fineweb10b (raw FineWeb retokenized with BrahmicTokenizer-131K) | synthetic | mixture
+  mixture_config: null  # data.source=mixture: the mixture loader's config YAML (dataio.mixture); its stage must be
+                        # run.batch_size rows x model.block_size positions (perfkit/mixture_source.py)
   dir: ~/.cache/era-perf/fineweb-brahmic131k
   tokenizer_path: null # null: pinned GitHub download; or source checkout/tokenizer.json
   prefetch: true        # true: the next batch is sampled, checked and pinned after backward is queued (off the

@@ -71,7 +71,10 @@ def test_an_older_jsonl_log_is_imported_and_never_resets_the_budget(tmp_path):
     import json
     p.write_text("".join(json.dumps(dict(event_id=f"e{i}", stage="D1", source="s", language="en", attempt=0, loaded=500, processed=500, padding=0,
                                          supervised_targets=0, tst_members=0, aux_targets=0)) + "\n" for i in range(3)) + json.dumps({"commit": ["e0"]}) + "\n")
-    L = ExposureLedger(p, cap=2000)
+    with pytest.raises(ExposureRefused, match="adopt_legacy_budget"):          # V6-PK-006: the migration is a deliberate act
+        ExposureLedger(p, cap=2000)
+    L = ExposureLedger(p, cap=2000, adopt_legacy_budget=True)
+    assert "legacy JSONL import" in L._meta("budget_adopted")
     t = L.totals()
     assert (t["processed"], t["events"], t["committed"]) == (1500, 3, 500)
     with pytest.raises(ExposureRefused, match="pass the cap"):

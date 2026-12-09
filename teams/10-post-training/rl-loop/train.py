@@ -146,6 +146,11 @@ from policy import HFPolicy, completion_logprobs, hf_policy, module_policy, use_
 TEAM5_HARNESS = HERE.parents[1] / "05-architecture" / "harness"
 DECOUPLED_V1 = "decoupled_objective_v1"  # quant_objective.decoupled_objective_v1_terms (#204) in objective_v1's trainer
 TRAIN_ALGOS = grpo.ALL_ALGOS + (DECOUPLED_V1,)
+MUON_LR_STALL_WARN_AT = 2e-5  # Studies 24-25: 1e-5 muon_lr stalled while 1e-4..3e-4 learned and 1e-3 collapsed syntax
+
+
+class MuonLRScaleWarning(UserWarning):
+    """optimizer='hybrid_muon'/'muon' with muon_lr omitted or left at an AdamW-scale value (<= 2e-5)."""
 
 
 # --- building the model and the task --------------------------------------------------------------
@@ -581,6 +586,8 @@ def state_identity(cfg: dict, trainable_named, *, init_state_sha256: str | None 
         keys += ("tis_clip", "tis_mode")
     if t.get("route_replay"):  # opt-in; false or absent keeps the identities runs had before the option existed
         keys += ("route_replay",)
+    if t.get("freeze_shared_experts"):  # opt-in; false or absent preserves older state identities
+        keys += ("freeze_shared_experts",)
     model = {k_: cfg["model"].get(k_) for k_ in ("kind", "path", "dtype", "config")}
     if init_state_sha256 is not None:
         model["init_state_sha256"] = init_state_sha256
@@ -1268,7 +1275,7 @@ def train(cfg: dict) -> dict:
     """train._train behind the global exposure budget (train.exposure_budget, OFF by default; V3-PK-005): a step that fails frees its hold and
     rolls the ledger's accepted lineage back to the last checkpoint (the attempt stays spent), then the error propagates."""
     t = cfg["train"]
-    guard = exposure_guard.from_config(t.get("exposure_budget"), Path(cfg.get("out_dir", "out")).name)
+    guard = exposure_guard.from_config(t.get("exposure_budget"), Path(cfg.get("out_dir", "out")).name, paid_launch=t.get("paid_launch"))
     try:
         return _train(cfg, guard)
     except BaseException as exc:
@@ -1484,6 +1491,10 @@ def _train(cfg: dict, exposure=None) -> dict:
             lora_r=int(lora_cfg.get("r", 4)), lora_alpha=float(lora_cfg.get("alpha", 8.0)), seed=seed))
         if not lora_info["wrapped_modules"]:
             raise ValueError(f"train.lora wrapped no layer (targets {lora_info['targets']})")
+    freeze_shared = bool(t.get("freeze_shared_experts", False))
+    shared_patterns = tuple(cfg.get("shared_expert_patterns", router.SHARED_EXPERT_PATTERNS))
+    shared_frozen = router.freeze_shared_experts(model, shared_patterns) if freeze_shared else []
+    shared_checksum_before = router.shared_expert_checksum(model, shared_patterns) if freeze_shared else None
     n_trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     n_fp32 = use_fp32_master(policy) if t.get("fp32_master", True) and not dt_cfg else 0
     if t.get("autocast") is not None:
@@ -1547,6 +1558,19 @@ def _train(cfg: dict, exposure=None) -> dict:
         ref.model.eval()
     start_w = StartWeights(model)  # CPU copy of the trainable weights: weight-change check, and KL to start
     opt_kind = str(t.get("optimizer", "adamw"))
+    lr_val = float(t["lr"])
+    muon_lr_explicit = "muon_lr" in t and t["muon_lr"] is not None
+    muon_lr_val = float(t["muon_lr"]) if muon_lr_explicit else lr_val
+    if opt_kind in ("hybrid_muon", "muon") and (
+        not muon_lr_explicit or (muon_lr_val <= MUON_LR_STALL_WARN_AT and muon_lr_val <= 2.0 * lr_val)
+    ):
+        warnings.warn(
+            f"optimizer={opt_kind!r} with muon_lr={muon_lr_val:g} (lr={lr_val:g}, explicit={muon_lr_explicit}): "
+            f"Muon spectral-norm updates stalled at 1e-5 in Studies 24-25; set an explicit muon_lr "
+            f"(1e-4..3e-4 operating band on external surrogates; 1e-3 collapsed syntax) and calibrate on your model.",
+            MuonLRScaleWarning,
+            stacklevel=2,
+        )
     capstone_dir = str(HERE.parent / "capstone")
     if capstone_dir not in sys.path:
         sys.path.insert(0, capstone_dir)
@@ -1554,8 +1578,8 @@ def _train(cfg: dict, exposure=None) -> dict:
     opt = ho.build_optimizer(
         trainable_named,
         kind=opt_kind,
-        lr=float(t["lr"]),
-        muon_lr=float(t.get("muon_lr", t["lr"])),
+        lr=lr_val,
+        muon_lr=muon_lr_val,
         wd=float(t.get("weight_decay", 0.0)),
         # RL's AdamW has always run torch's default betas; hybrid Muon's AdamW group takes 0.95, as Team 5's does
         betas=(0.9, 0.999) if opt_kind == "adamw" else (0.9, 0.95),
@@ -1636,8 +1660,8 @@ def _train(cfg: dict, exposure=None) -> dict:
         if exposure is not None:       # the budget declaration is part of what a resume must share; off adds no key
             identity["exposure"] = exposure.identity()
         resumed = load_state(state_dir, identity)
-        if exposure is not None and resumed is not None:
-            exposure.restore(resumed.get("exposure"))
+        if exposure is not None:       # V6-PK-007: a resume restores its checkpoint; a fresh start (no saved state) is the origin: unsaved work leaves the lineage
+            exposure.restore(resumed.get("exposure") if resumed is not None else None)
     quant_stop = resumed.get("quant_stop") if resumed is not None else None  # a stop stays after a restart
     if check is not None:
         check.start(state_dir, int(resumed["step"]) if resumed is not None else 0)
@@ -2109,7 +2133,7 @@ def _train(cfg: dict, exposure=None) -> dict:
                         raise RuntimeError(msg)
                     print(json.dumps({"warning": msg}), flush=True)
             loss_val = sum(e["loss"] for e in epochs)
-            v1_rec.update(optimizer_stepped=True, **{key: epochs[-1][key] for key in epochs[-1] if key != "loss"})
+            v1_rec.update(optimizer_stepped=True, optimizer_steps=len(epochs), **{key: epochs[-1][key] for key in epochs[-1] if key != "loss"})
             if dt_cfg:
                 d_ = dtmask.deletion_stats(model)
                 flips, dt_prev = dtmask.flip_counts(model, dt_prev)
@@ -2131,6 +2155,7 @@ def _train(cfg: dict, exposure=None) -> dict:
             if vllm is not None:
                 vllm.sleep()
             update_forward_mode(model, update_mode)  # default "train": model.train(), as before
+            ordinary_epochs = []   # one entry per optimizer step that returned: the work record counts what happened, not what was configured
             for _ in range(int(t.get("ppo_epochs", 1))):
                 opt.zero_grad()
                 gspo_ratios = [] if algo == "gspo" else None  # this epoch's sequence ratios, every kept group
@@ -2144,6 +2169,11 @@ def _train(cfg: dict, exposure=None) -> dict:
                     route_flips.append(route_rr.flip_stats())
                 grad_norm = clip_grad_finite([p for _, p in trainable_named], float(t.get("grad_clip", 1.0)))
                 opt.step(sync_fn=opt_sync)
+                ordinary_epochs.append({"grad_norm": float(grad_norm)})
+            # the same work fields the objective_v1 branch emits (algorithm statistics stay in their own fields): real target tokens, steps taken
+            v1_rec.update(optimizer_stepped=True, optimizer_steps=len(ordinary_epochs), tokens=n_real)
+            if len(ordinary_epochs) > 1:
+                v1_rec["epochs"] = ordinary_epochs
             if gspo_ratios:  # the last epoch's: the ratio the clip acts on once the policy has moved (one host transfer)
                 lab5_rec["gspo_ratio"] = grpo.gspo_ratio_stats(torch.cat(gspo_ratios))
             if log_routing:
@@ -2197,7 +2227,7 @@ def _train(cfg: dict, exposure=None) -> dict:
         rec = {"step": step, "policy_version": step - 1, "behavior_sha256": behavior_sha,
                "rollout_ids_sha256": step_ids_sha,
                "train_reward": sum(rewards_all) / len(rewards_all), "groups_used": len(groups),
-               "groups_dropped": dropped, "loss": loss_val, **stats, **v1_rec, **kz_rec,
+               "groups_dropped": dropped, "loss": loss_val, "optimizer_steps": 0, **stats, **v1_rec, **kz_rec,
                "sampled_tokens": sampled_tokens,
                "rollout_tokens_per_s": round(sampled_tokens / max(times["rollout"], 1e-9), 1),
                "times_s": {k_: round(v, 3) for k_, v in times.items()}, "step_s": round(sum(times.values()), 3),
@@ -2307,6 +2337,9 @@ def _train(cfg: dict, exposure=None) -> dict:
                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
     checksum_after = "dense model: no router" if dense else router.router_checksum(model, patterns)
+    shared_checksum_after = router.shared_expert_checksum(model, shared_patterns) if freeze_shared else None
+    if freeze_shared and shared_checksum_before != shared_checksum_after:
+        raise RuntimeError("frozen shared-expert parameters changed during RL training")
     router.clear_router_bias_load(model)
     bias_after = router.router_bias_checksum(model)
     # pass False also when the arm's config says a bias exists but no router_bias buffer is found (job BNP)
@@ -2343,6 +2376,12 @@ def _train(cfg: dict, exposure=None) -> dict:
         ks = [r["mismatch_k3"] for r in recs if "mismatch_k3" in r]
         summary["mean_mismatch_k3"] = round(sum(ks) / len(ks), 6)
     summary["router_trainable"] = router_trainable
+    if freeze_shared:
+        summary["freeze_shared_experts"] = True
+        summary["shared_experts_frozen"] = shared_frozen
+        summary["shared_checksum_before"] = shared_checksum_before
+        summary["shared_checksum_after"] = shared_checksum_after
+        summary["shared_unchanged"] = shared_checksum_before == shared_checksum_after
     if planned_steps != summary["steps"]:
         summary["steps_planned"] = planned_steps
     if v1:

@@ -108,7 +108,9 @@ def test_an_older_log_without_seq_lines_is_still_imported(tmp_path):
     ev = {"event_id": "old:1", "stage": "rl", "source": "s", "language": "en", "loaded": 300, "processed": 300, "padding": 0,
           "supervised_targets": 0, "tst_members": 0, "aux_targets": 0, "event": True}
     (tmp_path / "ledger.jsonl").write_text(json.dumps(ev) + "\n")
-    assert eg.from_config(block(tmp_path, cap=500), "run").totals()["processed"] == 300
+    with pytest.raises(eg.ExposureRefused):                                    # V6-PK-006: never silently
+        eg.from_config(block(tmp_path, cap=500), "run")
+    assert eg.from_config(block(tmp_path, cap=500, adopt_legacy_budget=True), "run").totals()["processed"] == 300
 
 
 def test_a_different_contract_is_refused_on_reopen(tmp_path):

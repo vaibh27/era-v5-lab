@@ -67,7 +67,7 @@ def write(path, rows):
 
 
 def write_receipt(d, **kw):
-    files = {n: {"sha256": hashlib.sha256((d / n).read_bytes()).hexdigest()} for n in ("train.jsonl", "eval.jsonl")}
+    files = {n: {"sha256": hashlib.sha256((d / n).read_bytes()).hexdigest(), "split": n.split(".")[0]} for n in ("train.jsonl", "eval.jsonl")}
     rec = {"route": "native", "codec": dict(PINS), "max_tokens": 512, "files": files, "firewall_record_sha256": "f" * 64, **kw}
     (d / "slice.json").write_text(json.dumps(rec))
     return d / "slice.json"
@@ -190,7 +190,7 @@ def test_the_slice_receipt_binds_codec_length_profile_and_file_bytes(native_stan
     proto = npr.NativeProtocol(codec_with(), VALID, PINS)
 
     def receipt(**kw):
-        files = {n: {"sha256": hashlib.sha256((d / n).read_bytes()).hexdigest()} for n in ("train.jsonl", "eval.jsonl")}
+        files = {n: {"sha256": hashlib.sha256((d / n).read_bytes()).hexdigest(), "split": n.split(".")[0]} for n in ("train.jsonl", "eval.jsonl")}
         rec = {"route": "native", "codec": dict(PINS), "max_tokens": 512, "files": files, "firewall_record_sha256": "f" * 64, **kw}
         (d / "slice.json").write_text(json.dumps(rec))
         return d / "slice.json"

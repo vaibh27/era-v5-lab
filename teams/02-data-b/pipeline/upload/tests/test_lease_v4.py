@@ -198,3 +198,30 @@ class LockRecovery(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CleanupRace(unittest.TestCase):
+    def test_v5_pk007_a_tokenless_cleanup_cannot_delete_the_work_of_a_run_that_acquires_between_its_check_and_its_delete(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td) / "run"
+            (run / "work").mkdir(parents=True)
+            (run / "work" / "old.txt").write_text("old run\n")
+            body = f'''
+RUN={run}
+# the old caller took no lease token (the compatibility path); a second process acquires right after the ownership check passes
+_orig=$(declare -f _may_mutate)
+eval "${{_orig/_may_mutate/_may_mutate_orig}}"
+_may_mutate() {{
+  _may_mutate_orig "$@" || return 1
+  ( acquire_run_lease "$RUN" && mkdir -p "$RUN/work" && echo new > "$RUN/work/new.txt" && touch "$RUN/B_done" ) >/dev/null 2>&1 &
+  sleep 0.5
+  return 0
+}}
+cleanup_run 0 "$RUN/work" "$RUN/queue.jsonl.all" "$RUN"
+for i in $(seq 1 200); do [ -f "$RUN/B_done" ] && break; sleep 0.05; done
+[ -f "$RUN/work/new.txt" ] && echo NEW_WORK_SURVIVED
+[ ! -e "$RUN/work/old.txt" ] && echo OLD_WORK_GONE
+'''
+            r = sh(body)
+            self.assertIn("NEW_WORK_SURVIVED", r.stdout, r.stdout + r.stderr)
+            self.assertIn("OLD_WORK_GONE", r.stdout, r.stdout + r.stderr)

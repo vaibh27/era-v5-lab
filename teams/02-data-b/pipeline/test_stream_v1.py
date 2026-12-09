@@ -207,7 +207,7 @@ class Loop(Base):
         self.assertEqual(self.store.get_json(f"state/{third}.json")["attempt"], 2)
 
     KILL_POINTS = ("after the claim", "during the download", "during stage 00-copy", "during stage 01-rev",
-                   "during the upload", "after the raw files are deleted, before the done marker")
+                   "during the upload", "after the upload is verified, before the done marker")
 
     def test_a_worker_killed_at_any_point_gives_the_same_output_when_run_again(self):
         """Lab 6, step 2: "Killing the worker in any stage and starting it again gives the same output." The worker stops
@@ -270,7 +270,7 @@ class Loop(Base):
 
             def put_json_if_absent(key, obj):  # the done marker is created with put-if-absent
                 if key == f"done/{pid}.json":
-                    self.assertFalse((work / pid).exists())  # the raw files are gone, the done marker not yet written
+                    self.assertTrue((work / pid).exists())  # V6-PK-002: the local copy is kept until the completion is published; the done marker is not yet written
                     raise KeyboardInterrupt
                 return real_put_if_absent(key, obj)
             if point == "after the claim":

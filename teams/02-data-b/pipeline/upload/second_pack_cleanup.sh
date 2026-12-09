@@ -80,9 +80,29 @@ acquire_run_lease() {  # acquire_run_lease RUN_DIR [PID]: exclusive. Fails (and 
 
 _lease_owned() { [ -n "${RUN_LEASE_DIR:-}" ] && [ -f "$RUN_LEASE_DIR/LEASE" ] && [ "$(awk '{print $4}' "$RUN_LEASE_DIR/LEASE" 2>/dev/null)" = "${RUN_LEASE_TOKEN:-none}" ]; }
 _release_lease() { if _lease_owned; then rm -f "$RUN_LEASE_DIR/LEASE"; fi; }   # an old or losing owner never removes a new owner's lease
+stop_owned_workers() {  # V5-LD-001: stop_owned_workers LOG_DIR: end and drain every worker this run started (TERM, grace, KILL of the exact recorded process and its stages);
+  # return 0 only when none of the recorded pids is alive afterwards. Called on every exit after launch, BEFORE the lease is released or a terminal state is written.
+  local ld=$1 f p alive=0 pids=""
+  [ -d "$ld" ] || return 0
+  for f in "$ld"/*.pid; do [ -f "$f" ] && pids="$pids $(cat "$f" 2>/dev/null)"; done
+  LOG_DIR=$ld bash "${START_WORKERS:-teams/02-data-b/pipeline/start_workers.sh}" stop >/dev/null 2>&1 || true
+  for p in $pids; do
+    [ -n "$p" ] || continue
+    kill -0 "$p" 2>/dev/null || continue
+    # any recorded pid still alive after the stop counts, fail-safe: the lease is kept. (start_workers.sh already skipped a pid whose start time differs and removed its files,
+    # so a reused pid does not reach this loop through a pid file; a pid read before the stop that was reused meanwhile only keeps the lease longer.)
+    alive=1
+  done
+  [ "$alive" = 0 ]
+}
 _lease_exit_trap() {  # the process ends while it still owns the lease and wrote no terminal state: record failure, keep every recoverable output
   local rc=$1
   [ -n "${RUN_LEASE_DIR:-}" ] || return 0
+  # V5-LD-001: the owned worker and its stages stop first. If one cannot be stopped the lease stays, so no later run starts beside a live worker
+  if [ -n "${WORKER_LOG_DIR:-}" ] && ! stop_owned_workers "$WORKER_LOG_DIR"; then
+    log "the worker of this run did not stop: the run lease is kept"
+    return 0
+  fi
   if _run_lock "$RUN_LEASE_DIR"; then
     if _lease_owned && [ -z "$(_state_word "$RUN_LEASE_DIR")" ]; then _write_state "$RUN_LEASE_DIR" failed "${rc:-1}"; fi
     _release_lease
@@ -117,13 +137,23 @@ _prune_one() {  # _prune_one RUN_DIR -> 0 when pruned, 1 when skipped under the 
 
 cleanup_run() {  # cleanup_run RC WORK_ROOT QUEUE_ALL OUT_BASE
   local rc=$1 work=$2 queue_all=$3 out_base=${4%/} keep=${KEEP_FAILED_RUNS:-2} ttl=${RETENTION_SECS:-604800} maxkb=${MAX_FAILED_KB:-209715200}
-  if ! _may_mutate "$out_base"; then log "refused: this process does not own $out_base (its lease belongs to another run); nothing deleted, no state written"; return 1; fi
+  # V5-PK-007: the ownership check and the mutation are ONE critical section under the run lock. A caller with no lease token (the compatibility path)
+  # passed `! lease_live` and then deleted; a run that acquired in between lost its work. Now an acquirer cannot enter until the check, the move-aside
+  # and the state write are done; the slow delete of the moved-aside copy holds no lock and touches nothing the new run can see.
+  if ! _run_lock "$out_base"; then log "refused: could not take the run lock of $out_base; nothing deleted, no state written"; return 1; fi
+  if ! _may_mutate "$out_base"; then _run_unlock "$out_base"; log "refused: this process does not own $out_base (its lease belongs to another run); nothing deleted, no state written"; return 1; fi
   if [ "$rc" -eq 0 ]; then
-    rm -rf "$work" "$queue_all"
+    local aside="$out_base/.cleaning.$$"
+    mkdir -p "$aside"
+    [ -e "$work" ] && mv "$work" "$aside/work" 2>/dev/null || true
+    [ -e "$queue_all" ] && mv "$queue_all" "$aside/queue_all" 2>/dev/null || true
     _write_state "$out_base" done 0; RUN_LEASE_DIR=${RUN_LEASE_DIR:-$out_base}; _release_lease
+    _run_unlock "$out_base"
+    rm -rf "$aside"
     return 0
   fi
   _write_state "$out_base" failed "$rc"; RUN_LEASE_DIR=${RUN_LEASE_DIR:-$out_base}; _release_lease
+  _run_unlock "$out_base"
   log "exit code $rc: kept $work and $queue_all for recovery (bounded: $keep failed runs, $((maxkb / 1024 / 1024)) GB, retention ${ttl}s)"
   local runs_dir; runs_dir=$(dirname "$out_base")
   local d n=0 now total_kb=0 kb; now=$(_now)

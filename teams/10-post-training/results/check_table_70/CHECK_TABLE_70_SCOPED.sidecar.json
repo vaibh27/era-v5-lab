@@ -1,0 +1,1715 @@
+{
+ "builder_sha256": "1841cada8ceb344eeb7971ddb937cc9c27a8c1fb55510a66d5930a15b800697f",
+ "checklist_sha256": "74a668b94c42d8ca56bf961ac80d78620263c430600395f3084d9a3eca08fa22",
+ "counts": {
+  "N/A": 1,
+  "NOT_RUN": 7,
+  "PASS": 62
+ },
+ "decisions": [
+  {
+   "check_id": "TOK-01",
+   "disposition": "not_selected",
+   "evidence": "template matches the pin; not inspected: ['dictionary', 'encoder'] (pass --dict-dir and --encoder)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "TOK-01",
+   "disposition": "selected",
+   "evidence": "template matches protocol_pin.json; dictionary verified file by file (manifest digest and every payload sha256) and matches; encoder file matches",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-01",
+   "disposition": "not_selected",
+   "evidence": "template matches protocol_pin.json; dictionary verified file by file (manifest digest and every payload sha256) and matches; encoder file matches",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-02",
+   "disposition": "not_selected",
+   "evidence": "missing: --shards DIR",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "TOK-02",
+   "disposition": "selected",
+   "evidence": "8 shards: magic 20261025, v2, uint32 length = header count",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-02",
+   "disposition": "not_selected",
+   "evidence": "1 shards: magic 20261025, v2, uint32 length = header count",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-03",
+   "disposition": "not_selected",
+   "evidence": "missing: --shards DIR",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "TOK-03",
+   "disposition": "selected",
+   "evidence": "8 shards, max id 1287942, valid dictionary entries 1287967 (padded head 1288064: a padded-only id is refused)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-03",
+   "disposition": "not_selected",
+   "evidence": "1 shards, max id 1261561, valid dictionary entries 1287967 (padded head 1288064: a padded-only id is refused)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-04",
+   "disposition": "selected",
+   "evidence": "ignore index -100 held in int64",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-04",
+   "disposition": "not_selected",
+   "evidence": "ignore index -100 held in int64",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-04",
+   "disposition": "not_selected",
+   "evidence": "ignore index -100 held in int64",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-05",
+   "disposition": "selected",
+   "evidence": "role, think, tool and stop markers have fixed ids; assistant stop <|im_end|> 130816, document end <|endoftext|> 130822",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-05",
+   "disposition": "not_selected",
+   "evidence": "role, think, tool and stop markers have fixed ids; assistant stop <|im_end|> 130816, document end <|endoftext|> 130822",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-05",
+   "disposition": "not_selected",
+   "evidence": "role, think, tool and stop markers have fixed ids; assistant stop <|im_end|> 130816, document end <|endoftext|> 130822",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-06",
+   "disposition": "selected",
+   "evidence": "header '<|im_start|>assistant\\n' once per turn, '<|im_end|>' closes it, no double markers",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-06",
+   "disposition": "not_selected",
+   "evidence": "header '<|im_start|>assistant\\n' once per turn, '<|im_end|>' closes it, no double markers",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-06",
+   "disposition": "not_selected",
+   "evidence": "header '<|im_start|>assistant\\n' once per turn, '<|im_end|>' closes it, no double markers",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-07",
+   "disposition": "selected",
+   "evidence": "7 samples (Indic scripts, ZWJ/ZWNJ, tabs, indentation, French/German/Spanish) split and rejoin byte-exact",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-07",
+   "disposition": "not_selected",
+   "evidence": "7 samples (Indic scripts, ZWJ/ZWNJ, tabs, indentation, French/German/Spanish) split and rejoin byte-exact",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-07",
+   "disposition": "not_selected",
+   "evidence": "7 samples (Indic scripts, ZWJ/ZWNJ, tabs, indentation, French/German/Spanish) split and rejoin byte-exact",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-08",
+   "disposition": "selected",
+   "evidence": "render refuses literal markers in user content (3 spellings)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-08",
+   "disposition": "not_selected",
+   "evidence": "render refuses literal markers in user content (3 spellings)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-08",
+   "disposition": "not_selected",
+   "evidence": "render refuses literal markers in user content (3 spellings)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-09",
+   "disposition": "selected",
+   "evidence": "no loader, trainer or format code reads tokenizer model_max_length; seq_len comes from the stage config",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-09",
+   "disposition": "not_selected",
+   "evidence": "no loader, trainer or format code reads tokenizer model_max_length; seq_len comes from the stage config",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOK-09",
+   "disposition": "not_selected",
+   "evidence": "no loader, trainer or format code reads tokenizer model_max_length; seq_len comes from the stage config",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-01",
+   "disposition": "selected",
+   "evidence": "helper level: trained 4 tokens (ANS + im_end), context 0, on a stub encoder (ids are positions); the native-codec, collator and optimizer-step proofs are separate tests, see linked_proof",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-01",
+   "disposition": "not_selected",
+   "evidence": "helper level: trained 4 tokens (ANS + im_end), context 0, on a stub encoder (ids are positions); the native-codec, collator and optimizer-step proofs are separate tests, see linked_proof",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-01",
+   "disposition": "not_selected",
+   "evidence": "helper level: trained 4 tokens (ANS + im_end), context 0, on a stub encoder (ids are positions); the native-codec, collator and optimizer-step proofs are separate tests, see linked_proof",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-02",
+   "disposition": "selected",
+   "evidence": "assistant turn 1 excluded by the source mask stays context; only turn 3 is a target",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-02",
+   "disposition": "not_selected",
+   "evidence": "assistant turn 1 excluded by the source mask stays context; only turn 3 is a target",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-02",
+   "disposition": "not_selected",
+   "evidence": "assistant turn 1 excluded by the source mask stays context; only turn 3 is a target",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-03",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 loader owns the shift; needs the shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "SFT-03",
+   "disposition": "selected",
+   "evidence": "the loader builds targets as inputs shifted by one (channel 1 = channel 0 left by one); the trainer must not shift again",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-03",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 loader owns the shift; needs the shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "SFT-04",
+   "disposition": "selected",
+   "evidence": "pad_id 130726 differs from eos_id 130822: padding is masked by id and real EOS keeps its target",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-04",
+   "disposition": "not_selected",
+   "evidence": "pad_id 130726 differs from eos_id 130822: padding is masked by id and real EOS keeps its target",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-04",
+   "disposition": "not_selected",
+   "evidence": "pad_id 130726 differs from eos_id 130822: padding is masked by id and real EOS keeps its target",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-05",
+   "disposition": "selected",
+   "evidence": "empty target set returns (0.0, 0); the caller must skip the update",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-05",
+   "disposition": "not_selected",
+   "evidence": "empty target set returns (0.0, 0); the caller must skip the update",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-05",
+   "disposition": "not_selected",
+   "evidence": "empty target set returns (0.0, 0); the caller must skip the update",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-06",
+   "disposition": "selected",
+   "evidence": "reasoning sits between <|think|> markers, the final answer follows it; the direct form has the same answer and no markers",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-06",
+   "disposition": "not_selected",
+   "evidence": "reasoning sits between <|think|> markers, the final answer follows it; the direct form has the same answer and no markers",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-06",
+   "disposition": "not_selected",
+   "evidence": "reasoning sits between <|think|> markers, the final answer follows it; the direct form has the same answer and no markers",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-07",
+   "disposition": "selected",
+   "evidence": "a masked-out context token still gets gradient 3.30e-01: it conditions the target through attention",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-07",
+   "disposition": "not_selected",
+   "evidence": "a masked-out context token still gets gradient 3.30e-01: it conditions the target through attention",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SFT-07",
+   "disposition": "not_selected",
+   "evidence": "a masked-out context token still gets gradient 3.30e-01: it conditions the target through attention",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOSS-01",
+   "disposition": "selected",
+   "evidence": "token-weighted 1.800 over 5 tokens, not mean of means",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOSS-01",
+   "disposition": "not_selected",
+   "evidence": "token-weighted 1.800 over 5 tokens, not mean of means",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOSS-01",
+   "disposition": "not_selected",
+   "evidence": "token-weighted 1.800 over 5 tokens, not mean of means",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOSS-02",
+   "disposition": "selected",
+   "evidence": "DPO branch score is a sum (-7), not a token mean",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOSS-02",
+   "disposition": "not_selected",
+   "evidence": "DPO branch score is a sum (-7), not a token mean",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOSS-02",
+   "disposition": "not_selected",
+   "evidence": "DPO branch score is a sum (-7), not a token mean",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-01",
+   "disposition": "selected",
+   "evidence": "over-length rejected whole, never cut",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-01",
+   "disposition": "not_selected",
+   "evidence": "over-length rejected whole, never cut",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-01",
+   "disposition": "not_selected",
+   "evidence": "over-length rejected whole, never cut",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-02",
+   "disposition": "selected",
+   "evidence": "crop keeps the evidence span; an evidence span longer than the window is refused",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-02",
+   "disposition": "not_selected",
+   "evidence": "crop keeps the evidence span; an evidence span longer than the window is refused",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-02",
+   "disposition": "not_selected",
+   "evidence": "crop keeps the evidence span; an evidence span longer than the window is refused",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-03",
+   "disposition": "selected",
+   "evidence": "per-group in/kept/rejected and target tokens kept",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-03",
+   "disposition": "not_selected",
+   "evidence": "per-group in/kept/rejected and target tokens kept",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LEN-03",
+   "disposition": "not_selected",
+   "evidence": "per-group in/kept/rejected and target tokens kept",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-01",
+   "disposition": "selected",
+   "evidence": "call ids and order kept, results linked by id",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-01",
+   "disposition": "not_selected",
+   "evidence": "call ids and order kept, results linked by id",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-01",
+   "disposition": "not_selected",
+   "evidence": "call ids and order kept, results linked by id",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-02",
+   "disposition": "selected",
+   "evidence": "empty-text assistant message keeps its tool call",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-02",
+   "disposition": "not_selected",
+   "evidence": "empty-text assistant message keeps its tool call",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-02",
+   "disposition": "not_selected",
+   "evidence": "empty-text assistant message keeps its tool call",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-03",
+   "disposition": "selected",
+   "evidence": "generation prompt + sampled segment + <|im_end|> equals the full render: a rollout can resume after a tool result with exact prefix ids",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-03",
+   "disposition": "not_selected",
+   "evidence": "generation prompt + sampled segment + <|im_end|> equals the full render: a rollout can resume after a tool result with exact prefix ids",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-03",
+   "disposition": "not_selected",
+   "evidence": "generation prompt + sampled segment + <|im_end|> equals the full render: a rollout can resume after a tool result with exact prefix ids",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-04",
+   "disposition": "selected",
+   "evidence": "SWE rows convert as recorded_transcript with source, task id and \"unavailable\" digest and commit; a missing task id or repo is a counted skip and stops the run; a runnable backend refuses \"unavailable\"; the flag has no default",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-04",
+   "disposition": "not_selected",
+   "evidence": "SWE rows convert as recorded_transcript with source, task id and \"unavailable\" digest and commit; a missing task id or repo is a counted skip and stops the run; a runnable backend refuses \"unavailable\"; the flag has no default",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "TOOL-04",
+   "disposition": "not_selected",
+   "evidence": "SWE rows convert as recorded_transcript with source, task id and \"unavailable\" digest and commit; a missing task id or repo is a counted skip and stops the run; a runnable backend refuses \"unavailable\"; the flag has no default",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-01",
+   "disposition": "selected",
+   "evidence": "sft/bench train.collate_packed block mask on a tiny CPU Llama, rows A (9 tok) and B (7 tok) in one sequence: perturbing every token of B changes A's logits by 0.0e+00, perturbing A changes B's by 0.0e+00, cross-block mask entries 0; control: a plain causal mask (positions reset only) moves B by 5.32e-02, so the perturbation can see a leak",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-01",
+   "disposition": "not_selected",
+   "evidence": "check crashed: ImportError(\"cannot import name 'CUDAProperties' from 'kernels' (<box-home>/e2e/main9dec/teams/06-performance/kernels/__init__.py)\") t import name 'CUDAProperties' from 'kernels' (<box-home>/e2e/main9dec/teams/06-performance/kernels/__init__.py)\n",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "PACK-01",
+   "disposition": "not_selected",
+   "evidence": "sft/bench train.collate_packed block mask on a tiny CPU Llama, rows A (9 tok) and B (7 tok) in one sequence: perturbing every token of B changes A's logits by 0.0e+00, perturbing A changes B's by 0.0e+00, cross-block mask entries 0; control: a plain causal mask (positions reset only) moves B by 5.32e-02, so the perturbation can see a leak",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-02",
+   "disposition": "selected",
+   "evidence": "repo tests sft/bench/tests/test_pack_and_hybrid.py (bins respect capacity, a row's first token is never a target of the row before it, padding is its own segment): 3 passed in 0.74s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-02",
+   "disposition": "not_selected",
+   "evidence": "repo tests sft/bench/tests/test_pack_and_hybrid.py (bins respect capacity, a row's first token is never a target of the row before it, padding is its own segment): 3 passed in 3.47s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-02",
+   "disposition": "not_selected",
+   "evidence": "repo tests sft/bench/tests/test_pack_and_hybrid.py (bins respect capacity, a row's first token is never a target of the row before it, padding is its own segment): 3 passed in 3.56s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-03",
+   "disposition": "selected",
+   "evidence": "missing: a state-reset fixture for a recurrent, linear-attention, SSM or conv layer of the production model (the SFT bench model is attention-only; no stateful layer in teams/10-post-training)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "PACK-03",
+   "disposition": "not_selected",
+   "evidence": "missing: a state-reset fixture for a recurrent, linear-attention, SSM or conv layer of the production model (the SFT bench model is attention-only; no stateful layer in teams/10-post-training)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "PACK-03",
+   "disposition": "not_selected",
+   "evidence": "missing: a state-reset fixture for a recurrent, linear-attention, SSM or conv layer of the production model (the SFT bench model is attention-only; no stateful layer in teams/10-post-training)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "PACK-04",
+   "disposition": "selected",
+   "evidence": "repo tests (packed loss and gradient equal unpacked on 4 length sets, end-to-end first loss, an overflowing row raises, no padding slots): 7 passed in 5.21s. Scope: dense model; MoE routing is not exercised",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-04",
+   "disposition": "not_selected",
+   "evidence": "repo tests (packed loss and gradient equal unpacked on 4 length sets, end-to-end first loss, an overflowing row raises, no padding slots): 7 passed in 13.55s. Scope: dense model; MoE routing is not exercised",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PACK-04",
+   "disposition": "not_selected",
+   "evidence": "repo tests (packed loss and gradient equal unpacked on 4 length sets, end-to-end first loss, an overflowing row raises, no padding slots): 7 passed in 13.90s. Scope: dense model; MoE routing is not exercised",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-01",
+   "disposition": "selected",
+   "evidence": "pair is one record (shared prompt once, both branches); a shuffle moves whole records",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-01",
+   "disposition": "not_selected",
+   "evidence": "pair is one record (shared prompt once, both branches); a shuffle moves whole records",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-01",
+   "disposition": "not_selected",
+   "evidence": "pair is one record (shared prompt once, both branches); a shuffle moves whole records",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-02",
+   "disposition": "selected",
+   "evidence": "prompt and branch are encoded separately and both branches start with the same prompt ids; since #1589 the joint encode equals the split encode even with a tokenizer that merges across a newline (before #1589 the joint encode differed from the split in 14,664 of 18,000 When2Call branches)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-02",
+   "disposition": "not_selected",
+   "evidence": "prompt and branch are encoded separately and both branches start with the same prompt ids; since #1589 the joint encode equals the split encode even with a tokenizer that merges across a newline (before #1589 the joint encode differed from the split in 14,664 of 18,000 When2Call branches)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-02",
+   "disposition": "not_selected",
+   "evidence": "prompt and branch are encoded separately and both branches start with the same prompt ids; since #1589 the joint encode equals the split encode even with a tokenizer that merges across a newline (before #1589 the joint encode differed from the split in 14,664 of 18,000 When2Call branches)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-03",
+   "disposition": "selected",
+   "evidence": "negative picks response1, positive picks response2",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-03",
+   "disposition": "not_selected",
+   "evidence": "negative picks response1, positive picks response2",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-03",
+   "disposition": "not_selected",
+   "evidence": "negative picks response1, positive picks response2",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-04",
+   "disposition": "selected",
+   "evidence": "ties and identical branches are not pairs",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-04",
+   "disposition": "not_selected",
+   "evidence": "ties and identical branches are not pairs",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-04",
+   "disposition": "not_selected",
+   "evidence": "ties and identical branches are not pairs",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-05",
+   "disposition": "selected",
+   "evidence": "sigmoid DPO: log 2 at the reference, falls when chosen rises",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-05",
+   "disposition": "not_selected",
+   "evidence": "sigmoid DPO: log 2 at the reference, falls when chosen rises",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-05",
+   "disposition": "not_selected",
+   "evidence": "sigmoid DPO: log 2 at the reference, falls when chosen rises",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-06",
+   "disposition": "selected",
+   "evidence": "cache key changes with reference weights, tokenizer, template, ids, mask, truncation, position policy and normalisation",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-06",
+   "disposition": "not_selected",
+   "evidence": "cache key changes with reference weights, tokenizer, template, ids, mask, truncation, position policy and normalisation",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "PREF-06",
+   "disposition": "not_selected",
+   "evidence": "cache key changes with reference weights, tokenizer, template, ids, mask, truncation, position policy and normalisation",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-01",
+   "disposition": "selected",
+   "evidence": "rl-loop/actor_view.render_actor_view (allowlist ['prompt.md']) on all 11 real task folders in rl/tasks: a different canary written into every oracle file leaves the actor text identical and absent; control: dumping every file carries it in 11/11 tasks",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-01",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/actor_view.render_actor_view (allowlist ['prompt.md']) on all 11 real task folders in rl/tasks: a different canary written into every oracle file leaves the actor text identical and absent; control: dumping every file carries it in 11/11 tasks",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-01",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/actor_view.render_actor_view (allowlist ['prompt.md']) on all 11 real task folders in rl/tasks: a different canary written into every oracle file leaves the actor text identical and absent; control: dumping every file carries it in 11/11 tasks",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-02",
+   "disposition": "selected",
+   "evidence": "rl/reward.py reward-outcomes-v1: six outcomes with score, group-statistics membership and meaning; classify_outcome on 8 cases (the first two are real indic/bn_largest_choice checker results): correct->correct, incorrect->incorrect, malformed->malformed, abstain->abstain, timeout->timeout, infrastructure (runner)->infrastructure, infrastructure (outer deadline)->infrastructure, infrastructure (exception)->infrastructure; infrastructure has no score and outcome_reward raises instead of returning 0, so it never enters group statistics. train.reason_bucket delegates to this classifier (linked proof)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-02",
+   "disposition": "not_selected",
+   "evidence": "rl/reward.py reward-outcomes-v1: six outcomes with score, group-statistics membership and meaning; classify_outcome on 8 cases (the first two are real indic/bn_largest_choice checker results): correct->correct, incorrect->incorrect, malformed->malformed, abstain->abstain, timeout->timeout, infrastructure (runner)->infrastructure, infrastructure (outer deadline)->infrastructure, infrastructure (exception)->infrastructure; infrastructure has no score and outcome_reward raises instead of returning 0, so it never enters group statistics. train.reason_bucket delegates to this classifier (linked proof)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-02",
+   "disposition": "not_selected",
+   "evidence": "rl/reward.py reward-outcomes-v1: six outcomes with score, group-statistics membership and meaning; classify_outcome on 8 cases (the first two are real indic/bn_largest_choice checker results): correct->correct, incorrect->incorrect, malformed->malformed, abstain->abstain, timeout->timeout, infrastructure (runner)->infrastructure, infrastructure (outer deadline)->infrastructure, infrastructure (exception)->infrastructure; infrastructure has no score and outcome_reward raises instead of returning 0, so it never enters group statistics. train.reason_bucket delegates to this classifier (linked proof)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-03",
+   "disposition": "selected",
+   "evidence": "missing: a resolver for the external question placeholders of Nemotron RL Math-v2 with a quarantine list (rl-data has no Math-v2 builder)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-03",
+   "disposition": "not_selected",
+   "evidence": "missing: a resolver for the external question placeholders of Nemotron RL Math-v2 with a quarantine list (rl-data has no Math-v2 builder)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-03",
+   "disposition": "not_selected",
+   "evidence": "missing: a resolver for the external question placeholders of Nemotron RL Math-v2 with a quarantine list (rl-data has no Math-v2 builder)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-04",
+   "disposition": "scoped_out",
+   "evidence": "1 failed, 94 passed, 20 skipped in 17.14s; failing: ['rl/test_reward.py::test_swe_env_scores_gold_one_and_noop_zero_from_parallel_workers'] (a docker daemon is up; if the task images are not pulled the SWE tests fail here)",
+   "evidence_level": "helper",
+   "reason": "the remaining failure is the docker-backed SWE test whose task images are not pulled; the SWE route is not used by the selected Python reward backend, so RL-04 stays NOT_RUN until isolation and reset tests run for that backend without skips",
+   "source": "checks_mac_9dec.csv",
+   "status": "FAIL",
+   "superseded_by": null
+  },
+  {
+   "check_id": "RL-04",
+   "disposition": "retired",
+   "evidence": "8 failed, 97 passed, 10 skipped in 24.12s; failing: ['rl/test_reward.py::test_code_pool_gives_the_same_verdicts_as_one_container_per_call', 'rl/test_reward.py::test_a_reused_container_carries_nothing_into_the_next_rollout', 'rl/test_reward.py::test_a_forged_results_file_still_scores_zero_through_the_pool'] (a docker daemon is up; if the task images are not pulled the SWE tests fail here)",
+   "evidence_level": "helper",
+   "reason": "the eight failures were the pool and swap-refusal tests before the fix; checks_mac_9dec.csv reruns the same file with the fix and only the SWE image test still fails",
+   "source": "checks_box_9dec.csv",
+   "status": "FAIL",
+   "superseded_by": "checks_mac_9dec.csv"
+  },
+  {
+   "check_id": "RL-04",
+   "disposition": "retired",
+   "evidence": "8 failed, 97 passed, 10 skipped in 23.96s; failing: ['rl/test_reward.py::test_code_pool_gives_the_same_verdicts_as_one_container_per_call', 'rl/test_reward.py::test_a_reused_container_carries_nothing_into_the_next_rollout', 'rl/test_reward.py::test_a_forged_results_file_still_scores_zero_through_the_pool'] (a docker daemon is up; if the task images are not pulled the SWE tests fail here)",
+   "evidence_level": "helper",
+   "reason": "the same eight pool and swap-refusal failures as the first run, before the fix; checks_mac_9dec.csv reruns the file with the fix and only the SWE image test still fails",
+   "source": "checks_pilot_9dec.csv",
+   "status": "FAIL",
+   "superseded_by": "checks_mac_9dec.csv"
+  },
+  {
+   "check_id": "RL-05",
+   "disposition": "selected",
+   "evidence": "6 completions sampled by Policy.sample (int64, (6, 15)), stored in rl-loop/rollout_cache.RolloutCache and read back: torch.equal, tobytes equal, dtype kept, completion mask equal",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-05",
+   "disposition": "not_selected",
+   "evidence": "6 completions sampled by Policy.sample (int64, (6, 15)), stored in rl-loop/rollout_cache.RolloutCache and read back: torch.equal, tobytes equal, dtype kept, completion mask equal",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-05",
+   "disposition": "not_selected",
+   "evidence": "6 completions sampled by Policy.sample (int64, (6, 15)), stored in rl-loop/rollout_cache.RolloutCache and read back: torch.equal, tobytes equal, dtype kept, completion mask equal",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-06",
+   "disposition": "selected",
+   "evidence": "missing: a multi-turn rollout with a per-segment record (context given, position policy, compaction history); rl-loop samples one completion per prompt",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-06",
+   "disposition": "not_selected",
+   "evidence": "missing: a multi-turn rollout with a per-segment record (context given, position policy, compaction history); rl-loop samples one completion per prompt",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-06",
+   "disposition": "not_selected",
+   "evidence": "missing: a multi-turn rollout with a per-segment record (context given, position policy, compaction history); rl-loop samples one completion per prompt",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-07",
+   "disposition": "selected",
+   "evidence": "missing: a multi-turn trajectory builder that marks observation spans, so the action mask can be aligned with a hand-labelled tool trajectory",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-07",
+   "disposition": "not_selected",
+   "evidence": "missing: a multi-turn trajectory builder that marks observation spans, so the action mask can be aligned with a hand-labelled tool trajectory",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-07",
+   "disposition": "not_selected",
+   "evidence": "missing: a multi-turn trajectory builder that marks observation spans, so the action mask can be aligned with a hand-labelled tool trajectory",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-08",
+   "disposition": "selected",
+   "evidence": "old log-probs (8, 10) sha256 d58ed494e65b after 3 grpo.policy_loss + backward + AdamW steps: unchanged True, advantages and mask unchanged, requires_grad False; control: the current policy moved 1.77e+00 from the stored values, so the steps changed the model and the stored tensor did not follow",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-08",
+   "disposition": "not_selected",
+   "evidence": "old log-probs (8, 10) sha256 9f021c0c9f55 after 3 grpo.policy_loss + backward + AdamW steps: unchanged True, advantages and mask unchanged, requires_grad False; control: the current policy moved 1.77e+00 from the stored values, so the steps changed the model and the stored tensor did not follow",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-08",
+   "disposition": "not_selected",
+   "evidence": "old log-probs (8, 10) sha256 9f021c0c9f55 after 3 grpo.policy_loss + backward + AdamW steps: unchanged True, advantages and mask unchanged, requires_grad False; control: the current policy moved 1.77e+00 from the stored values, so the steps changed the model and the stored tensor did not follow",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-09",
+   "disposition": "selected",
+   "evidence": "repo tests rl-loop/test_sampler_fidelity, test_logprob_gate, test_stop_token, test_sampler_branches (samplers draw from the raw model distribution, neutral kwargs, sampler vs trainer log-prob gate): 60 passed, 1 skipped in 21.38s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-09",
+   "disposition": "not_selected",
+   "evidence": "repo tests rl-loop/test_sampler_fidelity, test_logprob_gate, test_stop_token, test_sampler_branches (samplers draw from the raw model distribution, neutral kwargs, sampler vs trainer log-prob gate): 60 passed, 1 skipped in 372.81s (0:06:12)",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-09",
+   "disposition": "not_selected",
+   "evidence": "repo tests rl-loop/test_sampler_fidelity, test_logprob_gate, test_stop_token, test_sampler_branches (samplers draw from the raw model distribution, neutral kwargs, sampler vs trainer log-prob gate): 60 passed, 1 skipped in 295.96s (0:04:55)",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-10",
+   "disposition": "selected",
+   "evidence": "rl-loop/rl_guards.finish_rollout on 8 cases gives a distinct reason and the action count (stop, handoff, stop_string, length, timeout, env_terminal; nothing is appended); the real Policy.sample + completion mask agree on a stop row and a length-capped row",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-10",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/rl_guards.finish_rollout on 8 cases gives a distinct reason and the action count (stop, handoff, stop_string, length, timeout, env_terminal; nothing is appended); the real Policy.sample + completion mask agree on a stop row and a length-capped row",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-10",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/rl_guards.finish_rollout on 8 cases gives a distinct reason and the action count (stop, handoff, stop_string, length, timeout, env_terminal; nothing is appended); the real Policy.sample + completion mask agree on a stop row and a length-capped row",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-11",
+   "disposition": "selected",
+   "evidence": "critic-free: no value head, GAE or bootstrap in rl-loop/grpo.py or train.py (algos ['grpo', 'dr_grpo', 'rloo', 'gspo', 'objective_v1']); the checklist marks RL-11 N/A for critic-free GRPO",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "N/A"
+  },
+  {
+   "check_id": "RL-11",
+   "disposition": "not_selected",
+   "evidence": "critic-free: no value head, GAE or bootstrap in rl-loop/grpo.py or train.py (algos ['grpo', 'dr_grpo', 'rloo', 'gspo', 'objective_v1']); the checklist marks RL-11 N/A for critic-free GRPO",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "N/A"
+  },
+  {
+   "check_id": "RL-11",
+   "disposition": "not_selected",
+   "evidence": "critic-free: no value head, GAE or bootstrap in rl-loop/grpo.py or train.py (algos ['grpo', 'dr_grpo', 'rloo', 'gspo', 'objective_v1']); the checklist marks RL-11 N/A for critic-free GRPO",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "N/A"
+  },
+  {
+   "check_id": "RL-12",
+   "disposition": "selected",
+   "evidence": "rl-loop/rl_guards.refuse_partial_groups: complete groups pass, groups of 3 and 1 are refused (groups with a size other than k=4: {'p3': 3, 'p4': 1}), a complete group split over 2 ranks is partial on both (True); grpo.advantages(..., k=k) refuses a short group (True) and equals the old call for a full one (True); group advantages are permutation-equivariant for every algorithm (True)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-12",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/rl_guards.refuse_partial_groups: complete groups pass, groups of 3 and 1 are refused (groups with a size other than k=4: {'p3': 3, 'p4': 1}), a complete group split over 2 ranks is partial on both (True); grpo.advantages(..., k=k) refuses a short group (True) and equals the old call for a full one (True); group advantages are permutation-equivariant for every algorithm (True)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-12",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/rl_guards.refuse_partial_groups: complete groups pass, groups of 3 and 1 are refused (groups with a size other than k=4: {'p3': 3, 'p4': 1}), a complete group split over 2 ranks is partial on both (True); grpo.advantages(..., k=k) refuses a short group (True) and equals the old call for a full one (True); group advantages are permutation-equivariant for every algorithm (True)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-13",
+   "disposition": "selected",
+   "evidence": "read strictly: the declared policy is to DROP a group whose rewards are equal (grpo.advantages returns None), not to give it finite centered advantages as the checklist words it; the repo tests of the drop policy and of missing rewards pass (7 passed in 5.10s)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-13",
+   "disposition": "not_selected",
+   "evidence": "read strictly: the declared policy is to DROP a group whose rewards are equal (grpo.advantages returns None), not to give it finite centered advantages as the checklist words it; the repo tests of the drop policy and of missing rewards pass (7 passed in 15.35s)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-13",
+   "disposition": "not_selected",
+   "evidence": "read strictly: the declared policy is to DROP a group whose rewards are equal (grpo.advantages returns None), not to give it finite centered advantages as the checklist words it; the repo tests of the drop policy and of missing rewards pass (7 passed in 14.46s)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-14",
+   "disposition": "selected",
+   "evidence": "rl-loop/retry_ledger: original group of t1 = [1,0,0,0] mean 0.25; after 4 successful retries its original statistics are 0.25 so failures stay represented; attempt cap 2 stops a third attempt (True); audit by (source, language) {('src_a', 'hi'): {'attempts': 8, 'retries': 4, 'failed': 3, 'tasks': 1, 'capped_tasks': 1}, ('src_b', 'en'): {'attempts': 4, 'retries': 0, 'failed': 4, 'tasks': 1, 'capped_tasks': 0}}; a model failure is final and an infrastructure failure is re-scored (True); past the cap it raises instead of scoring 0 (True). train.py calls score_group when train.retry_attempts > 1 (linked proof)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-14",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/retry_ledger: original group of t1 = [1,0,0,0] mean 0.25; after 4 successful retries its original statistics are 0.25 so failures stay represented; attempt cap 2 stops a third attempt (True); audit by (source, language) {('src_a', 'hi'): {'attempts': 8, 'retries': 4, 'failed': 3, 'tasks': 1, 'capped_tasks': 1}, ('src_b', 'en'): {'attempts': 4, 'retries': 0, 'failed': 4, 'tasks': 1, 'capped_tasks': 0}}; a model failure is final and an infrastructure failure is re-scored (True); past the cap it raises instead of scoring 0 (True). train.py calls score_group when train.retry_attempts > 1 (linked proof)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-14",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/retry_ledger: original group of t1 = [1,0,0,0] mean 0.25; after 4 successful retries its original statistics are 0.25 so failures stay represented; attempt cap 2 stops a third attempt (True); audit by (source, language) {('src_a', 'hi'): {'attempts': 8, 'retries': 4, 'failed': 3, 'tasks': 1, 'capped_tasks': 1}, ('src_b', 'en'): {'attempts': 4, 'retries': 0, 'failed': 4, 'tasks': 1, 'capped_tasks': 0}}; a model failure is final and an infrastructure failure is re-scored (True); past the cap it raises instead of scoring 0 (True). train.py calls score_group when train.retry_attempts > 1 (linked proof)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-15",
+   "disposition": "selected",
+   "evidence": "rl-loop/trajectory_gate at learner version 10, max lag 2, max uses 1: kept ['a0', 'a1', 'a5'], rejected [('a2', 'stale'), ('a3', 'future'), ('a4', 'reused'), ('a1', 'duplicate_attempt')] (stale, future, reused, a redelivered attempt); single_version rejects the older snapshot (True); two distinct attempts stay (True)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-15",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/trajectory_gate at learner version 10, max lag 2, max uses 1: kept ['a0', 'a1', 'a5'], rejected [('a2', 'stale'), ('a3', 'future'), ('a4', 'reused'), ('a1', 'duplicate_attempt')] (stale, future, reused, a redelivered attempt); single_version rejects the older snapshot (True); two distinct attempts stay (True)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-15",
+   "disposition": "not_selected",
+   "evidence": "rl-loop/trajectory_gate at learner version 10, max lag 2, max uses 1: kept ['a0', 'a1', 'a5'], rejected [('a2', 'stale'), ('a3', 'future'), ('a4', 'reused'), ('a1', 'duplicate_attempt')] (stale, future, reused, a redelivered attempt); single_version rejects the older snapshot (True); two distinct attempts stay (True)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-16",
+   "disposition": "selected",
+   "evidence": "read strictly: the loop is synchronous with no queued rollouts and does not count generated, pending and consumed separately, so the queued-rollout case does not arise; the repo resume tests (stop and continue equals uninterrupted, kill during final evaluation, stale rows dropped, another run's state refused) pass (22 passed in 10.73s)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-16",
+   "disposition": "not_selected",
+   "evidence": "read strictly: the loop is synchronous with no queued rollouts and does not count generated, pending and consumed separately, so the queued-rollout case does not arise; the repo resume tests (stop and continue equals uninterrupted, kill during final evaluation, stale rows dropped, another run's state refused) pass (22 passed in 212.38s (0:03:32))",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-16",
+   "disposition": "not_selected",
+   "evidence": "read strictly: the loop is synchronous with no queued rollouts and does not count generated, pending and consumed separately, so the queued-rollout case does not arise; the repo resume tests (stop and continue equals uninterrupted, kill during final evaluation, stale rows dropped, another run's state refused) pass (22 passed in 210.12s (0:03:30))",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "RL-17",
+   "disposition": "selected",
+   "evidence": "repo tests of the objective (loss equals the hand formula, padding excluded, no silent KL or importance weighting, chunked KL equals global): 7 passed, 1 warning in 4.78s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-17",
+   "disposition": "not_selected",
+   "evidence": "repo tests of the objective (loss equals the hand formula, padding excluded, no silent KL or importance weighting, chunked KL equals global): 7 passed, 1 warning in 19.69s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "RL-17",
+   "disposition": "not_selected",
+   "evidence": "repo tests of the objective (loss equals the hand formula, padding excluded, no silent KL or importance weighting, chunked KL equals global): 7 passed, 1 warning in 17.94s",
+   "evidence_level": "small-model-cpu",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-01",
+   "disposition": "selected",
+   "evidence": "helper level: the When2Call config helper refuses the default 'test' config (train_sft/train and train_pref/train only); no shard, loader or training run is part of this check, see linked_proof",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-01",
+   "disposition": "not_selected",
+   "evidence": "helper level: the When2Call config helper refuses the default 'test' config (train_sft/train and train_pref/train only); no shard, loader or training run is part of this check, see linked_proof",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-01",
+   "disposition": "not_selected",
+   "evidence": "helper level: the When2Call config helper refuses the default 'test' config (train_sft/train and train_pref/train only); no shard, loader or training run is part of this check, see linked_proof",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-02",
+   "disposition": "selected",
+   "evidence": "rStar positive needs literal verified=True and is_passed=True",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-02",
+   "disposition": "not_selected",
+   "evidence": "rStar positive needs literal verified=True and is_passed=True",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-02",
+   "disposition": "not_selected",
+   "evidence": "rStar positive needs literal verified=True and is_passed=True",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-03",
+   "disposition": "selected",
+   "evidence": "problem family derived from normalised question text, no invented parent id",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-03",
+   "disposition": "not_selected",
+   "evidence": "problem family derived from normalised question text, no invented parent id",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-03",
+   "disposition": "not_selected",
+   "evidence": "problem family derived from normalised question text, no invented parent id",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-04",
+   "disposition": "selected",
+   "evidence": "held-out family rows dropped and counted (2 of 3)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-04",
+   "disposition": "not_selected",
+   "evidence": "held-out family rows dropped and counted (2 of 3)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-04",
+   "disposition": "not_selected",
+   "evidence": "held-out family rows dropped and counted (2 of 3)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-05",
+   "disposition": "selected",
+   "evidence": "instruction hierarchy, GenRM, personas and safety guard sets refuse the SFT target route; SFT sources route to sft",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-05",
+   "disposition": "not_selected",
+   "evidence": "instruction hierarchy, GenRM, personas and safety guard sets refuse the SFT target route; SFT sources route to sft",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-05",
+   "disposition": "not_selected",
+   "evidence": "instruction hierarchy, GenRM, personas and safety guard sets refuse the SFT target route; SFT sources route to sft",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "DATA-06",
+   "disposition": "not_selected",
+   "evidence": "missing: --shards DIR",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "DATA-06",
+   "disposition": "scoped_out",
+   "evidence": "8 of 8 manifests are incomplete: cadj-commits-train-011392.json lacks ['translation_provenance', 'programming_language']; cadj-notebooks-train-000256.json lacks ['translation_provenance', 'programming_language']; cadj-notebooks-train-000257.json lacks ['translation_provenance', 'programming_language']; code-opc-annealing-train-003136.json lacks ['translation_provenance', 'programming_language']; en-finephrase-train-770560.json lacks ['translation_provenance', 'programming_language'] ...",
+   "evidence_level": "persisted-shards",
+   "reason": "these are the older store's shards, written before the current writer; the current-writer pilot is the evidence for this launch and the older store still fails this check",
+   "source": "checks_box_9dec.csv",
+   "status": "FAIL",
+   "superseded_by": null
+  },
+  {
+   "check_id": "DATA-06",
+   "disposition": "selected",
+   "evidence": "all 1 shard-v1 manifests carry ['language', 'script', 'domain', 'translation_provenance', 'programming_language']",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-01",
+   "disposition": "not_selected",
+   "evidence": "missing: --shards DIR",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "SHARD-01",
+   "disposition": "selected",
+   "evidence": "8 shard manifests: payload and index sha256 and byte size match; bad: []",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-01",
+   "disposition": "not_selected",
+   "evidence": "1 shard manifests: payload and index sha256 and byte size match; bad: []",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-02",
+   "disposition": "selected",
+   "evidence": "turns reassemble in order from shuffled records; a missing turn is an error",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-02",
+   "disposition": "not_selected",
+   "evidence": "turns reassemble in order from shuffled records; a missing turn is an error",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-02",
+   "disposition": "not_selected",
+   "evidence": "turns reassemble in order from shuffled records; a missing turn is an error",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-03",
+   "disposition": "not_selected",
+   "evidence": "missing: --shards DIR",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "SHARD-03",
+   "disposition": "selected",
+   "evidence": "8 manifests carry shard id, pack, dataset version and the three pins; missing: []",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "SHARD-03",
+   "disposition": "not_selected",
+   "evidence": "1 manifests carry shard id, pack, dataset version and the three pins; missing: []",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-01",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-01",
+   "disposition": "selected",
+   "evidence": "MixtureLoader global batch 3 (32 rows) rebuilt from per-rank batches by rows [r::W]: world 2 True, world 4 True; every global row is owned by exactly one data-parallel rank. Scope: data-parallel ownership; tensor, pipeline and context-parallel groups share the batch in the trainer",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-01",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-02",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-02",
+   "disposition": "selected",
+   "evidence": "the loader's only worker is its prefetch thread: 4 batches with prefetch equal 4 without (True); per-rank rows add up to the global batch exactly once for world 2 and 4 ({2: True, 4: True}). There is no multiprocess DataLoader worker layer in the repo to count workers of",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-02",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-03",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-03",
+   "disposition": "selected",
+   "evidence": "MixtureLoader.epoch_accounting after 20 batches: capacity 2621440 tokens = real 2618223 + padding 3217, per-pack placed tokens equal an independent count from the layouts (True); highest pass count 0.3586 of a pack, repeated tokens beyond one pass 0; pending windows (pulled, not placed: the tail dropped if the run stopped now) 115910 tokens. rank_step_check agrees with real per-rank loaders: world 2 True, world 4 True. Scope: the lane shards are far from one epoch, so a repeat is exercised by the loader's own test (linked proof)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-03",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-04",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-04",
+   "disposition": "selected",
+   "evidence": "50 real batches from MixtureLoader, unit = real target tokens after filter and pack (padding excluded): code 22.50% (declared 22.50%); code-adjacent 22.51% (declared 22.50%); english 22.51% (declared 22.50%); math 22.51% (declared 22.50%); always-on indic 9.98% (declared 10.00%); largest gap 0.02 points, tolerance 5.0 points over 50 batches",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-04",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-05",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-05",
+   "disposition": "selected",
+   "evidence": "MixtureLoader with the given config: reference run of 10 batches; a child process saved state_dict after batch 5 and died by os._exit; a new process load_state_dict and 5 more batches; the 10 batch sha256 sequence equals the uninterrupted run: {'no prefetch': True, 'prefetch on': True}. Scope: same world size, no mid-pack kill",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-05",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-06",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_mac_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "LOAD-06",
+   "disposition": "selected",
+   "evidence": "state saved at world size 2 after 4 batches, restored at world size 1 and 4: the next global batch hash equals the uninterrupted single-process run ({1: True, 4: True}); a state with another config sha is refused (True). Scope: the data ledger only; model and optimizer resharding is checkpoint code",
+   "evidence_level": "persisted-shards",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "LOAD-06",
+   "disposition": "not_selected",
+   "evidence": "missing: --loader-config (the Team 6 mixture loader config; it names the lane shards)",
+   "evidence_level": "persisted-shards",
+   "source": "checks_pilot_9dec.csv",
+   "status": "NOT_RUN"
+  },
+  {
+   "check_id": "OPS-01",
+   "disposition": "selected",
+   "evidence": "4 rendered kinds render without error: hindi_answer, english_reasoning, tool_call, tool_result (nothing written; pass --audit-out PATH to keep the samples)",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-01",
+   "disposition": "not_selected",
+   "evidence": "4 rendered kinds render without error: hindi_answer, english_reasoning, tool_call, tool_result (nothing written; pass --audit-out PATH to keep the samples)",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-01",
+   "disposition": "not_selected",
+   "evidence": "4 rendered kinds render without error: hindi_answer, english_reasoning, tool_call, tool_result (nothing written; pass --audit-out PATH to keep the samples)",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-02",
+   "disposition": "selected",
+   "evidence": "unique families, processed, target and padding counted separately",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-02",
+   "disposition": "not_selected",
+   "evidence": "unique families, processed, target and padding counted separately",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-02",
+   "disposition": "not_selected",
+   "evidence": "unique families, processed, target and padding counted separately",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-03",
+   "disposition": "selected",
+   "evidence": "statuses are PASS, FAIL or NOT_RUN only, each with evidence text",
+   "evidence_level": "helper",
+   "source": "checks_mac_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-03",
+   "disposition": "not_selected",
+   "evidence": "statuses are PASS, FAIL or NOT_RUN only, each with evidence text",
+   "evidence_level": "helper",
+   "source": "checks_box_9dec.csv",
+   "status": "PASS"
+  },
+  {
+   "check_id": "OPS-03",
+   "disposition": "not_selected",
+   "evidence": "statuses are PASS, FAIL or NOT_RUN only, each with evidence text",
+   "evidence_level": "helper",
+   "source": "checks_pilot_9dec.csv",
+   "status": "PASS"
+  }
+ ],
+ "inputs": [
+  {
+   "file": "checks_mac_9dec.csv",
+   "sha256": "940bfc1ede66c490d84ab6f2e1e3298cb1e3b19f857af4bc27e65428a2573a6d"
+  },
+  {
+   "file": "checks_box_9dec.csv",
+   "sha256": "d1554696eaa8ef7d34d482ac8588c3756b83f5ffe4cada51458b1235bbdcdc62"
+  },
+  {
+   "file": "checks_pilot_9dec.csv",
+   "sha256": "288d30e3751305a782322da60ebd7ed12f72bf097f7c642f5fae8d59884a42c9"
+  }
+ ],
+ "schema": "check-table-sidecar/1",
+ "scope_sha256": "65bebcbe251c552ff5019e28a14b4164ac674c58cef7eb4092eaf7adbbc55f9a"
+}

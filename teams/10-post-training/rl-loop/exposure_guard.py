@@ -24,11 +24,12 @@ read back, so a restart never resets the budget. A refused reservation raises Ex
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 
 TEAM = Path(__file__).resolve().parents[1]
 _LEDGER = None
-KEYS = {"ledger_path", "cap", "contract", "stage", "source", "language", "stage_caps"}
+KEYS = {"ledger_path", "cap", "contract", "stage", "source", "language", "stage_caps", "adopt_legacy_budget"}
 REQUIRED = ("ledger_path", "cap", "contract", "stage", "source", "language")
 
 
@@ -74,17 +75,47 @@ def identity_of(block: dict) -> dict:
             "stage_caps": dict(sorted((b.get("stage_caps") or {}).items()))}
 
 
-def from_config(block, run_id: str):
-    """None when the block is absent or empty (the budget is off)."""
+def paid_launch_requested(flag=None) -> bool:
+    """V5-PK-004: a paid launch is requested by the flag (CLI or config) or by the environment (AXIOM_PAID_LAUNCH=1/true/yes)."""
+    if flag:
+        return True
+    return os.environ.get("AXIOM_PAID_LAUNCH", "").strip().lower() in ("1", "true", "yes")
+
+
+def _check_campaign_contract(block: dict) -> None:
+    """V6-PK-004: a paid launch spends from the ONE versioned campaign contract (registry/campaign_contract_v1.json): its contract id and its total cap. The
+    debug profile (no paid flag) keeps its own small caps."""
+    import json
+    c = json.loads((TEAM.parent / "02-data-b" / "registry" / "campaign_contract_v1.json").read_text(encoding="utf-8"))
+    ref = _ledger_module().ExposureRefused
+    if block["contract"] != c["contract"]:
+        raise ref(f"a paid launch must use the campaign contract {c['contract']!r}, not {block['contract']!r}")
+    if block["cap"] != c["total_cap"]:
+        raise ref(f"a paid launch must use the campaign total cap {c['total_cap']:,}, not {block['cap']:,}: one budget for every stage")
+    over = {k: v for k, v in (block.get("stage_caps") or {}).items() if v > c["total_cap"]}
+    if over:
+        raise ref(f"stage cap(s) above the campaign total: {over}")
+
+
+def from_config(block, run_id: str, paid_launch=None):
+    """None when the block is absent or empty (the budget is off), EXCEPT for a paid launch: then a missing budget is refused (V5-PK-004), so
+    no paid trainer can spend outside the one campaign contract."""
     if not block:
+        if paid_launch_requested(paid_launch):
+            raise _ledger_module().ExposureRefused("a paid launch needs the campaign exposure budget (--exposure-budget / train.exposure_budget with ledger_path, cap, contract, "
+                                  "stage, source, language): without it this run would spend outside the 10T campaign contract")
         return None
-    return ExposureGuard(_check(dict(block)), run_id)
+    blk = _check(dict(block))
+    if paid_launch_requested(paid_launch):
+        _check_campaign_contract(blk)
+    return ExposureGuard(blk, run_id)
 
 
 class ExposureGuard:
     def __init__(self, block: dict, run_id: str):
         self.block, self.run_id = block, run_id
-        self.ledger = _ledger_module().ExposureLedger(block["ledger_path"], block["cap"], block.get("stage_caps"), block["contract"])
+        self.ledger = _ledger_module().ExposureLedger(block["ledger_path"], block["cap"], block.get("stage_caps"), block["contract"],
+                                                                 adopt_legacy_budget=bool(block.get("adopt_legacy_budget", False)))   # V6-PK-006: a deliberate migration only
         self._open = None            # (reservation id, event id, reserved tokens) of the step in flight
         self._last_ckpt = None
         row = self.ledger.db.execute("SELECT v FROM meta WHERE k='frontier'").fetchone()
@@ -104,6 +135,8 @@ class ExposureGuard:
             held = self.ledger.db.execute("SELECT tokens FROM reservations WHERE rid=?", (rid,)).fetchone()[0]
             self.ledger.record(reservation_id=rid, event_id=rid, stage=self.block["stage"], source=self.block["source"], language=self.block["language"],
                                attempt=int(rid.rsplit(":a", 1)[1]), loaded=held, processed=held, padding=0, supervised_targets=0)
+            if not self._last_ckpt:   # V5-PK-009: a crash before the first checkpoint: the stale attempt leaves the lineage the retry will start
+                self.ledger.rollback(None)
 
     def _attempt(self, step: int) -> int:
         prefix = f"{self.run_id}:step{step}:a"
@@ -153,8 +186,7 @@ class ExposureGuard:
             self.ledger.record(reservation_id=rid, event_id=eid, stage=self.block["stage"], source=self.block["source"], language=self.block["language"],
                                attempt=int(eid.rsplit(":a", 1)[1]), loaded=n, processed=n, padding=0, supervised_targets=0)
             self._open = None
-        if self._last_ckpt:
-            self.ledger.rollback(self._last_ckpt)
+        self.ledger.rollback(self._last_ckpt or None)   # V5-PK-009: with no checkpoint yet, the origin: the failed attempt never joins the retry's accepted lineage
 
     # -- with the trainer's state ----------------------------------------------------------------------------------
     def checkpoint(self, tag: str) -> bool:
@@ -169,10 +201,11 @@ class ExposureGuard:
 
     def restore(self, state: dict | None) -> None:
         """A state was loaded: move the ledger's accepted lineage to the checkpoint that state belongs to. Spent never goes down."""
-        ck = (state or {}).get("checkpoint")
-        if ck:
-            self.ledger.rollback(ck)
-            self._last_ckpt = ck
+        ck = (state or {}).get("checkpoint") or None
+        # V6-PK-007: the accepted lineage always follows the model that is actually loaded. With no checkpoint in the state (or no state: a fresh start
+        # after a hard stop) that model is the ORIGIN, so work that was completed but never saved leaves the lineage. Spent never goes down.
+        self.ledger.rollback(ck)
+        self._last_ckpt = ck
 
     def identity(self) -> dict:
         return identity_of(self.block)

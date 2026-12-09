@@ -1,0 +1,31 @@
+{
+ "schema": "check-evidence-scope/1",
+ "entries": [
+  {
+   "check_id": "RL-04",
+   "source": "checks_box_9dec.csv",
+   "action": "retire",
+   "superseded_by": "checks_mac_9dec.csv",
+   "reason": "the eight failures were the pool and swap-refusal tests before the fix; checks_mac_9dec.csv reruns the same file with the fix and only the SWE image test still fails"
+  },
+  {
+   "check_id": "RL-04",
+   "source": "checks_pilot_9dec.csv",
+   "action": "retire",
+   "superseded_by": "checks_mac_9dec.csv",
+   "reason": "the same eight pool and swap-refusal failures as the first run, before the fix; checks_mac_9dec.csv reruns the file with the fix and only the SWE image test still fails"
+  },
+  {
+   "check_id": "RL-04",
+   "source": "checks_mac_9dec.csv",
+   "action": "scope_out",
+   "reason": "the remaining failure is the docker-backed SWE test whose task images are not pulled; the SWE route is not used by the selected Python reward backend, so RL-04 stays NOT_RUN until isolation and reset tests run for that backend without skips"
+  },
+  {
+   "check_id": "DATA-06",
+   "source": "checks_box_9dec.csv",
+   "action": "scope_out",
+   "reason": "these are the older store's shards, written before the current writer; the current-writer pilot is the evidence for this launch and the older store still fails this check"
+  }
+ ]
+}

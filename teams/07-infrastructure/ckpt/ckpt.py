@@ -605,6 +605,7 @@ class Checkpointer:
         self.last_commit_time = None
         self.epoch = None        # this attempt's claim on latest.json (fencing); set by claim()
         self._ptr_ver = None     # version of latest.json this attempt last wrote (S3 ETag)
+        self._rollback = None    # latest.json's rollback record, carried into every commit (see restore)
         self.fenced = False      # rank 0: a commit was refused because a newer attempt took over
         self._frozen_ref = None  # frozen fingerprints of the last restore or save, for the check at save
         os.makedirs(self.local_run, exist_ok=True)
@@ -815,7 +816,8 @@ class Checkpointer:
             try:
                 self._ptr_ver = st.put_json_if("latest.json", {
                     "step": step, "branch": self.branch, "path": rel, "epoch": self.epoch,
-                    "job": os.environ.get("SLURM_JOB_ID"), "host": platform.node()}, self._ptr_ver)
+                    "job": os.environ.get("SLURM_JOB_ID"), "host": platform.node(),
+                    **({"rollback": self._rollback} if self._rollback else {})}, self._ptr_ver)
             except Conflict:
                 now = st.get_json_ver("latest.json")[0] or {}
                 raise FencedError(f"step {step} not committed: attempt epoch {now.get('epoch')} (job "
@@ -874,20 +876,41 @@ class Checkpointer:
             return []
         return [json.loads(line) for line in self.store.get_text("commits.jsonl").splitlines() if line.strip()]
 
-    def candidates(self, from_step: int = None) -> list:
+    def _latest(self):
+        return self.store.get_json("latest.json") if self.store.exists("latest.json") else None
+
+    def candidates(self, from_step: int = None, latest=None) -> list:
         """The commits restore may try, newest first. The rule is ckpt/candidates.py, shared with start-mode."""
         commits = self.commits()
-        latest = None
-        if from_step is None and self.store.exists("latest.json"):
-            latest = self.store.get_json("latest.json")
+        if from_step is not None:
+            latest = None
+        elif latest is None:
+            latest = self._latest()
         return pick_candidates(commits, latest, from_step)
 
     def restore(self, model, optim, loader, probe_fn, from_step: int = None, skip: int = 0,
                 new_branch: str = None, allow_env_change: bool = False):
-        """Load the newest good checkpoint. Returns a dict about the restore, or None for a fresh start."""
+        """Load the newest good checkpoint. Returns a dict about the restore, or None for a fresh start.
+
+        Rollback (from_step): restores the newest commit at that step. Once every rank has restored it, rank 0
+        records the rollback in latest.json (the restored commit, the new branch and a "rollback" record),
+        written only if latest.json is still this attempt's claim. So an attempt that dies before its first
+        save is resumed from the rollback, not from the abandoned commits, and later fallbacks never return
+        to them (ckpt/candidates.py). Every later commit carries the record forward. The returned dict's
+        "rollback" is the active record (None if there is none) on every restore, identical on every rank.
+
+        Branch after a restore: new_branch when given, used exactly as given: no "-resharded-wN" suffix
+        even when the world size changed (Team 7 decision on #1694; the change stays visible in restore.done
+        as resharded, saved_world and world, and in each new commit's world_size). Otherwise the branch in
+        latest.json when restoring what latest.json points to, the rollback branch when falling back to the
+        source branch of a recorded rollback, else the commit's own branch; "-resharded-wN" is added to these
+        when the world size changed.
+        """
         check_pins(env_manifest(self.config_path, self.code_paths))  # before the claim: a refusal changes nothing
         self.claim()             # before reading anything: from here on an older attempt cannot commit
-        cands = self.candidates(from_step)
+        latest = None if from_step is not None else broadcast_obj(self._latest())  # one reading for all ranks
+        rollback = (latest or {}).get("rollback") if from_step is None else None
+        cands = self.candidates(from_step, latest=latest)
         if not cands:
             if from_step is not None:
                 raise CheckpointError(f"no committed checkpoint at step {from_step}")
@@ -898,11 +921,21 @@ class Checkpointer:
                 info = self._restore_one(c, model, optim, loader, probe_fn, skip, allow_env_change)
                 if new_branch:
                     self.branch = new_branch
-                    info["branch"] = new_branch
-                elif info["resharded"]:
-                    self.branch = f"{c['branch']}-resharded-w{world()}"
                 else:
-                    self.branch = c["branch"]
+                    if latest is not None and c is latest:
+                        base = latest["branch"]          # e.g. rollback-<id> before its first commit
+                    elif rollback and int(c.get("epoch") or 0) < int(rollback["epoch"]):
+                        base = rollback["branch"]        # a fallback to the source branch stays on the rollback
+                    else:
+                        base = c["branch"]
+                    self.branch = f"{base}-resharded-w{world()}" if info["resharded"] else base
+                info["branch"] = self.branch
+                self._rollback = rollback
+                if from_step is not None:
+                    self._record_rollback(c)
+                # The active rollback record (None if none), on every restore and the same on every rank:
+                # an explicit rollback, the ordinary resume after it and any fallback (Team 5 on #1744).
+                info["rollback"] = dict(self._rollback) if self._rollback else None
                 if rank() == 0:
                     emit("restore.done", **info)
                 return info
@@ -915,6 +948,33 @@ class Checkpointer:
                     raise
         raise CheckpointError(f"no usable checkpoint: every committed checkpoint failed its checks ({len(cands)} "
                               f"tried); last: {last}")
+
+    def _record_rollback(self, c: dict):
+        """Point latest.json at the restored commit, with this attempt's branch and a rollback record. Called on
+        every rank after the restore: all_true waits until every rank got here, then rank 0 writes, only if
+        latest.json is still the version this attempt's claim wrote. A newer attempt's claim wins: FencedError."""
+        all_true(True)
+        record = broadcast_obj({"from_step": c["step"], "source_branch": c["branch"], "source_path": c["path"],
+                                "branch": self.branch, "epoch": self.epoch, "at": time.time()})
+        err = None
+        if rank() == 0:
+            st = self.store
+            try:
+                self._ptr_ver = st.put_json_if("latest.json", {
+                    "step": c["step"], "branch": self.branch, "path": c["path"], "epoch": self.epoch,
+                    "job": os.environ.get("SLURM_JOB_ID"), "host": platform.node(), "rollback": record},
+                    self._ptr_ver)
+                emit("checkpoint.rollback_recorded", **record)
+            except Conflict:
+                now = st.get_json_ver("latest.json")[0] or {}
+                err = (f"rollback to step {c['step']} not recorded: attempt epoch {now.get('epoch')} owns the "
+                       f"run, this attempt is epoch {self.epoch}")
+                emit("checkpoint.fenced", phase="rollback", epoch=self.epoch, detail=err)
+        err = broadcast_obj(err)
+        if err:
+            self.fenced = True
+            raise FencedError(err)
+        self._rollback = record
 
     def _restore_one(self, c, model, optim, loader, probe_fn, skip, allow_env_change) -> dict:
         t = Timer()

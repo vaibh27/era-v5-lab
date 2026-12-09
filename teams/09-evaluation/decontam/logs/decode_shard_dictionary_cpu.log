@@ -1,0 +1,104 @@
+decode_shard.py and check_shards.py on final-dictionary (indic3) shards: CPU tests and the real indic3 byte table
+================================================================================================================
+
+Machine: a laptop CPU (16 threads), Windows, no GPU. Python 3.12.10, numpy 2.5.4, pyarrow 26.0.1, tokenizers 0.23.3,
+pytest 9.2.0. Branch g9-decode-shard-dictionary on main e1beda17. <venv> = the Python environment, <archive> = the
+unpacked indic3 archive (indic3_share/). No document text is printed or kept.
+
+
+1. The indic3 archive (TSAI, lab G, Tue 8 Dec 20:47)
+-----------------------------------------------------
+
+$ sha256sum indic3_dictionary_encoder_bytetable.tar.gz
+23d45067bbff8908de42b13d3b3154adfacd5f2f4aeacdafa4d9c349d5bc2d2e  indic3_dictionary_encoder_bytetable.tar.gz
+$ (cd <archive> && sha256sum -c BUNDLE_SHA256SUMS.txt)            # 21 files
+all 21 OK
+$ sha256sum <archive>/byte_table/byte_table.sha256 <archive>/dictionary/tokenizer_p1536.json
+5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb  byte_table/byte_table.sha256      (the byte table pin)
+e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b  dictionary/tokenizer_p1536.json   (frozen p1536)
+$ head -1 <archive>/byte_table/byte_table.sha256
+rows 1287967
+$ grep dictionary_sha256 <archive>/dictionary/MANIFEST.json
+"dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584"
+
+
+2. Baseline: the decontam tests on main e1beda17 (before this branch)
+-----------------------------------------------------------------------
+
+$ <venv>/python -m pytest teams/09-evaluation/decontam/tests -q
+242 passed, 2 skipped in 64.15s
+
+
+3. This branch, CPU tests only (no real files)
+-----------------------------------------------
+
+$ <venv>/python -m pytest teams/09-evaluation/decontam/tests -q
+289 passed, 7 skipped in 118.03s
+(242 + 47 new; the 5 new skips are the real-table tests of section 4.)
+
+Each check is needed: with one of these changes in decode_shard.py, test_decode_shard_byte_table.py fails
+(failed / passed of 47):
+  header stamp not checked                       3 failed
+  docs.parquet n_bytes not checked               1 failed
+  vocab = table rows + 1 (id range off by one)   1 failed
+  manifest dictionary_sha256 not checked         3 failed
+  dictionary shard accepted without the flags    1 failed
+  table file sha256 not checked                  1 failed
+  final EOS decoded with the document            4 failed
+
+
+4. This branch with the real indic3 byte table
+-----------------------------------------------
+
+$ ERA_BYTE_TABLE=<archive>/byte_table \
+  ERA_BYTE_TABLE_SHA256=5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb \
+  ERA_DICTIONARY_SHA256=12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584 \
+  ERA_TOKENIZER=<archive>/dictionary/tokenizer_p1536.json \
+  <venv>/python -m pytest teams/09-evaluation/decontam/tests -q -rs
+294 passed, 2 skipped in 154.25s
+SKIPPED test_decode_shard.py:422: set ERA_SHARD and ERA_TOKENIZER to test a real shard
+SKIPPED test_decontam.py:704: set ERA_CLEAN_DOCS to a Parquet pack
+(both skips are on main too)
+
+The real-table tests, with -s:
+
+test_real_table_loads_with_its_pin: 1,287,967 rows, pin 5e8ba010..., tokenizer e6b93a93... (frozen p1536)
+
+test_real_table_p1536_rows_are_the_tokenizers_bytes:
+p1536 ids checked 131,072; differ: 0 ordinary, 0 added (special)
+
+test_real_table_round_trips_p1536_text: 8 texts (English, Hindi, Bengali, Tamil, Kannada, Malayalam with ZWJ, code,
+accented Latin) encoded with p1536 and decoded through the table equal the normalized text.
+
+test_real_dictionary_shard_decodes_through_the_cli (no patched constant: EOS 130822, specials 130,725 to 131,071):
+{"shard_id": "indic3-check-train-000000", "payload_sha256": "5639adf42889d4eefeba75ddcb8fba5ec5bf28840b9ac5f5990de29fe5cb9605", "dataset_version": "None", "split": "None", "docs": 6, "tokens": 149, "tokenizer": "p1536 e6b93a93a605", "dictionary_sha256": "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584", "byte_table_sha256": "5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb", "vocab": 1287967}
+ids per range: p1536 11, learned 30, forced 12, indic 30, duplicate 30, mixed 30; max id 1,287,267
+
+test_real_dictionary_shard_through_check_shards (decode_shard.py -> decontam_check.py + canary_scan.py, set v3.2):
+| # | shard_id | payload_sha256 | docs | tokens | flagged | canary hits |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | `indic3-check-train-000000` | `5639adf42889d4eefeba75ddcb8fba5ec5bf28840b9ac5f5990de29fe5cb9605` | 6 | 149 | 0 | 0 |
+
+Fingerprint set: v32, set_sha256 `6d579bdf67a5348210d0c20439b75df27d71c22e3828445b2466171b8243ea5c`, scope `full set`
+Canaries checked per shard: 4
+Tokenizer sha256: `e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b`
+Dictionary sha256: `12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584`, byte table sha256: `5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb`
+Total: 1 shards, 6 docs, 149 tokens, 0 flagged, 0 canary hits
+
+The shard of these tests is synthetic (written by the test as shard_writer.py writes one in dictionary mode). No
+main-run shard exists yet.
+
+
+5. Time and memory on a full-size synthetic shard
+--------------------------------------------------
+
+One 2^26-token shard (67,108,500 tokens, 44,739 documents of 1,500 tokens), ids drawn at random from 249,559 real rows
+(learned, forced, extra Indic and p1536 rows, no special id), stamped and named like a dictionary shard:
+
+$ <venv>/python decode_shard.py <shard>.bin --tokenizer <archive>/dictionary/tokenizer_p1536.json --out <dir> \
+    --byte-table <archive>/byte_table --byte-table-sha256 5e8ba010... --dictionary-sha256 12940dda...
+decoded 1 of 1 shard(s)
+44.0 s, peak working set 4.05 GiB, decoded text 781 MiB
+
+Random dictionary rows are long (about 12 bytes per token here), so this text is larger than a real shard's. The peak
+is about 5 times the decoded text (the text as Python strings, then the Parquet table), as in the p1536 path.

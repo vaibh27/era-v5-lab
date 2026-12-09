@@ -43,10 +43,12 @@ sys.path.insert(0, str(TEAM10 / "sft"))
 FIREWALL_RECORD = TEAM10 / "sft" / "results" / "ocr2_eval_firewall_v1.json"
 DEV_SALT = b"g10-q3-dev-v1\0"
 BUCKETS = (512, 1024)
+ROLES = ("train", "eval")        # the roles a receipt can bind a file to
 SLICE_BATCH_ROWS = 64          # rows per encoder call (one call per batch and form: a2, then a4)
 # This route is a bounded pilot: it holds the accepted rows of both forms in memory to sort them and writes each file once. A larger source is
 # prepared as shards with an index and a bounded shuffle, which this capstone does not wire; the gate says so instead of growing without bound.
 MAX_SLICE_ROWS = 100_000
+from sft_limits import MAX_FILE_BYTES, MAX_RECORD_BYTES, MAX_RETAINED_TOKENS, SHARD_ROUTE, stream_sha256  # noqa: E402  (bytes and tokens bound the pilot as rows do)
 
 
 def expected_pack_hashes(record: Path = FIREWALL_RECORD) -> dict[str, str]:
@@ -56,11 +58,7 @@ def expected_pack_hashes(record: Path = FIREWALL_RECORD) -> dict[str, str]:
 
 
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 22), b""):
-            h.update(block)
-    return h.hexdigest()
+    return stream_sha256(path)
 
 
 def n_ids_raw(line: str) -> int:
@@ -121,12 +119,15 @@ def build(packs: list[Path], tokenizer: Path | None, table: Path | None, max_tok
         h = sha256_file(p)
         if check_hashes and h not in known:
             raise ValueError(f"{p.name}: sha256 {h} is not a measured firewalled shard in {record.name}")
+        if p.stat().st_size > MAX_FILE_BYTES:
+            raise ValueError(f"{p.name}: {p.stat().st_size} bytes is over the {MAX_FILE_BYTES}-byte limit of this bounded pilot; {SHARD_ROUTE}")
         inputs.append({"file": p.name, "shard": known.get(h), "sha256": h, "bytes": p.stat().st_size})
     t_hash = time.perf_counter() - t0
     rt = retok if retok is not None else sft_rows.Retok(tokenizer, table)
     T = rt.convert.render.T
     stats: dict[str, int] = {}
     train, dev = [], []
+    retained = [0]
 
     def count(key: str) -> None:
         stats[key] = stats.get(key, 0) + 1
@@ -151,6 +152,10 @@ def build(packs: list[Path], tokenizer: Path | None, table: Path | None, max_tok
             d = dev_digest(user_turn(r["text"], T))
             rec = {"a2": row, "a4": a4, "digest": d.hex(), "effort": r.get("effort"), "bucket": bucket_of(row["n_tokens"])}
             (dev if d[0] % 20 == 0 else train).append(rec)
+            retained[0] += row["n_tokens"] + a4["n_tokens"]
+            if retained[0] > MAX_RETAINED_TOKENS:
+                raise ValueError(f"more than {MAX_RETAINED_TOKENS} retained tokens: this slice route holds the accepted rows of both forms in memory; "
+                                 + SHARD_ROUTE)
             if len(train) + len(dev) > MAX_SLICE_ROWS:
                 raise ValueError(f"more than {MAX_SLICE_ROWS} accepted rows: this slice route is a bounded pilot (it sorts the accepted rows in memory); "
                                  "a larger source needs shard files with an index and a bounded shuffle")
@@ -185,7 +190,7 @@ def build(packs: list[Path], tokenizer: Path | None, table: Path | None, max_tok
                 fh.write(b)
                 h.update(b)
                 size += len(b)
-        return {"rows": len(rows), "bytes": size, "sha256": h.hexdigest(),
+        return {"split": split, "rows": len(rows), "bytes": size, "sha256": h.hexdigest(),
                 "tokens": sum(x[form]["n_tokens"] for x in rows), "trained_tokens": sum(x[form]["n_trained"] for x in rows)}
 
     files = {"a2_train.jsonl": write("a2_train.jsonl", train, "a2", "train"),
@@ -226,38 +231,58 @@ def write_native_receipt(files: dict, codec: dict, max_tokens: int, out: Path) -
     sources: dict = {}
     entries: dict = {}
     rejected: dict = {}
+    retained = 0
+    for role in files:
+        if role not in ROLES:
+            raise ValueError(f"role {role!r} must be one of {ROLES}: the receipt binds each file to the role it is prepared for")
+    names = [Path(p).name for p in files.values()]
+    if len(set(names)) != len(names):
+        raise ValueError(f"ambiguous basenames {names}: the receipt names files by basename, so two roles cannot share one")
+    digests = {role: stream_sha256(p) for role, p in files.items()}
+    if len(set(digests.values())) != len(digests):
+        raise ValueError("the same content is given for both roles: a file cannot be the training and the evaluation population")
     for split, path in files.items():
         path = Path(path)
         n, tokens, targets = 0, 0, 0
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            r = json.loads(line)
-            src = str(r.get("set") or str(r.get("id", "")).split("/")[0])
-            cell = sources.setdefault(src, {}).setdefault(split, {"kept": 0, "rejected": 0, "targets": 0})
-            try:
-                nc.validate_record(r, expect_codec=expect)
-            except ValueError as exc:
-                raise ValueError(f"{path.name}: row {r.get('id')}: {exc}") from None
-            if not any(t["train"] for t in r["turns"]):
-                raise ValueError(f"{path.name}: row {r.get('id')}: no trained assistant turn, so no supervised target")
-            if len(r["input_ids"]) > max_tokens:
-                cell["rejected"] += 1
-                rejected[src] = rejected.get(src, 0) + 1
-                continue
-            cell["kept"] += 1
-            cell["targets"] += int(sum(r["loss_mask"]))
-            n += 1
-            tokens += len(r["input_ids"])
-            targets += int(sum(r["loss_mask"]))
-        data = path.read_bytes()
-        entries[path.name] = {"split": split, "rows": n, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "tokens": tokens,
-                              "trained_tokens": targets}
+        size = path.stat().st_size
+        if size > MAX_FILE_BYTES:
+            raise ValueError(f"{path.name}: {size} bytes is over the {MAX_FILE_BYTES}-byte limit of this bounded pilot; {SHARD_ROUTE}")
+        digest, nbytes = hashlib.sha256(), 0
+        with open(path, "rb") as fh:                              # one pass: the rows are validated and the file hashed as they stream by
+            for raw in fh:
+                digest.update(raw)
+                nbytes += len(raw)
+                if not raw.strip():
+                    continue
+                if len(raw) > MAX_RECORD_BYTES:
+                    raise ValueError(f"{path.name}: a record of {len(raw)} bytes is over the {MAX_RECORD_BYTES}-byte record limit")
+                r = json.loads(raw)
+                src = str(r.get("set") or str(r.get("id", "")).split("/")[0])
+                cell = sources.setdefault(src, {}).setdefault(split, {"kept": 0, "rejected": 0, "targets": 0})
+                try:
+                    nc.validate_record(r, expect_codec=expect)
+                except ValueError as exc:
+                    raise ValueError(f"{path.name}: row {r.get('id')}: {exc}") from None
+                if not any(t["train"] for t in r["turns"]):
+                    raise ValueError(f"{path.name}: row {r.get('id')}: no trained assistant turn, so no supervised target")
+                if len(r["input_ids"]) > max_tokens:
+                    cell["rejected"] += 1
+                    rejected[src] = rejected.get(src, 0) + 1
+                    continue
+                cell["kept"] += 1
+                cell["targets"] += int(sum(r["loss_mask"]))
+                n += 1
+                tokens += len(r["input_ids"])
+                targets += int(sum(r["loss_mask"]))
+                retained += len(r["input_ids"])
+                if retained > MAX_RETAINED_TOKENS:
+                    raise ValueError(f"more than {MAX_RETAINED_TOKENS} retained tokens: the consumer holds every row in memory; {SHARD_ROUTE}")
+        entries[path.name] = {"split": split, "rows": n, "bytes": nbytes, "sha256": digest.hexdigest(), "tokens": tokens, "trained_tokens": targets}
     if rejected:
         raise ValueError(f"rows exceed max_tokens {max_tokens} (rejected rows by source: {rejected}): re-render them with a larger profile or "
                          "remove them; a row is never cropped")
     rec = {"schema": "g10-sft-slice/1", "kind": "native-files", "route": "native", "codec": expect, "max_tokens": max_tokens,
-           "files": entries, "sources": sources, "firewall_record_sha256": None}
+           "roles": {role: Path(p).name for role, p in files.items()}, "files": entries, "sources": sources, "firewall_record_sha256": None}
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rec, indent=1), encoding="utf-8")

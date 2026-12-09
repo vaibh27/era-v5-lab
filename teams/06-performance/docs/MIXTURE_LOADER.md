@@ -50,6 +50,21 @@ python ../05-architecture/lab5/packed_rows/piece_check.py --shard <shards>/en-fi
 Team 7's contract on its own: `G6_MIXTURE_CONFIG=<config.yaml> python ../07-infrastructure/ckpt/loader_contract.py
 --factory dataio.mixture:make_loader`.
 
+Two more reports read the plan only (no token reads, nothing moves); both are for the pre-run checklist:
+
+```python
+from dataio.mixture import MixtureLoader
+loader = MixtureLoader("<config.yaml>")
+acc = loader.epoch_accounting(N)      # after batches 0..N-1
+# per pack: supply, placed, passes, repeated (tokens past one full pass), pending (pulled, not yet placed);
+# epochs_completed per pack; capacity_tokens, real_tokens, padding_tokens, pending_tokens
+chk = loader.rank_step_check(world, N)
+# equal_shapes, bad_stages (stages whose rows do not divide by world), rows_per_rank
+```
+
+`rank_step_check(world, N)` looks only at the stages that start before batch N, while building the loader at that
+world size asserts on every stage. Pass N past the start of the last stage (or check each stage's `rows % world`).
+
 Always-on share per batch, from any composition log:
 
 ```python
@@ -138,10 +153,21 @@ Before a main run (part of the job request's preflight):
    FAIL (exit 1) names the batch and the cap that stop the run. Without it, a run that reaches a cap stops there:
    `next()` raises `CapReached` at that batch, and a restart stops at the same batch again.
 
+Timing the loader inside the step (bench, matched benchmark): `python -m perfkit.bench data.source=mixture
+data.mixture_config=<mixture config> run.batch_size=<stage rows> model.block_size=<stage seq_len>
+model.vocab_size=<dictionary size>`. `train_step` then reads `MixtureLoader.next()` (its own `runtime.prefetch`
+thread, FIM, drop list, committed store), and the run records `scored_tokens_per_s` and `bytes_per_s` from the
+real targets (padding is -100 and is not scored) next to `positions_per_s`, plus the loader's `config_sha256` and
+manifest. One stage per run (a stage change stops it); the model gets no `doc_ids`; `model.embedding=ke1` is refused.
+
 ## 4. Config
 
 `configs/mixture/stage1_placeholder.yaml` is the full example; every key is required (no defaults in code) and an
-unknown key is refused.
+unknown key is refused. It is on the final indic3 dictionary (`dictionary_sha256` `12940dda...`, byte table pin
+`5e8ba010...`). Its byte table names deployment paths through two environment variables, set before the loader starts:
+`G6_BYTE_TABLE_DIR` (the archive's `byte_table/` folder) and `G6_DICTIONARY_DIR` (the dictionary package that holds
+`MANIFEST.json`). An unset variable is refused with its name. Synthetic proofs whose ids are p1536-range may set
+`byte_table` to Team 4's p1536 `.npz` instead (the config's comment names it).
 
 | Section | Keys | Changes the batches |
 |---|---|---|
@@ -152,7 +178,7 @@ unknown key is refused.
 | `byte_table` | The final dictionary: its plain byte table, `{folder, sha256, dictionary_manifest}`, all required. `folder` holds `byte_table_lengths.u8`, `byte_table_bytes.bin`, `byte_table_offsets.u32` and `byte_table.sha256` (#1510); `sha256` pins that `byte_table.sha256` (Team 1's convention, #1536); `dictionary_manifest` is the dictionary's `MANIFEST.json`, whose recomputed digest must be `shards.dictionary_sha256`, its `vocab_size` the table's rows and its `eos_token_id` the shards' EOS. `sha256` must also be the pin `configs/mixture/byte_table_pins.json` lists for that dictionary (MANIFEST.json does not list the table files, so the committed pair is what ties a table to its dictionary). Read with Team 5's reader (#1528), which needs `tokenizers` (in Team 7's CPU and GPU images); without it the folder form stops with a message naming it, after the dictionary checks. For p1536: the path of Team 4's raw `.npz`, tied by `tokenizer_sha256` | yes (byte_lengths) |
 | `packing` | `pool`, `always_on: {min_windows, max_windows, span_batches, max_wait_batches}` | yes |
 | `runtime` | `snapshot_every`, `max_open_shards`, `resume_check_batches`, `index_cache_dir`; optional `prefetch` (0 or 1, default 0) | no |
-| `caps` | `max_source_passes`, `max_dataset_epochs`, `prior_epochs` (optional), `allow_change_on_resume` (optional, default false) | the stop point; saved in the state, and a resume with other caps is refused unless `allow_change_on_resume: true` |
+| `caps` | `max_source_passes`, `max_dataset_epochs`, `prior_epochs` (optional), `allow_change_on_resume` (optional, default false), `on_exhausted` (optional: `stop`, the default, or `redistribute`) | the stop point; saved in the state, and a resume with other caps is refused unless `allow_change_on_resume: true`. `on_exhausted: stop`: when a pack reaches its cap no other pack takes its share; its windows already in the pool are still placed while a batch can take one, then `next()` raises `CapReached`, so the run ends at the first cap instead of drifting off the mix. `redistribute` (the old behaviour) lets the other packs fill the space; it changes the batches after the cap and goes into `config_sha256` (with `stop` the hash is the same as before the key existed) |
 | `sources_file`, `total_batches` | optional | no |
 | `bounds` | optional: `on_violation` (`warn` / `error`), `lanes {lane: points}`, `always_on {name: points}`; one bound per lane read (except a lane that is exactly an always-on entry) and per always-on entry | no |
 | `drop_list` | optional: `{file, unmatched}` (`error` / `warn`); documents left out (section 10) | yes, when it drops a document |
@@ -199,7 +225,8 @@ shard checks, document tables and epoch orders a one-time cost: start-up on the 
 | An old-format or edited state | `ValueError: state: missing [...], unknown [...]` or the layout error |
 | `total_batches` that may pass a cap | start-up warns from an estimate (no replay: start-up time does not grow with `total_batches`): `total_batches=... may pass a cap near batch N (source ...)`; the exact check is `caps` (or `MixtureLoader.cap_check()`), run once before a long run |
 | A batch outside its share bound | `bounds.on_violation: warn`: a warning naming the batch, lane, share, target and bound; `error`: `ShareOutOfBounds` |
-| A run reaches its caps | `next()` raises `CapReached` naming the cap |
+| A run reaches its caps | `next()` raises `CapReached` naming the cap. With `caps.on_exhausted: stop` (the default) this is the first cap any pack reaches, after its windows already in the pool are placed while a batch can take one; a row that only the always-on pieces part-fill raises too, and so does a batch that would hold no ordinary window (the windows still waiting do not fit what the always-on pieces left), whose waiting windows are the pending tail |
+| A synced store (it has `done/` markers) | Only the files the done markers list are read, each checked against the listed size and sha256. A raw `out/` tree with attempt folders is refused. Each shard's index (`index_uri`, default `<shard_id>.idx.npy`) must be listed by the done marker of the same attempt with the manifest's `index_sha256` (#1709); an unlisted index, another hash or an index outside the attempt folder is refused before the loader is built. The rules are Team 1's `pipeline/store_layout.py`, which `shards.py` loads by path |
 | A resume with other caps than the saved run's | `ValueError: the saved run's caps differ from this loader's: caps.max_source_passes: 3.0 -> 4.0 (set caps.allow_change_on_resume: true ...)`; with it, a warning names the change and the run goes on with the new caps (batches are the same; only the stop point moves). States saved before caps were stored load without the check |
 | A typo or a missing key in the config | `ValueError: config: missing [...], unknown [...]` |
 | An unset environment variable in a path | `ValueError: shards.roots: '$X/...' uses an environment variable that is not set` |

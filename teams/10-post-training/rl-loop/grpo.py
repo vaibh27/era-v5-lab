@@ -34,7 +34,7 @@ import torch
 
 from rl_guards import PartialGroupError
 
-ALGOS = ("grpo", "dr_grpo", "rloo", "gspo")
+ALGOS = ("grpo", "dr_grpo", "rloo", "gspo", "cispo")
 OBJECTIVE_V1 = "objective_v1"  # the lead's Session 18 contract (rl/objective_v1.md, commit ff19ce2); see below
 ALL_ALGOS = ALGOS + (OBJECTIVE_V1,)
 
@@ -99,7 +99,7 @@ def advantages(rewards: torch.Tensor, algo: str, eps: float = 1e-4, k: int | Non
     mean = r.mean()
     if algo in ("grpo", "gspo"):
         return (r - mean) / (r.std(correction=0) + eps)
-    if algo == "dr_grpo":
+    if algo in ("dr_grpo", "cispo"):
         return r - mean
     k = r.numel()
     return (r - mean) * k / (k - 1)  # r_i - mean of the others
@@ -176,12 +176,16 @@ def policy_loss(new_lp: torch.Tensor, old_lp: torch.Tensor, adv: torch.Tensor, m
         if not bool(torch.isfinite(ratio).all()):  # finite log-probabilities whose difference overflows exp
             raise ValueError("non-finite token ratio (log-ratio overflows exp)")
         a = adv[:, None]
-        surr = torch.minimum(ratio * a, ratio.clamp(1 - clip_eps, 1 + clip_eps) * a) * m
+        if algo == "cispo":
+            # Clipped-IS policy gradient: stop-gradient ratio clamp multiplies log-prob directly (constant normaliser).
+            surr = ratio.clamp(1 - clip_eps, 1 + clip_eps).detach() * new_lp * a * m
+        else:
+            surr = torch.minimum(ratio * a, ratio.clamp(1 - clip_eps, 1 + clip_eps) * a) * m
         if is_weight is not None:
             surr = surr * is_weight
         if algo == "grpo":
             loss = -(surr.sum(-1) / n_tok).mean()
-        else:  # dr_grpo, rloo: constant normaliser, no per-sequence length division
+        else:  # dr_grpo, rloo, cispo: constant normaliser, no per-sequence length division
             loss = -surr.sum() / (m.shape[0] * m.shape[1])
         clipped = ((((ratio - 1).abs() > clip_eps).float() * m).sum() / m.sum().clamp_min(1))
         ratio_mean = (ratio * m).sum() / m.sum().clamp_min(1)

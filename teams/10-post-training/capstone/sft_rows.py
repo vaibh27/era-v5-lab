@@ -27,6 +27,8 @@ from pathlib import Path
 import numpy as np
 from tokenizers import Tokenizer
 
+from sft_limits import stream_sha256
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -167,7 +169,7 @@ def main() -> None:
                "share_within": {str(c): float(np.mean(np.array(lengths) <= c)) if lengths else None
                                 for c in (256, 1024, 2048, 4096, 32768)},
                "tokenizer_sha256": hashlib.sha256(a.tokenizer.read_bytes()).hexdigest(),
-               "out_sha256": hashlib.sha256(a.out.read_bytes()).hexdigest()}
+               "out_sha256": stream_sha256(a.out)}
     a.out.with_suffix(".summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary))
 

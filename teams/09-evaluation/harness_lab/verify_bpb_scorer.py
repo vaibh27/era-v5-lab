@@ -66,25 +66,35 @@ P1536_VOCAB = 131072  # ids at or above this are the Lab 6 dictionary and forced
 SHARD_MAGIC, SHARD_VERSION, SHARD_HEADER = 20261025, 2, 1024
 
 
-def _load_shard_ids(shards_path, art, split="validation"):
+def _contract():
+    """Team 9's shard contract (val_bpb/shard_contract.py): the one rule, shared with val_bpb.py, for which manifests are
+    scored and what each is bound to (V6-PA-002)."""
+    sys.path.insert(0, str(HERE.parent / "val_bpb"))
+    try:
+        import shard_contract
+    finally:
+        sys.path.remove(str(HERE.parent / "val_bpb"))
+    return shard_contract
+
+
+def _load_shard_ids(shards_path, art, split="validation", manifest_list=None, allow_flat=False, dictionary_sha=None,
+                    encoder_sha=None):
     """Read production-encoded document token ids from Team 1's shard format (same as val_bpb.py --shards).
 
-    Strips each document's trailing EOS token, because Team 5's DocumentWindows / evaluate() scores
-    [bos_id] + target[:-1] without the trailing EOS. Returns ([(doc_id, ids, n_raw_bytes), ...], [manifest_sha256, ...]).
+    The manifests come from the committed store or the pinned list (a flat folder only with allow_flat), and each is bound to
+    the tokenizer, dictionary, encoder, EOS id and header stamp of the run before any document is read. Strips each
+    document's trailing EOS token, because Team 5's DocumentWindows / evaluate() scores [bos_id] + target[:-1] without the
+    trailing EOS. Returns ([(doc_id, ids, n_raw_bytes), ...], [manifest_sha256, ...], catalog identity).
     """
     import numpy as np
     import pyarrow.parquet as pq
 
-    manifests = []
-    for p in sorted(Path(shards_path).rglob("*.json")):
-        if "__MACOSX" in p.parts or p.name.startswith("._"):
-            continue
-        try:
-            j = json.loads(p.read_text(encoding="utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            continue
-        if isinstance(j, dict) and "payload_uri" in j and "shard_id" in j and (split is None or j.get("split") == split):
-            manifests.append((p, j))
+    sc = _contract()
+    try:
+        catalog = sc.discover(shards_path, split, manifest_list, allow_flat)
+    except sc.ShardContractError as e:
+        raise SystemExit(f"shard set refused: {e}")
+    manifests = catalog.items
     if not manifests:
         raise SystemExit(f"no {split} shard manifests under {shards_path}")
 
@@ -94,13 +104,10 @@ def _load_shard_ids(shards_path, art, split="validation"):
         for key in ("payload", "index", "sample_metadata"):
             if _sha256(root / j[f"{key}_uri"]) != j[f"{key}_sha256"]:
                 raise ValueError(f"{mpath.name}: {key} file sha256 differs from its manifest")
-        if j.get("tokenizer_sha256") != art.tokenizer_sha:
-            raise ValueError(f"{mpath.name}: tokenizer {str(j.get('tokenizer_sha256'))[:12]} is not the one loaded "
-                             f"({str(art.tokenizer_sha)[:12]})")
         raw = (root / j["payload_uri"]).read_bytes()
         head = np.frombuffer(raw[:SHARD_HEADER], dtype="<i4")
-        if (int(head[0]), int(head[1]), int(head[2])) != (SHARD_MAGIC, SHARD_VERSION, j["token_count"]):
-            raise ValueError(f"{mpath.name}: unexpected .bin header {head[:3].tolist()}")
+        sc.check_binding(mpath.name, j, head, tokenizer_sha=art.tokenizer_sha, vocab=len(art.lengths),
+                         dictionary_sha=dictionary_sha, encoder_sha=encoder_sha, strict=catalog.mode != "flat")
         toks = np.frombuffer(raw[SHARD_HEADER:], dtype="<u4")
         idx = np.load(root / j["index_uri"])
         docs = pq.read_table(root / j["sample_metadata_uri"],
@@ -123,7 +130,7 @@ def _load_shard_ids(shards_path, art, split="validation"):
                                  f"{docs['n_bytes'][i]}")
             records.append((str(docs["doc_id"][i]), text_ids, int(docs["n_raw_bytes"][i])))
         manifest_hashes.append(_sha256(mpath))
-    return records, manifest_hashes
+    return records, manifest_hashes, catalog.identity()
 
 
 def _load_jsonl_ids(ids_path, docs):
@@ -151,26 +158,11 @@ def _load_jsonl_ids(ids_path, docs):
     raise SystemExit(f"{ids_path}: expected a JSON list or an object with 'ids' on each line")
 
 
-def _shards_sha256(shards_path, split="validation"):
-    import hashlib
-
-    hashes = []
-    for p in sorted(Path(shards_path).rglob("*.json")):
-        if "__MACOSX" in p.parts or p.name.startswith("._"):
-            continue
-        try:
-            j = json.loads(p.read_text(encoding="utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            continue
-        if isinstance(j, dict) and "payload_uri" in j and "shard_id" in j and (split is None or j.get("split") == split):
-            hashes.append(_sha256(p))
-    return hashlib.sha256("\n".join(hashes).encode("ascii")).hexdigest()
-
-
 def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="cpu",
                     config_path=None, tokenizer_path=None, table_path=None, encode=None,
                     duplicate_rows=None, pos_dim=None, ids_path=None, shards_path=None,
-                    split="validation"):
+                    split="validation", manifest_list=None, allow_flat_shards=False, dictionary_sha256=None,
+                    encoder_sha256=None):
     """Recompute the held-out bpb from the definition, per slice and pooled.
 
     No Team 5 evaluation code is imported. The slice assignment comes from `sources_path`, the same
@@ -221,7 +213,9 @@ def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="c
     model.eval()
 
     if shards_path is not None:
-        shard_records, _ = _load_shard_ids(shards_path, art, split=split)
+        shard_records, _, shard_catalog = _load_shard_ids(
+            shards_path, art, split=split, manifest_list=manifest_list, allow_flat=allow_flat_shards,
+            dictionary_sha=dictionary_sha256, encoder_sha=encoder_sha256)
         if heldout_path is not None and Path(heldout_path).is_file():
             docs = [json.loads(l) for l in Path(heldout_path).read_text(encoding="utf-8").splitlines() if l.strip()]
             by_id = {doc_id: ids for doc_id, ids, _ in shard_records}
@@ -309,6 +303,7 @@ def independent_bpb(ckpt_path, heldout_path, sources_path, block_size, device="c
         "slice_bpb": {k: round(v, 12) for k, v in sorted(slice_bpb.items())},
         "groups": {k: round(v, 12) if isinstance(v, float) else v for k, v in sorted(groups.items())},
         "documents": len(docs),
+        **({"shard_catalog": shard_catalog} if shards_path is not None else {}),
         "documents_not_nfc": non_nfc,
         "vocab_size": vocab_size,
         "ids_above_p1536": above_p1536,
@@ -343,6 +338,12 @@ def main():
                      help="production-encoded ids JSONL (one {'id': ..., 'ids': [...]} or [...] per doc)")
     ap.add_argument("--split", default="validation",
                     help="with --shards: shard split to score (default: validation)")
+    ap.add_argument("--manifest-list", type=Path, default=None,
+                    help="with --shards: a JSON list of {path, sha256}; exactly these manifests are scored")
+    ap.add_argument("--allow-flat-shards", action="store_true",
+                    help="with --shards: accept a flat folder of manifests (test packs); recorded as selection=flat")
+    ap.add_argument("--dictionary-sha256", default=None, help="with --shards: the run's dictionary sha256")
+    ap.add_argument("--encoder-sha256", default=None, help="with --shards: the run's encoder binary sha256")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -360,7 +361,9 @@ def main():
                            block_size=_block_size(args.config),
                            config_path=args.config, tokenizer_path=args.tokenizer,
                            table_path=args.table, duplicate_rows=args.duplicate_rows, pos_dim=args.pos_dim,
-                           ids_path=args.ids, shards_path=args.shards, split=args.split)
+                           ids_path=args.ids, shards_path=args.shards, split=args.split,
+                           manifest_list=args.manifest_list, allow_flat_shards=args.allow_flat_shards,
+                           dictionary_sha256=args.dictionary_sha256, encoder_sha256=args.encoder_sha256)
 
     trainer_bpb = trainer["val/bpb"]
     rel = abs(trainer_bpb - mine["bpb"]) / abs(trainer_bpb)
@@ -451,7 +454,8 @@ def main():
         "heldout_sha256": _sha256(args.heldout) if args.heldout and args.heldout.is_file() else None,
         "heldout_sources_sha256": _sha256(args.sources) if args.sources and args.sources.is_file() else None,
         **({"ids_sha256": _sha256(args.ids)} if args.ids is not None else {}),
-        **({"shards_sha256": _shards_sha256(args.shards, args.split)} if args.shards is not None else {}),
+        **({"shards_sha256": mine["shard_catalog"]["catalog_sha256"], "shard_catalog": mine["shard_catalog"]}
+           if args.shards is not None else {}),
     }
     result.pop("run_path", None)
 

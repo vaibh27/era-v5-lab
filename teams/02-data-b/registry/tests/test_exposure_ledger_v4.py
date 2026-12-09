@@ -121,3 +121,99 @@ def test_a_snapshot_restores_spent_lineage_and_holds_in_a_fresh_directory(tmp_pa
     assert want["processed"] == 30 and want["accepted_lineage"] == 10 and want["reserved"] == 5
     with pytest.raises(el.ExposureRefused):
         r.reserve("too-much", "rl", 40)                                # the restored stage cap still holds
+
+
+def test_v5_pk006_a_legacy_ledger_without_a_stored_budget_is_not_adopted_by_its_first_opener(tmp_path):
+    p = tmp_path / "legacy.jsonl"
+    l = el.ExposureLedger(p, 10, {"rl": 10}, "same")
+    l.record(**ev("a", 5))
+    l.db.execute("DELETE FROM meta WHERE k='budget'")            # a ledger made before the identity was stored
+    l.db.close()
+    with pytest.raises(el.ExposureRefused):                          # no cap chosen by whoever opens it first
+        el.ExposureLedger(p, 10**12, {"rl": 10**12}, "same")
+    with pytest.raises(el.ExposureRefused):
+        el.ExposureLedger(p, 10, {"rl": 10}, "same")                 # even the right cap needs the explicit step
+    m = el.ExposureLedger(p, 10, {"rl": 10}, "same", adopt_legacy_budget=True)   # the migration, on purpose
+    assert m.totals()["processed"] == 5
+    assert "legacy migration" in m._meta("budget_adopted")
+    with pytest.raises(el.ExposureRefused):                          # and from then on the identity is fixed
+        el.ExposureLedger(p, 99, {"rl": 99}, "same", adopt_legacy_budget=True)
+    assert el.ExposureLedger(p, 10, {"rl": 10}, "same").totals()["processed"] == 5
+
+
+def _log_seqs(path):
+    import json
+    seqs = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        seqs.append(json.loads(line)["seq"])          # every line is whole JSON
+    return seqs
+
+
+def test_v5_pk005_a_torn_tail_is_cut_back_and_the_record_is_written_whole(tmp_path):
+    p = tmp_path / "t.jsonl"
+    l = el.ExposureLedger(p, 100, contract="u")
+    l.record(**ev("a", 5))
+    with open(p, "a", encoding="utf-8") as f:
+        f.write('{"event_id": "torn", "seq": 99, "proc')      # a crash cut an append off in the middle of a line
+    l.db.close()
+    m = el.ExposureLedger(p, 100, contract="u")
+    m.record(**ev("b", 7))
+    seqs = _log_seqs(p)
+    assert seqs == sorted(set(seqs)) and 99 not in seqs
+    assert m.totals()["processed"] == 12
+    assert el.audit_sequence(p) == []                # no gap, no repeat
+
+
+def test_v5_pk005_a_failed_append_in_the_same_process_never_repeats_a_seq(tmp_path, monkeypatch):
+    p = tmp_path / "s.jsonl"
+    l = el.ExposureLedger(p, 100, contract="u")
+    l.record(**ev("a", 5))
+    real = l._write_log
+    calls = {"n": 0}
+
+    def flaky(obj):
+        real(obj)                                           # the line reaches the file ...
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise OSError("injected failure after the append")   # ... and the step still fails
+    monkeypatch.setattr(l, "_write_log", flaky)
+    with pytest.raises(OSError):
+        l.record(**ev("b", 7))
+    monkeypatch.setattr(l, "_write_log", real)
+    l.record(**ev("c", 3))                                   # the retry in the same process
+    seqs = _log_seqs(p)
+    assert len(seqs) == len(set(seqs)), seqs                 # no seq twice
+    assert seqs == sorted(seqs)
+
+
+def test_v6_pk005_a_torn_write_in_the_same_instance_is_cut_back_before_the_next_append(tmp_path, monkeypatch):
+    p = tmp_path / "w.jsonl"
+    l = el.ExposureLedger(p, 100, contract="u")
+    l.record(**ev("a", 5))
+    real = l._write_log
+
+    def torn(obj):
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(obj, sort_keys=True)[:25])     # half a line reaches the file ...
+        raise OSError("injected torn write")                   # ... and the append fails
+    monkeypatch.setattr(l, "_write_log", torn)
+    with pytest.raises(OSError):
+        l.record(**ev("b", 7))
+    monkeypatch.setattr(l, "_write_log", real)
+    l.record(**ev("c", 3))
+    assert el.audit_sequence(p) == []                          # every line whole JSON, no gap, no repeat
+    assert [json.loads(x)["seq"] for x in p.read_text().splitlines()] == sorted(set(json.loads(x)["seq"] for x in p.read_text().splitlines()))
+
+
+def test_v6_pk005_two_openers_appending_at_once_never_repeat_or_skip_a_seq(tmp_path):
+    import subprocess, sys
+    p = tmp_path / "c.jsonl"
+    el.ExposureLedger(p, 10 ** 9, contract="u").db.close()
+    code = ("import sys; sys.path.insert(0, %r)\nimport exposure_ledger as el\nl = el.ExposureLedger(%r, 10**9, contract='u')\n"
+            "for i in range(40):\n    l.record(event_id=sys.argv[1] + str(i), stage='rl', source='s', language='en', attempt=0, loaded=1, processed=1, padding=0, supervised_targets=0)\n"
+            % (str(Path(el.__file__).parent), str(p)))
+    procs = [subprocess.Popen([sys.executable, "-c", code, tag]) for tag in ("x", "y")]
+    assert [q.wait() for q in procs] == [0, 0]
+    assert el.audit_sequence(p) == []
+    lines = p.read_text().splitlines()
+    assert len(lines) == 80 and len({json.loads(x)["seq"] for x in lines}) == 80

@@ -125,6 +125,29 @@ python teams/09-evaluation/decontam/canary_scan.py <dir>/<shard_id>.text.parquet
     G3 shares it on Kaggle.
   - The two have the same vocab (131,072), EOS (`<|endoftext|>` 130822) and 356 special tokens. Neither file is in the
     repo (8 MB).
+- **Final dictionary (main-run shards):** shards that Team 1's `shard_writer.py` writes in dictionary mode (indic3,
+  `v5p-top1m-indic3-forced6-2026-12-06`) hold ids up to 1,287,966, which no `tokenizer.json` decodes. Decode them
+  through the dictionary's plain byte table, with three flags given together (no default):
+
+  ```bash
+  python teams/09-evaluation/decontam/decode_shard.py <shards> --tokenizer <archive>/dictionary/tokenizer_p1536.json \
+      --out <dir> --byte-table <archive>/byte_table \
+      --byte-table-sha256 5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb \
+      --dictionary-sha256 12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584
+  ```
+
+  - `--byte-table-sha256` is the table's pin: the sha256 of its `byte_table.sha256`, which lists the three table files
+    by sha256 and gives the row count V. `--dictionary-sha256` is the dictionary's sha256: each shard's manifest
+    `dictionary_sha256` and its `.bin` header stamp (slots 3-10) must be this one. The two are different hashes.
+  - `--tokenizer` stays the frozen p1536 file (the archive ships it): the manifest's `tokenizer_sha256` names it, and its
+    special ids stay the special ids. The ids above 131,071 are ordinary; every id must be below V.
+  - A document is the table bytes of its ids (minus the final EOS) read as UTF-8; invalid UTF-8 fails the shard. When
+    `.docs.parquet` has `n_bytes`, each document's byte count must equal it.
+  - A shard that names a dictionary is refused without the flags, and a shard that names none is refused with them.
+  - Checked on the real indic3 table: all 131,072 p1536 rows are the p1536 tokenizer's bytes, and a synthetic shard
+    with ids from every range decodes and passes `check_shards.py` (set v3.2). A full-size synthetic shard (67M tokens,
+    781 MiB of text) took 44 s and 4.05 GiB. No main-run shard exists yet. Log:
+    [`logs/decode_shard_dictionary_cpu.log`](logs/decode_shard_dictionary_cpu.log).
 - **Checks before decoding** (the rules `shard_writer.py` asserts, so a shard with a bad structure is refused even when its
   manifest hashes match):
   - header (magic 20261025, version 2); file size = the manifest's `payload_bytes`;
@@ -161,7 +184,9 @@ python teams/09-evaluation/decontam/canary_scan.py <dir>/<shard_id>.text.parquet
   p1536 shard with C3, or the C3 shard with p1536, is refused on `tokenizer_sha256`.
 - **Tests:** `pytest teams/09-evaluation/decontam/tests/test_decode_shard.py -q` (toy shards, no tokenizer file needed).
   Set `ERA_SHARD`, `ERA_TOKENIZER` (the shard's frozen tokenizer; the old name `ERA_C3_TOKENIZER` also works) and
-  optionally `ERA_SHARD_CLEAN` to also test a real shard.
+  optionally `ERA_SHARD_CLEAN` to also test a real shard. Final dictionary:
+  `pytest teams/09-evaluation/decontam/tests/test_decode_shard_byte_table.py -q` (a toy byte table, no real file); set
+  `ERA_BYTE_TABLE`, `ERA_BYTE_TABLE_SHA256`, `ERA_DICTIONARY_SHA256` and `ERA_TOKENIZER` to also test the real table.
 
 ## Many shards in one command (`fetch_shards.py`, `check_shards.py`)
 
@@ -174,6 +199,10 @@ python teams/09-evaluation/decontam/fetch_shards.py shard_links.tsv --out <shard
 # 2. check (no network): on a job host use --work ./out
 python teams/09-evaluation/decontam/check_shards.py <shards> --tokenizer <p1536>/tokenizer.json --work <dir> \
     --compare teams/09-evaluation/results/decontam_shards.md
+# final-dictionary shards: the same three flags as decode_shard.py, and the pinned set v3.2
+python teams/09-evaluation/decontam/check_shards.py <shards> --tokenizer <archive>/dictionary/tokenizer_p1536.json \
+    --work <dir> --fingerprints teams/09-evaluation/fingerprints/v32 --expect-set-sha256 <v32 pin> \
+    --byte-table <archive>/byte_table --byte-table-sha256 <table pin> --dictionary-sha256 <dictionary sha256>
 ```
 
 `check_shards.py` runs the chain above on every shard in the folder: `decode_shard.py` → `decontam_check.py` (full
@@ -183,8 +212,10 @@ set) and `canary_scan.py`. It calls the three scripts unchanged, so the result i
   2.5 GB of memory). The biggest shards start first. A decoded shard is cut into parts of about `--part-tokens`
   tokens (default 16M, whole documents), and `decontam_check.py` runs on each part in its own process. Each document is
   checked alone, so the parts give the same result as one run; the flagged count is the sum over the parts.
+- **Final dictionary:** the three byte table flags are passed on to `decode_shard.py`; the table is checked against its
+  pin once before any shard, and each result records `dictionary_sha256` and `byte_table_sha256`.
 - **Resume:** each shard's result goes to `<work>/results/<shard_id>.json` only when all steps finish. A second run
-  skips those shards, unless the tokenizer, the fingerprint set (set_sha256), the check code (code_sha256: the
+  skips those shards, unless the tokenizer, the dictionary or byte table, the fingerprint set (set_sha256), the check code (code_sha256: the
   runner, the three scripts, the modules they import and the tokenizers version) or the manifest's payload changed
   (`--force` checks them again). A shard with a file missing fails and is named. A result with another set_sha256
   than the set of the run fails the run.

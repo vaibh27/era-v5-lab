@@ -61,6 +61,8 @@ class RanksTests(unittest.TestCase):
         cfg["runtime"]["index_cache_dir"] = None             # no cache folder on Windows (as the T1 runs)
         cfg["stages"] = [{"from_batch": 0, "seq_len": SEQ, "rows": ROWS}]
         cfg["weights"] = {"file": str(base / "weights_equal.yaml")}
+        if isinstance(cfg.get("byte_table"), dict):          # Team 6's stage 1 names the indic3 folder ($G6_...):
+            cfg["byte_table"] = "../../../04-ke2/results/tables/p1536-s0/raw_table_P32.npz"   # synthetic ids are p1536
         for key in ("sources_file", "byte_table"):
             if cfg.get(key):
                 cfg[key] = str((base / cfg[key]).resolve())

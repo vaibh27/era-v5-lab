@@ -1338,7 +1338,11 @@ def receipt(rows: list[dict], flags: dict, commit: str | None = None) -> dict:
             commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(HERE), capture_output=True, text=True, timeout=20).stdout.strip() or "unknown"
         except (OSError, subprocess.SubprocessError):
             commit = "unknown"
-    return {"schema": "g10-run-checks-receipt/1", "source_commit": commit, "python": platform.python_version(), "platform": platform.platform(),
+    import hashlib  # noqa: PLC0415
+    sha = lambda p: hashlib.sha256((HERE / p).read_bytes()).hexdigest()  # noqa: E731
+    return {"schema": "g10-run-checks-receipt/1", "source_commit": commit, "runner_sha256": sha("run_checks.py"),
+            "helpers_sha256": {"post_adapters.py": sha("post_adapters.py"), "build_table.py": sha("build_table.py")},
+            "python": platform.python_version(), "platform": platform.platform(),
             "flags": dict(flags), "counts": counts_of(rows), "rows": rows}
 
 

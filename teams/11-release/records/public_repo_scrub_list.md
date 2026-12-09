@@ -1,9 +1,9 @@
 # Scrub list of the public repository
 
-**Date:** 8 Dec 2026
+**Date:** 9 Dec 2026
 **Owner of this file:** Release
 
-`public_repo.py --scrub` wrote this list from main `448d0348`. Run it again for the current list.
+`public_repo.py --scrub` wrote this list from main `6ed977c8`. Run it again for the current list.
 
 ## What to clean, and how
 
@@ -40,16 +40,16 @@ file. The rule:
 | `01-data-a` | 1 | 78 | 4 | 0 | 5 | 0 | 191 | 0 |
 | `02-data-b` | 6 | 60 | 0 | 0 | 10 | 0 | 0 | 0 |
 | `03-tokenizer` | 4 | 11 | 2 | 0 | 0 | 0 | 39 | 0 |
-| `04-ke2` | 3 | 1 | 0 | 0 | 0 | 0 | 12 | 31 |
+| `04-ke2` | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 32 |
 | `05-architecture` | 4 | 18 | 0 | 0 | 2 | 0 | 1 | 19 |
 | `06-performance` | 5 | 5 | 1 | 0 | 1 | 0 | 0 | 21 |
 | `07-infrastructure` | 0 | 12 | 9 | 1 | 0 | 0 | 1 | 0 |
 | `08-monitoring` | 6 | 15 | 3 | 0 | 3 | 0 | 3 | 0 |
 | `09-evaluation` | 0 | 0 | 0 | 0 | 0 | 0 | 55 | 1 |
 | `10-post-training` | 11 | 69 | 1 | 0 | 5 | 0 | 80 | 11 |
-| `11-release` | 0 | 8 | 1 | 0 | 2 | 0 | 0 | 0 |
+| `11-release` | 0 | 7 | 1 | 0 | 2 | 0 | 0 | 0 |
 | `12-quantization` | 3 | 0 | 0 | 0 | 0 | 1 | 2 | 5 |
-| **All** | 43 | 277 | 21 | 1 | 28 | 1 | 384 | 88 |
+| **All** | 40 | 275 | 21 | 1 | 28 | 1 | 384 | 89 |
 
 Each count is a number of files. The line in the lists below is the first one found, so check the whole file.
 Held-back files wait for TSAI's decision, not for a clean-up, so they are only counted here.
@@ -250,15 +250,6 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `train/c3_s0_manifest.json` | a person's name | 14240 |
 | `train/v1_c1_manifest.json` | a person's name | 263 |
 
-## `04-ke2`
-
-| File | What to clean | Line |
-|---|---|---:|
-| `src/arch/screen_arch.py` | a hardware name | 19 |
-| `src/arch49m/kaggle_screen.sh` | a person's name | 4 |
-| `src/build_bf16_codes.py` | a hardware name | 25 |
-| `src/margins/build_min_margin.py` | a hardware name | 22 |
-
 ## `05-architecture`
 
 | File | What to clean | Line |
@@ -315,7 +306,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `adr/0004-cost-model-and-alerting.md` | a machine name | 16 |
 | `adr/README.md` | a person's name | 8 |
 | `backup/test_s3_backup_policy.py` | an account id or ARN, a fake account, stays out | 248 |
-| `ckpt/ckpt.py` | a person's name | 104 |
+| `ckpt/ckpt.py` | a person's name | 105 |
 | `health/README.md` | a machine name | 173 |
 | `health/allreduce_test.py` | a person's name | 14 |
 | `health/health_check.py` | a person's name | 148 |
@@ -383,7 +374,7 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `dt/run_ladder.py` | a hardware name | 126 |
 | `dt/test_lab5_dt_compat.py` | a person's name | 205 |
 | `eval/README.md` | a person's name | 53 |
-| `eval/effort_manifest_v3_proposed.json` | a person's name | 2307 |
+| `eval/effort_manifest_v3_proposed.json` | a person's name | 2289 |
 | `eval/effort_suite.py` | a person's name | 654 |
 | `licences/licence_table.md` | a person's name | 259 |
 | `rl-loop/config/dr2_matched_compare_template.yaml` | a hardware name | 11 |
@@ -459,7 +450,6 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 
 | File | What to clean | Line |
 |---|---|---:|
-| `model_card/model_card_outline.md` | a person's name | 35 |
 | `model_card/rotation_Anusha-raju.md` | a person's name | by hand |
 | `model_card/rotation_Hemaaaa04.md` | a person's name | by hand |
 | `model_card/rotation_SreekanthZipsy.md` | a person's name | by hand |
@@ -467,8 +457,8 @@ Held-back files wait for TSAI's decision, not for a clean-up, so they are only c
 | `model_card/rotation_aneeshads.md` | a person's name | by hand |
 | `model_card/rotation_mukund-23.md` | a person's name | by hand |
 | `model_card/rotation_pyru_tokenizer.md` | a person's name | by hand |
-| `release/public_repo/test_public_repo.py` | a machine name | 193 |
-| `release/public_repo/test_public_repo.py` | an IST time stamp | 194 |
+| `release/public_repo/test_public_repo.py` | a machine name | 253 |
+| `release/public_repo/test_public_repo.py` | an IST time stamp | 254 |
 | `release/release_checklist.md` | an IST time stamp | 24 |
 
 ## `12-quantization`

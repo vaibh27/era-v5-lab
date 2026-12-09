@@ -99,3 +99,37 @@ def assert_router_frozen(model: nn.Module, patterns=ROUTER_PATTERNS) -> None:
     trainable = [n for n, p in router_params(model, patterns) if p.requires_grad]
     if trainable:
         raise AssertionError(f"router weights are trainable: {trainable}")
+
+
+# Shared-expert parameter names across Team 5 (`blocks.N.moe.shared.0.*`) and HF MoEs (`mlp.shared_expert.*`).
+SHARED_EXPERT_PATTERNS = (
+    r"(^|\.)moe\.shared(\.|$)",
+    r"(^|\.)shared_experts?(\.|$)",
+    r"(^|\.)shared_expert_gate(\.|$)",
+)
+
+
+def shared_expert_params(model: nn.Module, patterns=SHARED_EXPERT_PATTERNS) -> list[tuple[str, nn.Parameter]]:
+    rx = [re.compile(p) for p in patterns]
+    return [(n, p) for n, p in model.named_parameters() if any(r.search(n) for r in rx)]
+
+
+def freeze_shared_experts(model: nn.Module, patterns=SHARED_EXPERT_PATTERNS) -> list[str]:
+    """Set requires_grad=False on every MoE shared-expert weight. Returns frozen parameter names (may be empty)."""
+    found = shared_expert_params(model, patterns)
+    for _, p in found:
+        p.requires_grad_(False)
+    return [n for n, _ in found]
+
+
+def shared_expert_checksum(model: nn.Module, patterns=SHARED_EXPERT_PATTERNS) -> str | None:
+    """SHA-256 over shared-expert tensors' names, shapes, dtypes and exact bytes (None when none match)."""
+    found = sorted(shared_expert_params(model, patterns), key=lambda x: x[0])
+    if not found:
+        return None
+    h = hashlib.sha256()
+    for name, p in found:
+        t = p.detach().to("cpu").contiguous()
+        h.update(f"{name}|{tuple(t.shape)}|{t.dtype}|".encode())
+        h.update(t.view(torch.uint8).numpy().tobytes())
+    return h.hexdigest()

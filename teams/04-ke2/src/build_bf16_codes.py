@@ -22,7 +22,7 @@ SHA-256 are. The raw table (0.8 MB) and the compact codes are committed; the mat
 Usage:
   python build_bf16_codes.py [--table PATH] [--pos-dim 32] [--out DIR] [--materialize]
 
-Takes about ten seconds at P = 32 on an M1.
+Takes about ten seconds at P = 32 on one CPU.
 """
 
 from __future__ import annotations

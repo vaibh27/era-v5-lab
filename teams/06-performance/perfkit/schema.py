@@ -65,8 +65,10 @@ def validate_run(run: dict) -> list:
         if ":" not in name and name not in ("data", "fwd", "bwd", "opt"):
             problems.append(f"region {name!r} has no phase prefix (expected e.g. 'fwd:{name}')")
     metrics = run.get("metrics", {})
-    for metric in ("mfu", "hfu"):
+    for metric in ("mfu", "hfu", "mfu_scored"):
         reason_key = f"{metric}_unavailable_reason"
+        if metric == "mfu_scored" and metric not in metrics and reason_key not in metrics:
+            continue                                  # optional: runs before scored MFU have neither field
         value, reason = metrics.get(metric), metrics.get(reason_key)
         if reason is not None and reason not in METRIC_UNAVAILABLE_REASONS:
             problems.append(f"metrics.{reason_key} has unsupported value {reason!r}")

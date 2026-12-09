@@ -19,7 +19,7 @@ Outputs (default: teams/04-ke2/results/min_margin/):
 Usage:
   python build_min_margin.py [--tokenizer PATH_OR_HF_ID] [--allow-download] [--P 32] [--out DIR]
                              [--chunk-rows 64] [--worst-k 3] [--sample N]
-The exhaustive run takes about 11 minutes at P = 32 on an Apple M1. Exit status 1 if the gate fails.
+The exhaustive run takes about 11 minutes at P = 32 on one CPU. Exit status 1 if the gate fails.
 """
 
 from __future__ import annotations

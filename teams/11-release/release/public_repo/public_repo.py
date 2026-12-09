@@ -373,11 +373,25 @@ def modules(files):
     return out
 
 
+def submodules(mod, names, found, files):
+    """{dotted name: [files]} for the modules under the packages in found that an import of mod names. The names after
+    "from mod import" can be modules too. A name with no file of its own, such as a function, gives nothing."""
+    top, parts, out = mod.split(".")[0], mod.split(".")[1:], {}
+    for d in [p[:-len("/__init__.py")] for p in found if p.endswith("/__init__.py")]:
+        for w in ([parts] if parts else []) + [parts + [x] for x in names]:
+            base = "/".join([d] + w)
+            there = [p for p in (base + ".py", base + "/__init__.py") if p in files]
+            if there:
+                out.setdefault(".".join([top] + w), []).extend(there)
+    return out
+
+
 def imports_out(src, kept, files):
     """Kept Python files that import a module of the team folders that stays out: the file, its first such line and the
     modules. A module is looked for in the team folder of the file, and in each team folder whose name the file holds,
     such as 06-performance. A module of the standard library, or of no team folder, is not looked for. The module is
-    there when a kept file gives it."""
+    there when a kept file gives it. When a kept package is there, each module under it that the import names is looked
+    for as well, such as perfkit.bench in perfkit/bench.py."""
     files, has, out = set(files), set(kept), []
     mods = modules(files)
     for f in kept:
@@ -396,6 +410,11 @@ def imports_out(src, kept, files):
                     if name in sys.stdlib_module_names:
                         continue
                     found = [p for p in mods.get(name, []) if p.split("/")[1] == team or p.split("/")[1].encode() in data]
+                    if found and any(p in has for p in found):
+                        for sub, there in submodules(m, names, found, files).items():
+                            if not any(p in has for p in there):
+                                missing.setdefault(sub, n)
+                        continue
                 if found and not any(p in has for p in found):
                     missing.setdefault(name, n)
         if missing:

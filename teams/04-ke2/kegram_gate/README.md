@@ -61,8 +61,10 @@ RUN="uv run --python 3.11 --with-requirements teams/04-ke2/src/requirements.txt 
 $RUN teams/04-ke2/kegram_gate/kegram_gate.py --d-model 1024 --n-layer 16 --batch 2 --seq 256 \
      --json teams/04-ke2/kegram_gate/results/kegram_gate_p1536_d1024_cpu.json
 $RUN -m pytest teams/04-ke2/tests/test_kegram_gate.py -q
-$RUN teams/04-ke2/kegram_gate/bench_kegram_step.py --device cpu --d-model 1024 --n-layer 16 --batch 2 --seq 256   # CPU dry check
-$RUN teams/04-ke2/kegram_gate/bench_kegram_step.py --device cuda --d-model <width> --n-layer <depth> --batch 8 --seq 2048 --dtype bf16   # needs GPU run
+$RUN teams/04-ke2/kegram_gate/bench_kegram_step.py --device cpu --dtype fp32 --d-model 1024 --n-layer 16 --kegram-n 3 --hash-slots 0 \
+     --batch 2 --seq 256 --table teams/04-ke2/results/tables/p1536-s0/raw_table_P32.npz --warmup 3 --steps 10   # CPU dry check
+$RUN teams/04-ke2/kegram_gate/bench_kegram_step.py --device cuda --dtype bf16 --d-model <width> --n-layer <depth> --kegram-n <n> \
+     --hash-slots <slots> --batch <rows> --seq <length> --table <raw byte table .npz> --warmup <w> --steps <s>   # needs GPU run
 ```
 
 ## Output (CPU, torch 2.14.1, 3 Dec)
@@ -120,8 +122,10 @@ well they match its own input, and add a small normalised mix to its output. No 
 ```sh
 $RUN teams/04-ke2/kegram_gate/lattn_gate.py --d-model 1024 --n-layer 16 --n-heads 1 --batch 2 --seq 256 --json teams/04-ke2/kegram_gate/results/lattn_gate_d1024_cpu.json
 $RUN -m pytest teams/04-ke2/tests/test_lattn_gate.py -q
-$RUN teams/04-ke2/kegram_gate/bench_lattn_step.py --device cpu --d-model 1024 --n-layer 16 --batch 1 --seq 512 --all-blocks
-$RUN teams/04-ke2/kegram_gate/bench_lattn_step.py --device cuda --d-model 4096 --n-layer 24 --batch 1 --seq 4096 --dtype bf16 --all-blocks   # needs GPU run
+$RUN teams/04-ke2/kegram_gate/bench_lattn_step.py --device cpu --dtype fp32 --d-model 1024 --n-layer 16 --n-heads 1 --batch 1 --seq 512 \
+     --warmup 2 --steps 5 --all-blocks
+$RUN teams/04-ke2/kegram_gate/bench_lattn_step.py --device cuda --dtype bf16 --d-model <width> --n-layer <depth> --n-heads <heads> \
+     --batch <rows> --seq <length> --warmup <w> --steps <s> --all-blocks   # needs GPU run
 ```
 
 Output (CPU, torch 2.14.1, width 1,024, depth 16, deepest block = 15 deltas, 512 tokens): `LATTN_GATE_PASS`; parity out 6.8e-8 /
@@ -219,7 +223,7 @@ The gate at this shape: `KE2_LATTN_D_MODEL=1536 KE2_LATTN_N_LAYER=12` with `test
 ```text
 export KE2_V5_REVIEW=<review checkout at 402885f>
 python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/lattn_saved_bytes.py --device cuda --allocator-check --d-model 1536 --n-layer 12 --n-heads 4 --seq 8192 --dtype bf16 --all-blocks --json teams/04-ke2/kegram_gate/results/lattn_saved_bytes_gpu_d1536_l12_h4_s8192_bf16.json
-python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/bench_lattn_step.py --device cuda --d-model 1536 --n-layer 12 --n-heads 4 --batch 1 --seq 8192 --dtype bf16 --all-blocks --warmup 40 --json teams/04-ke2/kegram_gate/results/bench_lattn_step_gpu_d1536_l12_h4_s8192.json
+python -B teams/04-ke2/src/run_capped.py teams/04-ke2/kegram_gate/bench_lattn_step.py --device cuda --d-model 1536 --n-layer 12 --n-heads 4 --batch 1 --seq 8192 --dtype bf16 --all-blocks --warmup 40 --steps 10 --json teams/04-ke2/kegram_gate/results/bench_lattn_step_gpu_d1536_l12_h4_s8192.json
 KE2_LATTN_D_MODEL=1536 KE2_LATTN_N_LAYER=12 python -B -m pytest -p no:cacheprovider -q teams/04-ke2/tests/test_lattn_gate.py
 python -B -m pytest -p no:cacheprovider -q teams/04-ke2/tests/test_lattn_saved_bytes.py
 ```

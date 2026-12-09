@@ -4,11 +4,18 @@
     python check_shards.py <shards> --tokenizer <p1536>/tokenizer.json --work <dir> \
         --compare ../results/decontam_shards.md                    # step 2, no network
     python check_shards.py <shards> ... --only code-cpp-train-000000 ind-gu-fw2-train-000000
+    python check_shards.py <shards> --tokenizer <dictionary>/tokenizer_p1536.json --work <dir> \
+        --byte-table <byte table folder> --byte-table-sha256 <pin> --dictionary-sha256 <sha>   # final dictionary
 
 For each shard this runs the same chain as results/decontam_shards.md, with the scripts unchanged:
 decode_shard.py (checks the shard against its manifest) -> decontam_check.py (full set: no --benchmarks, --tags or
 --exclude) and canary_scan.py on the decoded text. It does not download and needs no network, so it can run as a job
 that reads only its inputs.
+
+Final-dictionary shards (e.g. indic3, ids up to about 1.29M): give --byte-table, --byte-table-sha256 and
+--dictionary-sha256 together (decode_shard.py's flags, no default). The table is checked against its pin once, before
+any shard, and the three flags are passed on to decode_shard.py. Each result records dictionary_sha256 and
+byte_table_sha256 (null for a tokenizer run).
 
 Speed. All steps of all shards share one pool of --jobs worker processes:
   - the biggest shards (by .bin size) start first, so a big shard does not start last and hold up the end;
@@ -27,9 +34,9 @@ only shards in the folder. Decoded text in <work>/text from an earlier or stoppe
 the end unless --keep-text is given (--keep-text keeps it until the next run on the folder).
 
 Results go to <work>/results/<shard_id>.json, one file per shard, written only when all steps finish. A second run
-skips a shard that already has a result for the same tokenizer, fingerprint set (set_sha256), check code (code_sha256:
-the scripts and the tokenizers version) and shard payload (resume after a stop). One run at a time can use a --work
-folder: a second run stops with an error. Use a local --work folder: the lock is not reliable on a network drive. Use
+skips a shard that already has a result for the same tokenizer, dictionary and byte table, fingerprint set
+(set_sha256), check code (code_sha256: the scripts and the tokenizers version) and shard payload (resume after a
+stop). One run at a time can use a --work folder: a second run stops with an error. Use a local --work folder: the lock is not reliable on a network drive. Use
 --force to check again. The decoded text is deleted after the checks unless --keep-text is given.
 
 At the end it prints a markdown table in the format of results/decontam_shards.md, plus the fingerprint set_sha256
@@ -115,6 +122,36 @@ def verify_pinned_set(folder, set_sha, pin):
         verify_set(folder, expect_sha256=pin)
     except (OSError, ValueError, KeyError) as e:
         raise CheckError(f"{folder}: {e}") from None
+
+
+def check_byte_table(a):
+    """The three byte table flags go together. When given, the table must load against its pin (decode_shard.py's
+    load_byte_table), once here, so a wrong pin stops the run before any shard is decoded."""
+    flags = {"--byte-table": a.byte_table, "--byte-table-sha256": a.byte_table_sha256,
+             "--dictionary-sha256": a.dictionary_sha256}
+    missing = [k for k, v in flags.items() if v is None]
+    if len(missing) == len(flags):
+        return
+    if missing:
+        raise CheckError(f"{', '.join(flags)} go together (no default); missing {', '.join(missing)}")
+    if not re.fullmatch(r"[0-9a-f]{64}", a.dictionary_sha256):
+        raise CheckError(f"--dictionary-sha256 {a.dictionary_sha256!r} is not 64 lowercase hex digits")
+    if str(HERE) not in sys.path:  # python -I leaves the script's folder out of sys.path
+        sys.path.insert(0, str(HERE))
+    from decode_shard import ShardError, load_byte_table
+
+    try:
+        load_byte_table(a.byte_table, a.byte_table_sha256)
+    except ShardError as e:
+        raise CheckError(str(e)) from None
+
+
+def table_flags(a):
+    """decode_shard.py's byte table flags for this run ([] for a tokenizer run)."""
+    if a.byte_table is None:
+        return []
+    return ["--byte-table", str(a.byte_table), "--byte-table-sha256", a.byte_table_sha256,
+            "--dictionary-sha256", a.dictionary_sha256]
 
 
 def default_fingerprints():
@@ -211,7 +248,8 @@ def check_one(shard_id, a, tok_sha, pool):
     text_dir = a.work / "text"
     t0 = time.time()
     code, out, err = pool.submit(run, [sys.executable, str(HERE / "decode_shard.py"), str(bin_path),
-                                       "--tokenizer", str(a.tokenizer), "--out", str(text_dir)]).result()
+                                       "--tokenizer", str(a.tokenizer), "--out", str(text_dir)]
+                                      + table_flags(a)).result()
     if code != 0:
         raise CheckError(f"decode_shard.py failed: {first_line(err, code)}")
     summary = json.loads(out.strip().splitlines()[-1])
@@ -262,6 +300,8 @@ def check_one(shard_id, a, tok_sha, pool):
         "dataset_version": summary["dataset_version"],
         "split": summary["split"],
         "tokenizer_sha256": tok_sha,
+        "dictionary_sha256": a.dictionary_sha256,
+        "byte_table_sha256": a.byte_table_sha256,
         "fingerprints_version": version,
         "set_sha256": set_sha,
         "scope": scope,
@@ -344,6 +384,10 @@ def main(argv=None):
     ap.add_argument("--keep-text", action="store_true",
                     help="keep <work>/text/<shard_id>.text.parquet until the next run on this --work folder")
     ap.add_argument("--force", action="store_true", help="check again shards that already have a result")
+    ap.add_argument("--byte-table", type=Path,
+                    help="final-dictionary shards: the plain byte table folder (decode_shard.py --byte-table)")
+    ap.add_argument("--byte-table-sha256", help="the pin: the sha256 of its byte_table.sha256 (no default)")
+    ap.add_argument("--dictionary-sha256", help="the dictionary sha256 the shards must name (no default)")
     a = ap.parse_args(argv)
 
     if a.jobs < 1:
@@ -356,6 +400,7 @@ def main(argv=None):
         ap.error(f"{a.shards} is not a folder")
     tok_sha = sha256_file(a.tokenizer)
     try:
+        check_byte_table(a)
         set_sha = fingerprint_set_sha(a.fingerprints or default_fingerprints())
         if a.expect_set_sha256:
             verify_pinned_set(a.fingerprints or default_fingerprints(), set_sha, a.expect_set_sha256)
@@ -406,6 +451,8 @@ def run_checks(a, tok_sha, set_sha, code_sha, ap):
             old = json.loads(rp.read_text())
             manifest = json.loads((a.shards / f"{shard_id}.json").read_text())
             if (old.get("tokenizer_sha256") == tok_sha and old.get("set_sha256") == set_sha
+                    and old.get("dictionary_sha256") == a.dictionary_sha256
+                    and old.get("byte_table_sha256") == a.byte_table_sha256
                     and old.get("code_sha256") == code_sha
                     and old.get("payload_sha256") == manifest.get("payload_sha256")):
                 with lock:
@@ -442,6 +489,8 @@ def run_checks(a, tok_sha, set_sha, code_sha, ap):
     if canaries:
         print(f"Canaries checked per shard: {', '.join(map(str, canaries))}")
     print(f"Tokenizer sha256: `{tok_sha}`")
+    if a.byte_table is not None:
+        print(f"Dictionary sha256: `{a.dictionary_sha256}`, byte table sha256: `{a.byte_table_sha256}`")
     print(f"Total: {len(results)} shards, {sum(r['docs'] for r in results):,} docs, "
           f"{sum(r['tokens'] for r in results):,} tokens, {sum(r['flagged'] for r in results)} flagged, "
           f"{sum(r['canary_hits'] for r in results)} canary hits")

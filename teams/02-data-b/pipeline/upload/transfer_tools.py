@@ -28,11 +28,21 @@ def sha_file(path):
 def catalog(root, out):
     if not os.path.isfile(os.path.join(root, "RESULT.json")):
         sys.exit("catalog: no RESULT.json in " + root)
+    # V6-LD-003: the transfer input is the COMMITTED object set RESULT.json recorded (what the verifier checked) plus a small explicit metadata set. An orphan
+    # attempt or any file that no done marker lists is never catalogued, so it is never transferred.
+    try:
+        committed = {f["path"] for f in json.load(open(os.path.join(root, "RESULT.json"), encoding="utf-8"))["files"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        sys.exit("catalog: RESULT.json has no committed file list")
+    meta_prefixes = ("RESULT.json", "queue_build.log", "logs_keep/", "corpus/shared/done/", "corpus/shared/allocation/", "corpus/shared/state/",
+                     "queue.jsonl", "queue.jsonl.admission.json", "queue.jsonl.request.json", "verify_sample.json", "STATE")
     rows = []
     for d, _, names in os.walk(root):
         for n in names:
             rel = os.path.relpath(os.path.join(d, n), root)
             if rel == ".writable":
+                continue
+            if rel not in committed and not rel.startswith(meta_prefixes):
                 continue
             if "\t" in rel or "\n" in rel:
                 sys.exit(f"catalog: a tab or newline in the name {rel!r}")

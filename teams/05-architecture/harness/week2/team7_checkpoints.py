@@ -8,6 +8,48 @@ import tempfile
 import torch
 
 
+def restored_rollback_events(events, info, *, explicit=False):
+    """Keep rollback exclusion when a restore selects pre-rollback history.
+
+    The public restore result must carry the active G7 rollback record on resume
+    and fallback. A fallback's step/tokens describe the fallback checkpoint, not
+    the rollback decision; never substitute them for the record's source facts.
+    """
+    events = list(events)
+    if explicit:
+        events.append({
+            "from_path": info["from_path"], "step": info["step"], "tokens": info["tokens"],
+            "branch": info["branch"], "replay_guaranteed": False,
+        })
+        return events
+    record = info.get("rollback")
+    if record is None:
+        # This prefix is a reason to hold, never evidence from which to invent
+        # provenance. Existing committed event histories still restore normally.
+        branch = info.get("branch", "")
+        known = any(
+            isinstance(event.get("branch"), str) and event["branch"]
+            and (branch == event["branch"] or branch.startswith(event["branch"] + "-resharded-w"))
+            for event in events
+        )
+        if branch.startswith("rollback-") and not known:
+            raise ValueError("Rollback recovery requires the active rollback record in G7's public restore result")
+        return events
+    if (not isinstance(record, dict)
+            or not isinstance(record.get("source_path"), str) or not record["source_path"]
+            or not isinstance(record.get("branch"), str) or not record["branch"]
+            or type(record.get("from_step")) is not int or record["from_step"] < 0):
+        raise ValueError("G7 restore returned an invalid active rollback record")
+    if not any(event.get("branch") == record["branch"] for event in events):
+        events.append({
+            "from_path": record["source_path"], "step": record["from_step"],
+            "branch": record["branch"], "replay_guaranteed": False,
+        })
+        # G7's record has no source token count. Leave it absent rather than
+        # report the tokens of a different checkpoint selected by fallback.
+    return events
+
+
 class CheckpointProgress:
     def __init__(self, stream, identity, run_id, allow_change=False):
         self.stream = stream

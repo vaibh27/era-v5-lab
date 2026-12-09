@@ -1,0 +1,12 @@
+start 2026-12-09T14:07:31Z
+python3 -m pytest -q -p no:cacheprovider teams/02-data-b/registry/tests teams/02-data-b/pipeline/test_queue_admission_v3.py teams/02-data-b/pipeline/test_queue_limits.py teams/02-data-b/pipeline/test_pilot_cap_v4.py teams/02-data-b/pipeline/test_stream_v1.py teams/01-data-a/spec_v1_5/tests/test_audit_v2_c.py
+........................................................................ [ 19%]
+............................................................ [ 35%]
+........................................................................ [ 54%]
+........................................................................ [ 73%]
+........................................................................ [ 93%]
+..........................                                               [100%]
+374 passed, 12 subtests passed in 136.44s (0:02:16)
+real 137.10
+user 44.70
+sys 18.00

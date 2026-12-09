@@ -24,7 +24,7 @@ serving. TSAI approves each decision before the lab acts on it.
 - **Infrastructure** runs the training jobs, checks the health of the machines, and saves the work so that a run
   can restart after a crash.
 - **Monitoring** watches the training run, raises alarms and builds the public dashboard.
-- **Evaluation** tests the model on public benchmarks and keeps benchmark items out of the training text.
+- **Evaluation** tests the model on public benchmarks and checks the training text for benchmark items.
 - **Post-training** tunes the model after its main training, for example to chat in the lab's chat format.
 - **Quantization** makes smaller versions of the model for serving, and checks them against the full model.
 - **Release** writes the public text of the lab: the weekly updates, the dashboard text, the model card and the
@@ -64,7 +64,7 @@ How to fill it:
 | Performance | `updates/2026-10-31_week1.md` | no |
 | Infrastructure | `updates/2026-10-31_week1.md`, `model_card/model_card_outline.md`, `updates/gate3.md` (the first dry run: checked, the line does not change) | no |
 | Monitoring | `updates/2026-10-31_week1.md`, `updates/week2.md`, `dashboard/dashboard_text.md` ([#598](https://github.com/theschoolofai/era-v5-lab/pull/598)), public panels with the approved text ([#629](https://github.com/theschoolofai/era-v5-lab/pull/629)) | no |
-| Evaluation | `updates/2026-10-31_week1.md` | no |
+| Evaluation | `updates/2026-10-31_week1.md`. The words of the Evaluation lead ([comment on #1721](https://github.com/theschoolofai/era-v5-lab/pull/1721#issuecomment-7558696184)) | no |
 | Post-training | `updates/2026-10-31_week1.md`, `updates/week2.md` | yes ([comment on #753](https://github.com/theschoolofai/era-v5-lab/pull/753#issuecomment-7107195973)) |
 | Quantization | `updates/2026-10-31_week1.md`, `model_card/model_card_outline.md` (Serving row) | no |
 | Release | `public_internal.md` (Rule 3) | yes (the Release lead wrote this draft) |

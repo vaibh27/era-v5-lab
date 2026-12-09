@@ -49,7 +49,7 @@ def decoded_rows(tokenizer, ids, special_literals):
     for token_id in ids:
         text = tokenizer.decode([token_id], skip_special_tokens=False)
         payload = text.encode("utf-8")
-        # Swati's decode table uses literal UTF-8 for special tokens. Require
+        # The KE2 decode table uses literal UTF-8 for special tokens. Require
         # the actual decoder to agree, rather than silently bypassing decoding.
         if token_id in special_literals and payload != special_literals[token_id]:
             raise ValueError(f"Decoder disagrees with literal special token {token_id}")
