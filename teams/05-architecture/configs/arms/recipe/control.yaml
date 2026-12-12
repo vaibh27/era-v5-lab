@@ -1,13 +1,13 @@
-# T4 recipe tests (#893), the control. Dry run 2's recipe on dry run 2's model with 6 routed experts (D7, 29 Nov):
+# Recipe tests on a 16 GB GPU (#893), the control. Dry run 2's recipe on dry run 2's model with 6 routed experts (D7, 29 Nov):
 # 82.0M total, 44.2M per token, inside TSAI's 49M to 100M, same work per token as dry run 2 so its rates apply.
 # Packed rows (#890; D11, 29 Nov): 3 rows of 2,048 per step, about 6,110 real tokens (dry run 2: about 6,880 in
 # 8 padded rows), so TSAI's learning rates keep about the tokens per step they were given for. SDPA with the
-# document mask (#890: same logits as eager, 1.29x eager's speed on a T4). Every T4 arm inherits this file.
+# document mask (#890: same logits as eager, 1.29x eager's speed on a 16 GB GPU). Every recipe-test arm inherits this file.
 # z_loss_weight 0.0 adds no penalty; it turns on the mean-z log, so every arm logs the same numbers.
 inherit: ../dryrun2.yaml
 intended:
   arm: recipe-control
-  owner: Deepjyoti Saha
+  owner: Team 5
   comparison_final: false
 model:
   attn_impl: sdpa

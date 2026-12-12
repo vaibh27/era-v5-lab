@@ -98,6 +98,9 @@ def _safe_rows(md, g, idx, target_bytes):
     return target_bytes // worst if worst else 0
 
 
+READ_TARGET_BYTES = 64 << 20   # V7-PA-001: the one decoded-bytes target of a read batch for conversion, cleaning and sharding (iter_sized); each stage may use less
+
+
 def iter_sized(pf, target_bytes, most, columns=None, first=16):
     """pf's rows in file order, in batches of about target_bytes of decoded data, at most `most` rows each.
 

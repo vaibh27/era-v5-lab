@@ -23,6 +23,7 @@ import torch.nn.functional as F
 from models.config import ModelConfig
 from models.gpt import GPT
 from models.kas_v2 import KASCodec, KASHead, initialize_prior, load_kas_table
+from models.reversible import ReversibleOnePassStack, ReversibleStack, plain_forward
 
 TEAM5 = Path(__file__).resolve().parents[2] / "05-architecture"
 VOCAB = 512
@@ -159,20 +160,19 @@ def test_chunked_ce_train_mode_recompute_reuses_each_chunks_mask():
         torch.testing.assert_close(ckpt[n], p.grad, msg=n)
 
 
-def test_config_rejects_kas_head_with_reversible_stack():
-    """TSAI review of #967: kas_v2 + reversible is not supported yet (issue #856 is open for a full run)."""
-    with pytest.raises(AssertionError, match="not supported yet"):
-        ModelConfig(**{**SMALL, "reversible": True})
+def test_config_accepts_kas_head_with_reversible_stack():
+    """Issue #856: ModelConfig accepts head_mode=kas_v2 with reversible=True for both two_pass and one_pass."""
+    for impl in ("two_pass", "one_pass"):
+        cfg = ModelConfig(**{**SMALL, "reversible": True, "rev_impl": impl})
+        assert cfg.head_mode == "kas_v2" and cfg.reversible and cfg.rev_impl == impl
 
 
 def test_reversible_stack_with_kas_head_trains():
-    """Test only, not support: the config rejects kas_v2 + reversible (see the test above), so this builds a valid
-    config and then switches reversible on. The KAS head sits after the reversible stack (after ln_f), so it is never
-    recomputed by the reversible backward; every parameter, head included, gets a finite non-zero gradient."""
+    """Issue #856: kas_v2 + reversible=True trains directly through ModelConfig; the KAS head sits after ln_f so
+    every parameter, head included, gets a finite non-zero gradient."""
     idx = torch.randint(0, VOCAB, (2, 16))
     for impl in ("two_pass", "one_pass"):
-        cfg = ModelConfig(**{**SMALL, "rev_impl": impl})
-        cfg.reversible = True                       # bypasses the __post_init__ guard on purpose
+        cfg = ModelConfig(**{**SMALL, "reversible": True, "rev_impl": impl})
         torch.manual_seed(0)
         model = GPT(cfg, head_bytes=random_table()).train()
         assert model.cfg.reversible
@@ -180,6 +180,58 @@ def test_reversible_stack_with_kas_head_trains():
         loss.backward()
         for n, p in model.named_parameters():
             assert p.grad is not None and torch.isfinite(p.grad).all() and p.grad.abs().sum() > 0, (impl, n)
+
+
+@pytest.mark.parametrize("impl", ["two_pass", "one_pass"])
+def test_reversible_kas_stack_matches_plain_logits_loss_and_gradients(impl):
+    """Issue #856: reversible + kas_v2 parity against plain_forward through ModelConfig(reversible=True).
+
+    CPU float32 check. The input, logits, loss, input gradient, and every parameter gradient
+    use rtol=1e-5, atol=1e-7. An explicit shared KAS keep mask avoids RNG/order differences.
+    """
+    torch.manual_seed(41)
+    reference = small_gpt().train()
+    reversible = small_gpt(reversible=True, rev_impl=impl).train()
+    assert reversible.cfg.reversible
+    reversible.load_state_dict(reference.state_dict())
+
+    idx = torch.randint(0, VOCAB, (2, 7), generator=torch.Generator().manual_seed(42))
+    targets = torch.randint(0, VOCAB, (2, 7), generator=torch.Generator().manual_seed(43))
+    keep = torch.rand((VOCAB, 1), generator=torch.Generator().manual_seed(44)) >= 0.05
+    x_ref = reference.embed(idx)
+    x_rev = reversible.embed(idx)
+    x_ref.retain_grad()
+    x_rev.retain_grad()
+
+    y_ref = plain_forward(x_ref, reference.blocks)
+    stack = ReversibleOnePassStack if impl == "one_pass" else ReversibleStack
+    y_rev = stack.apply(x_rev, reversible.blocks)
+    logits_ref = reference.head(reference.ln_f(y_ref), keep=keep)
+    logits_rev = reversible.head(reversible.ln_f(y_rev), keep=keep)
+    loss_ref = F.cross_entropy(logits_ref.reshape(-1, VOCAB), targets.reshape(-1))
+    loss_rev = F.cross_entropy(logits_rev.reshape(-1, VOCAB), targets.reshape(-1))
+
+    rtol, atol = 1e-5, 1e-7
+    torch.testing.assert_close(logits_rev, logits_ref, rtol=rtol, atol=atol, msg=f"{impl} logits")
+    torch.testing.assert_close(loss_rev, loss_ref, rtol=rtol, atol=atol, msg=f"{impl} loss")
+    loss_ref.backward()
+    loss_rev.backward()
+
+    assert x_ref.grad is not None and x_rev.grad is not None
+    assert torch.isfinite(x_ref.grad).all() and torch.isfinite(x_rev.grad).all()
+    torch.testing.assert_close(x_rev.grad, x_ref.grad, rtol=rtol, atol=atol, msg=f"{impl} stack input gradient")
+
+    ref_params = dict(reference.named_parameters())
+    rev_params = dict(reversible.named_parameters())
+    assert ref_params.keys() == rev_params.keys()
+    for name, ref_param in ref_params.items():
+        rev_param = rev_params[name]
+        assert ref_param.grad is not None, f"plain path missing gradient: {name}"
+        assert rev_param.grad is not None, f"{impl} path missing gradient: {name}"
+        assert torch.isfinite(ref_param.grad).all(), f"plain path non-finite gradient: {name}"
+        assert torch.isfinite(rev_param.grad).all(), f"{impl} path non-finite gradient: {name}"
+        torch.testing.assert_close(rev_param.grad, ref_param.grad, rtol=rtol, atol=atol,
+                                   msg=f"{impl} parameter gradient: {name}")
 
 
 def drawn_mask(seed, vocab=VOCAB, p=0.05):

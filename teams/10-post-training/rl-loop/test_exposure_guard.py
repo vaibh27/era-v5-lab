@@ -57,7 +57,7 @@ def test_a_reservation_past_the_cap_is_refused_and_holds_nothing(tmp_path):
 def test_a_failed_step_frees_its_hold_abandons_pending_attempts_and_keeps_them_spent(tmp_path):
     g = eg.from_config(block(tmp_path), "run")
     g.reserve(1, 100); g.record(processed=100)
-    g.checkpoint("state1")
+    g.checkpoint("state1"); g.confirm()                  # the state committed (V8-PK-003: a checkpoint is durable only once confirmed)
     g.reserve(2, 100); g.record(processed=90)          # an update that happened after the last checkpoint
     g.reserve(3, 100)                                    # in flight when the step fails
     g.fail()

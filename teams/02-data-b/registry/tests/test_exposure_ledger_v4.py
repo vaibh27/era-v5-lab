@@ -217,3 +217,41 @@ def test_v6_pk005_two_openers_appending_at_once_never_repeat_or_skip_a_seq(tmp_p
     assert el.audit_sequence(p) == []
     lines = p.read_text().splitlines()
     assert len(lines) == 80 and len({json.loads(x)["seq"] for x in lines}) == 80
+
+
+def test_v7_pk005_a_second_opener_waits_for_a_live_fragmented_write_and_does_not_truncate_it(tmp_path):
+    import fcntl
+    import os
+    import threading
+    import time
+    p = tmp_path / "w.jsonl"
+    l = el.ExposureLedger(p, 100, contract="u")
+    l.record(**ev("a", 5))
+    l.db.close()
+    fd = os.open(str(p) + ".lock", os.O_CREAT | os.O_RDWR)
+    fcntl.flock(fd, fcntl.LOCK_EX)                         # a live writer holds the log lock
+    with open(p, "a", encoding="utf-8") as f:
+        f.write('{"event_id": "live", "seq": 2, "proc')    # and is in the middle of a line
+    opened = []
+    t = threading.Thread(target=lambda: opened.append(el.ExposureLedger(p, 100, contract="u").totals()["processed"]))
+    t.start()
+    time.sleep(0.6)
+    assert not opened, "the second opener went ahead while the first writer held the lock"
+    assert p.read_text(encoding="utf-8").endswith('"proc'), "the live fragment was cut by the waiting opener"
+    with open(p, "a", encoding="utf-8") as f:
+        f.write('essed": 1}\n')                            # the writer finishes its line
+    fcntl.flock(fd, fcntl.LOCK_UN)
+    os.close(fd)
+    t.join(10)
+    assert opened == [5]
+
+
+def test_v7_pk005_the_torn_tail_scan_reads_backwards_not_the_whole_file(tmp_path):
+    p = tmp_path / "big.jsonl"
+    l = el.ExposureLedger(p, 10**9, contract="u")
+    l.record(**ev("a", 5))
+    l.db.close()
+    with open(p, "a", encoding="utf-8") as f:
+        f.write("x" * (3 << 20))                            # 3 MiB of fragment with no newline
+    m = el.ExposureLedger(p, 10**9, contract="u")
+    assert p.read_text(encoding="utf-8").endswith("\n") and m.totals()["processed"] == 5

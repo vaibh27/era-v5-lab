@@ -88,6 +88,7 @@ import pyarrow.parquet as pq
 from tokenizers import Tokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+import arrowtools as at  # noqa: E402  (V7-PA-001: the shared decoded-byte read policy)
 import byte_table  # noqa: E402  (top-1M dictionary mode: the pinned plain byte table the ids are decoded with)
 from tokenize_stage import Dictionary, DictionaryError, UnitTokenizer  # noqa: E402  (top-1M dictionary mode)
 
@@ -291,7 +292,7 @@ def main(argv=None):
     cur = new_shard(0)
     first_of_batch = 0
     have = set(pf.schema_arrow.names)
-    for batch in bounded_batches(pf.iter_batches(batch_size=batch_rows, columns=["doc_id", "text", "lang_label", *(c for c in ("meta", "source") if c in have)]), BATCH_TEXT_BYTES):
+    for batch in bounded_batches(at.iter_sized(pf, BATCH_TEXT_BYTES, batch_rows, columns=["doc_id", "text", "lang_label", *(c for c in ("meta", "source") if c in have)]), BATCH_TEXT_BYTES):
         ids_col, texts, lang_col = (batch.column(i).to_pylist() for i in range(3))
         meta_col = batch.column("meta").to_pylist() if "meta" in have else [None] * len(texts)
         source_col = batch.column("source").to_pylist() if "source" in have else [None] * len(texts)

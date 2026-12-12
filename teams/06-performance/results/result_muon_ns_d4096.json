@@ -1,12 +1,13 @@
 {
   "job": "dryrun2_muon_ns",
-  "owner": "adinathauti",
+  "owner": "G6 Performance",
   "config": "dryrun2 T2 (8L d512, 16+1 experts, B8\u00d72048 + B16\u00d72048, bf16, Muon)",
   "seeds": [
     1234,
     4321
   ],
   "note": "NS region is opt:opt.muon.ns at level 3. step_ms, positions/s, bytes/s from clean mode. NS share from layer mode (step_ms_recorder_off when available). scored_tokens_per_s = positions_per_s on synthetic (no padding; will differ on real data). bytes_per_s = positions_per_s x 2 (bf16, 2 bytes/token). peak_mem_gb from metrics.peak_mem_gb; 0 if not reported by perfkit. KAS V2 head excluded: no matching perfkit key; outside blocks.*. No invented ms.",
+  "correction": "V3-PF-001: this run used d=4096, B=1, T=4096, but the cases carry the labels batch_size 8 and block_size 2048 from the dryrun2 T2 config. positions_per_s and scored_tokens_per_s were derived from those labels and are 4x high; recompute them as 4096 / (step_ms_clean / 1000) per case. bytes_per_s is invalid: it was computed as positions_per_s x 2, while docs/METRICS.md defines bytes/s from the UTF-8 byte lengths of scored tokens, and that accounting was not recorded. step_ms_clean, tokens_per_s and the opt_muon_ns fields are measured and hold. See results/r5_muon_step_speed.md.",
   "cases": [
     {
       "seed": 1234,

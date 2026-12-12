@@ -1329,21 +1329,46 @@ def counts_of(rows: list[dict]) -> dict:
     return {**c, "total": len(rows)}
 
 
-def receipt(rows: list[dict], flags: dict, commit: str | None = None) -> dict:
+def _git(*args) -> str | None:
+    import subprocess  # noqa: PLC0415
+    try:
+        r = subprocess.run(["git", *args], cwd=str(HERE), capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def receipt(rows: list[dict], flags: dict, commit: str | None = None, tree: str | None = None, dirty: bool | None = None,
+            archive_sha256: str | None = None, output_csv: str | os.PathLike | None = None) -> dict:
     """A versioned record of one run: the table with each row's own level and linked proof, the headline counts (reproducible from the rows), the
-    flags that were given, the source commit and the interpreter. Publish the table from this, not from a hand-edited copy."""
-    import platform, subprocess  # noqa: E401, PLC0415
+    flags that were given, the exact source identity (commit, tree, whether the working tree was dirty, the archive hash when the source came from
+    one), the runner's and its helpers' sha256, the sha256 of the exact output CSV, and the interpreter. Publish the table from receipts, not from a
+    hand-edited copy."""
+    import hashlib, platform  # noqa: E401, PLC0415
     if commit is None:
-        try:
-            commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(HERE), capture_output=True, text=True, timeout=20).stdout.strip() or "unknown"
-        except (OSError, subprocess.SubprocessError):
-            commit = "unknown"
-    import hashlib  # noqa: PLC0415
-    sha = lambda p: hashlib.sha256((HERE / p).read_bytes()).hexdigest()  # noqa: E731
-    return {"schema": "g10-run-checks-receipt/1", "source_commit": commit, "runner_sha256": sha("run_checks.py"),
-            "helpers_sha256": {"post_adapters.py": sha("post_adapters.py"), "build_table.py": sha("build_table.py")},
+        commit = _git("rev-parse", "HEAD") or "unknown"
+    if tree is None:
+        tree = _git("rev-parse", "HEAD^{tree}")
+    if dirty is None:
+        status = _git("status", "--porcelain", "--untracked-files=no")
+        dirty = None if status is None else bool(status)
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
+    return {"schema": "g10-run-checks-receipt/1", "source_commit": commit, "source_tree": tree, "source_dirty": dirty, "archive_sha256": archive_sha256,
+            "runner_sha256": sha(HERE / "run_checks.py"),
+            "helpers_sha256": {"post_adapters.py": sha(HERE / "post_adapters.py"), "build_table.py": sha(HERE / "build_table.py")},
+            "output_csv_name": Path(output_csv).name if output_csv else None, "output_csv_sha256": sha(output_csv) if output_csv else None,
             "python": platform.python_version(), "platform": platform.platform(),
             "flags": dict(flags), "counts": counts_of(rows), "rows": rows}
+
+
+def write_outputs(rows: list[dict], out, receipt_path, flags: dict, **identity) -> None:
+    """The table CSV (when `out` is given) and then its receipt (when `receipt_path` is given), which hashes the CSV exactly as written."""
+    if out:
+        with open(out, "w", newline="") as f:
+            w = csv.DictWriter(f, ["check_id", "status", "evidence", "evidence_level", "linked_proof"])
+            w.writeheader(); w.writerows(rows)
+    if receipt_path:
+        Path(receipt_path).write_text(json.dumps(receipt(rows, flags, output_csv=out, **identity), indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def run_once() -> list[dict]:
@@ -1375,21 +1400,24 @@ def main() -> int:
     ap.add_argument("--encoder", help="the encoder binary (TOK-01 compares its sha256 with the pin)")
     ap.add_argument("--init-pin", action="store_true", help="create protocol_pin.json when it is missing (explicit; verification never writes)")
     ap.add_argument("--audit-out", help="write the rendered audit samples to this path")
+    ap.add_argument("--archive-sha256", default=None, help="sha256 of the source archive this tree was extracted from (recorded in the receipt)")
+    ap.add_argument("--source-commit", default=None, help="the 40-hex commit the extracted source tree was made from (only with --archive-sha256: an extracted archive has no .git)")
+    ap.add_argument("--source-tree", default=None, help="the 40-hex tree id of that commit (with --source-commit)")
     ap.add_argument("--receipt", default=None, help="write a JSON receipt of this run (rows with level and linked proof, counts, flags, source commit)")
     ap.add_argument("--out", default=None, help="write the table here (default: print only; nothing is written into the repository)")
     a = ap.parse_args()
     ARGS.shards = a.shards
     ARGS.dict_dir, ARGS.encoder, ARGS.init_pin, ARGS.audit_out = a.dict_dir, a.encoder, a.init_pin, a.audit_out
     ARGS.loader_config = a.loader_config
+    identity = {}
+    if a.source_commit or a.source_tree:
+        if not a.archive_sha256 or not (a.source_commit and a.source_tree):
+            ap.error("--source-commit and --source-tree go together and need --archive-sha256 (an extracted archive; a git checkout names itself)")
+        identity = {"commit": a.source_commit, "tree": a.source_tree, "dirty": False}   # a freshly extracted archive has no local changes
     while True:
         rows = run_once()
-        if a.out:
-            with open(a.out, "w", newline="") as f:
-                w = csv.DictWriter(f, ["check_id", "status", "evidence", "evidence_level", "linked_proof"])
-                w.writeheader(); w.writerows(rows)
-        if a.receipt:
-            Path(a.receipt).write_text(json.dumps(receipt(rows, {"shards": a.shards, "loader_config": a.loader_config, "dict_dir": a.dict_dir,
-                                                                  "encoder": a.encoder}), indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        write_outputs(rows, a.out, a.receipt, {"shards": a.shards, "loader_config": a.loader_config, "dict_dir": a.dict_dir, "encoder": a.encoder},
+                      archive_sha256=a.archive_sha256, **identity)
         c = {k: v for k, v in counts_of(rows).items() if k != "total"}
         print(time.strftime("%H:%M:%S"), json.dumps(c), flush=True)
         for r in rows:

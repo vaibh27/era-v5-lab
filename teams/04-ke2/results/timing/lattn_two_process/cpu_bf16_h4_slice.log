@@ -1,0 +1,109 @@
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json
+# code: 6d64daafbd6166bc4189365b42c726224c19ac7d
+# torch 2.14.1, cpu, python 3.11.4
+
+## unchunked, default_algorithms, process 0
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <unchunked_default_algorithms_0.pt> --child-arm unchunked --child-deterministic off
+# exit code 0, 2.4 s
+child {"pid": 73777, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## unchunked, default_algorithms, process 1
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <unchunked_default_algorithms_1.pt> --child-arm unchunked --child-deterministic off
+# exit code 0, 2.5 s
+child {"pid": 73786, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## unchunked, default_algorithms, process 2
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <unchunked_default_algorithms_2.pt> --child-arm unchunked --child-deterministic off
+# exit code 0, 2.4 s
+child {"pid": 73802, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## unchunked, deterministic_algorithms, process 0
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <unchunked_deterministic_algorithms_0.pt> --child-arm unchunked --child-deterministic on
+# exit code 0, 2.6 s
+child {"pid": 73813, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## unchunked, deterministic_algorithms, process 1
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <unchunked_deterministic_algorithms_1.pt> --child-arm unchunked --child-deterministic on
+# exit code 0, 2.7 s
+child {"pid": 73898, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## unchunked, deterministic_algorithms, process 2
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <unchunked_deterministic_algorithms_2.pt> --child-arm unchunked --child-deterministic on
+# exit code 0, 2.7 s
+child {"pid": 73907, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## chunked, default_algorithms, process 0
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_default_algorithms_0.pt> --child-arm chunked --child-deterministic off
+# exit code 0, 2.5 s
+child {"pid": 73917, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## chunked, default_algorithms, process 1
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_default_algorithms_1.pt> --child-arm chunked --child-deterministic off
+# exit code 0, 2.5 s
+child {"pid": 73928, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## chunked, default_algorithms, process 2
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_default_algorithms_2.pt> --child-arm chunked --child-deterministic off
+# exit code 0, 2.5 s
+child {"pid": 73935, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## chunked, deterministic_algorithms, process 0
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_deterministic_algorithms_0.pt> --child-arm chunked --child-deterministic on
+# exit code 0, 2.5 s
+child {"pid": 73945, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## chunked, deterministic_algorithms, process 1
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_deterministic_algorithms_1.pt> --child-arm chunked --child-deterministic on
+# exit code 0, 2.5 s
+child {"pid": 73956, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## chunked, deterministic_algorithms, process 2
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_deterministic_algorithms_2.pt> --child-arm chunked --child-deterministic on
+# exit code 0, 2.5 s
+child {"pid": 73968, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## chunked_ckpt, default_algorithms, process 0
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_ckpt_default_algorithms_0.pt> --child-arm chunked_ckpt --child-deterministic off
+# exit code 0, 2.5 s
+child {"pid": 73976, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## chunked_ckpt, default_algorithms, process 1
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_ckpt_default_algorithms_1.pt> --child-arm chunked_ckpt --child-deterministic off
+# exit code 0, 2.5 s
+child {"pid": 73988, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## chunked_ckpt, default_algorithms, process 2
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_ckpt_default_algorithms_2.pt> --child-arm chunked_ckpt --child-deterministic off
+# exit code 0, 2.6 s
+child {"pid": 73995, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": false, "cublas_workspace_config": null}
+
+## chunked_ckpt, deterministic_algorithms, process 0
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_ckpt_deterministic_algorithms_0.pt> --child-arm chunked_ckpt --child-deterministic on
+# exit code 0, 2.6 s
+child {"pid": 74007, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## chunked_ckpt, deterministic_algorithms, process 1
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_ckpt_deterministic_algorithms_1.pt> --child-arm chunked_ckpt --child-deterministic on
+# exit code 0, 2.5 s
+child {"pid": 74014, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## chunked_ckpt, deterministic_algorithms, process 2
+$ python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype bf16 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_bf16_h4_slice.json --child-pt <chunked_ckpt_deterministic_algorithms_2.pt> --child-arm chunked_ckpt --child-deterministic on
+# exit code 0, 2.6 s
+child {"pid": 74024, "python": "3.11.4", "torch": "2.14.1", "device_type": "cpu", "threads": 6, "deterministic_algorithms": true, "cublas_workspace_config": null}
+
+## fused, default_algorithms: needs GPU run (the fused arm is CUDA only (fused_lattn_triton.py); run this command with --device cuda on one GPU)
+
+## fused, deterministic_algorithms: needs GPU run (the fused arm is CUDA only (fused_lattn_triton.py); run this command with --device cuda on one GPU)
+
+layer attention across processes: cpu bf16, width 64, 6 layers, batch 2, seq 32, heads 4, per-slice norm on, block 5, chunk 8, seed 0, 3 processes per arm and mode; torch 2.14.1, cpu
+arm             mode                      bit-equal across processes  max abs diff    status
+unchunked       default_algorithms        yes                         0               ok
+unchunked       deterministic_algorithms  yes                         0               ok
+chunked         default_algorithms        yes                         0               ok
+chunked         deterministic_algorithms  yes                         0               ok
+chunked_ckpt    default_algorithms        yes                         0               ok
+chunked_ckpt    deterministic_algorithms  yes                         0               ok
+fused           default_algorithms                                                    needs GPU run: the fused arm is CUDA only (fused_lattn_triton.py); run this command with --device cuda on one GPU
+fused           deterministic_algorithms                                              needs GPU run: the fused arm is CUDA only (fused_lattn_triton.py); run this command with --device cuda on one GPU
+OVERALL bit-equal over the arms that ran (46.0 s)

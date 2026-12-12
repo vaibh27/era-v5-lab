@@ -115,6 +115,11 @@ class MixtureStream:
                 out[s.shard_id] = s.payload_sha256
         return out
 
+    def pad_id(self):
+        """The id the loader pads its rows with (its shard config's pad_id), or None when the loader does not say."""
+        v = getattr(self.loader, "pad", None)
+        return None if v is None else int(v)
+
     def identity(self):
         """What fixes the batches: the loader's config hash (seed, stages, weights, packing, ids)."""
         return getattr(self.loader, "config_sha256", None)

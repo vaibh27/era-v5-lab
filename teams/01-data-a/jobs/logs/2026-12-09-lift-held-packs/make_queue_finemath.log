@@ -1,0 +1,8 @@
+start 2026-12-09T17:47:25Z
+python3 teams/02-data-b/pipeline/stream_v1.py make-queue --source-list teams/02-data-b/supply/source_list_v1_files_math.csv --pack math-finemath --registry teams/02-data-b/registry/source_registry_v1.csv --lanes teams/02-data-b/supply/source_list_v1_caps_1t.csv --out <scratch>/q_finemath.json
+registry: pack math-finemath: kept 64 file(s), 18,365,184,633 bytes, ceiling none (CORE)
+wrote <scratch>/q_finemath.json: 64 parts, 64 files; worker class: shared 64; lanes: math
+real 0.52
+user 0.46
+sys 0.03
+exit 0

@@ -1,0 +1,23 @@
+start 2026-12-09T17:44:16Z
+python3 -m pytest -q -p no:cacheprovider teams/02-data-b/registry/tests/test_held_packs.py  (registry not yet rebuilt)
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+____________ test_the_committed_registry_agrees_with_the_held_list _____________
+
+    def test_the_committed_registry_agrees_with_the_held_list():
+        """No held pack is admitted, and no row still gives a hold that the list no longer has (a lifted hold needs a registry rebuild)."""
+        held = set(admission.held_packs())
+        with (H / "source_registry_v1.csv").open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        for r in rows:
+            assert not set(filter(None, r["admitted_packs"].split(";"))) & held
+            stale = {b.split(":", 1)[0].strip() for b in r["admission_blockers"].split(" | ") if "held by Data A" in b} - held
+>           assert not stale, f"{r['dataset_id']} still gives a hold for {sorted(stale)}: rebuild the registry (build_registry.py)"
+E           AssertionError: huggingfacetb/finemath still gives a hold for ['math-finemath']: rebuild the registry (build_registry.py)
+E           assert not {'math-finemath'}
+
+teams/02-data-b/registry/tests/test_held_packs.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED teams/02-data-b/registry/tests/test_held_packs.py::test_the_committed_registry_agrees_with_the_held_list
+1 failed, 6 passed in 0.06s
+exit 1

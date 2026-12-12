@@ -47,6 +47,9 @@ if [ -f "$QUEUE" ] && [ -f "$QUEUE.admission.json" ] && [ -f "$VERIFY_SAMPLE" ] 
    && $SV check-queue --queue "$QUEUE" >/dev/null 2>&1; then
   qp=$(queue_packs "$QUEUE")
   case ",$qp," in *",$PACK,"*) ;; *) refuse "PACK=$PACK is not a pack of the queue in place ($qp): use a new run id, or ask for the queue's pack";; esac
+  if [ -f "$QUEUE.request.json" ]; then   # V10-LD-002: the same check the verifier and the transfer use; a request that cannot be parsed is refused here, not adopted
+    $PY -I teams/02-data-b/pipeline/upload/transfer_tools.py check-request --file "$QUEUE.request.json" 2>/dev/null || refuse "the request record of the queue in place is not a valid request ($($PY -I teams/02-data-b/pipeline/upload/transfer_tools.py check-request --file "$QUEUE.request.json" 2>&1 | tail -1)). Use a new run id, or repair the record"
+  fi
   now=$(request_json); old_req=$(cat "$QUEUE.request.json" 2>/dev/null || true)
   if [ -n "$old_req" ] && [ "$now" != "$old_req" ]; then
     diff_keys=$($PY -I -c 'import json,sys; a,b=json.loads(sys.argv[1]),json.loads(sys.argv[2]); print(",".join(k for k in sorted(set(a)|set(b)) if a.get(k)!=b.get(k)))' "$old_req" "$now")

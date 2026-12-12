@@ -103,9 +103,11 @@ from concurrent.futures.process import BrokenProcessPool
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))  # python -I does not put the script's folder on sys.path
+import arrowtools as at  # noqa: E402  V7-PA-001: the shared decoded-byte read policy (iter_sized)
 import clean_manifest
 
 POLICIES = ('passthrough_with_explicit_status', 'refuse')  # what to do with a pack the cleaner does not know
@@ -514,7 +516,7 @@ def process_part(source, shard, output, batch_size, audit_samples=0, write_failu
     written = 0
     try:
         with counter.instrument(), pq.ParquetWriter(temporary, schema, compression='zstd') as writer:
-            for batch in source_file.iter_batches(batch_size=batch_size):
+            for batch in at.iter_sized(source_file, at.READ_TARGET_BYTES, batch_size):
                 kept = []
                 for row in batch.to_pylist():
                     doc_id = row['doc_id']

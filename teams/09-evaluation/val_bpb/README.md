@@ -56,11 +56,21 @@ python $S/val_bpb.py --packs heldout_v0 --model-config manifest.json --tokenizer
   --checkpoint <checkpoint.pt> --weights-sha256 <final_model_sha256> --device cuda --max-batch-tokens <tokens> --out out_packs
 python $S/nfc_effect.py --packs heldout_v0 --out out_nfc
 
-# corpus-v1 validation shards: download and check against the manifests, check the shard files, score
+# corpus-v1 validation shards: download and check against the manifests, check the shard files, score.
+# These shards (30 Nov) carry no .bin header stamp, and --eval-profile and --legacy-eval-profile refuse an unstamped
+# shard (#1795). They score only with --allow-flat-shards, which the result records as selection flat, profile fixture.
 python $S/get_corpus_v1.py --tsv corpus_v1_links.tsv --out corpus_v1_validation
 python $S/check_test_pack.py corpus_v1_validation --tokenizer tokenizer.json
-python $S/val_bpb.py --shards corpus_v1_validation --model-config manifest.json --tokenizer tokenizer.json \
+python $S/val_bpb.py --shards corpus_v1_validation --allow-flat-shards --model-config manifest.json --tokenizer tokenizer.json \
   --checkpoint <checkpoint.pt> --weights-sha256 <final_model_sha256> --device cuda --max-batch-tokens <tokens> --out out_shards
+
+# a run's shards (stamped by Team 1's shard_writer.py): pin an eval profile for the checkpoint once, then score with it.
+# The profile's vocabulary (byte table rows) and EOS must equal the loaded artifacts' (p1536: 131072, 130822). A synced store
+# (with done/) needs no --manifest-list. A historical checkpoint without a profile: --legacy-eval-profile instead.
+python $S/shard_contract.py make-profile --checkpoint <checkpoint.pt> --run-id <run id> --tokenizer-sha <tokenizer.json sha256> \
+  --valid-vocab 131072 --eos-id 130822 --out eval_profile.json
+python $S/val_bpb.py --shards <run shards> --manifest-list <manifest_list.json> --eval-profile eval_profile.json --model-config manifest.json \
+  --tokenizer tokenizer.json --checkpoint <checkpoint.pt> --weights-sha256 <final_model_sha256> --device cuda --max-batch-tokens <tokens> --out out_run_shards
 
 # reference check: heldout_v1 against a run's metrics.jsonl, with PASS/FAIL (ALL ±0.001, groups ±0.002, counts equal)
 python $S/val_bpb.py --jsonl teams/05-architecture/heldout_v1/data/heldout_v1.jsonl \
@@ -106,7 +116,9 @@ layout (`tests/test_val_bpb_vocab1m.py`, `logs/vocab_indic3_cpu.log`; #1503's ru
   even when a whole pre-token (`ignore_merges`) produces a learned piece above p1536.
 - For the Gate A check on a vocabulary above p1536, `harness_lab/verify_bpb_scorer.py` accepts `--shards <folder>`
   (Team 1's shard format, same as `val_bpb.py --shards`) or `--ids <jsonl>` (`{"id": ..., "ids": [...]}` per line) to
-  score production-encoded ids against the trainer's `heldout_v1` metrics.
+  score production-encoded ids against the trainer's `heldout_v1` metrics. Its `--shards` takes the same profile flags
+  as `val_bpb.py` (#1795): `--eval-profile` made by `shard_contract.py make-profile` for the run's `checkpoint.pt`, or
+  `--legacy-eval-profile` for a historical checkpoint, or `--allow-flat-shards` for a test pack.
 - A KAS model of another size needs its own unigram counts: `model.kas_prior` (path, sha256, tokenizer_sha256) in the
   model config. Without it the scorer stops and says so (Team 5's default is p1536's 131,072-id file).
 - Memory: Team 5 scores the exact head 512 tokens at a time. At 1,287,967 ids that peaks at 9.9 GiB on CPU in float32
@@ -147,11 +159,31 @@ every id its bytes (TSAI, G3 6 Dec). The table comes as a folder instead (`byte_
 Artifacts reads that folder since #1528. Every Team 9 scorer passes it on:
 
 ```bash
-python $S/val_bpb.py --shards <production-encoded shards> --model-config manifest.json \
-  --tokenizer <dictionary tokenizer.json> --tokenizer-sha256 <its sha256> \
+# the run's eval profile, pinned once (native: indic3 has 1287967 rows, EOS 130822)
+python $S/shard_contract.py make-profile --checkpoint <checkpoint.pt> --run-id <run id> --tokenizer-sha <dictionary tokenizer.json sha256> \
+  --valid-vocab 1287967 --eos-id 130822 --dictionary-sha <dictionary sha256> --encoder-sha <encoder sha256> \
+  --shard-tokenizer-sha <sha256 of the dictionary's tokenizer_p1536.json> --out eval_profile.json
+python $S/val_bpb.py --shards <production-encoded shards> --manifest-list <manifest_list.json> --eval-profile eval_profile.json \
+  --model-config manifest.json --tokenizer <dictionary tokenizer.json> --tokenizer-sha256 <its sha256> \
+  --dictionary-sha256 <dictionary sha256> --encoder-sha256 <encoder sha256> \
   --byte-table <dictionary>/byte_table --duplicate-rows <dictionary>/docs/duplicate_rows.tsv --pos-dim <ke_max_pos> \
   --checkpoint <checkpoint.pt> --weights-sha256 <final_model_sha256> --device cuda --max-batch-tokens <tokens> --out out_dictionary
 ```
+
+Checked on the real files (10 Dec, `logs/vocab_indic3_real_cpu.log`, `tests/test_val_bpb_indic3_real.py`): TSAI's indic3
+package and plain byte table, the dictionary's `tokenizer.json` and `duplicate_rows.tsv` as #1510's
+`package/export_tokenizer_json.py` writes them (sha256 `6d1970ef…` and `adf36a81…`, #1510's pins), and validation shards
+written by Team 1's `shard_writer.py` with encoder v2 from held-out text. Team 5's loader takes the real files, and
+`val_bpb.py` scores every block of the dictionary with the stored bytes. #1512's open question is closed: no forced row is
+an added token. Eight are vocab pieces at their own ids (four with the leading space, such as `Ġ<PHONE>`); `<EMAIL>`,
+`<NAME>` and their leading-space forms repeat learned rows, so they are duplicate rows. One fix was needed: Team 1's
+writer records the dictionary's own `tokenizer_p1536.json` as the shards' `tokenizer_sha256` (`e6b93a93…`), not the
+`tokenizer.json` the scorers load, so both readers refused every real shard. `--shard-tokenizer-sha256` (also in
+`harness_lab/verify_bpb_scorer.py`) names it. It is accepted only for dictionary shards and has no default; without it a
+refusal names the flag. An eval profile pins it too (`shard_contract.py make-profile ... --shard-tokenizer-sha <sha256>`,
+field `shard_tokenizer_sha256`; optional, so older profiles stay valid). With `--eval-profile` the profile's value is used:
+leave `--shard-tokenizer-sha256` out or give the same sha256; another one is refused. The command above leaves it out.
+`--dictionary-sha256` and `--encoder-sha256` stay: a native profile refuses a run whose pins are missing or differ from it.
 
 - The folder gives every id its bytes (the bits per byte). It does not give the ids. Only `--shards`
   (production-encoded ids) takes the ids without tokenizer.json. Text mode (`--jsonl`, `--packs`) encodes with

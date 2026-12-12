@@ -1,0 +1,18 @@
+{
+ "schema": "operational-copies/1",
+ "directory": "08_run_scripts",
+ "copies": {
+  "mac_upload_and_readback.sh": "teams/02-data-b/pipeline/upload/mac_upload_and_readback.sh",
+  "run_second_pack.sh": "teams/02-data-b/pipeline/upload/run_second_pack.sh",
+  "second_pack_cleanup.sh": "teams/02-data-b/pipeline/upload/second_pack_cleanup.sh",
+  "second_pack_queue.sh": "teams/02-data-b/pipeline/second_pack_queue.sh",
+  "start_workers.sh": "teams/02-data-b/pipeline/start_workers.sh",
+  "worker_launch.sh": "teams/02-data-b/pipeline/worker_launch.sh",
+  "transfer_tools.py": "teams/02-data-b/pipeline/upload/transfer_tools.py",
+  "verify_second_pack.py": "teams/02-data-b/pipeline/upload/verify_second_pack.py",
+  "read_shards_strict.py": "teams/01-data-a/shards/read_shards_strict.py",
+  "readback_check.py": "teams/02-data-b/pipeline/upload/readback_check.py",
+  "s3_put.sh": "teams/02-data-b/pipeline/upload/s3_put.sh"
+ },
+ "helper_resolution": {"mac_upload_and_readback.sh": ["transfer_tools.py", "readback_check.py", "s3_put.sh"]}
+}

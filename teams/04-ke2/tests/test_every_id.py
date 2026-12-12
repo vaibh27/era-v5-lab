@@ -29,6 +29,8 @@ Environment:
   KE2_EVERY_ID_FULL=1          all 131,072 IDs (default: a fixed sample, see ``ids_under_test``)
   KE2_FROZEN_TOKENIZER=PATH    the p1536 tokenizer.json; the test builds the raw table from it
   KE2_FROZEN_TABLE=PATH        or a raw_table_P32.npz built from it (with both, they must agree row for row)
+  KE2_EVERY_ID_WITHOUT_TEAM5=1 behave as a checkout without Team 5's week2.model (the public repository, #1700):
+                               the fp32 codes, the team5 input path and check 5 skip; the bf16 and team6 cases run
   KE2_EVERY_ID_DEVICE=cpu|cuda default: cuda if available
   KE2_EVERY_ID_REPORT=PATH     append one JSON line per check (table, IDs, worst errors, hashes) for the run log
 """
@@ -63,7 +65,16 @@ for _p in (TEAMS_DIR / "05-architecture" / "harness", TEAMS_DIR / "06-performanc
 
 from correctness.framework import TOLERANCES, Case, Pair, check  # noqa: E402  Team 6
 from models.ke2 import KE2Embedding  # noqa: E402  Team 6
-from week2.model import KE2, codec  # noqa: E402  Team 5: the class dry run 1 trains
+
+try:
+    # KE2_EVERY_ID_WITHOUT_TEAM5=1 behaves as a checkout without Team 5's module (test_every_id_without_team5.py)
+    if os.environ.get("KE2_EVERY_ID_WITHOUT_TEAM5"):
+        raise ImportError("KE2_EVERY_ID_WITHOUT_TEAM5 is set")
+    from week2.model import KE2, codec  # Team 5: the class dry run 1 trains
+except ImportError:  # Team 5's week2 is held back from the public repository (#1700): its cases skip, the rest run
+    KE2 = codec = None
+TEAM5 = codec is not None
+NO_TEAM5 = "Team 5's week2.model is not in this checkout; the cases that use its codec or KE2 class skip"
 
 # Aliases: pr-guard's email check misreads dotted pytest decorators as addresses.
 fixture = pytest.fixture
@@ -187,6 +198,8 @@ def test_table_is_the_recorded_one(subject):
 
 def fp32_codes(subject: Subject, ids: np.ndarray) -> torch.Tensor:
     """Team 5's dense fp32 code (week2.model.codec), the code the trainer's KE2 projects."""
+    if not TEAM5:
+        pytest.skip(NO_TEAM5)
     idx = torch.from_numpy(ids)
     return codec(subject.rows[idx].to(DEVICE), subject.lengths[idx].to(DEVICE))
 
@@ -297,6 +310,8 @@ def embedding(impl: str, subject: Subject):
     """(module, its projection weight) on DEVICE, seeded: Team 5's KE2 or Team 6's KE2Embedding."""
     torch.manual_seed(0)
     if impl == "team5":
+        if not TEAM5:
+            pytest.skip(NO_TEAM5)
         m = KE2(subject.rows, subject.lengths, WIDTH).to(DEVICE)
         return m, m.projection.weight
     m = KE2Embedding(V, WIDTH, P, token_bytes=(subject.rows, subject.lengths)).to(DEVICE)

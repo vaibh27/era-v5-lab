@@ -2,7 +2,7 @@
 
 A3 fast start (moe.bias_gamma_start), A4 sampling window (moe.route_sample_steps), A5 small auxiliary loss
 (moe.aux_loss_weight), A6 zero-gradient guard (optim.skip_zero_grad, from #919; always on in main since #919 merged,
-so A6 now equals main), A7 idle-row mask (optim.mask_idle_rows, from Sourav Dhar's bb78dd5e).
+so A6 now equals main), A7 idle-row mask (optim.mask_idle_rows, from commit bb78dd5e).
 """
 from pathlib import Path
 import sys
@@ -99,7 +99,7 @@ class SamplingWindowTests(unittest.TestCase):
         lm = LanguageModel.__new__(LanguageModel)
         self.assertTrue(lm.route_sampling_active(10, configured_steps=200))
         self.assertFalse(lm.route_sampling_active(201, configured_steps=200))
-        lm.start_route_sampling(50, from_step=600)      # Udit's growth step at 600
+        lm.start_route_sampling(50, from_step=600)      # the growth step at 600
         self.assertFalse(lm.route_sampling_active(600))
         self.assertTrue(lm.route_sampling_active(601))
         self.assertTrue(lm.route_sampling_active(650))
@@ -165,7 +165,7 @@ class AuxLossTests(unittest.TestCase):
 
 
 class ZeroGuardTests(unittest.TestCase):
-    """A6, Udit Singhania's #919 guard. Since #919 merged (9fc2fb0d) main's Muon skips every all-zero gradient, so the
+    """A6, the #919 guard. Since #919 merged (9fc2fb0d) main's Muon skips every all-zero gradient, so the
     A6 switch changes nothing: A6 is main."""
 
     def test_all_zero_gradient_keeps_weights_and_momentum(self):
@@ -250,7 +250,7 @@ class ZeroGuardTests(unittest.TestCase):
 
 
 class IdleRowMaskTests(unittest.TestCase):
-    """A7, Sourav Dhar's bb78dd5e row mask, with Udit's two checks."""
+    """A7, the bb78dd5e row mask, with the two review checks."""
 
     def test_idle_row_keeps_weight_and_momentum(self):
         p = torch.nn.Parameter(torch.randn(8, 32))
@@ -267,7 +267,7 @@ class IdleRowMaskTests(unittest.TestCase):
         self.assertFalse(torch.equal(p[0], w[0]))
 
     def test_active_rows_match_the_reference_with_the_idle_row_zeroed(self):
-        # Udit's check 1: when another row is masked, active rows get exactly the update the old step gives
+        # Review check 1: when another row is masked, active rows get exactly the update the old step gives
         # a matrix whose idle row has no gradient and no momentum.
         torch.manual_seed(2)
         g, w0 = torch.randn(8, 32), torch.randn(8, 32)
@@ -287,7 +287,7 @@ class IdleRowMaskTests(unittest.TestCase):
         self.assertTrue(torch.equal(p[3], w0[3]))
 
     def test_real_small_gradient_rows_are_not_suppressed(self):
-        # Udit's check 2: a row with a small but real gradient (1e-3 of the largest) still updates.
+        # Review check 2: a row with a small but real gradient (1e-3 of the largest) still updates.
         p = torch.nn.Parameter(torch.randn(8, 32))
         opt = Muon([p], lr=0.02, **MUON, mask_idle_rows=True)
         w = p.detach().clone()

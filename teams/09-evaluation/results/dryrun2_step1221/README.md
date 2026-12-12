@@ -261,9 +261,9 @@ python compare_shortrun.py $R/metrics.jsonl gateA/val_bpb.json $W/out/checks/ste
 
 # T2 (GPU, 74 min)
 python teams/09-evaluation/val_bpb/get_corpus_v1.py --tsv <TSAI's G1 link table> --out $W/corpus_v1_validation
-python teams/09-evaluation/val_bpb/val_bpb.py --shards $W/corpus_v1_validation --rule lab --repo . --model-config $R/manifest.json \
+python teams/09-evaluation/val_bpb/val_bpb.py --shards $W/corpus_v1_validation --allow-flat-shards --rule lab --repo . --model-config $R/manifest.json \
   --tokenizer $T --checkpoint $R/checkpoint.pt \
-  --weights-sha256 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 --device cuda --out $W/out/t2
+  --weights-sha256 8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47 --device cuda --max-batch-tokens 4096 --out $W/out/t2
 
 # D2 (CPU, 13.5 min); llama.cpp b11669 Windows CPU binaries in $L, a Python 3.12 venv with llama-cpp-python 0.3.36 as $PY
 python teams/12-quantization/scripts/run_loop.py --weights $W/out/checks/step_001221/rollout.safetensors --step 1221 \
@@ -276,7 +276,9 @@ python teams/12-quantization/scripts/run_loop.py --weights $W/out/checks/step_00
 ```
 
 `shortrun_export.py` and `compare_shortrun.py` are small local helpers from the short-run proof (#1051, #1008),
-not in the repo; `compare.md` is their output. The exact command lines, exit codes and wall times are in the logs: [`d6_rollout/logs/d6_rollout.log`](d6_rollout/logs/d6_rollout.log),
+not in the repo; `compare.md` is their output. T2 keeps `--allow-flat-shards` after #1795, not `--legacy-eval-profile`: the
+corpus-v1 validation shards (30 Nov) carry no `.bin` header stamp, and `shard_contract.check_binding` refuses an unstamped
+shard under every profile but a fixture (a rerun records `profile_source: fixture`). The exact command lines, exit codes and wall times are in the logs: [`d6_rollout/logs/d6_rollout.log`](d6_rollout/logs/d6_rollout.log),
 [`../../val_bpb/logs/corpus_v1_validation_dryrun2_gpu_2026-12-03.log`](../../val_bpb/logs/corpus_v1_validation_dryrun2_gpu_2026-12-03.log)
 and [`d2_run_loop/logs/d2_run_loop.log`](d2_run_loop/logs/d2_run_loop.log). Local paths are replaced by placeholders, and
 progress lines are removed.

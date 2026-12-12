@@ -27,6 +27,7 @@ An event: {event_id, stage, source, language, attempt, loaded, processed, paddin
   once); with other numbers it is refused; a rerun after a rollback has a new attempt id and counts again.
 """
 import json
+import uuid
 import os
 import sqlite3
 import fcntl
@@ -63,12 +64,14 @@ class ExposureLedger:
             CREATE TABLE IF NOT EXISTS dim (kind TEXT, name TEXT, processed INT, PRIMARY KEY (kind, name));
             CREATE TABLE IF NOT EXISTS reservations (rid TEXT PRIMARY KEY, stage TEXT, tokens INT);
             CREATE TABLE IF NOT EXISTS checkpoints (ckpt TEXT PRIMARY KEY, parent TEXT, accepted INT);
+            CREATE TABLE IF NOT EXISTS canceled (rid TEXT PRIMARY KEY, stage TEXT, auth_seq INT);
             CREATE TABLE IF NOT EXISTS outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, obj TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS ev_pending ON events(processed) WHERE pending=1;
         """)
         fresh = self.db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone() is not None and self.db.execute("SELECT 1 FROM meta WHERE k='contract'").fetchone() is None
         with self._txn():
             existed = self.db.execute("SELECT 1 FROM meta WHERE k='contract'").fetchone() is not None
+            self.db.execute("INSERT OR IGNORE INTO meta VALUES ('ledger_id', ?)", (uuid.uuid4().hex,))   # V7-PK-004: the id the campaign authority grants to
             if not existed:
                 self.db.execute("INSERT INTO meta VALUES ('contract', ?)", (contract or "",))
                 for k in FIELDS + ("reserved", "events"):
@@ -119,6 +122,30 @@ class ExposureLedger:
                     os.close(self.fd)                  # also when COMMIT raised or the append failed
         return T()
 
+    @property
+    def ledger_id(self) -> str:
+        """The id written into this ledger when it was made. The campaign authority grants an allowance to this id, not to a path."""
+        return self._meta("ledger_id")
+
+    @property
+    def incarnation(self) -> str:
+        """V9-PK-001: which physical lineage of this ledger this is. Made on first use; a supported snapshot gets its own, so a copy is never the owner."""
+        v = self._meta("incarnation")
+        if v is None:
+            with self._txn():
+                self.db.execute("INSERT OR IGNORE INTO meta VALUES ('incarnation', ?)", (uuid.uuid4().hex,))
+            v = self._meta("incarnation")
+        return v
+
+    @property
+    def auth_seq(self) -> int:
+        """The number of the last dispatch the campaign authority numbered for this ledger, as this copy saw it."""
+        return int(self._meta("auth_seq") or 0)
+
+    def set_auth_seq(self, n: int) -> None:
+        with self._txn():
+            self.db.execute("INSERT INTO meta VALUES ('auth_seq', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (str(int(n)),))
+
     def _meta(self, k):
         row = self.db.execute("SELECT v FROM meta WHERE k=?", (k,)).fetchone()
         return row[0] if row else None
@@ -154,7 +181,7 @@ class ExposureLedger:
         if not rows:
             return
         # the caller's transaction (_txn) already holds the cross-process lock on <log>.lock, so this append is one critical section across processes
-        self._repair_tail()                                   # a torn last line (a failed write in this process, or another's crash) is cut back first
+        self._repair_tail(locked=True)                                   # a torn last line (a failed write in this process, or another's crash) is cut back first
         size = self.path.stat().st_size if self.path.exists() else 0
         if self._last_logged is not None and self._last_logged[0] == size:
             tail = self._last_logged[1]                       # the file is exactly as this instance left it: no re-read
@@ -170,21 +197,42 @@ class ExposureLedger:
             self._last_logged = (self.path.stat().st_size if self.path.exists() else 0, tail)
         except BaseException:
             self._last_logged = None
-            self._repair_tail()                               # a write that failed half way leaves no torn line behind
+            self._repair_tail(locked=True)                               # a write that failed half way leaves no torn line behind
             raise
 
-    def _repair_tail(self):
-        """V5-PK-005, V6-PK-005: a crash or a failed write can leave a torn last line (no newline). It is cut back to the last complete line; its record is
-        still in the outbox (rows are deleted only after every line is written), so it is written again whole. Cheap on the hot path: one byte is read."""
+    def _repair_tail(self, locked=False):
+        """V5-PK-005, V6-PK-005, V7-PK-005: a crash or a failed write can leave a torn last line (no newline). It is cut back to the last complete line; its
+        record is still in the outbox (rows are deleted only after every line is written), so it is written again whole. Cheap on the hot path: one byte is
+        read. The cut is made under the same cross-process lock the appends use (`locked=True` when the caller already holds it), so a second opener waits for
+        a live, fragmented write instead of truncating it. The last newline is found by reading backwards in chunks, never the whole file."""
         if not self.path.exists() or not self.path.stat().st_size:
             return
-        with open(self.path, "rb+") as f:
-            f.seek(-1, 2)
-            if f.read(1) == b"\n":
-                return
-            f.seek(0)
-            data = f.read()
-            f.truncate(data.rfind(b"\n") + 1)
+        fd = None
+        if not locked:
+            fd = os.open(str(self.path) + ".lock", os.O_CREAT | os.O_RDWR)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            with open(self.path, "rb+") as f:
+                size = f.seek(0, 2)
+                if size == 0:
+                    return
+                f.seek(-1, 2)
+                if f.read(1) == b"\n":
+                    return
+                pos, cut = size, 0
+                while pos > 0:                                  # backwards, 1 MiB at a time, to the last newline
+                    start = max(0, pos - (1 << 20))
+                    f.seek(start)
+                    chunk = f.read(pos - start)
+                    i = chunk.rfind(b"\n")
+                    if i >= 0:
+                        cut = start + i + 1
+                        break
+                    pos = start
+                f.truncate(cut)
+        finally:
+            if fd is not None:
+                os.close(fd)
 
     def _write_log(self, obj):
         with open(self.path, "a", encoding="utf-8") as f:
@@ -220,35 +268,84 @@ class ExposureLedger:
         self.db.execute("INSERT INTO dim VALUES (?,?,?) ON CONFLICT(kind, name) DO UPDATE SET processed = processed + ?", (kind, name, n, n))
 
     # -- allowance -----------------------------------------------------------------------------------------------
-    def _headroom(self, stage, extra):
+    def _headroom(self, stage, extra, stage_ceiling=True):
         spent, reserved = int(self._meta("processed")), int(self._meta("reserved"))
         if spent + reserved + extra > self.cap:
             raise ExposureRefused(f"{extra:,} tokens on top of {spent:,} spent and {reserved:,} reserved pass the cap {self.cap:,}")
-        sc = self.stage_caps.get(stage)
+        sc = self.stage_caps.get(stage) if stage_ceiling else None
         if sc is not None:
             used = (self.db.execute("SELECT processed FROM dim WHERE kind='stage' AND name=?", (stage,)).fetchone() or (0,))[0]
             held = (self.db.execute("SELECT COALESCE(SUM(tokens),0) FROM reservations WHERE stage=?", (stage,)).fetchone() or (0,))[0]
             if used + held + extra > sc:
                 raise ExposureRefused(f"stage {stage} would pass its ceiling {sc:,}")
 
-    def reserve(self, reservation_id, stage, tokens):
+    def reserve(self, reservation_id, stage, tokens, auth_seq=None):
         """Hold `tokens` of allowance before dispatching work. Idempotent per reservation id; refused when spent + reserved would pass the cap."""
         if isinstance(tokens, bool) or not isinstance(tokens, int) or tokens < 0:
             raise ExposureRefused(f"reservation {reservation_id}: tokens must be a whole number >= 0, not {tokens!r}")
         if not reservation_id or not isinstance(reservation_id, str) or not isinstance(stage, str) or not stage:
             raise ExposureRefused("a reservation needs a reservation id and a stage name")
+        refusal = None
         with self._txn():
             old = self.db.execute("SELECT stage, tokens FROM reservations WHERE rid=?", (reservation_id,)).fetchone()
             if old:
                 if old == (stage, tokens):
                     return False
                 raise ExposureRefused(f"reservation {reservation_id} came again with other numbers")
-            self._headroom(stage, tokens)
-            self.db.execute("INSERT INTO reservations VALUES (?,?,?)", (reservation_id, stage, tokens))
-            self._add("reserved", tokens)
+            try:
+                self._headroom(stage, tokens)
+            except ExposureRefused as e:
+                if auth_seq is None:
+                    raise
+                # V10-PK-002: the authority already numbered this dispatch. The refusal and the fact that nothing ran are ONE local commit, so no kill can leave
+                # the authority's number used here with no trace of why.
+                self.db.execute("INSERT OR IGNORE INTO canceled VALUES (?,?,?)", (reservation_id, stage, int(auth_seq)))
+                self.db.execute("INSERT INTO meta VALUES ('auth_seq', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE CAST(excluded.v AS INTEGER) > CAST(v AS INTEGER)", (str(int(auth_seq)),))
+                self._log({"canceled": reservation_id})
+                refusal = e
+            else:
+                self.db.execute("INSERT INTO reservations VALUES (?,?,?)", (reservation_id, stage, tokens))
+                self._add("reserved", tokens)
+                if auth_seq is not None:      # V9-PK-001: the authority's dispatch number is kept in the same local transaction as the hold it numbers
+                    self.db.execute("INSERT INTO meta VALUES ('auth_seq', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (str(int(auth_seq)),))
+        if refusal is not None:
+            raise refusal
+        return True
+
+    def cancel(self, reservation_id, stage, auth_seq=None):
+        """V10-PK-002: a dispatch the campaign authority numbered was refused here, so NOTHING ran. Record that durably: the attempt id is retired (a later request
+        gets a new one) and, in the same transaction, this ledger's dispatch number catches up with the authority's. Idempotent. Refused when the attempt did
+        reserve or record here: then it is not a cancellation, and recovery charges it."""
+        if not reservation_id or not isinstance(reservation_id, str) or not isinstance(stage, str) or not stage:
+            raise ExposureRefused("a cancellation needs the attempt id and a stage name")
+        with self._txn():
+            if self.db.execute("SELECT 1 FROM reservations WHERE rid=?", (reservation_id,)).fetchone() or \
+                    self.db.execute("SELECT 1 FROM events WHERE event_id=?", (reservation_id,)).fetchone():
+                raise ExposureRefused(f"{reservation_id} holds a reservation or a record here: it is not canceled")
+            made = self.db.execute("INSERT OR IGNORE INTO canceled VALUES (?,?,?)", (reservation_id, stage, None if auth_seq is None else int(auth_seq))).rowcount == 1
+            if auth_seq is not None:
+                self.db.execute("INSERT INTO meta VALUES ('auth_seq', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE CAST(excluded.v AS INTEGER) > CAST(v AS INTEGER)",
+                                (str(int(auth_seq)),))
+            if made:
+                self._log({"canceled": reservation_id})
+            return made
+
+    def is_canceled(self, reservation_id) -> bool:
+        return self.db.execute("SELECT 1 FROM canceled WHERE rid=?", (reservation_id,)).fetchone() is not None
+
+    def release(self, reservation_id):
+        """V10-PK-002: free a reservation WITHOUT charging it. Only for work that is already charged elsewhere (its dispatch settled in the authority and the
+        difference was burned into this ledger). Spent never changes. Idempotent."""
+        with self._txn():
+            r = self.db.execute("SELECT tokens FROM reservations WHERE rid=?", (reservation_id,)).fetchone()
+            if r is None:
+                return False
+            self.db.execute("DELETE FROM reservations WHERE rid=?", (reservation_id,))
+            self._add("reserved", -r[0])
+            self._log({"released": reservation_id})
             return True
 
-    def record(self, reservation_id=None, **ev):
+    def record(self, reservation_id=None, unresolved=False, **ev):
         for k in FIELDS:
             ev.setdefault(k, 0)
             if isinstance(ev[k], bool) or not isinstance(ev[k], int) or ev[k] < 0:
@@ -275,7 +372,7 @@ class ExposureLedger:
                     held = r[0]
                     self.db.execute("DELETE FROM reservations WHERE rid=?", (reservation_id,))
                     self._add("reserved", -held)
-            self._headroom(ev["stage"], ev["processed"])
+            self._headroom(ev["stage"], ev["processed"], stage_ceiling=not unresolved)   # V10-PK-002: unknown work is charged even past a stage ceiling
             self.db.execute("INSERT INTO events (event_id,stage,source,language,loaded,processed,padding,supervised_targets,tst_members,aux_targets) VALUES (?,?,?,?,?,?,?,?,?,?)",
                             (ev["event_id"], ev["stage"], ev["source"], ev["language"]) + tuple(ev[k] for k in FIELDS))
             for k in FIELDS:
@@ -349,7 +446,7 @@ class ExposureLedger:
 
     def ids_with_prefix(self, table, column, prefix):
         """Ids of `table` that start with `prefix`: an index range read on the primary key, cost grows with the matches, not with the history."""
-        if table not in ("events", "reservations", "checkpoints") or column not in ("event_id", "rid", "ckpt"):
+        if table not in ("events", "reservations", "checkpoints", "canceled") or column not in ("event_id", "rid", "ckpt"):
             raise ValueError("unknown table")
         rows = self.db.execute(f"SELECT {column} FROM {table} WHERE {column} >= ? AND {column} < ?", (prefix, prefix + "\U0010ffff")).fetchall()
         return [r for (r,) in rows if r.startswith(prefix)]
@@ -365,6 +462,8 @@ class ExposureLedger:
             out = sqlite3.connect(str(dest) + ".db")
             try:
                 self.db.backup(out)
+                out.execute("INSERT INTO meta VALUES ('incarnation', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (uuid.uuid4().hex,))   # a copy is a new incarnation (V9-PK-001)
+                out.commit()
             finally:
                 out.close()
             if self.path.exists():

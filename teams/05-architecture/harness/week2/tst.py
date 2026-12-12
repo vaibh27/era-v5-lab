@@ -53,7 +53,12 @@ def scored_bags(y, s):
 
 
 def tst_loss(model, x, y, s):
-    """Sum over scored bags of the power-weighted next-bag NLL (one log-softmax per bag)."""
+    """Sum the existing power-weighted bag loss, renormalizing only a truncated sequence tail.
+
+    Ignored targets inside otherwise complete bags retain the legacy loss semantics. If the final
+    sequence target is included in a TST bag but is absent (the usual ``-100`` end sentinel),
+    renormalize that final bag over its remaining scored targets.
+    """
     inputs, valid, targets = tst_batch(x, y, s)
     b, n = valid.shape
     emb = model.embedding(inputs)
@@ -64,4 +69,27 @@ def tst_loss(model, x, y, s):
     t = targets[valid]
     keep = t != -100
     nll = -logp.gather(1, t.clamp_min(0)) * keep
-    return (nll * power_weights(s).to(nll.device)).sum()
+    weights = power_weights(s).to(nll.device)
+    weighted_nll = nll * weights
+    legacy_loss = weighted_nll.sum()
+
+    # Preserve the original flat reduction exactly whenever the sequence does not end inside
+    # a target bag. A target at y[-1] belongs to the final bag only when T % s == s - 1.
+    if n == 0 or y.shape[1] % s != s - 1:
+        return legacy_loss
+    if weighted_nll.shape[0] == 0:
+        return legacy_loss
+
+    # Correct only the truncated tail bag. Other -100 targets (for example a document boundary
+    # inside a complete bag) keep the old unrenormalized weighted-sum behavior. Map each final
+    # bag to its row in the boolean-indexed loss without CUDA nonzero(), which synchronizes.
+    compressed_rows = valid.to(torch.int64).flatten().cumsum(0).reshape(b, n) - 1
+    tail_idx = compressed_rows[:, -1].clamp_min(0)
+    tail_active = valid[:, -1] & (y[:, -1] == -100)
+    tail_nll = weighted_nll.index_select(0, tail_idx)
+    tail_keep = keep.index_select(0, tail_idx)
+    tail_raw = tail_nll.sum(-1)
+    tail_mass = (tail_keep.to(nll.dtype) * weights).sum(-1)
+    safe_mass = torch.where(tail_active, tail_mass, torch.ones_like(tail_mass))
+    correction = torch.where(tail_active, tail_raw / safe_mass - tail_raw, torch.zeros_like(tail_raw)).sum()
+    return legacy_loss + correction

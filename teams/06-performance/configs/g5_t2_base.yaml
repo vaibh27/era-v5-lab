@@ -50,7 +50,7 @@ model:
   ce_impl: torch
   mtp: false
   head_mode: dense      # dense (nn.Linear) | kas_v2 (G4 KAS V2 head, models/kas_v2.py; ce_impl torch | chunked)
-                        # kas_v2: p1536 tokenizer (e6b93a93); not with reversible: true yet (issue #856)
+                        # kas_v2: p1536 tokenizer (e6b93a93); reversible: true supported in ModelConfig (CPU fp32 parity on a small model; GPU and bf16 parity pending; #856)
   kas_prior: true       # kas_v2: head.unigram from G3 p1536 counts (G5 default)
 
 optim:

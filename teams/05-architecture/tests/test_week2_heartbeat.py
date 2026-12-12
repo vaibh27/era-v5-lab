@@ -45,7 +45,7 @@ class HeartbeatTests(unittest.TestCase):
             self.assertTrue((Path(temp) / "hb.rank0").exists())
 
     def test_a_beat_beside_every_watchdog_arm(self):
-        # Suresh, review of #1161: a site that arms the step watchdog without a beat would be killed as a hang
+        # Team 7, review of #1161: a site that arms the step watchdog without a beat would be killed as a hang
         lines = (TEAM / "harness" / "train_week2.py").read_text(encoding="utf8").splitlines()
         arms = [i for i, line in enumerate(lines) if "watchdog.arm(" in line]
         self.assertGreaterEqual(len(arms), 3)

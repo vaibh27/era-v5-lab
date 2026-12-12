@@ -57,7 +57,7 @@ def test_v1_advantages_match_the_reference_for_constant_singleton_and_mixed_grou
     # no std division: [0, 1] gives +-0.5, not +-1
     assert grpo.advantages(torch.tensor([0.0, 1.0]), V1).tolist() == [-0.5, 0.5]
     # the legacy algorithms are untouched
-    assert grpo.ALGOS == ("grpo", "dr_grpo", "rloo", "gspo")
+    assert grpo.ALGOS == ("grpo", "dr_grpo", "rloo", "gspo", "cispo")
 
 
 # 2. boundaries ------------------------------------------------------------------------------------------------------

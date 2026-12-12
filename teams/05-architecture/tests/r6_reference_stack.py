@@ -1,6 +1,6 @@
 """T05 R6 reference: a midpoint stack with layer attention, written to the interface TSAI named on #1327 (4 Dec).
 
-TSAI (review of #1327, 4 Dec 22:50 IST): the production MidpointBlock and stack are not public; write the tests against
+TSAI (review of #1327, 4 Dec): the production MidpointBlock and stack are not public; write the tests against
 the interface (MidpointBlock.forward and MidpointBlock.forward_stored with deltas, config field lattn_midpoint) so that
 KE2 runs them on the production stack. TSAI (#1327, 4 Dec 01:58): the production stack blends with a = 0.5, saves
 p_prev and p_cur per layer (no inversion), and had no layer-attention hook.

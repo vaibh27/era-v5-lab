@@ -55,7 +55,7 @@ LAB = HERE.parents[2]
 BESIDE = LAB.parent
 T05 = LAB / "teams/05-architecture/tests"
 SHA256 = {  # LF endings
-    "r6_reference_stack.py": "34bd4dd1d1babfb5c2456f48a16916ebf1ee7945b029273a166431358aca2308",  # #1327, 79eb9c59
+    "r6_reference_stack.py": "d6ca644782e6a0d3e5c0a74499bac3356345f49bf2c5a03f34bf70d67a7a431f",  # #1327 after #1780 (8408b9ca)
     "standins.py": "512fbc3e92414068675cd167f5518f7f8e484f26896e138bcd0f682d5c824ede",  # #1291, 609ec46f
     "norms.py": "b4a0ee3d178aace7f902edb522557d2faa29ec43669fb2372be182d570ba82f6",
     "mtp.py": "dff59bbae0c0d226f22247e92259e294b7a08622afc86a1f9b422f30a0ed2234",  # review-team-12 298fc84

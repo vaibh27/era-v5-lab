@@ -322,8 +322,8 @@ def test_shard_windows_start_and_end_by_rule(tmp_path, art):
     write_shards(tmp_path / "shards", art, texts_by_pack={"en-dclm": TEXTS["en-dclm"][:1]})
     manifests = sorted((tmp_path / "shards").glob("*-validation-*.json"))
     ids = art.encode(TEXTS["en-dclm"][0])
-    prod = val_bpb.ShardWindows(manifests, art, 16, rule="production", binding={"strict": False})
-    lab = val_bpb.ShardWindows(manifests, art, 16, rule="lab", binding={"strict": False})
+    prod = val_bpb.ShardWindows(manifests, art, 16, rule="production")
+    lab = val_bpb.ShardWindows(manifests, art, 16, rule="lab")
     assert prod.windows[0][0][0] == EOS and lab.windows[0][0][0] == art.bos_id     # start token
     assert prod.windows[-1][1][-1] == EOS and prod.windows[-1][2][-1] == 0         # final EOS: a target, 0 bytes
     assert [t for w in lab.windows for t in w[1]] == ids                           # lab: text tokens only
@@ -428,5 +428,5 @@ def test_production_eos_opens_its_own_window_when_the_text_fills_the_last_one(tm
         m[f"{key}_uri"] = sid + ext
         m[f"{key}_sha256"] = hashlib.sha256((root / (sid + ext)).read_bytes()).hexdigest()
     (root / f"{sid}.json").write_text(json.dumps(m), encoding="utf-8")
-    w = val_bpb.ShardWindows([root / f"{sid}.json"], art, n, rule="production", binding={"strict": False}).windows
+    w = val_bpb.ShardWindows([root / f"{sid}.json"], art, n, rule="production").windows
     assert len(w) == 3 and w[-1] == ([text_ids[-1]], [EOS], [0])  # the EOS alone, context = the last text token

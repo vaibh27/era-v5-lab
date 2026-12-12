@@ -67,7 +67,7 @@ Bench at d=4096, 8L, 12 routed experts with `head.weight` still in Muon (shape-b
 **NS time speedup loop->batched: 1.052x**
 
 Config: n_embd=4096, 8 layers, 12 experts, bf16, `optim.name=muon`. Seeds: 1234, 4321.  
-Result sha256: `b0e5e15cb3bed9ff5944a846edf26bc0bfcc2f03f0df62a66f17daf5c29156bb`
+Result sha256: `33f38711994ee2bdbde3deaf0588dc95d30da390c71b7b176ba9bd2456c12c50`
 
 ### d=4096, head on AdamW (corrected, matches production)
 
@@ -83,7 +83,11 @@ Re-time with `optim.muon_no_head=true`: `head.weight` routed to AdamW, same as t
 
 Config: n_embd=4096, 8 layers, 12 experts, bf16, `optim.name=muon`, `optim.muon_no_head=true`.  
 Seeds: 1234, 4321.  
-Result sha256: `a55396e86d72c260976a11641e3d67a40251e330c66934594a1ed9fbb1b1e42f`
+Result sha256: `5a0cfe57760c3762cf8fddee01101a218c6a7fc0e3428060c5827f3eb8f21517`
+
+### Result files and the V3-PF-001 correction
+
+The two d=4096 JSONs record `batch_size` 8 and `block_size` 2048 (the dryrun2 T2 labels), but the runs used B=1, T=4096. `positions_per_s` and `scored_tokens_per_s` were derived from the labels and are 4x high; recompute them as 4096 / (`step_ms_clean` / 1000). `bytes_per_s` is invalid: it was computed as `positions_per_s` x 2, while `docs/METRICS.md` defines bytes/s from the UTF-8 byte lengths of scored tokens, and that accounting was not recorded. `step_ms_clean`, `tokens_per_s` and the `opt_muon_ns` fields are measured and hold (`tokens_per_s` x step time = 4096 in every case). Each result JSON now carries a `correction` key with this note and names the team as owner; no measured value was changed. The sha256 values above are of the committed files with that key. `results/result_muon_ns.json` (d=512 proxy, head in Muon) carries a `correction` key too: it points to the 1.038x / 1.107x figures and marks its `bytes_per_s` invalid for the same reason.
 
 ## Reproduce
 
@@ -92,13 +96,10 @@ Result sha256: `a55396e86d72c260976a11641e3d67a40251e330c66934594a1ed9fbb1b1e42f
 cd teams/06-performance
 python -B jobs/run_dryrun2_muon_ns.py --smoke-cpu
 
-# GPU full run (20 steps, 2 seeds):
-modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu>
+# GPU full run (20 steps, 2 seeds): the job script jobs/job_muon_ns.py, run with a GPU argument
 
-# Production shape (d=4096, 8L, 12 experts, head on AdamW):
-modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu> \
-    --width 4096 --layers 8 --experts 12 --no-head \
-    --out result_muon_ns_d4096_adamw_head.json
+# Production shape (d=4096, B=1, T=4096, 8L, 12 experts, head on AdamW): the same script, run with a GPU argument and
+#   --width 4096 --layers 8 --experts 12 --seq 4096 --batch-size 1 --no-head --out result_muon_ns_d4096_adamw_head.json
 ```
 
 Result JSONs: `results/result_muon_ns_d4096.json`, `results/result_muon_ns_d4096_adamw_head.json`.

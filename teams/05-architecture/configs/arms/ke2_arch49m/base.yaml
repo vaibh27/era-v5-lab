@@ -1,5 +1,5 @@
 # Team 4 (KE2) design task 4, architecture discovery at 49M (TSAI brief, 28 Nov): the base of every arm.
-# Exactly Mukund's free-GPU screen model from #1098 (u49m, fp32, smoke mode), per TSAI's ruling there for this 49M
+# Exactly the free-GPU screen model from #1098 (u49m, fp32, smoke mode), per TSAI's ruling there for this 49M
 # model: 30M tokens, held-out bits per byte at 10M/20M/30M, stop at 20M if more than 0.004 behind. The arms are not
 # config keys: teams/04-ke2/src/arch49m/run_arch.py --arm <name> applies one change each (arms.py).
 inherit: ../ke2_units/u49m_screen.yaml

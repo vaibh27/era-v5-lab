@@ -1,5 +1,5 @@
 # Free-GPU screen of the unit lists (TSAI ruling on #1098, 1 Dec): A0 (p1536) against A1 (262k), one seed, 30M tokens.
-# The u49m model in fp32, because free GPUs (Kaggle T4/P100, Colab T4) have no native bf16 and the trainer refuses bf16
+# The u49m model in fp32, because the free 16 GB GPUs of Kaggle and Colab have no native bf16 and the trainer refuses bf16
 # there. Run in smoke mode (--smoke --smoke-steps N), the only mode that runs without the lab's approvals; outputs are
 # labelled SMOKE. Steps and evaluation points are set by teams/04-ke2/src/units/screen.py.
 inherit: u49m.yaml

@@ -1,4 +1,4 @@
-# Dense-head twin of the p1536 arm (A0d), for design task 3's spelling comparison (subramanyanaik; swatibansal, 30 Nov).
+# Dense-head twin of the p1536 arm (A0d), for design task 3's spelling comparison (30 Nov).
 # Same shape, optimizer, data, steps and seeds as u49m_p1536.yaml. Team 5's harness ties the input to the head:
 # with head_mode kas_v2 the input is the KAS (V2) codec; without it, the input is Team 5's KE2 (V1, z-normed)
 # projection and the head is a dense untied Linear(384, 131072). So this twin differs in the head AND the input code.

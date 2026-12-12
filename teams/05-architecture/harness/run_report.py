@@ -13,7 +13,7 @@ busiest expert's share per layer over the run, with TSAI's 5x failure line and t
 reference), busiest_share_heatmap.svg (the same numbers as a layer-by-step grid) and expert_load.md
 (the table, plus every expert with zero choices and for how many logged steps in a row).
 
-Every report also runs the go/no-go gates (TSAI's review of #893, 30 Nov): @asraj's checker
+Every report also runs the go/no-go gates (TSAI's review of #893, 30 Nov): the gate checker
 (lab5/go_no_go/check_gates.py, #951) on the run's folder, written next to it as gates.json and
 added to the report. A FAIL or PENDING gate then blocks the next stage's job request
 (lab5/go_no_go/check_request.py). The other teams' evidence goes in with --restart, --eval,

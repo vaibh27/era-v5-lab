@@ -15,16 +15,16 @@ The public repository is built from the lab repository, `era-v5-lab`, branch `ma
 
 ## What is taken and what is left out
 
-The counts are from main `6ed977c8`.
+The counts are from main `fed6faa5`.
 
 | Group | Files | Where the reason is |
 |---|---:|---|
-| Taken: the paths in `layout.json` | 4,007 | What each team folder becomes, below |
-| Left out: a hardware name | 40 | `left_out` in `layout.json`, and What stays out for now, below |
-| Left out: held back until TSAI decides | 89 | The same |
+| Taken: the paths in `layout.json` | 3,966 | What each team folder becomes, below |
+| Left out: a hardware name | 36 | `left_out` in `layout.json`, and What stays out for now, below |
+| Left out: held back until TSAI decides | 186 | The same |
 | Left out: a person's name | 35 | The same |
-| Left out: not needed, as the owner team says | 45 | The same |
-| Not on the take list | the rest of the 10,994 files in `teams/` | They stay in the lab repository |
+| Left out: not needed, as the owner team says | 59 | The same |
+| Not on the take list | the rest of the 11,117 files in `teams/` | They stay in the lab repository |
 
 The paths outside `teams/` stay in the lab repository:
 
@@ -50,8 +50,8 @@ The paths outside `teams/` stay in the lab repository:
 | `01-data-a` | Cleaning, duplicate removal and the shard writer | `pipeline`, `spec_v1`, `spec_v1_1`, `spec_v1_3`, `spec_v1_4`, `spec_v1_5`, `dedup`, `shards`, `tests`, `mix`, `supply`, `quality`, `harmtest`, `rules`, `data_kinds`, and five tools |
 | `02-data-b` | Indian-language rules and the share of each language | `indic_rules`, `mix`, `romanised`, `filters`, `audit`, `supply`, `quality`, `waste`, `pipeline`, `registry` |
 | `03-tokenizer` | The frozen tokenizer and its checks | `release`, `harness`, `train`, `v0`, `v1`, `jobs`, `results`, `counts`, `COMPARE.md` |
-| `04-ke2` | The output head with its tests, and the converter of .txt sources | `src`, `tests`, `fixtures`, `handoff/kas_v2_fold`, `txt_pieces` |
-| `05-architecture` | The model configuration and the training code | `configs`, `harness`, `tests` |
+| `04-ke2` | The output head with its tests, the converter of .txt sources, the raw-bytes study and the records that the tests check | `src`, `tests`, `fixtures`, `handoff/kas_v2_fold`, `txt_pieces`, `raw_bytes`, `output_shape.md`, `results/bf16`, `results/collisions_summary.csv`, `results/decode_ref/summary.json`, `results/proof_checks.json`, `results/tables` |
+| `05-architecture` | The model configuration and the training code | `configs`, `harness`, `tests`, `production/router_mtp.py`, and three run records that kept code reads |
 | `06-performance` | The loader and the fast training parts with their tests | `dataio`, `models`, `kernels`, `correctness`, and one job script |
 | `07-infrastructure` | Checkpoints, job queue and health checks | `ckpt`, `common`, `queue`, `health`, `launch`, `slurm`, `metrics`, `adr`, `jobs/restore_test` |
 | `08-monitoring` | Dashboards and alarms | `alarms`, `clickhouse`, `grafana`, `metrics_logger`, `metrics` |
@@ -68,12 +68,16 @@ The checker fails, and builds nothing, when a file that goes in breaks one of th
 
 | Rule | What the checker looks for | Files left out | They come back when |
 |---|---|---|---|
-| No hardware names | GPU and CPU model names, laptop names and cloud machine types, in every file | 40 | The owner team writes the hardware type only |
-| The KAS head code is held back | The name in a path, and code that defines or uses the parts of the head | 88 | TSAI decides |
+| No hardware names | GPU and CPU model names, laptop names and cloud machine types, in every file | 36 | The owner team writes the hardware type only |
+| The KAS head code is held back | The name in a path, and code that defines or uses the parts of the head | 91 | TSAI decides |
 
-The checker also finds a short GPU name without a word such as GPU next to it. 15 files use the same short word for a test or a task. `layout.json` lists them under `short_words`, and the checker still looks for every other hardware name in them.
+The checker also finds a short GPU name without a word such as GPU next to it. 14 files use the same short word for a test or a task. `layout.json` lists them under `short_words`, and the checker still looks for every other hardware name in them.
 
-Two files of KE2 came back on 9 Dec 2026, because KE2 now writes the hardware type only ([#1734](https://github.com/theschoolofai/era-v5-lab/pull/1734)). The third, `src/arch/screen_arch.py`, gives details of the model design, so it is held back until TSAI decides ([TSAI review](https://github.com/theschoolofai/era-v5-lab/pull/1754#issuecomment-7556150607)). The head rule does not catch it, so 89 files are held back in all.
+Three of KE2's `.npz` files in `results/tables` match a hardware name by chance, inside compressed bytes. `layout.json` lists them under `allow_hardware`, each with its sha256. The checker passes such a file only while it is binary and has that sha256, so a changed file fails again.
+
+Two files of KE2 came back on 9 Dec 2026, because KE2 now writes the hardware type only ([#1734](https://github.com/theschoolofai/era-v5-lab/pull/1734)). The third, `src/arch/screen_arch.py`, gives details of the model design, so it is held back until TSAI decides ([TSAI review](https://github.com/theschoolofai/era-v5-lab/pull/1754#issuecomment-7556150607)). The head rule does not catch it. On the same day, [#1746](https://github.com/theschoolofai/era-v5-lab/pull/1746) brought three Post-training files that use the head, so `layout.json` holds them back. KE2's answer on #1700 holds back 16 more files that use code waiting for TSAI's decision ([comment on #1700](https://github.com/theschoolofai/era-v5-lab/pull/1700#issuecomment-7561583082)). So 108 files were held back on 9 Dec 2026.
+
+Four files of Architecture came back on 10 Dec 2026, because Architecture now writes the hardware type only ([#1780](https://github.com/theschoolofai/era-v5-lab/pull/1780)).
 
 `layout.json` lists each file. A new file that breaks a rule makes the checker fail until it is fixed or listed. The second rule also holds back code that only uses the head, such as `train_week2.py`. So the public repository does not train a model before the decision. TSAI may narrow the rule in `layout.json`.
 
@@ -89,16 +93,17 @@ A file over 5 MB also makes the checker fail. One file is allowed by name: `team
 
 ## Licence
 
-TSAI decides the licence of the code. Main has no `LICENSE` file today. Four files hold code of others, and their notices must stay:
+TSAI decides the licence of the code. Main has no `LICENSE` file today. Five files hold code of others, and their notices must stay:
 
 | File | Notice in the file |
 |---|---|
 | `teams/06-performance/kernels/triton_cce.py` | Apple, with its own licence text |
 | `teams/06-performance/kernels/triton_liger.py` | LinkedIn, BSD 2-Clause |
+| `teams/05-architecture/harness/week2/optim.py` | Its plain Muon loop comes from Performance's `models/optim.py`, so nanochat, MIT ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7576466043)) |
 | `teams/06-performance/models/optim.py` | nanochat, MIT |
 | `teams/10-post-training/dt/mask.py` | agentic learning ai lab, MIT. The licence text is in `dt/LICENSE.upstream` |
 
-Release found these by a search for licence words. Each team confirms that its folder has no other code of others. `NOTICE` then lists them. The licences of the data are in `teams/10-post-training/licences/licence_table.md`, and those of the model are TSAI's decision.
+Release found the other four by a search for licence words. Each team confirms that its folder has no other code of others. `NOTICE` then lists them. The licences of the data are in `teams/10-post-training/licences/licence_table.md`, and those of the model are TSAI's decision. Architecture's `tests/r3_pin/` holds model files built from the course's V4 model code, so their licence goes with that decision.
 
 ## README
 
@@ -109,7 +114,7 @@ Release found these by a search for licence words. Each team confirms that its f
 | What is left | Owner |
 |---|---|
 | The licence of the code, and where the repository is published | TSAI |
-| Confirm the row of the team folder. Data B ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7382599146)) and Data A ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7383779609)) confirmed theirs. So did Tokenizer, Post-training ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7385581815)) and Evaluation ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7404736115)) | Each other team lead |
+| Confirm the row of the team folder. Data B ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7382599146)) and Data A ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7383779609)) confirmed theirs. So did Tokenizer, Post-training ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7385581815)), Evaluation ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7404736115)) and Architecture ([comment](https://github.com/theschoolofai/era-v5-lab/pull/1285#issuecomment-7576466043)) | Each other team lead |
 | Names of people: remove them, or leave the files out | The owner teams in `layout.json` |
 | Hardware names: write the type only | The owner teams in `layout.json` |
 | The held-back head: which files come in | TSAI, KE2 |
@@ -118,6 +123,7 @@ Release found these by a search for licence words. Each team confirms that its f
 | Paths that kept code names and the list leaves out: take them in, or say that they are not needed | Each owner team |
 | Kept code that imports a module that stays out: bring the module in, or leave the file out. See below | Each owner team |
 | The placeholders of the README | The teams that the README names |
+| The README names the `manifest.json` of `jobs/evidence/2026-11-15-dryrun1-full`, which has a hardware name. Architecture writes the type there, or the README drops the path | TSAI, Architecture |
 
 Run `public_repo.py --list` for the file names. The tool does not judge the text of a file.
 
@@ -141,23 +147,28 @@ The scrub list, `teams/11-release/records/public_repo_scrub_list.md`, names each
 
 The first three pass in full on main, so they need files that stay out. They join the smoke tests when those files come in.
 
-On main `6ed977c8`, 205 kept Python files import a module that stays out:
+On main `fed6faa5`, 158 kept Python files import a module that stays out:
 
 | Team folder | Files |
 |---|---:|
-| `05-architecture` | 67 |
-| `10-post-training` | 66 |
-| `06-performance` | 30 |
-| `04-ke2` | 22 |
+| `10-post-training` | 100 |
+| `06-performance` | 31 |
 | `09-evaluation` | 8 |
+| `04-ke2` | 7 |
 | `12-quantization` | 4 |
 | `02-data-b` | 3 |
 | `01-data-a` | 2 |
 | `07-infrastructure` | 2 |
 | `08-monitoring` | 1 |
 
-Most of them import held-back code, such as `train_week2.py`, `week2/model.py` or Performance's `models/gpt.py`. Others import a folder that the take list leaves out, such as most of Performance's `perfkit`. The check matches the names of modules, so the owner team confirms each file. It skips an import in a try block that goes on without the module.
+Most of them import held-back code, such as `train_week2.py`, `week2/model.py`, Performance's `models/gpt.py` or Post-training's `sft/bench/train.py`. Others import a folder that the take list leaves out, such as most of Performance's `perfkit`. The check matches the names of modules, so the owner team confirms each file. It skips an import in a try block that goes on without the module.
 
 When a kept package is there, the check also looks for each module under it that the import names, such as `models.gpt`. Before 9 Dec 2026 it looked only at the package, so the old count of 159 left out such files.
 
 Performance keeps three files of `perfkit`: `__init__.py`, `regions.py` and `timer.py`. Nine runtime files in `models` and `kernels` import `perfkit`. The eight that go in need only these ([#1700](https://github.com/theschoolofai/era-v5-lab/pull/1700#issuecomment-7544146852)). The ninth, `models/gpt.py`, is held back until TSAI decides. TSAI decides whether the rest of `perfkit`, the benchmark harness, goes in.
+
+KE2 answered for each of its files ([comment on #1700](https://github.com/theschoolofai/era-v5-lab/pull/1700#issuecomment-7561583082)). `src/bench_arch_step.py` goes in as it is, because its `v5` is the review checkout given with `--review-root`, not a lab module. `results/tables`, the frozen byte table that the kept tests read, goes in too.
+
+Architecture answered for each of its files ([comment on #1700](https://github.com/theschoolofai/era-v5-lab/pull/1700#issuecomment-7576466365)). 55 files wait for TSAI, with the held-back modules that they import. 13 files are not needed, so they stay out. `production/router_mtp.py` goes in for its test. So do three run records that Monitoring's kept code reads: `experiments/evidence/run_b/metrics.jsonl`, and the `metrics.jsonl` and `commits.jsonl` of `results/dryrun2-1234`.
+
+23 more files of Architecture import one of these files, directly or through another of the 23. They wait for TSAI too, as Architecture answered ([comment on #1794](https://github.com/theschoolofai/era-v5-lab/pull/1794#issuecomment-7584348869)). So 186 files are held back in all.

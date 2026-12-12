@@ -41,7 +41,8 @@ def main():
         print(f"loader NOT RUN here: {e}")
         return 3
     try:
-        got = sh.read_shards([a.root], a.tokenizer_sha256, a.eos_id, "train", "full", dictionary_sha256=a.dictionary_sha256)
+        loader_root = a.root / res["store"] if res.get("store") else a.root   # V8-LD-002: the committed store recorded by the verifier, not the outer run folder
+        got = sh.read_shards([loader_root], a.tokenizer_sha256, a.eos_id, "train", "full", dictionary_sha256=a.dictionary_sha256)
     except (ValueError, FileNotFoundError) as e:
         print("loader REFUSED:", e)
         return 1

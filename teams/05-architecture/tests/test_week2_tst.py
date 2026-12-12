@@ -70,24 +70,57 @@ class LossTests(unittest.TestCase):
 
     def test_matches_a_slow_reference(self):
         s = 3
-        got = tst.tst_loss(self.m, self.x, self.y, s)
-        # reference: average each bag's embeddings by hand, run the blocks, score each target separately
-        n = tst.bag_count(12, s)
-        emb = self.m.embedding(self.x[:, : s * n]).float()
+        x = torch.arange(28).reshape(2, 14) % 31
+        y = torch.cat([x[:, 1:], torch.full((2, 1), -100)], 1)
+        y[:, 6] = -100  # an ignored target inside a complete bag keeps legacy semantics
+        self.m.eval()
+        got = tst.tst_loss(self.m, x, y, s)
+        # Reference: average each bag's embeddings by hand, then normalize only the truncated tail bag.
+        n = tst.bag_count(14, s)
+        emb = self.m.embedding(x[:, : s * n]).float()
         h = torch.stack([emb[:, s * j : s * j + s].mean(1) for j in range(n)], 1)
-        valid = torch.ones(2, n, dtype=torch.bool)
+        _, valid, targets = tst.tst_batch(x, y, s)
         for block in self.m.blocks:
             h = block(h, valid)
-        logp = F.log_softmax(self.m.head(self.m.norm(h)).float(), -1)
+        logp = F.log_softmax(self.m.head(self.m.norm(h[valid])).float(), -1)
         w = tst.power_weights(s)
         want = 0.0
+        target_rows = targets[valid]
+        logp_row = 0
         for b in range(2):
             for j in range(n):
+                if not valid[b, j]:
+                    continue
+                bag_nll = 0.0
+                weight_mass = 0.0
                 for i in range(s):
-                    t = int(self.y[b, s * (j + 1) + i - 1])
+                    t = int(target_rows[logp_row, i])
                     if t != -100:
-                        want += float(w[i]) * -float(logp[b, j, t].detach())
-        self.assertAlmostEqual(float(got), want, places=4)
+                        bag_nll += float(w[i]) * -float(logp[logp_row, t].detach())
+                        weight_mass += float(w[i])
+                if weight_mass:
+                    is_truncated_tail = j == n - 1 and int(y[b, -1]) == -100
+                    want += bag_nll / weight_mass if is_truncated_tail else bag_nll
+                logp_row += 1
+        self.assertAlmostEqual(float(got.detach()), want, places=4)
+
+    def test_complete_bags_are_bit_equal_to_legacy_with_internal_ignore(self):
+        s = 3
+        y = self.y.clone()
+        y[:, 6] = -100  # ignored target inside a complete bag, not a truncated sequence tail
+        self.m.eval()
+        got = tst.tst_loss(self.m, self.x, y, s)
+
+        _, valid, targets = tst.tst_batch(self.x, y, s)
+        emb = self.m.embedding(self.x[:, : s * tst.bag_count(self.x.shape[1], s)]).float()
+        n = tst.bag_count(self.x.shape[1], s)
+        h = torch.stack([emb[:, s * j : s * j + s].mean(1) for j in range(n)], 1)
+        h = self.m.hidden_from_embeddings(h, valid)
+        logp = F.log_softmax(self.m.head(h[valid]).float(), dim=-1)
+        t = targets[valid]
+        keep = t != -100
+        legacy = ((-logp.gather(1, t.clamp_min(0)) * keep) * tst.power_weights(s)).sum()
+        self.assertTrue(torch.equal(got, legacy), (got.item(), legacy.item()))
 
     def test_gradient_reaches_every_part(self):
         tst.tst_loss(self.m, self.x, self.y, 3).backward()

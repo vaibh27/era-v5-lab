@@ -135,6 +135,15 @@ def committed_roots(store):
     return sorted(set(roots)), problems
 
 
+SHARD_MANIFEST_NAME = re.compile(r"^(?P<pack>.+)-(?P<split>train|validation)-(?P<num>\d{6})\.json$")   # the loader's own predicate (dataio/mixture/shards.py SHARD_NAME)
+
+
+def is_shard_manifest(name):
+    """True for the file name of a shard manifest: <pack>-<split>-<6 digits>.json. The one predicate the loader, the verifier and the evaluation readers share
+    (V7-LD-002); quality reports and other json files in the same folder are not manifests."""
+    return bool(SHARD_MANIFEST_NAME.match(name))
+
+
 def committed_manifests(store, is_manifest):
     """The shard manifests of a synced store, taken from the done markers' output keys only (V3-LD-002): the paths of the listed outputs whose
     file name `is_manifest` accepts, sorted. Every listed object must exist with the listed size, every manifest must match its listed sha256,

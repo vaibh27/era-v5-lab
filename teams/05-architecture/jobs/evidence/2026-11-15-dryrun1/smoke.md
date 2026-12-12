@@ -59,7 +59,7 @@ The other 12 documents do not change under the normalizer.
 - Trainer wall time: 850.8 seconds. Whole process: 856.0 seconds.
 - Step time: 282.0, 277.8 and 284.2 seconds for the three steps. Almost all of the wall time is in these three steps.
 - This is the loop path on a laptop CPU with 8 GB of memory and a 237 M parameter model. It says nothing about the GPU run. On the same machine the same arm with tokenizer v0 and without the C3 patch took 275.8 to 372.0 seconds per step, so the patch does not add the time.
-- I have no GPU on this machine. The step time of the real run comes from TSAI's speed-fix source. #474 has a CUDA smoke of the same command form: 5.98 seconds for three steps on an RTX 3070 laptop GPU.
+- I have no GPU on this machine. The step time of the real run comes from TSAI's speed-fix source. #474 has a CUDA smoke of the same command form: 5.98 seconds for three steps on an 8 GB laptop GPU.
 
 ## Unit tests
 

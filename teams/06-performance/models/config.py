@@ -93,8 +93,6 @@ class ModelConfig:
             assert self.ce_impl in KAS_CE_IMPLS, (
                 f"head_mode=kas_v2 needs ce_impl in {KAS_CE_IMPLS}: the other fused losses read head.weight; "
                 "fused runs on the folded head (models/kas_fold.py)")
-            assert not self.reversible, (
-                "head_mode=kas_v2 with reversible=True is not supported yet (issue #856 is open for a full run)")
         assert self.ffn in ("mlp", "moe"), f"ffn={self.ffn!r}"
         assert self.vocab_pad_mode in VOCAB_PAD_MODES, f"vocab_pad_mode={self.vocab_pad_mode!r} not in {VOCAB_PAD_MODES}"
         assert type(self.vocab_pad_multiple) is int and self.vocab_pad_multiple >= 1, \

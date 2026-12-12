@@ -1,0 +1,28 @@
+2026-12-09 12:12:03,764 table raw_table_P32.npz: 1,287,967 rows, P = 32, bound to dictionary c3ec4abbd691...; duplicate list 25 rows; forced rows 1131072..1131083; codec onehot8192
+2026-12-09 12:12:04,261 A fp32: 2048 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:08,907 A fp32: 133120 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:13,571 A fp32: 264192 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:18,207 A fp32: 395264 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:22,856 A fp32: 526336 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:27,552 A fp32: 657408 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:32,226 A fp32: 788480 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:37,100 A fp32: 919552 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:41,974 A fp32: 1050624 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:46,750 A fp32: 1181696 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:50,647 A fp32: 1287967 ids, 0 decode to other bytes
+2026-12-09 12:12:50,757 A bf16: 2048 of 1287967 ids decoded, 0 differ
+2026-12-09 12:12:57,150 A bf16: 133120 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:03,560 A bf16: 264192 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:10,022 A bf16: 395264 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:16,147 A bf16: 526336 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:22,404 A bf16: 657408 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:28,674 A bf16: 788480 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:35,033 A bf16: 919552 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:41,340 A bf16: 1050624 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:47,373 A bf16: 1181696 of 1287967 ids decoded, 0 differ
+2026-12-09 12:13:52,289 A bf16: 1287967 ids, 0 decode to other bytes
+2026-12-09 12:14:33,456 B: 1287967 rows, 1287942 distinct row hashes, 25 colliding pairs (duplicate list 25), 0 forced rows among them
+2026-12-09 12:14:33,803 C: p1536 rows equal to the frozen table 131072 of 131072; 356 special ids, 0 not their text, 0 sharing a row
+2026-12-09 12:16:23,142 D fp32: 2000 ids against 1287967 candidates, 0 wrong, 25 ties, smallest unshared margin 0.0392898 (id 87817)
+2026-12-09 12:18:06,234 D bf16: 2000 ids against 1287967 candidates, 0 wrong, 25 ties, smallest unshared margin 0.0392898 (id 87817)
+2026-12-09 12:18:06,294 PASS; 363.6 s, peak 1401 MiB; wrote dictionary_checks.json, .log and .md

@@ -1,12 +1,13 @@
 {
   "job": "dryrun2_muon_ns",
-  "owner": "adinathauti",
+  "owner": "G6 Performance",
   "config": "dryrun2 T2 (8L d512, 16+1 experts, B8\u00d72048 + B16\u00d72048, bf16, Muon)",
   "seeds": [
     1234,
     4321
   ],
   "note": "NS region is opt:opt.muon.ns at level 3. step_ms, positions/s, bytes/s from clean mode. NS share from layer mode (step_ms_recorder_off when available). scored_tokens_per_s = positions_per_s on synthetic (no padding; will differ on real data). bytes_per_s = positions_per_s x 2 (bf16, 2 bytes/token). peak_mem_gb from metrics.peak_mem_gb; 0 if not reported by perfkit. KAS V2 head excluded: no matching perfkit key; outside blocks.*. No invented ms.",
+  "correction": "V3-PF-001: head.weight (131072 x 512) is among the Muon chains in this proxy run. In the production harness the head's 2D parameters go to AdamW, so the 1.328x step and 4.736x NS speedups are proxy values. The current figures are 1.038x step and 1.107x NS at d=4096 with the head on AdamW. bytes_per_s in this file is positions_per_s x 2, not the UTF-8 byte rate that docs/METRICS.md defines; treat it as invalid. See results/r5_muon_step_speed.md.",
   "cases": [
     {
       "seed": 1234,

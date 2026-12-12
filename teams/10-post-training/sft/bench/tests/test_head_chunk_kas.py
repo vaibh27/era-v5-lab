@@ -143,3 +143,55 @@ class DenseHeadStaysUnchanged(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_KAS, "the architecture harness is not importable")
+class DropoutOffGradients(KASHeadChunking):
+    def test_with_dropout_off_the_loss_and_every_gradient_equal_the_unchunked_ones(self):
+        ref = self.run_loss(self.head(0.0), self.n)
+        for positions in (1, 4):
+            got = self.run_loss(self.head(0.0), positions)
+            self.assertTrue(torch.allclose(got[0], ref[0], rtol=1e-10))
+            self.assertTrue(torch.allclose(got[2], ref[2], rtol=1e-8, atol=1e-12))
+            self.assertEqual(sorted(got[3]), sorted(ref[3]))
+            for name in ref[3]:
+                self.assertTrue(torch.allclose(got[3][name], ref[3][name], rtol=1e-8, atol=1e-12), (positions, name))
+
+
+class HeadCanary(unittest.TestCase):
+    """V7-PT-002: the final-width canary reports the peak that was measured, the recompute and total head time and the paid target throughput, and
+    never presents the chunk's logits as a total-memory bound."""
+
+    def setUp(self):
+        torch.manual_seed(0)
+        self.head = nn.Linear(8, 50, bias=False).double()
+        self.h = torch.randn(37, 8, dtype=torch.float64)
+        self.y = torch.randint(0, 50, (37,))
+        self.y[::5] = IGNORE
+
+    def test_the_report_has_the_measured_peak_the_times_and_the_throughput(self):
+        keep = self.y != IGNORE
+        r = bench.head_canary(self.head, self.h[keep], self.y[keep], budget_bytes=4 * 50 * 6)
+        self.assertEqual(r["targets"], int(keep.sum()))
+        self.assertEqual(r["vocab"], 50)
+        self.assertEqual(r["chunk_positions"], 6)
+        self.assertEqual(r["chunks"], -(-int(keep.sum()) // 6))
+        self.assertEqual(r["chunk_logits_bytes"], 6 * 50 * 4)
+        self.assertEqual(r["peak_memory_kind"], "process resident set")                    # no device allocator on this run
+        self.assertGreater(r["peak_memory_bytes"], 0)
+        for key in ("forward_s", "backward_s", "recompute_forward_s", "head_total_s"):
+            self.assertGreater(r[key], 0.0, key)
+        self.assertGreater(r["targets_per_second"], 0.0)
+        self.assertFalse(r["chunk_logits_bytes_is_a_memory_bound"])
+        self.assertIn("not a total-memory bound", r["note"])
+
+    def test_a_non_finite_loss_is_refused_not_reported(self):
+        h = self.h.clone()
+        h[1, 0] = float("nan")
+        keep = self.y != IGNORE
+        with self.assertRaises(ValueError):
+            bench.head_canary(self.head, h[keep], self.y[keep])
+
+    def test_no_targets_is_refused(self):
+        with self.assertRaises(ValueError):
+            bench.head_canary(self.head, self.h[:0], self.y[:0])

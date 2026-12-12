@@ -145,20 +145,65 @@ def test_v6_pk007_a_resume_from_an_older_checkpoint_abandons_the_later_unsaved_w
     assert t["processed"] == 25 and t["accepted_lineage"] == 10
 
 
-def test_v6_pk004_a_paid_launch_must_use_the_one_campaign_contract_and_total_cap(tmp_path):
-    ok = block(tmp_path, contract="axiom-10t-v1", cap=10_000_000_000_000)
+REGISTRY = HERE.parents[1] / "02-data-b" / "registry"
+
+
+def _authority_mods():
+    sys.path.insert(0, str(REGISTRY))
+    import campaign_authority as ca
+    import exposure_ledger as el
+    return ca, el
+
+
+def paid_block(tmp_path, name, allowance, stage="rl", authority="authority.db", grant=True):
+    """A paid-launch block whose ledger holds a grant of `allowance` from the campaign authority at tmp_path/authority."""
+    ca, el = _authority_mods()
+    auth = ca.CampaignAuthority(tmp_path / authority)
+    led = el.ExposureLedger(tmp_path / f"{name}.jsonl", allowance, None, "axiom-10t-v1")
+    if grant:
+        auth.grant(led.ledger_id, stage, allowance)
+    led.db.close()
+    return {"ledger_path": str(tmp_path / f"{name}.jsonl"), "cap": allowance, "contract": "axiom-10t-v1", "stage": stage, "source": "fixture",
+            "language": "en", "authority_path": str(tmp_path / authority)}
+
+
+def test_v7_pk004_a_paid_launch_needs_a_grant_from_the_campaign_authority(tmp_path):
+    ok = paid_block(tmp_path, "a", 10_000_000_000_000)
     assert eg.from_config(ok, "run", paid_launch=True) is not None
-    with pytest.raises(eg.ExposureRefused):
-        eg.from_config(block(tmp_path / "a", contract="my-own-contract", cap=10_000_000_000_000), "run", paid_launch=True)
-    with pytest.raises(eg.ExposureRefused):                                      # another cap: a second budget
-        eg.from_config(block(tmp_path / "b", contract="axiom-10t-v1", cap=5_000_000_000_000), "run", paid_launch=True)
-    with pytest.raises(eg.ExposureRefused):
-        eg.from_config(block(tmp_path / "c", contract="axiom-10t-v1", cap=10_000_000_000_000, stage_caps={"rl": 11_000_000_000_000}), "run", paid_launch=True)
-    assert eg.from_config(block(tmp_path / "d"), "run") is not None              # the debug profile keeps its small caps
+    with pytest.raises(eg.ExposureRefused, match="authority"):
+        eg.from_config({k: v for k, v in paid_block(tmp_path, "b", 1_000, authority="x.db").items() if k != "authority_path"}, "run", paid_launch=True)
+    with pytest.raises(eg.ExposureRefused, match="no grant"):
+        eg.from_config(paid_block(tmp_path, "c", 1_000, grant=False), "run", paid_launch=True)
+    with pytest.raises(eg.ExposureRefused):                                      # another contract label
+        eg.from_config(dict(paid_block(tmp_path, "d", 1_000, authority="y.db"), contract="my-own-contract"), "run", paid_launch=True)
+    assert eg.from_config(block(tmp_path / "e"), "run") is not None              # the debug profile keeps its small caps
+
+
+def test_v7_pk004_two_ledger_files_for_one_campaign_share_one_ten_trillion(tmp_path):
+    ca, _ = _authority_mods()
+    first = paid_block(tmp_path, "one", 6_000_000_000_000, stage="pretrain")
+    assert eg.from_config(first, "p", paid_launch=True) is not None
+    with pytest.raises(ca.AuthorityRefused, match="above the campaign total"):
+        paid_block(tmp_path, "too_big", 6_000_000_000_000, stage="growth")         # a second 6T on another path: refused at the grant
+    second = paid_block(tmp_path, "two", 4_000_000_000_000, stage="growth")      # bounded and disjoint: allowed
+    assert eg.from_config(second, "g", paid_launch=True) is not None
+    assert ca.CampaignAuthority(tmp_path / "authority.db").granted() == 10_000_000_000_000
+
+
+def test_v7_pk004_a_grant_is_never_changed_and_must_cover_the_cap(tmp_path):
+    ca, el = _authority_mods()
+    blk = paid_block(tmp_path, "x", 1_000)
+    auth = ca.CampaignAuthority(tmp_path / "authority.db")
+    led = el.ExposureLedger(tmp_path / "x.jsonl", 1_000, None, "axiom-10t-v1")
+    with pytest.raises(ca.AuthorityRefused, match="never changed"):
+        auth.grant(led.ledger_id, "rl", 2_000)
+    with pytest.raises(ca.AuthorityRefused, match="asks for a cap"):
+        auth.require(led.ledger_id, 2_000)
+    assert auth.grant(led.ledger_id, "rl", 1_000) == 1_000                       # the same grant twice is a no-op
 
 
 def test_v6_pk004_all_stages_spend_from_one_ledger_across_a_retry_and_an_older_checkpoint(tmp_path):
-    b = block(tmp_path, contract="axiom-10t-v1", cap=10_000_000_000_000)
+    b = paid_block(tmp_path, "ledger", 10_000_000_000_000)
     pre = eg.from_config(dict(b, stage="pretrain"), "pre", paid_launch=True)
     pre.reserve(1, 100); pre.record(processed=90, padding=10, supervised=40); pre.checkpoint("p1")
     sft = eg.from_config(dict(b, stage="sft"), "sft", paid_launch=True)          # another stage, the same ledger

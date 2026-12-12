@@ -640,11 +640,25 @@ def keep_final_weights(a, out: Path, init_state, step: int, model=None) -> dict:
     return {**info, "trainable_tensors": len(trainable), "trainable_dtype": "bfloat16"}
 
 
+def seal_identity(a, out: Path, cfg: dict) -> dict | None:
+    """V10-PT-003: the selected run's identity, sealed before the trainer is dispatched, from the configuration the trainer will read (its adapter
+    configuration, task file, cohort ids, checkpoint) and the native protocol the trainer encodes with. None when the run is not on the native route."""
+    block = adapter_native(a) if getattr(a, "native_config", None) else None   # a delivered run without it was refused in pins()
+    if block is None:
+        return None
+    from native_protocol import NativeProtocol  # noqa: PLC0415
+    import native_profile as npf  # noqa: PLC0415
+    nat = NativeProtocol.from_config(block, Path("/"))
+    ids = read_ids(out / "train_ids.txt") + read_ids(out / "heldout_ids.txt")
+    return npf.seal_run_identity(out, cfg, nat.pins, prompt_lengths(a.tokenizer, a.rl_tasks, ids, native=nat))
+
+
 def rl_step(a, out: Path, init_state, init_sha, deadline_unix, screen_n) -> dict:
     cfg_path = write_train_config(a, out, init_state, init_sha, deadline_unix, screen_n)
     import yaml  # noqa: PLC0415
     import train  # noqa: PLC0415  (rl-loop/train.py, unchanged)
     cfg = yaml.safe_load(cfg_path.read_text())
+    seal_identity(a, out, cfg)      # before any measured work: the profile collector verifies this record and never makes one
     by_id = {}
     for line in a.rl_tasks.read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -798,7 +812,8 @@ def run(a, out: Path) -> int:
     wall = round(time.monotonic() - start, 3)
     f = Path(out) / "summary.json"
     summary = json.loads(f.read_text()) if f.is_file() else {}
-    f.write_text(json.dumps({**summary, "outer_wall_seconds": wall}, indent=1))
+    import native_profile as npf  # noqa: PLC0415
+    f.write_text(json.dumps({**summary, **npf.completion_binding(out), "outer_wall_seconds": wall}, indent=1))   # V10-PT-003: the completion record names the sealed identity
     return rc
 
 

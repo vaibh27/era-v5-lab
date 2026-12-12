@@ -10,6 +10,15 @@ def sha(p):
         for c in iter(lambda: f.read(1 << 24), b""):
             h.update(c)
     return h.hexdigest()
+def _write_atomic(path, obj):
+    tmp = f"{path}.tmp{os.getpid()}"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1, sort_keys=True)
+    os.replace(tmp, path)
+# V8-LD-002: a verification that starts REPLACES the current result with a failure record, so an interrupted or crashing verification can never leave an
+# older success for the transfer to trust. The real result below replaces this record.
+os.makedirs(base, exist_ok=True)
+_write_atomic(os.path.join(base, "RESULT.json"), {"run_id": run_id, "state": "verification_not_finished", "problems": ["verification did not finish"], "files": []})
 PINNED_CLEANER = json.load(open("teams/02-data-b/pipeline/pins_v1.json"))["pins"]["cleaner_sha256"]
 problems, files, checks = [], [], []
 done = sorted(f for f in os.listdir(os.path.join(store, "done")) if f.endswith(".json")) if os.path.isdir(os.path.join(store, "done")) else []
@@ -36,38 +45,32 @@ for part, key, nbytes, want in committed:
     if size != nbytes or got != want:
         problems.append(f"{part}: {key} differs from the done marker (bytes {size} vs {nbytes}, sha256 {got[:12]} vs {str(want)[:12]})")
     files.append({"path": rel, "bytes": size, "sha256": got})
+# V7-LD-002: the shards are driven from EVERY committed manifest (the loader's own predicate and committed dependency resolver), not from the index files that
+# happen to be listed. A manifest whose index is not listed, or is listed with another sha256, is a problem even when another shard is valid.
 n_shards = 0
-for part, key, _, _ in committed:
-    if not key.endswith(".idx.npy"):
-        continue
-    stem = key[: -len(".idx.npy")]
-    mkey = stem + ".json"
-    if mkey not in keys:
-        problems.append(f"{part}: {key} has no committed manifest {mkey}")
-        continue
-    mpath = os.path.join(store, mkey)
-    try:
-        man = json.load(open(mpath, encoding="utf-8"))
-        folder = os.path.dirname(mkey)
-        for field in ("payload_uri", "index_uri"):
-            want_key = (folder + "/" if folder else "") + man[field]
-            if want_key not in keys:
-                problems.append(f"{part}: the manifest {mkey} names {man[field]}, which is not a committed object of this store")
-    except (OSError, ValueError, KeyError) as e:
-        problems.append(f"{part}: {mkey} is not a readable shard manifest ({e})")
-        continue
-    if any(pr.startswith(f"{part}: the manifest {mkey}") for pr in problems):
-        continue
+try:
+    manifest_paths = store_layout.committed_manifests(store, store_layout.is_shard_manifest)
+except store_layout.StoreLayoutError as e:
+    manifest_paths = []
+    problems.append(f"committed manifests: {e}")
+n_manifest_keys = sum(1 for _, key, _, _ in committed if store_layout.is_shard_manifest(os.path.basename(key)))
+if not problems and len(manifest_paths) != n_manifest_keys:
+    problems.append(f"{n_manifest_keys} committed manifest(s) are listed but the resolver returned {len(manifest_paths)}")
+for mpath in manifest_paths:
+    mpath = str(mpath)
+    stem = mpath[: -len(".json")]
     try:
         _, rep = check_shard_v1.check_manifest(mpath)
     except Exception as e:                                           # a bad file must be a reported problem, not a crash with no result file
-        problems.append(f"check_shard_v1 {stem}: {e}")
+        problems.append(f"check_shard_v1 {os.path.basename(stem)}: {e}")
         continue
     if rep["problems"]:
-        problems.append(f"check_shard_v1 {stem}: {rep['problems']}")
+        problems.append(f"check_shard_v1 {os.path.basename(stem)}: {rep['problems']}")
     else:
         checks.append(rep)
     n_shards += 1
+if len(checks) + len([p for p in problems if p.startswith("check_shard_v1")]) != len(manifest_paths):
+    problems.append("the semantic checks do not cover every committed manifest")
 markers = {}
 for f in done:
     m = json.load(open(os.path.join(store, "done", f)))
@@ -80,8 +83,23 @@ for f in done:
         problems.append(f"{f}: the cleaner in the done marker is not the pinned v1.5 cleaner {PINNED_CLEANER[:8]}")
 if n_shards == 0:
     problems.append("no shard written")
+if len(keys) != len(committed):
+    problems.append(f"the committed set lists {len(committed)} objects but {len(keys)} distinct keys: a key is listed twice")
+marker_digest = hashlib.sha256("\n".join(f"{f} {sha(os.path.join(store, 'done', f))}" for f in done).encode()).hexdigest()
+# V9-LD-002: the digests of the small operational records next to the result (queue, its admission and request records, the verify sample) are sealed in the result,
+# so the transfer can refuse a record that changed after this verification. STATE is written after it and is checked for a terminal state, not hashed.
+from transfer_tools import RECORD_FILES, request_problem
+records = {n: sha(os.path.join(base, n)) for n in RECORD_FILES if os.path.isfile(os.path.join(base, n))}
+if os.path.isfile(os.path.join(base, "queue.jsonl.request.json")):    # V10-LD-002: a request the queue script cannot parse is not sealed as a good recovery record
+    _bad = request_problem(os.path.join(base, "queue.jsonl.request.json"))
+    if _bad:
+        problems.append(_bad)
+store_rel = os.path.relpath(store, base)
+authority = hashlib.sha256(json.dumps({"run_id": run_id, "store": store_rel, "marker_digest": marker_digest,
+                                       "objects": sorted([k, b, h] for _, k, b, h in committed)}, sort_keys=True).encode()).hexdigest()
 res = {"run_id": run_id, "pack": pack, "script_commit": commit, "parts": nparts, "done_markers": len(done), "shards": n_shards,
-       "problems": problems, "shard_checks": checks, "done_markers_summary": markers, "files": files}
-json.dump(res, open(os.path.join(base, "RESULT.json"), "w"), indent=1, sort_keys=True)
+       "state": "verified" if not problems else "verification_failed", "store": store_rel, "marker_digest": marker_digest, "authority_digest": authority,
+       "problems": problems, "records": records, "shard_checks": checks, "done_markers_summary": markers, "files": files}
+_write_atomic(os.path.join(base, "RESULT.json"), res)
 print(f"verify: {n_shards} shard(s), {len(files)} file(s), problems: {problems or 'none'}")
 sys.exit(1 if problems else 0)

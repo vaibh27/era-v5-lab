@@ -12,8 +12,15 @@ finds the same candidates and applies the same rules:
   - a 16-byte digest of the multiset of numbers in the key (overlap_rules.NUMBERS), for EVERY document: a math pair needs
     identical numbers, and the rule applies whenever one side is a math document, so a prose document's numbers count too.
 Two more things are stored so the global job never needs the text: the word 5-gram hashes themselves (the exact Jaccard
-that decides every H2 pair) and the number digests. The word and code-token hashes are spooled to disk as each document is
-signed, so a clean worker's memory does not grow with the part.
+that decides every H2 pair) and the number digests.
+
+MEMORY. A clean worker's memory must not grow much with the part (a production part can hold millions of documents). The
+word and code-token hashes, and the word and code signatures, are spooled to disk as each document is signed; the
+signatures in blocks of SIG_BLOCK documents, hash-major within a block, so write() assembles the hash-major .sig.npy and
+.csig.npy one hash row at a time. The other per-document values sit in typed arrays (8 bytes per number, 32 per sha256,
+16 per number digest); only doc_id and pack stay Python objects (the .docs.npz pickles them as before). About 0.3 KB per
+document stays in memory (it was about 5 to 7 KB: a NumPy array and Python objects per document, then copies at write).
+Every file is byte for byte what the earlier code wrote (tests/test_global_dedup.py).
 
 FILES (one set per cleaned part; <stem> = the part's path under the signature root, without .parquet)
   <stem>.sig.npy    uint64, hashes x documents: word signatures (hash-major, as minhash_overlap.py's work files)
@@ -41,6 +48,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse, hashlib, json, os, time  # noqa: E402
+from array import array  # noqa: E402
 from collections import Counter  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -48,12 +56,64 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from h1_sha256 import NORMALIZE_ID, h1_key  # noqa: E402
 from jaccard_matrix import shingles  # noqa: E402
-from minhash_overlap import hash_params, read_file, save_work, sha256_file, signature  # noqa: E402
+from minhash_overlap import hash_params, read_file, sha256_file, signature  # noqa: E402
 from overlap_rules import NUMBERS, code_shingles, domain  # noqa: E402
 
 FORMAT = "part_signature/3"
 DEFAULT_SETTINGS = {"hashes": 128, "seed": 20261122, "k": 5}
 SUFFIXES = (".sig.npy", ".csig.npy", ".docs.npz", ".code.npy", ".wsh.npy", ".numd.npy", ".url.npy")
+SIG_BLOCK = 8192                                         # documents per spooled signature block (8 MiB at 128 hashes)
+
+
+class _SignatureSpool:
+    """Signatures written to disk as they come, in blocks of `block` documents, each block hash-major (hashes x block),
+    so the hash-major .npy (hashes x documents) is assembled one hash row at a time: for row h, the h-th row of every
+    block. Memory: one block buffer; the file is read once in total."""
+
+    def __init__(self, np, hashes, spool_dir, name, block=SIG_BLOCK):
+        import tempfile
+        self.np, self.hashes, self.block = np, hashes, block
+        self.file = tempfile.NamedTemporaryFile(prefix=f"sig-{name}-", suffix=".u64", dir=spool_dir, delete=False)
+        self.buf = np.empty((hashes, block), dtype=np.uint64)
+        self.k, self.n, self.sizes = 0, 0, []
+
+    def add(self, sig):
+        self.buf[:, self.k] = sig
+        self.k += 1
+        self.n += 1
+        if self.k == self.block:
+            self._flush()
+
+    def _flush(self):
+        if self.k:
+            self.file.write(self.np.ascontiguousarray(self.buf[:, :self.k]).tobytes())
+            self.sizes.append(self.k)
+            self.k = 0
+
+    def to_npy(self, path):
+        """The .npy np.save writes for the (hashes x documents) uint64 array, from the spooled blocks."""
+        np = self.np
+        self._flush()
+        self.file.flush()
+        offsets, off = [], 0
+        for m in self.sizes:
+            offsets.append(off)
+            off += m * self.hashes * 8
+        with open(path, "wb") as out:
+            np.lib.format.write_array_header_1_0(out, {"descr": np.lib.format.dtype_to_descr(np.dtype(np.uint64)),
+                                                       "fortran_order": False, "shape": (self.hashes, self.n)})
+            with open(self.file.name, "rb") as src:
+                for h in range(self.hashes):
+                    for start, m in zip(offsets, self.sizes):
+                        src.seek(start + h * m * 8)
+                        out.write(src.read(m * 8))
+
+    def close(self):
+        self.file.close()
+        try:
+            os.unlink(self.file.name)
+        except FileNotFoundError:
+            pass
 
 
 def check_settings(settings):
@@ -101,21 +161,26 @@ def stem_of(root, relative):
 
 
 class PartSigner:
-    def __init__(self, settings=None, spool_dir=None):
+    def __init__(self, settings=None, spool_dir=None, sig_block=SIG_BLOCK):
         import tempfile
         import numpy as np
         self.np = np
         self.settings = check_settings(settings or {})
         self.a, self.b = hash_params(self.settings["hashes"], self.settings["seed"])
-        self.rows, self.doc_ids, self.packs, self.words, self.nsh, self.shas, self.sigs = [], [], [], [], [], [], []
-        self.code_rows, self.code_lines, self.code_sigs, self.code_sizes, self.numd = [], [], [], [], []
-        self.urls = []
+        # Per document: typed arrays (8 bytes a number), packed sha256 and number digests; doc_id and pack as given.
+        self.rows, self.words, self.nsh = array("q"), array("q"), array("q")
+        self.code_rows, self.code_lines, self.code_sizes = array("q"), array("q"), array("q")
+        self.shas, self.numd, self.urls = bytearray(), bytearray(), bytearray()
+        self.doc_ids, self.packs = [], []
         if spool_dir is not None:
             Path(spool_dir).mkdir(parents=True, exist_ok=True)
-        # The word and code-token hashes go straight to disk (raw uint64), so memory does not grow with the part.
+        # The word and code-token hashes and the signatures go straight to disk, so memory does not grow with the part.
         self.spools = {name: tempfile.NamedTemporaryFile(prefix=f"sig-{name}-", suffix=".u64", dir=spool_dir, delete=False)
                        for name in ("wsh", "code")}
         self.counts = {"wsh": 0, "code": 0}
+        hashes = self.settings["hashes"]
+        self.sig_spools = {"sig": _SignatureSpool(np, hashes, spool_dir, "word", sig_block),
+                           "csig": _SignatureSpool(np, hashes, spool_dir, "codesig", sig_block)}
         self.started = time.time()
 
     def _spool(self, name, blob):
@@ -130,6 +195,8 @@ class PartSigner:
                 os.unlink(f.name)
             except FileNotFoundError:
                 pass
+        for s in self.sig_spools.values():
+            s.close()
 
     def _spool_to_npy(self, name, path):
         """The spooled raw hashes as a .npy file: the .npy header, then the spool's bytes copied in 32 MiB reads (no
@@ -154,14 +221,14 @@ class PartSigner:
         blob, n_words = shingles(key, self.settings["k"])
         s = np.frombuffer(blob, dtype=np.uint64)
         self.rows.append(row); self.doc_ids.append(doc_id); self.packs.append(pack); self.words.append(n_words)
-        self.nsh.append(len(s)); self.shas.append(hashlib.sha256(key.encode("utf-8")).digest())
-        self.sigs.append(signature(s, self.a, self.b)); self._spool("wsh", blob)
-        self.numd.append(numbers_digest(key))
+        self.nsh.append(len(s)); self.shas += hashlib.sha256(key.encode("utf-8")).digest()
+        self.sig_spools["sig"].add(signature(s, self.a, self.b)); self._spool("wsh", blob)
+        self.numd += numbers_digest(key)
         self.urls.append(1 if url else 0)
         if domain(pack) == "code":
             cblob, lines = code_shingles(text or "", pack)
             self.code_rows.append(len(self.rows) - 1); self.code_lines.append(lines); self.code_sizes.append(len(cblob) // 8)
-            self.code_sigs.append(signature(np.frombuffer(cblob, dtype=np.uint64), self.a, self.b))
+            self.sig_spools["csig"].add(signature(np.frombuffer(cblob, dtype=np.uint64), self.a, self.b))
             self._spool("code", cblob)
 
     def write(self, root, relative, split, pack_id, cleaned_sha256, url_column=False):
@@ -170,16 +237,21 @@ class PartSigner:
         np = self.np
         stem = stem_of(root, relative)
         stem.parent.mkdir(parents=True, exist_ok=True)
-        n, hashes = len(self.rows), self.settings["hashes"]
+        n = len(self.rows)
         try:
-            save_work(stem, hashes, self.rows, self.doc_ids, self.packs, self.words, self.nsh, self.shas,
-                      [np.stack(self.sigs).T] if n else [], self.code_rows, self.code_lines, self.code_sizes,
-                      [np.stack(self.code_sigs).T] if self.code_sigs else [], [])
+            # the files minhash_overlap.save_work writes, byte for byte, without holding the signatures in memory
+            self.sig_spools["sig"].to_npy(stem.with_suffix(".sig.npy"))
+            self.sig_spools["csig"].to_npy(stem.with_suffix(".csig.npy"))
+            i64 = lambda a: np.frombuffer(a, dtype=np.int64) if len(a) else np.array([], np.int64)  # noqa: E731
+            np.savez(stem.with_suffix(".docs.npz"), row=i64(self.rows), doc_id=np.array(self.doc_ids, dtype=object),
+                     pack=np.array(self.packs, dtype=object), words=i64(self.words), shingles=i64(self.nsh),
+                     sha=np.frombuffer(bytes(self.shas), dtype="S32") if n else np.array([], dtype="S32"),
+                     code_row=i64(self.code_rows), code_lines=i64(self.code_lines), code_size=i64(self.code_sizes))
             fixed_zip_times(stem.with_suffix(".docs.npz"))
-            self._spool_to_npy("code", stem.with_suffix(".code.npy"))   # replaces save_work's empty one
+            self._spool_to_npy("code", stem.with_suffix(".code.npy"))
             self._spool_to_npy("wsh", stem.with_suffix(".wsh.npy"))
-            np.save(stem.with_suffix(".numd.npy"), np.array(self.numd, dtype="S16"))
-            np.save(stem.with_suffix(".url.npy"), np.array(self.urls, dtype=np.uint8))
+            np.save(stem.with_suffix(".numd.npy"), np.frombuffer(bytes(self.numd), dtype="S16") if n else np.array([], dtype="S16"))
+            np.save(stem.with_suffix(".url.npy"), np.frombuffer(bytes(self.urls), dtype=np.uint8))
         finally:
             self.close()
         record = {"format": FORMAT, "settings": self.settings, "normalize_id": NORMALIZE_ID, "versions": versions(),

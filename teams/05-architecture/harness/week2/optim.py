@@ -12,7 +12,7 @@ import torch
 
 NS_COEFFS = (3.4445, -4.7750, 2.0315)
 MUON = {"momentum": 0.95, "nesterov": True, "ns_steps": 5}
-# Router-balance arm A7 (#892): Sourav Dhar's row mask (sourav-dhar/era-v5-lab commit bb78dd5e). A row whose gradient
+# Router-balance arm A7 (#892): the idle-row mask (commit bb78dd5e). A row whose gradient
 # norm is at most this share of its matrix's largest row norm has no gradient signal.
 IDLE_ROW_REL = 1e-6
 
@@ -85,8 +85,8 @@ class Muon(torch.optim.Optimizer):
         self, params, lr, momentum=0.95, nesterov=True, ns_steps=5, weight_decay=0.0,
         skip_zero_grad=False, mask_idle_rows=False, row_mask_params=None,
     ):
-        # skip_zero_grad (router-balance arm A6, from Udit Singhania's #919): an all-zero dense gradient is treated
-        # like a missing one. mask_idle_rows (arm A7, Sourav Dhar's bb78dd5e): rows without gradient signal keep
+        # skip_zero_grad (router-balance arm A6, from #919): an all-zero dense gradient is treated
+        # like a missing one. mask_idle_rows (arm A7, commit bb78dd5e): rows without gradient signal keep
         # their weights and momentum. Both off by default: the update is then exactly the one before.
         self.skip_zero_grad = bool(skip_zero_grad)
         # mask_idle_rows "exact" (arm A7x): only rows whose gradient is exactly zero count as idle (no threshold).
@@ -249,7 +249,7 @@ def set_lr_scale(optimizer, scale):
 
 def uses_head_sgd(name, o):
     """The whole output head group (TSAI, 21 Nov: "the whole head group together ... don't split it"), when
-    optim.head_sgd is on. All output-head parameters live under head.* (Udit's convention, TSAI-approved)."""
+    optim.head_sgd is on. All output-head parameters live under head.* (Team 5's convention, TSAI-approved)."""
     return bool(o.get("head_sgd", False)) and name.startswith("head.")
 
 

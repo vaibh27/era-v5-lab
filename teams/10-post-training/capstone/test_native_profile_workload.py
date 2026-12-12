@@ -17,8 +17,8 @@ NAN = float("nan")
 
 
 def workload(**over):
-    w = {"version": "native-workload/1", "checkpoint_sha256": "a" * 64, "dictionary_sha256": "b" * 64, "encoder_sha256": "c" * 64,
-         "template_sha256": "d" * 64, "task_split_sha256": "e" * 64, "verifier_version": "verifier-1", "stop_protocol": "im_end or budget",
+    w = {"version": "native-workload/2", "checkpoint_sha256": "a" * 64, "dictionary_sha256": "b" * 64, "encoder_sha256": "c" * 64,
+         "template_sha256": "d" * 64, "task_split_sha256": "e" * 64, "semantic_config_sha256": "9" * 64, "verifier_version": "verifier-1", "stop_protocol": "im_end or budget",
          "prompt_tokens": 27, "action_tokens": 32, "update_schedule": {"rollout_rounds": 3, "optimizer_epochs": 1, "groups": 2, "k": 2},
          "thresholds": {"min_reward": 0.5, "max_forgetting_bpb_delta": 0.01}}
     w.update(over)
@@ -31,6 +31,8 @@ def raw(**over):
             "device": "cpu", "phases_s": {p: 1.0 for p in np_.PHASES}, "accepted_target_tokens": 100, "updates": 1, "peak_memory_gib": 2.0,
             "workload": workload(), "controls": {"sampler_max_rows": 128, "micro_rows": 1, "head_checkpoint": False}}
     base.update(over)
+    if "run_identity" not in over and base.get("workload") is not None:        # a producer-made profile: the identity receipt names this very workload
+        base["run_identity"] = {"workload_sha256": np_.workload_digest(base["workload"]), "receipt_sha256": "f" * 64}
     return base
 
 
@@ -58,7 +60,7 @@ def test_the_reviewers_repro_changed_lengths_and_identities_are_not_a_matched_co
 
 
 @pytest.mark.parametrize("key,val", [("checkpoint_sha256", "1" * 64), ("dictionary_sha256", "1" * 64), ("encoder_sha256", "1" * 64),
-                                     ("template_sha256", "1" * 64), ("task_split_sha256", "1" * 64), ("verifier_version", "v2"),
+                                     ("template_sha256", "1" * 64), ("task_split_sha256", "1" * 64), ("semantic_config_sha256", "1" * 64), ("verifier_version", "v2"),
                                      ("stop_protocol", "other"), ("thresholds", {"min_reward": 0.9}),
                                      ("update_schedule", {"rollout_rounds": 4, "optimizer_epochs": 1, "groups": 2, "k": 2})])
 def test_every_contract_field_is_part_of_the_match(key, val):
@@ -87,7 +89,7 @@ def test_unequal_accepted_work_under_one_contract_is_still_labelled_with_per_exp
 
 
 def test_a_profile_without_a_contract_is_refused_for_promotion_and_labelled_when_exploratory():
-    bare = {k: v for k, v in raw().items() if k not in ("workload", "controls")}
+    bare = {k: v for k, v in raw().items() if k not in ("workload", "controls", "run_identity")}
     a = np_.build_profile(bare)
     with pytest.raises(np_.ProfileError, match="workload"):
         np_.compare_profiles(a, build())
@@ -106,10 +108,12 @@ def test_the_comparison_carries_the_thresholds_and_the_cold_and_restart_seconds(
 def test_the_contract_is_validated_and_must_match_the_profiles_own_lengths():
     with pytest.raises(np_.ProfileError, match="prompt_tokens"):
         build(workload=workload(prompt_tokens=28))
+    with pytest.raises(np_.ProfileError, match="semantic_config_sha256"):
+        build(workload=workload(semantic_config_sha256="short"))
     for bad in ("not-hex", "A" * 64, "a" * 63, None, 5):
         with pytest.raises(np_.ProfileError, match="checkpoint_sha256"):
             build(workload=workload(checkpoint_sha256=bad))
-    for key in ("verifier_version", "stop_protocol", "thresholds", "update_schedule", "task_split_sha256"):
+    for key in ("verifier_version", "stop_protocol", "thresholds", "update_schedule", "task_split_sha256", "semantic_config_sha256"):
         w = workload()
         del w[key]
         with pytest.raises(np_.ProfileError, match=key):

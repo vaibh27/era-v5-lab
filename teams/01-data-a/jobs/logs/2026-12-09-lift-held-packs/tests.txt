@@ -1,0 +1,51 @@
+start 2026-12-09T17:48:09Z
+python3 -m pytest -q -p no:cacheprovider teams/02-data-b/registry/tests teams/02-data-b/pipeline/test_queue_admission_v3.py teams/02-data-b/pipeline/test_queue_limits.py teams/02-data-b/pipeline/test_pilot_cap_v4.py teams/02-data-b/pipeline/test_stream_v1.py teams/01-data-a/spec_v1_5/tests/test_audit_v2_c.py
+........................................................................ [ 18%]
+............................................................ [ 34%]
+........................................................................ [ 53%]
+........................................................................ [ 72%]
+........................................................................ [ 90%]
+.........F.........................                                      [100%]
+=================================== FAILURES ===================================
+_ WorkerLoss.test_sigkill_of_the_worker_ends_the_stage_and_its_descendant_and_stops_all_writes _
+
+self = <test_stream_v1.WorkerLoss testMethod=test_sigkill_of_the_worker_ends_the_stage_and_its_descendant_and_stops_all_writes>
+
+    def test_sigkill_of_the_worker_ends_the_stage_and_its_descendant_and_stops_all_writes(self):
+        import signal
+        p, out, stage, child = self._start_worker()
+        try:
+            self.assertTrue(_alive(stage) and _alive(child))
+            p.send_signal(signal.SIGKILL)
+            p.wait(timeout=30)
+            end = time.monotonic() + 30
+            while time.monotonic() < end and (_alive(stage) or _alive(child)):
+                time.sleep(0.2)
+            self.assertFalse(_alive(stage), "the stage survived the loss of its worker")
+            self.assertFalse(_alive(child), "the stage's descendant survived the loss of its worker")
+>           sizes = [(out / n).stat().st_size for n in ("child.log", "stage.log")]
+                     ^^^^^^^^^^^^^^^^
+
+teams/02-data-b/pipeline/test_stream_v1.py:2948: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<tmp>/tmpelel5jqs/w/00-writer/child.log')
+follow_symlinks = True
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/tmpelel5jqs/w/00-writer/child.log'
+
+<python3.12>/pathlib.py:840: FileNotFoundError
+=========================== short test summary info ============================
+FAILED teams/02-data-b/pipeline/test_stream_v1.py::WorkerLoss::test_sigkill_of_the_worker_ends_the_stage_and_its_descendant_and_stops_all_writes
+1 failed, 382 passed, 12 subtests passed in 141.63s (0:02:21)
+real 142.01
+user 49.33
+sys 18.66
+exit 1

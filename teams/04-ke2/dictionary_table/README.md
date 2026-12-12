@@ -12,10 +12,12 @@ on stand-ins of the same layout and files until then.
 | `build_dictionary_table.py` | Checks the plain byte table (and, if given, the package), then writes KE2's byte table (`ke2.tables.ByteTable`, one row per id) and a record of the checks |
 | `make_stand_in_dictionary.py` | A stand-in with #1510's layout and files: the package, the plain byte table and `duplicate_rows.tsv` (not the real dictionary) |
 | `stand_in_check.py` | The builder at full size (1,287,967 rows) on two stand-ins, with its time and peak memory |
+| `dictionary_checks.py` | The every-ID and collision checks of the table this builder writes: structural decode on every id (fp32 and bf16), bf16 row collisions on every id, the p1536 special tokens and the forced rows, the cosine decoder on a sample; JSON, log and summary; exit 0 only if every check passes |
 | `../tests/test_build_dictionary_table.py` | 19 CPU tests |
+| `../tests/test_dictionary_checks.py` | 25 CPU tests of `dictionary_checks.py` |
 | `../tests/data/manifest_1510_indic3.json` | #1510's `docs/MANIFEST.json` of the real dictionary (sha256 `04d13221…`, as in #1510's `SHA256SUMS`) |
 | `../tests/data/byte_table_1510_indic3.sha256` | #1510's `docs/byte_table.sha256`: the sha256 of the real plain byte table's three files |
-| `results/` | The stand-in check and the test log |
+| `results/` | The stand-in build check, the stand-in run of the checks (`dictionary_checks_stand_in.*`) and the test logs |
 
 ## On the real files, the day they are public
 
@@ -27,6 +29,20 @@ python teams/04-ke2/dictionary_table/build_dictionary_table.py \
 
 It refuses a byte table whose files are not the ones #1510 publishes (`41559201…`, `fec73056…`, `b3c8fc19…`, 1,287,967
 rows), and a package whose `dictionary_sha256` is not `12940dda…`. With both inputs, every row must be the same in both.
+
+Then the every-ID and collision checks on the table it wrote (section "Every-ID and collision checks" below; about six
+minutes and 1.4 GiB on CPU at this size, measured on the stand-in):
+
+```
+python teams/04-ke2/dictionary_table/dictionary_checks.py \
+    --table <folder>/raw_table_P32.npz --dictionary-sha256 12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584 \
+    --duplicate-rows <#1510's docs/duplicate_rows.tsv> --forced-start 1131072 --forced-rows 12 --forced-repeats 4 \
+    --p1536-rows 131072 --pos-dim 32 --codec onehot8192 --cosine-sample 2000 --seed 0 \
+    --tokenizer teams/03-tokenizer/release/tokenizer.json --out <folder>/checks
+```
+
+`--forced-repeats 4` is what #1510's duplicate list says of the final dictionary (below, "Four forced rows share their
+bytes"); the exit code is 0 only if every check passes.
 
 ## What it checks
 
@@ -104,6 +120,82 @@ forced rows looked for one id late (8); the table padded to the head's rows (7);
 dictionary (7); the differences from the frozen table not counted (1); `inv.u32` not checked (1); the byte table's sha256 not
 checked (2); the offsets not checked (1); the two inputs not compared (1); the duplicate list not compared (1).
 
+## Every-ID and collision checks (`dictionary_checks.py`)
+
+KE2's existing checks are bound to the p1536 tokenizer and its 131,072 ids: `tests/test_every_id.py` (every id's code,
+fp32 and bf16, decodes back to its own id) and `src/check_bf16_collisions.py` (bf16 collision checks A, B and C and the
+special tokens, on the frozen codes of #499). `dictionary_checks.py` runs the same checks on the table this builder writes,
+for its 1,287,967 ids, bound to the dictionary (`ByteTable.load(path, tokenizer_sha256=<dictionary_sha256>)`, refused
+otherwise). It imports the p1536 scripts' functions and leaves them untouched. Every setting is on the command line
+(TSAI's rule, 6 Dec); nothing has a default. The codec is `onehot8192`, the production codec: the upstream float32
+`kronecker_codec` (G = I(256), Phi = I(32), D = 8,192) and the same cast to bf16, as `test_every_id.py` builds its codes.
+
+- **A, structural decode on every id** (Theorem 2, `src/proofs/decode_theorems.py`, O(V)): each row's code, fp32 and bf16,
+  decodes to the row's own bytes. An id whose bytes are an earlier id's decodes to those bytes too, so an id-choosing
+  decoder picks the first id: these ids, with their first id, must be exactly `duplicate_rows.tsv`. Any other id is a
+  finding.
+- **B, bf16 collisions on every id**: the (V, 8,192) bf16 matrix is rebuilt in row chunks from the compact per-length
+  codes and the table (`ke2.bf16_codes`, as `build_bf16_codes.py`; 21 GB if held in memory, never materialised), each row
+  is checked against the codec's own bf16 output and hashed; the pairs (id, first id with the same row hash) must be
+  exactly the duplicate list, and the forced rows among them `--forced-repeats` many (4 on the final dictionary, "Open" 2
+  below). Checks A, B and C of `check_bf16_collisions.py` run on the codes (identical bytes; high == low at a length; two
+  lengths with one (high, low) pair).
+- **C, special tokens and forced rows**: with `--p1536-rows 131072`, ids 0 to 131,071 must be KE2's frozen p1536 table row
+  for row, and the p1536 special-token check of `check_bf16_collisions.py` runs on them: the tokenizer's 356 special ids
+  are Team 3's manifest's, each special row is its `added_tokens` text, ids 36 and 130,822 (EOS) are present and
+  distinct, and no special row equals any other row of the whole table. (`--p1536-rows 0` is for a table without the
+  p1536 prefix, the tests; the report then says the check was not run.) The forced rows are at `--forced-start` and have
+  1 to 32 bytes, refused otherwise; every row has 1 to 32 bytes.
+- **D, cosine decoder on a sample** (`src/decode_ref.py`: float64, exhaustive over all V candidates per query):
+  `--cosine-sample` ids drawn with `--seed`, always id 0, the largest id, the special-role ids 36, 130725, 130726, 130727
+  and 130822, every forced row and a slice of the duplicate ids, then random ids. Each decodes to its own id or, for a row
+  another id shares, to the first id with that row (a tie, margin 0, goes to the lowest id); the smallest margin over the
+  unshared sample ids is reported. The cosine decode is a sample because the exhaustive run is quadratic in V: each query
+  is scored against all 1,287,967 candidates, about 0.05 s per query on CPU here, so every id would take about 19 hours
+  per precision. The structural decode in A is O(V) and covers every id in both precisions; the cosine decoder is the
+  evaluation-time tool (TSAI, 16 Nov).
+
+It writes `dictionary_checks.json` (counts, hashes and findings; never the table, never a local path),
+`dictionary_checks.log` and `dictionary_checks.md`, and exits 0 only if every check passes (1 with findings; 2 when an
+input is refused before the checks run).
+
+### On the stand-in (`results/dictionary_checks_stand_in.*`)
+
+The plain stand-in of `stand_in_check.py` at full size (1,287,967 rows; 25 units repeat a p1536 row; its own
+`dictionary_sha256` `c3ec4abb...`, table content sha256 `a1f73f39...`, the table of `results/stand_in_check.json`), made
+in a temporary folder with `make_stand_in_dictionary.py` and `build_dictionary_table.py`, then checked with the command
+above and the stand-in's values (`--forced-repeats 0`, `--cosine-sample 2000 --seed 0`). PASS, no finding.
+
+| Check | Stand-in result |
+|---|---|
+| A structural decode, fp32 and bf16, all 1,287,967 ids | 0 and 0 decode to other bytes; 25 ids decode to an earlier id, exactly the duplicate list |
+| B bf16 row hashes, all ids | 1,287,942 distinct of 1,287,967; 25 colliding pairs, exactly the duplicate list; 0 forced rows among them (expected 0); every codec row equals the compact codes |
+| B checks A/B/C | 25 identical rows; no length with high == low; 32 distinct (high, low) pairs for 32 lengths |
+| C p1536 rows | 131,072 of 131,072 equal to the frozen table; 356 special ids, 0 not their text, 0 sharing a row; ids 36 and 130,822 present and distinct |
+| C forced rows | 12 at 1,131,072 to 1,131,083, 4 to 10 bytes; every row 1 to 32 bytes |
+| D cosine, 2,000 ids (12 forced, 5 role ids, both ends, all 25 duplicates, 1,956 random) against all 1,287,967 | fp32 and bf16: 0 wrong; 25 ties, all at the duplicate ids; smallest unshared margin 0.0393 (id 87817), median 0.234 |
+| Time, CPU | A 108.5 s, B 41.2 s, C 0.3 s, D 212.4 s; 363.6 s in all |
+| Peak memory | 1,401 MiB (`ru_maxrss` of the process) |
+
+What the stand-in does not show: its rows are not the dictionary's. Its 25 repeated rows are units that repeat a p1536
+row; the final dictionary has 85,488 (79,478 of a p1536 row, 6,010 of an earlier dictionary row, 4 of them forced rows),
+so on the real table A and B compare 85,488 pairs and `--forced-repeats 4`. The cosine margins are the stand-in rows'
+(two p1536 tokens joined, and random Indic letters), not the real units'; the real run gives the real margins. Time and
+memory should be about the same, since both depend on V and P only. The stand-in's `dictionary_sha256`, table hash and
+duplicate list are its own, not `12940dda...`'s.
+
+### The tests (`../tests/test_dictionary_checks.py`, `results/test_dictionary_checks_cpu.log`)
+
+25 CPU tests on synthetic tables bound to a made-up sha256: every flag is required and is refused by name when left out
+alone; only `onehot8192` is accepted; a clean 400-row table with a known duplicate list (two units repeating a row, one
+forced row repeating a unit) passes with the expected counts, and its JSON, log and summary are ASCII without a local
+path; the sample is the seed's and holds the required ids; a duplicate not in the list is a finding with exit code 1,
+also through the command line; a listed pair that does not collide, and a wrong `--forced-repeats`, are findings; a forced
+row of 0 or 33 bytes, a table bound to another sha256, forced rows outside the table, P = 64 with `onehot8192`, and a
+p1536 row count other than 0 or 131,072 are refused (exit code 2, nothing but the log written); with the frozen p1536 rows
+in front (131,072 + 352 rows) the special tokens and the frozen table are checked, and a special row that is not its text
+or shares its row with a unit is a finding.
+
 ## Open
 
 1. **Team 3's D5 check** (`teams/03-tokenizer/encoder_checks/dict_checks.py`) reads this table's `bytes` and `lengths`,
@@ -116,6 +208,9 @@ checked (2); the offsets not checked (1); the two inputs not compared (1); the d
 ```
 python -B -m pytest -p no:cacheprovider -q teams/04-ke2/tests/test_build_dictionary_table.py
 python -B teams/04-ke2/dictionary_table/stand_in_check.py --json teams/04-ke2/dictionary_table/results/stand_in_check.json
+python -B -m pytest -p no:cacheprovider -q teams/04-ke2/tests/test_dictionary_checks.py
+python -B teams/04-ke2/dictionary_table/dictionary_checks.py ...   # the command of "On the real files", every flag given
 ```
 
 They need numpy and pytest; the stand-ins need `teams/03-tokenizer/release/tokenizer.json` and KE2's committed frozen table.
+`dictionary_checks.py` and its tests also need torch and the upstream codec (`teams/04-ke2/src/requirements.txt`).

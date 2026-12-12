@@ -133,7 +133,8 @@ These small tests were not run at a growth transition and do not establish a rem
 The [sequence study](../../05-architecture/lab5/sequence_length/README.md) measured its own configuration, not combined growth and context extension.
 An [inference-only context check](../../05-architecture/docs/long_context_plan.md) reduced unscaled extrapolation failure but did not demonstrate benefit from the extra prefix.
 The [long-context toy study](../../05-architecture/lab5/long_context/README.md) found stronger retrieval with positions disabled at lengths where its rotary baseline degraded.
-That toy trained directly on retrieval from scratch; it did not test DroPE recalibration.
+That toy was a synthetic retrieval task at toy size, trained directly on retrieval from scratch.
+It did not test DroPE recalibration and does not show context extension in a language model.
 DroPE removes rotary position information before recalibration.
 Its [tested switch and config reader](../../05-architecture/lab5/long_context/recalibration.py) do not establish a completed recalibration run.
 These studies remain separate from the structural-growth experiments reported here.

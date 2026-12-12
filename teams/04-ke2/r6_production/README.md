@@ -7,7 +7,7 @@ keep the stand-ins marked temporary, as Team 5 does in #1291.
 The 41 tests in `teams/05-architecture/tests/test_r6_lattn_reversible.py` reach the stack only through `make_stack()` and
 `MidpointStack.forward`. `production_stack.py` provides those names with the same signatures, and
 `run_r6_production.py` registers it in place of Team 5's `r6_reference_stack` before the test file is imported. The test
-file is not edited: the runner refuses it if its sha256 differs from #1327's (`c2b462de`, at 79eb9c59).
+file is not edited: the runner refuses it if its sha256 differs from #1327's (`661d5d9e`, at 8408b9ca, where #1780 cut one IST time).
 
 ## What is production and what is a stand-in
 
@@ -17,7 +17,7 @@ file is not edited: the runner refuses it if its sha256 differs from #1327's (`c
 | Block norms | `v5/model/norms.py` `RMSNorm`, sha256 `b4a0ee3d` (the same file in review-team-04 402885f and review-team-12 298fc84) | production |
 | Block attention | `v5/model/mtp.py` `SlidingWindowGQA`, review-team-12 298fc84, sha256 `dff59bba` (Team 5's pin from #1291) | production; the only production attention that is public, since `gsa.py` is not released |
 | `block.py` `SwiGLUMLP`, `rope.py` `RotaryEmbedding`, `gsa.py` `use_sdpa` | `teams/05-architecture/tests/r3_pin/standins.py` (#1291), sha256 `512fbc3e` | **TEMPORARY** stand-ins until the release; when the real files are found beside `mtp.py`, they are used instead |
-| Midpoint machinery (`MidpointBlock.forward` and `forward_stored`, `MidpointStack`) | Team 5's `r6_reference_stack.py` (#1327), sha256 `34bd4dd1` | **TEMPORARY**: the production `MidpointBlock` is not public |
+| Midpoint machinery (`MidpointBlock.forward` and `forward_stored`, `MidpointStack`) | Team 5's `r6_reference_stack.py` (#1327), sha256 `d6ca6447` | **TEMPORARY**: the production `MidpointBlock` is not public |
 | Block layout | KE2's choice, flagged | pre-norm attention then SwiGLU: `block(x) = x + a + m`, with `a = attn(norm1(x))` and `m = ffn(norm2(x + a))`; the force is `f(x) = a + m` |
 
 A delta is `f(p_cur)`, which is both #1327's definition and `lattn.py`'s (`delta_j = block_j(x_j) - x_j`). What a delta is

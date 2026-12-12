@@ -393,7 +393,9 @@ def test_verify_cli_accepts_shards_and_ids_for_gate_a(tmp_path, dic, monkeypatch
     assert proof_s["independent"]["scored_tokens"] == ref["scored_tokens"]
     assert proof_s["independent"]["ids_above_p1536"] == ref["ids_above_p1536"]
     assert "shards_sha256" in proof_s["provenance"]
-    assert "--shards <shards>" in proof_s["provenance"]["command"]
+    expected_shards = "<shards>" if str(dic.shards).startswith("/") else "<value>"
+    assert f"--shards {expected_shards}" in proof_s["provenance"]["command"]
+    assert str(tmp_path) not in proof_s["provenance"]["command"]
 
     # 3. With --ids, CLI passes Gate A with identical bpb and records ids_sha256
     out_ids = tmp_path / "proof_ids.json"
@@ -403,7 +405,9 @@ def test_verify_cli_accepts_shards_and_ids_for_gate_a(tmp_path, dic, monkeypatch
     assert proof_i["match"] is True and proof_i["groups_match"] is True
     assert proof_i["independent"]["bpb"] == pytest.approx(proof_s["independent"]["bpb"], rel=1e-12)
     assert "ids_sha256" in proof_i["provenance"]
-    assert "--ids <ids.jsonl>" in proof_i["provenance"]["command"]
+    expected_ids = "<ids.jsonl>" if str(ids_jsonl).startswith("/") else "<value>"
+    assert f"--ids {expected_ids}" in proof_i["provenance"]["command"]
+    assert str(tmp_path) not in proof_i["provenance"]["command"]
 
 
 # --- in_run_eval/lab_factory.py ------------------------------------------------------------------------------------------
@@ -427,3 +431,79 @@ def test_lab_factory_reads_the_dictionary_from_the_environment(dic, monkeypatch)
     monkeypatch.setenv("POS_DIM", str(POS + 8))
     with pytest.raises(SystemExit, match=f"POS_DIM {POS + 8} differs from the model config's ke_max_pos {POS}"):
         lab_factory.score_fn_for("random-init", "cpu")
+
+
+# ---- V8-PA-003: the verified shard record is the authority for identity and the byte denominator ----------------
+def shard_docs():
+    return [(f"{pack}-{k}", text) for pack, texts in TEXTS_PLAIN.items() for k, text in enumerate(texts)]
+
+
+def write_heldout(d, rows, name):
+    p = d.root / name
+    p.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    return p
+
+
+def by_shards(d, monkeypatch, heldout=None, **kw):
+    return independent(d, monkeypatch, heldout, shards_path=d.shards, allow_flat_shards=True, **kw)
+
+
+def test_v8_pa003_scoring_directly_from_the_shards_and_with_a_matching_id_file_agree(dic, monkeypatch):
+    direct = by_shards(dic, monkeypatch)
+    rows = [{"id": i, "text": t} for i, t in shard_docs()]
+    joined = by_shards(dic, monkeypatch, write_heldout(dic, rows, "ok.jsonl"))
+    reordered = by_shards(dic, monkeypatch, write_heldout(dic, rows[::-1], "reordered.jsonl"))
+    for r in (joined, reordered):
+        assert (r["scored_tokens"], r["raw_utf8_bytes"]) == (direct["scored_tokens"], direct["raw_utf8_bytes"])
+        assert r["nll_nats"] == pytest.approx(direct["nll_nats"], rel=1e-9)
+    assert direct["heldout_join"] == "shards-only" and joined["heldout_join"] == "by-id"
+
+
+def test_v8_pa003_unrelated_ids_of_the_same_count_are_refused_before_any_scoring(dic, monkeypatch):
+    rows = [{"id": f"unrelated-{k}", "text": "x" * 200} for k, _ in enumerate(shard_docs())]
+    with pytest.raises(SystemExit, match="not in the shards"):
+        by_shards(dic, monkeypatch, write_heldout(dic, rows, "unrelated.jsonl"))
+
+
+def test_v8_pa003_the_same_id_with_other_text_is_refused_because_its_bytes_differ(dic, monkeypatch):
+    rows = [{"id": i, "text": t} for i, t in shard_docs()]
+    rows[0] = {"id": rows[0]["id"], "text": rows[0]["text"] + "x" * 198}                # the same id, a longer text: a different denominator
+    with pytest.raises(SystemExit, match="bytes but the shard records"):
+        by_shards(dic, monkeypatch, write_heldout(dic, rows, "changed.jsonl"))
+
+
+def test_v8_pa003_missing_extra_and_duplicate_ids_follow_an_explicit_policy(dic, monkeypatch):
+    rows = [{"id": i, "text": t} for i, t in shard_docs()]
+    with pytest.raises(SystemExit, match="not in the held-out file"):
+        by_shards(dic, monkeypatch, write_heldout(dic, rows[1:], "missing.jsonl"))
+    subset = by_shards(dic, monkeypatch, write_heldout(dic, rows[1:], "subset.jsonl"), heldout_subset=True)
+    assert subset["heldout_join"] == "by-id-subset" and subset["documents"] == len(rows) - 1
+    with pytest.raises(SystemExit, match="appears twice"):
+        by_shards(dic, monkeypatch, write_heldout(dic, rows + rows[:1], "dup.jsonl"), heldout_subset=True)
+    with pytest.raises(SystemExit, match="not in the shards"):
+        by_shards(dic, monkeypatch, write_heldout(dic, rows + [{"id": "extra-1", "text": "e"}], "extra.jsonl"), heldout_subset=True)
+
+
+def test_v9_pa003_the_held_out_id_set_is_built_once_not_once_per_shard_document(dic, monkeypatch):
+    """V9-PA-003: before, the completeness check built set(ext_ids) for every shard document (N full sets for N documents). The set is now built
+    once and the ordered ids stay separate. Counts every set(...) of at least the number of documents built while joining."""
+    import verify_bpb_scorer as vbs
+    rows = [{"id": i, "text": t} for i, t in shard_docs()]
+    big = []
+
+    def counting_set(*a):
+        out = set(*a)
+        if len(out) >= len(rows):
+            big.append(len(out))
+        return out
+    monkeypatch.setattr(vbs, "set", counting_set, raising=False)
+    joined = by_shards(dic, monkeypatch, write_heldout(dic, rows, "ok.jsonl"))
+    assert joined["heldout_join"] == "by-id"
+    assert len(big) <= 2, big                      # one set of the held-out ids (and at most one more), independent of the document count
+
+
+def test_v8_pa003_positional_pairing_is_only_a_labeled_fixture_mode(dic, monkeypatch):
+    with pytest.raises(SystemExit, match="positional pairing is a fixture mode"):
+        by_shards(dic, monkeypatch, dic.heldout)                                              # a held-out file with no ids
+    fx = by_shards(dic, monkeypatch, dic.heldout, positional_fixture=True)
+    assert fx["heldout_join"] == "positional-fixture"

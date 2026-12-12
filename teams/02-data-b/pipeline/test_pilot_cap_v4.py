@@ -35,6 +35,17 @@ class CommittedMetadata(unittest.TestCase):
             self.assertEqual(m["packs"][pack]["pilot_cap_tokens"], 50_000_000, pack)
 
 
+class _Putting(sv.LocalStore):
+    """A LocalStore that records the files put to it (the uploads), to count transfers."""
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.files = []
+
+    def put_file(self, key, *a, **k):
+        self.files.append(key)
+        return super().put_file(key, *a, **k)
+
+
 class _Counter:
     """How often each part's stage ran: one file per part in a folder (a folder, not a file the stage appends to, because a file named on the stage's command line is part of the stage identity)."""
     def __init__(self, d):
@@ -211,6 +222,60 @@ class Cap(qt.Fixture):
         go(sv.LocalStore(store_dir), second_script or "A")
         return staged, ds, part, store_dir, before
 
+    def _publication_fault(self, pack, cap=None):
+        """V8-PK-005: one stage execution per part, a failed publication, a restart. Returns (counts of run 1, counts of run 2, executions, store_dir, part, puts after restart)."""
+        self.set_caps(**({pack: cap} if cap else {}))
+        staged_dir = self.tmp / "staged"
+        staged_dir.mkdir()
+        staged = _Counter(staged_dir)
+        q = self.tmp / "run" / "queue.jsonl"
+        self.assertEqual(self.make(q, packs=(pack,))[0], 0)
+        adm = sv.load_admission(str(q) + ".admission.json")
+        script = ("from pathlib import Path; import sys,json; p=Path(sys.argv[1]); p.mkdir(parents=True,exist_ok=True); "
+                  "(p/'fixture.json').write_text('{}'); f=open(sys.argv[3]+'/'+sys.argv[2]+'.ran','a'); f.write('x\\n'); f.close()")
+        stages = [{"name": "fixture", "cmd": [sys.executable, "-B", "-c", script, "{out}", "{part}", str(staged_dir)]}]
+        store_dir = self.tmp / "s" / "corpus" / "shared"
+        fail = {"on": True}
+
+        class Flaky(_Putting):
+            def put_file(self, *a, **k):
+                if fail["on"]:
+                    raise OSError("injected storage failure")
+                return super().put_file(*a, **k)
+
+        def go(store):
+            return sv.run(q, store, stages, self.tmp / "work", worker_class="shared", upload=["*.json"],
+                          record=lambda out: {"pins": {}, "counts": {"tokens": 6}}, admission=adm, pilot_ledger=self.ledger,
+                          idle_shutdown=0, poll=0, log=lambda m: None)
+        c1 = go(Flaky(store_dir))
+        part = staged.parts()[0]
+        self.executions_after_fault = staged.count()
+        fail["on"] = False
+        second = _Putting(store_dir)
+        c2 = go(second)
+        return c1, c2, staged, store_dir, part, second.files
+
+    def test_v8_pk005_core_without_a_pilot_ceiling_reuses_its_completed_output_after_a_failed_publication(self):
+        core = "ind-hi-fw2"   # CORE, no pilot ceiling
+        c1, c2, staged, store_dir, part, puts = self._publication_fault(core)
+        self.assertEqual(staged.count(), self.executions_after_fault, "the restart ran no stage again: one execution per part, not one per attempt")
+        self.assertEqual(c1.get("stage_executions"), self.executions_after_fault)
+        self.assertEqual(c2.get("stage_executions", 0), 0)
+        self.assertEqual(c2.get("completed_outputs_reused"), self.executions_after_fault)
+        self.assertTrue((store_dir / "done" / f"{part}.json").exists())
+
+    def test_v8_pk005_a_capped_pilot_behaves_the_same(self):
+        c1, c2, staged, store_dir, part, puts = self._publication_fault("ind-gu-fw2", cap="6")
+        self.assertEqual(staged.count(), self.executions_after_fault)
+        self.assertGreaterEqual(c2.get("completed_outputs_reused", 0), 1)
+
+    def test_v8_pk005_a_completed_output_over_the_disk_bound_is_not_retained(self):
+        tmp = self.tmp / "big"
+        tmp.mkdir()
+        (tmp / "x.bin").write_bytes(b"x" * 100)
+        self.assertTrue(sv._retain_ok(tmp, limit=100))
+        self.assertFalse(sv._retain_ok(tmp, limit=99))
+
     def test_v6_pk001_the_same_computation_reuses_the_charged_output(self):
         staged, ds, part, store_dir, before = self._failed_publication_then(None)
         self.assertEqual(staged.count(), before)                                        # no second encoding
@@ -262,10 +327,35 @@ class Cap(qt.Fixture):
         before = staged.count()
         self.assertTrue(any((self.tmp / "work" / part).rglob("fixture.json")), "the verified output was deleted before the completion was published")
         fail["on"] = False
-        go(sv.LocalStore(store_dir))
+        counting = _Putting(store_dir)
+        go(counting)
         self.assertTrue((store_dir / "done" / f"{part}.json").exists())
         self.assertEqual(staged.count(), before, "the part was encoded again")
         self.assertEqual(pl.charged_total(self.ledger, ds), 6)
+        self.assertEqual(counting.files, [], "V7-PK-002: the verified objects were uploaded again")      # the publish-pending record is reused
+        marker = json.loads((store_dir / "done" / f"{part}.json").read_text())
+        self.assertTrue(all((store_dir / o["key"]).exists() for o in marker["outputs"]))
+
+    def test_v7_pk002_a_pending_record_is_reused_only_for_the_same_identity_and_bytes(self):
+        store_dir = self.tmp / "u" / "store"
+        store = sv.LocalStore(store_dir)
+        out = self.tmp / "u" / "out"
+        out.mkdir(parents=True)
+        (out / "a.json").write_text('{"a": 1}')
+        data = (out / "a.json").read_bytes()
+        digest = sv.sha256_file(out / "a.json")
+        store.put_file("out/p/att-000/a.json", out / "a.json", digest)
+        rec = {"outputs": [{"key": "out/p/att-000/a.json", "bytes": len(data), "sha256": digest}], "attempt_prefix": "att-000",
+               "fingerprint": "F", "identity": {"c": 1}}
+        got = sv._reuse_published(store, rec, "F", {"c": 1}, out, ["*.json"], [])
+        self.assertEqual(got[2], "att-000")
+        self.assertIsNone(sv._reuse_published(store, rec, "OTHER", {"c": 1}, out, ["*.json"], []))        # another computation
+        self.assertIsNone(sv._reuse_published(store, rec, "F", {"c": 2}, out, ["*.json"], []))
+        (out / "a.json").write_text('{"a": 2}')                                                            # local bytes changed
+        self.assertIsNone(sv._reuse_published(store, rec, "F", {"c": 1}, out, ["*.json"], []))
+        (out / "a.json").write_bytes(data)
+        (store_dir / "out/p/att-000/a.json").write_text("damaged")                                         # stored object changed
+        self.assertIsNone(sv._reuse_published(store, rec, "F", {"c": 1}, out, ["*.json"], []))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 """Job wrapper: G6 Week-5 Design Task 5: Muon Newton-Schulz optimizer cost on dryrun2 config.
 
 Authority: G6 Week-5 Lab 5 brief, Design Task 5 (Sat 28 Nov 2026).
-Owner: @adinathauti
+Owner: G6 Performance
 
 Measures the Newton-Schulz (NS) share of step time and compares loop vs batched impl on the
 dry run 2 config (T2: 8 layers, d 512, 16 experts top-2, batch 8×2048, Muon + AdamW, bf16).
@@ -425,7 +425,7 @@ def main() -> int:
         "invalid_rows": n_invalid,
         "source_commit": _git_commit(),
         "job": "dryrun2_muon_ns",
-        "owner": "adinathauti",
+        "owner": "G6 Performance",
         "config": "dryrun2 T2 (8L d512, 16+1 experts, B8×2048 + B16×2048, bf16, Muon)",
         "seeds": seeds,
         "note": (

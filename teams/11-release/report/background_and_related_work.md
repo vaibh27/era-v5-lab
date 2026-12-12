@@ -201,8 +201,25 @@ The public data sources and their licences are in Training Data and in Licence a
 
 ### Tokenizer
 
-The Tokenizer team froze the tokenizer p1536 for training. [text: Tokenizer writes this. The published tokenizer
-methods that the frozen tokenizer builds on, in general terms, with the papers they come from]
+The Tokenizer team froze the tokenizer p1536 for training. This part names the published methods that p1536 builds on.
+The Tokenizer section says what the team built and how it checked it.
+
+p1536 uses byte-pair encoding (BPE). BPE starts from single symbols and joins the pair that occurs most often, again and again.
+[Sennrich and others (2016)](https://arxiv.org/abs/1508.07909) applied it to split rare words into known pieces.
+[Radford and others (2019)](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) ran BPE on bytes instead of characters, so any text can be encoded.
+p1536 is a byte-level BPE tokenizer in the format of the [Hugging Face `tokenizers` library](https://github.com/huggingface/tokenizers).
+It starts from BrahmicTokenizer-131K, a tokenizer that The School of AI published before this lab.
+For English and code, it takes tokens from o200k_base, a published tokenizer in the [tiktoken library](https://github.com/openai/tiktoken).
+
+The tokenizer applies Unicode normalisation form C (NFC) to text before it splits the text.
+[Unicode Standard Annex 15](https://unicode.org/reports/tr15/) defines this form.
+NFC writes each letter in one standard form, so the same word always gives the same tokens.
+
+A tokenizer can need many more tokens for one language than for another, for the same meaning.
+[Petrov and others (2023)](https://arxiv.org/abs/2305.15425) show that this raises the cost of a model for some languages.
+[Rust and others (2021)](https://arxiv.org/abs/2012.15613) measure a tokenizer by its fertility, the mean number of tokens per word.
+The Tokenizer team used fertility to compare its candidates.
+It measured fertility on [FLORES-200](https://arxiv.org/abs/2207.04672), a public set of the same sentences in many languages.
 
 ### The model
 
@@ -254,7 +271,7 @@ How to fill it:
 | Opening and the previous lab | Release | `report/report_outline.md` (the V4 run report as the model for the shape) | Release: yes |
 | Training data | Data A | [Source inventory](../../01-data-a/supply/README.md), [onboarding](../../01-data-a/onboarding/README.md) and [deduplication design](../../01-data-a/dedup/dedup_design_v1.md) | Data A: no |
 | Tokenisation and shard writing | Data A | [Shard format](../../01-data-a/shards/shard_format_v1.md), [shard writer](../../01-data-a/shards/shard_writer.py), and the published sources linked in the text | Data A: no |
-| Tokenizer | Tokenizer | `report/report_outline.md` (claim table: the frozen tokenizer p1536, approved at Gate 3) | Tokenizer: no |
+| Tokenizer | Tokenizer | `report/report_outline.md` (claim table: the frozen tokenizer p1536, approved at Gate 3), `report/tokenizer.md`, `teams/03-tokenizer/release/README.md`, and the published sources linked in the text | Tokenizer: yes |
 | The model | Architecture, KE2 | Waits until TSAI publishes the model design ([TSAI review on #1023](https://github.com/theschoolofai/era-v5-lab/pull/1023#pullrequestreview-6103258935)) | Architecture: yes (placeholder only); KE2: no |
 | Post-training | Post-training | `teams/10-post-training/README.md`, `teams/10-post-training/rl-loop/README.md`, `teams/10-post-training/dt/README.md` | Post-training: no |
 | Position of this work | Release | Written last | Release: no |

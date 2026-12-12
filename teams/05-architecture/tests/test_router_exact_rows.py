@@ -138,7 +138,7 @@ class ExactMaskTests(unittest.TestCase):
         self.assertTrue(torch.equal(p, q))
 
     def test_live_rows_match_the_reference_with_the_zero_row_removed(self):
-        # Udit's check 1, with momentum: after a step with every row live, row 3 goes idle. The live rows must get
+        # Review check 1, with momentum: after a step with every row live, row 3 goes idle. The live rows must get
         # exactly the plain update of the matrix without row 3 and with the same momentum, so row 3's stale momentum
         # must not reach Newton-Schulz. Without the mask they differ (checked below).
         torch.manual_seed(2)

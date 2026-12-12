@@ -286,6 +286,57 @@ def chunked_head_nll(head, hidden, labels, budget_bytes: int | None = None) -> t
     return total, int((labels != IGNORE).sum())
 
 
+def head_canary(head, hidden, labels, budget_bytes: int | None = None) -> dict:
+    """One measured run of the chunked head on real hidden states and labels (the final-width canary): the loss and its backward pass, with the memory
+    peak that was measured (the device allocator's when the tensors are on a device, else the process's resident set, and it says which), the forward
+    time, the backward time (which contains the chunks' recompute), the time to re-run the chunk forwards (what the backward repeats), and the paid
+    target throughput. The logits of one chunk are reported as such; they are not a total-memory bound. A non-finite loss or no target is refused."""
+    import resource
+    import time
+    n_targets = int((labels != IGNORE).sum())
+    if n_targets == 0:
+        raise ValueError("the canary needs at least one target")
+    vocab = head_width(head)
+    if vocab is None:
+        with torch.no_grad():
+            vocab = int(head(hidden[:1].detach()).size(-1))
+    cap = head_chunk_positions(vocab, budget_bytes)
+    device = hidden.device
+    on_device = device.type == "cuda"
+    if on_device:
+        torch.cuda.reset_peak_memory_stats(device)
+        torch.cuda.synchronize(device)
+    h = hidden.detach().clone().requires_grad_(True)
+    t0 = time.perf_counter()
+    total, cnt = chunked_head_nll(head, h, labels, budget_bytes)
+    if on_device:
+        torch.cuda.synchronize(device)
+    t1 = time.perf_counter()
+    if not bool(torch.isfinite(total.detach())):
+        raise ValueError("the canary loss is not finite")
+    total.backward()
+    if on_device:
+        torch.cuda.synchronize(device)
+    t2 = time.perf_counter()
+    with torch.no_grad():                                   # the chunk forwards again: the work the backward pass recomputes
+        correction = head.dropped_correction() if hasattr(head, "dropped_correction") else None
+        for a in range(0, int(h.size(0)), cap):
+            _chunk_nll_sum(head, hidden[a:a + cap], labels[a:a + cap], correction)
+    if on_device:
+        torch.cuda.synchronize(device)
+    t3 = time.perf_counter()
+    if on_device:
+        peak, kind = int(torch.cuda.max_memory_allocated(device)), "device allocator"
+    else:
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        peak, kind = int(rss if sys.platform == "darwin" else rss * 1024), "process resident set"
+    head_total = t2 - t0
+    return {"targets": cnt, "vocab": vocab, "chunk_positions": cap, "chunks": -(-int(h.size(0)) // cap), "chunk_logits_bytes": cap * vocab * 4,
+            "peak_memory_bytes": peak, "peak_memory_kind": kind, "forward_s": t1 - t0, "backward_s": t2 - t1, "recompute_forward_s": t3 - t2,
+            "head_total_s": head_total, "targets_per_second": cnt / max(head_total, 1e-12), "chunk_logits_bytes_is_a_memory_bound": False,
+            "note": "chunk_logits_bytes is the float32 logits of one chunk, not a total-memory bound: the peak is the measured one above"}
+
+
 # "device": a test seam (the CPU tests run the bf16 path on CPU autocast).
 # "cache": torch.autocast keeps the BF16 cast of every FP32 weight that requires grad until the context exits. With
 # gradient checkpointing nothing else holds those casts, so by the end of a microbatch's forward a BF16 copy of every

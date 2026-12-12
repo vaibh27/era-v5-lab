@@ -3,21 +3,14 @@
 Wraps run_dryrun2_muon_ns.py on one cloud GPU.
 Streams bench output to job logs; writes result JSON locally.
 
-Usage from repo root (--gpu is required):
-  modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu>
-  modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu> --smoke
-
-  # Production shape (d=4096, 8L, 12 experts):
-  modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu> \\
-      --width 4096 --layers 8 --seq 4096 --batch-size 1 --experts 12
-
-  # Re-time with head.weight on AdamW (matches production KAS head grouping):
-  modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu> \\
-      --width 4096 --layers 8 --seq 4096 --batch-size 1 --experts 12 --no-head \\
-      --out result_muon_ns_d4096_adamw_head.json
-
-  # Pin a specific ref (branch or tag); default clones the class repo main:
-  modal run teams/06-performance/jobs/job_muon_ns.py --gpu <gpu> --ref <branch>
+Usage: the job script, run with a GPU argument (--gpu is required) from the repo root. Options:
+  --smoke           3 steps, one seed
+  --width 4096 --layers 8 --seq 4096 --batch-size 1 --experts 12
+                    production shape (d=4096, 8L, 12 experts)
+  --no-head         head.weight on AdamW (matches the production KAS head grouping)
+  --out <file>      result JSON path (default result_muon_ns.json)
+  --ref <branch>    pin a branch or tag (default: the class repo main)
+  --repo <url>      clone URL (default: the class repo)
 """
 from __future__ import annotations
 
@@ -30,16 +23,16 @@ import modal
 REPO_URL = "https://github.com/theschoolofai/era-v5-lab.git"
 DEFAULT_REF = "main"
 
-app = modal.App("g6-muon-ns-cost")
+app = modal.App("muon-ns-bench")
 
-image = (
+env_image = (
     modal.Image.from_registry("pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime")
     .apt_install("git")
     .pip_install("triton==3.1.0", "pyyaml")
 )
 
 
-@app.function(image=image, timeout=1800)
+@app.function(image=env_image, timeout=1800)
 def bench(
     steps: int = 20,
     warmup: int = 5,

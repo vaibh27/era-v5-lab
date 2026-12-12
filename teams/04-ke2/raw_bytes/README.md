@@ -22,7 +22,7 @@ Briefing of Sat 5 Dec, Team 4: *Report findings on words that fall into raw byte
 6. **Two findings for the data run.** IndicCorpV2's `hi-1/2/3.txt` are byte splits of one file: `hi-3.txt` starts with the last
    byte of a character whose first two bytes end `hi-2.txt` (ह = `e0 a4 | b9`). And a byte-range cut lands inside a character
    about half the time in Indic text: 23 of the 48 cuts in this sample, and inside a line at 31 of 32 range ends. The `.txt`
-   converter for byte-range pieces (due 18:00 IST) needs to cut at a newline and to join the file joints.
+   converter for byte-range pieces needs to cut at a newline and to join the file joints.
 
 ## Definitions
 

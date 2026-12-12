@@ -158,7 +158,9 @@ data.mixture_config=<mixture config> run.batch_size=<stage rows> model.block_siz
 model.vocab_size=<dictionary size>`. `train_step` then reads `MixtureLoader.next()` (its own `runtime.prefetch`
 thread, FIM, drop list, committed store), and the run records `scored_tokens_per_s` and `bytes_per_s` from the
 real targets (padding is -100 and is not scored) next to `positions_per_s`, plus the loader's `config_sha256` and
-manifest. One stage per run (a stage change stops it); the model gets no `doc_ids`; `model.embedding=ke1` is refused.
+manifest. One stage per run (a stage change stops it); the model gets no `doc_ids`; `model.embedding=ke1` is refused,
+and `model.embedding=ke2` (base.yaml's default) refuses a dictionary other than p1536 (its raw table is p1536-only,
+131,072 rows), so at the indic3 dictionary add `model.embedding=table`.
 
 ## 4. Config
 

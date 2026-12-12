@@ -1,0 +1,160 @@
+{
+  "base_probe_nll": 5.573631,
+  "arm_probe_kl": {
+    "Muon_diff_0pct_s1234": {
+      "base_probe_nll": 5.869818,
+      "base_probe_kl_nats": 0.296187
+    },
+    "Muon_diff_replay20_s1234": {
+      "base_probe_nll": 5.647236,
+      "base_probe_kl_nats": 0.073605
+    },
+    "Muon_diff_dsv4_ns_replay20_s1234": {
+      "base_probe_nll": 5.654547,
+      "base_probe_kl_nats": 0.080916
+    },
+    "Muon_attn_unpart_mlp_replay20_s1234": {
+      "base_probe_nll": 5.648852,
+      "base_probe_kl_nats": 0.075221
+    },
+    "Muon_attn_headwise_mlp_replay20_s1234": {
+      "base_probe_nll": 5.650399,
+      "base_probe_kl_nats": 0.076768
+    }
+  },
+  "replay20_vs_0pct": {
+    "alignment_all": {
+      "matrices": 408,
+      "norm_0pct": 95.9143,
+      "norm_replay": 95.514,
+      "norm_ratio": 0.9958,
+      "cosine_global": 0.422283,
+      "cosine_mean_per_matrix": 0.435601,
+      "cosine_min_per_matrix": 0.128697,
+      "rel_l2_diff": 1.072674
+    },
+    "alignment_routed": {
+      "matrices": 384,
+      "norm_0pct": 95.8631,
+      "norm_replay": 95.4739,
+      "norm_ratio": 0.9959,
+      "cosine_global": 0.422066,
+      "cosine_mean_per_matrix": 0.421892,
+      "cosine_min_per_matrix": 0.128697,
+      "rel_l2_diff": 1.072936
+    },
+    "alignment_shared": {
+      "matrices": 24,
+      "norm_0pct": 3.1332,
+      "norm_replay": 2.7691,
+      "norm_ratio": 0.8838,
+      "cosine_global": 0.654555,
+      "cosine_mean_per_matrix": 0.65494,
+      "cosine_min_per_matrix": 0.602969,
+      "rel_l2_diff": 0.790001
+    },
+    "fisher_0pct": {
+      "n_probe_batches": 16,
+      "mean_first_order_dot": -0.001372,
+      "mean_fisher_energy": 9.5e-05,
+      "mean_norm_fisher_align": 8e-08
+    },
+    "fisher_replay": {
+      "n_probe_batches": 16,
+      "mean_first_order_dot": -0.000167,
+      "mean_fisher_energy": 4.2e-05,
+      "mean_norm_fisher_align": 4e-08
+    },
+    "fisher_energy_ratio_replay_over_0pct": 0.442105
+  },
+  "dsv4_replay20_vs_0pct": {
+    "alignment_all": {
+      "matrices": 408,
+      "norm_0pct": 95.9143,
+      "norm_replay": 109.3962,
+      "norm_ratio": 1.1406,
+      "cosine_global": 0.398182,
+      "cosine_mean_per_matrix": 0.403556,
+      "cosine_min_per_matrix": 0.122014,
+      "rel_l2_diff": 1.180076
+    },
+    "alignment_routed": {
+      "matrices": 384,
+      "norm_0pct": 95.8631,
+      "norm_replay": 109.3548,
+      "norm_ratio": 1.1407,
+      "cosine_global": 0.397972,
+      "cosine_mean_per_matrix": 0.388969,
+      "cosine_min_per_matrix": 0.122014,
+      "rel_l2_diff": 1.18039
+    },
+    "alignment_shared": {
+      "matrices": 24,
+      "norm_0pct": 3.1332,
+      "norm_replay": 3.0118,
+      "norm_ratio": 0.9612,
+      "cosine_global": 0.637716,
+      "cosine_mean_per_matrix": 0.636945,
+      "cosine_min_per_matrix": 0.591861,
+      "rel_l2_diff": 0.83545
+    },
+    "fisher_0pct": {
+      "n_probe_batches": 16,
+      "mean_first_order_dot": -0.001372,
+      "mean_fisher_energy": 9.5e-05,
+      "mean_norm_fisher_align": 8e-08
+    },
+    "fisher_replay": {
+      "n_probe_batches": 16,
+      "mean_first_order_dot": 0.000315,
+      "mean_fisher_energy": 5.1e-05,
+      "mean_norm_fisher_align": 3e-08
+    },
+    "fisher_energy_ratio_replay_over_0pct": 0.536842
+  },
+  "dsv4_vs_keller_replay20": {
+    "alignment_all": {
+      "matrices": 408,
+      "norm_0pct": 95.514,
+      "norm_replay": 109.3962,
+      "norm_ratio": 1.1453,
+      "cosine_global": 0.954811,
+      "cosine_mean_per_matrix": 0.950341,
+      "cosine_min_per_matrix": 0.291996,
+      "rel_l2_diff": 0.35304
+    },
+    "alignment_routed": {
+      "matrices": 384,
+      "norm_0pct": 95.4739,
+      "norm_replay": 109.3548,
+      "norm_ratio": 1.1454,
+      "cosine_global": 0.954791,
+      "cosine_mean_per_matrix": 0.948444,
+      "cosine_min_per_matrix": 0.291996,
+      "rel_l2_diff": 0.35313
+    },
+    "alignment_shared": {
+      "matrices": 24,
+      "norm_0pct": 2.7691,
+      "norm_replay": 3.0118,
+      "norm_ratio": 1.0876,
+      "cosine_global": 0.981063,
+      "cosine_mean_per_matrix": 0.980696,
+      "cosine_min_per_matrix": 0.923956,
+      "rel_l2_diff": 0.22107
+    },
+    "fisher_0pct": {
+      "n_probe_batches": 16,
+      "mean_first_order_dot": -0.000167,
+      "mean_fisher_energy": 4.2e-05,
+      "mean_norm_fisher_align": 4e-08
+    },
+    "fisher_replay": {
+      "n_probe_batches": 16,
+      "mean_first_order_dot": 0.000315,
+      "mean_fisher_energy": 5.1e-05,
+      "mean_norm_fisher_align": 3e-08
+    },
+    "fisher_energy_ratio_replay_over_0pct": 1.214286
+  }
+}

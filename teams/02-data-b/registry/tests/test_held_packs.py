@@ -12,6 +12,7 @@ TEAMS = H.parents[1]
 REG_HEAD = ["dataset_id", "decision", "active", "recommended_stage", "packs", "adapter", "status", "blockers",
             "pilot_ceiling_bytes", "pilot_ceiling_tokens", "revision_pin", "licence_note"]
 CAPS_HEAD = ["lane", "lane_cap_b", "pack_id", "queued", "cap_tokens_b"]
+HELD_HEAD = ["pack_id", "reason", "decided_by", "lift_when"]
 
 
 def write(path, head, rows):
@@ -31,22 +32,32 @@ def fixture(tmp_path, pack):
     return reg, caps, rows
 
 
-def test_the_gate_refuses_a_held_pack_that_passes_every_other_test(tmp_path):
+def hold(tmp_path, monkeypatch, *packs):
+    """Point the gate at a held-packs list in tmp_path that holds `packs`, so these tests do not depend on what the committed list holds."""
+    held = write(tmp_path / "held.csv", HELD_HEAD,
+                 [dict(pack_id=p, reason="gold harm test over the limit", decided_by="d", lift_when="l") for p in packs])
+    monkeypatch.setattr(admission, "HELD_PACKS", held)
+
+
+def test_the_gate_refuses_a_held_pack_that_passes_every_other_test(tmp_path, monkeypatch):
+    hold(tmp_path, monkeypatch, "math-finemath")
     reg, caps, rows = fixture(tmp_path, "math-finemath")
     with pytest.raises(admission.AdmissionRefused, match="pack math-finemath: held by Data A: gold harm test over the limit"):
         admission.build(reg, caps, rows)
 
 
-def test_the_same_fixture_admits_a_pack_that_is_not_held(tmp_path):
+def test_the_same_fixture_admits_a_pack_that_is_not_held(tmp_path, monkeypatch):
+    hold(tmp_path, monkeypatch, "math-finemath")
     reg, caps, rows = fixture(tmp_path, "math-not-held")
     assert list(admission.build(reg, caps, rows)["packs"]) == ["math-not-held"]
 
 
 def test_lifting_a_hold_admits_the_pack(tmp_path, monkeypatch):
-    held = write(tmp_path / "held.csv", ["pack_id", "reason", "decided_by", "lift_when"],
-                 [dict(pack_id="sci-finepdfs", reason="r", decided_by="d", lift_when="l")])
-    monkeypatch.setattr(admission, "HELD_PACKS", held)
     reg, caps, rows = fixture(tmp_path, "math-finemath")
+    hold(tmp_path, monkeypatch, "math-finemath", "sci-finepdfs")
+    with pytest.raises(admission.AdmissionRefused, match="pack math-finemath: held by Data A"):
+        admission.build(reg, caps, rows)
+    hold(tmp_path, monkeypatch, "sci-finepdfs")
     assert list(admission.build(reg, caps, rows)["packs"]) == ["math-finemath"]
 
 
@@ -66,21 +77,31 @@ def test_a_held_list_without_its_columns_is_refused(tmp_path, monkeypatch):
         admission.build(reg, caps, rows)
 
 
-def test_every_held_pack_is_a_known_pack_with_a_reason_a_decision_and_a_way_to_lift_it():
+def test_the_committed_list_has_its_columns_and_every_held_pack_is_known_with_a_reason_a_decision_and_a_way_to_lift_it():
     with admission.HELD_PACKS.open(encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    assert [r["pack_id"] for r in rows] == ["math-finemath", "sci-finepdfs"]
+        reader = csv.DictReader(f)
+        rows = list(reader)
+    assert reader.fieldnames == HELD_HEAD
     packs = json.loads((TEAMS / "01-data-a" / "shards" / "pack_table.json").read_text(encoding="utf-8"))["packs"]
     for r in rows:
         assert r["pack_id"] in packs
         assert r["reason"].strip() and r["decided_by"].strip() and r["lift_when"].strip()
 
 
-def test_the_committed_registry_admits_no_held_pack():
-    held = admission.held_packs()
+def test_the_committed_registry_agrees_with_the_held_list():
+    """No held pack is admitted, and no row still gives a hold that the list no longer has (a lifted hold needs a registry rebuild)."""
+    held = set(admission.held_packs())
     with (H / "source_registry_v1.csv").open(encoding="utf-8", newline="") as f:
-        rows = {r["dataset_id"]: r for r in csv.DictReader(f)}
-    for r in rows.values():
-        assert not set(filter(None, r["admitted_packs"].split(";"))) & set(held)
-    fm = rows["huggingfacetb/finemath"]
-    assert fm["active"] == "no" and "math-finemath: held by Data A" in fm["admission_blockers"]
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        assert not set(filter(None, r["admitted_packs"].split(";"))) & held
+        stale = {b.split(":", 1)[0].strip() for b in r["admission_blockers"].split(" | ") if "held by Data A" in b} - held
+        assert not stale, f"{r['dataset_id']} still gives a hold for {sorted(stale)}: rebuild the registry (build_registry.py)"
+
+
+def test_the_9_dec_gold_holds_are_lifted():
+    """The holds on math-finemath and sci-finepdfs (TSAI ruling, 9 Dec) are lifted: neither is held, and the registry admits math-finemath again."""
+    assert not {"math-finemath", "sci-finepdfs"} & set(admission.held_packs())
+    with (H / "source_registry_v1.csv").open(encoding="utf-8", newline="") as f:
+        fm = {r["dataset_id"]: r for r in csv.DictReader(f)}["huggingfacetb/finemath"]
+    assert fm["active"] == "yes" and fm["admitted_packs"] == "math-finemath" and not fm["admission_blockers"]

@@ -133,6 +133,7 @@ import rl_guards  # noqa: E402
 import heldout  # noqa: E402
 import lora_sync_guard  # noqa: E402
 import exposure_guard  # noqa: E402
+import exposure_artifact  # noqa: E402
 import quant_objective  # noqa: E402
 import retry_ledger  # noqa: E402
 import quant_rollout  # noqa: E402
@@ -767,6 +768,29 @@ def load_init_state(model, sd: dict) -> list[str]:
         raise RuntimeError(f"model.init_state does not match the model: missing {bad[:5]} ({len(bad)}), "
                            f"unexpected {sorted(unexpected)[:5]} ({len(unexpected)})")
     return tied
+
+
+def initializer_parent(path: Path, digest: str, paid: bool) -> dict | None:
+    """The snapshot reference a final SFT model carries (V10-PT-002), checked against these exact bytes. None only for an unpaid run with no sidecar.
+
+    A sidecar for other bytes, or one that is not a version 1 reference, is always refused. A missing one is refused for a paid launch: an unknown
+    ancestry is not started from."""
+    try:
+        return exposure_artifact.read(path, digest)["snapshot"]
+    except exposure_artifact.ExposureArtifactError as exc:
+        if paid or exposure_artifact.sidecar_path(path).is_file():
+            raise exposure_guard.ExposureRefused(f"the initializer has no verifiable exposure parent: {exc}") from exc
+        return None
+
+
+def bind_initializer_parent(exposure, parent: dict | None) -> None:
+    """Carry the verified parent: on this ledger the accepted lineage moves to it, on another ledger it is composed as an explicit foreign parent."""
+    if parent is None:
+        return
+    if parent["ledger_id"] == exposure.ledger.ledger_id:
+        exposure.restore(parent)
+    else:
+        exposure.accept_foreign_parent(parent)
 
 
 def set_trainable(model, patterns: list[str] | None) -> int:
@@ -1420,6 +1444,8 @@ def _train(cfg: dict, exposure=None) -> dict:
         tied_skipped = load_init_state(policy.model, load(raw))
         del raw
         init_state_info = {"path": str(ip), "sha256": got}
+        if exposure is not None:   # V10-PT-002: the initializer's exposure parent is read from its sidecar for exactly these bytes, before anything is spent
+            init_state_info["exposure_parent"] = initializer_parent(ip, got, exposure_guard.paid_launch_requested(t.get("paid_launch")))
         if tied_skipped:
             init_state_info["tied_keys_not_in_file"] = tied_skipped
     task = build_task(cfg["task"], tok, seed) if pool is None else build_task(cfg["task"], tok, seed, pool)
@@ -1662,6 +1688,8 @@ def _train(cfg: dict, exposure=None) -> dict:
         resumed = load_state(state_dir, identity)
         if exposure is not None:       # V6-PK-007: a resume restores its checkpoint; a fresh start (no saved state) is the origin: unsaved work leaves the lineage
             exposure.restore(resumed.get("exposure") if resumed is not None else None)
+    if exposure is not None and resumed is None and init_state_info is not None:   # a fresh start from a trained initializer: its parent (a resume has its own saved state)
+        bind_initializer_parent(exposure, init_state_info.get("exposure_parent"))
     quant_stop = resumed.get("quant_stop") if resumed is not None else None  # a stop stays after a restart
     if check is not None:
         check.start(state_dir, int(resumed["step"]) if resumed is not None else 0)
@@ -1720,7 +1748,14 @@ def _train(cfg: dict, exposure=None) -> dict:
                    "opt": opt.state_dict(), "py_random": random.getstate(), "torch_rng": torch.get_rng_state(),
                    "gens": {name_: g_.get_state() for name_, g_ in gens.items()},
                    **({"quant_stop": quant_stop} if quant_stop else {})}
-        rec_ = save_state(state_dir, step, payload)
+        try:
+            rec_ = save_state(state_dir, step, payload)
+        except BaseException:
+            if exposure is not None:
+                exposure.abandon()      # the state did not commit: its ledger checkpoint never becomes the accepted parent (V8-PK-003)
+            raise
+        if exposure is not None:
+            exposure.confirm()          # the state is on disk: the prepared ledger checkpoint is now the durable parent
         print(json.dumps({"state_saved": rec_}), flush=True)
         return rec_
 

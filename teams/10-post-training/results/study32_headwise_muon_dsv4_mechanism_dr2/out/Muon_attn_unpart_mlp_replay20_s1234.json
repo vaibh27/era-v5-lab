@@ -1,0 +1,212 @@
+{
+  "status": "COMPLETE",
+  "plan": {
+    "name": "Muon_attn_unpart_mlp_replay20_s1234",
+    "seed": 1234,
+    "muon_lr": 0.004,
+    "muon_wd": 0.1,
+    "ns_steps": 5,
+    "scope": "attn_plus_mlp",
+    "shared_lr": 0.0004,
+    "attn_lr": 0.0004,
+    "ns_schedule": "keller",
+    "headwise_attn": false,
+    "mix_key": "t10_20pct",
+    "steps": 243,
+    "checkpoints": [
+      243
+    ],
+    "capture_deltas": false,
+    "lr": 0.0001,
+    "kind": "hybrid_muon",
+    "muon_mode": "standard",
+    "optimizer": "hybrid_muon"
+  },
+  "checkpoints": [
+    {
+      "step": 243,
+      "eval_nll": 5.110729238037936,
+      "eval_margin_to_spread": -1.0655545120035825,
+      "eval_margin_mean": -2.9377305806176777,
+      "eval_non_target_std_mean": 2.766476219193842,
+      "eval_target_tokens": 168892,
+      "eval_rows": 147,
+      "closed": 27,
+      "generation_prompts": 32,
+      "rep_rate": 0.15625,
+      "mean_gen_tokens": 272.25,
+      "valid": 27,
+      "greedy_seconds": 34.011557226999685,
+      "weight_fro": 94.71003730938982,
+      "spectral_r90_leak": 0.966601360052934,
+      "spectral_r90_leak_study16_norm_ratio": 0.9831588681657375,
+      "delta_stable_rank_mean": 121.36427066129121,
+      "delta_effective_rank_mean": 431.9390461332731,
+      "nonzero_delta_matrices": 440,
+      "delta_spectral_norm_mean": 0.37969281139790795,
+      "delta_spectral_norm_max": 0.5742176819498084,
+      "optim_seconds": 43.01962447299502,
+      "train_seconds": 374.10442016199977,
+      "optim_share": 0.1149936278602805,
+      "zero_grad_skipped_total": 837,
+      "optimizer_steps": 243,
+      "trainable_mlp_matrices": 440,
+      "bpb_all": 2.0368017015083932,
+      "delta_bpb_all": -0.01928398712997703,
+      "delta_bpb_by_slice": {
+        "as": -0.02906937259993736,
+        "bn": -0.03111381557403048,
+        "code": -0.3017115032565876,
+        "en": 0.015231372424022949,
+        "gu": -0.03697311852583729,
+        "hi": -0.020997258647525774,
+        "kn": 0.0060858869666995385,
+        "math": 0.017222904735088473,
+        "ml": 0.009821449710207375,
+        "mr": 0.01091479340949375,
+        "or": 0.016500732561917086,
+        "pa": -0.0435744308131536,
+        "sci": 0.01695227693964485,
+        "ta": 0.011596886736204848,
+        "te": 0.07106627944742194
+      },
+      "max_slice": 0.07106627944742194,
+      "slices_over_0.05": 1,
+      "teacher_forced_seconds": 30.86551786100017,
+      "heldout_seconds": 48.100417134000054,
+      "spectral_seconds": 128.83189066499972,
+      "max_rel_matrix_norm_drift": 0.04983053586297923,
+      "mean_rel_matrix_norm_drift": 0.03356098887185681,
+      "base_probe_nll": 5.648852,
+      "base_probe_kl_nats": 0.075221
+    }
+  ],
+  "optimizer_steps": 243,
+  "zero_grad_skipped_total": 837,
+  "frozen_sha256": {
+    "before": "8e15396127866470311555d016da25c79762e41e91c4728bb982ed8a697ef72b",
+    "after": "8e15396127866470311555d016da25c79762e41e91c4728bb982ed8a697ef72b",
+    "pass": true
+  },
+  "router_checksum": {
+    "before": "5c4704b2d2f31dc76e1a04b098fc056d14a9743924630489e1409357d027e17d",
+    "after": "5c4704b2d2f31dc76e1a04b098fc056d14a9743924630489e1409357d027e17d",
+    "pass": true
+  },
+  "router_bias_checksum": {
+    "before": "1eca1976c199bbae37dc0fc62470114412317e87790cfe310a6af4e497c8d1b5",
+    "after": "1eca1976c199bbae37dc0fc62470114412317e87790cfe310a6af4e497c8d1b5",
+    "expected": true,
+    "buffers": 8,
+    "pass": true,
+    "rule": "the bias stays as delivered; update_router_bias() is never called"
+  },
+  "optimizer_routing": {
+    "before": {
+      "muon_matrices": 440,
+      "muon_params": 165675008,
+      "param_groups": [
+        {
+          "scope": "routed_only",
+          "count": 384,
+          "base_lr": 0.004,
+          "ns_schedule": "keller",
+          "head_partition": null
+        },
+        {
+          "scope": "shared_only",
+          "count": 24,
+          "base_lr": 0.0004,
+          "ns_schedule": "keller",
+          "head_partition": null
+        },
+        {
+          "scope": "attn_unpart",
+          "count": 32,
+          "base_lr": 0.0004,
+          "ns_schedule": "keller",
+          "head_partition": null
+        }
+      ],
+      "muon_lr": 0.004,
+      "muon_wd": 0.1,
+      "ns_steps": 5,
+      "scope": "attn_plus_mlp",
+      "shared_lr": 0.0004,
+      "attn_lr": 0.0004,
+      "ns_schedule": "keller",
+      "headwise_attn": false,
+      "mix_key": "t10_20pct",
+      "steps": 243,
+      "checkpoints": [
+        243
+      ]
+    },
+    "after": {
+      "muon_matrices": 440,
+      "muon_params": 165675008,
+      "param_groups": [
+        {
+          "scope": "routed_only",
+          "count": 384,
+          "base_lr": 0.004,
+          "ns_schedule": "keller",
+          "head_partition": null
+        },
+        {
+          "scope": "shared_only",
+          "count": 24,
+          "base_lr": 0.0004,
+          "ns_schedule": "keller",
+          "head_partition": null
+        },
+        {
+          "scope": "attn_unpart",
+          "count": 32,
+          "base_lr": 0.0004,
+          "ns_schedule": "keller",
+          "head_partition": null
+        }
+      ],
+      "muon_lr": 0.004,
+      "muon_wd": 0.1,
+      "ns_steps": 5,
+      "scope": "attn_plus_mlp",
+      "shared_lr": 0.0004,
+      "attn_lr": 0.0004,
+      "ns_schedule": "keller",
+      "headwise_attn": false,
+      "mix_key": "t10_20pct",
+      "steps": 243,
+      "checkpoints": [
+        243
+      ]
+    }
+  },
+  "telemetry": {
+    "optim_seconds": 43.01962447299502,
+    "train_seconds": 374.10442016199977,
+    "optim_share": 0.1149936278602805,
+    "zero_grad_skipped_total": 837,
+    "optimizer_steps": 243,
+    "trainable_mlp_matrices": 440
+  },
+  "peak_allocated_bytes": 18196848128,
+  "rows": {
+    "train": 4879,
+    "eval": 147
+  },
+  "arm_wall_seconds": 640.79,
+  "mix_meta": {
+    "out_path": "/content/s32_mount/_work/train_t10_20pct.jsonl",
+    "sha256": "2a328e8d7a6abb6c2e5cd6e1bb38ec18b36fe1805d3cd46a84b2da2aa75f321c",
+    "chat_rows": 3903,
+    "replay_rows": 976,
+    "total_rows": 4879,
+    "target_replay_row_frac": 0.2,
+    "actual_replay_row_frac": 0.200041,
+    "chat_sup_tokens": 273662,
+    "replay_sup_tokens": 498736,
+    "actual_replay_tok_frac": 0.645698
+  }
+}

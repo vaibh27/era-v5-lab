@@ -1,31 +1,44 @@
 """Build the V3-PT-010 profile of one rl_job_v1 run from its own files (rl/metrics.jsonl, step jsons, the run folder manifest), through
 capstone/native_profile.build_profile; add p50/p95 step time, useful-token and trained-target rates, peak memory, and the start costs.
 
-    python profile_report.py OUTDIR LABEL DECODER DEVICE_LABEL > profile_LABEL.json
+    python profile_report.py OUTDIR LABEL DECODER DEVICE_LABEL [DECLARATION.json] > profile_LABEL.json
+
+The workload identity is DERIVED from the run's own artifacts (checkpoint content, codec and template pins, the ordered task cohort and its prompt
+content, the verifier and stop protocol, the full semantic config) and recorded in OUTDIR/run_identity.json. DECLARATION.json is optional: its
+`thresholds` are the quality and retention thresholds (policy, required there or in the train config), and any identity field it also states is only
+CHECKED against the derived one; a disagreement refuses before a profile is made.
+"""
+"""Build the V3-PT-010 profile of one rl_job_v1 run from its own files (rl/metrics.jsonl, step jsons, the run's own configuration), through
+capstone/native_profile.build_profile; add p50/p95 step time, useful-token and trained-target rates, peak memory, and the start costs.
+
+    python profile_report.py OUTDIR LABEL DECODER DEVICE_LABEL [DECLARATION.json] > profile_LABEL.json
+
+The workload identity is SEALED by the job before the trainer is dispatched (OUTDIR/run_identity.json; native_profile.seal_run_identity) from the run's own
+configuration: its adapter configuration and the run folder that names (model dimensions and vocabularies), the selected task file and cohort, the
+checkpoint, the codec pins and the template. This collector only VERIFIES it: a folder with no sealed identity, artifacts that changed since the seal,
+a completion record that does not name it, or a missing selected task file refuses. Nothing is read from a home folder. DECLARATION.json is optional:
+its `thresholds` are the quality and retention thresholds (policy, required there or in the train config), and any identity field it also states is
+only CHECKED against the sealed one.
 """
 import json
 import statistics
 import sys
 from pathlib import Path
 
-HOME = Path.home()
-REPO = HOME / "gpu_native"
-sys.path.insert(0, str(REPO / "teams/10-post-training/capstone"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import native_profile as npf  # noqa: E402
 
 out, label, decoder, device_label = Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
 rows = [json.loads(l) for l in (out / "rl" / "metrics.jsonl").read_text().splitlines() if l.strip()]
 steps = [r for r in rows if "times_s" in r]
 cfg = json.loads(json.dumps(__import__("yaml").safe_load((out / "rl_config.yaml").read_text())))
-man = json.loads((HOME / "gpu_work/run/manifest.json").read_text())
-model = man["config"]["model"]
-res = {n: json.loads((out / f"{n}.json").read_text()) for n in ("env", "guard", "pins", "pool", "tricks", "rl") if (out / f"{n}.json").exists()}
-sys.path[:0] = [str(REPO / "teams/10-post-training/rl-loop"), str(REPO / "teams/10-post-training/rl-data"), str(REPO / "teams/10-post-training/sft")]
-import rl_job_v1 as job  # noqa: E402
-from native_protocol import NativeProtocol  # noqa: E402
-nat = NativeProtocol.from_config(__import__("yaml").safe_load((HOME / "gpu_work/native.yaml").read_text()), Path("/"))
-ids = (out / "train_ids.txt").read_text().split() + (out / "heldout_ids.txt").read_text().split()
-plen = job.prompt_lengths(None, HOME / "gpu_work/fixture/cc.jsonl", ids, native=nat)
+declaration = json.loads(Path(sys.argv[5]).read_text()) if len(sys.argv) > 5 else {}
+ident = npf.verify_run_identity(out, cfg, declaration.get("thresholds"), declaration)
+if decoder != ident["decoder"]:    # V9-PT-002: the decoder label must be the one the run's own train config selected
+    raise SystemExit(f"decoder {decoder!r} is not the run's own train.sampler {ident['decoder']!r}: refusing")
+chosen = ident["selected_model"]
+model = chosen["model"]
+plen_min, plen_max, plen_mean = ident["prompt_tokens_min_max_mean"]
 step_s = [r["step_s"] for r in steps]
 q = lambda xs, p: sorted(xs)[min(len(xs) - 1, max(0, round(p * (len(xs) - 1))))]  # nearest rank over the measured steps
 rss = out / "peak_rss.json"        # written by run_rl.py at exit: the process's peak resident set, for a run on a device without an allocator record
@@ -37,15 +50,16 @@ phases = npf.phases_from_run(out, steps, state_s)
 outer = json.loads((out / "summary.json").read_text())["outer_wall_seconds"]
 steps_total = sum(step_s)
 profile_in = {
-    "valid_vocab_size": 1287967, "head_vocab_size": model["vocab_size"],
-    "model": {k: model[k] for k in ("n_layer", "n_embd", "n_head", "n_kv_head", "block_size", "ke_max_pos")} | {"moe": model["moe"]},
-    "compute_dtype": cfg["train"].get("autocast", "fp32"), "storage_dtype": "float32", "context": model["block_size"],
-    "prompt_tokens": max(plen.values()), "action_tokens": cfg["train"]["max_new"], "groups": cfg["train"]["prompts_per_step"], "k": cfg["train"]["k"],
-    "decoder": decoder, "verifier": "stand-in coin (docker stdio runner probed, not used for reward)", "optimizer": "adamw fp32 master, objective_v1",
+    "valid_vocab_size": chosen["valid_vocab_size"], "head_vocab_size": chosen["head_vocab_size"], "model": model,
+    "compute_dtype": cfg["train"].get("autocast", "fp32"), "storage_dtype": ident["labels"]["storage_dtype"], "context": chosen["context"],
+    "prompt_tokens": plen_max, "action_tokens": cfg["train"]["max_new"], "groups": cfg["train"]["prompts_per_step"], "k": cfg["train"]["k"],
+    "decoder": decoder, "verifier": ident["labels"]["verifier"], "optimizer": ident["labels"]["optimizer"],
     "device": device_label, "phases_s": phases, "outer_wall_s": outer, **{k: v for k, v in counts.items() if k != "peak_memory_kind"},
+    "workload": ident["workload"], "workload_source": ident["workload_source"], "run_identity": ident["run_identity"],
+    "controls": npf.controls_from_train(cfg["train"]),
 }
 prof = npf.build_profile(profile_in)
-extra = {"label": label, "prompt_tokens_min_max_mean": [min(plen.values()), max(plen.values()), round(statistics.mean(plen.values()), 1)],
+extra = {"label": label, "prompt_tokens_min_max_mean": [plen_min, plen_max, plen_mean],
          "steps": len(steps), "updates": counts["updates"], "optimizer_steps": counts["optimizer_steps"], "rollout_rounds": counts["rollout_rounds"],
          "learner_target_exposures": counts["learner_target_exposures"], "step_s_p50": q(step_s, 0.5), "step_s_p95": q(step_s, 0.95), "step_s_first": step_s[0],
          "step_s_median_after_first": statistics.median(step_s[1:]) if len(step_s) > 1 else None,

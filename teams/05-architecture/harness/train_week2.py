@@ -398,11 +398,14 @@ def main():
     p.add_argument("--from-step", type=int, help="Restore exactly this committed step; never fall back")
     args = p.parse_args()
     exposure = None
+    exposure_restored = False
     if args.exposure_budget or args.paid_launch or os.environ.get("AXIOM_PAID_LAUNCH", "").strip().lower() in ("1", "true", "yes"):
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "10-post-training" / "rl-loop"))
         import exposure_guard
         _block = json.loads(args.exposure_budget.read_text(encoding="utf-8")) if args.exposure_budget else None
-        exposure = exposure_guard.from_config(_block, Path(args.out).name, paid_launch=args.paid_launch)   # refuses a paid launch without the budget
+        # The guard's run id is --run-id, so every attempt of one run shares it and the next attempt frees a killed attempt's hold. Quality runs
+        # always have it (the Team 7 store requires it); without it, the id is the --out folder name, which is new for every attempt.
+        exposure = exposure_guard.from_config(_block, args.run_id or Path(args.out).name, paid_launch=args.paid_launch)   # refuses a paid launch without the budget
     if args.eval_batch_tokens < 1:
         p.error("--eval-batch-tokens must be at least 1; there is no default")
     rollback_requested = args.from_step is not None
@@ -606,6 +609,11 @@ def main():
             )
         except (RuntimeError, ValueError) as error:
             p.error(f"--mixture-config: {error}")
+        # The exposure meter counts non-padding tokens with the trainer's pad id; the loader pads with its own config's pad id. They must be equal, or the
+        # count is wrong without any error (Team 5's review of #1747).
+        if mixture.pad_id() is not None and mixture.pad_id() != artifacts.pad_id:
+            p.error(f"--mixture-config: the loader pads rows with id {mixture.pad_id()} but the trainer's artifacts use pad id {artifacts.pad_id}; "
+                    "the non-padding token count would be wrong. Make the stage config's pad_id equal to the tokenizer's")
         # Held-out guard (TSAI's review of #1006): the exact-document overlap check below reads a JSONL file and
         # cannot see shards, so a leak check that covers the loader's shards is required instead.
         if args.leak_check is None:
@@ -885,6 +893,16 @@ def main():
     if data_load_started is not None:
         manifest["data_load_seconds"] = data_load_seconds
     checkpointer = None
+
+    def reconcile_exposure(skip=None):
+        """V8-PK-003 (SHARED-FILE change): a prepared ledger checkpoint becomes the accepted parent only once its model commit is confirmed by the
+        checkpointer (last_commit_step reached its step). A save that never committed stays prepared until abandon() or the failure path.
+        `skip` is the reference of a snapshot that just failed: it is never confirmed here."""
+        if exposure is None or checkpointer is None or checkpointer.last_commit_step is None:
+            return
+        done = [ck for ck in exposure.prepared() if ck != skip and int(re.search(r":step(\d+)\.a\d+$", ck).group(1)) <= checkpointer.last_commit_step]
+        if done:
+            exposure.confirm(done[-1])
     checkpoint_errors = (NonfiniteTrainingError,)
     if args.checkpoint_store:
         try:
@@ -1027,6 +1045,9 @@ def main():
         tokens = info["tokens"]
         committed_path = info["from_path"]
         history = progress.history
+        if exposure is not None:   # V7-PK-004: the accepted lineage follows the checkpoint that was loaded; spent never goes down
+            exposure.restore(history.get("exposure"))
+            exposure_restored = True
         if growth_stage is not None and tuple(history.get("route_window", (0, 0))) != route_window:
             p.error("Committed protection window differs")
         if completed == 0:
@@ -1126,11 +1147,35 @@ def main():
             progress.history["initial_optimizer"] = initial_optimizer
         if inactive_mtp:
             model.mtp_head.requires_grad_(False)
+        reconcile_exposure()       # an earlier asynchronous save may have committed by now
+        if exposure is not None:   # V7-PK-004: the ledger checkpoint is named in the saved state; V8-PK-003: it is only PREPARED until the commit is confirmed
+            exposure.checkpoint(f"step{completed}")
+            current_ref = exposure.prepared()[-1]
+            progress.history["exposure"] = exposure.state()
+        saved = False
+        raised = True
         try:
             saved = checkpointer.save(
                 completed, model, optimizers, progress, probe, tokens=tokens, reason=reason
             )
+            raised = False
         finally:
+            if exposure is not None and raised:
+                # V10-PK-003: the save raised, so this snapshot is not the parent. An earlier upload may have committed while the save joined it:
+                # that commit is confirmed now. Earlier references whose outcome is not known yet stay pending. The trainer's failure path
+                # (reconcile, then fail) decides them and returns the frontier to the last confirmed model. An accounting error here is
+                # attached to the error that is propagating and never replaces it.
+                original = sys.exc_info()[1]
+                try:
+                    reconcile_exposure(skip=current_ref)
+                except Exception as accounting:  # noqa: BLE001
+                    if original is not None:
+                        original.exposure_reconcile_error = accounting
+                        if hasattr(original, "add_note"):
+                            original.add_note(f"the exposure reconciliation also failed: {accounting!r}")
+            # V9-PK-002: a save that RETURNED false (skipped, e.g. local disk short) does not restore the model: training continues from the updates
+            # already applied. Its prepared ledger checkpoint stays in the chain, so the next successful save names a lineage that holds those
+            # events; the unconfirmed one is never the durable parent. A terminal failure still abandons (final commit failed, exception path).
             if inactive_mtp:
                 model.mtp_head.requires_grad_(True)
             if initial_optimizer is not None:
@@ -1140,6 +1185,7 @@ def main():
             if args.local_retain:
                 if not checkpointer.wait():
                     checkpoint_exit(EXIT_RETRY, "checkpoint", "Save did not commit; retention skipped")
+                reconcile_exposure()
                 from ckpt.ckpt import run_retention, run_url
                 run_retention(run_url(args.checkpoint_store, run_id), keep=args.local_retain, protect_every=0)
         return saved
@@ -1204,12 +1250,31 @@ def main():
             log(row)
             if device.type == "cuda":
                 torch.cuda.empty_cache()  # execution-only (TSAI)
+        # Team 5 review of #1767 (problem 2): the initializer's lineage is settled BEFORE the step-0 save, so step 0 chains on this run's own parent and a refused paid launch commits nothing.
+        if exposure is not None and not exposure_restored:
+            initial = (checkpoint or {}).get("exposure") if checkpoint is not None else None
+            if checkpoint is not None:    # V8-PK-003: a loaded initializer (--resume, --growth-initial, --puzzle-initial) must say which accepted lineage it continues
+                from exposure_guard import paid_launch_requested
+                if initial is None and paid_launch_requested(args.paid_launch):
+                    p.error("The initializer carries no exposure parent (checkpoint['exposure']): a paid launch cannot continue an unknown ancestry")
+                if initial is not None and initial.get("ledger_id") == exposure.ledger.ledger_id:
+                    exposure.restore(initial)           # the same ledger: the lineage of the model that was loaded
+                else:
+                    if initial is not None:
+                        exposure.accept_foreign_parent(initial)   # another ledger (dense or previous stage): carried as data, never restored here
+                    exposure.restore(None)
+            else:   # V7-PK-004: no saved state was loaded: the model is the origin
+                exposure.restore(None)
         if args.checkpoint_at_start and not args.resume and not args.resume_committed:
             if not save_committed("start"):
                 if checkpointer.any_fenced():
                     checkpoint_exit(EXIT_FATAL, "FencedError", "Initialization lost ownership before step zero committed")
                 checkpoint_exit(EXIT_RETRY, "crash", "Step-0 Team 7 checkpoint was skipped")
             committed_start = checkpointer.wait()
+            if committed_start:
+                reconcile_exposure()
+            elif exposure is not None:
+                exposure.abandon()
             if checkpointer.any_fenced():
                 checkpoint_exit(EXIT_FATAL, "FencedError", "Initialization lost ownership before step zero committed")
             if not committed_start or checkpointer.last_commit_step != 0:
@@ -1494,6 +1559,10 @@ def main():
             else:
                 requested = True
             committed = checkpointer.wait()
+            if committed:
+                reconcile_exposure()
+            elif exposure is not None:
+                exposure.abandon()       # the final commit failed: nothing since the last confirmed model joins the accepted lineage
             if checkpointer.any_fenced():
                 checkpoint_exit(EXIT_FATAL, "FencedError", "A newer attempt owns the checkpoint run")
             if stop_signal is not None:
@@ -1532,6 +1601,7 @@ def main():
                     "ntp_trace": ntp_trace,
                     "rows": rows,
                     "wall_seconds": wall,
+                    **({"exposure": exposure.state()} if exposure is not None else {}),   # V8-PK-003: the native export names its exposure parent and authority identity
                     **({"growth_native": {
                         "schema_version": 1, "identity": identity,
                         "optimizer_layout": growth_optimizer_layout, "lineage": growth_lineage,
@@ -1570,9 +1640,23 @@ def main():
             encoding="utf8",
         )
     except checkpoint_errors as error:
+        if exposure is not None:
+            try:
+                reconcile_exposure()       # a commit that did complete counts; one that did not stays out (V8-PK-003)
+            except Exception:  # noqa: BLE001
+                pass
+            exposure.fail_quietly(error)   # V7-PK-004: an open hold is charged, the lineage returns to the last checkpoint
         if checkpointer is None:
             raise
         checkpoint_exit(EXIT_FATAL, type(error).__name__, str(error))
+    except BaseException as error:
+        if exposure is not None:
+            try:
+                reconcile_exposure()
+            except Exception:  # noqa: BLE001
+                pass
+            exposure.fail_quietly(error)
+        raise
     finally:
         if watchdog is not None:
             watchdog.close()

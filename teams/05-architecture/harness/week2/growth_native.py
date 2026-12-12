@@ -93,7 +93,7 @@ def _restore_model(checkpoint, identity, artifacts):
     return model, optimizer
 
 
-def convert_native_stage(parent_directory, template_directory, output_directory, artifacts):
+def convert_native_stage(parent_directory, template_directory, output_directory, artifacts, require_exposure_parent=False):
     parent_directory, template_directory, output_directory = map(Path, (parent_directory, template_directory, output_directory))
     target, target_manifest, target_id = _pair(template_directory)
     stage = target_id["growth_stage"]
@@ -157,6 +157,12 @@ def convert_native_stage(parent_directory, template_directory, output_directory,
     target["model"], target["optimizer"] = target_model.state_dict(), target_optimizer.state_dict()
     for key in ("stream", "torch_rng", "cuda_rng", "python_rng", "numpy_rng"):
         target[key] = copy.deepcopy(source[key])
+    if source.get("exposure"):    # V8-PK-003 (SHARED-FILE change): the converted initializer carries the source's exposure parent and authority identity
+        target["exposure"] = copy.deepcopy(source["exposure"])
+        lineage["exposure_parent"] = dict(ledger_id=source["exposure"]["ledger_id"], checkpoint=source["exposure"]["checkpoint"],
+                                          identity=source["exposure"]["identity"], authority=source["exposure"].get("authority"))
+    elif require_exposure_parent:
+        raise ValueError("Conversion requires an exposure parent: the source checkpoint carries no exposure state (checkpoint['exposure'])")
     target["growth_native"]["lineage"] = lineage
     target["wall_seconds"] = 0.0
     if output_directory.exists() and any(output_directory.iterdir()):

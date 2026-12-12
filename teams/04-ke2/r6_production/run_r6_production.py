@@ -5,7 +5,7 @@
 
 For each attention path, one pytest process runs teams/05-architecture/tests/test_r6_lattn_reversible.py with
 production_stack registered as r6_reference_stack, so the test file's make_stack() builds KE2's stack. The test file is
-refused if its sha256 differs from #1327's (79eb9c59). Every run prints which files are production and which are TEMPORARY
+refused if its sha256 differs from #1327's at 8408b9ca. Every run prints which files are production and which are TEMPORARY
 stand-ins (production_stack.py's docstring has the list).
 
 Written to --out: <path>.log (pytest's output, with a header naming the code commit) and r6_production.json (per path: the
@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parents[2]
 TEST = LAB / "teams/05-architecture/tests/test_r6_lattn_reversible.py"
-TEST_SHA256 = "c2b462de94ea4f9ac74f50b7853677476306958c1de81c6308bd1a7525adf5a7"  # #1327 at 79eb9c59, LF
+TEST_SHA256 = "661d5d9e797c499a6d2be6a83bdd9fc820b585f93fea12e3a8e29a00382a7a02"  # #1327 after #1780 (8408b9ca), LF
 EXPECTED_TESTS = 41
 
 
@@ -108,7 +108,7 @@ def main(argv=None) -> int:
         ap.error("--out is required")
     sha = sha_of_test_file()
     if sha != TEST_SHA256:
-        raise SystemExit(f"{TEST.name}: sha256 {sha}; this run is for #1327's file {TEST_SHA256} (79eb9c59)")
+        raise SystemExit(f"{TEST.name}: sha256 {sha}; this run is for #1327's file {TEST_SHA256} (8408b9ca)")
     a.out.mkdir(parents=True, exist_ok=True)
     commit = code_commit()
     report = {"check": "#1327's R6 tests (unchanged) on KE2's production-shaped stack, TEMPORARY stand-ins for block, "

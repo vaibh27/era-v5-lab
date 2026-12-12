@@ -1,0 +1,12 @@
+start 2026-12-09T17:51:04Z
+10 runs of: python3 -m pytest -q -p no:cacheprovider teams/02-data-b/pipeline/test_stream_v1.py::WorkerLoss::test_sigkill_of_the_worker_ends_the_stage_and_its_descendant_and_stops_all_writes
+run 1: 1 passed in 0.99s
+run 2: 1 passed in 0.96s
+run 3: 1 passed in 0.96s
+run 4: 1 passed in 0.98s
+run 5: 1 failed in 0.59s
+run 6: 1 failed in 0.60s
+run 7: 1 passed in 0.98s
+run 8: 1 passed in 1.11s
+run 9: 1 passed in 0.98s
+run 10: 1 passed in 0.97s

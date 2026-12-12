@@ -25,6 +25,8 @@ def raw(**over):
             "prompt_tokens": 16, "action_tokens": 16, "groups": 2, "k": 2, "decoder": "policy", "verifier": "v", "optimizer": "adamw",
             "device": "cpu", "phases_s": {p: 1.0 for p in np_.PHASES}, "accepted_target_tokens": 100, "updates": 1, "peak_memory_gib": 2.0}
     base.update(over)
+    if base.get("workload") is not None and "run_identity" not in over:
+        base["run_identity"] = {"workload_sha256": np_.workload_digest(base["workload"]), "receipt_sha256": "f" * 64}
     return base
 
 

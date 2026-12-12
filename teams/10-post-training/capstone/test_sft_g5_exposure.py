@@ -129,3 +129,40 @@ def test_a_hard_killed_sft_run_does_not_cost_headroom_on_the_restart(standin, mo
     monkeypatch.setattr(eg.ExposureGuard, "fail", real_fail)
     _run(standin, "crashed", "full", "--save-every", "2", *with_budget(standin))
     assert totals(standin, "crashed")["reserved"] == 0
+
+
+# ---- V9-PT-001: capture is pure, and a durable save confirms its ledger checkpoint -----------------------------------------------------------------
+def test_v9_a_durable_local_save_confirms_its_ledger_checkpoint(standin, monkeypatch):
+    """Before: the checkpoint was prepared but never confirmed, so a failure rolled the accepted lineage back to nothing although the state file
+    on disk was good. Now the update-4 save is the accepted parent: a crash in update 6 keeps updates 1 to 4 accepted and drops update 5."""
+    restore = _die_in_update(monkeypatch, 6)
+    with pytest.raises(KeyboardInterrupt):
+        _run(standin, "crashed", "full", "--save-every", "2", *with_budget(standin))
+    restore()
+    t = totals(standin, "crashed")
+    state = torch.load(standin / "crashed" / "train_state.pt", map_location="cpu", weights_only=False)
+    assert t["accepted_lineage"] > 0 and t["accepted_lineage"] < t["processed"]
+    assert state["exposure"]["parent"] != state["exposure"]["checkpoint"] or state["exposure"]["parent"] is None  # the state names the checkpoint made for it
+    again = _run(standin, "crashed", "full", "--save-every", "2", *with_budget(standin))
+    assert again["resumed_from_step"] == 4
+
+
+def test_v9_capture_and_next_batch_id_are_pure_and_the_commit_confirms_the_ledger_checkpoint(standin, monkeypatch):
+    """Asking for the state or the next batch id twice gives the same answer and prepares no ledger checkpoint (before: each call made a new one, so the
+    same row position had a different trainer-state hash). After a Team 7 commit the newest save is the accepted parent."""
+    from test_sft_g5_resume_team7 import _t7
+    next_id, seen = sft_g5._Team7Resume.next_batch_id, []
+
+    def naming(self):
+        before = list(sft_g5._EXPOSURE.prepared())
+        first, second = next_id(self), next_id(self)
+        assert first == second                                   # the same position and rows give the same trainer-state hash
+        assert list(sft_g5._EXPOSURE.prepared()) == before       # and no checkpoint was made by looking
+        seen.append(first)
+        return first
+
+    monkeypatch.setattr(sft_g5._Team7Resume, "next_batch_id", naming)
+    _run(standin, "a", "full", *_t7(standin, "a", 1), *with_budget(standin))
+    assert seen
+    t = totals(standin, "a")
+    assert t["frontier"].startswith("a:final.a") and 0 < t["accepted_lineage"] <= t["processed"]   # V10-PT-002: the final snapshot follows the state6 save and is the parent now

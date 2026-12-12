@@ -148,6 +148,31 @@ def test_a_short_model_name_is_found_unless_the_layout_lists_the_file():
         assert pr.hardware(d, []) == []
 
 
+def test_a_binary_file_with_a_hardware_name_by_chance_goes_in_only_by_name_and_sha256():
+    with tempfile.TemporaryDirectory() as d:
+        files = {"t.npz": b"PK\0\0" + MODELS[0].encode() + b"\0", "u.txt": ("one\n" + MODELS[0]).encode()}
+        for f, data in files.items():
+            with open(os.path.join(d, f), "wb") as h:
+                h.write(data)
+        kept, good = sorted(files), hashlib.sha256(files["t.npz"]).hexdigest()
+        assert pr.hardware(d, kept) == ["t.npz line 1", "u.txt line 2"]
+        assert pr.hardware(d, kept, (), {"t.npz": good}) == ["u.txt line 2"]
+        assert pr.hardware(d, kept, (), {"t.npz": "0" * 64}) == ["t.npz does not have the sha256 of the layout", "u.txt line 2"]
+        u = hashlib.sha256(files["u.txt"]).hexdigest()
+        assert pr.hardware(d, ["u.txt"], (), {"u.txt": u}) == ["u.txt is allowed and is not a binary file"]
+        assert pr.hardware(d, ["u.txt"], (), {"t.npz": good}) == ["t.npz is allowed and does not go in", "u.txt line 2"]
+
+
+def test_the_files_allowed_for_a_hardware_name_by_chance_have_the_sha256_of_the_layout():
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(pr.__file__)), *[".."] * 4))
+    with open(os.path.join(os.path.dirname(os.path.abspath(pr.__file__)), "layout.json"), encoding="utf-8") as h:
+        allow = json.load(h).get("allow_hardware", {})
+    for f, sha in allow.items():
+        assert f.endswith(".npz"), f
+        with open(os.path.join(root, f), "rb") as h:
+            assert hashlib.sha256(h.read()).hexdigest() == sha, f
+
+
 def test_held_back_files_are_found_by_path_and_by_code():
     with tempfile.TemporaryDirectory() as d:
         files = {"a/kas_x.py": "", "a/kas/x.md": "", "a/b.py": "x = 1\nhead = KASH" "ead()\n", "a/c.py": "def fold_kas_x():\n",

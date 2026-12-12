@@ -42,7 +42,8 @@ ROLES = {
                         "10-post-training/capstone/sft_job_v1.py", "10-post-training/capstone/sft_g5.py"],
             "artifacts": ("dictionary", "encoder", "byte_table")},
     "rl": {"entries": ["10-post-training/rl-loop/train.py"], "artifacts": ("dictionary", "encoder", "byte_table")},
-    "trainer": {"entries": ["06-performance/dataio/mixture/loader.py"], "artifacts": ("dictionary", "byte_table")},
+    "trainer": {"entries": ["06-performance/dataio/mixture/loader.py", "05-architecture/harness/train_week2.py"],   # V9-PK-003: the loader AND the learner it feeds
+                "artifacts": ("dictionary", "byte_table")},
 }
 BYTE_TABLE_PIN = "5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb"
 
@@ -124,6 +125,130 @@ ENV_DIR = HERE / "env"
 # V6-PK-003: optional packages by capability. A package is required only when its capability is selected (--capability NAME), by BOTH the requirements gate and
 # the import gate. dedup is off in the main run (#1392, #1582); the native RL samplers (policy, g5_batch) do not need vllm.
 CAPABILITY_PACKAGES = {"cpu-worker": {"dedup": {"pandas", "scipy", "pygments"}}, "rl": {"vllm": {"vllm"}}}
+
+
+def capability_problems(role, capabilities=()):
+    """V7-PK-003: a capability name must exist and belong to the role it is selected for. A typo or a role mismatch is refused, not ignored."""
+    known = {c for tbl in CAPABILITY_PACKAGES.values() for c in tbl}
+    out = []
+    for cap in capabilities:
+        if cap not in known:
+            out.append(f"unknown capability {cap!r} (known: {sorted(known)})")
+        elif cap not in CAPABILITY_PACKAGES.get(role, {}):
+            out.append(f"capability {cap!r} is not available for role {role} (it belongs to {sorted(r for r, t in CAPABILITY_PACKAGES.items() if cap in t)})")
+    return out
+
+
+def qualify(role, capabilities=()):
+    """V7-PK-003: EXECUTE a tiny selected route in this interpreter, so the receipt says more than 'the packages are installed'. Returns [(name, ok, detail)].
+    cpu-worker: a Parquet write and read and a text fix (and a pandas/scipy step when dedup is selected). sft, rl and trainer: one forward, backward and
+    optimizer step of a tiny model. A capability is qualified by really using it (dedup: pandas and scipy; vllm: the import of the engine class)."""
+    import tempfile
+    out = []
+
+    def attempt(name, fn):
+        try:
+            out.append((name, True, str(fn())))
+        except BaseException as e:  # noqa: BLE001
+            out.append((name, False, f"{type(e).__name__}: {e}"[:300]))
+    if role == "cpu-worker":
+        def parquet():
+            import pyarrow as pa
+            import pyarrow.parquet as pq
+            with tempfile.TemporaryDirectory() as d:
+                pq.write_table(pa.table({"text": ["a", "b", "c"]}), f"{d}/t.parquet")
+                return pq.read_table(f"{d}/t.parquet").num_rows
+        attempt("parquet write and read", parquet)
+        attempt("text fix", lambda: __import__("ftfy").fix_text("caf\u00c3\u00a9"))
+        if "dedup" in capabilities:
+            def dedup():
+                import pandas as pd
+                import scipy.sparse as sp
+                return int(pd.DataFrame({"a": [1, 2, 3]}).a.sum()) + int(sp.eye(3).sum())
+            attempt("dedup: pandas and scipy step", dedup)
+    else:
+        def step():
+            import torch
+            m = torch.nn.Linear(4, 2)
+            o = torch.optim.SGD(m.parameters(), lr=0.1)
+            loss = m(torch.ones(3, 4)).pow(2).mean()
+            loss.backward()
+            o.step()
+            return f"loss {float(loss):.4f}"
+        attempt("tiny forward, backward, optimizer step", step)
+
+        def checkpoint_round_trip():   # V8-PK-004: the learner's checkpoint and restore, not only one update
+            import io
+            import torch
+            m = torch.nn.Linear(4, 2)
+            o = torch.optim.AdamW(m.parameters(), lr=0.1)
+            m(torch.ones(3, 4)).pow(2).mean().backward()
+            o.step()
+            buf = io.BytesIO()
+            torch.save({"model": m.state_dict(), "optim": o.state_dict()}, buf)
+            buf.seek(0)
+            state = torch.load(buf, weights_only=False)
+            m2 = torch.nn.Linear(4, 2)
+            m2.load_state_dict(state["model"])
+            assert all(torch.equal(a, b) for a, b in zip(m.state_dict().values(), m2.state_dict().values())), "restored weights differ"
+            o2 = torch.optim.AdamW(m2.parameters(), lr=0.1)
+            o2.load_state_dict(state["optim"])
+            return "saved, restored, bit-equal"
+        attempt("checkpoint save and restore round trip", checkpoint_round_trip)
+        if "vllm" in capabilities:
+            attempt("vllm: engine class imports", lambda: __import__("vllm").LLM.__name__)
+    return out
+
+
+ENTRY_IMPORT = r'''
+import importlib, importlib.util, sys
+from pathlib import Path
+f = Path(sys.argv[1]).resolve()
+# V9-PK-003: load the file with its REAL package root and module identity, as the deployed launch does. A file inside a package (every parent up to the
+# root has an __init__.py) is imported by its dotted name from the first directory that is not a package; any other file is registered in sys.modules
+# under its name BEFORE it runs, so a postponed-annotation dataclass (which looks its own module up in sys.modules) loads.
+root, parts = f.parent, [f.stem]
+while (root / "__init__.py").exists() and root.parent != root:
+    parts.insert(0, root.name)
+    root = root.parent
+sys.path.insert(0, str(f.parent))
+if len(parts) > 1:
+    sys.path.insert(0, str(root))
+    importlib.import_module(".".join(parts))
+else:
+    spec = importlib.util.spec_from_file_location("_entry_under_test", f)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["_entry_under_test"] = mod
+    spec.loader.exec_module(mod)   # runs the module as it is deployed: every module-level import and definition; a __main__ guard keeps it from starting work
+print("entrypoint loaded:", f.name)
+'''
+
+
+def entrypoint_checks(role, timeout=180):
+    """V8-PK-004: EXECUTE every selected entry file of the role in a fresh interpreter (module level, as deployed): a broken entrypoint, a syntax error or a missing
+    module fails here, before launch. Returns [(name, ok, detail)]."""
+    import subprocess
+    out = []
+    for rel in ROLES[role]["entries"]:
+        f = TEAMS / rel
+        if not f.exists():
+            out.append((f"entrypoint {rel}", False, "the file does not exist"))
+            continue
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", ENTRY_IMPORT, str(f)], capture_output=True, text=True, timeout=timeout, cwd=str(f.parent))
+            out.append((f"entrypoint {rel}", r.returncode == 0, (r.stdout.strip() or r.stderr.strip())[-300:]))
+        except subprocess.TimeoutExpired:
+            out.append((f"entrypoint {rel}", False, f"did not finish in {timeout}s"))
+    return out
+
+
+def artifact_checks(role, report):
+    """V8-PK-004: every artifact the role needs must be present and equal to its pin; a missing native asset fails the role. Returns [(name, ok, detail)]."""
+    out = []
+    for k in ROLES[role]["artifacts"]:
+        status, problems = report[k]
+        out.append((f"artifact {k}", status == "ok", status if status == "ok" else (f"{status}: " + "; ".join(problems[:3]) if problems else status)))
+    return out
 
 
 def optional_packages(role, capabilities=()):
@@ -333,6 +458,34 @@ def byte_table_status(bt_dir):
     return ("ok" if not problems else "changed"), problems
 
 
+SELECTED_SPECS = {   # the selected route's values per dictionary (the stage command's own): vocab, EOS, special range, forced rows
+    "12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584": {
+        "vocab_size": 1287967, "eos_id": 130822, "special_start": 130725, "special_end": 131072, "forced_rows": 12, "forced_start": 1131072}}
+
+
+def native_spec(manifest):
+    """The selected route's values for the dictionary whose manifest this is, or None when no route is pinned for it."""
+    got = SELECTED_SPECS.get(manifest.get("dictionary_sha256"))
+    return None if got is None else {**got, "dictionary_sha256": manifest["dictionary_sha256"], "byte_table_sha256": BYTE_TABLE_PIN}
+
+
+def route_checks(dict_dir, encoder, bt_dir):
+    """V9-PK-003: run the tiny selected route (converter, native encoder through the shard writer, strict reader, byte-table decode, learner step
+    and resume) with the given assets. Returns {"checks": [(name, ok, detail)], "receipt": the route's report, bound to the identities that ran}.
+    Without the assets, or with a dictionary no route is pinned for, every check fails: nothing is skipped."""
+    if str(HERE) not in sys.path:   # run with -I, the script's own folder is not on the path
+        sys.path.insert(0, str(HERE))
+    import native_route
+    if not (dict_dir and encoder and bt_dir):
+        return {"checks": [("native route", False, "needs --dict-dir, --encoder and --byte-table-dir: the route is not run without them")], "receipt": None}
+    manifest_file = pathlib.Path(dict_dir) / "MANIFEST.json"
+    spec = native_spec(json.loads(manifest_file.read_text())) if manifest_file.is_file() else None
+    if spec is None:
+        return {"checks": [("native route", False, "no selected-route spec is pinned for this dictionary (or its MANIFEST.json is missing)")], "receipt": None}
+    report = native_route.run_route(dict_dir, encoder, bt_dir, spec)
+    return {"checks": [(f"route {n}", ok, d) for n, ok, d in report["steps"]], "receipt": report}
+
+
 def artifact_report(dict_dir, encoder, bt_dir):
     pins = json.loads((TEAMS / "02-data-b" / "pipeline" / "pins_v1.json").read_text())["pins"]
     return {"dictionary": dictionary_status(dict_dir, pins["dictionary_sha256"]), "encoder": encoder_status(encoder, pins["encoder_sha256"]),
@@ -349,21 +502,51 @@ def main(argv=None):
     ap.add_argument("--role", choices=sorted(ROLES))
     ap.add_argument("--receipt", help="V6-PK-003: write the environment receipt of the role (versions, platform, entry hashes) to this file")
     ap.add_argument("--capability", action="append", default=[], help="V6-PK-003: an optional capability the role uses (dedup for cpu-worker, vllm for rl); its packages are then required")
+    ap.add_argument("--qualify", action="store_true", help="V7-PK-003: also run a tiny selected route in this interpreter; the receipt then records the qualification beside the package discovery")
+    ap.add_argument("--native-route", action="store_true", help="V9-PK-003: with --qualify, also run the tiny native route with the given assets (converter, encoder, writer, reader, learner step and resume); the receipt carries its report")
     ap.add_argument("--dict-dir")
     ap.add_argument("--encoder")
     ap.add_argument("--byte-table-dir")
     a = ap.parse_args(argv)
+    if a.native_route and not a.qualify:
+        print("preflight: --native-route needs --qualify: the route is only run as part of the qualification, and is not silently skipped", file=sys.stderr)
+        return 1
     report = artifact_report(a.dict_dir, a.encoder, a.byte_table_dir)
     problems = {"registry": registry_problems(a.registry), "imports": import_problems(), "pins": pin_problems(),
                 "artifacts": [f"{k}: {p}" for k, (_, ps) in report.items() for p in ps]}
     if a.role:
+        problems["capability"] = capability_problems(a.role, a.capability)
         problems["runtime"] = role_import_problems(a.role, a.capability)
         problems["environment"] = role_environment_problems(a.role, a.capability)
-        if a.receipt:
-            pathlib.Path(a.receipt).write_text(json.dumps(environment_receipt(a.role, a.capability), indent=1, sort_keys=True), encoding="utf-8")
+        executed = None
+        if a.qualify and not problems["capability"]:
+            executed = qualify(a.role, a.capability) + entrypoint_checks(a.role) + artifact_checks(a.role, report)   # V8-PK-004: the selected entrypoints and artifacts, executed
+            if a.native_route:
+                routed = route_checks(a.dict_dir, a.encoder, a.byte_table_dir)
+                executed += routed["checks"]
+            problems["qualification"] = [f"{n}: {d}" for n, ok, d in executed if not ok]
         problems["artifacts"] += [f"{k}: required by role {a.role} and not given" for k in ROLES[a.role]["artifacts"] if report[k][0] == "not_checked"]
     held = sum(1 for r in csv.DictReader((a.registry or HERE / "source_registry_v1.csv").open(encoding="utf-8", newline="")) if r["status"] == "HELD_NO_ROUTE")
     ok = not any(problems.values())
+    if a.role and a.receipt:   # V8-PK-004: the FINAL receipt is written last, from the whole run: it binds every check, the global status, the arguments, the artifact hashes and the exit code
+        rec = environment_receipt(a.role, a.capability)
+        rec["discovery"] = "packages found by name and version only"
+        rec["qualification"] = ({"executed": [{"check": n, "ok": ok_, "detail": d} for n, ok_, d in executed]} if executed is not None
+                                else "not executed (run with --qualify in the deployed image)")
+        if a.native_route and executed is not None:
+            rec["native_route"] = routed["receipt"]
+        hashes = {}
+        if a.dict_dir and (pathlib.Path(a.dict_dir) / "MANIFEST.json").is_file():
+            hashes["dictionary_manifest_sha256"] = sha256(pathlib.Path(a.dict_dir) / "MANIFEST.json")
+        if a.encoder and pathlib.Path(a.encoder).is_file():
+            hashes["encoder_sha256"] = sha256(pathlib.Path(a.encoder))
+        if a.byte_table_dir and (pathlib.Path(a.byte_table_dir) / "byte_table.sha256").is_file():
+            hashes["byte_table_listing_sha256"] = sha256(pathlib.Path(a.byte_table_dir) / "byte_table.sha256")
+        rec.update({"schema": "environment-receipt/2", "status": "passed" if ok else "failed", "exit_code": 0 if ok else 1,
+                    "args": {"role": a.role, "capabilities": sorted(a.capability), "qualify": bool(a.qualify), "native_route": bool(a.native_route), "registry": str(a.registry) if a.registry else None},
+                    "artifact_hashes": hashes, "artifact_status": {k: v[0] for k, v in report.items()}, "problems": {k: v for k, v in problems.items() if v}})
+        rec["receipt_sha256"] = hashlib.sha256(json.dumps({k: v for k, v in rec.items() if k != "receipt_sha256"}, sort_keys=True).encode()).hexdigest()
+        pathlib.Path(a.receipt).write_text(json.dumps(rec, indent=1, sort_keys=True), encoding="utf-8")
     scope = "source-scan" if not a.role else f"role:{a.role}"
     print(json.dumps({"ok": ok, "scope": scope, "held_no_route": held, "artifacts": {k: v[0] for k, v in report.items()},
                       **{k: v for k, v in problems.items() if k != "artifacts"}, "artifact_problems": problems["artifacts"]}, indent=1))

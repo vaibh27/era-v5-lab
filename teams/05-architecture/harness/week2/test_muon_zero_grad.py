@@ -18,7 +18,7 @@ Run:
     python -m pytest teams/05-architecture/harness/week2/test_muon_zero_grad.py -q
 
 #919 landed the guard on 30 Nov, so all four tests are plain tests and must pass. The two `idle_expert`
-cases were xfail(strict=True) against this issue while the bug was live; TSAI and @udisinghania both asked
+cases were xfail(strict=True) against this issue while the bug was live; TSAI and Team 5 both asked
 for the markers to come off once #919 merged.
 """
 

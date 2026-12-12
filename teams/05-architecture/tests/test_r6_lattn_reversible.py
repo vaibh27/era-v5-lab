@@ -1,4 +1,4 @@
-"""T05 R6: layer attention in the midpoint stack, CPU, organised by TSAI's eight gates (review of #1327, 4 Dec 22:50 IST).
+"""T05 R6: layer attention in the midpoint stack, CPU, organised by TSAI's eight gates (review of #1327, 4 Dec).
 
 WHAT THIS TEST COVERS
   * era-v5-review-team-04 v5/model/lattn.py (LayerAttention, rn), the production layer attention, at 402885f (sha256 of

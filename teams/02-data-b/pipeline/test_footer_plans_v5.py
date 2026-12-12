@@ -79,6 +79,85 @@ class Plans(unittest.TestCase):
         sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)      # another source hash
         self.assertEqual(len(self.calls), n + 8)
 
+    def test_v7_a_changed_source_hash_is_read_again_in_the_same_process_without_clearing_any_cache(self):
+        os.environ["FOOTER_PLAN_CACHE"] = str(self.root / "plans.json")
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        n = len(self.calls)
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)      # same sources: no call
+        self.assertEqual(len(self.calls), n)
+        self.write_rows([("pk", f"d/f{i}.parquet", 1000, f"CHANGED{i}", f"https://example.test/f{i}.parquet", "shared") for i in range(4)])
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)      # same url, bytes and policy; only the hash changed
+        self.assertEqual(len(self.calls), n + 4)
+
+    def test_v7_a_malformed_cached_plan_is_not_used(self):
+        os.environ["FOOTER_PLAN_CACHE"] = str(self.root / "plans.json")
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        data = json.loads((self.root / "plans.json").read_text())
+        for k in data:
+            data[k] = [[5, 2, 100, 10]]                                  # last before first
+        (self.root / "plans.json").write_text(json.dumps(data))
+        sv._SHARED_PLANS.clear()
+        sv._DISK.clear()
+        n = len(self.calls)
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        self.assertEqual(len(self.calls), n + 4)
+
+    def _prime(self):
+        os.environ["FOOTER_PLAN_CACHE"] = str(self.root / "plans.json")
+        good = sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        return good, len(self.calls)
+
+    def _mutate_cache(self, fn, redigest=True):
+        data = json.loads((self.root / "plans.json").read_text())
+        for k, env in data.items():
+            fn(env)
+            if redigest:
+                body = {x: env[x] for x in ("v", "ranges", "groups", "rows", "bytes")}
+                env["digest"] = sv.hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+        (self.root / "plans.json").write_text(json.dumps(data))
+        sv._SHARED_PLANS.clear()
+        sv._DISK.clear()
+
+    def test_v8_pf001_every_incomplete_or_malformed_cached_plan_is_read_again_and_the_queue_is_complete(self):
+        good, n = self._prime()
+        cases = {
+            "first range shifted to group 2": lambda e: e["ranges"].__setitem__(0, [2, 2, 100, 10]),
+            "tail truncated": lambda e: e["ranges"].pop(),
+            "a gap": lambda e: e["ranges"][1].__setitem__(0, 4),
+            "an overlap": lambda e: e["ranges"][1].__setitem__(0, 2),
+            "a fractional field": lambda e: e["ranges"][0].__setitem__(2, 300.5),
+            "a string field": lambda e: e["ranges"][0].__setitem__(3, "30"),
+            "a bool field": lambda e: e["ranges"][0].__setitem__(1, True),
+            "rows no longer add up": lambda e: e.__setitem__("rows", e["rows"] + 1),
+        }
+        for name, fn in cases.items():
+            for redigest in (True, False):
+                os.environ["FOOTER_PLAN_CACHE"] = str(self.root / "plans.json")
+                (self.root / "plans.json").unlink(missing_ok=True)
+                sv._SHARED_PLANS.clear()
+                sv._DISK.clear()
+                sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+                self._mutate_cache(fn, redigest)
+                before = len(self.calls)
+                again = sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+                self.assertEqual(len(self.calls), before + 4, f"{name} (redigest={redigest}) was used from the cache")
+                self.assertEqual(again, good, f"{name}: the numbering differs from an uncached read")
+
+    def test_v8_pf001_a_legacy_list_entry_is_read_once_and_rewritten_as_an_envelope(self):
+        os.environ["FOOTER_PLAN_CACHE"] = str(self.root / "plans.json")
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        data = json.loads((self.root / "plans.json").read_text())
+        (self.root / "plans.json").write_text(json.dumps({k: v["ranges"] for k, v in data.items()}))      # the old list form
+        sv._SHARED_PLANS.clear()
+        sv._DISK.clear()
+        before = len(self.calls)
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        self.assertEqual(len(self.calls), before + 4)
+        sv._SHARED_PLANS.clear()
+        sv._DISK.clear()
+        sv.canonical_places(self.root, {"pk"}, split_bytes=300, footers=self.footers)
+        self.assertEqual(len(self.calls), before + 4, "the rewritten envelope was not reused")
+
     def test_a_corrupt_cache_file_is_ignored(self):
         (self.root / "plans.json").write_text("{not json")
         os.environ["FOOTER_PLAN_CACHE"] = str(self.root / "plans.json")

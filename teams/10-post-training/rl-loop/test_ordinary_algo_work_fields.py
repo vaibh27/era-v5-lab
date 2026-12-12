@@ -86,3 +86,44 @@ def test_the_default_objective_still_emits_the_same_fields(tmp_path, differing_r
     rows = run(tmp_path, "objective_v1", 2, steps=1)
     assert rows[0]["optimizer_steps"] == 2 and len(rows[0]["epochs"]) == 2
     assert npf.counts_from_steps(rows, process_peak_gib=1.0)["learner_target_exposures"] == 2 * rows[0]["tokens"]
+
+
+# ---------------------------------------------------------------------------------------------------- V7-PT-005: interrupted and resumed runs
+def resumable(tmp_path, name, steps, **extra):
+    c = cfg(tmp_path, name, steps=steps, ppo_epochs=3, state_every=1, **extra)
+    c["train"]["algo"] = "cispo"
+    return c
+
+
+def test_a_paused_and_resumed_ordinary_run_reports_the_counters_of_the_uninterrupted_run(tmp_path, differing_rewards):
+    train.train(resumable(tmp_path, "whole", 4))
+    split = resumable(tmp_path, "split", 4)
+    split["train"]["max_steps_this_call"] = 2
+    assert train.train(split)["status"] == "PAUSED_AT_DEADLINE"
+    del split["train"]["max_steps_this_call"]
+    assert train.train(split)["status"] == "COMPLETE"
+    whole, resumed = metrics(tmp_path, "whole"), metrics(tmp_path, "split")
+    assert [r["step"] for r in resumed] == [1, 2, 3, 4]
+    a, b = npf.counts_from_steps(whole, process_peak_gib=1.0), npf.counts_from_steps(resumed, process_peak_gib=1.0)
+    assert {k: a[k] for k in a if k != "peak_memory_gib"} == {k: b[k] for k in b if k != "peak_memory_gib"}
+    assert a["optimizer_steps"] == 12 and a["learner_target_exposures"] == 3 * a["unique_target_tokens"]
+
+
+def test_an_interruption_inside_the_epochs_of_a_step_leaves_no_row_and_the_resumed_counters_match(tmp_path, differing_rewards, monkeypatch):
+    import hybrid_optim as ho
+    train.train(resumable(tmp_path, "whole", 3))
+    real, calls = ho.HybridOptimizer.step, []
+
+    def dying(self, *x, **y):
+        calls.append(1)
+        if len(calls) == 5:                                   # the second optimizer step of the second round: a partial epoch count
+            raise KeyboardInterrupt
+        return real(self, *x, **y)
+    monkeypatch.setattr(ho.HybridOptimizer, "step", dying)
+    with pytest.raises(KeyboardInterrupt):
+        train.train(resumable(tmp_path, "cut", 3))
+    assert [r["step"] for r in metrics(tmp_path, "cut")] == [1]            # the interrupted round wrote nothing: no count is inferred from the configuration
+    monkeypatch.setattr(ho.HybridOptimizer, "step", real)
+    train.train(resumable(tmp_path, "cut", 3))
+    a, b = (npf.counts_from_steps(metrics(tmp_path, n), process_peak_gib=1.0) for n in ("whole", "cut"))
+    assert {k: a[k] for k in a if k != "peak_memory_gib"} == {k: b[k] for k in b if k != "peak_memory_gib"}

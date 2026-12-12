@@ -13,10 +13,11 @@ Scope and supersession are inputs, not edits. `--scope evidence_scope.json` hold
 either `retire` it (superseded_by names a later input file that ran the same check) or `scope_out` of the selected route; both need a reason. The row is
 not selected, stays visible in the sidecar as retired or scoped-out evidence, and a check left with no applicable row is NOT_RUN with the reason in its
 evidence. A relevant FAIL that no entry names stays FAIL, and an entry that matches no row (a stale scope) is refused. `--sidecar FILE` (default
-OUT.sidecar.json when a scope is given) records the builder's and every input's sha256 and every decision.
+OUT.sidecar.json when a scope is given) records the builder's and every input's sha256 and every decision. `--receipts` requires, for each input CSV,
+the runner's `<name>.receipt.json` (same CSV hash, runner hash, exact clean source identity, same evidence levels) and records them in the sidecar.
     python3 build_table.py CHECKLIST.csv out.csv in1.csv in2.csv ... --scope evidence_scope.json
 """
-import collections, csv, hashlib, json, sys
+import collections, csv, hashlib, json, re, sys
 from pathlib import Path
 
 ACTIONS = ("retire", "scope_out")
@@ -63,10 +64,42 @@ def load_scope(path, rows_by_check):
     return out
 
 
-def build(checklist, inputs, scope=None, decisions=None):
+def check_receipts(inputs):
+    """Each raw input CSV must come with `<name>.receipt.json` from the runner: the same CSV (sha256), the runner's hash, the exact source identity (a
+    40-hex commit and tree, not dirty) and the evidence levels the CSV rows carry. Returns what the sidecar records; refuses on the first gap."""
+    out = []
+    for f in inputs:
+        f = Path(f)
+        rp = f.with_name(f.name + ".receipt.json")
+        if not rp.is_file():
+            raise ValueError(f"{f.name}: no raw execution receipt ({rp.name}): a table built with receipts needs one per input CSV")
+        r = json.loads(rp.read_text(encoding="utf-8"))
+        if r.get("schema") != "g10-run-checks-receipt/1":
+            raise ValueError(f"{rp.name}: schema {r.get('schema')!r} is not g10-run-checks-receipt/1")
+        if r.get("output_csv_sha256") != _sha(f):
+            raise ValueError(f"{rp.name}: output_csv_sha256 {r.get('output_csv_sha256')!r} is not the sha256 of {f.name}: the CSV is not the run the receipt hashed")
+        if not re.fullmatch(r"[0-9a-f]{64}", str(r.get("runner_sha256") or "")):
+            raise ValueError(f"{rp.name}: runner_sha256 {r.get('runner_sha256')!r} is missing or not a sha256")
+        for k in ("source_commit", "source_tree"):
+            if not re.fullmatch(r"[0-9a-f]{40}", str(r.get(k) or "")):
+                raise ValueError(f"{rp.name}: {k} {r.get(k)!r} is not an exact 40-hex git identity")
+        if r.get("source_dirty") is not False:
+            raise ValueError(f"{rp.name}: source_dirty is {r.get('source_dirty')!r}: a table is built only from runs of a clean, identified source (dirty or unknown refused)")
+        levels = {x["check_id"]: x.get("evidence_level") or "helper" for x in r.get("rows") or []}
+        for row in read_rows(f):
+            if levels.get(row["check_id"]) != row["evidence_level"]:
+                raise ValueError(f"{rp.name}: evidence_level of {row['check_id']} is {levels.get(row['check_id'])!r} in the receipt but {row['evidence_level']!r} in {f.name}")
+        out.append({"file": f.name, "receipt_sha256": _sha(rp), "runner_sha256": r["runner_sha256"], "source_commit": r["source_commit"],
+                    "source_tree": r["source_tree"], "output_csv_sha256": r["output_csv_sha256"]})
+    return out
+
+
+def build(checklist, inputs, scope=None, decisions=None, receipts=False):
     """The 70-row table. `scope` is a path to the scope file (None: every row counts); `decisions`, when a list, receives one record per raw row:
     selected, retired, scoped_out or not_selected, with the row's own status, level and evidence."""
     contract = list(csv.DictReader(open(checklist, encoding="utf-8-sig", newline="")))
+    if receipts:
+        check_receipts(inputs)
     rows = collections.defaultdict(list)
     for f in inputs:
         for r in read_rows(f):
@@ -118,6 +151,9 @@ def _sha(path):
 def main(argv):
     argv = list(argv)
     opts = {}
+    use_receipts = "--receipts" in argv
+    if use_receipts:
+        argv.remove("--receipts")
     for flag in ("--scope", "--sidecar"):
         if flag in argv:
             i = argv.index(flag)
@@ -126,8 +162,8 @@ def main(argv):
             opts[flag] = argv[i + 1]
             del argv[i:i + 2]
     checklist, out, *ins = argv
-    decisions = [] if "--scope" in opts or "--sidecar" in opts else None
-    res = build(checklist, ins, opts.get("--scope"), decisions)
+    decisions = [] if "--scope" in opts or "--sidecar" in opts or use_receipts else None
+    res = build(checklist, ins, opts.get("--scope"), decisions, use_receipts)
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLS, lineterminator="\n"); w.writeheader(); w.writerows(res)
     counts = dict(collections.Counter(r["status"] for r in res))
@@ -135,7 +171,8 @@ def main(argv):
         side = Path(opts.get("--sidecar") or Path(out).with_suffix(".sidecar.json"))
         doc = {"schema": "check-table-sidecar/1", "builder_sha256": _sha(__file__), "checklist_sha256": _sha(checklist),
                "scope_sha256": _sha(opts["--scope"]) if "--scope" in opts else None,
-               "inputs": [{"file": Path(i).name, "sha256": _sha(i)} for i in ins], "counts": dict(sorted(counts.items())), "decisions": decisions}
+               "inputs": [{"file": Path(i).name, "sha256": _sha(i)} for i in ins], "counts": dict(sorted(counts.items())), "decisions": decisions,
+               **({"receipts": check_receipts(ins)} if use_receipts else {})}
         side.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(len(res), counts)
 

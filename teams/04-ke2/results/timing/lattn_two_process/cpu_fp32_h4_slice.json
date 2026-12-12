@@ -1,0 +1,800 @@
+{
+ "check": "layer attention, one block, forward and backward in separate processes: bit-equal output and gradients, under torch's default algorithms and under torch.use_deterministic_algorithms(True); the referee of handoff/kas_v2_speed/check_determinism.py applied to the layer-attention arms",
+ "code_commit": "6d64daafbd6166bc4189365b42c726224c19ac7d",
+ "command": "python -B teams/04-ke2/src/timing/lattn_two_process.py --review teams/04-ke2/kegram_gate/v5_pin --device cpu --dtype fp32 --d-model 64 --n-layer 6 --batch 2 --seq 32 --n-heads 4 --per-slice-norm on --block 5 --chunk-size 8 --seed 0 --runs 3 --arms unchunked chunked chunked_ckpt fused --out <out>/cpu_fp32_h4_slice.json",
+ "python": "3.11.4",
+ "torch": "2.14.1",
+ "device_type": "cpu",
+ "lattn_sha256": "7d32fb36b94d88322ba0f2fe1678382205e7eee90f6b531d1099b511a26dbd14",
+ "matches_pin": true,
+ "chunked_lattn_sha256": "2f9bad29c0c66779bd1139dc2b7921f99a4fa97032cbe37134474a61e96bf9ce",
+ "config": {
+  "device": "cpu",
+  "dtype": "fp32",
+  "d_model": 64,
+  "n_layer": 6,
+  "batch": 2,
+  "seq": 32,
+  "n_heads": 4,
+  "per_slice_norm": true,
+  "block": 5,
+  "deltas_read": 5,
+  "chunk_size": 8,
+  "seed": 0,
+  "runs": 3
+ },
+ "candidates": [],
+ "modes": {
+  "default_algorithms": "torch.use_deterministic_algorithms(False)",
+  "deterministic_algorithms": "torch.use_deterministic_algorithms(True) with CUBLAS_WORKSPACE_CONFIG=:4096:8 on CUDA"
+ },
+ "scope": "one forward and backward of one block's layer attention; output and every input gradient (x, y, each delta)",
+ "arms": {
+  "unchunked": {
+   "default_algorithms": {
+    "status": "ok",
+    "runs": 3,
+    "bit_equal_all": true,
+    "max_abs_diff": 0.0,
+    "tensors": {
+     "output": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a"
+      ]
+     },
+     "grad_y": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3"
+      ]
+     },
+     "grad_x": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493"
+      ]
+     },
+     "grad_delta_0": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7"
+      ]
+     },
+     "grad_delta_1": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a"
+      ]
+     },
+     "grad_delta_2": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f"
+      ]
+     },
+     "grad_delta_3": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1"
+      ]
+     },
+     "grad_delta_4": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b"
+      ]
+     }
+    },
+    "children": [
+     {
+      "pid": 71123,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 71131,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.3
+     },
+     {
+      "pid": 71143,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     }
+    ]
+   },
+   "deterministic_algorithms": {
+    "status": "ok",
+    "runs": 3,
+    "bit_equal_all": true,
+    "max_abs_diff": 0.0,
+    "tensors": {
+     "output": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a"
+      ]
+     },
+     "grad_y": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3"
+      ]
+     },
+     "grad_x": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493"
+      ]
+     },
+     "grad_delta_0": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7"
+      ]
+     },
+     "grad_delta_1": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a"
+      ]
+     },
+     "grad_delta_2": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f"
+      ]
+     },
+     "grad_delta_3": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1"
+      ]
+     },
+     "grad_delta_4": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b"
+      ]
+     }
+    },
+    "children": [
+     {
+      "pid": 71150,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 71157,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 71165,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.3
+     }
+    ]
+   }
+  },
+  "chunked": {
+   "default_algorithms": {
+    "status": "ok",
+    "runs": 3,
+    "bit_equal_all": true,
+    "max_abs_diff": 0.0,
+    "tensors": {
+     "output": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a"
+      ]
+     },
+     "grad_y": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3"
+      ]
+     },
+     "grad_x": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493"
+      ]
+     },
+     "grad_delta_0": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7"
+      ]
+     },
+     "grad_delta_1": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a"
+      ]
+     },
+     "grad_delta_2": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f"
+      ]
+     },
+     "grad_delta_3": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1"
+      ]
+     },
+     "grad_delta_4": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b"
+      ]
+     }
+    },
+    "children": [
+     {
+      "pid": 71179,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 71186,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 71234,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     }
+    ]
+   },
+   "deterministic_algorithms": {
+    "status": "ok",
+    "runs": 3,
+    "bit_equal_all": true,
+    "max_abs_diff": 0.0,
+    "tensors": {
+     "output": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a"
+      ]
+     },
+     "grad_y": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3"
+      ]
+     },
+     "grad_x": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493"
+      ]
+     },
+     "grad_delta_0": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7"
+      ]
+     },
+     "grad_delta_1": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a"
+      ]
+     },
+     "grad_delta_2": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f"
+      ]
+     },
+     "grad_delta_3": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1"
+      ]
+     },
+     "grad_delta_4": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b"
+      ]
+     }
+    },
+    "children": [
+     {
+      "pid": 71246,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 71254,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.3
+     },
+     {
+      "pid": 71264,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     }
+    ]
+   }
+  },
+  "chunked_ckpt": {
+   "default_algorithms": {
+    "status": "ok",
+    "runs": 3,
+    "bit_equal_all": true,
+    "max_abs_diff": 0.0,
+    "tensors": {
+     "output": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a"
+      ]
+     },
+     "grad_y": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3"
+      ]
+     },
+     "grad_x": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493"
+      ]
+     },
+     "grad_delta_0": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7"
+      ]
+     },
+     "grad_delta_1": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a"
+      ]
+     },
+     "grad_delta_2": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f"
+      ]
+     },
+     "grad_delta_3": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1"
+      ]
+     },
+     "grad_delta_4": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b"
+      ]
+     }
+    },
+    "children": [
+     {
+      "pid": 71271,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.3
+     },
+     {
+      "pid": 71309,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.4
+     },
+     {
+      "pid": 71695,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": false,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.4
+     }
+    ]
+   },
+   "deterministic_algorithms": {
+    "status": "ok",
+    "runs": 3,
+    "bit_equal_all": true,
+    "max_abs_diff": 0.0,
+    "tensors": {
+     "output": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a",
+       "ceadeaf3efedaee0e7961d56491213c9151cf44d630f3bfb6349a929c391606a"
+      ]
+     },
+     "grad_y": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3",
+       "f6779ef8aa1eeb16e288a7ef0c36c58b7bfec508bde72179f32e633f07973ce3"
+      ]
+     },
+     "grad_x": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493",
+       "9227639394983d88ac9799cc2b155b39b03605561132fde6d4c6050cfb9c1493"
+      ]
+     },
+     "grad_delta_0": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7",
+       "4bee05d0a93a74d89c606db69751cf78457a4d636b7d8fe7b5423643c4a9f6f7"
+      ]
+     },
+     "grad_delta_1": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a",
+       "4f326af1e408f748848fe0871682e76406020dc95895f15845c0f5a4e5e6685a"
+      ]
+     },
+     "grad_delta_2": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f",
+       "848643bf3e938a9bc3f720fa6cbab281b089c7c5e4085b1c9fce3133d2a5c59f"
+      ]
+     },
+     "grad_delta_3": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1",
+       "8d021b18e41eec021613cb699d113dc3637c402be3f0acf52186732fe29c1ad1"
+      ]
+     },
+     "grad_delta_4": {
+      "bit_equal": true,
+      "torch_equal": true,
+      "max_abs_diff": 0.0,
+      "sha256": [
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b",
+       "c46ac72cb5f33bd502a8679157d102f91c266d798173207bd97fcf85a3df6b4b"
+      ]
+     }
+    },
+    "children": [
+     {
+      "pid": 73397,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 73405,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     },
+     {
+      "pid": 73412,
+      "python": "3.11.4",
+      "torch": "2.14.1",
+      "device_type": "cpu",
+      "threads": 6,
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": null,
+      "exit_code": 0,
+      "seconds": 2.2
+     }
+    ]
+   }
+  },
+  "fused": {
+   "default_algorithms": {
+    "status": "needs GPU run",
+    "bit_equal_all": null,
+    "max_abs_diff": null,
+    "runs": 3,
+    "children": [],
+    "tensors": {},
+    "message": "the fused arm is CUDA only (fused_lattn_triton.py); run this command with --device cuda on one GPU"
+   },
+   "deterministic_algorithms": {
+    "status": "needs GPU run",
+    "bit_equal_all": null,
+    "max_abs_diff": null,
+    "runs": 3,
+    "children": [],
+    "tensors": {},
+    "message": "the fused arm is CUDA only (fused_lattn_triton.py); run this command with --device cuda on one GPU"
+   }
+  }
+ },
+ "bit_equal_all": true,
+ "seconds": 40.7
+}

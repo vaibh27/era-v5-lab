@@ -1,0 +1,23 @@
+start 2026-12-09T17:48:02Z
+== this branch: python3 -m pytest -q -p no:cacheprovider teams/02-data-b/registry/tests/test_held_packs.py
+........                                                                 [100%]
+8 passed in 0.08s
+exit 0
+== main 105fedb8 (git archive of harmtest, pack_table.json and registry, with this branch's test_held_packs.py): same command
+.......F                                                                 [100%]
+=================================== FAILURES ===================================
+_____________________ test_the_9_dec_gold_holds_are_lifted _____________________
+
+    def test_the_9_dec_gold_holds_are_lifted():
+        """The holds on math-finemath and sci-finepdfs (TSAI ruling, 9 Dec) are lifted: neither is held, and the registry admits math-finemath again."""
+>       assert not {"math-finemath", "sci-finepdfs"} & set(admission.held_packs())
+E       AssertionError: assert not ({'math-finemath', 'sci-finepdfs'} & {'math-finemath', 'sci-finepdfs'})
+E        +  where {'math-finemath', 'sci-finepdfs'} = set({'math-finemath': 'gold harm test over the limit: cleaner v1.5 changes or drops 2 of 86 gold documents, the limit is 1...: cleaner v1.5 changes or drops 5 of 202 gold documents, the limit is 2 (jobs/logs/2026-12-07-v15-preflight/harm.txt)'})
+E        +    where {'math-finemath': 'gold harm test over the limit: cleaner v1.5 changes or drops 2 of 86 gold documents, the limit is 1...: cleaner v1.5 changes or drops 5 of 202 gold documents, the limit is 2 (jobs/logs/2026-12-07-v15-preflight/harm.txt)'} = <function held_packs at 0x106429260>()
+E        +      where <function held_packs at 0x106429260> = admission.held_packs
+
+teams/02-data-b/registry/tests/test_held_packs.py:104: AssertionError
+=========================== short test summary info ============================
+FAILED teams/02-data-b/registry/tests/test_held_packs.py::test_the_9_dec_gold_holds_are_lifted
+1 failed, 7 passed in 0.05s
+exit 1

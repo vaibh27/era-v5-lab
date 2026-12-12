@@ -1,0 +1,197 @@
+# val_bpb.py on the REAL final dictionary indic3 (V = 1,287,967): #1453's production-vocabulary check, rerun on the real
+# files. Thu 10 Dec 2026, IST. A CPU machine (16 logical cores, 16 GB RAM, Windows), float32; Python 3.12.10, torch
+# 2.14.1+cpu, tokenizers 0.23.3, numpy 2.5.4. Sections 1-8: lab main fc371c41 plus this branch. Section 9: rerun after
+# rebasing on main a48b5df8 (#1786, and #1795's eval profile in the same three readers). Section 10: the eval profile
+# pins the shards' own tokenizer sha256 (TSAI's second review on #1788), same main.
+# Since #1795 a --shards run without --eval-profile must be labeled: the commands of sections 4-7 now also need
+# --legacy-eval-profile (random weights have no checkpoint, so no eval profile).
+# #1453 (1,131,084 ids), #1503 and #1512 (indic3's layout) used a synthetic dictionary; logs/vocab1m_cpu.log and
+# logs/vocab_indic3_cpu.log stay as their records. Here every dictionary file is the real one:
+#   <share>   TSAI's indic3 archive (lab G, 8 Dec), sha256 23d45067...2d2e: dictionary/ (dictionary_sha256 12940dda...9584),
+#             byte_table/ (pin 5e8ba010...1edb), supertok_enc_v2_linux_x86_64 (f88045b1...1b44)
+#   <recipe>  #1510's teams/04-ke2/dictionary_recipe at its head d41713dc (docs/duplicate_rows.tsv, golden/, encoder/,
+#             package/export_tokenizer_json.py)
+#   <export>  the dictionary's tokenizer.json, written by #1510's package/export_tokenizer_json.py from <share>
+#   <inputs>  the shards of section 3, a uniform unigram prior and the model config (not committed: held-out text)
+# The model is Team 5's lab model (tests/test_val_bpb.py TINY) at V ids with random weights, so the bpb numbers are a
+# plumbing check. Tokens and bytes are exact. No real indic3 unigram counts are published, so model.kas_prior is a
+# uniform counts file of V ids, as #1512 did.
+
+## 1. Encoder v2, built from #1510's Rust source (TSAI, lab G 8 Dec: "On another platform, build the encoder from the
+##    Rust source in #1510"). The archive's binary is Linux x86_64; this machine has no Linux.
+rustc 1.100.1 (x86_64-pc-windows-gnu); cargo build --release --locked in <recipe>/encoder
+# One build flag: RUSTFLAGS='--cfg getrandom_backend="windows_legacy"'. The GNU toolchain cannot make getrandom's default
+# Windows import library (its dlltool needs an assembler the toolchain does not ship). getrandom only seeds ahash's hash
+# maps; it does not choose ids. The source is unchanged. Build sha256 e5f52949a679126ea89f35e8dcda71ae400da5d043bd6ec09388055a99f645da.
+# Team 3's own check, with this build as encoder v2 (--encoder-cmd "<exe> serve unit <share>/dictionary/tokenizer_p1536.json
+# <share>/dictionary/tables 4 130822 text check" --eos 130822 --golden <recipe>/golden), on the real package:
+python teams/03-tokenizer/encoder_checks/dict_checks.py --package <share>/dictionary --byte-table <share>/byte_table \
+    --duplicates <recipe>/docs/duplicate_rows.tsv --encoder-bin <share>/supertok_enc_v2_linux_x86_64 --golden <recipe>/golden \
+    --encoder-cmd "..." --eos 130822 --out <out>
+[PASS] D1 ... D10 (15 checks on the package, the byte table and the duplicate list)
+[PASS] E1 round trip: bytes(encode(x)) == normalizer(x); ids < V; no special id: 61 docs in 2 packs: 0 round-trip, 0 out-of-range, 0 special
+[PASS] E1 encoder v2's own counts: n_bytes_nfc == normalizer(x) bytes; its round-trip flag: 0 byte counts differ, 0 docs flagged
+[PASS] E4 each forced string is its one forced id, in order; no other forced id: 55 forced strings in the text; 0 docs wrong
+[PASS] E3 determinism: encode_batch == encode == fresh process: id stream sha256 ad78198ad09be759...
+[PASS] E5 golden ids: sha256 of the ids of golden_in.jsonl == golden_ids.sha256: 18 docs, 5aeabfd252834098... (want 5aeabfd252834098...)
+[PASS] E6 serve check: every round-trip flag 1; ids sha256 == golden_serve_check.json: 20 docs, 357 ids, flags 20/20 are 1, efdf967d96099255... (want efdf967d96099255...)
+RESULT: PASS (0 failed, 1 notes), 9 s
+# The id stream of all 61 docs, ad78198ad09be7594f665d713a563e18d0fd10eabdbcf22f7bfb40817714540f, is the one in Team 3's
+# results_dict_indic3_encoder.json (made with the Linux binary). So this build writes encoder v2's ids.
+
+## 2. The dictionary's tokenizer.json and duplicate rows (Team 5's Artifacts needs both for a plain byte table folder)
+python <recipe>/package/export_tokenizer_json.py <share>/byte_table <share>/dictionary/tokenizer_p1536.json <export>
+rows 1287967; distinct byte strings 1202479; vocabulary pieces added 1071407 (of which forced rows 8); duplicate rows listed 85488
+tokenizer.json      6d1970efb898b226e08aa1bf80126a4a480836f5f2e32c3df3e46aa88f607a0f   == #1510 README's sha256
+duplicate_rows.tsv  adf36a81e97edbc4fb9f19b8b68ba56eb6d3aee6f8f07ae40af43f7b9c678640   == #1510 docs/ (after CRLF -> LF; see below)
+byte_table/*        41559201... fec73056... b3c8fc19..., byte_table.sha256 byte for byte == #1510 docs/byte_table.sha256
+# On Windows the script writes duplicate_rows.tsv with CRLF line ends (text-mode open without newline="\n"): 1,230,221
+# bytes, sha256 fd55d69c.... Without the CR it is #1510's file. The runs below read #1510's committed docs/duplicate_rows.tsv.
+
+## 3. The shards: Team 1's own shard_writer.py in dictionary mode (the values of pipeline/RUNBOOK_streamed_run.md)
+# --dictionary <share>/dictionary --encoder <the build> --rt-check --byte-table <share>/byte_table --byte-table-sha256 5e8ba010...
+# --vocab-size 1287967 --eos-id 130822 --tokenizer-sha256 12940dda... --special-start 130725 --special-end 131072
+# --forced-rows 12 --forced-start 1131072 --forced-placeholders <share>/dictionary/MANIFEST.json, one streamed heldout part
+# per pack (Team 1's test layout of a streamed part). Text: the first 12 docs of at most 6,000 bytes of each slice of
+# teams/05-architecture/heldout_v1 (c4 English, the-vault code, fineweb-2 Indic), under a pack of the same lane and
+# language, plus #1510's 17 non-empty golden docs (the forced strings) in en-dclm.
+pack           docs  tokens  p1536 learned forced  Indic dup ids raw bytes  round trip
+code-python      12   1,814    788   1,014      0      0     359    12,141  all docs equal
+en-dclm          29   6,795  1,029   5,687     49      1   4,261    43,666  all docs equal
+ind-bn-fw2       12   3,309    495   2,421      0    381   1,531    38,784  all docs equal
+ind-hi-fw2       12   2,521    296   1,998      0    215   1,126    33,100  all docs equal
+ind-kn-fw2       12   3,392    365   2,476      0    539   1,791    38,037  all docs equal
+ind-ml-fw2       12   3,141    376   2,356      0    397   1,478    40,068  all docs equal
+ind-or-fw2       12   2,823    170   2,168      0    473   1,570    36,741  all docs equal
+ind-ta-fw2       12   3,081    359   2,311      0    399   1,538    38,292  all docs equal
+ALL             113  26,876  ids above p1536 22,885  raw bytes 280,829
+# Counted from the shard files, not by val_bpb. tokens include each doc's EOS; the block columns count text ids: p1536
+# (0-131,071), learned (131,072-1,131,071), forced (1,131,072-1,131,083), extra Indic (1,131,084-1,287,966); "dup ids":
+# ids listed in duplicate_rows.tsv (the encoder writes the later id of a repeated row). Round trip: every doc's ids,
+# through the plain byte table, == the p1536 normalizer of its source text; n_raw_bytes == the text's UTF-8 bytes.
+# The writer left 0 docs out. Each manifest: tokenizer_sha256 e6b93a93... (the dictionary's tokenizer_p1536.json),
+# dictionary_sha256 12940dda..., encoder_sha256 e5f52949... (the build), eos_token_id 130822; header slots 3-10 = 12940dda....
+
+## 4. val_bpb.py as on main: every real shard is refused
+python teams/09-evaluation/val_bpb/val_bpb.py --shards <inputs>/shards --manifest-list <inputs>/manifest_list.json \
+    --dictionary-sha256 12940ddad79d98e00068bdf351dbc34f73f44f40104ffba75be372df45189584 \
+    --encoder-sha256 e5f52949a679126ea89f35e8dcda71ae400da5d043bd6ec09388055a99f645da \
+    --byte-table <share>/byte_table --duplicate-rows <recipe>/docs/duplicate_rows.tsv --pos-dim 32 \
+    --tokenizer <export>/tokenizer.json --tokenizer-sha256 6d1970efb898b226e08aa1bf80126a4a480836f5f2e32c3df3e46aa88f607a0f \
+    --model-config <inputs>/config.json --random-init --device cpu --max-batch-tokens 64 --out out_before
+shard_contract.ShardContractError: code-python-validation-000000.json: tokenizer e6b93a93a605 is not the one loaded (6d1970efb898)
+# Team 5's Artifacts loaded the real table, tokenizer.json and duplicate list first (every row checked); the refusal is
+# the shard binding. Team 1's writer records the dictionary's tokenizer_p1536.json as tokenizer_sha256
+# (shard_writer.py: base_sha), and the scorers load the dictionary's tokenizer.json, so the two never agree on a real
+# shard. harness_lab/verify_bpb_scorer.py builds the same Profile and refuses the same way.
+
+## 5. After the fix: the same command plus --shard-tokenizer-sha256 (the dictionary's tokenizer_p1536.json)
+    ... --shard-tokenizer-sha256 e6b93a93a60520d7b1af2e9242485f443b5596a1e116b8f8798d83bbad25a64b --out out_after
+stage values: 16-token windows (the model config's block_size), at most 64 tokens per scoring batch
+[ 1/8] code-python                 12 docs     1,814 tokens      12,141 bytes  bpb 3.0351  (37.8 s)
+[ 2/8] en-dclm                     29 docs     6,795 tokens      43,666 bytes  bpb 3.1445  (138.5 s)
+[ 3/8] ind-bn-fw2                  12 docs     3,309 tokens      38,784 bytes  bpb 1.7311  (67.2 s)
+[ 4/8] ind-hi-fw2                  12 docs     2,521 tokens      33,100 bytes  bpb 1.5485  (50.6 s)
+[ 5/8] ind-kn-fw2                  12 docs     3,392 tokens      38,037 bytes  bpb 1.8127  (69.3 s)
+[ 6/8] ind-ml-fw2                  12 docs     3,141 tokens      40,068 bytes  bpb 1.5910  (62.4 s)
+[ 7/8] ind-or-fw2                  12 docs     2,823 tokens      36,741 bytes  bpb 1.5642  (53.9 s)
+[ 8/8] ind-ta-fw2                  12 docs     3,081 tokens      38,292 bytes  bpb 1.6329  (59.2 s)
+
+**RANDOM WEIGHTS: a plumbing test. These numbers mean nothing.**
+- tokenizer sha256 `6d1970efb898b226e08aa1bf80126a4a480836f5f2e32c3df3e46aa88f607a0f`, byte table sha256 `5e8ba0108010c3c75944ad357e0763da610daf3d7240885ed3a0f08db58b1edb`
+- plain byte table (its byte_table.sha256 text is hashed above), 32 bytes per row; duplicate rows `duplicate_rows.tsv` sha256 `adf36a81e97edbc4fb9f19b8b68ba56eb6d3aee6f8f07ae40af43f7b9c678640`
+- vocabulary 1,287,967 ids; scored ids above p1536's 131,072: 22,885 of 26,876
+- wall time 540.4 s, 50 scored tokens/s
+
+| lane | packs | docs | UTF-8 bytes | scored tokens | bits | bpb pooled (main) | pack mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| code | 1 | 12 | 12,141 | 1,814 | 36,849.6 | 3.0351 | 3.0351 |
+| english | 1 | 29 | 43,666 | 6,795 | 137,309.6 | 3.1445 | 3.1445 |
+| indic | 6 | 72 | 225,022 | 18,267 | 371,090.6 | 1.6491 | 1.6467 |
+| ALL | 8 | 113 | 280,829 | 26,876 | 545,249.8 | 1.9416 | 2.0075 |
+# Per pack, docs, scored tokens, bytes and ids above p1536 == the shard counts of section 3 (all 8 packs). The header's
+# shard_catalog.profile: native true, tokenizer_sha256 6d1970ef..., shard_tokenizer_sha256 e6b93a93..., dictionary_sha256
+# 12940dda..., encoder_sha256 e5f52949..., eos_id 130822, valid_vocab 1287967; selection pinned, 8 manifests.
+
+## 6. Batch size, rule and memory: the first 2 docs of each pack (--max-docs-per-pack 2), one process each
+production batch 16    peak  1.93 GiB   137.7 s  docs 16  tokens 4,475  bytes 46,314  above p1536 3,861  bits 90929.685937  bpb 1.963330439
+production batch 64    peak  2.40 GiB   102.3 s  docs 16  tokens 4,475  bytes 46,314  above p1536 3,861  bits 90929.685937  bpb 1.963330439
+production batch 256   peak  5.56 GiB    80.9 s  docs 16  tokens 4,475  bytes 46,314  above p1536 3,861  bits 90929.685937  bpb 1.963330439
+production batch 512   peak 10.39 GiB    79.5 s  docs 16  tokens 4,475  bytes 46,314  above p1536 3,861  bits 90929.685937  bpb 1.963330439
+lab batch 64           peak  2.43 GiB    64.9 s  docs 16  tokens 4,459  bytes 46,314  above p1536 3,861  bits 90609.263361  bpb 1.956411957
+# The bits are equal at every batch size (to the 6 decimals shown). The lab rule scores one token fewer per doc (16) on
+# the same bytes. Peak memory is the process's peak working set and includes the real table check and the model. #1512
+# measured 2.73 GiB at 64 and 9.87 GiB at 512 on its synthetic files (other docs); README's guidance does not change.
+
+## 7. Against the review repo's metric_v1.py (era-v5-review-team-09 f3a2c25, the in-run eval's metric): the same real
+##    shards (max 2 docs per shard), the same random-init model (val_bpb.build_model), the production rule
+vocabulary 1,287,967; scored ids above p1536: 3,861 of 4,475; max docs per shard 2
+lane            tokens v/m         bytes v/m     bits val_bpb   bits metric_v1   bpb diff
+code           328/328        2,499/2,499         6665.573244      6665.573244   +4.4e-16  counts same
+english        603/603        4,327/4,327        12243.577841     12243.577841   +8.9e-16  counts same
+indic        3,544/3,544     39,488/39,488       72020.534852     72020.534852   -4.4e-16  counts same
+ALL: val_bpb 1.963330439  metric_v1 1.963330439
+largest |bpb difference|: 8.88e-16 (PASS at 1e-6)
+
+## 8. The forced rows in the real tokenizer.json (#1512's open question)
+1131072 '<EMAIL>'     duplicate row of learned 915243 (its string is that piece)
+1131073 '<PHONE>'     vocab piece at its id
+1131074 '<ADDRESS>'   vocab piece at its id
+1131075 '<NAME>'      duplicate row of learned 432763
+1131076 '<ID>'        vocab piece at its id
+1131077 '<SECRET>'    vocab piece at its id
+1131078 ' <EMAIL>'    duplicate row of learned 511208
+1131079 ' <PHONE>'    vocab piece 'Ġ<PHONE>' at its id
+1131080 ' <ADDRESS>'  vocab piece 'Ġ<ADDRESS>' at its id
+1131081 ' <NAME>'     duplicate row of learned 431678
+1131082 ' <ID>'       vocab piece 'Ġ<ID>' at its id
+1131083 ' <SECRET>'   vocab piece 'Ġ<SECRET>' at its id
+# No forced row is an added token. So Team 5's row check reads " <PHONE>" as its 8 bytes, and the run does not stop.
+
+## 9. Tests (on main a48b5df8 plus this branch)
+# Real files (the paths of sections 1-3 in ERA_BYTE_TABLE, ERA_BYTE_TABLE_SHA256, ERA_DICTIONARY, ERA_DICTIONARY_SHA256,
+# ERA_DICTIONARY_TOKENIZER, ERA_DUPLICATE_ROWS, ERA_ENCODER; shards written by Team 1's writer at test time from 2 docs of
+# 4 slices plus the golden docs; val_bpb runs labeled --legacy-eval-profile, the scorer legacy_profile=True):
+python -m pytest -v teams/09-evaluation/val_bpb/tests/test_val_bpb_indic3_real.py
+test_team5_loads_the_real_dictionary_and_its_forced_rows_are_vocab_pieces PASSED
+test_real_shards_are_refused_until_the_run_names_the_shards_own_tokenizer PASSED
+test_a_wrong_pin_stops_the_run[dictionary-change0] PASSED
+test_a_wrong_pin_stops_the_run[encoder-change1] PASSED
+test_a_wrong_pin_stops_the_run[pinned for this run-change2] PASSED
+test_real_shards_score_every_block_with_the_stored_bytes PASSED
+test_verify_bpb_scorer_reads_the_same_real_ids PASSED
+test_lab_rule_scores_one_token_fewer_per_doc_on_the_same_bytes PASSED
+test_batch_size_does_not_change_the_bits PASSED
+9 passed in 461.05s (0:07:41)
+# Before the rebase (fc371c41): 9 passed in 398.42s. Without the variables the 9 tests are skipped (CI).
+# The contract change, no real files (tests/test_shard_contract_v6.py, 5 new tests): 37 passed. With the binding line
+# put back as on main (shard_contract.check_binding), 3 of the 5 fail. The 4th checks that the pin is refused for a
+# profile that is not native and that a profile without it keeps its profile_sha256; the 5th that with --eval-profile
+# it is refused (an eval profile cannot pin it yet), not ignored: without that refusal the 5th fails.
+# Whole folders, no real files:
+python -m pytest -q teams/09-evaluation/val_bpb/tests
+93 passed, 9 skipped in 129.00s (0:02:09)          (the 9: test_val_bpb_indic3_real.py without its variables)
+python -m pytest -q teams/09-evaluation/harness_lab/tests
+333 passed, 14 skipped, 40 warnings in 142.45s (0:02:22)
+# (Before the rebase, test_scorers_plain_folder.py::test_verify_cli_accepts_shards_and_ids_for_gate_a failed on main
+# fc371c41 too; #1786 fixed it.)
+python -m pytest -q teams/05-architecture/tests/test_week2_artifacts_plain_table.py   (Team 5's loader, unchanged)
+19 passed, 13 subtests passed in 43.46s
+
+## 10. The eval profile pins the shards' own tokenizer sha256 (TSAI's second review on #1788, same main a48b5df8)
+# make_eval_profile / make-profile --shard-tokenizer-sha write shard_tokenizer_sha256; load_eval_profile takes it as
+# optional (empty or 64 hex); profile_from_eval passes it to the Profile and refuses it on a base profile; with
+# --eval-profile, --shard-tokenizer-sha256 must be left out or equal the profile's. The 5th test of section 9 (the flag
+# refused with --eval-profile) is replaced by one that checks the field: an old profile without it loads, a value that
+# is not 64 hex is refused, a base profile refuses it.
+python -m pytest -q teams/09-evaluation/val_bpb/tests/test_shard_contract_v6.py
+39 passed in 16.85s
+# TSAI's two tests, both readers, shards laid out like Team 1's writer:
+#   test_writer_layout_shards_load_with_an_eval_profile_that_pins_the_p1536_sha   (profile made with make-profile)
+#   test_a_wrong_shard_tokenizer_sha_is_refused_with_an_eval_profile              (4 cases)
+# With the earlier refusal put back in resolve_profile, both fail. Without the comparison, the 2nd fails. With
+# profile_from_eval not passing the pin, both fail.
+python -m pytest -q teams/09-evaluation/val_bpb/tests
+95 passed, 9 skipped in 117.13s (0:01:57)          (the 9: test_val_bpb_indic3_real.py without its variables)
+python -m pytest -q teams/09-evaluation/harness_lab/tests
+333 passed, 14 skipped, 40 warnings in 124.42s (0:02:04)

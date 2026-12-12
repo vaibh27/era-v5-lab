@@ -9,8 +9,9 @@
 
 Every file comes from one commit, so changes that are not committed never go in. The exit code is 1 when the layout has
 a problem, when a smoke test fails, or when a file that goes in names a hardware model, belongs to held-back code, is too
-large, or holds a key, a signed link or an e-mail address. A large file may go in by name, with its sha256. Folder names
-do not change, because code names them (teams/<NN>-<name>/...). Needs Python and git only.
+large, or holds a key, a signed link or an e-mail address. A large file may go in by name, with its sha256. So may a
+binary file whose bytes match a hardware name by chance. Folder names do not change, because code names them
+(teams/<NN>-<name>/...). Needs Python and git only.
 """
 import argparse
 import ast
@@ -122,11 +123,21 @@ def read(root, f):
         return h.read()
 
 
-def hardware(root, kept, short_ok=()):
-    """Files that name a hardware model, with the first line. A file in short_ok uses the short words for something else."""
+def hardware(root, kept, short_ok=(), allow=None):
+    """Files that name a hardware model, with the first line. A file in short_ok uses the short words for something else.
+    A binary file in allow matches a hardware name by chance, in compressed bytes. It goes in only with the sha256 that
+    allow gives, so a changed file is found again."""
+    allow = allow or {}
     out = [f"{f} is listed for a short word and does not go in" for f in sorted(set(short_ok) - set(kept))]
+    out += [f"{f} is allowed and does not go in" for f in sorted(set(allow) - set(kept))]
     for f in kept:
         data = read(root, f)
+        if f in allow:
+            if b"\0" not in data[:8000]:
+                out.append(f"{f} is allowed and is not a binary file")
+            elif hashlib.sha256(data).hexdigest() != allow[f]:
+                out.append(f"{f} does not have the sha256 of the layout")
+            continue
         short = 0 if f in short_ok or b"\0" in data[:8000] else line_of(data, SHORT)
         n = min((n for n in (line_of(data, HARDWARE), short) if n), default=0)
         if n:
@@ -511,9 +522,14 @@ def main(argv=None):
         allow = layout.get("allow_large", {})
         big = large(src, kept, layout["max_file_mb"], allow)
         secret = [f"{k}: {r}" for k, rows in sorted(scan(src, kept, SECRETS).items()) for r in rows]
-        names, head = hardware(src, kept, layout.get("short_words", ())), held_back(src, kept, layout.get("held_back"))
+        chance = layout.get("allow_hardware", {})
+        names = hardware(src, kept, layout.get("short_words", ()), chance)
+        head = held_back(src, kept, layout.get("held_back"))
         for f in sorted(allow):
             print(f"allowed by name: {f}" + ("" if any(b.startswith(f + " ") for b in big) else ", sha256 ok"))
+        for f in sorted(chance):
+            ok = "" if any(b.startswith(f + " ") for b in names) else ", sha256 ok"
+            print(f"allowed by name, a hardware name by chance: {f}{ok}")
         for why, rows in sorted(layout.get("left_out", {}).items()):
             print(f"left out, {why}: {len(rows)} file(s)")
         for title, rows in (("layout problems", problems), ("hardware names (must be 0)", names),

@@ -44,11 +44,16 @@ class Exposure(unittest.TestCase):
         with TemporaryDirectory() as t:
             root = Path(t)
             cfg, artifacts, common = self.setup_run(root)
-            block = {"ledger_path": str(root / "ledger.jsonl"), "cap": 10 ** 13, "contract": "axiom-10t-v1", "stage": "pretrain", "source": "fixture", "language": "en"}
-            (root / "budget.json").write_text(json.dumps(block))
-            self.run_main(cfg, artifacts, common, root / "o2", "--exposure-budget", str(root / "budget.json"), "--paid-launch")
             sys.path.insert(0, str(TEAM.parent / "02-data-b" / "registry"))
             import exposure_ledger as el
+            import campaign_authority as ca
+            first = el.ExposureLedger(root / "ledger.jsonl", 10 ** 13, None, "axiom-10t-v1")      # the ledger holds a grant from the campaign authority
+            ca.CampaignAuthority(root / "authority.db").grant(first.ledger_id, "pretrain", 10 ** 13)
+            first.db.close()
+            block = {"ledger_path": str(root / "ledger.jsonl"), "cap": 10 ** 13, "contract": "axiom-10t-v1", "stage": "pretrain", "source": "fixture", "language": "en",
+                     "authority_path": str(root / "authority.db")}
+            (root / "budget.json").write_text(json.dumps(block))
+            self.run_main(cfg, artifacts, common, root / "o2", "--exposure-budget", str(root / "budget.json"), "--paid-launch")
             led = el.ExposureLedger(root / "ledger.jsonl", 10 ** 13, None, "axiom-10t-v1")
             tot = led.totals()
             self.assertGreater(tot["processed"], 0)
@@ -56,6 +61,54 @@ class Exposure(unittest.TestCase):
             self.assertEqual(tot["events"], 2)                        # two smoke steps, two events
             self.assertEqual(tot["loaded"], tot["processed"] + tot["padding"])   # every loaded token is processed or padding
             self.assertGreater(tot["padding"], 0)                                 # the smoke batches hold padding; it is not in processed
+
+    def test_v7_a_failure_after_the_reserve_charges_the_hold_and_frees_it(self):
+        from unittest.mock import patch as _patch
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            cfg, artifacts, common = self.setup_run(root)
+            sys.path.insert(0, str(TEAM.parent / "02-data-b" / "registry"))
+            import exposure_ledger as el
+            import campaign_authority as ca
+            first = el.ExposureLedger(root / "ledger.jsonl", 10 ** 13, None, "axiom-10t-v1")
+            ca.CampaignAuthority(root / "authority.db").grant(first.ledger_id, "pretrain", 10 ** 13)
+            first.db.close()
+            block = {"ledger_path": str(root / "ledger.jsonl"), "cap": 10 ** 13, "contract": "axiom-10t-v1", "stage": "pretrain", "source": "fixture",
+                     "language": "en", "authority_path": str(root / "authority.db")}
+            (root / "budget.json").write_text(json.dumps(block))
+            sys.path.insert(0, str(TEAM.parent / "10-post-training" / "rl-loop"))
+            import exposure_guard
+            with _patch.object(exposure_guard.ExposureGuard, "record", side_effect=RuntimeError("injected failure after the step ran")):
+                with self.assertRaises(RuntimeError):
+                    self.run_main(cfg, artifacts, common, root / "o3", "--exposure-budget", str(root / "budget.json"), "--paid-launch")
+            led = el.ExposureLedger(root / "ledger.jsonl", 10 ** 13, None, "axiom-10t-v1")
+            tot = led.totals()
+            self.assertEqual(tot["reserved"], 0)                      # the hold is freed
+            self.assertGreater(tot["processed"], 0)                   # and charged: the work is unknown, so the whole hold is spent
+            self.assertEqual(tot["accepted_lineage"], 0)              # nothing was checkpointed: the attempt is not in the accepted lineage
+
+    def test_the_next_attempt_of_a_run_charges_the_hold_a_killed_attempt_left(self):
+        """The guard's run id is --run-id when it is given, so every attempt of one run shares it, even in a fresh --out. A killed attempt
+        left its hold open; the next attempt charges it as spent and frees it. Without --run-id the id is the --out folder name."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            cfg, artifacts, common = self.setup_run(root)
+            block = {"ledger_path": str(root / "l4.jsonl"), "cap": 10 ** 13, "contract": "unit-v1", "stage": "pretrain", "source": "fixture", "language": "en"}
+            (root / "b4.json").write_text(json.dumps(block))
+            sys.path.insert(0, str(TEAM.parent / "10-post-training" / "rl-loop"))
+            sys.path.insert(0, str(TEAM.parent / "02-data-b" / "registry"))
+            import exposure_guard
+            import exposure_ledger as el
+            killed = exposure_guard.from_config(block, "run-a")        # the killed attempt reserved step 1 and never recorded it
+            killed.reserve(1, 1000)
+            killed.ledger.db.close()
+            self.run_main(cfg, artifacts, common, root / "o4", "--exposure-budget", str(root / "b4.json"), "--run-id", "run-a")
+            led = el.ExposureLedger(root / "l4.jsonl", 10 ** 13, None, "unit-v1")
+            tot = led.totals()
+            led.db.close()
+            self.assertEqual(tot["reserved"], 0)                        # the killed attempt's hold is freed
+            self.assertGreaterEqual(tot["processed"], 1000)             # and charged as spent
+            self.assertEqual(tot["events"], 3)                          # the charged hold and the two smoke steps
 
     def test_a_cap_smaller_than_the_first_step_stops_the_run_before_it_trains(self):
         with TemporaryDirectory() as t:

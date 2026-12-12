@@ -26,7 +26,7 @@ CUDA loop retain their inherent host synchronization.
 | Environment | None-only selection | Guard selection | Incremental time |
 | --- | ---: | ---: | ---: |
 | Windows CPU, Torch 2.14.1+cpu | 0.0102 ms | 0.4788 ms | 0.4685 ms |
-| Windows RTX 3070 Laptop GPU, Torch 2.5.1 | 0.0229 ms | 6.3600 ms | 6.3371 ms |
+| Windows, an 8 GB laptop GPU, Torch 2.5.1 | 0.0229 ms | 6.3600 ms | 6.3371 ms |
 
 These are host wall-clock timings per mask/selection pass, not device-event
 kernel times. The CUDA number includes synchronization overhead. Backward,
